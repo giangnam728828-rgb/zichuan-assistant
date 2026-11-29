@@ -160,11 +160,13 @@ class _Row extends StatelessWidget {
                 if (items.isNotEmpty || strip != null) const SizedBox(width: PluginBarMetrics.gap),
               ],
               // The band reaches 12 past its own edge (a capsule slides out
-              // under the screen's gutter, its glass shadow never cut); the
-              // gap before the status chip takes that reach.
+              // under the screen's gutter, its glass shadow never cut). The gap
+              // before the status chip is wider than that reach, so even a
+              // half-scrolled capsule ends inside the fade and never under the
+              // chip's glass.
               if (items.isNotEmpty) Expanded(child: ComposerCapsuleRow(items: items)),
               if (strip != null) ...[
-                if (items.isNotEmpty) const SizedBox(width: PluginBarMetrics.gap + 4),
+                if (items.isNotEmpty) const SizedBox(width: CapsuleMetrics.gap + 8),
                 ConstrainedBox(
                   // A hard share of the row: the chip's text changes on its
                   // own clock, the capsules' place must not. Alone in the row

@@ -99,7 +99,7 @@ void main() {
       expectClose(strip.height, StripMetrics.height, 'strip height');
       expectClose(strip.height, rects.first.height, 'strip as high as a capsule');
       final band = tester.getRect(find.byType(ComposerCapsuleRow));
-      expectClose(strip.left - band.right, PluginBarMetrics.gap + 4, 'status line right after the band');
+      expectClose(strip.left - band.right, CapsuleMetrics.gap + 8, 'status line clear of the band\'s reach');
       expectClose(mark.left - strip.left, mark.top - strip.top, 'mark: left = top');
       expectClose(mark.top - strip.top, strip.bottom - mark.bottom, 'mark: top = bottom');
       final line = tester.getRect(find.descendant(of: find.byType(ComposerStrip), matching: find.byType(Text)).last);
