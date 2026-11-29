@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 /// - 曲线与 iOS 连续圆角同款,而不是近似的 n=5 超椭圆;
 /// - Impeller 有专门的快路径,描边与抗锯齿由引擎处理;
 /// - 支持 `lerp`:`AnimatedContainer` / `ShapeBorderTween` 的形状动画不跳变;
+///   （motion-policy: reviewed —— 这里只是形状定义，动画与否由使用方决定。）
 /// - 描边按 `strokeAlign` 正确内缩。
 typedef SquircleBorder = RoundedSuperellipseBorder;
 

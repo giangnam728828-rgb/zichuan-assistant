@@ -30,3 +30,7 @@ keystore/*.keystore
 keystore/keystore.properties
 *.jks
 *.keystore
+
+# Python tooling
+__pycache__/
+*.pyc

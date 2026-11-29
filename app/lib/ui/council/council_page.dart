@@ -40,15 +40,18 @@ import '../../state/hosts_state.dart';
 import '../../state/models_state.dart';
 import '../../state/attachments.dart';
 import '../../state/read_list_identity.dart';
+import '../../state/render_snapshot.dart';
 import '../chat/model_brand_mark.dart';
 import '../chat/widgets/attachments.dart';
 import '../chat/widgets/plus_panel.dart';
 import '../chat/shared/conversation_mode_host.dart';
 import '../chat/shared/conversation_workspace.dart';
+import '../chat/shared/restore_preview.dart';
 import '../chat/model_sheet.dart' show shortModelName;
 import '../providers/provider_brand_icon.dart';
 import '../shell/root_tab.dart';
 import '../theme/app_icons.dart';
+import '../theme/motion.dart';
 import '../collab/collab_members.dart';
 import '../collab/collab_kit.dart';
 import '../collab/collab_task_bar.dart';
@@ -1073,7 +1076,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (!mounted || !_scroll.hasClients) return;
       _scroll.animateTo(
         _scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 220),
+        // 减少动画时直接到底：这一跳是「回到最新」，不是过程展示。
+        duration: AppMotion.of(context, AppMotion.standard),
         curve: Curves.easeOutCubic,
       );
     });
@@ -1212,6 +1216,29 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         leading: AttachButton(onPressed: conversation == null || _busy ? null : _attach),
         hasAttachments: _drafts.isNotEmpty,
         tray: _drafts.isEmpty ? null : ComposerTray(items: _drafts, onRemove: _removeDraft),
+      ),
+    );
+  }
+
+  /// 把这一屏写进冷启动快照：标题、成员数、最后几轮问答。
+  void _recordSnapshot(CouncilConversation conversation) {
+    final lines = <SnapshotLine>[];
+    for (final turn in conversation.turns) {
+      if (turn.question.trim().isNotEmpty) lines.add(SnapshotLine(mine: true, text: turn.question));
+      final run = _runs[turn.runId];
+      if (run == null) continue;
+      for (final seat in run.spec.seats) {
+        final text = (run.seatOf(seat.id).best ?? '').trim();
+        if (text.isNotEmpty) lines.add(SnapshotLine(mine: false, author: seat.displayName, text: text));
+      }
+    }
+    if (lines.isEmpty) return;
+    RenderSnapshots.record(
+      RenderSnapshot.council(
+        id: conversation.id,
+        title: conversation.displayTitle,
+        subtitle: '${conversation.seats.length} 位成员',
+        lines: lines,
       ),
     );
   }
@@ -1361,6 +1388,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   }
 
   Widget _messages(CouncilConversation conversation) {
+    _recordSnapshot(conversation);
     final rows = <CollabTimelineRow>[];
     void add(Key key, Widget child, {double gap = 0}) =>
         rows.add(CollabTimelineRow(key: key, child: child, bottomGap: gap));
@@ -1567,12 +1595,17 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
 }
 
 /// 冷启动恢复时本地登记表还没读完：一行小字，不挡顶栏和输入栏。
+///
+/// 有渲染快照时先画上次那屏的最后几行（v4.5 · 遗留项「冷启动渲染快照」），
+/// 比一句「正在恢复」更能说明「上次停在哪」。
 class _RestoringNote extends StatelessWidget {
   const _RestoringNote();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final restore = RenderSnapshots.recentCouncil();
+    if (restore != null) return Center(child: RestorePreview(snapshot: restore, restoring: true));
     return Center(
       child: Text('正在恢复上次的议会…', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
     );

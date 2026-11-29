@@ -16,6 +16,13 @@ on:
       - 'app/lib/ui/shell/**'
       - 'app/lib/ui/tasks/**'
       - 'app/lib/state/conversation_mode_state.dart'
+      - 'app/lib/state/render_snapshot.dart'
+      - 'app/test/chat/conversation_timeline_test.dart'
+      - 'app/test/chat/render_snapshot_test.dart'
+      - 'app/test/chat/restore_preview_test.dart'
+      - 'app/test/chat/composer_collapse_test.dart'
+      - 'tooling/check_motion_policy.py'
+      - 'tooling/test_check_motion_policy.py'
       - 'app/test/collab/**'
       - 'app/test/council/**'
       - 'app/test/chat/conversation_mode_switcher_test.dart'
@@ -143,6 +150,26 @@ jobs:
 
       - name: v4.4 settings tile long value
         run: flutter test test/ui/settings_tile_text_test.dart --reporter expanded
+
+      - name: v4.5 unified conversation timeline
+        run: flutter test test/chat/conversation_timeline_test.dart --reporter expanded
+
+      - name: v4.5 cold-start render snapshot
+        run: flutter test test/chat/render_snapshot_test.dart --reporter expanded
+
+      - name: v4.5 restore preview
+        run: flutter test test/chat/restore_preview_test.dart --reporter expanded
+
+      - name: v4.5 composer collapses to a 44dp bar
+        run: flutter test test/chat/composer_collapse_test.dart --reporter expanded
+
+      - name: Motion policy coverage
+        # 控件级扫描（v4.5 · 遗留项）：仓库里每个带动画的文件要么问了策略，
+        # 要么带着 `motion-policy: reviewed` 的人工结论。
+        working-directory: .
+        run: |
+          python3 tooling/test_check_motion_policy.py
+          python3 tooling/check_motion_policy.py --fail
 
       - name: Team core
         run: flutter test test/team --reporter expanded

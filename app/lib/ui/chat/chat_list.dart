@@ -26,6 +26,7 @@ import '../../state/chat_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart' show HostKind, activeHostProvider;
 import '../../state/regenerate.dart';
+import '../../state/render_snapshot.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
 import '../common/app_dialog.dart';
@@ -41,6 +42,7 @@ import 'media/media_paths.dart';
 import 'composer_toast.dart';
 import 'dsh_ui/dsh_ui.dart';
 import 'render/markdown_image.dart';
+import 'shared/conversation_timeline.dart';
 import 'shared/follow_scroll.dart';
 import 'trajectory_sheet.dart';
 import 'turn_summary.dart' show forgetToolSummaries;
@@ -103,6 +105,7 @@ class ChatList extends ConsumerStatefulWidget {
     this.onToast,
     this.onSwitchModel,
     this.toTop,
+    this.onPinnedChanged,
   });
 
   final String sessionId;
@@ -156,6 +159,9 @@ class ChatList extends ConsumerStatefulWidget {
   /// 「换模型」 on a turn the engine refused for its model; the screen opens
   /// the model sheet for this conversation. Null leaves the action out.
   final VoidCallback? onSwitchModel;
+
+  /// 贴底状态变化：聊天页据此把输入栏压成小条 / 展开（v4.5 · 遗留项）。
+  final ValueChanged<bool>? onPinnedChanged;
 
   @override
   ConsumerState<ChatList> createState() => _ChatListState();
@@ -218,7 +224,19 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
   }
 
   /// 视口贴在底部(决定流式时是否跟随)。
-  bool _pinned = true;
+  bool _pinnedValue = true;
+
+  /// 贴在底部。写入时通知页面（输入栏小条只在离开底部时出现）。
+  bool get _pinned => _pinnedValue;
+  set _pinned(bool value) {
+    if (_pinnedValue == value) return;
+    _pinnedValue = value;
+    widget.onPinnedChanged?.call(value);
+  }
+
+  /// 冷启动快照的去重标记：消息条数与末尾正文长度都没变就不重复提取。
+  int _snapCount = -1;
+  int _snapTail = -1;
 
   /// 手指刚点过列表里的东西(展开一组工具、一段思考):这之后行自己长高
   /// 不算"新内容",不去追底,点开的标题留在原处。新数据到来或开始拖动时
@@ -448,6 +466,33 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
         !same(oldWidget.onSwitchModel, widget.onSwitchModel)) {
       _built.clear();
     }
+  }
+
+  /// 把「这一屏」写进冷启动快照（节流在 [RenderSnapshots] 里做）。
+  ///
+  /// 只取用户与助手的正文：工具行、审批卡、思考过程都不进快照——预览要的是
+  /// 「上次说到哪」，不是一段可回放的过程。
+  void _recordSnapshot(ChatState s) {
+    if (s.items.isEmpty) return;
+    final tail = s.items.last;
+    final tailLength = switch (tail) {
+      UserChatItem(:final text) => text.length,
+      AssistantChatItem(:final text) => text.length,
+      _ => 0,
+    };
+    if (_snapCount == s.items.length && _snapTail == tailLength) return;
+    _snapCount = s.items.length;
+    _snapTail = tailLength;
+    final lines = <SnapshotLine>[];
+    for (final item in s.items) {
+      if (item is UserChatItem && item.text.trim().isNotEmpty) {
+        lines.add(SnapshotLine(mine: true, text: item.text));
+      } else if (item is AssistantChatItem && item.text.trim().isNotEmpty) {
+        lines.add(SnapshotLine(mine: false, author: item.model ?? '', text: item.text));
+      }
+    }
+    if (lines.isEmpty) return;
+    RenderSnapshots.record(RenderSnapshot.chat(id: widget.sessionId, title: s.title ?? '', lines: lines));
   }
 
   void _clearBuiltRows(VoidCallback change) => setState(() {
@@ -950,6 +995,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
       foldTurns: ref.watch(settingsProvider.select((s) => s.foldCompletedTurns)),
       artifacts: ref.watch(sessionArtifactsProvider(widget.sessionId)),
     );
+    _recordSnapshot(s);
     final rows = _rows;
     final split = _split;
     _fluid = AppMotion.fluid(context);
@@ -1016,54 +1062,55 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
                 },
                 onPointerUp: (_) => _onFingerUp(),
                 onPointerCancel: (_) => _onFingerUp(),
-                child: NotificationListener<ScrollMetricsNotification>(
-                  onNotification: _onMetrics,
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _onScroll,
-                    child: CustomScrollView(
-                      controller: _scroll,
-                      physics: _physics,
-                      // Material's stretch indicator moves the painted first
-                      // row even while clamping physics holds its pixels.
-                      scrollBehavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
-                      center: _centerKey,
-                      anchor: anchor,
-                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-                      slivers: [
-                        SliverToBoxAdapter(child: SizedBox(height: widget.topInset + AppSpace.sm)),
-                        SliverToBoxAdapter(
-                          key: _historyKey,
-                          child: _HistoryHeader(
-                            loading: s.loadingOlder || (s.loading && rows.isEmpty),
-                            hasMore: s.hasMoreHistory,
-                          ),
-                        ),
-                        SliverList(
-                          key: _beforeKey,
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) => _buildRow(split - 1 - i),
-                            childCount: split,
-                            findChildIndexCallback: (key) {
-                              final i = key is ValueKey<String> ? _index[key.value] : null;
-                              return i == null || i >= split ? null : split - 1 - i;
-                            },
-                          ),
-                        ),
-                        SliverList(
-                          key: _centerKey,
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) => _buildRow(split + i),
-                            childCount: rows.length - split,
-                            findChildIndexCallback: (key) {
-                              final i = key is ValueKey<String> ? _index[key.value] : null;
-                              return i == null || i < split ? null : i - split;
-                            },
-                          ),
-                        ),
-                        SliverToBoxAdapter(child: SizedBox(height: bottomPad)),
-                      ],
+                // 统一时间线容器（v4.5 · 遗留项）：滚动视图、渐隐、键盘行为、
+                // 滚动条配置与议会/团队共用同一份实现；贴底治理仍在本页
+                // （它有流体滑行与「按住不动」的判定）。
+                child: ConversationTimeline.slivers(
+                  controller: _scroll,
+                  physics: _physics,
+                  center: _centerKey,
+                  anchor: anchor,
+                  // 顶部渐隐 = 状态栏 + 顶栏 + 48dp；顶栏那一段压到全透明。
+                  topFade: widget.topInset + 48,
+                  topHold: widget.topInset,
+                  // 消息区已裁在输入栏上沿，底部只留 48dp 软边（原 EdgeFade
+                  // 默认尾巴），不按输入栏高度整段淡化。
+                  bottom: const AlwaysStoppedAnimation<double>(0),
+                  onScroll: _onScroll,
+                  onMetrics: _onMetrics,
+                  slivers: [
+                    SliverToBoxAdapter(child: SizedBox(height: widget.topInset + AppSpace.sm)),
+                    SliverToBoxAdapter(
+                      key: _historyKey,
+                      child: _HistoryHeader(
+                        loading: s.loadingOlder || (s.loading && rows.isEmpty),
+                        hasMore: s.hasMoreHistory,
+                      ),
                     ),
-                  ),
+                    SliverList(
+                      key: _beforeKey,
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) => _buildRow(split - 1 - i),
+                        childCount: split,
+                        findChildIndexCallback: (key) {
+                          final i = key is ValueKey<String> ? _index[key.value] : null;
+                          return i == null || i >= split ? null : split - 1 - i;
+                        },
+                      ),
+                    ),
+                    SliverList(
+                      key: _centerKey,
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) => _buildRow(split + i),
+                        childCount: rows.length - split,
+                        findChildIndexCallback: (key) {
+                          final i = key is ValueKey<String> ? _index[key.value] : null;
+                          return i == null || i < split ? null : i - split;
+                        },
+                      ),
+                    ),
+                    SliverToBoxAdapter(child: SizedBox(height: bottomPad)),
+                  ],
                 ),
               ),
               // 浮层与阅读列边缘、与输入条之间都是 12(和顶栏、输入条同一层);

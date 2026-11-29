@@ -17,6 +17,7 @@ import '../../tavern/tavern_islands.dart';
 import '../../tavern/tavern_settings.dart';
 import '../web/web_view_guard.dart';
 import 'tavern_canvas_view.dart' show tavernCanvasLibrariesProvider;
+import '../theme/theme.dart';
 
 /// Builds the island for a part's HTML. Tests swap it.
 final tavernIslandBuilderProvider = Provider<Widget Function(String html)>(
@@ -205,7 +206,8 @@ class _TavernHtmlIslandState extends ConsumerState<TavernHtmlIsland> {
     final controller = _controller;
     if (_gone || controller == null) return const SizedBox(height: TavernHtmlIsland.minHeight);
     return AnimatedSize(
-      duration: const Duration(milliseconds: 160),
+      // 高度跟随脚本：减少动画时不做补间，直接换高度。
+      duration: AppMotion.of(context, AppMotion.quick),
       alignment: Alignment.topCenter,
       child: SizedBox(
         height: _height,

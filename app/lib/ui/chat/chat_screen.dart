@@ -35,6 +35,7 @@ import '../../state/attachments.dart';
 import '../../state/balance_state.dart';
 import '../../state/chat_error_text.dart';
 import '../../state/chat_state.dart';
+import '../../state/render_snapshot.dart';
 import '../../state/conversation_mode_state.dart';
 import '../../state/commands_state.dart';
 import '../../state/compose_inbox.dart';
@@ -89,8 +90,8 @@ import '../shell/root_tab.dart';
 import '../shell/shell_insets.dart';
 import '../shell/drawer/folder_sheets.dart';
 import '../theme/app_icons.dart';
-import '../theme/edge_fade.dart';
 import '../theme/theme.dart';
+import 'shared/restore_preview.dart';
 import '../wallpaper/wallpaper_backdrop.dart';
 import '../workspace/workspace_switcher.dart' show showWorkspaceSheet;
 import '../workspace/workspaces_page.dart';
@@ -234,8 +235,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   /// 「新对话」按钮的锚点：类型选择面板据此贴在按钮旁边弹出。
   final _newChatAnchor = GlobalKey(debugLabel: 'chat-new-chat-anchor');
 
-  /// 底部渐隐恒为 0：消息区已在输入栏上沿结束（见 [_ChatLayout]）。
-  final _zeroFade = ValueNotifier<double>(0);
+  /// 冷启动时上一次停在的聊天会话（v4.5 · 遗留项）。真实会话恢复后这张
+  /// 卡片会被消息列表替换；用户点「不用了」就只关掉卡片。
+  RenderSnapshot? _restore;
+
+  // ── 输入栏小条（v4.5 · 遗留项）────────────────────────────────────────
+  //
+  // 三个条件同时成立才收起：离开了底部、输入框没聚焦、草稿为空。任一被
+  // 打断就立刻展开——小条是「翻历史时让出视野」，不是「把输入藏起来」。
+  bool _pinnedToBottom = true;
+  bool _composerExpanded = false;
+  final _composerCollapsed = ValueNotifier<bool>(false);
+
+  void _onListPinned(bool pinned) {
+    _pinnedToBottom = pinned;
+    if (pinned) _composerExpanded = false;
+    // 来自滚动通知：帧后再写 notifier，避免在布局阶段触发重建。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncComposerCollapsed());
+  }
+
+  void _syncComposerCollapsed() {
+    if (!mounted) return;
+    final sessionId = ref.read(currentSessionProvider);
+    final running = sessionId == null ? false : ref.read(chatProvider(sessionId)).running;
+    final generate = ref.read(generateModeProvider).byKey[_draftKey];
+    final want =
+        !_pinnedToBottom &&
+        !_composerExpanded &&
+        !_focus.hasFocus &&
+        _input.text.trim().isEmpty &&
+        !running &&
+        generate == null;
+    if (_composerCollapsed.value != want) _composerCollapsed.value = want;
+  }
 
   void _resetSlashDismissal() {
     final dismissed = _dismissedSlashText;
@@ -387,6 +419,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _restore = RenderSnapshots.recentChat();
     _scheduleInteraction();
     ref.listenManual(currentSessionProvider, (_, _) => _scheduleInteraction());
     _voice = VoiceInputController(
@@ -441,6 +474,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _showDraft(ref.read(draftStoreProvider).drafts[_draftKey]);
     _input.addListener(_resetSlashDismissal);
     _input.addListener(_saveDraft);
+    _input.addListener(_syncComposerCollapsed);
+    _focus.addListener(_syncComposerCollapsed);
     ref.listenManual(currentSessionProvider, (_, next) {
       // Another conversation: nothing of this one is read aloud any more.
       ref.read(readAloudProvider.notifier).stop();
@@ -566,6 +601,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _composerToastWait?.cancel();
     _input.removeListener(_resetSlashDismissal);
     _input.removeListener(_saveDraft);
+    _input.removeListener(_syncComposerCollapsed);
+    _focus.removeListener(_syncComposerCollapsed);
     _mentions.dispose();
     _voice.removeListener(_reportVoice);
     _voice.dispose();
@@ -576,7 +613,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _focus.dispose();
     _scrolledUnder.dispose();
     _veilHeight.dispose();
-    _zeroFade.dispose();
+    _composerCollapsed.dispose();
     _collabHeader.dispose();
     super.dispose();
   }
@@ -1832,6 +1869,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final collabMode = isChild ? ConversationMode.chat : ref.watch(conversationModeProvider.select((s) => s.mode));
     // 生成模式: this conversation's, and what the host can do.
     final generate = ref.watch(generateModeProvider.select((m) => m.byKey[_draftKey]));
+    // 输入栏的行数与紧凑度必须用**页面这层** context 算：builder / 卡片里的
+    // context 位于 Scaffold body 内，viewInsets 已被移除，算出来会多给行。
+    final composerMaxLines = Composer.linesFor(context);
+    final composerTight = Composer.tightFor(context);
     final mediaReady = ref.watch(mediaPluginProvider) == MediaPluginState.ready;
     // What the catalogue really offers here (§4.3): a picture can go in as a
     // reference, or as a video's first frame, only where a model takes one.
@@ -1922,6 +1963,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                     // own (a remote host has its own errors).
                                     if (failureCard)
                                       const EngineFailureCard(padding: EdgeInsets.fromLTRB(16, 0, 16, 20)),
+                                    // 冷启动：先把上次那一屏的最后几行画出来
+                                    // （v4.5 · 遗留项「冷启动渲染快照」）。真实
+                                    // 会话恢复（currentSessionProvider 落定）
+                                    // 后这个分支就不成立了，卡片自动消失。
+                                    if (sessionId == null && _restore != null)
+                                      RestorePreview(
+                                        snapshot: _restore!,
+                                        onOpen: () {
+                                          final restore = _restore;
+                                          if (restore == null) return;
+                                          setState(() => _restore = null);
+                                          ref.read(currentSessionProvider.notifier).select(restore.id);
+                                        },
+                                        onDismiss: () => setState(() => _restore = null),
+                                      ),
                                     ChatEmptyState(
                                       connected: connected,
                                       tips: _emptyTips,
@@ -1974,34 +2030,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               // Keyed by conversation: opening another one fades it in.
                               child: FluidFadeIn(
                                 key: ValueKey(sessionId),
-                                child: EdgeFade(
-                                  // 顶部渐隐长度 = 状态栏 + 顶栏 + 48dp(headerHeight 已含 8dp)。
-                                  // 原来只留 16dp 的尾巴，透明度在这么短的距离里走完，
-                                  // 看着仍像一条带子；拉长到 48dp 才是「字慢慢没了」。
-                                  top: headerHeight + 48,
-                                  // B1 的顶栏没有胶囊了:顶栏那一段压到全透明,
-                                  // 消息只在顶栏底边以下 48dp 里淡入。
-                                  topHold: headerHeight,
-                                  // 底部不再渐隐：消息区已裁在输入栏上沿，正文不会
-                                  // 出现在玻璃下面，也就没有「字透出来」的问题。
-                                  bottom: _zeroFade,
-                                  child: ChatList(
-                                    key: ValueKey(sessionId),
-                                    sessionId: sessionId,
-                                    toTop: _toTop,
-                                    topInset: headerHeight,
-                                    // 列表已在输入栏上方结束：不再需要「伸到输入栏
-                                    // 下面」的留白或按输入栏高度做底部渐隐。
-                                    bottomInset: _ChatLayout.overlap,
-                                    scrolledUnder: _scrolledUnder,
-                                    onWithdraw: _withdraw,
-                                    onSendNow: _sendNow,
-                                    onEditPrompt: _compose,
-                                    onResend: _resend,
-                                    onQuote: readOnly ? null : (passage) => _quote(sessionId, passage),
-                                    onToast: _composerToast,
-                                    onSwitchModel: readOnly ? null : _switchModel,
-                                  ),
+                                // 渐隐已由 ChatList 内部的统一时间线容器负责
+                                // （v4.5 · 遗留项「统一时间线」）：顶部
+                                // 状态栏 + 顶栏 + 48dp、顶栏段压透明、底部 48dp
+                                // 软边，与议会/团队同一份实现。
+                                child: ChatList(
+                                  key: ValueKey(sessionId),
+                                  sessionId: sessionId,
+                                  toTop: _toTop,
+                                  topInset: headerHeight,
+                                  // 列表已在输入栏上方结束：不再需要「伸到输入栏
+                                  // 下面」的留白或按输入栏高度做底部渐隐。
+                                  bottomInset: _ChatLayout.overlap,
+                                  scrolledUnder: _scrolledUnder,
+                                  onWithdraw: _withdraw,
+                                  onSendNow: _sendNow,
+                                  onEditPrompt: _compose,
+                                  onResend: _resend,
+                                  onQuote: readOnly ? null : (passage) => _quote(sessionId, passage),
+                                  onToast: _composerToast,
+                                  onSwitchModel: readOnly ? null : _switchModel,
+                                  onPinnedChanged: _onListPinned,
                                 ),
                               ),
                             ),
@@ -2331,15 +2380,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                       if (readOnly)
                                         const ReadOnlyBar()
                                       else
-                                        Composer(
+                                        // 输入栏小条 ↔ 完整卡片（v4.5 · 遗留项）：
+                                        // 只在这一层收缩，输入框状态在 controller
+                                        // 里，高度变化不会丢草稿与焦点。
+                                        ValueListenableBuilder<bool>(
+                                          valueListenable: _composerCollapsed,
+                                          builder: (_, collapsed, __) => Composer(
+                                              collapsed: collapsed,
                                           hardwareEnterSends: ref.watch(
                                             settingsProvider.select((s) => s.hardwareEnterSends),
                                           ),
                                           controller: _input,
                                           groupId: _composerGroup,
                                           // The page's context: Scaffold drops the keyboard inset below.
-                                          maxLines: Composer.linesFor(context),
-                                          tight: Composer.tightFor(context),
+                                          maxLines: composerMaxLines,
+                                          tight: composerTight,
                                           focusNode: _focus,
                                           connected: connected,
                                           running: chat?.running ?? false,
@@ -2418,6 +2473,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                                   fraction: contextFraction,
                                                   onTap: () => _openUsage(sessionId, chat?.model),
                                                 ),
+                                          ),
                                         ),
                                     ],
                                   ),
@@ -2433,6 +2489,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         ),
       ),
     );
+    // 运行状态 / 生成模式变化时重算一次「该不该收起」：这两个输入不在
+    // 焦点与草稿的监听里（它们来自 provider）。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncComposerCollapsed());
     return UiTrace(scope: 'chat', child: screen);
   }
 

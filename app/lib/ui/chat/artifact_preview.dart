@@ -1507,6 +1507,8 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
     final source = _images[index];
     Widget imageWidget(ImageProvider image) {
       final child = _viewerImage(context, image, source.name);
+      // motion-policy: reviewed —— HeroController 自己按
+      // MediaQuery.disableAnimations 跳过飞行，这里不需要再判一次。
       return source.heroTag == null ? child : Hero(tag: source.heroTag!, child: child);
     }
 

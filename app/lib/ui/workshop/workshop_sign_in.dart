@@ -148,7 +148,8 @@ class _SignInSheetState extends ConsumerState<_SignInSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: kSheetGutter),
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 200),
+            // 登录步骤切换：减少动画时直接换内容。
+            duration: AppMotion.of(context, AppMotion.standard),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),

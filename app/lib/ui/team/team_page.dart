@@ -36,6 +36,7 @@ import '../../state/conversation_mode_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/models_state.dart';
 import '../../state/read_list_identity.dart';
+import '../../state/render_snapshot.dart';
 import '../../team/team_tasks.dart';
 import '../../team/team_models.dart';
 import '../../team/team_store.dart';
@@ -44,6 +45,7 @@ import '../chat/model_brand_mark.dart';
 import '../chat/widgets/attachments.dart';
 import '../chat/widgets/plus_panel.dart';
 import '../chat/shared/conversation_mode_host.dart';
+import '../chat/shared/restore_preview.dart';
 import '../chat/shared/conversation_workspace.dart';
 import '../chat/model_sheet.dart' show shortModelName;
 import '../shell/root_tab.dart';
@@ -1090,10 +1092,13 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       ],
       body: _loading
           ? Center(
-              child: Text(
-                '正在恢复上次的团队…',
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
+              child: switch (RenderSnapshots.recentTeam()) {
+                final restore? => RestorePreview(snapshot: restore, restoring: true),
+                null => Text(
+                  '正在恢复上次的团队…',
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              },
             )
           : team == null
           ? const SizedBox.shrink()
@@ -1264,6 +1269,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
         if (team.activity[id] case final activity? when activity.isActive) id,
     ];
     final liveId = active.firstOrNull;
+    _recordSnapshot(team);
     final rows = <CollabTimelineRow>[];
     // v3 · 4.1：任务图与任务目标不进聊天时间线，只留在任务工作台。
     for (final msg in messages) {
@@ -1287,6 +1293,32 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       initialOffset: ref.read(conversationModeProvider).scrollOf(ConversationMode.team, _hostKey, team.id),
       onOffsetChanged: (offset) =>
           ref.read(conversationModeProvider.notifier).saveScroll(ConversationMode.team, _hostKey, team.id, offset),
+    );
+  }
+
+  /// 把这一屏写进冷启动快照：标题、成员数、最后几条正文。
+  void _recordSnapshot(TeamState team) {
+    final lines = <SnapshotLine>[];
+    for (final msg in team.messages) {
+      if (msg.text.trim().isEmpty) continue;
+      final mine = msg.role == TeamMsgRole.user;
+      final mate = msg.teammateId == null ? null : team.mate(msg.teammateId!);
+      lines.add(
+        SnapshotLine(
+          mine: mine,
+          author: mine ? '' : (mate?.name ?? (msg.role == TeamMsgRole.system ? '系统' : '队友')),
+          text: msg.text,
+        ),
+      );
+    }
+    if (lines.isEmpty) return;
+    RenderSnapshots.record(
+      RenderSnapshot.team(
+        id: team.id,
+        title: team.title.trim().isEmpty ? '团队' : team.title.trim(),
+        subtitle: '${team.teammates.length} 位队友',
+        lines: lines,
+      ),
     );
   }
 

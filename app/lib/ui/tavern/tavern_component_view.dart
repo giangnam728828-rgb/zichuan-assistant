@@ -63,7 +63,8 @@ class _FoldingState extends State<_Folding> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AnimatedSize(
-            duration: const Duration(milliseconds: 200),
+            // 展开/收起是结构变化（标准档）：减少动画时立刻到位。
+            duration: AppMotion.of(context, AppMotion.standard),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: Text(
