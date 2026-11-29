@@ -1071,7 +1071,8 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
                   center: _centerKey,
                   anchor: anchor,
                   // 顶部渐隐 = 状态栏 + 顶栏 + 48dp；顶栏那一段压到全透明。
-                  topFade: widget.topInset + 48,
+                  // 顶栏底边以下 16dp 就回到完全不透明（v4.6 · P0-8）。
+                  topFade: widget.topInset + 16,
                   topHold: widget.topInset,
                   // 消息区已裁在输入栏上沿，底部只留 48dp 软边（原 EdgeFade
                   // 默认尾巴），不按输入栏高度整段淡化。

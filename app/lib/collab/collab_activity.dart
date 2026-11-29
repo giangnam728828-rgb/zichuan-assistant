@@ -12,17 +12,39 @@
 //    [CollabActivity.reasoning]，界面用同一个 ThinkingPill 渲染。
 // 3. 工具调用按 callId 记录真实名称与真实结果（完成/失败 + 错误原因），
 //    界面按成员各画各的行。
+//
+// v4.6 · P0-2：修掉「内容要等 done 才出现」的根因。
+//
+// 以前这里只有一个「到点才发」的节流：`push()` 在 90ms 窗口内直接 return，
+// 而阶段事件又走 `push(force: true)` 并把 lastEmit 一起刷新——于是紧跟在
+// `Stage(replying)` 后面的第一个正文增量、紧跟在 `Stage(thinking)` 后面的
+// 第一个思考增量，每次都被丢掉。丢掉之后没有补发，缓冲里其实已经有字，
+// 界面却要等下一个阶段事件或这一轮结束才看得到。
+//
+// 现在分三类：
+// - **数据先落缓冲**：任何增量到达立刻写进 buffer/reasoning，永不丢字；
+// - **UI 通知合并**：40ms 一个窗口，窗口到期一定补发一次（尾随刷新），
+//   保证最后一段内容不会悬在半空；
+// - **低频状态立即发**：阶段真正变化、工具开始/完成/失败、收尾，马上发。
 
 import 'dart:async';
 
 import '../council/collab_models.dart';
 import '../council/collab_orchestrator.dart';
 
+/// UI 通知的默认合并窗口。
+///
+/// 40ms 大约两帧：既不会让流式看起来一顿一顿，也不会每个 token 重建一次
+/// 时间线。数据累积不受它影响——窗口只决定「什么时候通知界面」。
+const collabActivityThrottle = Duration(milliseconds: 40);
+
 /// 跑一轮，同时把真实过程回调出去；返回终稿。
 ///
-/// 驱动支持 [CollabStreamingDriver] 时逐事件转发（正文增量按 [throttle] 合并，
-/// 避免每个 token 都重建整个列表）；不支持的假驱动退回一次性 `runTurn`，
-/// 只在结束时给一个终态。
+/// 驱动支持 [CollabStreamingDriver] 时逐事件转发；不支持的假驱动退回一次性
+/// `runTurn`，只在结束时给一个终态。
+///
+/// [onTrace] 在这一轮收尾时给出**最终**的一份过程快照（含完整 reasoning、
+/// 工具轨迹与终稿），供编排器落盘；过程中间的回调只用于界面，不写盘。
 Future<TurnOutcome> runTurnObserved({
   required CollabSessionDriver driver,
   required String sessionId,
@@ -30,19 +52,21 @@ Future<TurnOutcome> runTurnObserved({
   required Duration timeout,
   required void Function(CollabActivity activity) onActivity,
   List<CollabAttachment> attachments = const [],
-  Duration throttle = const Duration(milliseconds: 90),
+  Duration throttle = collabActivityThrottle,
+  void Function(CollabActivity activity)? onTrace,
 }) async {
   final now = DateTime.now();
   final streaming = driver is CollabStreamingDriver ? driver as CollabStreamingDriver : null;
   if (streaming == null) {
     final outcome = await driver.runTurn(sessionId, text, timeout: timeout, attachments: attachments);
-    onActivity(
-      CollabActivity(
-        phase: outcome.isCompleted ? CollabActivityPhase.done : CollabActivityPhase.failed,
-        text: outcome.text,
-        at: now,
-      ),
+    final activity = CollabActivity(
+      phase: outcome.isCompleted ? CollabActivityPhase.done : CollabActivityPhase.failed,
+      text: outcome.text,
+      at: now,
+      startedAt: now,
     );
+    onActivity(activity);
+    onTrace?.call(activity);
     return outcome;
   }
 
@@ -56,26 +80,45 @@ Future<TurnOutcome> runTurnObserved({
   var buffer = StringBuffer();
   var tools = const <CollabToolStep>[];
   var attemptId = '';
-  var lastEmit = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime? lastEmit;
+  Timer? trailing;
+  var closed = false;
+  /// 上一次发出去的阶段名（用来吃掉完全重复的阶段事件）。
+  var lastStage = '';
 
-  void push({bool force = false}) {
+  CollabActivity snapshot() => CollabActivity(
+    phase: phase,
+    detail: detail,
+    text: buffer.toString(), // 只有回答正文
+    attemptId: attemptId,
+    thoughtSummary: thoughtSummary, // 只有公开摘要
+    reasoning: reasoning, // 与普通聊天同源的思考正文
+    tools: tools, // 真实工具轨迹
+    toolName: toolName,
+    toolStatus: toolStatus,
+    at: DateTime.now(),
+    startedAt: now,
+  );
+
+  /// 立即发一次：低频状态与收尾走这里，同时把挂着的尾随刷新撤掉。
+  void flush() {
+    trailing?.cancel();
+    trailing = null;
+    if (closed) return;
+    lastEmit = DateTime.now();
+    onActivity(snapshot());
+  }
+
+  /// 合并通知：窗口内只排一次刷新，**到期一定发**，且发的总是最新缓冲。
+  void coalesce() {
+    if (closed) return;
     final stamp = DateTime.now();
-    if (!force && stamp.difference(lastEmit) < throttle) return;
-    lastEmit = stamp;
-    onActivity(
-      CollabActivity(
-        phase: phase,
-        detail: detail,
-        text: buffer.toString(), // 只有回答正文
-        attemptId: attemptId,
-        thoughtSummary: thoughtSummary, // 只有公开摘要
-        reasoning: reasoning, // 与普通聊天同源的思考正文
-        tools: tools, // 真实工具轨迹
-        toolName: toolName,
-        toolStatus: toolStatus,
-        at: stamp,
-      ),
-    );
+    final wait = lastEmit == null ? Duration.zero : throttle - stamp.difference(lastEmit!);
+    if (wait <= Duration.zero) {
+      flush();
+      return;
+    }
+    trailing ??= Timer(wait, flush);
   }
 
   /// 工具状态按 callId 就地更新：同一次调用只占一行，状态从「执行中」走到
@@ -91,12 +134,22 @@ Future<TurnOutcome> runTurnObserved({
             _ => CollabToolStatus.calling,
           };
     final index = tools.indexWhere((step) => step.id == id);
+    final stamp = DateTime.now();
     if (index < 0) {
       // 名字为空（只有结果没有调用）时不凭空造一行。
       if (name.isEmpty && status != CollabToolStatus.failed) return;
       tools = [
         ...tools,
-        CollabToolStep(id: id, name: name.isEmpty ? '工具' : name, status: status, detail: stage.failed ? name : ''),
+        CollabToolStep(
+          id: id,
+          name: name.isEmpty ? '工具' : name,
+          status: status,
+          detail: stage.failed ? name : '',
+          arguments: stage.arguments,
+          result: stage.result,
+          startedAt: stamp,
+          endedAt: status == CollabToolStatus.calling ? null : stamp,
+        ),
       ];
     } else {
       final current = tools[index];
@@ -108,6 +161,10 @@ Future<TurnOutcome> runTurnObserved({
               name: current.name,
               status: status,
               detail: stage.failed ? name : '',
+              // 入参只认调用事件、返回只认结果事件；后到的空值不覆盖已有内容。
+              arguments: stage.arguments.isEmpty ? current.arguments : stage.arguments,
+              result: stage.result.isEmpty ? current.result : stage.result,
+              endedAt: status == CollabToolStatus.calling ? current.endedAt : (current.endedAt ?? stamp),
             )
           else
             tools[i],
@@ -123,12 +180,26 @@ Future<TurnOutcome> runTurnObserved({
     if (completer.isCompleted) return;
     phase = outcome.isCompleted ? CollabActivityPhase.done : CollabActivityPhase.failed;
     // 终稿校准：模型可能先给增量、最后给一份完整消息（或修正前文）。
-    // 有终稿就以终稿为准，且是**替换**，绝不再追加一份。
+    // 有终稿就以终稿为准，且是**替换**，绝不再追加一份；终稿为空时保留
+    // 已经正确显示出来的正文，不能被空串抹掉。
     final finalText = outcome.text.trim();
     if (finalText.isNotEmpty && finalText != buffer.toString().trim()) {
       buffer = StringBuffer(finalText);
     }
-    push(force: true);
+    // 收尾时把还挂着的工具收住：这一轮结束了，不该有一条永远「执行中」。
+    if (tools.any((s) => s.status == CollabToolStatus.calling)) {
+      tools = [
+        for (final step in tools)
+          if (step.status == CollabToolStatus.calling) step.copyWith(status: CollabToolStatus.done) else step,
+      ];
+      final last = tools.isEmpty ? null : tools.last;
+      if (last != null) {
+        toolName = last.name;
+        toolStatus = last.status.label;
+      }
+    }
+    flush();
+    onTrace?.call(snapshot());
     completer.complete(outcome);
   }
 
@@ -144,6 +215,12 @@ Future<TurnOutcome> runTurnObserved({
               if (stage.stage == 'tool') {
                 applyTool(stage);
               } else {
+                // 阶段没变、也没带新信息：不必打断正在排队的正文刷新。
+                // 但**第一次**进入某个阶段一定要发（初始 phase 也是 thinking，
+                // 不看名字的话第一条「开始思考」会被自己吃掉）。
+                final repeat = stage.stage == lastStage && stage.detail.isEmpty && stage.summary.isEmpty;
+                lastStage = stage.stage;
+                if (repeat) break;
                 phase = switch (stage.stage) {
                   'replying' => CollabActivityPhase.replying,
                   _ => CollabActivityPhase.thinking,
@@ -166,14 +243,15 @@ Future<TurnOutcome> runTurnObserved({
                 }
               }
               // 阶段变化不节流：工具/思考只来一两次，漏了界面就停在上一句。
-              push(force: true);
+              flush();
             case CollabTurnThought(:final text):
               if (text == reasoning) break;
+              // 先落缓冲，再谈通知：节流绝不能吃掉思考正文。
               reasoning = text;
               // 思考正文到达时只在还没有正文的情况下切回思考态：正文已经
               // 开始写了就不该把状态倒回去。
               if (buffer.isEmpty) phase = CollabActivityPhase.thinking;
-              push();
+              coalesce();
             case CollabTurnText(:final delta, :final replace):
               if (replace) {
                 if (delta.trim().isEmpty) break;
@@ -182,7 +260,7 @@ Future<TurnOutcome> runTurnObserved({
                 buffer.write(delta);
               }
               phase = CollabActivityPhase.replying;
-              push();
+              coalesce();
             case CollabTurnDone(:final outcome):
               settle(outcome);
           }
@@ -200,11 +278,14 @@ Future<TurnOutcome> runTurnObserved({
       timeout + const Duration(seconds: 5),
       onTimeout: () {
         phase = CollabActivityPhase.failed;
-        push(force: true);
+        flush();
         return const TurnOutcome(kind: TurnKind.failed, error: '这一轮超时了');
       },
     );
   } finally {
+    closed = true;
+    trailing?.cancel();
+    trailing = null;
     await sub.cancel();
   }
 }

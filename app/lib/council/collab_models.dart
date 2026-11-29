@@ -93,12 +93,19 @@ enum CollabToolStatus {
 }
 
 /// 成员消息下面的一行工具记录（v4.3 · P0-C · 4.3）。
+///
+/// v4.6 · P0-3：补齐普通聊天看得到的三样真实数据——入参、返回、错误。
+/// 没有就不写，界面也不假装有。
 final class CollabToolStep {
   const CollabToolStep({
     required this.id,
     required this.name,
     this.status = CollabToolStatus.calling,
     this.detail = '',
+    this.arguments = '',
+    this.result = '',
+    this.startedAt,
+    this.endedAt,
   });
 
   /// 事件里的 callId（同一次调用的开始与结果靠它对上）。
@@ -111,11 +118,59 @@ final class CollabToolStep {
   /// 真实补充：失败原因等。
   final String detail;
 
-  CollabToolStep copyWith({String? name, CollabToolStatus? status, String? detail}) => CollabToolStep(
+  /// 真实入参原文（JSON）。流式参数可能不完整，原样展示。
+  final String arguments;
+
+  /// 真实返回正文（tool/result 的文本部分）。
+  final String result;
+
+  /// 开始 / 结束时间（都来自真实事件时间，没有就不写）。
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+
+  /// 是否有可展开的真实细节。
+  bool get hasDetail => arguments.trim().isNotEmpty || result.trim().isNotEmpty || detail.trim().isNotEmpty;
+
+  CollabToolStep copyWith({
+    String? name,
+    CollabToolStatus? status,
+    String? detail,
+    String? arguments,
+    String? result,
+    DateTime? startedAt,
+    DateTime? endedAt,
+  }) => CollabToolStep(
     id: id,
     name: name ?? this.name,
     status: status ?? this.status,
     detail: detail ?? this.detail,
+    arguments: arguments ?? this.arguments,
+    result: result ?? this.result,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt ?? this.endedAt,
+  );
+
+  /// 落盘用（v4.6 · P0-4）：只写真实发生过的字段，读不出来的旧数据当成没有。
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'status': status.name,
+    if (detail.isNotEmpty) 'detail': detail,
+    if (arguments.isNotEmpty) 'arguments': arguments,
+    if (result.isNotEmpty) 'result': result,
+    if (startedAt case final at?) 'startedAt': at.toIso8601String(),
+    if (endedAt case final at?) 'endedAt': at.toIso8601String(),
+  };
+
+  factory CollabToolStep.fromJson(Map<String, Object?> json) => CollabToolStep(
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    status: CollabToolStatus.values.firstWhere((s) => s.name == json['status'], orElse: () => CollabToolStatus.done),
+    detail: json['detail'] as String? ?? '',
+    arguments: json['arguments'] as String? ?? '',
+    result: json['result'] as String? ?? '',
+    startedAt: DateTime.tryParse(json['startedAt'] as String? ?? ''),
+    endedAt: DateTime.tryParse(json['endedAt'] as String? ?? ''),
   );
 
   String get label => switch (status) {
@@ -138,6 +193,7 @@ final class CollabActivity {
     this.reasoning = '',
     this.tools = const [],
     this.at,
+    this.startedAt,
   });
 
   final CollabActivityPhase phase;
@@ -176,6 +232,20 @@ final class CollabActivity {
   /// 最近一次状态变化时间。
   final DateTime? at;
 
+  /// 这一轮**开始**的时间（不随增量变化）。
+  ///
+  /// 「已等待 12 秒」必须来自真实起点：拿 [at] 去算会永远显示 0 秒，因为
+  /// 每来一个增量它就跟着走。没有起点时界面就不报秒数（v4.6 · P0-1）。
+  final DateTime? startedAt;
+
+  /// 从开始等到现在的秒数；没有真实起点时返回 null。
+  int? get waitedSeconds {
+    final start = startedAt;
+    if (start == null) return null;
+    final ms = DateTime.now().difference(start).inMilliseconds;
+    return ms < 0 ? 0 : ms ~/ 1000;
+  }
+
   bool get isActive => phase != CollabActivityPhase.done && phase != CollabActivityPhase.failed;
 
   /// 界面上的那一句话。
@@ -200,6 +270,7 @@ final class CollabActivity {
     String? toolName,
     String? toolStatus,
     DateTime? at,
+    DateTime? startedAt,
   }) {
     return CollabActivity(
       phase: phase ?? this.phase,
@@ -212,6 +283,7 @@ final class CollabActivity {
       toolName: toolName ?? this.toolName,
       toolStatus: toolStatus ?? this.toolStatus,
       at: at ?? this.at,
+      startedAt: startedAt ?? this.startedAt,
     );
   }
 }
@@ -445,6 +517,8 @@ final class SeatState {
     this.tokensOut = 0,
     this.error,
     this.attempts = 0,
+    this.reasoning = '',
+    this.tools = const [],
   });
 
   factory SeatState.fromJson(Map<String, Object?> json) => SeatState(
@@ -456,6 +530,12 @@ final class SeatState {
     tokensOut: (json['tokensOut'] as num?)?.toInt() ?? 0,
     error: json['error'] as String?,
     attempts: (json['attempts'] as num?)?.toInt() ?? 0,
+    // v4.6 · P0-4：公开思考与工具轨迹随席位一起落盘，历史里才看得到。
+    reasoning: json['reasoning'] as String? ?? '',
+    tools: [
+      for (final step in (json['tools'] as List? ?? const []))
+        if (step is Map) CollabToolStep.fromJson(step.cast<String, Object?>()),
+    ],
   );
 
   /// 席位自己的子会话 id；第一次执行时创建，恢复时复用它续问。
@@ -476,6 +556,15 @@ final class SeatState {
   /// 已尝试次数（含首次）。
   final int attempts;
 
+  /// 这一席对外公开的思考正文（模型真实提供的 reasoning）。
+  ///
+  /// 只存收尾时那一份完整内容：过程中每个增量都写盘会把 IO 拖成瓶颈，
+  /// 也会让并发席位互相等（v4.6 · P0-4）。
+  final String reasoning;
+
+  /// 这一席真实发生过的工具调用（按发生顺序、按 callId 唯一）。
+  final List<CollabToolStep> tools;
+
   /// 这一席目前最有效的回答：修订稿优先。
   String? get best => revised ?? answer;
 
@@ -491,6 +580,8 @@ final class SeatState {
     int? tokensOut,
     String? error,
     int? attempts,
+    String? reasoning,
+    List<CollabToolStep>? tools,
   }) => SeatState(
     sessionId: sessionId ?? this.sessionId,
     status: status ?? this.status,
@@ -500,6 +591,8 @@ final class SeatState {
     tokensOut: tokensOut ?? this.tokensOut,
     error: error ?? this.error,
     attempts: attempts ?? this.attempts,
+    reasoning: reasoning ?? this.reasoning,
+    tools: tools ?? this.tools,
   );
 
   Map<String, Object?> toJson() => {
@@ -511,6 +604,9 @@ final class SeatState {
     'tokensOut': tokensOut,
     'error': ?error,
     'attempts': attempts,
+    // 空的不写：旧版本的记录读进来也不会凭空多两个字段。
+    if (reasoning.isNotEmpty) 'reasoning': reasoning,
+    if (tools.isNotEmpty) 'tools': [for (final step in tools) step.toJson()],
   };
 }
 

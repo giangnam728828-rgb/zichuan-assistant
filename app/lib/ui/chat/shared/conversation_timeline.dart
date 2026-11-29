@@ -160,10 +160,14 @@ class ConversationTimeline extends StatefulWidget {
   /// 最后一行与视口下沿之间的呼吸位。
   static const bottomGap = 14.0;
 
-  static const defaultTopFade = 24.0;
+  /// 顶部渐隐：只覆盖顶栏底边下面这一小段。
+  ///
+  /// v4.6 · P0-8：以前是 24dp，正文离顶栏还有二十几 dp 就开始发灰；现在
+  /// 收到 14dp——文字真正滑进顶栏覆盖带才淡，离开就 100% 可读。
+  static const defaultTopFade = 14.0;
 
-  /// 行数模式的底部软边。
-  static const defaultRowBottomFade = 8.0;
+  /// 行数模式的底部软边（6dp：视口本来就停在输入栏上沿，不需要长尾）。
+  static const defaultRowBottomFade = 6.0;
 
   /// 这一份是否由容器自己治理贴底（协作模式）。
   final bool governed;

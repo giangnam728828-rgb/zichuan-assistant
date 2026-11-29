@@ -1326,20 +1326,25 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   Widget _liveBubble(TeamState team, String mateId, CollabActivity activity) {
     final mate = team.mate(mateId);
     final brand = mate == null ? ModelBrand.other : brandOf(mate.provider, mate.model);
+    final thinking = activity.phase == CollabActivityPhase.thinking;
+    // 一个字都还没到时不建 ThinkingPill（那会画出一个空的三行窗口），
+    // 只留一行真实等待状态（v4.6 · P0-1）。
+    final waitingOnly = thinking && activity.reasoning.trim().isEmpty;
     return CollabMessage(
       key: ValueKey('live-${team.id}-$mateId'),
       brand: brand,
       name: mate?.name ?? '队友',
       model: mate == null ? null : '${brandLabel(brand)} · ${shortModelName(mate.model)}',
       text: activity.text,
-      status: activity.label,
+      status: waitingOnly ? null : activity.label,
       statusColor: Theme.of(context).colorScheme.primary,
       streaming: true,
-      thinking: activity.phase == CollabActivityPhase.thinking,
+      thinking: thinking,
       thoughtSummary: activity.thoughtSummary,
       reasoning: activity.reasoning,
       tools: activity.tools,
       toolName: activity.toolName,
+      waitingSince: thinking ? activity.startedAt : null,
     );
   }
 
@@ -1388,6 +1393,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       failed: msg.failed,
       animate: animate,
       model: mate == null ? null : '${brandLabel(brandOf(mate.provider, mate.model))} · ${shortModelName(mate.model)}',
+      // 落盘的公开思考与工具轨迹：历史里照样能展开看（v4.6 · P0-4）。
+      reasoning: msg.reasoning,
+      tools: msg.tools,
       onNameTap: mate == null ? null : () => _openMateInfo(team, mate.id),
     );
   }

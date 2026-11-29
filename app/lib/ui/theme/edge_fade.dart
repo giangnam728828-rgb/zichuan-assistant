@@ -62,9 +62,11 @@ class EdgeFade extends ConsumerWidget {
   /// 高对比度时渐隐缩短到这个长度。
   static const highContrastFade = 12.0;
 
-  /// 底部渐隐在输入栏高度之外再留的长度(48dp)。短尾(32)时透明度在
-  /// 中间段骤降，看起来仍像一条带子；拉长后是连续的「慢慢没了」。
-  static const defaultBottomTail = 48.0;
+  /// 底部渐隐在输入栏高度之外再留的长度。
+  ///
+  /// v4.6 · P0-8：48 → 20。渐隐本身仍然从输入栏上沿开始，但不再往上多伸
+  /// 近 50dp——以前正文离输入栏还有一段距离就已经在变淡，读起来像被抹了一层。
+  static const defaultBottomTail = 20.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

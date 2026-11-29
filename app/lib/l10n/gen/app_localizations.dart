@@ -8546,6 +8546,12 @@ abstract class L10n {
   /// **'思考'**
   String get chatThinking;
 
+  /// No description provided for @collabWaitingThought.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在思考 · 已等待 {seconds} 秒'**
+  String collabWaitingThought(int seconds);
+
   /// No description provided for @chatTranslate.
   ///
   /// In zh, this message translates to:

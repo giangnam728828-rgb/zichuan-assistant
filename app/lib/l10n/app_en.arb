@@ -1409,6 +1409,14 @@
   "chatReadOnlySubagent": "One-shot subagent · View only",
   "chatThinkingActive": "Thinking",
   "chatThinking": "Thinking",
+  "collabWaitingThought": "Thinking · {seconds}s",
+  "@collabWaitingThought": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "chatTranslate": "Translate",
   "chatTranslationUnavailable": "Translation unavailable",
   "chatViewOriginal": "View original",

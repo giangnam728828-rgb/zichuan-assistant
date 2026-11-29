@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../collab/collab_conversations.dart';
 import '../../collab/collab_history.dart' show collabKindLabel, showCollabEntrySheet;
 import '../../../l10n/l10n.dart';
+import '../../../state/conversation_mode_state.dart' show conversationModeProvider;
 import '../../../state/drawer_view_state.dart';
 import '../../../state/session_attention_state.dart';
 import '../../../state/session_created_state.dart';
@@ -92,7 +93,19 @@ class DrawerConversationList extends ConsumerWidget {
 
     // 当前打开的是哪一条协作主会话：和普通会话用同一个「类型 + id」判断，
     // 点击后高亮必须立刻出现（v4.3 · P0-G · 8.3）。
+    //
+    // 这里必须 watch：切到议会/团队时 currentSessionProvider 不变，只有模式
+    // 状态变了；不 watch 的话抽屉不重建，高亮会停在上一条（v4.6 · P0-7）。
+    // 只挑模式与协作 id，不 watch 整个状态——草稿每敲一个字都在变。
+    ref.watch(conversationModeProvider.select((s) => (s.mode, s.councilIds, s.teamIds)));
     final currentRef = currentConversationRef(ref);
+    // 普通会话也必须看类型（v4.6 · P0-7）。
+    //
+    // 以前只比 id：打开议会时 currentSessionProvider 里那个普通会话 id 不会
+    // 被清空，于是「议会行高亮、旧聊天行也高亮」两行同时发绿。现在只有
+    // 「当前是普通会话，且 id 相同」才算当前。
+    bool isCurrentNormal(String id) =>
+        currentRef?.kind == ConversationKind.normal && currentRef?.conversationId == id;
 
     Widget collabTile(CollabHistoryEntry entry) {
       final isCurrent = switch ((currentRef?.kind, currentRef?.conversationId)) {
@@ -120,7 +133,7 @@ class DrawerConversationList extends ConsumerWidget {
         key: ValueKey('session-$id'),
         title: sessionTitle(s),
         running: s.running,
-        current: id == current,
+        current: isCurrentNormal(id),
         pending: readOnly ? null : pending[id],
         unread: !readOnly && unread.contains(id),
         pinned: inFolder && pinned.contains(id),

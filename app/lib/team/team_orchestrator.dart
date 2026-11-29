@@ -1133,6 +1133,8 @@ final class TeamOrchestrator {
           unawaited(_driver.cancel(sid).catchError((_) {}));
           return null;
         }
+        // v4.6 · P0-4：收尾时的公开思考与工具轨迹，随这条队友消息一起落盘。
+        var trace = const CollabActivity(phase: CollabActivityPhase.thinking);
         final outcome = await runTurnObserved(
           driver: _driver,
           sessionId: sid,
@@ -1141,13 +1143,23 @@ final class TeamOrchestrator {
           // 附件只在这一位第一次拿到消息时投递，后续轮次已经在会话上下文里。
           attachments: snapshot.sessions[mate.id] == null ? attachments : const [],
           onActivity: (activity) => _setActivity(teamId, mate.id, activity),
+          onTrace: (activity) => trace = activity,
         );
         if (_aborted.contains(teamId)) return null;
         final text = outcome.text.trim();
         if (outcome.isCompleted && text.isNotEmpty) {
           final parsed = parseHandoff(snapshot.teammates, text);
           final body = parsed.text.isEmpty && parsed.toId != null ? '（这件事交给下一位）' : parsed.text;
-          if (append) await _appendAnswer(teamId, mate, body, handoffTo: parsed.toId);
+          if (append) {
+            await _appendAnswer(
+              teamId,
+              mate,
+              body,
+              handoffTo: parsed.toId,
+              reasoning: trace.reasoning,
+              tools: trace.tools,
+            );
+          }
           return (text: body, toId: parsed.toId);
         }
         lastError = _reasonOf(outcome);
@@ -1174,25 +1186,34 @@ final class TeamOrchestrator {
     };
   }
 
-  Future<void> _appendAnswer(String teamId, Teammate mate, String text, {String? handoffTo}) =>
-      _update(teamId, (current) {
-        final messages = [
-          ...current.messages,
-          TeamMsg(
-            id: _msgId(),
-            role: TeamMsgRole.teammate,
-            teammateId: mate.id,
-            text: text,
-            at: _clock(),
-            handoffTo: handoffTo,
-          ),
-        ];
-        return current.copyWith(
-          messages: messages,
-          // 它已经看过群里到目前为止的全部内容（含自己这条）。
-          cursors: {...current.cursors, mate.id: messages.length},
-        );
-      });
+  Future<void> _appendAnswer(
+    String teamId,
+    Teammate mate,
+    String text, {
+    String? handoffTo,
+    String reasoning = '',
+    List<CollabToolStep> tools = const [],
+  }) => _update(teamId, (current) {
+    final messages = [
+      ...current.messages,
+      TeamMsg(
+        id: _msgId(),
+        role: TeamMsgRole.teammate,
+        teammateId: mate.id,
+        text: text,
+        at: _clock(),
+        handoffTo: handoffTo,
+        // v4.6 · P0-4：收尾时一并落盘，历史里能展开看当时的思考与工具。
+        reasoning: reasoning,
+        tools: tools,
+      ),
+    ];
+    return current.copyWith(
+      messages: messages,
+      // 它已经看过群里到目前为止的全部内容（含自己这条）。
+      cursors: {...current.cursors, mate.id: messages.length},
+    );
+  });
 
   Future<void> _appendFailure(String teamId, Teammate mate, String error) => _update(teamId, (current) {
     return current.copyWith(

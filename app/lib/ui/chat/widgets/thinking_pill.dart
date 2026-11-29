@@ -139,8 +139,11 @@ class _ThinkingPillState extends State<ThinkingPill> {
     // 深色模式下用强调色的浅色档（川青 #4FD1C0），浅色模式用 #0E7C72。
     final brand = dark ? _brandTeal : _brandBlue;
     final active = widget.active;
+    // 没有一个字的思考正文时不展开内容区：实时窗口是恒高三行的，正文为空时
+    // 它画出来就是一个空框（录屏里那块空白的成因之一）。只留标题那一行。
+    final hasText = widget.reasoning.trim().isNotEmpty;
     // 思考中或展开了全文:内容在下面,行内不再重复一行预览。
-    final open = active || _expanded;
+    final open = hasText && (active || _expanded);
     final preview = open ? '' : thinkingPreview(widget.reasoning);
     final detail = StreamRow.detail(context);
 

@@ -4626,6 +4626,11 @@ class L10nZh extends L10n {
   String get chatThinking => '思考';
 
   @override
+  String collabWaitingThought(int seconds) {
+    return '正在思考 · 已等待 $seconds 秒';
+  }
+
+  @override
   String get chatTranslate => '翻译';
 
   @override

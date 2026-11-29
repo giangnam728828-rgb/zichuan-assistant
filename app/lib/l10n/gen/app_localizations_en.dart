@@ -4918,6 +4918,11 @@ class L10nEn extends L10n {
   String get chatThinking => 'Thinking';
 
   @override
+  String collabWaitingThought(int seconds) {
+    return 'Thinking · ${seconds}s';
+  }
+
+  @override
   String get chatTranslate => 'Translate';
 
   @override

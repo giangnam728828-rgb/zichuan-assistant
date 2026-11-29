@@ -1422,8 +1422,16 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
           if (state.status == SeatStatus.pending) waitingNames.add(seat.displayName);
           continue;
         }
-        final (status, color) = live
-            ? (activity!.label, Theme.of(context).colorScheme.primary)
+        // 思考与工具：正在跑的取内存里的活动，已结束的取随席位落盘的那一份
+        // （v4.6 · P0-4）。历史里也能看到当时的公开思考与真实工具调用。
+        final reasoning = live ? (activity?.reasoning ?? '') : state.reasoning;
+        final tools = live ? (activity?.tools ?? const <CollabToolStep>[]) : state.tools;
+        // 只有「在等、且一个字都没到」才轮到那行真实等待状态；这时不再重复
+        // 一遍状态小字（v4.6 · P0-1）。
+        final thinking = live && activity?.phase == CollabActivityPhase.thinking;
+        final waitingOnly = thinking && reasoning.trim().isEmpty;
+        final (statusText, color) = live
+            ? (waitingOnly ? null : activity?.label, Theme.of(context).colorScheme.primary)
             : seatStatus(run, seat, Theme.of(context).colorScheme);
         final text = live && (activity?.text.trim().isNotEmpty ?? false) ? activity!.text : (state.best ?? '');
         add(
@@ -1433,17 +1441,18 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
             name: seat.displayName,
             model: '${brandLabel(brandOf(seat.provider, seat.model))} · ${shortModelName(seat.model)}',
             text: text,
-            status: status,
+            status: statusText,
             statusColor: color,
             failed: state.status == SeatStatus.failed || state.status == SeatStatus.timedOut,
             streaming: live,
             // 思考/工具状态属于这位成员自己的消息。
-            thinking: live && activity?.phase == CollabActivityPhase.thinking,
+            thinking: thinking,
             thoughtSummary: live ? (activity?.thoughtSummary ?? '') : '',
-            // 思考正文与工具轨迹都只属于这一位成员，绝不串到别人消息下面。
-            reasoning: live ? (activity?.reasoning ?? '') : '',
-            tools: live ? (activity?.tools ?? const []) : const [],
+            reasoning: reasoning,
+            tools: tools,
             toolName: live ? (activity?.toolName ?? '') : '',
+            // 真实起点：只在这一轮还活着时给，历史里不报「已等待」。
+            waitingSince: thinking ? activity?.startedAt : null,
             trailing: seat.id == run.spec.chairId
                 ? CollabModeBadge(label: '主席', color: Theme.of(context).colorScheme.primary)
                 : null,
@@ -1598,6 +1607,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
 ///
 /// 有渲染快照时先画上次那屏的最后几行（v4.5 · 遗留项「冷启动渲染快照」），
 /// 比一句「正在恢复」更能说明「上次停在哪」。
+///
+/// 没有快照时给一副**紧凑骨架**（v4.6 · P0-9）：以前整屏只有一句居中的
+/// 「正在恢复…」，看起来像卡死了。骨架只占内容区，不编任何消息内容。
 class _RestoringNote extends StatelessWidget {
   const _RestoringNote();
 
@@ -1605,9 +1617,83 @@ class _RestoringNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final restore = RenderSnapshots.recentCouncil();
-    if (restore != null) return Center(child: RestorePreview(snapshot: restore, restoring: true));
-    return Center(
-      child: Text('正在恢复上次的议会…', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+    if (restore != null) {
+      return Column(
+        children: [
+          const _RestoringHint(),
+          Expanded(child: Center(child: RestorePreview(snapshot: restore, restoring: true))),
+        ],
+      );
+    }
+    return const Column(
+      children: [
+        Padding(padding: EdgeInsets.only(top: 10, bottom: 2), child: _RestoringHint()),
+        Expanded(child: _RestoringSkeleton()),
+      ],
+    );
+  }
+}
+
+/// 「正在恢复…」那行小字：有快照时压在预览上方，没有时压在骨架上。
+class _RestoringHint extends StatelessWidget {
+  const _RestoringHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      key: const ValueKey('council-restoring-hint'),
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: 11,
+          child: CircularProgressIndicator(strokeWidth: 1.4, color: theme.colorScheme.primary.withValues(alpha: 0.7)),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '正在恢复上次的议会…',
+          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}
+
+/// 恢复中的占位条：只表示「这里马上会有内容」，一个字都不编。
+class _RestoringSkeleton extends StatelessWidget {
+  const _RestoringSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final ink = colors.onSurface.withValues(alpha: 0.07);
+    Widget bar(double widthFactor) => FractionallySizedBox(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: widthFactor,
+      child: Container(
+        height: 11,
+        decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(6)),
+      ),
+    );
+    Widget block(List<double> widths) => Padding(
+      padding: const EdgeInsets.only(left: 16, right: 32, bottom: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final width in widths) Padding(padding: const EdgeInsets.only(bottom: 7), child: bar(width)),
+        ],
+      ),
+    );
+    return ListView(
+      key: const ValueKey('council-restoring-skeleton'),
+      padding: const EdgeInsets.only(top: 6),
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        block(const [0.55, 0.34]),
+        block(const [0.42, 0.9, 0.86, 0.62]),
+        block(const [0.5, 0.88, 0.72]),
+      ],
     );
   }
 }

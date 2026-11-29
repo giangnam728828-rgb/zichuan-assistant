@@ -75,8 +75,6 @@ class Composer extends StatefulWidget {
     this.emptySendLabel,
     this.tight = false,
     this.sendable = true,
-    this.collapsed = false,
-    this.onExpand,
   });
 
   final TextEditingController controller;
@@ -174,19 +172,6 @@ class Composer extends StatefulWidget {
   /// 各收紧一点：文字才落得到状态栏之下，对话也还露得出来。
   /// 由页面按 [tightFor] 算好传进来——卡片自己的 context 已经看不到键盘。
   final bool tight;
-
-  /// 压成一条 44dp 的小条（v4.5 · 遗留项「输入栏压缩成小条」）。
-  ///
-  /// 用户往上翻历史、离开底部、输入框未聚焦且草稿为空时，页面传 true：
-  /// 输入栏只留一行占位文字，点击任意位置展开并聚焦。44dp 是触控下限，
-  /// 再压就点不准了（这也是这条一直没做到底的原因）。
-  final bool collapsed;
-
-  /// 点小条时调用：页面把 [collapsed] 置回 false 并请求焦点。
-  final VoidCallback? onExpand;
-
-  /// 小条的高度：44dp，等于 Material 的最小触控尺寸。
-  static const collapsedHeight = 44.0;
 
   /// Editor lines for a page whose [pageContext] still carries the keyboard
   /// inset: six, or as many as fit in two fifths of the height above the
@@ -387,26 +372,6 @@ class _ComposerState extends State<Composer> {
     final line = MediaQuery.textScalerOf(context).scale(_fontSize) * _lineHeight;
     final textPad = math.max(4.0, (_keySize - line) / 2);
     final tight = widget.tight;
-    // 小条：只看占位文字与「展开」，不建输入框、不建控制行。托盘展开或
-    // 回答模式说明还在时页面不会传 collapsed（那两种状态需要完整卡片）。
-    if (widget.collapsed && widget.tray == null && widget.modeLabel == null) {
-      final label = !widget.connected
-          ? l10n.chatConnectToSend
-          : !widget.sessionReady
-          ? l10n.stateChatSynchronizing
-          : widget.placeholder ?? l10n.chatComposerHint;
-      return PetPerch(
-        kind: PerchKind.composer,
-        child: _ComposerCard(
-          thinking: false,
-          child: _CollapsedComposerBar(
-            key: const ValueKey('composer-collapsed'),
-            hint: label,
-            onExpand: widget.onExpand,
-          ),
-        ),
-      );
-    }
     final voice = widget.voice;
     voice?.ensureFresh();
 
@@ -652,52 +617,6 @@ class _ComposerState extends State<Composer> {
 ///
 /// 不画输入框、不画控制行：小条只回答「现在能打字吗」，点一下就回到完整
 /// 卡片。44dp 是触控下限，所以再往下压没有意义（v4.5 · 遗留项）。
-class _CollapsedComposerBar extends StatelessWidget {
-  const _CollapsedComposerBar({super.key, required this.hint, this.onExpand});
-
-  final String hint;
-  final VoidCallback? onExpand;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dsh = DshColors.of(context);
-    return GestureDetector(
-      // 整条都是热区：44dp 高、整行宽。
-      behavior: HitTestBehavior.opaque,
-      onTap: onExpand,
-      child: SizedBox(
-        height: Composer.collapsedHeight,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _textInset),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  hint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: _fontSize, color: dsh.textTertiary),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '展开',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 输入条的底（B2）：不透明的磨砂纸填充 + 1px 边线 + float 圆角 + 外投影，
-/// 不做真模糊——它天天在眼前，省掉一层 BackdropFilter，滚动更稳。
 class _ComposerCard extends StatelessWidget {
   const _ComposerCard({required this.thinking, required this.child});
 

@@ -4,12 +4,19 @@
 // 协作专用的顶栏外壳；只保留两种协作模式自己的小东西（模式胶囊、成员头像、
 // 席位状态文案），以及把协作数据塞进公共部件的适配层。
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../council/collab_models.dart';
+import '../../l10n/l10n.dart';
 import '../chat/model_brand_mark.dart';
+import '../common/smooth_size.dart';
+import '../fx/orbs/thinking_orb.dart';
 import '../theme/app_icons.dart';
+import '../theme/theme.dart';
 import '../chat/widgets/thinking_pill.dart';
+import '../chat/widgets/stream_row.dart';
 import '../chat/shared/conversation_kit.dart';
 import '../providers/provider_brand_icon.dart';
 
@@ -69,6 +76,7 @@ class CollabMessage extends StatelessWidget {
     this.reasoning = '',
     this.tools = const [],
     this.toolName = '',
+    this.waitingSince,
     this.trailing,
     this.animate = true,
   });
@@ -102,6 +110,11 @@ class CollabMessage extends StatelessWidget {
   /// 真实工具名（有就显示，不编）。
   final String toolName;
 
+  /// 这一轮**开始**的时间：没有思考正文时用来显示真实等待秒数。
+  ///
+  /// 只在「真的在等、且一个字都还没到」时用得上（v4.6 · P0-1 · 情况 A）。
+  final DateTime? waitingSince;
+
   /// 名字后面那枚小标签（主席 / 只读）。
   final Widget? trailing;
 
@@ -113,11 +126,21 @@ class CollabMessage extends StatelessWidget {
     final config = model ?? _modelLine(brand, name);
     // 思考正文：公开摘要优先，其次是与普通聊天同源的 reasoning。
     final thought = thoughtSummary.trim().isNotEmpty ? thoughtSummary : reasoning;
+    final hasThought = thought.trim().isNotEmpty;
+    // 情况 A / D：真的在等，但一个字都还没到 —— 只有一行真实状态，
+    // **不**建 ThinkingPill（那会画出一个空的三行窗口，正是录屏里那块空白）。
+    final waitingOnly = thinking && !hasThought;
     final footer = <Widget>[
-      if (thinking || thought.isNotEmpty)
+      if (hasThought)
         Padding(
           padding: const EdgeInsets.only(top: 6),
+          // 与普通聊天同一个组件、同一套展开收起：思考正文一旦到达就换成它。
           child: ThinkingPill(reasoning: thought, active: thinking, streaming: streaming),
+        )
+      else if (waitingOnly)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: CollabWaitingLine(since: waitingSince),
         ),
       // 工具轨迹挂在这位成员自己的消息下面：谁调的、调了什么、成没成，
       // 一眼对得上人（v4.3 · P0-C · 4.3）。绝不编造工具名。
@@ -157,8 +180,9 @@ class CollabMessage extends StatelessWidget {
 
 /// 一位成员的工具调用轨迹：每行一次真实调用，状态跟着事件走。
 ///
-/// 视觉与普通聊天的工具行同一套解剖：小图标 + 工具名 + 状态，次级色、不抢正文。
-class CollabToolTrace extends StatelessWidget {
+/// v4.6 · P0-3：与普通聊天的工具行对齐到「可展开」这一层——点一下才摊开
+/// 真实入参与真实返回，默认只有一行。没有的参数与返回一个字都不写。
+class CollabToolTrace extends StatefulWidget {
   const CollabToolTrace({super.key, required this.tools, this.limit = 4});
 
   final List<CollabToolStep> tools;
@@ -167,11 +191,20 @@ class CollabToolTrace extends StatelessWidget {
   final int limit;
 
   @override
+  State<CollabToolTrace> createState() => _CollabToolTraceState();
+}
+
+class _CollabToolTraceState extends State<CollabToolTrace> {
+  /// 展开了哪几行（按 callId）。
+  final _open = <String>{};
+
+  @override
   Widget build(BuildContext context) {
-    if (tools.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final shown = tools.length <= limit ? tools : tools.sublist(tools.length - limit);
+    final tools = widget.tools;
+    if (tools.isEmpty) return const SizedBox.shrink();
+    final shown = tools.length <= widget.limit ? tools : tools.sublist(tools.length - widget.limit);
     final hidden = tools.length - shown.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,42 +217,118 @@ class CollabToolTrace extends StatelessWidget {
               style: theme.textTheme.labelSmall?.copyWith(color: colors.outline, fontSize: 11),
             ),
           ),
-        for (final step in shown)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Icon(
-                    switch (step.status) {
-                      CollabToolStatus.calling => AppIcons.tool,
-                      CollabToolStatus.done => AppIcons.done,
-                      CollabToolStatus.failed => AppIcons.info,
-                    },
-                    size: 12,
-                    color: step.status == CollabToolStatus.failed ? colors.error : colors.outline,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Text(
-                    step.label,
-                    key: ValueKey('collab-tool-${step.id}'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontSize: 11,
-                      color: step.status == CollabToolStatus.failed ? colors.error : colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        for (final step in shown) _row(context, step),
       ],
     );
+  }
+
+  Widget _row(BuildContext context, CollabToolStep step) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final failed = step.status == CollabToolStatus.failed;
+    final open = _open.contains(step.id);
+    final ink = failed ? colors.error : colors.onSurfaceVariant;
+    final head = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(
+            switch (step.status) {
+              CollabToolStatus.calling => AppIcons.tool,
+              CollabToolStatus.done => AppIcons.done,
+              CollabToolStatus.failed => AppIcons.info,
+            },
+            size: 12,
+            color: ink,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            step.label,
+            key: ValueKey('collab-tool-${step.id}'),
+            maxLines: open ? 3 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(fontSize: 11, color: ink),
+          ),
+        ),
+        if (step.hasDetail) ...[
+          const SizedBox(width: 4),
+          StreamChevron(open: open),
+        ],
+      ],
+    );
+    if (!step.hasDetail) {
+      return Padding(padding: const EdgeInsets.only(bottom: 2), child: head);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            key: ValueKey('collab-tool-toggle-${step.id}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => open ? _open.remove(step.id) : _open.add(step.id)),
+            child: Semantics(button: true, expanded: open, child: head),
+          ),
+          // 高度过渡与工具详情一致（220–280ms），减少动画时直接展开。
+          SmoothSize(
+            duration: AppMotion.of(context, AppMotion.standard),
+            alignment: AlignmentDirectional.topStart,
+            child: open
+                ? Padding(
+                    padding: const EdgeInsets.only(left: 17, top: 4, bottom: 4),
+                    child: _detail(context, step),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detail(BuildContext context, CollabToolStep step) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final mono = theme.textTheme.bodySmall?.copyWith(
+      fontFamily: 'monospace',
+      fontSize: 11.5,
+      height: 1.45,
+      color: colors.onSurfaceVariant,
+    );
+    Widget block(String title, String body, {Color? tint}) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.labelSmall?.copyWith(fontSize: 10.5, color: colors.outline, letterSpacing: 0.4),
+          ),
+          const SizedBox(height: 2),
+          Text(body, style: tint == null ? mono : mono?.copyWith(color: tint)),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 参数来自 tool/call 的原文；流式时可能不完整，如实展示。
+        if (step.arguments.trim().isNotEmpty) block('参数', step.arguments.trim()),
+        if (step.result.trim().isNotEmpty) block('结果', _clip(step.result.trim())),
+        if (step.detail.trim().isNotEmpty)
+          block(step.status == CollabToolStatus.failed ? '错误' : '说明', step.detail.trim(), tint: colors.error),
+      ],
+    );
+  }
+
+  /// 结果可能很长：详情里只放前一段，够看清返回了什么，又不把消息撑成几屏。
+  static String _clip(String text) {
+    const max = 1200;
+    if (text.length <= max) return text;
+    return '${text.substring(0, max)}\n…（还有 ${text.length - max} 个字符）';
   }
 }
 
@@ -306,6 +415,103 @@ class CollabAvatar extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: BrandGlyph(brand: brand, size: size * 0.54, color: color),
+    );
+  }
+}
+
+/// 只有「在等」、还没有任何思考正文时的那一行（v4.6 · P0-1 · 情况 A / D）。
+///
+/// 录屏里那块空白就是从这里来的：以前只要 `thinking == true` 就建
+/// `ThinkingPill`，而 pill 的实时窗口固定三行高——一个字都没到的时候，它
+/// 画出的就是一个空的三行框。这里只画**一行**真实状态：
+///
+/// ```
+/// ⚛ 正在思考 · 已等待 12 秒
+/// ```
+///
+/// 秒数来自这一轮真正的开始时间，没有任何编造的内容。思考正文一到，
+/// `CollabMessage` 就换成与普通聊天同一个 `ThinkingPill`。
+class CollabWaitingLine extends StatefulWidget {
+  const CollabWaitingLine({super.key, required this.since});
+
+  /// 这一轮开始的时间；没有就不报秒数，只说「思考中」。
+  final DateTime? since;
+
+  @override
+  State<CollabWaitingLine> createState() => _CollabWaitingLineState();
+}
+
+class _CollabWaitingLineState extends State<CollabWaitingLine> {
+  Timer? _tick;
+  int _seconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(CollabWaitingLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.since != widget.since) _sync();
+  }
+
+  void _sync() {
+    final since = widget.since;
+    _seconds = since == null ? 0 : _elapsed(since);
+    _tick?.cancel();
+    _tick = null;
+    if (since == null) return;
+    // 只在还挂着这一行时每秒走一格；没有真实起点就不排计时器。
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final next = _elapsed(since);
+      if (next != _seconds) setState(() => _seconds = next);
+    });
+  }
+
+  static int _elapsed(DateTime since) {
+    final seconds = DateTime.now().difference(since).inSeconds;
+    return seconds < 0 ? 0 : seconds;
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final brand = theme.brightness == Brightness.dark ? const Color(0xFF4FD1C0) : const Color(0xFF0E7C72);
+    final label = widget.since == null
+        ? l10n.chatThinkingActive
+        : l10n.collabWaitingThought(_seconds);
+    return Semantics(
+      liveRegion: true,
+      label: label,
+      child: Row(
+        key: const ValueKey('collab-waiting'),
+        children: [
+          SizedBox.square(
+            dimension: StreamRow.lead,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: brand.withValues(alpha: theme.brightness == Brightness.dark ? 0.18 : 0.10),
+                shape: Squircle.border(StreamRow.lead * 0.32),
+              ),
+              child: Center(
+                child: ThinkingOrb(state: OrbState.breathing, size: OrbSize.px20, displaySize: 18, ink: OrbInk.tint(brand)),
+              ),
+            ),
+          ),
+          const SizedBox(width: StreamRow.gap),
+          Text(label, style: StreamRow.label(context)),
+        ],
+      ),
     );
   }
 }

@@ -92,6 +92,8 @@ final class TeamMsg {
     this.failed = false,
     this.handoffTo,
     this.context = '',
+    this.reasoning = '',
+    this.tools = const [],
   });
 
   factory TeamMsg.fromJson(Map<String, Object?> json) => TeamMsg(
@@ -103,6 +105,12 @@ final class TeamMsg {
     failed: json['failed'] as bool? ?? false,
     handoffTo: json['handoffTo'] as String?,
     context: json['context'] as String? ?? '',
+    // v4.6 · P0-4：公开思考与真实工具轨迹随消息落盘，历史里看得到。
+    reasoning: json['reasoning'] as String? ?? '',
+    tools: [
+      for (final step in (json['tools'] as List? ?? const []))
+        if (step is Map) CollabToolStep.fromJson(step.cast<String, Object?>()),
+    ],
   );
 
   final String id;
@@ -122,7 +130,13 @@ final class TeamMsg {
   /// 空串表示这句话没有带资料（绝大多数情况）。
   final String context;
 
-  TeamMsg copyWith({String? context}) => TeamMsg(
+  /// 这一位对外公开的思考正文（模型真实提供的 reasoning）。
+  final String reasoning;
+
+  /// 这一位真实发生过的工具调用（按 callId 唯一，名称与结果都来自事件）。
+  final List<CollabToolStep> tools;
+
+  TeamMsg copyWith({String? context, String? reasoning, List<CollabToolStep>? tools}) => TeamMsg(
     id: id,
     role: role,
     teammateId: teammateId,
@@ -131,6 +145,8 @@ final class TeamMsg {
     failed: failed,
     handoffTo: handoffTo,
     context: context ?? this.context,
+    reasoning: reasoning ?? this.reasoning,
+    tools: tools ?? this.tools,
   );
 
   Map<String, Object?> toJson() => {
@@ -143,6 +159,8 @@ final class TeamMsg {
     'handoffTo': ?handoffTo,
     // 只有真带了资料才写，旧版本读到也不会多一个字段。
     if (context.isNotEmpty) 'context': context,
+    if (reasoning.isNotEmpty) 'reasoning': reasoning,
+    if (tools.isNotEmpty) 'tools': [for (final step in tools) step.toJson()],
   };
 }
 

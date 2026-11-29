@@ -24,6 +24,8 @@ on:
       - 'tooling/check_motion_policy.py'
       - 'tooling/test_check_motion_policy.py'
       - 'app/test/collab/**'
+      - 'app/test/drawer/current_highlight_test.dart'
+      - 'app/test/team/**'
       - 'app/test/council/**'
       - 'app/test/chat/conversation_mode_switcher_test.dart'
       - '.github/workflows/collab-tests.yml'
@@ -160,8 +162,17 @@ jobs:
       - name: v4.5 restore preview
         run: flutter test test/chat/restore_preview_test.dart --reporter expanded
 
-      - name: v4.5 composer collapses to a 44dp bar
+      - name: v4.6 composer never collapses
+        # v4.5 的 44dp 小条已按产品要求取消：这里锁住「输入栏只有一种形态」。
         run: flutter test test/chat/composer_collapse_test.dart --reporter expanded
+
+      - name: v4.6 stream event order and trailing flush
+        # 阶段/增量竞争、尾随刷新、终稿校准：内容不能等 done 才出现。
+        run: flutter test test/collab/v46_stream_order_test.dart --reporter expanded
+
+      - name: v4.6 drawer current highlight
+        # 普通行也必须比「类型 + id」，同一时刻只能有一条当前会话。
+        run: flutter test test/drawer/current_highlight_test.dart --reporter expanded
 
       - name: Motion policy coverage
         # 控件级扫描（v4.5 · 遗留项）：仓库里每个带动画的文件要么问了策略，

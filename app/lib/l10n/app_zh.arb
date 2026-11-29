@@ -2881,6 +2881,14 @@
   "chatReadOnlySubagent": "一次性子代理，只能查看",
   "chatThinkingActive": "思考中",
   "chatThinking": "思考",
+  "collabWaitingThought": "正在思考 · 已等待 {seconds} 秒",
+  "@collabWaitingThought": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "chatTranslate": "翻译",
   "chatTranslationUnavailable": "翻译暂不可用",
   "chatViewOriginal": "查看原文",

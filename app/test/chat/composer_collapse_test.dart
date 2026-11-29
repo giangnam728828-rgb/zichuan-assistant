@@ -1,8 +1,11 @@
-// 输入栏小条（v4.5 · 遗留项）：44dp、整条可点、不建控制行。
+// 输入栏**永远完整**（v4.6 · P0-6）。
 //
-// 这一条以前没做，是因为再压就低于 44dp 的触控下限。现在的做法是**只保留
-// 一行占位文字**：高度正好 44，点任意位置展开并聚焦，草稿与焦点都由控制器
-// 持有，不随高度变化丢失。
+// v4.5 试过「往上翻历史就把输入栏压成 44dp 小条」，产品上否掉了：
+// 输入框是常驻能力，不该因为滚动而变形。这里锁住新规则——
+//
+// - 没有「小条」这种形态：Composer 只有一种高度；
+// - 有焦点、有草稿、多行、正在生成，都不改变控件集合（＋ / 模型键 / 发送键都在）；
+// - 单行高度必须明显高于 44dp 触控下限，不会被误压回去。
 
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:flutter/material.dart';
@@ -12,98 +15,88 @@ import 'support/harness.dart';
 
 Widget _composer({
   required TextEditingController controller,
-  bool collapsed = false,
-  VoidCallback? onExpand,
+  bool running = false,
+  bool connected = true,
+  Widget? tray,
 }) => testApp(
   Scaffold(
     body: Align(
       alignment: Alignment.bottomCenter,
       child: Composer(
         controller: controller,
-        connected: true,
-        running: false,
+        connected: connected,
+        running: running,
         onSend: () {},
         onStop: () {},
-        collapsed: collapsed,
-        onExpand: onExpand,
+        tray: tray,
       ),
     ),
   ),
 );
 
 void main() {
-  testWidgets('收起时正好 44dp，只留一行占位与「展开」', (tester) async {
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(_composer(controller: controller, collapsed: true));
-    await tester.pumpAndSettle();
-
-    final size = tester.getSize(find.byType(Composer));
-    expect(size.height, Composer.collapsedHeight, reason: '44dp 是触控下限，也是小条的高度');
-    expect(size.height, greaterThanOrEqualTo(44));
-    expect(find.byKey(const ValueKey('composer-collapsed')), findsOneWidget);
-    expect(find.text('展开'), findsOneWidget);
-    // 控制行整行不建：没有 ＋、没有模式胶囊、没有模型键。
-    expect(find.byType(TextField), findsNothing);
-  });
-
-  testWidgets('点小条任意位置都展开', (tester) async {
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-    var expanded = 0;
-
-    await tester.pumpWidget(_composer(controller: controller, collapsed: true, onExpand: () => expanded++));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey('composer-collapsed')));
-    await tester.pump();
-    expect(expanded, 1);
-
-    // 靠近右边缘也算命中：整条是热区，不是只有文字可点。
-    final rect = tester.getRect(find.byKey(const ValueKey('composer-collapsed')));
-    await tester.tapAt(Offset(rect.right - 6, rect.center.dy));
-    await tester.pump();
-    expect(expanded, 2);
-  });
-
-  testWidgets('展开态没有小条，输入框在', (tester) async {
+  testWidgets('输入栏只有一种形态：输入框与发送键始终在', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(_composer(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('composer-collapsed')), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
-    expect(tester.getSize(find.byType(Composer)).height, greaterThan(Composer.collapsedHeight));
+    // 旧的小条键不应该再存在（不管滚动状态如何）。
+    expect(find.byKey(const ValueKey('composer-collapsed')), findsNothing);
+    expect(find.text('展开'), findsNothing);
+    expect(tester.getSize(find.byType(Composer)).height, greaterThan(44));
   });
 
-  testWidgets('有托盘时不收成小条（托盘需要完整卡片）', (tester) async {
+  testWidgets('多行草稿不会把输入框换成占位文字', (tester) async {
+    final controller = TextEditingController(text: '第一行\n第二行\n第三行');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(_composer(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('第一行\n第二行\n第三行'), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer-collapsed')), findsNothing);
+    // 三行时比单行更高：能长，但不换形态。
+    expect(tester.getSize(find.byType(Composer)).height, greaterThan(44));
+  });
+
+  testWidgets('生成中仍然完整：停止键可用，不是小条', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
 
-    await tester.pumpWidget(
-      testApp(
-        Scaffold(
-          body: Align(
-            alignment: Alignment.bottomCenter,
-            child: Composer(
-              controller: controller,
-              connected: true,
-              running: false,
-              onSend: () {},
-              onStop: () {},
-              collapsed: true,
-              tray: const Text('附件'),
-            ),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_composer(controller: controller, running: true));
+    // 生成中卡片边缘有一条一直跑的呼吸光：不能用 pumpAndSettle。
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer-collapsed')), findsNothing);
+    expect(tester.getSize(find.byType(Composer)).height, greaterThan(44));
+  });
+
+  testWidgets('有附件托盘时高度继续长，不会退回小条', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(_composer(controller: controller, tray: const Text('附件')));
     await tester.pumpAndSettle();
 
+    expect(find.text('附件'), findsOneWidget);
     expect(find.byKey(const ValueKey('composer-collapsed')), findsNothing);
-    expect(tester.getSize(find.byType(Composer)).height, greaterThan(Composer.collapsedHeight));
+    expect(tester.getSize(find.byType(Composer)).height, greaterThan(44));
+  });
+
+  testWidgets('连不上时不缩成小条，仍是可打字的完整输入框', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(_composer(controller: controller, connected: false));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.getSize(find.byType(Composer)).height, greaterThan(44));
   });
 }
