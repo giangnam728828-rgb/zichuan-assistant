@@ -33,7 +33,6 @@ import '../../collab/seat_sessions.dart';
 import '../../council/collab_models.dart';
 import '../../council/collab_orchestrator.dart';
 import '../../council/collab_store.dart';
-import '../../council/verdict_parser.dart';
 import '../../state/chat_state.dart';
 import '../../state/conversation_mode_state.dart';
 import '../../state/hosts_state.dart';
@@ -53,7 +52,6 @@ import '../theme/app_icons.dart';
 import '../collab/collab_members.dart';
 import '../collab/collab_kit.dart';
 import '../collab/github_credential_sheet.dart';
-import '../chat/render/markdown_body.dart';
 
 /// 进程级共享的议会编排器：切到团队/聊天不打断还在跑的席位，回来接着看。
 CollabOrchestrator? _shared;
@@ -129,7 +127,15 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
 
   /// 已经呈现过的回合：切回旧会话时不再重播每条消息的进场。
   final _seenTurns = <String>{};
-  bool _busy = false;
+
+  /// 本轮正在执行（本页自己发起的，或切回来时仍在跑的回合）。
+  bool _running = false;
+
+  /// 正在提交新问题 / 落盘回合：只锁发送，不锁停止。
+  bool _submitting = false;
+
+  /// 已经点过停止：等取消结果期间禁止重复点。
+  bool _stopping = false;
 
   /// 会话还在等本地登记表读完（冷启动恢复）：只占消息区一行小字，
   /// 顶栏和输入栏第一帧就在。
@@ -500,7 +506,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (live != null && mounted) {
         setState(() {
           _runs[live.id] = live;
-          if (!live.phase.isTerminal) _busy = true;
+          if (!live.phase.isTerminal) _running = true;
         });
         _settleScroll();
       }
@@ -525,7 +531,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (mounted) setState(() => _runs[run.id] = run);
     }
     // 视图退出前发起的任务还在跑：回来时输入栏仍是停止态，不能重复提交。
-    if (live && mounted) setState(() => _busy = true);
+    if (live && mounted) setState(() => _running = true);
     final unfinished = conversation.turns.where((turn) => turn.running);
     for (final turn in unfinished) {
       unawaited(orchestrator.resume(turn.runId));
@@ -593,7 +599,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     if (!mounted || run == null) return;
     setState(() {
       _runs[run.id] = run;
-      if (run.phase.isTerminal) _busy = false;
+      if (run.phase.isTerminal) {
+        _running = false;
+        _stopping = false;
+      }
     });
   }
 
@@ -893,7 +902,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     final question = _draft.text.trim();
     final sending = _drafts;
     // S6：只有附件、没有正文也允许发送。
-    if (conversation == null || (question.isEmpty && sending.isEmpty) || _busy) return;
+    if (conversation == null || (question.isEmpty && sending.isEmpty) || _running || _submitting) return;
     if (conversation.seats.length < 2) {
       setState(() => _error = '议会至少需要 2 位成员，先去成员管理里加两位。');
       return;
@@ -919,7 +928,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     }
     _lastBeatAt = DateTime.now();
     setState(() {
-      _busy = true;
+      _submitting = true;
       _error = preflight.notes.isEmpty ? null : preflight.notes.first;
       _pendingQuestion = question;
     });
@@ -995,6 +1004,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       _listen();
       setState(() {
         _runs[run.id] = run;
+        _submitting = false;
+        _running = !run.phase.isTerminal;
         _pendingQuestion = null;
       });
       _syncTurn(run);
@@ -1003,7 +1014,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (mounted) {
         setState(() {
           _error = '$error';
-          _busy = false;
+          _submitting = false;
+          _running = false;
           _pendingQuestion = null;
         });
         // 发送失败：问题与附件都放回输入框，不丢字、不丢文件。
@@ -1017,12 +1029,42 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     }
   }
 
+  /// 停止本轮。
+  ///
+  /// V5.0.1：三件事必须同时成立，否则「停止键」只是把转圈藏起来——
+  /// 1. 立刻进入 [stopping]（键转圈、禁止重复点），但**不**清 [running]：
+  ///    模型请求真正结束前，输入栏仍然是停止态；
+  /// 2. 调编排器 `cancel(runId)`：它写 `cancelRequested` 并逐个子会话取消；
+  /// 3. 取消返回后读一次快照：已经落定就当场收尾，没落定就等终态事件。
   Future<void> _stop() async {
+    if (_stopping) return;
+    final orchestrator = _orchestrator;
     final conversation = _conversation;
-    if (conversation == null) return;
+    if (orchestrator == null || conversation == null) return;
     final turn = conversation.turns.lastOrNull;
     if (turn == null) return;
-    await _orchestrator?.cancel(turn.runId);
+
+    setState(() => _stopping = true);
+    try {
+      await orchestrator.cancel(turn.runId);
+      final run = await orchestrator.snapshot(turn.runId);
+      if (!mounted) return;
+      // 终态还没落盘时保持「取消中…」：期间停止键转圈、不可重复点，
+      // 由 _flushRun 收到 cancelled 时收尾。
+      final settled = run == null || run.phase.isTerminal;
+      setState(() {
+        if (run != null) _runs[run.id] = run;
+        _running = !settled;
+        _stopping = !settled;
+      });
+      if (run != null) _syncTurn(run);
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _stopping = false;
+        _error = '停止失败：$error';
+      });
+    }
   }
 
   /// 任务条上的「继续」：按 runId 恢复那一次运行（没跑完的席位接着跑）。
@@ -1033,7 +1075,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       return;
     }
     setState(() {
-      _busy = true;
+      _submitting = true;
       _error = null;
     });
     _lastBeatAt = DateTime.now();
@@ -1042,7 +1084,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (!mounted) return;
       setState(() {
         if (run != null) _runs[run.id] = run;
-        _busy = run != null && !run.phase.isTerminal;
+        _submitting = false;
+        _running = run != null && !run.phase.isTerminal;
       });
       if (run != null) _syncTurn(run);
     } on Object catch (error) {
@@ -1234,14 +1277,16 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       error: _error == null ? null : _errorRow(_error!),
       composer: CollabComposerSpec(
         controller: _draft,
-        busy: _busy,
+        running: _running,
+        submitting: _submitting,
+        stopping: _stopping,
         hint: conversation != null && conversation.seats.length < 2 ? '先添加至少两位成员' : '向议会提问…',
         onSend: _send,
         onStop: _stop,
         onChanged: _saveDraft,
         enabled: conversation != null,
         sendable: (conversation?.seats.length ?? 0) >= 2 || _drafts.isNotEmpty,
-        leading: AttachButton(onPressed: conversation == null || _busy ? null : _attach),
+        leading: AttachButton(onPressed: conversation == null || _running || _submitting ? null : _attach),
         hasAttachments: _drafts.isNotEmpty,
         tray: _drafts.isEmpty ? null : ComposerTray(items: _drafts, onRemove: _removeDraft),
         trayIdentity: _drafts,
@@ -1282,7 +1327,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     final info = CollabHeaderInfo(
       title: conversation?.displayTitle ?? '议会',
       subtitle: _subtitle(conversation),
-      busy: _busy,
+      busy: _running || _submitting,
       failed: _latestRun(conversation)?.phase == CollabPhase.failed,
       onTitleTap: conversation == null ? null : _rename,
       onNew: _newConversation,
@@ -1492,8 +1537,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       }
       final verdict = run.verdict;
       if (verdict != null) {
-        // 主席裁决就是一条普通的助手消息：同一位主席、同一套正文排版，
-        // 只是垫一层归属底色，并保留结构化的结论/共识/分歧。
+        // 主席裁决就是一条普通的助手消息：同一位主席、同一套 Markdown
+        // 正文与间距。身份只由名字后面那枚小标签表示——不再有专属卡片、
+        // 底色或另一套结构化排版。
         final chair = run.spec.chair;
         final brand = brandOf(chair.provider, chair.model);
         items.add(
@@ -1504,9 +1550,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
             brand: brand,
             model: '${brandLabel(brand)} · ${shortModelName(chair.model)}',
             text: verdict,
-            body: _verdictBody(context, verdict),
             badge: CollabModeBadge(label: '主席裁决', color: Theme.of(context).colorScheme.primary),
-            summary: true,
             animate: animate,
           ),
         );
@@ -1530,79 +1574,6 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       onOffsetChanged: (offset) => ref
           .read(conversationModeProvider.notifier)
           .saveScroll(ConversationMode.council, _hostKey, conversation.id, offset),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // 裁决的结构化渲染
-
-  Widget _verdictBody(BuildContext context, String verdict) {
-    final theme = Theme.of(context);
-    final parsed = parseVerdict(verdict);
-    if (!parsed.isStructured) return MarkdownBody(text: verdict);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (parsed.conclusion case final conclusion?) MarkdownBody(text: conclusion, selectable: false),
-        if (parsed.confidence case final confidence?) ...[const SizedBox(height: 8), _confidenceRow(theme, confidence)],
-        if (parsed.consensus.isNotEmpty) _verdictSection(theme, '共识', parsed.consensus, theme.colorScheme.primary),
-        if (parsed.disagreement.isNotEmpty)
-          _verdictSection(theme, '分歧', parsed.disagreement, theme.colorScheme.tertiary),
-        if (parsed.toVerify.isNotEmpty)
-          _verdictSection(theme, '建议核实', parsed.toVerify, theme.colorScheme.onSurfaceVariant),
-      ],
-    );
-  }
-
-  Widget _confidenceRow(ThemeData theme, Confidence confidence) {
-    final (label, active, color) = switch (confidence) {
-      Confidence.high => ('置信度 高', 3, theme.colorScheme.primary),
-      Confidence.mid => ('置信度 中', 2, theme.colorScheme.tertiary),
-      Confidence.low => ('置信度 低', 1, theme.colorScheme.error),
-    };
-    return Row(
-      children: [
-        Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(width: 8),
-        for (var i = 1; i <= 3; i++)
-          Container(
-            width: 20,
-            height: 4,
-            margin: const EdgeInsets.only(right: 3),
-            decoration: BoxDecoration(
-              color: i <= active ? color : theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _verdictSection(ThemeData theme, String title, List<String> items, Color accent) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 3,
-                height: 12,
-                decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2)),
-              ),
-              const SizedBox(width: 6),
-              Text(title, style: theme.textTheme.labelLarge),
-            ],
-          ),
-          const SizedBox(height: 4),
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(left: 9, top: 2),
-              child: Text('\u00b7 $item', style: theme.textTheme.bodyMedium),
-            ),
-        ],
-      ),
     );
   }
 }

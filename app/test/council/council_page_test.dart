@@ -100,6 +100,51 @@ final class _Driver implements CollabSessionDriver {
   Future<void> cancel(String sessionId) async {}
 }
 
+/// 可控驱动：`runTurn` 挂住不返回，直到 [releaseAll] 或取消。
+///
+/// 「停止键有没有真取消」必须看席位会话收到了什么，不能只看 UI 有没有
+/// 把转圈藏起来。
+final class _GateDriver implements CollabSessionDriver {
+  _GateDriver({this.holdCancel = false});
+
+  /// true：取消请求只记账、不立刻结束席位，用来观察「取消中」这一段。
+  final bool holdCancel;
+  final _gates = <String, Completer<TurnOutcome>>{};
+  final cancelled = <String>[];
+
+  @override
+  Future<String> openSession(SeatSpec seat, {String? workspaceId}) async {
+    final id = 'sess-${seat.id}';
+    _gates.putIfAbsent(id, () => Completer<TurnOutcome>());
+    return id;
+  }
+
+  @override
+  Future<TurnOutcome> runTurn(
+    String sessionId,
+    String text, {
+    Duration? timeout,
+    List<CollabAttachment> attachments = const [],
+  }) => _gates.putIfAbsent(sessionId, () => Completer<TurnOutcome>()).future;
+
+  @override
+  Future<void> cancel(String sessionId) async {
+    cancelled.add(sessionId);
+    if (!holdCancel) _release(sessionId);
+  }
+
+  void releaseAll() {
+    for (final id in _gates.keys.toList()) {
+      _release(id);
+    }
+  }
+
+  void _release(String id) {
+    final gate = _gates[id];
+    if (gate != null && !gate.isCompleted) gate.complete(const TurnOutcome(kind: TurnKind.aborted));
+  }
+}
+
 /// 推进微任务与帧（内存仓库没有真实 IO，几帧就够）。
 Future<void> _settle(WidgetTester tester, {int frames = 12}) async {
   for (var i = 0; i < frames; i++) {
@@ -190,9 +235,7 @@ void main() {
         ModeViewHarness(
           header: header,
           newLabel: '新议会',
-          builder: (chrome) => CouncilModeView(orchestrator: orchestrator, header: header,
-          onChrome: chrome,
-        ),
+          builder: (chrome) => CouncilModeView(orchestrator: orchestrator, header: header, onChrome: chrome),
         ),
         overrides: [
           modelCatalogProvider.overrideWith((ref) => Completer<ModelCatalog?>().future),
@@ -349,5 +392,76 @@ void main() {
     expect(loaded['conv-1']!.seats, hasLength(2));
     expect(loaded['conv-1']!.turns.single.question, '问题');
     expect(loaded['conv-1']!.turns.single.phase, CollabPhase.done.name);
+  });
+
+  // ---------------------------------------------------------------------------
+  // V5.0.1：运行中停止键必须常驻、可点，并且真的取消底层席位。
+  // ---------------------------------------------------------------------------
+
+  testWidgets('运行中草稿非空：停止键仍在，点击真取消本轮', (tester) async {
+    final driver = _GateDriver();
+    final orchestrator = CollabOrchestrator(driver: driver, store: runs);
+    addTearDown(orchestrator.dispose);
+    await _pump(tester, orchestrator, conversations);
+
+    await tester.enterText(find.byType(TextField), '这个方案要不要上线？');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('composer-send')));
+    await _settle(tester, frames: 10);
+    expect(find.byKey(const ValueKey('composer-stop')), findsOneWidget, reason: '运行中必须是停止键');
+
+    // 用户在等待时继续写下一句：停止键不能被草稿挤掉。
+    await tester.enterText(find.byType(TextField), '补充：先看灰度数据');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('composer-stop')), findsOneWidget, reason: '草稿非空也要能停');
+    expect(find.byKey(const ValueKey('composer-send')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('composer-stop')));
+    await _settle(tester, frames: 12);
+
+    // 真的取消了：驱动收到 cancel，run 落到 cancelled。
+    expect(driver.cancelled, isNotEmpty, reason: '必须调到席位会话的 cancel');
+    final turn = conversations.conversations.values.expand((c) => c.turns).last;
+    expect(runs.runs[turn.runId]?.phase, CollabPhase.cancelled);
+
+    // 草稿与发送键都回来了。
+    expect(find.text('补充：先看灰度数据'), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer-send')), findsOneWidget);
+  });
+
+  testWidgets('停止请求发出后：转圈、禁止重复点', (tester) async {
+    final driver = _GateDriver(holdCancel: true);
+    final orchestrator = CollabOrchestrator(driver: driver, store: runs);
+    addTearDown(orchestrator.dispose);
+    await _pump(tester, orchestrator, conversations);
+
+    await tester.enterText(find.byType(TextField), '跑一轮');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('composer-send')));
+    await _settle(tester, frames: 10);
+
+    await tester.tap(find.byKey(const ValueKey('composer-stop')));
+    await _settle(tester, frames: 4);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('composer-stop')),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+      reason: '取消没落地前，停止键要明确显示「正在取消」',
+    );
+
+    // 再点一次不会再发一次取消请求。
+    final calls = driver.cancelled.length;
+    await tester.tap(find.byKey(const ValueKey('composer-stop')), warnIfMissed: false);
+    await _settle(tester, frames: 4);
+    expect(driver.cancelled.length, calls, reason: '停止中的按钮不能再发一次取消');
+
+    // 让取消落地：run 终态、回到发送态。
+    driver.releaseAll();
+    await _settle(tester, frames: 12);
+    final turn = conversations.conversations.values.expand((c) => c.turns).last;
+    expect(runs.runs[turn.runId]?.phase, CollabPhase.cancelled);
+    expect(find.byKey(const ValueKey('composer-send')), findsOneWidget);
   });
 }

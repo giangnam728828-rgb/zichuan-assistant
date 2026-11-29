@@ -62,7 +62,6 @@ class ConversationAssistantMessage extends StatelessWidget {
     this.body,
     this.model,
     this.badge,
-    this.summary = false,
     this.status,
     this.statusColor,
     this.failed = false,
@@ -99,9 +98,6 @@ class ConversationAssistantMessage extends StatelessWidget {
 
   /// 切回一条已有会话时传 false：历史消息不重播进场。
   final bool animate;
-
-  /// 主席裁决 / 主管汇总：独立一条助手消息，但垫一层归属底色。
-  final bool summary;
 
   @override
   Widget build(BuildContext context) {
@@ -201,16 +197,9 @@ class ConversationAssistantMessage extends StatelessWidget {
         ),
       ),
     );
-    if (!summary) return content;
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.28),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.primary.withValues(alpha: 0.16)),
-      ),
-      child: content,
-    );
+    // 主席裁决 / 主管汇总就是这一条普通助手消息：不再套专属底色与边框。
+    // 身份只由名字后面那枚小标签表示，正文排版与普通回答完全一致。
+    return content;
   }
 }
 
@@ -251,7 +240,9 @@ class ConversationComposer extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onSend,
-    required this.busy,
+    required this.running,
+    required this.submitting,
+    this.stopping = false,
     this.hint = '说点什么',
     this.onStop,
     this.leading,
@@ -264,7 +255,16 @@ class ConversationComposer extends StatefulWidget {
 
   final TextEditingController controller;
   final VoidCallback onSend;
-  final bool busy;
+
+  /// 模型确实正在执行：停止键按这个显示。
+  final bool running;
+
+  /// 正在提交新消息 / 准备附件：只锁发送，不锁停止。
+  final bool submitting;
+
+  /// 已经点过停止，正在等取消结果：键转圈、禁止重复点。
+  final bool stopping;
+
   final String hint;
   final VoidCallback? onStop;
   final Widget? leading;
@@ -317,8 +317,14 @@ class _ConversationComposerState extends State<ConversationComposer> {
     return Composer(
       controller: widget.controller,
       connected: widget.enabled,
-      running: widget.busy,
-      busy: widget.busy,
+      // 三种状态分开传：运行（决定停止键显不显示）、提交（锁发送）、
+      // 停止中（转圈防重复），不再用一个 busy 同时顶三件事。
+      running: widget.running,
+      busy: widget.submitting,
+      stopping: widget.stopping,
+      // 协作模式：只要本轮在跑，草稿和附件都挤不掉停止键；提交锁也不拦停止。
+      stopWithDraft: true,
+      stopWhileBusy: true,
       sessionReady: widget.enabled,
       // 成员不足时输入栏照常可用，只让发送键不亮（方案 8.3）。
       sendable: widget.sendable,

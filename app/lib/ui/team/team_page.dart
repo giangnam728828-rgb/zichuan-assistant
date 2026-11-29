@@ -121,7 +121,11 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   CollabApprovalInbox? _inbox;
   TeamState? _team;
   bool _loading = true;
-  bool _busy = false;
+  /// 正在提交新消息 / 恢复运行：只锁发送，不锁停止。
+  bool _submitting = false;
+
+  /// 已经点过停止：等取消结果期间禁止重复点。
+  bool _stopping = false;
   String? _error;
 
   /// S7：最后一次收到真实事件的时间；副标题据此显示「已等待 N 秒」。
@@ -667,7 +671,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     final text = _draft.text.trim();
     final sending = _drafts;
     // S6：只有附件、没有正文也允许发送。
-    if (team == null || (text.isEmpty && sending.isEmpty) || _busy || team.running.isNotEmpty) return;
+    if (team == null || (text.isEmpty && sending.isEmpty) || _submitting || team.running.isNotEmpty) return;
     if (team.teammates.length < 2) {
       setState(() => _error = '团队至少需要两位队友，先去成员管理里加两位。');
       return;
@@ -690,7 +694,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     ref.read(conversationModeProvider.notifier).clearDraft(ConversationMode.team, _hostKey, team.id);
     _lastBeatAt = DateTime.now();
     setState(() {
-      _busy = true;
+      _submitting = true;
       _error = preflight.notes.isEmpty ? null : preflight.notes.first;
     });
     _armWaitTicker();
@@ -743,7 +747,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       if (mounted) {
         setState(() {
           _error = '$error';
-          _busy = false;
+          _submitting = false;
         });
         // 发送失败：把话与附件都放回输入框，不丢字、不丢文件。
         if (_draft.text.isEmpty) {
@@ -754,7 +758,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
         if (_drafts.isEmpty) setState(() => _drafts = sending);
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _submitting = false);
       _invalidateHistory();
     }
   }
@@ -766,14 +770,14 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       setState(() => _error = '还没连上引擎，稍等一下再继续。');
       return;
     }
-    setState(() => _busy = true);
+    setState(() => _submitting = true);
     _lastBeatAt = DateTime.now();
     try {
       await orchestrator.resumeRun(team.id);
     } on Object catch (error) {
       if (mounted) setState(() => _error = '$error');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -811,10 +815,34 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('已复制消息编号 $id')));
   }
 
+  /// 停止这一轮。
+  ///
+  /// 团队侧 `cancel` 是**真取消**：清调度队列、取消子会话、把未完成任务标
+  /// 取消、已完成的成果保留，并落盘一条系统消息。这里只负责把 UI 状态
+  /// 跟它对齐——运行中始终可点、点一次就进入「取消中…」、完成后回发送态。
   Future<void> _stop() async {
+    if (_stopping) return;
     final team = _team;
-    if (team == null) return;
-    await _orchestrator?.cancel(team.id);
+    final orchestrator = _orchestrator;
+    if (team == null || orchestrator == null) return;
+
+    setState(() => _stopping = true);
+    try {
+      await orchestrator.cancel(team.id);
+      final next = await orchestrator.load(team.id);
+      if (!mounted) return;
+      setState(() {
+        if (next != null) _team = next;
+        _stopping = false;
+      });
+      if (next != null) _armWaitTicker();
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _stopping = false;
+        _error = '停止失败：$error';
+      });
+    }
   }
 
   Future<void> _respond(String eventId, ApprovalDecision decision) async {
@@ -1126,7 +1154,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       composer: CollabComposerSpec(
         controller: _draft,
         // 后台还有队友在答（切走再回来）：仍显示停止键，不能重复发。
-        busy: _busy || (team?.running.isNotEmpty ?? false),
+        running: team?.running.isNotEmpty ?? false,
+        submitting: _submitting,
+        stopping: _stopping,
         hint: '给团队发送消息…',
         onSend: _send,
         onStop: _stop,
@@ -1146,7 +1176,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
 
   /// 运行中每秒刷新副标题里的等待秒数；没有队友在跑就停。
   void _armWaitTicker() {
-    final running = _busy || (_team?.running.isNotEmpty ?? false);
+    final running = _submitting || (_team?.running.isNotEmpty ?? false);
     if (!running) {
       _waitTicker?.cancel();
       _waitTicker = null;
@@ -1154,7 +1184,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     }
     _waitTicker ??= Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
-      if (!_busy && (_team?.running.isEmpty ?? true)) {
+      if (!_submitting && (_team?.running.isEmpty ?? true)) {
         _waitTicker?.cancel();
         _waitTicker = null;
         return;
@@ -1174,7 +1204,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       subtitle:
           ['${team?.teammates.length ?? 0} 位队友', if (team?.lead case final lead?) '主管 ${lead.name}'].join(' · ') +
           (running && waited >= 8 ? ' · 已等待 $waited 秒' : ''),
-      busy: _busy || running,
+      busy: _submitting || running,
       onTitleTap: team == null ? null : _rename,
       onNew: _newTeam,
       actions: [
@@ -1242,7 +1272,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   Widget _composerLeading(TeamState? team) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      AttachButton(onPressed: team == null || _busy ? null : _attach),
+      AttachButton(onPressed: team == null || _submitting ? null : _attach),
       if (team != null && team.teammates.isNotEmpty)
         PopupMenuButton<Teammate>(
           key: const ValueKey('team-mention'),
@@ -1406,7 +1436,6 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     final handoff = msg.handoffTo == null ? null : team.mate(msg.handoffTo!);
     final text = handoff == null ? msg.text : '${msg.text}\n\n> 交给 ${handoff.name} 接着做';
     final brand = mate == null ? ModelBrand.other : brandOf(mate.provider, mate.model);
-    final summary = team.run?.summary.trim();
     return TranscriptMessageItem(
       id: 'team-msg-${msg.id}',
       authorId: mate?.id ?? msg.teammateId ?? 'team',
@@ -1420,8 +1449,6 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       reasoning: msg.reasoning,
       tools: msg.tools,
       onNameTap: mate == null ? null : () => _openMateInfo(team, mate.id),
-      // 主管最后那段就是这一轮的汇总：独立一条，垫一层归属底色。
-      summary: summary != null && summary.isNotEmpty && summary == msg.text.trim(),
     );
   }
 }

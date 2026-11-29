@@ -78,7 +78,6 @@ class CollabMessage extends StatelessWidget {
     this.toolName = '',
     this.waitingSince,
     this.trailing,
-    this.summary = false,
     this.animate = true,
   });
 
@@ -88,9 +87,6 @@ class CollabMessage extends StatelessWidget {
 
   /// 结构化正文（主席裁决卡）：给了就不再用 [text] 画 Markdown。
   final Widget? body;
-
-  /// 主席裁决 / 主管汇总：独立一条助手消息，垫一层归属底色。
-  final bool summary;
 
   /// 「DeepSeek · V4 Pro」这一行；空则只显示品牌名。
   final String? model;
@@ -162,7 +158,6 @@ class CollabMessage extends StatelessWidget {
       name: name,
       text: text,
       body: body,
-      summary: summary,
       model: config,
       badge: trailing,
       status: status,
@@ -351,7 +346,9 @@ class CollabComposer extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onSend,
-    required this.busy,
+    required this.running,
+    this.submitting = false,
+    this.stopping = false,
     this.hint = '说点什么',
     this.onStop,
     this.leading,
@@ -364,7 +361,15 @@ class CollabComposer extends StatelessWidget {
 
   final TextEditingController controller;
   final VoidCallback onSend;
-  final bool busy;
+
+  /// 本轮正在执行：停止键常驻，不受草稿与附件影响。
+  final bool running;
+
+  /// 正在提交/准备附件：只锁发送。
+  final bool submitting;
+
+  /// 已经请求停止：转圈、禁止重复点。
+  final bool stopping;
   final String hint;
   final VoidCallback? onStop;
   final Widget? leading;
@@ -385,7 +390,9 @@ class CollabComposer extends StatelessWidget {
     return ConversationComposer(
       controller: controller,
       onSend: onSend,
-      busy: busy,
+      running: running,
+      submitting: submitting,
+      stopping: stopping,
       hint: hint,
       onStop: onStop,
       leading: leading,

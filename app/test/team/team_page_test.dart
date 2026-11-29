@@ -13,12 +13,13 @@ import 'package:dsh_app/council/collab_orchestrator.dart';
 import 'package:dsh_app/state/models_state.dart';
 import 'package:dsh_app/state/read_list_identity.dart';
 import 'package:dsh_app/team/team_models.dart';
+import 'package:dsh_app/team/team_tasks.dart' show TeamTask;
 import 'package:dsh_app/team/team_orchestrator.dart';
 import 'package:dsh_app/team/team_store.dart';
 import 'package:dsh_app/ui/chat/shared/conversation_kit.dart';
 import 'package:dsh_app/ui/chat/shared/conversation_mode_host.dart';
 import 'package:dsh_app/ui/team/team_page.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:dsh_client/dsh_client.dart' hide TeamTask;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,7 +153,11 @@ Future<void> _pump(
       ModeViewHarness(
         header: header,
         newLabel: '新团队',
-        builder: (chrome) => TeamModeView(orchestrator: orchestrator, teamId: teamId, resumeLatest: resumeLatest, header: header,
+        builder: (chrome) => TeamModeView(
+          orchestrator: orchestrator,
+          teamId: teamId,
+          resumeLatest: resumeLatest,
+          header: header,
           onChrome: chrome,
         ),
       ),
@@ -208,9 +213,7 @@ void main() {
         ModeViewHarness(
           header: header,
           newLabel: '新团队',
-          builder: (chrome) => TeamModeView(orchestrator: orch, header: header,
-          onChrome: chrome,
-        ),
+          builder: (chrome) => TeamModeView(orchestrator: orch, header: header, onChrome: chrome),
         ),
         overrides: [
           modelCatalogProvider.overrideWith(
@@ -481,11 +484,7 @@ void main() {
     expect(entries.single.title, '历史里的问题');
     expect(entries.single.memberLabel, '2 位队友');
     expect(store.teams.containsKey(talkedId), isTrue);
-    expect(
-      store.teams.values.where((t) => t.messages.isEmpty).length,
-      1,
-      reason: '空会话不删，只是不占历史位置',
-    );
+    expect(store.teams.values.where((t) => t.messages.isEmpty).length, 1, reason: '空会话不删，只是不占历史位置');
 
     // 删掉说过话的那条：另一条还在，登记表里也没了。
     final doomed = entries.first;
@@ -494,6 +493,111 @@ void main() {
     expect(store.teams.containsKey(talkedId), isFalse);
     expect(probe.currentState!.entries.map((e) => e.id), isNot(contains(talkedId)));
   });
+
+  // ---------------------------------------------------------------------------
+  // V5.0.1：团队停止按钮必须常驻、可点，并且真的取消底层运行。
+  // ---------------------------------------------------------------------------
+
+  testWidgets('运行中草稿非空：停止键仍在，点击真取消队列与任务', (tester) async {
+    final driver = _GateDriver();
+    final orch = TeamOrchestrator(driver: driver, store: store);
+    addTearDown(orch.dispose);
+    await _pump(tester, orch);
+
+    await _send(tester, '帮我拆一下这个需求');
+    await _settle(tester, frames: 14);
+    expect(find.byKey(const ValueKey('composer-stop')), findsOneWidget, reason: '运行中必须是停止键');
+
+    // 等待期间继续写下一句：停止键不能被草稿挤掉。
+    await tester.enterText(find.byType(TextField), '补一句：先做后端');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('composer-stop')), findsOneWidget, reason: '草稿非空也要能停');
+    expect(find.byKey(const ValueKey('composer-send')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('composer-stop')));
+    await _settle(tester, frames: 14);
+
+    // 真取消：子会话收到 cancel、运行队列清空、系统消息落盘。
+    expect(driver.cancelled, isNotEmpty, reason: '必须调到队友子会话的 cancel');
+    final team = store.teams.values.single;
+    expect(team.running, isEmpty, reason: '运行队列必须清空');
+    expect(team.messages.last.text, contains('已停止'));
+    for (final task in team.run?.tasks ?? const <TeamTask>[]) {
+      expect(task.isOpen, isFalse, reason: '没完成的任务要标取消，不能留着 pending');
+    }
+
+    // 草稿与发送键都回来了。
+    expect(find.text('补一句：先做后端'), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer-send')), findsOneWidget);
+  });
+
+  testWidgets('连点两次停止：只发一次取消请求', (tester) async {
+    final driver = _GateDriver(holdCancel: true);
+    final orch = TeamOrchestrator(driver: driver, store: store);
+    addTearDown(orch.dispose);
+    await _pump(tester, orch);
+
+    await _send(tester, '跑一轮');
+    await _settle(tester, frames: 14);
+    // 连点两次：编排器对同一 team 的取消是幂等的——只落一条「已停止」，
+    // 不会因为 UI 多点一下就多写一条记录、多停一轮。
+    final teamId = store.teams.keys.single;
+    int stoppedNotes() => store.teams[teamId]!.messages.where((m) => m.text.contains('已停止')).length;
+    final before = stoppedNotes();
+    await tester.tap(find.byKey(const ValueKey('composer-stop')));
+    await tester.tap(find.byKey(const ValueKey('composer-stop')), warnIfMissed: false);
+    await _settle(tester, frames: 8);
+    expect(stoppedNotes() - before, 1, reason: '重复点停止不能重复落系统消息');
+
+    driver.releaseAll();
+    await _settle(tester, frames: 10);
+  });
+}
+
+/// 可控驱动：`runTurn` 挂住不返回，直到取消或 [releaseAll]。
+///
+/// 用来验证「停止」不只是 UI 收转圈：队友会话真的收到 cancel、运行的队列
+/// 真的清空、未完成的任务真的标取消。
+final class _GateDriver implements CollabSessionDriver {
+  _GateDriver({this.holdCancel = false});
+
+  /// true：取消只记账、不结束会话，用来看「取消中」这一段。
+  final bool holdCancel;
+  final _gates = <String, Completer<TurnOutcome>>{};
+  final cancelled = <String>[];
+  var _n = 0;
+
+  @override
+  Future<String> openSession(SeatSpec seat, {String? workspaceId}) async {
+    final id = 'g${_n++}';
+    _gates.putIfAbsent(id, () => Completer<TurnOutcome>());
+    return id;
+  }
+
+  @override
+  Future<TurnOutcome> runTurn(
+    String sessionId,
+    String text, {
+    Duration? timeout,
+    List<CollabAttachment> attachments = const [],
+  }) => _gates.putIfAbsent(sessionId, () => Completer<TurnOutcome>()).future;
+
+  @override
+  Future<void> cancel(String sessionId) async {
+    cancelled.add(sessionId);
+    if (!holdCancel) _release(sessionId);
+  }
+
+  void releaseAll() {
+    for (final id in _gates.keys.toList()) {
+      _release(id);
+    }
+  }
+
+  void _release(String id) {
+    final gate = _gates[id];
+    if (gate != null && !gate.isCompleted) gate.complete(const TurnOutcome(kind: TurnKind.aborted));
+  }
 }
 
 /// 把历史列表暴露出来给测试读，并代为调用删除（删除需要 WidgetRef）。

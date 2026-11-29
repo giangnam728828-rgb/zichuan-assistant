@@ -62,7 +62,7 @@ void main() {
           tester,
           CollabComposer(
             controller: controller,
-            busy: false,
+            running: false,
             onSend: () {},
             onStop: () {},
           ),
@@ -92,7 +92,7 @@ void main() {
         tester,
         CollabComposer(
           controller: controller,
-          busy: true,
+          running: true,
           onSend: () {},
           onStop: () {},
         ),
@@ -112,7 +112,7 @@ void main() {
         tester,
         CollabComposer(
           controller: controller,
-          busy: false,
+          running: false,
           onSend: () {},
           hasAttachments: true,
           tray: const SizedBox(key: ValueKey('tray-probe'), height: 36, width: double.infinity),

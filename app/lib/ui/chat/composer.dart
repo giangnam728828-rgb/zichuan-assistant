@@ -53,6 +53,8 @@ class Composer extends StatefulWidget {
     this.groupId = EditableText,
     this.busy = false,
     this.stopping = false,
+    this.stopWithDraft = false,
+    this.stopWhileBusy = false,
     this.sessionReady = true,
     this.accessory,
     this.leading,
@@ -94,6 +96,18 @@ class Composer extends StatefulWidget {
 
   /// Stop was asked for: the stop key turns busy until the turn ends.
   final bool stopping;
+
+  /// 运行中即使草稿非空也保留停止键。
+  ///
+  /// 普通聊天保持「有字就是发送键」的老手感：正在写追问时按下去应该是发出去。
+  /// 议会/团队反过来——运行期间停止优先，草稿再多也不能把停止键挤掉。
+  final bool stopWithDraft;
+
+  /// 停止键不受 [busy] 限制。
+  ///
+  /// 普通聊天沿用它挡住重复提交；协作模式里 [busy] 表示「提交/准备附件」，
+  /// 不该连带把「取消本轮」也锁死。
+  final bool stopWhileBusy;
 
   /// Ordinary send/stop controls require an applied session snapshot.
   final bool sessionReady;
@@ -239,8 +253,15 @@ class _ComposerState extends State<Composer> {
     widget.onSend();
   }
 
+  /// 停止键这一刻能不能按。
+  ///
+  /// 与 build 里的 `stopOk` 是同一个判据：提交锁只在普通聊天里拦停止；
+  /// 协作模式（`stopWhileBusy`）运行期间必须停得掉。
+  bool get _canStop =>
+      widget.connected && widget.sessionReady && !widget.stopping && (widget.stopWhileBusy || !widget.busy);
+
   void _stop() {
-    if (!widget.connected || !widget.sessionReady || widget.busy || widget.stopping) return;
+    if (!_canStop) return;
     HapticFeedback.mediumImpact();
     widget.onStop();
   }
@@ -275,7 +296,7 @@ class _ComposerState extends State<Composer> {
       _lastEscape = null;
       return KeyEventResult.ignored;
     }
-    if (!widget.sessionReady || !widget.connected || widget.busy || widget.stopping) {
+    if (!widget.sessionReady || !widget.connected || !_canStop) {
       _lastEscape = null;
       return KeyEventResult.handled;
     }
@@ -389,14 +410,17 @@ class _ComposerState extends State<Composer> {
             final phase = voice?.phase ?? VoicePhase.idle;
             final dictating = phase == VoicePhase.listening || phase == VoicePhase.transcribing;
             final empty = _draftEmpty.value && !widget.hasAttachments;
-            final showStop = widget.running && empty && !dictating;
+            // 协作模式（stopWithDraft）：运行期间停止键始终在，草稿与附件都
+            // 挤不掉它；普通聊天仍旧「有字就是发送键」。
+            final showStop = widget.running && !dictating && (widget.stopWithDraft || empty);
             final showMic = !dictating && !showStop && empty && !widget.busy && (voice?.available ?? false);
-            final enabled =
+            final sendOk =
                 !widget.busy &&
                 widget.connected &&
                 widget.sessionReady &&
                 widget.sendable &&
-                (showStop || !empty || widget.sendWhenEmpty);
+                (!empty || widget.sendWhenEmpty);
+            final stopOk = widget.connected && widget.sessionReady && !widget.stopping && (widget.stopWhileBusy || !widget.busy);
             final emptySend = empty && widget.sendWhenEmpty && !showStop && !showMic && !dictating;
             final waiting = widget.waiting || widget.waitHint != null;
             final hint = switch (phase) {
@@ -430,7 +454,7 @@ class _ComposerState extends State<Composer> {
               mode = _KeyMode.send;
             }
             final keyBusy =
-                widget.busy ||
+                (mode == _KeyMode.send && widget.busy) ||
                 (showStop && widget.stopping) ||
                 phase == VoicePhase.transcribing ||
                 phase == VoicePhase.starting;
@@ -503,9 +527,10 @@ class _ComposerState extends State<Composer> {
               enabled: switch (mode) {
                 _KeyMode.mic => true,
                 _KeyMode.stopVoice => phase == VoicePhase.listening,
-                _ => enabled,
+                _KeyMode.stopRun => stopOk,
+                _ => sendOk,
               },
-              onLongPress: mode != _KeyMode.send || !enabled ? null : widget.onSendOptions,
+              onLongPress: mode != _KeyMode.send || !sendOk ? null : widget.onSendOptions,
               onTap: () {
                 switch (mode) {
                   case _KeyMode.stopRun:
@@ -798,7 +823,9 @@ class _SendButtonState extends State<_SendButton> {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final fluid = AppMotion.fluid(context);
-    final enabled = widget.enabled && !widget.busy;
+    // 可用性完全由外部按模式算好（发送锁 / 停止锁是两条判据）；这里的
+    // [busy] 只表示「这一格正在转圈」。
+    final enabled = widget.enabled;
     final mode = widget.mode;
     final mic = mode == _KeyMode.mic || widget.quiet;
     final active = enabled || widget.busy;

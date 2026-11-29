@@ -127,7 +127,9 @@ class CollabComposerSpec {
   const CollabComposerSpec({
     required this.controller,
     required this.onSend,
-    required this.busy,
+    this.running = false,
+    this.submitting = false,
+    this.stopping = false,
     this.hint = '说点什么',
     this.onStop,
     this.leading,
@@ -141,7 +143,16 @@ class CollabComposerSpec {
 
   final TextEditingController controller;
   final VoidCallback onSend;
-  final bool busy;
+
+  /// 本轮正在执行：停止键常驻。
+  final bool running;
+
+  /// 正在提交新消息 / 准备附件：只锁发送。
+  final bool submitting;
+
+  /// 已经请求停止：转圈防重复。
+  final bool stopping;
+
   final String hint;
   final VoidCallback? onStop;
   final Widget? leading;
@@ -157,7 +168,9 @@ class CollabComposerSpec {
   bool sameAs(CollabComposerSpec? other) =>
       other != null &&
       identical(other.controller, controller) &&
-      other.busy == busy &&
+      other.running == running &&
+      other.submitting == submitting &&
+      other.stopping == stopping &&
       other.hint == hint &&
       other.enabled == enabled &&
       other.sendable == sendable &&
@@ -170,7 +183,9 @@ class CollabComposerSpec {
 
   Widget build() => CollabComposer(
     controller: controller,
-    busy: busy,
+    running: running,
+    submitting: submitting,
+    stopping: stopping,
     hint: hint,
     onSend: onSend,
     onStop: onStop,
@@ -321,7 +336,7 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
             chrome.composer ??
             CollabComposerSpec(
               controller: _drafts[mode]!,
-              busy: true,
+              submitting: true,
               enabled: false,
               sendable: false,
               hint: '正在打开…',
