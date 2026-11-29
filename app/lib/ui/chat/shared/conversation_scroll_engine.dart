@@ -136,6 +136,46 @@ class ConversationViewportGeometry {
   int get hashCode => Object.hash(viewport, anchorPixels, bottomPad);
 }
 
+/// 三种模式共用的聊天视口几何（普通聊天 / 议会 / 团队同一套数字）。
+///
+/// 以前这些数各写一份：普通聊天 `bottomInset + 8`、协作时间线在反向段末尾
+/// 塞一个 14dp 的 spacer、锚点固定 1.0。数值碰巧接近，但公式不同——改一处
+/// 另一处不会跟着动，慢慢就漂开了。现在只在这里定义：
+///
+/// - 底部留白 = 呼吸 + 宠物抬头空间（消息区已经裁在输入栏上方，不再加
+///   输入栏高度）；
+/// - 锚点 = 视口高度减去底部留白后的比例，锚点像素就是「最后一条消息的
+///   底边」；
+/// - 「回到底部」键贴在锚点下方再 12dp；
+/// - 顶部渐隐 = 顶栏高度 + 16dp。
+abstract final class ConversationViewportMetrics {
+  /// 消息区底与输入栏上沿之间的空隙。
+  static const gap = 6.0;
+
+  /// 列表末尾再留的一小段：最后一行不贴着渐隐边。
+  static const tail = 8.0;
+
+  /// 底部呼吸（空隙 + 尾巴）。
+  static const breathing = gap + tail;
+
+  /// 顶部渐隐从顶栏下沿再往下延伸的一段。
+  static const topFadeExtra = 16.0;
+
+  /// 底部留白：呼吸 + 宠物抬头空间（没有宠物时为 0）。
+  static double bottomPad({double breathingRoom = breathing, double headroom = 0}) =>
+      breathingRoom + headroom;
+
+  /// 锚点比例：锚点像素 = 视口高度 − 底部留白。
+  static double anchorFor({required double viewport, required double bottomPad}) =>
+      viewport <= 0 ? 1.0 : ((viewport - bottomPad) / viewport).clamp(0.0, 1.0);
+
+  /// 「回到底部」键离底的距离：输入栏上沿再上 12dp。
+  static double jumpBottomFor({double gap = gap}) => gap + 12;
+
+  /// 顶栏下沿对应的渐隐长度。
+  static double topFadeFor(double topInset) => topInset + topFadeExtra;
+}
+
 /// 聊天滚动引擎。三种会话各持一份，行为完全相同。
 ///
 /// 生命周期：在 `State.initState` 里 `ConversationScrollEngine(vsync: this)`，

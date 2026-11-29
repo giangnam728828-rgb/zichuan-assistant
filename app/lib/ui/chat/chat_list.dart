@@ -777,8 +777,11 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
           // stops clear of it (0 without a pet).
           final bottomPad = widget.bottomExtent != null
               ? composerHeight + ConversationScrollEngine.fadeTail + headroom
-              : widget.bottomInset + AppSpace.sm + headroom;
-          final anchor = viewport <= 0 ? 1.0 : ((viewport - bottomPad) / viewport).clamp(0.0, 1.0);
+              : ConversationViewportMetrics.bottomPad(
+                  breathingRoom: widget.bottomInset + AppSpace.sm,
+                  headroom: headroom,
+                );
+          final anchor = ConversationViewportMetrics.anchorFor(viewport: viewport, bottomPad: bottomPad);
           final anchorPixels = viewport * anchor;
           _anchorPixels = anchorPixels;
           _lastViewport = viewport;

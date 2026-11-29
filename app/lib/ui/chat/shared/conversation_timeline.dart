@@ -145,8 +145,8 @@ class ConversationTimeline extends StatefulWidget {
   /// 贴底判定容差：小于这个距离就算用户在底部。
   static const pinnedTolerance = 48.0;
 
-  /// 最后一行与视口下沿之间的呼吸位。
-  static const bottomGap = 14.0;
+  /// 最后一行与视口下沿之间的呼吸位（与普通聊天同一个来源）。
+  static const bottomGap = ConversationViewportMetrics.breathing;
 
   /// 顶部渐隐：只覆盖顶栏底边下面这一小段。
   static const defaultTopFade = 14.0;

@@ -137,7 +137,12 @@ class DshColors extends ThemeExtension<DshColors> {
   final List<Color> toolContainers;
   final List<Color> onToolContainers;
 
-  static DshColors of(BuildContext context) => Theme.of(context).extension<DshColors>()!;
+  /// 主题没注册扩展时（组件级测试、被裁剪的宿主）回退到当前亮度的默认色板，
+  /// 而不是抛空指针。所有业务代码仍然走 [of]，只是不再整页崩掉。
+  static DshColors of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<DshColors>() ?? (theme.brightness == Brightness.dark ? dark : light);
+  }
 
   /// [accent] 配色下的一套:语义色、ANSI、身份色、工具色原样不动(色相本身
   /// 就是语义);中性的那几格 —— 三级 / 禁用文字、代码井、行号、diff 标题 ——

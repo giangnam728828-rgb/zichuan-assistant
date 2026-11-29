@@ -13,14 +13,19 @@
 // - 展开思考 / 工具详情只改这一条的高度，不重播整条入场动画，也不抢滚动；
 // - 每条会话独立保存阅读位置，从别的页面回来接着看（不强行跳到底部）。
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../council/collab_models.dart';
 import '../model_brand_mark.dart';
 import '../../collab/collab_kit.dart';
+import '../../theme/edge_fade.dart';
+import '../../theme/shapes.dart';
 import '../widgets/thinking_pill.dart';
 import 'conversation_kit.dart';
 import 'conversation_scroll_engine.dart';
+import 'conversation_workspace.dart';
 
 /// 一条消息记录。渲染无关：议会/团队负责把业务状态翻译成它。
 sealed class ConversationTranscriptItem {
@@ -67,7 +72,6 @@ final class TranscriptMessageItem extends ConversationTranscriptItem {
     this.toolName = '',
     this.waitingSince,
     this.onNameTap,
-    this.summary = false,
     this.animate = true,
   });
 
@@ -119,9 +123,6 @@ final class TranscriptMessageItem extends ConversationTranscriptItem {
   /// 点名字看成员资料（团队模式）。
   final VoidCallback? onNameTap;
 
-  /// 主席裁决 / 主管汇总：作为一条独立助手消息，但带一层归属底色。
-  final bool summary;
-
   final bool animate;
 }
 
@@ -160,9 +161,10 @@ class ConversationTranscript extends StatefulWidget {
     this.empty,
     this.initialOffset,
     this.onOffsetChanged,
-    this.topFade = ConversationTimelineMetrics.topFade,
+    this.topFade = ConversationViewportMetrics.topFadeExtra,
     this.padding = const EdgeInsets.fromLTRB(0, 4, 0, 0),
-    this.bottomGap = ConversationTimelineMetrics.bottomGap,
+    this.headroom = 0,
+    this.showJump = true,
     this.topSlivers = const [],
   });
 
@@ -176,24 +178,22 @@ class ConversationTranscript extends StatefulWidget {
   final double? initialOffset;
   final ValueChanged<double>? onOffsetChanged;
 
+  /// 顶部渐隐（视口已经裁在顶栏下方时用默认值；铺满整屏时传顶栏高度 + 16）。
   final double topFade;
+
   final EdgeInsets padding;
-  final double bottomGap;
+
+  /// 宠物站在输入栏上沿时多让出的高度（没有宠物为 0）。
+  final double headroom;
+
+  /// 是否显示「回到底部」键（与普通聊天同一颗、同一个位置公式）。
+  final bool showJump;
 
   /// 列表最上方额外的 sliver（例如「正在恢复更早的回合」）。
   final List<Widget> topSlivers;
 
   @override
   State<ConversationTranscript> createState() => _ConversationTranscriptState();
-}
-
-/// 与普通聊天共用的几个尺度。
-abstract final class ConversationTimelineMetrics {
-  /// 顶部渐隐：正文真正滑进顶栏覆盖带才淡。
-  static const topFade = 14.0;
-
-  /// 最后一条与输入栏之间的呼吸位。
-  static const bottomGap = 14.0;
 }
 
 class _ConversationTranscriptState extends State<ConversationTranscript> with SingleTickerProviderStateMixin {
@@ -259,20 +259,28 @@ class _ConversationTranscriptState extends State<ConversationTranscript> with Si
       _restored = true;
       // 恢复一条已有会话：历史消息直接站在原位，不重播入场。
       _seen.addAll(items.map((item) => item.id));
-      _engine.restore(widget.initialOffset);
+      // 0 是旧几何下的「贴底」（那时 bottomPad = 0）：按「没存过」处理，
+      // 直接回到最新一条；存过中间位置的照旧恢复。
+      final offset = widget.initialOffset;
+      _engine.restore(offset == null || offset <= 0 ? null : offset);
     } else {
       _engine.onRowsChanged(_oldLength, items.length);
     }
     _oldLength = items.length;
 
-    return LayoutBuilder(
+    // 输入栏实测高度（ConversationWorkspace 量的）在这里被消费：高度一变
+    // 视口就变，几何跟着重算并保持贴底。底部留白**不再**叠加输入栏高度——
+    // 消息区已经裁在输入栏上方，再加一次会把最后一条顶到半空。
+    final composerInset = ConversationComposerInset.maybeOf(context);
+    Widget buildList() => LayoutBuilder(
       builder: (context, constraints) {
         final viewport = constraints.maxHeight;
-        // 底部呼吸位是反向段里的最后一项（见下面的 SliverList），不占锚点。
-        const bottomPad = 0.0;
-        const anchor = 1.0;
+        // 与普通聊天同一个公式：底部呼吸 + 宠物抬头空间。
+        final bottomPad = ConversationViewportMetrics.bottomPad(headroom: widget.headroom);
+        final anchor = ConversationViewportMetrics.anchorFor(viewport: viewport, bottomPad: bottomPad);
+        final anchorPixels = viewport * anchor;
         _engine.updateGeometry(
-          ConversationViewportGeometry(viewport: viewport, anchorPixels: viewport * anchor, bottomPad: bottomPad),
+          ConversationViewportGeometry(viewport: viewport, anchorPixels: anchorPixels, bottomPad: bottomPad),
         );
 
         return ConversationViewport(
@@ -280,21 +288,24 @@ class _ConversationTranscriptState extends State<ConversationTranscript> with Si
           center: _centerKey,
           anchor: anchor,
           topFade: widget.topFade,
-          jumpBottom: bottomPad + 10,
-          // 协作消息没有可选的代码块焦点：拖动就收键盘（与 v4.x 一致）。
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          // 与普通聊天同一套渐隐：底部软边、顶部遮挡、贴边不拉伸。
+          bottom: const AlwaysStoppedAnimation<double>(0),
+          bottomTail: EdgeFade.defaultBottomTail,
+          overscrollDisabled: true,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+          jumpBottom: ConversationViewportMetrics.jumpBottomFor(),
+          jumpRight: math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2) + AppSpace.floatInset,
+          showJump: widget.showJump,
           slivers: [
             ...widget.topSlivers,
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(widget.padding.left, 0, widget.padding.right, 0),
-              // 反向段：i = 0 是最靠近锚点的那条（最新）。最后一项是底部呼吸位。
+              padding: EdgeInsets.fromLTRB(widget.padding.left, widget.padding.top, widget.padding.right, 0),
+              // 反向段：i = 0 是最靠近锚点的那条（最新）。
               sliver: SliverList(
                 key: const ValueKey('transcript-before'),
                 delegate: SliverChildBuilderDelegate(
-                  (context, i) => i >= items.length
-                      ? const SizedBox(height: ConversationTimelineMetrics.bottomGap)
-                      : _row(items[split - 1 - i]),
-                  childCount: split + 1,
+                  (context, i) => _row(items[split - 1 - i]),
+                  childCount: split,
                   findChildIndexCallback: (key) {
                     final i = key is ValueKey<String> ? _index[key.value] : null;
                     return i == null || i >= split ? null : split - 1 - i;
@@ -302,12 +313,17 @@ class _ConversationTranscriptState extends State<ConversationTranscript> with Si
                 ),
               ),
             ),
-            // 锚点本身：0 高度，贴在输入栏上沿。
+            // 锚点本身：0 高度。锚点像素与普通聊天同一个公式（视口 − 留白）。
             SliverToBoxAdapter(key: _centerKey, child: const SizedBox.shrink()),
+            // 锚点以下的底部呼吸，与普通聊天的 bottomPad 是同一个数。
+            SliverToBoxAdapter(child: SizedBox(height: bottomPad)),
           ],
         );
       },
     );
+
+    if (composerInset == null) return buildList();
+    return ValueListenableBuilder<double>(valueListenable: composerInset, builder: (context, _, _) => buildList());
   }
 
   /// 一条记录。稳定 key + 稳定的 widget 结构：流式增量只重建这一条。
@@ -359,7 +375,6 @@ class _ConversationTranscriptState extends State<ConversationTranscript> with Si
       statusColor: item.statusColor,
       failed: item.failed,
       streaming: item.streaming,
-      summary: item.summary,
       animate: animate,
       footer: footer.isEmpty
           ? null
