@@ -148,6 +148,59 @@ abstract interface class CollabStreamingDriver {
   });
 }
 
+/// 一次流式回合的诊断（V5.0.1 · 阶段 D）。
+///
+/// 只记计数与时间，**不含任何正文**：粘日志、上报都可以，不会带出用户内容。
+/// 用来回答「这一轮到底有没有真流式」：收到几次 start、多少个增量、第一个
+/// 正文什么时候到、终稿有没有把增量替换掉。
+///
+/// 不放 `@immutable`：这个文件刻意不依赖 Flutter，字段全 final 已经够。
+class CollabStreamDiagnostics {
+  const CollabStreamDiagnostics({
+    required this.attemptId,
+    required this.started,
+    required this.chunks,
+    required this.textDeltas,
+    required this.thoughtDeltas,
+    required this.toolDeltas,
+    required this.fullMessages,
+    required this.firstTextMs,
+    required this.replaced,
+    required this.elapsedMs,
+  });
+
+  /// 本轮真正在跑的 attempt（空 = Host 没给）。
+  final String attemptId;
+
+  /// 收到几次 `AssistantStreamStarted`。
+  final int started;
+
+  /// 收到多少个 `AssistantChunkEvent`。
+  final int chunks;
+
+  /// 其中正文增量、思考增量、工具增量的个数。
+  final int textDeltas;
+  final int thoughtDeltas;
+  final int toolDeltas;
+
+  /// 收到几条完整 `assistant/message`。
+  final int fullMessages;
+
+  /// 第一个正文 delta 距本轮开始的毫秒数；没收到为 null。
+  final int? firstTextMs;
+
+  /// 终稿是否替换了已经流出来的增量（内容不一致时为 true）。
+  final bool replaced;
+
+  final int elapsedMs;
+
+  @override
+  String toString() =>
+      'CollabStreamDiagnostics(attempt=$attemptId, started=$started, chunks=$chunks, '
+      'text=$textDeltas, thought=$thoughtDeltas, tool=$toolDeltas, full=$fullMessages, '
+      'firstTextMs=$firstTextMs, replaced=$replaced, elapsedMs=$elapsedMs)';
+}
+
 class _Cancelled implements Exception {}
 
 /// 议会/团队的编排器。
@@ -892,6 +945,11 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
 
   final DshClient client;
 
+  /// 每轮结束时的诊断回调（测试/排查用；不输出正文）。
+  ///
+  /// 默认不打日志：手机上每轮刷一行会淹掉别的。需要时在调试入口挂上它。
+  static void Function(CollabStreamDiagnostics diagnostics)? onDiagnostics;
+
   @override
   Future<String> openSession(SeatSpec seat, {String? workspaceId}) async {
     // 预设决定这个会话能用哪些工具（比如联网）；空则用 Host 的默认。
@@ -973,6 +1031,10 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
           (event) {
             if (event is SessionSnapshotEvent) {
               sawSnapshot = true;
+              // 快照的 cursor 就是这次切到的最后一条事件：events 为空时
+              // 也要拿它当基线。否则基线停在 0，上一轮 attempt 的回放增量
+              // 会被当成这一轮的（正文里混进上一次的答案）。
+              if (event.cursor > baseline) baseline = event.cursor;
               for (final e in event.events) {
                 if (e.seq > baseline) baseline = e.seq;
               }
@@ -1075,6 +1137,19 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
     var sawSnapshot = false;
     var finished = false;
 
+    // 诊断计数：只有次数与时间，没有任何正文。
+    final clock = Stopwatch()..start();
+    var diagStarted = 0;
+    var diagChunks = 0;
+    var diagText = 0;
+    var diagThought = 0;
+    var diagTool = 0;
+    var diagFull = 0;
+    var diagAttempt = '';
+    var diagStreamed = '';
+    int? diagFirstTextMs;
+    var diagReplaced = false;
+
     /// 上一次发出去的阶段名。
     ///
     /// v4.6 · P0-2：以前每来一个正文/思考增量都先发一次 `Stage(...)`。阶段
@@ -1110,6 +1185,20 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
       if (finished) return;
       finished = true;
       timer?.cancel();
+      DshCollabDriver.onDiagnostics?.call(
+        CollabStreamDiagnostics(
+          attemptId: diagAttempt,
+          started: diagStarted,
+          chunks: diagChunks,
+          textDeltas: diagText,
+          thoughtDeltas: diagThought,
+          toolDeltas: diagTool,
+          fullMessages: diagFull,
+          firstTextMs: diagFirstTextMs,
+          replaced: diagReplaced,
+          elapsedMs: clock.elapsedMilliseconds,
+        ),
+      );
       emit(CollabTurnDone(outcome));
       unawaited(subscription?.cancel());
       unawaited(controller.close());
@@ -1123,12 +1212,16 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
               (event) {
                 if (event is SessionSnapshotEvent) {
                   sawSnapshot = true;
+                  // 与 runTurn 同一条规则：cursor 也是一条真实基线。
+                  if (event.cursor > baseline) baseline = event.cursor;
                   for (final e in event.events) {
                     if (e.seq > baseline) baseline = e.seq;
                   }
                   return;
                 }
                 if (event is AssistantStreamStarted) {
+                  diagStarted++;
+                  diagAttempt = event.attemptId;
                   // 这次 attempt 是否发生在本轮开始之后：决定了它的增量算不算。
                   attempts[event.attemptId] = !sawSnapshot || event.startedAfterSeq >= baseline;
                   if (accepting(event.attemptId)) enter('thinking');
@@ -1136,16 +1229,22 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
                 }
                 if (event is AssistantChunkEvent) {
                   if (!accepting(event.attemptId)) return;
+                  diagChunks++;
                   final chunk = event.chunk;
                   if (chunk is TextDeltaChunk) {
+                    diagText++;
+                    diagFirstTextMs ??= clock.elapsedMilliseconds;
+                    diagStreamed += chunk.text;
                     enter('replying');
                     emit(CollabTurnText(chunk.text));
                   } else if (chunk is ReasoningDeltaChunk) {
+                    diagThought++;
                     // 与普通聊天同一份数据：累积起来交给 ThinkingPill。
                     reasoning += chunk.text;
                     enter('thinking');
                     emit(CollabTurnThought(reasoning));
                   } else if (chunk is ToolCallDeltaChunk) {
+                    diagTool++;
                     final name = chunk.name?.trim() ?? '';
                     if (name.isNotEmpty) {
                       toolNames[chunk.id] = name;
@@ -1188,6 +1287,7 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
                   // 工具结束、正文还没开始：回到思考态，让状态如实变化。
                   enter('thinking');
                 } else if (event is AssistantMessageEvent) {
+                  diagFull++;
                   final texts = [
                     for (final part in event.message.parts)
                       if (part is TextPart) part.text,
@@ -1202,6 +1302,8 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
                   }
                   if (texts.isNotEmpty) {
                     answer = texts.join('\n');
+                    // 终稿与已经流出来的增量不一致：这是**替换**，不是追加。
+                    diagReplaced = diagStreamed.isNotEmpty && answer.trim() != diagStreamed.trim();
                     // 完整消息立即进入 UI 数据流：模型不给增量、只给终稿时，
                     // 用户也能当场看到正文，而不是等这一轮结束才「啪」地出现。
                     emit(CollabTurnText(answer, replace: true));
