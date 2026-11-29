@@ -164,51 +164,45 @@ class ComposerCapsule extends ConsumerWidget {
 /// the capsules, the pills and a plugin's status line side by side in one
 /// row.
 class ComposerCapsuleRow extends StatelessWidget {
-  const ComposerCapsuleRow({super.key, required this.items, this.leftBleed = 12, this.rightBleed = 12});
+  const ComposerCapsuleRow({super.key, required this.items, this.bleed = 12});
 
   final List<CapsuleItem> items;
 
   /// How far the band reaches past the row on each side: under the screen's
-  /// gutter it may (12), next to a pinned pill or a plugin's status line it
-  /// must not (0) — a capsule sliding out from under the pill is right, one
-  /// sliding over the status line is not.
-  final double leftBleed;
-  final double rightBleed;
+  /// gutter, so a capsule slides out under the edge and its glass shadow is
+  /// never cut. The row keeps that reach clear of a status chip after it.
+  final double bleed;
 
   /// The chrome glass shadow's reach (blur 24, offset 8).
   static const shadowRoom = PluginBarMetrics.shadowRoom;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final extra = leftBleed + rightBleed;
-      return OverflowBox(
-        // The overflow is taken on the side(s) that have room, and the band's
-        // own padding gives it back, so the first capsule stays on the
-        // composer's edge.
-        alignment: extra == 0 ? Alignment.center : Alignment(2 * leftBleed / extra - 1, 0),
-        minWidth: constraints.maxWidth + extra,
-        maxWidth: constraints.maxWidth + extra,
-        minHeight: PluginBarMetrics.height + 2 * shadowRoom,
-        maxHeight: PluginBarMetrics.height + 2 * shadowRoom,
-        child: BackdropGroup(
-          child: HorizontalEdgeFade(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.fromLTRB(leftBleed, shadowRoom, rightBleed, shadowRoom),
-              child: Row(
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const SizedBox(width: CapsuleMetrics.gap),
-                    ComposerCapsule(key: ValueKey(item.id), item: item),
-                  ],
+    builder: (context, constraints) => OverflowBox(
+      // Centred, so the symmetric overflow cancels the band's own padding and
+      // the first capsule lands on the composer's edge.
+      alignment: Alignment.center,
+      minWidth: constraints.maxWidth + 2 * bleed,
+      maxWidth: constraints.maxWidth + 2 * bleed,
+      minHeight: PluginBarMetrics.height + 2 * shadowRoom,
+      maxHeight: PluginBarMetrics.height + 2 * shadowRoom,
+      child: BackdropGroup(
+        child: HorizontalEdgeFade(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.fromLTRB(bleed, shadowRoom, bleed, shadowRoom),
+            child: Row(
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (i > 0) const SizedBox(width: CapsuleMetrics.gap),
+                  ComposerCapsule(key: ValueKey(item.id), item: item),
                 ],
-              ),
+              ],
             ),
           ),
         ),
-      );
-    },
+      ),
+    ),
   );
 }
 

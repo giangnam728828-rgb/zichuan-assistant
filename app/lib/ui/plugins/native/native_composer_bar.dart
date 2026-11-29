@@ -159,18 +159,10 @@ class _Row extends StatelessWidget {
                 leading,
                 if (items.isNotEmpty || strip != null) const SizedBox(width: PluginBarMetrics.gap),
               ],
-              // The band reaches 12 past its edge only where there is room:
-              // under the screen's gutter, away from a pinned pill or the
-              // status chip. There the fade falls on the band's own edge, so a
-              // half-scrolled capsule ends in the fade, not under the chip.
-              if (items.isNotEmpty)
-                Expanded(
-                  child: ComposerCapsuleRow(
-                    items: items,
-                    leftBleed: leading == null ? 12 : 0,
-                    rightBleed: strip == null ? 12 : 0,
-                  ),
-                ),
+              // The band reaches 12 past its own edge (a capsule slides out
+              // under the screen's gutter, its glass shadow never cut); the
+              // gap before the status chip takes that reach.
+              if (items.isNotEmpty) Expanded(child: ComposerCapsuleRow(items: items)),
               if (strip != null) ...[
                 if (items.isNotEmpty) const SizedBox(width: PluginBarMetrics.gap + 4),
                 ConstrainedBox(
