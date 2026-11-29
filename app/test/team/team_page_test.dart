@@ -15,7 +15,7 @@ import 'package:dsh_app/state/read_list_identity.dart';
 import 'package:dsh_app/team/team_models.dart';
 import 'package:dsh_app/team/team_orchestrator.dart';
 import 'package:dsh_app/team/team_store.dart';
-import 'package:dsh_app/ui/collab/collab_kit.dart';
+import 'package:dsh_app/ui/chat/shared/conversation_kit.dart';
 import 'package:dsh_app/ui/chat/shared/conversation_mode_host.dart';
 import 'package:dsh_app/ui/team/team_page.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -152,7 +152,9 @@ Future<void> _pump(
       ModeViewHarness(
         header: header,
         newLabel: '新团队',
-        child: TeamModeView(orchestrator: orchestrator, teamId: teamId, resumeLatest: resumeLatest, header: header),
+        builder: (chrome) => TeamModeView(orchestrator: orchestrator, teamId: teamId, resumeLatest: resumeLatest, header: header,
+          onChrome: chrome,
+        ),
       ),
       overrides: [
         modelCatalogProvider.overrideWith((ref) async => _catalog()),
@@ -206,7 +208,9 @@ void main() {
         ModeViewHarness(
           header: header,
           newLabel: '新团队',
-          child: TeamModeView(orchestrator: orch, header: header),
+          builder: (chrome) => TeamModeView(orchestrator: orch, header: header,
+          onChrome: chrome,
+        ),
         ),
         overrides: [
           modelCatalogProvider.overrideWith(
@@ -248,12 +252,12 @@ void main() {
     });
     await _pump(tester, orch, teamId: opened);
 
-    expect(find.byType(CollabUserBubble), findsOneWidget);
+    expect(find.byType(ConversationUserMessage), findsOneWidget);
     // 标题也取自第一句，所以正文至少在气泡里。
     expect(find.text('在吗'), findsWidgets);
     expect(find.textContaining('收到'), findsOneWidget);
     expect(find.text('阿蓝'), findsWidgets);
-    expect(find.byType(CollabMessage), findsOneWidget);
+    expect(find.byType(ConversationAssistantMessage), findsOneWidget);
   });
 
   testWidgets('@ 键：选中队友后插进输入框', (tester) async {
@@ -277,10 +281,10 @@ void main() {
     await _send(tester, '大家报个进度');
     await _waitForIdle(tester, store, teamId);
 
-    expect(find.byType(CollabUserBubble), findsOneWidget);
+    expect(find.byType(ConversationUserMessage), findsOneWidget);
     // 没点名：默认第一位是主管，先由他接活。
     expect(find.textContaining('主管 队长'), findsOneWidget);
-    expect(find.byType(CollabMessage), findsOneWidget);
+    expect(find.byType(ConversationAssistantMessage), findsOneWidget);
     expect(find.textContaining('收到'), findsOneWidget);
 
     final saved = store.teams[teamId]!;
@@ -338,7 +342,7 @@ void main() {
 
     await _send(tester, '这周做什么');
     await _waitForIdle(tester, store, teamId);
-    expect(find.byType(CollabMessage), findsOneWidget);
+    expect(find.byType(ConversationAssistantMessage), findsOneWidget);
     final saved = store.teams[teamId]!;
     expect(saved.leadId, saved.teammates[1].id);
     expect(saved.messages.last.teammateId, saved.teammates[1].id);
@@ -410,7 +414,7 @@ void main() {
     expect(find.text('老团队'), findsOneWidget);
     expect(find.text('老团队的第一句'), findsOneWidget);
     expect(find.text('新团队的第一句'), findsNothing);
-    expect(find.byType(CollabMessage), findsNWidgets(2));
+    expect(find.byType(ConversationAssistantMessage), findsNWidgets(2));
     expect(store.teams, hasLength(2));
   });
 

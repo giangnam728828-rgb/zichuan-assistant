@@ -24,6 +24,13 @@ abstract final class ConversationTransition {
   /// 标准档 240ms；系统移除动画 / 用户关掉动画时 0（直接呈现，不留半透明帧）。
   static Duration duration(BuildContext context) => AppMotion.of(context, AppMotion.standard);
 
+  /// 标签页切换：比模式切换快一档（200ms，仍在 180–240 的区间里）。
+  ///
+  /// 标签切换是「换一页」，模式切换是「同一页换内容」：前者短一点才不拖；
+  /// 减少动画时仍是 0。
+  static Duration tabDuration(BuildContext context) =>
+      AppMotion.reduced(context) ? Duration.zero : const Duration(milliseconds: 200);
+
   /// 是否完全不播（减少动画）。调用方可以据此跳过 AnimatedSwitcher。
   static bool reduced(BuildContext context) => AppMotion.reduced(context);
 

@@ -14,9 +14,9 @@ import 'package:dsh_app/council/collab_orchestrator.dart';
 import 'package:dsh_app/council/collab_store.dart';
 import 'package:dsh_app/state/models_state.dart';
 import 'package:dsh_app/state/read_list_identity.dart';
+import 'package:dsh_app/ui/chat/shared/conversation_kit.dart';
 import 'package:dsh_app/ui/chat/shared/conversation_mode_host.dart';
 import 'package:dsh_app/ui/council/council_page.dart';
-import 'package:dsh_app/ui/collab/collab_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -137,12 +137,13 @@ Future<void> _pump(
       ModeViewHarness(
         header: header,
         newLabel: '新议会',
-        child: CouncilModeView(
+        builder: (chrome) => CouncilModeView(
           orchestrator: orchestrator,
           conversationId: conversationId,
           runId: runId,
           resumeLatest: resumeLatest,
           header: header,
+          onChrome: chrome,
         ),
       ),
       overrides: [
@@ -189,7 +190,9 @@ void main() {
         ModeViewHarness(
           header: header,
           newLabel: '新议会',
-          child: CouncilModeView(orchestrator: orchestrator, header: header),
+          builder: (chrome) => CouncilModeView(orchestrator: orchestrator, header: header,
+          onChrome: chrome,
+        ),
         ),
         overrides: [
           modelCatalogProvider.overrideWith((ref) => Completer<ModelCatalog?>().future),
@@ -220,11 +223,12 @@ void main() {
     await _waitForTurns(tester, conversations, runs);
 
     // 我的问题在消息流里。
-    expect(find.byType(CollabUserBubble), findsOneWidget);
+    expect(find.byType(ConversationUserMessage), findsOneWidget);
     // 标题也取自第一句，所以问题至少出现在气泡里（标题里可能也有）。
     expect(find.textContaining('这个方案要不要上线？'), findsWidgets);
-    // 两位成员各一条，绝不混在一条里。
-    expect(find.byType(CollabMessage), findsNWidgets(2));
+    // 两位成员各一条 + 主席裁决也是一条普通消息（只是垫了一层归属底色），
+    // 各条独立、绝不混在一条里。
+    expect(find.byType(ConversationAssistantMessage), findsNWidgets(3));
     // 席位行一条，主席裁决行还有一条（主席就是第一位）。
     expect(find.text('V41 Flash'), findsNWidgets(2));
     expect(find.text('V4 Pro'), findsOneWidget);

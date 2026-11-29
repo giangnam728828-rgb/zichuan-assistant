@@ -1,0 +1,372 @@
+// 议会 / 团队与普通聊天**共用**的消息记录（V5.0 · 第三部分）。
+//
+// 以前两种协作模式各有一套 `CollabTimelineRow`：页面自己拼「一条消息一个
+// Widget」，再交给正序列表。于是滚动、展开、位置恢复都是另一套。这里把
+// 消息先转成与渲染无关的 [ConversationTranscriptItem]，再由
+// [ConversationTranscript] 用**普通聊天的滚动引擎**（居中锚定 + 双段
+// sliver + 手势治理）渲染：
+//
+// - 历史（当前轮之前）放在反向段：向上翻不会因为流式增长而移位；
+// - 当前轮放在正向段：正文变长时贴底跟随，用户上翻就停手；
+// - 每条消息一个稳定 id（成员消息是「轮次 + 席位」，不是「第几条」），
+//   流式增量只重建变长的那一条；
+// - 展开思考 / 工具详情只改这一条的高度，不重播整条入场动画，也不抢滚动；
+// - 每条会话独立保存阅读位置，从别的页面回来接着看（不强行跳到底部）。
+
+import 'package:flutter/material.dart';
+
+import '../../../council/collab_models.dart';
+import '../model_brand_mark.dart';
+import '../../collab/collab_kit.dart';
+import '../widgets/thinking_pill.dart';
+import 'conversation_kit.dart';
+import 'conversation_scroll_engine.dart';
+
+/// 一条消息记录。渲染无关：议会/团队负责把业务状态翻译成它。
+sealed class ConversationTranscriptItem {
+  const ConversationTranscriptItem({required this.id});
+
+  /// 稳定主键。同一条消息在流式过程中必须保持不变。
+  final String id;
+
+  Key get key => ValueKey<String>(id);
+}
+
+/// 用户说的一句话。
+final class TranscriptUserItem extends ConversationTranscriptItem {
+  const TranscriptUserItem({required super.id, required this.text, this.animate = true});
+
+  final String text;
+
+  /// 历史消息不重播入场。
+  final bool animate;
+}
+
+/// 一位成员（或主席/主管）的一条消息。
+///
+/// 正文、思考、工具都挂在**这一条**上：谁说的、想了什么、调了什么，
+/// 一眼对得上人，不会混到别人的气泡里。
+final class TranscriptMessageItem extends ConversationTranscriptItem {
+  const TranscriptMessageItem({
+    required super.id,
+    required this.authorId,
+    required this.name,
+    required this.brand,
+    required this.text,
+    this.model,
+    this.body,
+    this.badge,
+    this.status,
+    this.statusColor,
+    this.failed = false,
+    this.streaming = false,
+    this.thinking = false,
+    this.thoughtSummary = '',
+    this.reasoning = '',
+    this.tools = const [],
+    this.toolName = '',
+    this.waitingSince,
+    this.onNameTap,
+    this.summary = false,
+    this.animate = true,
+  });
+
+  /// 席位 / 队友 id（同一轮里唯一）。
+  final String authorId;
+  final String name;
+
+  /// 模型厂商标记（头像与强调色）。
+  final ModelBrand brand;
+
+  /// 正文（Markdown）。[body] 非空时以 [body] 为准。
+  final String text;
+
+  /// 「DeepSeek · V4 Pro」这一行；空则不画。
+  final String? model;
+
+  /// 结构化正文（主席裁决卡）。给了就不再用 [text] 画 Markdown。
+  final Widget? body;
+
+  /// 名字后面的小标签（主席 / 只读）。
+  final Widget? badge;
+
+  /// 「已作答」「正在回答…」「失败：…」。
+  final String? status;
+  final Color? statusColor;
+  final bool failed;
+
+  /// 正文还在长（Markdown 走流式 reveal）。
+  final bool streaming;
+
+  /// 此刻正在思考（只属于这位成员）。
+  final bool thinking;
+
+  /// 提供方公开的思考摘要（优先于 [reasoning]）。
+  final String thoughtSummary;
+
+  /// 与普通聊天同源的公开思考正文，喂给同一个 `ThinkingPill`。
+  final String reasoning;
+
+  /// 这一轮真实发生过的工具调用。
+  final List<CollabToolStep> tools;
+
+  /// 真实工具名（没有就空着，不编）。
+  final String toolName;
+
+  /// 这一轮开始的时间（只用于真实等待秒数）。
+  final DateTime? waitingSince;
+
+  /// 点名字看成员资料（团队模式）。
+  final VoidCallback? onNameTap;
+
+  /// 主席裁决 / 主管汇总：作为一条独立助手消息，但带一层归属底色。
+  final bool summary;
+
+  final bool animate;
+}
+
+/// 一条系统提示（成员接力、「接下来：…」、已取消、失败原因）。
+final class TranscriptNoteItem extends ConversationTranscriptItem {
+  const TranscriptNoteItem({required super.id, required this.text, this.error = false});
+
+  final String text;
+
+  /// 失败 / 取消：用错误色，不画成普通提示。
+  final bool error;
+}
+
+/// 供页面调用的动作入口（发送后回到底部、新轮次开始）。
+class ConversationTranscriptController {
+  _ConversationTranscriptState? _state;
+
+  void _attach(_ConversationTranscriptState state) => _state = state;
+  void _detach(_ConversationTranscriptState state) {
+    if (identical(_state, state)) _state = null;
+  }
+
+  /// 平滑回到底部并恢复跟随。
+  void jumpToBottom() => _state?.jumpToBottom();
+
+  /// 是否贴在底部（发送前判断用）。
+  bool get isPinned => _state?.isPinned ?? true;
+}
+
+/// 协作会话的消息记录：普通聊天同一套时间线引擎。
+class ConversationTranscript extends StatefulWidget {
+  const ConversationTranscript({
+    super.key,
+    required this.items,
+    this.controller,
+    this.empty,
+    this.initialOffset,
+    this.onOffsetChanged,
+    this.topFade = ConversationTimelineMetrics.topFade,
+    this.padding = const EdgeInsets.fromLTRB(0, 4, 0, 0),
+    this.bottomGap = ConversationTimelineMetrics.bottomGap,
+    this.topSlivers = const [],
+  });
+
+  final List<ConversationTranscriptItem> items;
+  final ConversationTranscriptController? controller;
+
+  /// 没有任何消息时的内容（空会话引导 / 恢复骨架）。
+  final Widget? empty;
+
+  /// 这条会话上次看到的位置；null / 0 表示贴底。
+  final double? initialOffset;
+  final ValueChanged<double>? onOffsetChanged;
+
+  final double topFade;
+  final EdgeInsets padding;
+  final double bottomGap;
+
+  /// 列表最上方额外的 sliver（例如「正在恢复更早的回合」）。
+  final List<Widget> topSlivers;
+
+  @override
+  State<ConversationTranscript> createState() => _ConversationTranscriptState();
+}
+
+/// 与普通聊天共用的几个尺度。
+abstract final class ConversationTimelineMetrics {
+  /// 顶部渐隐：正文真正滑进顶栏覆盖带才淡。
+  static const topFade = 14.0;
+
+  /// 最后一条与输入栏之间的呼吸位。
+  static const bottomGap = 14.0;
+}
+
+class _ConversationTranscriptState extends State<ConversationTranscript> with SingleTickerProviderStateMixin {
+  late final _engine = ConversationScrollEngine(vsync: this);
+  final _centerKey = GlobalKey();
+
+  Map<String, int> _index = const {};
+  int _oldLength = 0;
+  bool _restored = false;
+
+  /// 哪些行已经出现过（只有新行播入场，滚回来不重播）。
+  final _seen = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?._attach(this);
+    _engine.onOffsetChanged = (offset) => widget.onOffsetChanged?.call(offset);
+  }
+
+  @override
+  void didUpdateWidget(ConversationTranscript old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller?._detach(this);
+      widget.controller?._attach(this);
+    }
+    _engine.onOffsetChanged = (offset) => widget.onOffsetChanged?.call(offset);
+  }
+
+  @override
+  void dispose() {
+    widget.controller?._detach(this);
+    _engine.dispose();
+    super.dispose();
+  }
+
+  /// 发送后回到底部（用户刚发出消息：不再停在旧位置）。
+  void jumpToBottom() => _engine.noteSend();
+
+  bool get isPinned => _engine.pinned;
+
+  /// 整条记录都在**反向段**（锚点之前）：`pixels = 0` 就是「最新一条贴在
+  /// 输入栏上沿」，不需要滚动到某个算出来的末尾。
+  ///
+  /// 为什么不像普通聊天那样把当前轮放进正向段：
+  /// - 正向段里的高度是 SliverList 估出来的（最后一条常常还没构建），
+  ///   「贴底」会停在差一条的位置——议会最后一条裁决因此被输入栏切掉；
+  /// - 协作消息是整条替换（不是逐字追加一行的尾部），反向段里高度变化时
+  ///   底部固定、内容向上长，正是「贴着底看它变长」；
+  /// - 新消息插在锚点处（视口下方外侧），上翻阅读的人不会被推走。
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    if (items.isEmpty) {
+      return widget.empty ?? const SizedBox.shrink();
+    }
+    final split = items.length;
+    _index = {for (var i = 0; i < items.length; i++) items[i].id: i};
+
+    if (!_restored) {
+      _restored = true;
+      // 恢复一条已有会话：历史消息直接站在原位，不重播入场。
+      _seen.addAll(items.map((item) => item.id));
+      _engine.restore(widget.initialOffset);
+    } else {
+      _engine.onRowsChanged(_oldLength, items.length);
+    }
+    _oldLength = items.length;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = constraints.maxHeight;
+        // 底部呼吸位是反向段里的最后一项（见下面的 SliverList），不占锚点。
+        const bottomPad = 0.0;
+        const anchor = 1.0;
+        _engine.updateGeometry(
+          ConversationViewportGeometry(viewport: viewport, anchorPixels: viewport * anchor, bottomPad: bottomPad),
+        );
+
+        return ConversationViewport(
+          engine: _engine,
+          center: _centerKey,
+          anchor: anchor,
+          topFade: widget.topFade,
+          jumpBottom: bottomPad + 10,
+          // 协作消息没有可选的代码块焦点：拖动就收键盘（与 v4.x 一致）。
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            ...widget.topSlivers,
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(widget.padding.left, 0, widget.padding.right, 0),
+              // 反向段：i = 0 是最靠近锚点的那条（最新）。最后一项是底部呼吸位。
+              sliver: SliverList(
+                key: const ValueKey('transcript-before'),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => i >= items.length
+                      ? const SizedBox(height: ConversationTimelineMetrics.bottomGap)
+                      : _row(items[split - 1 - i]),
+                  childCount: split + 1,
+                  findChildIndexCallback: (key) {
+                    final i = key is ValueKey<String> ? _index[key.value] : null;
+                    return i == null || i >= split ? null : split - 1 - i;
+                  },
+                ),
+              ),
+            ),
+            // 锚点本身：0 高度，贴在输入栏上沿。
+            SliverToBoxAdapter(key: _centerKey, child: const SizedBox.shrink()),
+          ],
+        );
+      },
+    );
+  }
+
+  /// 一条记录。稳定 key + 稳定的 widget 结构：流式增量只重建这一条。
+  Widget _row(ConversationTranscriptItem item) {
+    final fresh = !_seen.contains(item.id);
+    if (fresh) {
+      _seen.add(item.id);
+      // 数据被替换（换了一场会话）时清掉不再存在的 id，避免集合无限长。
+      if (_seen.length > _index.length * 2) _seen.retainWhere(_index.containsKey);
+    }
+    final animate = fresh && _engine.pinned;
+    final child = switch (item) {
+      TranscriptUserItem() => ConversationUserMessage(text: item.text, animate: animate && item.animate),
+      TranscriptMessageItem() => _message(item, animate && item.animate),
+      TranscriptNoteItem() => ConversationSystemNote(text: item.text, error: item.error),
+    };
+    return KeyedSubtree(key: item.key, child: child);
+  }
+
+  Widget _message(TranscriptMessageItem item, bool animate) {
+    final thought = item.thoughtSummary.trim().isNotEmpty ? item.thoughtSummary : item.reasoning;
+    final hasThought = thought.trim().isNotEmpty;
+    final waitingOnly = item.thinking && !hasThought;
+    final footer = <Widget>[
+      if (hasThought)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: ThinkingPill(reasoning: thought, active: item.thinking, streaming: item.streaming),
+        )
+      else if (waitingOnly)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: CollabWaitingLine(since: item.waitingSince),
+        ),
+      if (item.tools.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: CollabToolTrace(tools: item.tools),
+        ),
+    ];
+    return ConversationAssistantMessage(
+      brand: item.brand,
+      name: item.name,
+      text: item.text,
+      body: item.body,
+      model: item.model,
+      badge: item.badge,
+      status: item.status,
+      statusColor: item.statusColor,
+      failed: item.failed,
+      streaming: item.streaming,
+      summary: item.summary,
+      animate: animate,
+      footer: footer.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: footer),
+            ),
+    );
+  }
+}

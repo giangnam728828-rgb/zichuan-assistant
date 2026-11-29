@@ -129,10 +129,11 @@ Future<void> _pump(
       ModeViewHarness(
         header: header,
         newLabel: '新议会',
-        child: CouncilModeView(
+        builder: (chrome) => CouncilModeView(
           orchestrator: orchestrator,
           conversationId: conversationId,
           header: header,
+          onChrome: chrome,
         ),
       ),
       overrides: [

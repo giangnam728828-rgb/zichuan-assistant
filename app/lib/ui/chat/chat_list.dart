@@ -32,8 +32,8 @@ import '../../state/settings_state.dart';
 import '../common/app_dialog.dart';
 import '../common/bleed.dart';
 import '../common/ui_trace.dart';
-import '../pets/pet_perch.dart';
 import '../theme/app_icons.dart';
+import '../theme/edge_fade.dart';
 import '../theme/theme.dart';
 import '../update/update_sheet.dart' show checkForUpdates;
 import 'chat_rows.dart';
@@ -42,8 +42,7 @@ import 'media/media_paths.dart';
 import 'composer_toast.dart';
 import 'dsh_ui/dsh_ui.dart';
 import 'render/markdown_image.dart';
-import 'shared/conversation_timeline.dart';
-import 'shared/follow_scroll.dart';
+import 'shared/conversation_scroll_engine.dart';
 import 'trajectory_sheet.dart';
 import 'turn_summary.dart' show forgetToolSummaries;
 import 'widgets/approval_card.dart';
@@ -168,11 +167,148 @@ class ChatList extends ConsumerStatefulWidget {
 }
 
 class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderStateMixin {
-  late final _scroll = _TopBoundedScrollController(_leadingBoundary, _prependCorrection);
+  /// 三种会话共用的滚动引擎（V5.0）：手势、贴底、流体滑行、展开锁定都在这里。
+  /// 本页只保留聊天自己的东西——行派生、历史插入补偿、浮动按钮的等待数。
+  late final _engine = ConversationScrollEngine(
+    vsync: this,
+    controller: TopBoundedScrollController(leadingBoundary: _leadingBoundary, prependCorrection: _prependCorrection),
+  );
+  late final _scroll = _engine.scroll;
   final _centerKey = GlobalKey();
   final _beforeKey = GlobalKey();
   final _historyKey = GlobalKey();
   double _anchorPixels = 0;
+
+  /// 本页的几何（输入栏高度 / 视口高度）由引擎记账，这里只留展示用的锚点。
+  bool get _pinned => _engine.pinned;
+
+  /// 刚点开过列表里的东西：行自己长高不算新内容（引擎持有）。
+  bool get _held => _engine.held;
+  set _held(bool value) => _engine.held = value;
+
+  int get _fingers => _engine.fingers;
+
+  // ---------------------------------------------------------------------------
+  // 行派生（本页自己的事：引擎只管滚动，不管消息怎么切）
+
+  /// before 段最后一行的主键；null = before 段为空。首次加载完成时确定。
+  String? _splitKey;
+  bool _splitChosen = false;
+  int? _oldestRowSeq;
+  ({String key, double offset})? _prependAnchor;
+  String? _snapPaddingKey;
+
+  /// 行派生缓存：输入不变就不重算。
+  List<ChatRow> _rows = const [];
+  final _rowCache = ChatRowsCache();
+  Map<String, int> _index = const {};
+  Object? _rowsInputs;
+  Set<String> _autoAnswered = const {};
+
+  /// Row widgets as last built, by row key. A row whose [ChatRow] object, gap
+  /// and motion are unchanged gets the same widget back, so Flutter skips it:
+  /// a text delta rebuilds only the reply it grows. Cleared whenever rows are
+  /// derived afresh, and when anything else a row reads changes (see
+  /// [_clearBuiltRows]).
+  final Map<String, ({ChatRow row, double gap, Widget widget})> _built = {};
+  Duration? _builtMotion;
+  Locale? _builtLocale;
+  ChatState? _builtState;
+
+  /// A streaming draft has words, not only thinking: earlier rows read that
+  /// (whether a visual block was answered by a later reply).
+  bool _draftSays = false;
+
+  /// 上一帧的视口高度：判断「插入历史后哪一行还在眼前」要用。
+  double? _lastViewport;
+
+  int _lastPendingCount = 0;
+
+  /// The turn is running (queued bubbles can still be moved into it).
+  bool _running = false;
+
+  /// 正在分叉的那条回复（挡连点）。
+  String? _forkingId;
+
+  /// 正在准备重新回答的那条回复（读原图、分叉；挡连点）。
+  String? _regeneratingId;
+
+  // 一轮在眼前结束时怎么收起过程（开着「收起过程」时）：贴底看着的，先按原样
+  // 画一帧再平滑收起；往上翻着看的，下一次派生里直接收掉，不保留展开。
+  // 冷打开、重新加载时已结束的轮照旧直接收着。
+  Set<int> _runningTurns = const {};
+
+  /// 要播收起动画的过程行；第一次建出来就拿掉（同 [_fresh]）。
+  final Set<String> _settling = {};
+
+  /// 刚出现、还没画过的行 → 它在这一批里的序号（淡入上移的错开）。
+  /// 第一次建出来就从这里拿掉：滚出去再滚回来不会重播。
+  final Map<String, int> _fresh = {};
+
+  // 方法 tear-off 对同一个 State 恒等：子行的回调不会每帧都"变"。
+  Future<void> _respond(ApprovalRequest request, ApprovalDecision decision) =>
+      ref.read(chatProvider(widget.sessionId).notifier).respond(request, decision);
+
+  Future<void> _allowAll(ApprovalRequest request) =>
+      ref.read(chatProvider(widget.sessionId).notifier).allowAll(request);
+
+  Future<void> _answer(UserQuestionRequest request, List<QuestionAnswer> answers) =>
+      ref.read(chatProvider(widget.sessionId).notifier).answer(request, answers);
+
+  Future<void> _rejectQuestion(UserQuestionRequest request) =>
+      ref.read(chatProvider(widget.sessionId).notifier).rejectQuestion(request);
+
+  void _quote(String passage) => widget.onQuote?.call(passage);
+
+  void _switchModel() => widget.onSwitchModel?.call();
+
+  void _goToTop() => unawaited(_engine.goToTop(duration: AppMotion.of(context, const Duration(milliseconds: 600))));
+
+  @override
+  void initState() {
+    super.initState();
+    widget.toTop?.onTap = _goToTop;
+    // 引擎只认几何与回调，不知道聊天页的存在：在这里把两者的接口对上。
+    _engine.centerKey = _centerKey;
+    _engine.topInset = widget.topInset;
+    _engine.alive = () => mounted;
+    _engine.onPinnedChanged = (pinned) => widget.onPinnedChanged?.call(pinned);
+  }
+
+  @override
+  void didUpdateWidget(ChatList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.toTop != widget.toTop) {
+      if (oldWidget.toTop?.onTap == _goToTop) oldWidget.toTop?.onTap = null;
+      widget.toTop?.onTap = _goToTop;
+    }
+    if (oldWidget.topInset != widget.topInset) _engine.topInset = widget.topInset;
+    if (oldWidget.bottomInset != widget.bottomInset && _pinned) _engine.follow();
+    // Rows call the callbacks through `widget` when tapped; only whether
+    // each is there shapes what they show.
+    bool same(Object? a, Object? b) => (a == null) == (b == null);
+    if (oldWidget.sessionId != widget.sessionId ||
+        !same(oldWidget.onWithdraw, widget.onWithdraw) ||
+        !same(oldWidget.onSendNow, widget.onSendNow) ||
+        !same(oldWidget.onEditPrompt, widget.onEditPrompt) ||
+        !same(oldWidget.onResend, widget.onResend) ||
+        !same(oldWidget.onQuote, widget.onQuote) ||
+        !same(oldWidget.onSwitchModel, widget.onSwitchModel)) {
+      _built.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.toTop?.onTap == _goToTop) widget.toTop?.onTap = null;
+    // This conversation's calls leave the tool summary caches with it.
+    forgetToolSummaries({
+      for (final item in _builtState?.items ?? const <ChatItem>[])
+        if (item is ToolChatItem) item.callId,
+    });
+    _engine.dispose();
+    super.dispose();
+  }
 
   // A centered viewport clamps its leading extent to <= 0. With a short
   // reverse segment that leaves empty space above the first row. Its actual
@@ -202,383 +338,22 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
       ancestor = ancestor.parent;
     }
     if (ancestor == null || !_scroll.hasClients) return false;
-    final viewport = _centerKey.currentContext?.findRenderObject()?.parent;
-    if (viewport is! RenderViewport || !viewport.hasSize) return false;
     final position = _scroll.position;
     // Do not interrupt a finger or the fling it started. A previous implicit
     // caret animation has an idle user direction and may be superseded.
     if (_fingers > 0 || position.userScrollDirection != ScrollDirection.idle || !position.allowImplicitScrolling) {
       return true;
     }
-    final revealed = MatrixUtils.transformRect(target.getTransformTo(viewport), rect ?? target.paintBounds);
-    final leading = revealed.top - widget.topInset;
-    final trailing = revealed.bottom - _anchorPixels;
-    // When the requested area is taller than the viewport and already spans
-    // it, neither edge is preferable (the same rule as showInViewport).
-    if (leading < 0 && trailing > 0) return true;
-    final shift = trailing > 0 ? trailing : math.min(0.0, leading);
-    if (shift.abs() > precisionErrorTolerance) {
-      unawaited(position.moveTo(position.pixels + shift, duration: duration, curve: curve));
-    }
-    return true;
-  }
-
-  /// 视口贴在底部(决定流式时是否跟随)。
-  bool _pinnedValue = true;
-
-  /// 贴在底部。写入时通知页面（输入栏小条只在离开底部时出现）。
-  bool get _pinned => _pinnedValue;
-  set _pinned(bool value) {
-    if (_pinnedValue == value) return;
-    _pinnedValue = value;
-    widget.onPinnedChanged?.call(value);
+    // 居中锚点的真实矩形计算在共享引擎里（三种会话同一份）。
+    return _engine.revealRect(target, rect, duration, curve);
   }
 
   /// 冷启动快照的去重标记：消息条数与末尾正文长度都没变就不重复提取。
   int _snapCount = -1;
   int _snapTail = -1;
 
-  /// 手指刚点过列表里的东西(展开一组工具、一段思考):这之后行自己长高
-  /// 不算"新内容",不去追底,点开的标题留在原处。新数据到来或开始拖动时
-  /// 解除。
-  bool _held = false;
-
-  late final _physics = FollowScrollPhysics(() => _pinned && !_held && _fingers == 0, glides: () => _glidable);
-
-  /// Fingers on the list. Any `jumpTo` ends the drag under them for good (it goes idle,
-  /// and the rest of that gesture moves nothing), so while one rests here or the list is
-  /// moving on its own, following waits: the list is the user's.
-  int _fingers = 0;
-
-  bool get _userHasList => _fingers > 0 || (_scroll.hasClients && _scroll.position.isScrollingNotifier.value);
-
-  /// Heading up, by finger or fling: however near the bottom, that is not "at the bottom".
-  bool _goingUp = false;
-
-  /// Following waited for the user; it picks up when they let go.
-  bool _followWaiting = false;
-
-  /// The next follow overrides the user: they asked for the bottom, or just sent something.
-  bool _followNow = false;
-
-  /// The fluid tier: following glides to a new line instead of snapping to it. Real
-  /// scrolling, so everything else about the list is as it was; the new line only starts
-  /// a little lower, behind the composer.
-  bool _fluid = false;
-
-  /// The glide is ours: its scroll updates say nothing about what the user wants.
-  bool _gliding = false;
-  bool _snapNext = false;
-  late final Ticker _glide = createTicker(_onGlide);
-  Duration _glideLast = Duration.zero;
-
-  /// Time constant of the glide: a line (about 28) lands in some 150ms, and lines
-  /// arriving faster than that blend into one steady motion.
-  static const _glideSeconds = 0.07;
-
-  /// Further than this is not a next line: a jump, as before.
-  static const _glideReach = 240.0;
-
-  /// 边缘渐隐的底部尾巴:输入栏高度之外再留这么多给文字淡出(A1)。
-  static const _fadeTail = 32.0;
-
-  bool get _glidable => _fluid && !_snapNext;
-
-  void _startGlide() {
-    _gliding = true;
-    if (_glide.isActive) return;
-    _glideLast = Duration.zero;
-    _glide.start();
-  }
-
-  void _goToTop() => unawaited(_runToTop());
-
-  /// The rows above are measured as they come into view, so the top can turn out nearer or further
-  /// than it first looked: stop on arriving, and go on if it's further. A finger takes over.
-  Future<void> _runToTop() async {
-    if (!_scroll.hasClients) return;
-    _stopGlide();
-    _pinned = false;
-    final position = _scroll.position;
-    final duration = AppMotion.of(context, const Duration(milliseconds: 600));
-    void stopAtTop() {
-      if (position.pixels < position.minScrollExtent) position.jumpTo(position.minScrollExtent);
-    }
-
-    _scroll.addListener(stopAtTop);
-    for (
-      var tries = 0;
-      tries < 3 && mounted && _fingers == 0 && position.pixels > position.minScrollExtent + 1;
-      tries++
-    ) {
-      if (duration == Duration.zero) {
-        position.jumpTo(position.minScrollExtent);
-      } else {
-        await position.animateTo(position.minScrollExtent, duration: duration, curve: AppMotion.glide);
-      }
-    }
-    if (mounted) _scroll.removeListener(stopAtTop);
-  }
-
-  void _stopGlide() {
-    _gliding = false;
-    if (_glide.isActive) _glide.stop();
-  }
-
-  void _onGlide(Duration elapsed) {
-    if (!mounted || !_scroll.hasClients || !_pinned || _held) return _stopGlide();
-    if (_userHasList) {
-      _followWaiting = true;
-      return _stopGlide();
-    }
-    final seconds = (elapsed - _glideLast).inMicroseconds / Duration.microsecondsPerSecond;
-    _glideLast = elapsed;
-    final p = _scroll.position;
-    final gap = p.maxScrollExtent - p.pixels;
-    if (gap <= 0.5 || gap > _glideReach) {
-      if (gap != 0) p.jumpTo(p.maxScrollExtent);
-      return _stopGlide();
-    }
-    p.jumpTo(p.pixels + gap * (1 - math.exp(-seconds / _glideSeconds)));
-  }
-
-  /// 回到底部按钮 / 新内容角标。用 notifier 而不是 setState:
-  /// 显隐翻转不该重建整个列表。
-  final _showJump = ValueNotifier<bool>(false);
-  final _hasNew = ValueNotifier<bool>(false);
-
-  /// before 段最后一行的主键;null = before 段为空。首次加载完成时确定。
-  String? _splitKey;
-  bool _splitChosen = false;
-  int? _oldestRowSeq;
-  ({String key, double offset})? _prependAnchor;
-  String? _snapPaddingKey;
-
-  // 行派生缓存:输入不变就不重算。
-  List<ChatRow> _rows = const [];
-  final _rowCache = ChatRowsCache();
-  Map<String, int> _index = const {};
-  Object? _rowsInputs;
-  Set<String> _autoAnswered = const {};
-
-  /// Row widgets as last built, by row key. A row whose [ChatRow] object, gap
-  /// and motion are unchanged gets the same widget back, so Flutter skips it:
-  /// a text delta rebuilds only the reply it grows. Cleared whenever rows are
-  /// derived afresh, and when anything else a row reads changes (see
-  /// [_clearBuiltRows]).
-  ///
-  /// The rule this rests on: whatever the row-building layer ([_rowFrame] and
-  /// the methods it calls) reads that does not come with the row object (the
-  /// chat state, the list's context, the language, the list's own fields,
-  /// other providers) must either clear this map when it changes, or be read
-  /// in the row widget's own build instead. Today that is: the chat state
-  /// ([_deriveRows]), the motion duration and the language ([build]), the
-  /// fork / regenerate marks ([_clearBuiltRows]) and which callbacks are given
-  /// ([didUpdateWidget]).
-  final Map<String, ({ChatRow row, double gap, Widget widget})> _built = {};
-  Duration? _builtMotion;
-  Locale? _builtLocale;
-  ChatState? _builtState;
-
-  /// A streaming draft has words, not only thinking: earlier rows read that
-  /// (whether a visual block was answered by a later reply).
-  bool _draftSays = false;
-
-  double? _lastViewport;
-
-  /// 上一次的输入栏(composer)高度,检测变化时与 [viewport] 一样处理跟随。
-  double? _lastComposerHeight;
-  int _lastPendingCount = 0;
-  bool _followScheduled = false;
-
-  /// The turn is running (queued bubbles can still be moved into it).
-  bool _running = false;
-
-  /// 正在分叉的那条回复(挡连点)。
-  String? _forkingId;
-
-  /// 正在准备重新回答的那条回复(读原图、分叉;挡连点)。
-  String? _regeneratingId;
-
-  // 一轮在眼前结束时怎么收起过程(开着「收起过程」时):贴底看着的,先按原样
-  // 画一帧再平滑收起;往上翻着看的,下一次派生里直接收掉,不保留展开。
-  // 冷打开、重新加载时已结束的轮照旧直接收着。
-  Set<int> _runningTurns = const {};
-
-  /// 要播收起动画的过程行;第一次建出来就拿掉(同 [_fresh])。
-  final Set<String> _settling = {};
-
-  /// 刚出现、还没画过的行 → 它在这一批里的序号(淡入上移的错开)。
-  /// 第一次建出来就从这里拿掉:滚出去再滚回来不会重播。
-  final Map<String, int> _fresh = {};
-
-  // 方法 tear-off 对同一个 State 恒等:子行的回调不会每帧都"变"。
-  Future<void> _respond(ApprovalRequest request, ApprovalDecision decision) =>
-      ref.read(chatProvider(widget.sessionId).notifier).respond(request, decision);
-
-  Future<void> _allowAll(ApprovalRequest request) =>
-      ref.read(chatProvider(widget.sessionId).notifier).allowAll(request);
-
-  Future<void> _answer(UserQuestionRequest request, List<QuestionAnswer> answers) =>
-      ref.read(chatProvider(widget.sessionId).notifier).answer(request, answers);
-
-  Future<void> _rejectQuestion(UserQuestionRequest request) =>
-      ref.read(chatProvider(widget.sessionId).notifier).rejectQuestion(request);
-
-  @override
-  void initState() {
-    super.initState();
-    widget.toTop?.onTap = _goToTop;
-  }
-
-  @override
-  void dispose() {
-    if (widget.toTop?.onTap == _goToTop) widget.toTop?.onTap = null;
-    // This conversation's calls leave the tool summary caches with it.
-    forgetToolSummaries({
-      for (final item in _builtState?.items ?? const <ChatItem>[])
-        if (item is ToolChatItem) item.callId,
-    });
-    _glide.dispose();
-    _scroll.dispose();
-    _showJump.dispose();
-    _hasNew.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(ChatList oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.toTop != widget.toTop) {
-      if (oldWidget.toTop?.onTap == _goToTop) oldWidget.toTop?.onTap = null;
-      widget.toTop?.onTap = _goToTop;
-    }
-    if (oldWidget.bottomInset != widget.bottomInset && _pinned) _follow();
-    // Rows call the callbacks through `widget` when tapped; only whether
-    // each is there shapes what they show.
-    bool same(Object? a, Object? b) => (a == null) == (b == null);
-    if (oldWidget.sessionId != widget.sessionId ||
-        !same(oldWidget.onWithdraw, widget.onWithdraw) ||
-        !same(oldWidget.onSendNow, widget.onSendNow) ||
-        !same(oldWidget.onEditPrompt, widget.onEditPrompt) ||
-        !same(oldWidget.onResend, widget.onResend) ||
-        !same(oldWidget.onQuote, widget.onQuote) ||
-        !same(oldWidget.onSwitchModel, widget.onSwitchModel)) {
-      _built.clear();
-    }
-  }
-
-  /// 把「这一屏」写进冷启动快照（节流在 [RenderSnapshots] 里做）。
-  ///
-  /// 只取用户与助手的正文：工具行、审批卡、思考过程都不进快照——预览要的是
-  /// 「上次说到哪」，不是一段可回放的过程。
-  void _recordSnapshot(ChatState s) {
-    if (s.items.isEmpty) return;
-    final tail = s.items.last;
-    final tailLength = switch (tail) {
-      UserChatItem(:final text) => text.length,
-      AssistantChatItem(:final text) => text.length,
-      _ => 0,
-    };
-    if (_snapCount == s.items.length && _snapTail == tailLength) return;
-    _snapCount = s.items.length;
-    _snapTail = tailLength;
-    final lines = <SnapshotLine>[];
-    for (final item in s.items) {
-      if (item is UserChatItem && item.text.trim().isNotEmpty) {
-        lines.add(SnapshotLine(mine: true, text: item.text));
-      } else if (item is AssistantChatItem && item.text.trim().isNotEmpty) {
-        lines.add(SnapshotLine(mine: false, author: item.model ?? '', text: item.text));
-      }
-    }
-    if (lines.isEmpty) return;
-    RenderSnapshots.record(RenderSnapshot.chat(id: widget.sessionId, title: s.title ?? '', lines: lines));
-  }
-
-  void _clearBuiltRows(VoidCallback change) => setState(() {
-    change();
-    _built.clear();
-  });
-
-  void _quote(String passage) => widget.onQuote?.call(passage);
-
-  void _switchModel() => widget.onSwitchModel?.call();
-
-  // ---------------------------------------------------------------------------
-  // 跟随与贴底
-
-  bool _atBottom([double slop = 24]) {
-    if (!_scroll.hasClients) return true;
-    final p = _scroll.position;
-    return p.maxScrollExtent - p.pixels <= slop;
-  }
-
-  /// 下一帧贴到底;max 在新内容布局后可能再变,最多追几帧。
-  void _follow() {
-    if (_followScheduled) return;
-    _followScheduled = true;
-    var attempts = 0;
-    void step(Duration _) {
-      if (!mounted || !_scroll.hasClients || !_pinned) {
-        _followScheduled = false;
-        return;
-      }
-      final p = _scroll.position;
-      if (_followNow) {
-        _followNow = false;
-        // Ends a fling or a drag in progress.
-        p.jumpTo(p.pixels);
-      } else if (_userHasList) {
-        _followScheduled = false;
-        _followWaiting = true;
-        return;
-      }
-      if (uiTraceEnabled && p.pixels != p.maxScrollExtent) {
-        uiTrace('chat-list', 'follow', {'from': p.pixels, 'to': p.maxScrollExtent, 'held': _held, 'attempt': attempts});
-      }
-      final gap = p.maxScrollExtent - p.pixels;
-      if (_glidable && gap > 0 && gap <= _glideReach) {
-        _followScheduled = false;
-        _startGlide();
-        return;
-      }
-      _snapNext = false;
-      if (p.pixels != p.maxScrollExtent) p.jumpTo(p.maxScrollExtent);
-      attempts++;
-      if (attempts < 4 && _scroll.position.pixels < p.maxScrollExtent - 0.5) {
-        WidgetsBinding.instance.addPostFrameCallback(step);
-      } else {
-        _followScheduled = false;
-      }
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback(step);
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
-  void _resumeFollow() {
-    if (!_followWaiting || _userHasList) return;
-    _followWaiting = false;
-    if (!_pinned) return;
-    _held = false;
-    _follow();
-  }
-
-  void _onFingerUp() {
-    if (_fingers > 0) _fingers--;
-    _resumeFollow();
-  }
-
-  void jumpToBottom() {
-    _pinned = true;
-    _goingUp = false;
-    _followNow = true;
-    _snapNext = true;
-    _stopGlide();
-    _hasNew.value = false;
-    _showJump.value = false;
-    _follow();
-  }
+  /// 用户点了「回到底部」/「有新消息」角标：平滑回到底部并恢复跟随。
+  void jumpToBottom() => _engine.jumpToBottom();
 
   void _reportScrolledUnder(ScrollMetrics m) {
     final target = widget.scrolledUnder;
@@ -586,9 +361,24 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     target.value = (m.extentBefore / 24).clamp(0.0, 1.0);
   }
 
-  /// A dimension correction can end a ballistic activity during layout.
-  /// Publish notifier/provider changes only after that frame, using the
-  /// final geometry rather than a snapshot from an intermediate layout pass.
+  /// 滚动：聊天自己的两件事（顶栏渐隐、加载更早）先做，治理交给共享引擎。
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    // Only this list's drag dismisses the keyboard. A code well's inner
+    // horizontal drag must keep its SelectionArea focused.
+    if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      final scope = FocusScope.of(context);
+      if (scope.hasFocus && !scope.hasPrimaryFocus) FocusManager.instance.primaryFocus?.unfocus();
+    }
+    // 帧内布局阶段不能直接写 notifier / 触发加载：会「Build scheduled
+    // during frame」。等这一帧画完再按最新的 position 消费一次。
+    _consumeScrollMetrics(n.metrics, (metrics) {
+      _reportScrolledUnder(metrics);
+      if (n is ScrollUpdateNotification || n is ScrollEndNotification) _maybeLoadOlder(metrics);
+    });
+    return false;
+  }
+
   void _consumeScrollMetrics(ScrollMetrics metrics, void Function(ScrollMetrics) consume) {
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
       final session = widget.sessionId;
@@ -601,79 +391,6 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     } else {
       consume(metrics);
     }
-  }
-
-  bool _onMetrics(ScrollMetricsNotification n) {
-    if (n.depth != 0) return false;
-    _consumeScrollMetrics(n.metrics, _applyMetrics);
-    return false;
-  }
-
-  void _applyMetrics(ScrollMetrics metrics) {
-    _reportScrolledUnder(metrics);
-    // The reveal grows the reply between state updates.
-    if (_glidable && _pinned && !_held && _scroll.hasClients && !_atBottom(0.5) && _atBottom(_glideReach)) {
-      if (_userHasList) {
-        _followWaiting = true;
-      } else {
-        _startGlide();
-      }
-    } else if (_glidable && _pinned && !_held && _scroll.hasClients && !_atBottom(_glideReach)) {
-      // Too far to glide, with no new state to set off a follow: the jump it would do.
-      if (_userHasList) {
-        _followWaiting = true;
-      } else {
-        _follow();
-      }
-    }
-    // 点开的内容往下长出了视口:不再算贴底,之后的新内容不把它顶走。
-    if (_held && _pinned && !_atBottom()) {
-      _pinned = false;
-      if (!_showJump.value && !_atBottom(160)) _showJump.value = true;
-    }
-  }
-
-  bool _onScroll(ScrollNotification n) {
-    if (n.depth != 0) return false;
-    // Only this list's drag dismisses the keyboard. A code well's inner
-    // horizontal drag must keep its SelectionArea focused.
-    if (n is ScrollUpdateNotification && n.dragDetails != null) {
-      final scope = FocusScope.of(context);
-      if (scope.hasFocus && !scope.hasPrimaryFocus) FocusManager.instance.primaryFocus?.unfocus();
-    }
-    _consumeScrollMetrics(n.metrics, (metrics) => _applyScroll(n, metrics));
-    return false;
-  }
-
-  void _applyScroll(ScrollNotification n, ScrollMetrics metrics) {
-    _reportScrolledUnder(metrics);
-    if (n is UserScrollNotification) _held = false;
-    if (n is UserScrollNotification && n.direction == ScrollDirection.forward) {
-      // 手指往下拖 = 往回看:立刻停止跟随,别和用户抢。
-      _pinned = false;
-      _goingUp = true;
-    } else if (n is UserScrollNotification && n.direction == ScrollDirection.reverse) {
-      _goingUp = false;
-    } else if (_gliding) {
-      // Our own motion: still following, however far behind it is for now.
-    } else if (n is ScrollEndNotification) {
-      _goingUp = false;
-      // Behind only because following waited: that isn't the user leaving.
-      if (!_followWaiting || !_pinned) _pinned = _atBottom();
-      // The activity that ended is still being replaced.
-      scheduleMicrotask(() {
-        if (mounted) _resumeFollow();
-      });
-    } else if (n is ScrollUpdateNotification && !_goingUp && !_followWaiting) {
-      _pinned = _atBottom();
-    }
-    // Show only after leaving the bottom area; once shown, keep it until
-    // the list is pinned again. A single threshold reverses the fade on
-    // every tiny scroll/layout oscillation around 160.
-    final far = !_atBottom(_showJump.value ? 24 : 160);
-    if (_showJump.value != far) _showJump.value = far;
-    if (!far) _hasNew.value = false;
-    _maybeLoadOlder(metrics);
   }
 
   void _maybeLoadOlder(ScrollMetrics metrics) {
@@ -775,11 +492,8 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     _markFresh(previousKeys, hadPending: hadPending, loading: s.loading);
 
     if (s.pending.length > _lastPendingCount) {
-      // 自己刚发了消息:无论之前翻到哪,都回到底部。
-      _pinned = true;
-      _goingUp = false;
-      _followNow = true;
-      _afterFrame(() => _hasNew.value = false);
+      // 自己刚发了消息：无论之前翻到哪，都回到底部（引擎负责强制跟随）。
+      _engine.noteSend();
     }
     _lastPendingCount = s.pending.length;
 
@@ -809,7 +523,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     } else if (!_splitChosen) {
       _splitChosen = true;
       _splitKey = _lastStableKey(beforeSeq: s.runningTurn?.startSeq);
-      _snapNext = true;
+      _engine.snapNextFrame();
     } else if (_splitKey == null && prepended) {
       // A partial window can have no stable row before its running turn.
       // Reselect only from newly loaded history, never from the old forward
@@ -841,9 +555,9 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     }
 
     if (_pinned) {
-      _follow();
+      _engine.follow();
     } else if (_rows.length != previousLength || s.running) {
-      _afterFrame(() => _hasNew.value = true);
+      _afterFrame(() => _engine.hasNew.value = true);
     }
   }
 
@@ -962,8 +676,11 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
   }
 
   void _rememberPrependAnchor(List<ChatRow> previousRows, int previousSplit) {
-    final bottomEdge = (_lastViewport ?? 0) -
-        (widget.bottomExtent != null ? widget.bottomExtent!.value + _fadeTail : widget.bottomInset);
+    final bottomEdge =
+        (_lastViewport ?? 0) -
+        (widget.bottomExtent != null
+            ? widget.bottomExtent!.value + ConversationScrollEngine.fadeTail
+            : widget.bottomInset);
     for (final row in _laidOutForwardRows(previousRows, previousSplit)) {
       if (!_index.containsKey(row.key)) continue;
       final viewport = RenderAbstractViewport.of(row.body);
@@ -984,6 +701,39 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     return 0;
   }
 
+  /// 把「这一屏」写进冷启动快照（节流在 [RenderSnapshots] 里做）。
+  ///
+  /// 只取用户与助手的正文：工具行、审批卡、思考过程都不进快照——预览要的是
+  /// 「上次说到哪」，不是一段可回放的过程。
+  void _recordSnapshot(ChatState s) {
+    if (s.items.isEmpty) return;
+    final tail = s.items.last;
+    final tailLength = switch (tail) {
+      UserChatItem(:final text) => text.length,
+      AssistantChatItem(:final text) => text.length,
+      _ => 0,
+    };
+    if (_snapCount == s.items.length && _snapTail == tailLength) return;
+    _snapCount = s.items.length;
+    _snapTail = tailLength;
+    final lines = <SnapshotLine>[];
+    for (final item in s.items) {
+      if (item is UserChatItem && item.text.trim().isNotEmpty) {
+        lines.add(SnapshotLine(mine: true, text: item.text));
+      } else if (item is AssistantChatItem && item.text.trim().isNotEmpty) {
+        lines.add(SnapshotLine(mine: false, author: item.model ?? '', text: item.text));
+      }
+    }
+    if (lines.isEmpty) return;
+    RenderSnapshots.record(RenderSnapshot.chat(id: widget.sessionId, title: s.title ?? '', lines: lines));
+  }
+
+  /// 改一个会影响行内容的状态，并丢掉行缓存（fork / 重新回答的标记）。
+  void _clearBuiltRows(VoidCallback change) => setState(() {
+    change();
+    _built.clear();
+  });
+
   // ---------------------------------------------------------------------------
 
   @override
@@ -998,7 +748,6 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     _recordSnapshot(s);
     final rows = _rows;
     final split = _split;
-    _fluid = AppMotion.fluid(context);
     final motion = AppMotion.of(context, AppMotion.quick);
     // A language switch rebuilds every element (app.dart) without an
     // inherited change; rows hold [appL10n] strings in their arguments.
@@ -1012,7 +761,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     // Images in replies read this conversation's workspace.
     final headroom = ref.watch(petHeadroomProvider);
     ref.listen(petHeadroomProvider, (_, _) {
-      if (_pinned) _follow();
+      if (_pinned) _engine.follow();
     });
     // Back in the app to read a result (a finished phone task): the newest line.
     ref.listen(chatRevealProvider, (_, reveal) {
@@ -1024,113 +773,73 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
         builder: (context, constraints) {
           final viewport = constraints.maxHeight;
           final composerHeight = widget.bottomExtent?.value ?? 0.0;
-          final geometryChanged =
-              (_lastViewport != null && _lastViewport != viewport) ||
-              (_lastComposerHeight != null && _lastComposerHeight != composerHeight);
-          if (geometryChanged && _pinned) {
-            _follow();
-          }
           // The chat page's pet stands over the composer: the last line
           // stops clear of it (0 without a pet).
           final bottomPad = widget.bottomExtent != null
-              ? composerHeight + _fadeTail + headroom
+              ? composerHeight + ConversationScrollEngine.fadeTail + headroom
               : widget.bottomInset + AppSpace.sm + headroom;
           final anchor = viewport <= 0 ? 1.0 : ((viewport - bottomPad) / viewport).clamp(0.0, 1.0);
           final anchorPixels = viewport * anchor;
-          if ((_lastViewport != null || _lastComposerHeight != null) && !_pinned && _scroll.hasClients) {
-            // The composer can shrink when a turn ends. Preserve the same
-            // visible history as its bottom-anchored viewport grows, without
-            // ending a drag or fling with jumpTo.
-            final shift = anchorPixels - _anchorPixels;
-            if (shift != 0) _scroll.position.correctBy(shift);
-          }
-          _lastViewport = viewport;
-          _lastComposerHeight = composerHeight;
           _anchorPixels = anchorPixels;
+          _lastViewport = viewport;
+          // 几何变化（输入栏变高、键盘、视口变化）交给共享引擎：
+          // 贴底就跟新的末尾，不贴底就按锚点差修正偏移，不打断拖动/惯性。
+          _engine.updateGeometry(
+            ConversationViewportGeometry(viewport: viewport, anchorPixels: anchorPixels, bottomPad: bottomPad),
+          );
 
-          return Stack(
-            children: [
-              Listener(
-                onPointerDown: (_) {
-                  _fingers++;
-                  // The list stops where it is, under the finger.
-                  if (_gliding) {
-                    _stopGlide();
-                    _followWaiting = true;
-                  }
-                  _held = true;
-                },
-                onPointerUp: (_) => _onFingerUp(),
-                onPointerCancel: (_) => _onFingerUp(),
-                // 统一时间线容器（v4.5 · 遗留项）：滚动视图、渐隐、键盘行为、
-                // 滚动条配置与议会/团队共用同一份实现；贴底治理仍在本页
-                // （它有流体滑行与「按住不动」的判定）。
-                child: ConversationTimeline.slivers(
-                  controller: _scroll,
-                  physics: _physics,
-                  center: _centerKey,
-                  anchor: anchor,
-                  // 顶部渐隐 = 状态栏 + 顶栏 + 48dp；顶栏那一段压到全透明。
-                  // 顶栏底边以下 16dp 就回到完全不透明（v4.6 · P0-8）。
-                  topFade: widget.topInset + 16,
-                  topHold: widget.topInset,
-                  // 消息区已裁在输入栏上沿，底部只留 48dp 软边（原 EdgeFade
-                  // 默认尾巴），不按输入栏高度整段淡化。
-                  bottom: const AlwaysStoppedAnimation<double>(0),
-                  onScroll: _onScroll,
-                  onMetrics: _onMetrics,
-                  slivers: [
-                    SliverToBoxAdapter(child: SizedBox(height: widget.topInset + AppSpace.sm)),
-                    SliverToBoxAdapter(
-                      key: _historyKey,
-                      child: _HistoryHeader(
-                        loading: s.loadingOlder || (s.loading && rows.isEmpty),
-                        hasMore: s.hasMoreHistory,
-                      ),
-                    ),
-                    SliverList(
-                      key: _beforeKey,
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) => _buildRow(split - 1 - i),
-                        childCount: split,
-                        findChildIndexCallback: (key) {
-                          final i = key is ValueKey<String> ? _index[key.value] : null;
-                          return i == null || i >= split ? null : split - 1 - i;
-                        },
-                      ),
-                    ),
-                    SliverList(
-                      key: _centerKey,
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) => _buildRow(split + i),
-                        childCount: rows.length - split,
-                        findChildIndexCallback: (key) {
-                          final i = key is ValueKey<String> ? _index[key.value] : null;
-                          return i == null || i < split ? null : i - split;
-                        },
-                      ),
-                    ),
-                    SliverToBoxAdapter(child: SizedBox(height: bottomPad)),
-                  ],
+          return ConversationViewport(
+            engine: _engine,
+            center: _centerKey,
+            anchor: anchor,
+            // 顶部渐隐 = 状态栏 + 顶栏 + 16dp；顶栏那一段压到全透明。
+            topFade: widget.topInset + 16,
+            topHold: widget.topInset,
+            // 消息区已裁在输入栏上沿，底部只留一段软边（与 v4.x 一致：
+            // 尾巴由 EdgeFade 的默认值决定，不是 0）。
+            bottom: const AlwaysStoppedAnimation<double>(0),
+            bottomTail: EdgeFade.defaultBottomTail,
+            // 浮动键与阅读列边缘、输入条之间都是 12（手机上阅读列就是整屏宽）。
+            jumpRight: math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2) + AppSpace.floatInset,
+            jumpBottom: widget.bottomExtent != null ? widget.bottomExtent!.value + 12 : widget.bottomInset + 12,
+            avoidPet: true,
+            showJump: true,
+            // 顶部是「最早的消息」：到底了就不该再拉伸（与基线一致）。
+            overscrollDisabled: true,
+            onScroll: _onScroll,
+            waiting: s.questions.length + s.approvals.where((a) => !s.autoAnswered.contains(a.eventId)).length,
+            slivers: [
+              SliverToBoxAdapter(child: SizedBox(height: widget.topInset + AppSpace.sm)),
+              SliverToBoxAdapter(
+                key: _historyKey,
+                child: _HistoryHeader(
+                  loading: s.loadingOlder || (s.loading && rows.isEmpty),
+                  hasMore: s.hasMoreHistory,
                 ),
               ),
-              // 浮层与阅读列边缘、与输入条之间都是 12(和顶栏、输入条同一层);
-              // 手机上阅读列就是整屏宽。
-              Positioned(
-                right: math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2) + AppSpace.floatInset,
-                bottom: widget.bottomExtent != null ? widget.bottomExtent!.value + 12 : widget.bottomInset + 12,
-                // The pet keeps out of the key's way while it shows.
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: _showJump,
-                  builder: (context, visible, child) => PetAvoid(active: visible, child: child!),
-                  child: _JumpToBottom(
-                    visible: _showJump,
-                    hasNew: _hasNew,
-                    waiting: s.questions.length + s.approvals.where((a) => !s.autoAnswered.contains(a.eventId)).length,
-                    onTap: jumpToBottom,
-                  ),
+              SliverList(
+                key: _beforeKey,
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => _buildRow(split - 1 - i),
+                  childCount: split,
+                  findChildIndexCallback: (key) {
+                    final i = key is ValueKey<String> ? _index[key.value] : null;
+                    return i == null || i >= split ? null : split - 1 - i;
+                  },
                 ),
               ),
+              SliverList(
+                key: _centerKey,
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => _buildRow(split + i),
+                  childCount: rows.length - split,
+                  findChildIndexCallback: (key) {
+                    final i = key is ValueKey<String> ? _index[key.value] : null;
+                    return i == null || i < split ? null : i - split;
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(child: SizedBox(height: bottomPad)),
             ],
           );
         },
@@ -1140,10 +849,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     // 输入栏高度变化时重建列表几何:bottomPad / anchor 跟着走,贴底则跟随。
     final bottomExtent = widget.bottomExtent;
     if (bottomExtent == null) return buildList();
-    return ValueListenableBuilder<double>(
-      valueListenable: bottomExtent,
-      builder: (context, _, _) => buildList(),
-    );
+    return ValueListenableBuilder<double>(valueListenable: bottomExtent, builder: (context, _, _) => buildList());
   }
 
   Widget _buildRow(int index) {
@@ -1244,18 +950,19 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     return _SendRipple(
       key: ValueKey('ripple-${prompt.requestId}'),
       child: UserBubble(
-      text: withoutAppNotes(prompt.text),
-      attachments: prompt.attachments.isEmpty ? null : SentAttachments.pending(prompt.attachments),
-      pendingLabel: prompt.failed ? appL10n.chatFailedSubmission : label,
-      pendingIcon: prompt.failed ? AppIcons.error : icon,
-      pendingActions: [
-        if (prompt.failed && prompt.resendable) (appL10n.chatEditFailedSubmission, () => _editFailedSubmission(prompt)),
-        if (canAct && prompt.resendable && widget.onSendNow != null)
-          (_running ? appL10n.chatSendNow : appL10n.commonSend, () => widget.onSendNow!(prompt)),
-        if (canAct && _running && prompt.slot == InboxSlot.nextTurn)
-          (appL10n.chatSwitchToSteer, () => chat.steerQueued(prompt)),
-        if (canAct && widget.onWithdraw != null) (appL10n.chatWithdraw, () => widget.onWithdraw!(prompt)),
-      ],
+        text: withoutAppNotes(prompt.text),
+        attachments: prompt.attachments.isEmpty ? null : SentAttachments.pending(prompt.attachments),
+        pendingLabel: prompt.failed ? appL10n.chatFailedSubmission : label,
+        pendingIcon: prompt.failed ? AppIcons.error : icon,
+        pendingActions: [
+          if (prompt.failed && prompt.resendable)
+            (appL10n.chatEditFailedSubmission, () => _editFailedSubmission(prompt)),
+          if (canAct && prompt.resendable && widget.onSendNow != null)
+            (_running ? appL10n.chatSendNow : appL10n.commonSend, () => widget.onSendNow!(prompt)),
+          if (canAct && _running && prompt.slot == InboxSlot.nextTurn)
+            (appL10n.chatSwitchToSteer, () => chat.steerQueued(prompt)),
+          if (canAct && widget.onWithdraw != null) (appL10n.chatWithdraw, () => widget.onWithdraw!(prompt)),
+        ],
       ),
     );
   }
@@ -1632,202 +1339,6 @@ class _HistoryHeader extends StatelessWidget {
             : const SizedBox.shrink(),
       ),
     );
-  }
-}
-
-/// 回到底部:输入条右上方的 chrome 玻璃圆钮(44 / 图标 22,与顶栏圆钮
-/// 同规格);离开期间有新内容加主色角标。有待确认的审批 / 提问时换成一枚
-/// 同高的胶囊。两种形态之间交叉淡变。
-class _JumpToBottom extends StatelessWidget {
-  const _JumpToBottom({required this.visible, required this.hasNew, required this.waiting, required this.onTap});
-
-  final ValueListenable<bool> visible;
-  final ValueListenable<bool> hasNew;
-  final int waiting;
-  final VoidCallback onTap;
-
-  static const _size = 44.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final dsh = DshColors.of(context);
-    final quick = AppMotion.of(context, AppMotion.quick);
-    final fluid = AppMotion.fluid(context);
-
-    final pill = GlassSurface(
-      key: const ValueKey('waiting'),
-      tier: GlassTier.chrome,
-      // 悬在滚动 / 流式内容上:每帧重采样背景太贵,这两颗悬浮胶囊直接不模糊。
-      blur: false,
-      stadium: true,
-      onTap: onTap,
-      child: SizedBox(
-        height: _size,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(AppIcons.approval, size: 18, color: dsh.warning),
-              const SizedBox(width: 8),
-              Text(l10n.chatWaitingCount(waiting), style: AppType.tabular(theme.textTheme.labelLarge!)),
-              const SizedBox(width: 4),
-              Icon(AppIcons.scrollToBottom, size: 18, color: colors.onSurfaceVariant),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    final circle = SizedBox.square(
-      key: const ValueKey('jump'),
-      dimension: _size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: GlassSurface(
-              tier: GlassTier.chrome,
-              blur: false,
-              circle: true,
-              onTap: onTap,
-              child: Center(child: Icon(AppIcons.scrollToBottom, size: 22, color: colors.onSurface)),
-            ),
-          ),
-          // 角标圆心落在圆钮 45° 的边上(离右上角 22·(1−cos45°) ≈ 6.4)。
-          Positioned(
-            top: 2,
-            right: 2,
-            child: ValueListenableBuilder<bool>(
-              valueListenable: hasNew,
-              builder: (context, fresh, _) => AnimatedScale(
-                scale: fresh ? 1 : 0,
-                duration: fluid && fresh ? AppMotion.popCurve.duration : quick,
-                curve: fluid && fresh ? AppMotion.popCurve : AppMotion.std,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colors.surface, width: 1.5),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    return ValueListenableBuilder<bool>(
-      valueListenable: visible,
-      builder: (context, show, _) => IgnorePointer(
-        ignoring: !show,
-        child: AnimatedScale(
-          scale: show ? 1 : (fluid ? 0.6 : 0.8),
-          duration: fluid && show ? AppMotion.popCurve.duration : quick,
-          curve: fluid && show ? AppMotion.popCurve : AppMotion.enter,
-          child: AnimatedOpacity(
-            opacity: show ? 1 : 0,
-            duration: quick,
-            child: Semantics(
-              button: true,
-              label: waiting > 0 ? l10n.chatWaitingBackToBottom(waiting) : l10n.chatBackToBottom,
-              excludeSemantics: true,
-              onTap: onTap,
-              child: AnimatedSwitcher(
-                duration: quick,
-                layoutBuilder: (current, previous) =>
-                    Stack(alignment: Alignment.centerRight, children: [...previous, ?current]),
-                child: waiting > 0 ? pill : circle,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// 贴底跟随的物理规则已抽到 shared/follow_scroll.dart（三种会话共用）。
-
-/// Keeps the center anchor while removing the viewport's artificial leading
-/// gap using the same (possibly estimated) sliver geometry as the viewport.
-/// Near the leading edge, a short reverse segment is fully laid out and its
-/// extent is exact. Long reverse segments keep Flutter's original extent.
-/// If all content fits, the bounds coincide and dragging cannot move it away
-/// from the top.
-class _TopBoundedScrollController extends ScrollController {
-  _TopBoundedScrollController(this.leadingBoundary, this.prependCorrection);
-
-  final double? Function() leadingBoundary;
-  final double Function() prependCorrection;
-
-  @override
-  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) =>
-      _TopBoundedScrollPosition(
-        leadingBoundary: leadingBoundary,
-        prependCorrection: prependCorrection,
-        physics: physics,
-        context: context,
-        initialPixels: initialScrollOffset,
-        keepScrollOffset: keepScrollOffset,
-        oldPosition: oldPosition,
-        debugLabel: debugLabel,
-      );
-}
-
-class _TopBoundedScrollPosition extends ScrollPositionWithSingleContext {
-  _TopBoundedScrollPosition({
-    required this.leadingBoundary,
-    required this.prependCorrection,
-    required super.physics,
-    required super.context,
-    super.initialPixels,
-    super.keepScrollOffset,
-    super.oldPosition,
-    super.debugLabel,
-  });
-
-  final double? Function() leadingBoundary;
-  final double Function() prependCorrection;
-
-  @override
-  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
-    // The slivers now have actual geometry. Retry this layout at the same
-    // readable row, without estimating heights or ending a drag/fling.
-    final correction = prependCorrection();
-    if (correction.abs() > precisionErrorTolerance) {
-      correctBy(correction);
-      return false;
-    }
-    if (minScrollExtent == 0) {
-      final leading = leadingBoundary();
-      if (leading != null && leading.isFinite && leading > 0) {
-        minScrollExtent = leading;
-        maxScrollExtent = math.max(leading, maxScrollExtent);
-      }
-    }
-    // ScrollPosition skips dimension correction on its first layout. Correct
-    // that initial position here and ask the same viewport layout to retry;
-    // otherwise a short chat would paint at the old anchor for one frame.
-    // A collapsed range is also non-scrollable while a fling is active.
-    // RangeMaintainingScrollPhysics otherwise retains an out-of-range offset
-    // at nonzero velocity and springs a now-short chat back over later frames.
-    if (!hasContentDimensions || minScrollExtent == maxScrollExtent) {
-      // The initial running turn can fill the forward segment: land at its
-      // end in this layout, without painting the center for one frame first.
-      final initial = hasContentDimensions ? pixels.clamp(minScrollExtent, maxScrollExtent) : maxScrollExtent;
-      if (initial != pixels) {
-        correctPixels(initial);
-        return false;
-      }
-    }
-    return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
   }
 }
 

@@ -45,18 +45,15 @@ import '../chat/model_brand_mark.dart';
 import '../chat/widgets/attachments.dart';
 import '../chat/widgets/plus_panel.dart';
 import '../chat/shared/conversation_mode_host.dart';
-import '../chat/shared/conversation_workspace.dart';
+import '../chat/shared/conversation_transcript.dart';
 import '../chat/shared/restore_preview.dart';
 import '../chat/model_sheet.dart' show shortModelName;
 import '../providers/provider_brand_icon.dart';
 import '../shell/root_tab.dart';
 import '../theme/app_icons.dart';
-import '../theme/motion.dart';
 import '../collab/collab_members.dart';
 import '../collab/collab_kit.dart';
-import '../collab/collab_task_bar.dart';
 import '../collab/github_credential_sheet.dart';
-import '../collab/collab_timeline.dart';
 import '../chat/render/markdown_body.dart';
 
 /// 进程级共享的议会编排器：切到团队/聊天不打断还在跑的席位，回来接着看。
@@ -74,6 +71,8 @@ class CouncilModeView extends ConsumerStatefulWidget {
     this.header,
     this.topInset = 0,
     this.parentSessionId,
+    this.draftController,
+    this.onChrome,
   });
 
   /// 测试注入用；生产为空，视图自己建实例。
@@ -98,6 +97,12 @@ class CouncilModeView extends ConsumerStatefulWidget {
   /// 顶栏（含状态栏）高度。
   final double topInset;
 
+  /// 宿主持有的常驻草稿：切换模式不重建输入框，焦点与文字都留着。
+  final TextEditingController? draftController;
+
+  /// 把横幅 / 错误行 / 输入栏配置发布给宿主（宿主渲染唯一一个输入栏）。
+  final ValueChanged<CollabChrome>? onChrome;
+
   /// 这一页所在的普通聊天会话：用户「前面那一大段方案」就在它的历史里。
   ///
   /// 议会成员各自开会话，看不见聊天页的上下文；发送时从这里检索出该带上的
@@ -109,7 +114,9 @@ class CouncilModeView extends ConsumerStatefulWidget {
 }
 
 class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
-  final _draft = TextEditingController();
+  /// 优先用宿主给的常驻控制器（切模式不丢焦点）；单独使用时自己建一条。
+  late final TextEditingController _draft = widget.draftController ?? TextEditingController();
+  bool get _ownsDraft => widget.draftController == null;
 
   CollabOrchestrator? _orchestrator;
   DshClient? _client;
@@ -138,7 +145,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   /// 让长等待有可见的凭据，而不是一直转圈。
   DateTime _lastBeatAt = DateTime.now();
   Timer? _waitTicker;
-  final _scroll = ScrollController();
+
+  /// 消息记录（普通聊天同一套时间线引擎）。发送后回到最新、恢复上次阅读位置。
+  final _transcript = ConversationTranscriptController();
 
   /// 已选、未发送的附件（S6：与普通聊天同一套选择与预算）。
   List<DraftAttachment> _drafts = const [];
@@ -162,8 +171,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     _paint?.cancel();
     _waitTicker?.cancel();
     _inbox?.dispose();
-    _draft.dispose();
-    _scroll.dispose();
+    if (_ownsDraft) _draft.dispose();
     // 编排器是连接级共享的。离开视图只取消自己的订阅——还在跑的席位继续跑，
     // 回来重新订阅同一份事件即可；注入的实例归测试管。
     super.dispose();
@@ -487,7 +495,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     active ??= conversation.turns.isEmpty ? null : conversation.turns.last;
     if (active != null) {
       _seenTurns.add(active.runId);
-      final live = orchestrator.peek(active.runId) ??
+      final live =
+          orchestrator.peek(active.runId) ??
           await _limit<CollabRun?>(orchestrator.snapshot(active.runId), const Duration(seconds: 2));
       if (live != null && mounted) {
         setState(() {
@@ -638,7 +647,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     final taskId = _taskId;
     if (taskId == null || taskId != run.id) return;
     final stage = switch (run.phase) {
-      CollabPhase.queued || CollabPhase.round1 || CollabPhase.reviewing || CollabPhase.verifying => CollabTaskStage.running,
+      CollabPhase.queued ||
+      CollabPhase.round1 ||
+      CollabPhase.reviewing ||
+      CollabPhase.verifying => CollabTaskStage.running,
       CollabPhase.synthesizing => CollabTaskStage.running,
       CollabPhase.done => CollabTaskStage.done,
       CollabPhase.failed => CollabTaskStage.failed,
@@ -658,23 +670,25 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     };
     final result = run.phase == CollabPhase.done ? collabNotifierLead(run) : '';
     unawaited(
-      ref.read(collabTaskProvider.notifier).patch(
-        taskId,
-        (current) => current.copyWith(
-          stage: stage,
-          currentStep: step,
-          result: result.isEmpty ? null : result,
-          failure: run.phase == CollabPhase.failed ? run.failure : null,
-          done: [
-            for (final seat in run.spec.seats)
-              if (run.seatOf(seat.id).best?.isNotEmpty ?? false) '${seat.displayName} 已作答',
-          ],
-          pending: [
-            for (final seat in run.spec.seats)
-              if (run.seatOf(seat.id).best?.isEmpty ?? true) '${seat.displayName} 还没答',
-          ],
-        ),
-      ),
+      ref
+          .read(collabTaskProvider.notifier)
+          .patch(
+            taskId,
+            (current) => current.copyWith(
+              stage: stage,
+              currentStep: step,
+              result: result.isEmpty ? null : result,
+              failure: run.phase == CollabPhase.failed ? run.failure : null,
+              done: [
+                for (final seat in run.spec.seats)
+                  if (run.seatOf(seat.id).best?.isNotEmpty ?? false) '${seat.displayName} 已作答',
+              ],
+              pending: [
+                for (final seat in run.spec.seats)
+                  if (run.seatOf(seat.id).best?.isEmpty ?? true) '${seat.displayName} 还没答',
+              ],
+            ),
+          ),
     );
   }
 
@@ -832,10 +846,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   /// 2. 内存里这一条会话已有回合的席位 sessionId（本会话内，且模型没换）。
   /// 别的议会/团队/普通聊天的子会话永远不会出现在这里。
   Map<String, String> _seedSessions(CouncilConversation conversation) {
-    final seeds = conversation.seatSessions.seedsFor(
-      conversationId: conversation.id,
-      seats: conversation.seats,
-    );
+    final seeds = conversation.seatSessions.seedsFor(conversationId: conversation.id, seats: conversation.seats);
     for (final turn in conversation.turns.reversed) {
       final run = _runs[turn.runId];
       if (run == null) continue;
@@ -897,7 +908,12 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     // 资料在另一条会话里时当场说清楚，而不是让成员回一句「本次没有具体事项」。
     final pack = _contextFor(question);
     final facts = CollabTaskFacts.scan(pack.promptBlock.isEmpty ? question : pack.promptBlock);
-    final preflight = collabTaskPreflight(goal: question, pack: pack, repo: facts.repo, credentialRef: facts.credentialRef);
+    final preflight = collabTaskPreflight(
+      goal: question,
+      pack: pack,
+      repo: facts.repo,
+      credentialRef: facts.credentialRef,
+    );
     if (preflight.blocking != null) {
       setState(() => _error = preflight.blocking);
       return;
@@ -1049,11 +1065,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   Future<void> _triggerBuild(CollabTaskContext task) async {
     setState(() => _buildingTaskId = task.id);
     try {
-      final result = await ref.read(collabDeliveryProvider).triggerBuild(
-        repo: task.repo,
-        branch: task.branch,
-        interval: const Duration(seconds: 5),
-      );
+      final result = await ref
+          .read(collabDeliveryProvider)
+          .triggerBuild(repo: task.repo, branch: task.branch, interval: const Duration(seconds: 5));
       if (!mounted) return;
       final updated = collabTaskWithDelivery(task, result);
       await ref.read(collabTaskProvider.notifier).patch(task.id, (current) => updated);
@@ -1072,14 +1086,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   }
 
   void _scrollToBottom() {
+    // 与普通聊天同一套：刚发出消息就回到底部并恢复跟随（引擎负责帧后执行）。
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        // 减少动画时直接到底：这一跳是「回到最新」，不是过程展示。
-        duration: AppMotion.of(context, AppMotion.standard),
-        curve: Curves.easeOutCubic,
-      );
+      if (mounted) _transcript.jumpToBottom();
     });
   }
 
@@ -1191,20 +1200,31 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     });
     final conversation = _conversation;
     _publishHeader(conversation);
-    return ConversationWorkspace(
-      topInset: widget.topInset,
+    _publishChrome(conversation);
+    // 只提供消息区：输入栏、横幅、错误行由宿主统一渲染（同一个输入框、
+    // 同一条滚动引擎，切模式不重建）。
+    return conversation == null
+        ? (_restoring ? const _RestoringNote() : _empty(null))
+        : conversation.turns.isEmpty && _pendingQuestion == null
+        ? _empty(conversation)
+        : _messages(conversation);
+  }
+
+  /// 把横幅 / 错误行 / 输入栏配置发布给宿主。
+  ///
+  /// 帧后写入：构建过程中改 notifier 会在同一帧标脏别的元素。宿主会先比较，
+  /// 只有真正变化才重建，所以流式增量不会把输入栏一起带着重建。
+  void _publishChrome(CouncilConversation? conversation) {
+    final publish = widget.onChrome;
+    if (publish == null) return;
+    final chrome = CollabChrome(
       banners: [
         if (_inbox?.pending.isNotEmpty ?? false)
           for (final approval in _inbox!.pending)
             CollabApprovalBanner(approval: approval, onDecide: (decision) => _respond(approval.eventId, decision)),
       ],
-      body: conversation == null
-          ? (_restoring ? const _RestoringNote() : _empty(null))
-          : conversation.turns.isEmpty && _pendingQuestion == null
-          ? _empty(conversation)
-          : _messages(conversation),
       error: _error == null ? null : _errorRow(_error!),
-      composer: CollabComposer(
+      composer: CollabComposerSpec(
         controller: _draft,
         busy: _busy,
         hint: conversation != null && conversation.seats.length < 2 ? '先添加至少两位成员' : '向议会提问…',
@@ -1216,8 +1236,12 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         leading: AttachButton(onPressed: conversation == null || _busy ? null : _attach),
         hasAttachments: _drafts.isNotEmpty,
         tray: _drafts.isEmpty ? null : ComposerTray(items: _drafts, onRemove: _removeDraft),
+        trayIdentity: _drafts,
       ),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) publish(chrome);
+    });
   }
 
   /// 把这一屏写进冷启动快照：标题、成员数、最后几轮问答。
@@ -1389,24 +1413,21 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
 
   Widget _messages(CouncilConversation conversation) {
     _recordSnapshot(conversation);
-    final rows = <CollabTimelineRow>[];
-    void add(Key key, Widget child, {double gap = 0}) =>
-        rows.add(CollabTimelineRow(key: key, child: child, bottomGap: gap));
-    // v3 · 4.1：任务详情不进主聊天，只留在任务工作台。
+    final items = <ConversationTranscriptItem>[];
+    // 一条消息 = 一条记录的稳定 id：轮次 + 席位（不是「第几条」，流式增量
+    // 不会把整条消息换成新 key 重建）。
     for (final turn in conversation.turns) {
       final animate = !_seenTurns.contains(turn.runId);
       _seenTurns.add(turn.runId);
-      add(ValueKey('q-${turn.runId}'), CollabUserBubble(text: turn.question, animate: animate));
+      items.add(TranscriptUserItem(id: 'q-${turn.runId}', text: turn.question, animate: animate));
       final run = _runs[turn.runId];
       if (run == null) {
-        add(
-          ValueKey('missing-${turn.runId}'),
-          CollabSystemNote(text: turn.running ? '这一轮正在恢复…' : '这一轮的记录已经不在了'),
-        );
+        items.add(TranscriptNoteItem(id: 'missing-${turn.runId}', text: turn.running ? '这一轮正在恢复…' : '这一轮的记录已经不在了'));
         continue;
       }
-      // v3 · 2.6：已完成的成员各自一条完整消息；正在运行的只画**一条**；
-      // 还没开始的成员不再生成大消息气泡，只留一行「接下来：…」。
+      // 已完成的成员各自一条完整消息；正在运行的只画**一条**；还没开始的
+      // 成员不生成大消息气泡，只留一行「接下来：…」（进度由消息状态体现，
+      // 不在聊天顶部另起一块面板）。
       final liveSeatIds = [
         for (final seat in run.spec.seats)
           if (run.activity[seat.id]?.isActive ?? false) seat.id,
@@ -1422,110 +1443,85 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
           if (state.status == SeatStatus.pending) waitingNames.add(seat.displayName);
           continue;
         }
-        // 思考与工具：正在跑的取内存里的活动，已结束的取随席位落盘的那一份
-        // （v4.6 · P0-4）。历史里也能看到当时的公开思考与真实工具调用。
+        // 思考与工具：正在跑的取内存里的活动，已结束的取随席位落盘的那一份。
         final reasoning = live ? (activity?.reasoning ?? '') : state.reasoning;
         final tools = live ? (activity?.tools ?? const <CollabToolStep>[]) : state.tools;
-        // 只有「在等、且一个字都没到」才轮到那行真实等待状态；这时不再重复
-        // 一遍状态小字（v4.6 · P0-1）。
+        // 只有「在等、且一个字都没到」才轮到那行真实等待状态。
         final thinking = live && activity?.phase == CollabActivityPhase.thinking;
         final waitingOnly = thinking && reasoning.trim().isEmpty;
         final (statusText, color) = live
             ? (waitingOnly ? null : activity?.label, Theme.of(context).colorScheme.primary)
             : seatStatus(run, seat, Theme.of(context).colorScheme);
         final text = live && (activity?.text.trim().isNotEmpty ?? false) ? activity!.text : (state.best ?? '');
-        add(
-          ValueKey('seat-${run.id}-${seat.id}'),
-          CollabMessage(
-            brand: brandOf(seat.provider, seat.model),
+        final brand = brandOf(seat.provider, seat.model);
+        items.add(
+          TranscriptMessageItem(
+            id: 'seat-${run.id}-${seat.id}',
+            authorId: seat.id,
             name: seat.displayName,
-            model: '${brandLabel(brandOf(seat.provider, seat.model))} · ${shortModelName(seat.model)}',
+            brand: brand,
+            model: '${brandLabel(brand)} · ${shortModelName(seat.model)}',
             text: text,
             status: statusText,
             statusColor: color,
             failed: state.status == SeatStatus.failed || state.status == SeatStatus.timedOut,
             streaming: live,
-            // 思考/工具状态属于这位成员自己的消息。
             thinking: thinking,
             thoughtSummary: live ? (activity?.thoughtSummary ?? '') : '',
             reasoning: reasoning,
             tools: tools,
             toolName: live ? (activity?.toolName ?? '') : '',
-            // 真实起点：只在这一轮还活着时给，历史里不报「已等待」。
             waitingSince: thinking ? activity?.startedAt : null,
-            trailing: seat.id == run.spec.chairId
+            badge: seat.id == run.spec.chairId
                 ? CollabModeBadge(label: '主席', color: Theme.of(context).colorScheme.primary)
                 : null,
             animate: animate,
           ),
         );
       }
-      if (waitingNames.isNotEmpty && !run.phase.isTerminal)
-        add(
-          ValueKey('waiting-${run.id}'),
-          CollabSystemNote(text: '接下来：${waitingNames.join('、')}'),
-        );
+      if (waitingNames.isNotEmpty && !run.phase.isTerminal) {
+        items.add(TranscriptNoteItem(id: 'waiting-${run.id}', text: '接下来：${waitingNames.join('、')}'));
+      }
       final verdict = run.verdict;
       if (verdict != null) {
-        add(ValueKey('verdict-${run.id}'), _verdictCard(run, verdict), gap: 8);
+        // 主席裁决就是一条普通的助手消息：同一位主席、同一套正文排版，
+        // 只是垫一层归属底色，并保留结构化的结论/共识/分歧。
+        final chair = run.spec.chair;
+        final brand = brandOf(chair.provider, chair.model);
+        items.add(
+          TranscriptMessageItem(
+            id: 'verdict-${run.id}',
+            authorId: chair.id,
+            name: chair.displayName,
+            brand: brand,
+            model: '${brandLabel(brand)} · ${shortModelName(chair.model)}',
+            text: verdict,
+            body: _verdictBody(context, verdict),
+            badge: CollabModeBadge(label: '主席裁决', color: Theme.of(context).colorScheme.primary),
+            summary: true,
+            animate: animate,
+          ),
+        );
       } else if (run.phase == CollabPhase.failed && run.failure != null) {
-        add(ValueKey('failed-${run.id}'), CollabSystemNote(text: '议会没能完成：${run.failure}'));
+        items.add(TranscriptNoteItem(id: 'failed-${run.id}', text: '议会没能完成：${run.failure}', error: true));
       } else if (run.phase == CollabPhase.cancelled) {
-        add(ValueKey('cancelled-${run.id}'), const CollabSystemNote(text: '这一轮已取消'));
+        items.add(TranscriptNoteItem(id: 'cancelled-${run.id}', text: '这一轮已取消'));
       }
     }
     if (_pendingQuestion case final question?) {
-      add(const ValueKey('pending-question'), CollabUserBubble(text: question));
-      add(const ValueKey('pending-note'), const CollabSystemNote(text: '正在召集成员…'));
+      items.add(TranscriptUserItem(id: 'pending-question', text: question));
+      items.add(const TranscriptNoteItem(id: 'pending-note', text: '正在召集成员…'));
     }
-    // 与团队共用同一条时间线：滚动方向、跟随、渐隐、留白只有一份实现。
-    return CollabTimeline(
+    // 与普通聊天、团队共用同一条时间线：滚动、跟随、展开、位置恢复只有一份实现。
+    return ConversationTranscript(
       key: ValueKey('council-timeline-${conversation.id}'),
-      rows: rows,
-      controller: _scroll,
-      // 每个会话记住自己的位置（P0-D）：切走再回来接着看，不借用别人的。
-      initialOffset: ref
-          .read(conversationModeProvider)
-          .scrollOf(ConversationMode.council, _hostKey, conversation.id),
+      items: items,
+      controller: _transcript,
+      // 每个会话记住自己的位置（不借用别人的）。
+      initialOffset: ref.read(conversationModeProvider).scrollOf(ConversationMode.council, _hostKey, conversation.id),
       onOffsetChanged: (offset) => ref
           .read(conversationModeProvider.notifier)
           .saveScroll(ConversationMode.council, _hostKey, conversation.id, offset),
-    );
-  }
-
-  Widget _verdictCard(CollabRun run, String verdict) {
-    final theme = Theme.of(context);
-    final chair = run.spec.chair;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, left: 4, right: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ProviderBrandIcon(brand: brandOf(chair.provider, chair.model), size: 18, filled: true),
-              const SizedBox(width: 8),
-              Text('主席裁决', style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(width: 6),
-              Text(
-                chair.displayName,
-                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.18)),
-            ),
-            child: _verdictBody(context, verdict),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1621,7 +1617,9 @@ class _RestoringNote extends StatelessWidget {
       return Column(
         children: [
           const _RestoringHint(),
-          Expanded(child: Center(child: RestorePreview(snapshot: restore, restoring: true))),
+          Expanded(
+            child: Center(child: RestorePreview(snapshot: restore, restoring: true)),
+          ),
         ],
       );
     }
@@ -1651,10 +1649,7 @@ class _RestoringHint extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 1.4, color: theme.colorScheme.primary.withValues(alpha: 0.7)),
         ),
         const SizedBox(width: 6),
-        Text(
-          '正在恢复上次的议会…',
-          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
+        Text('正在恢复上次的议会…', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ],
     );
   }
@@ -1680,9 +1675,7 @@ class _RestoringSkeleton extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, right: 32, bottom: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final width in widths) Padding(padding: const EdgeInsets.only(bottom: 7), child: bar(width)),
-        ],
+        children: [for (final width in widths) Padding(padding: const EdgeInsets.only(bottom: 7), child: bar(width))],
       ),
     );
     return ListView(

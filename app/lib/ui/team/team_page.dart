@@ -46,15 +46,12 @@ import '../chat/widgets/attachments.dart';
 import '../chat/widgets/plus_panel.dart';
 import '../chat/shared/conversation_mode_host.dart';
 import '../chat/shared/restore_preview.dart';
-import '../chat/shared/conversation_workspace.dart';
+import '../chat/shared/conversation_transcript.dart';
 import '../chat/model_sheet.dart' show shortModelName;
 import '../shell/root_tab.dart';
 import '../theme/app_icons.dart';
 import '../collab/collab_kit.dart';
-import '../collab/collab_task_bar.dart';
 import '../collab/github_credential_sheet.dart';
-import '../collab/collab_timeline.dart';
-import 'team_run_card.dart';
 import '../collab/collab_members.dart';
 import '../../collab/collab_conversations.dart' show collabHistoryProvider, teamRootProvider, teamStoreProvider;
 
@@ -73,6 +70,8 @@ class TeamModeView extends ConsumerStatefulWidget {
     this.header,
     this.topInset = 0,
     this.parentSessionId,
+    this.draftController,
+    this.onChrome,
   });
 
   /// 测试注入用；生产为空，视图自己建（进程级共享）实例。
@@ -101,12 +100,20 @@ class TeamModeView extends ConsumerStatefulWidget {
   /// 团队队友各自开会话，发送时从这里检索资料一并带给主管。
   final String? parentSessionId;
 
+  /// 宿主持有的常驻草稿：切换模式不重建输入框，焦点与文字都留着。
+  final TextEditingController? draftController;
+
+  /// 把横幅 / 错误行 / 输入栏配置发布给宿主。
+  final ValueChanged<CollabChrome>? onChrome;
+
   @override
   ConsumerState<TeamModeView> createState() => _TeamModeViewState();
 }
 
 class _TeamModeViewState extends ConsumerState<TeamModeView> {
-  final _draft = TextEditingController();
+  /// 优先用宿主给的常驻控制器（切模式不丢焦点）；单独使用时自己建一条。
+  late final TextEditingController _draft = widget.draftController ?? TextEditingController();
+  bool get _ownsDraft => widget.draftController == null;
 
   TeamOrchestrator? _orchestrator;
   TeamStore? _store;
@@ -131,7 +138,8 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   final _seenMessages = <String>{};
 
   /// 时间线的滚动控制器：恢复会话后停在最新一轮，跟随规则由时间线管。
-  final _scroll = ScrollController();
+  /// 消息记录：与普通聊天、议会同一套时间线引擎。
+  final _transcript = ConversationTranscriptController();
 
   late final String _hostKey = conversationHostKey(ref.read(activeHostProvider));
 
@@ -151,8 +159,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     _sub?.cancel();
     _paint?.cancel();
     _inbox?.dispose();
-    _draft.dispose();
-    _scroll.dispose();
+    if (_ownsDraft) _draft.dispose();
     super.dispose();
   }
 
@@ -422,25 +429,27 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
         ),
     ];
     unawaited(
-      ref.read(collabTaskProvider.notifier).patch(
-        taskId,
-        (current) => current.copyWith(
-          stage: stage,
-          items: items,
-          currentStep: run == null
-              ? (team.running.isEmpty ? '等待派活' : '队友在答')
-              : '任务图 ${run.doneCount}/${run.tasks.length}${run.note.isEmpty ? '' : ' · ${run.note}'}',
-          done: [
-            for (final item in items)
-              if (item.status == CollabTaskStage.done) item.title,
-          ],
-          pending: [
-            for (final item in items)
-              if (item.isOpen) item.title,
-          ],
-          failure: run?.status == TeamRunStatus.failed ? run?.note : null,
-        ),
-      ),
+      ref
+          .read(collabTaskProvider.notifier)
+          .patch(
+            taskId,
+            (current) => current.copyWith(
+              stage: stage,
+              items: items,
+              currentStep: run == null
+                  ? (team.running.isEmpty ? '等待派活' : '队友在答')
+                  : '任务图 ${run.doneCount}/${run.tasks.length}${run.note.isEmpty ? '' : ' · ${run.note}'}',
+              done: [
+                for (final item in items)
+                  if (item.status == CollabTaskStage.done) item.title,
+              ],
+              pending: [
+                for (final item in items)
+                  if (item.isOpen) item.title,
+              ],
+              failure: run?.status == TeamRunStatus.failed ? run?.note : null,
+            ),
+          ),
     );
   }
 
@@ -779,11 +788,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   Future<void> _triggerBuild(CollabTaskContext task) async {
     setState(() => _buildingTaskId = task.id);
     try {
-      final result = await ref.read(collabDeliveryProvider).triggerBuild(
-        repo: task.repo,
-        branch: task.branch,
-        interval: const Duration(seconds: 5),
-      );
+      final result = await ref
+          .read(collabDeliveryProvider)
+          .triggerBuild(repo: task.repo, branch: task.branch, interval: const Duration(seconds: 5));
       if (!mounted) return;
       final updated = collabTaskWithDelivery(task, result);
       await ref.read(collabTaskProvider.notifier).patch(task.id, (current) => updated);
@@ -1079,8 +1086,30 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     final theme = Theme.of(context);
     final team = _team;
     _publishHeader(team);
-    return ConversationWorkspace(
-      topInset: widget.topInset,
+    _publishChrome(team);
+    // 只提供消息区：输入栏、横幅、错误行由宿主统一渲染。
+    return _loading
+        ? Center(
+            child: switch (RenderSnapshots.recentTeam()) {
+              final restore? => RestorePreview(snapshot: restore, restoring: true),
+              null => Text(
+                '正在恢复上次的团队…',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            },
+          )
+        : team == null
+        ? const SizedBox.shrink()
+        : team.teammates.isEmpty
+        ? _onboarding(team)
+        : _buildChat(team);
+  }
+
+  /// 把横幅 / 错误行 / 输入栏配置发布给宿主（宿主只渲染一个输入栏）。
+  void _publishChrome(TeamState? team) {
+    final publish = widget.onChrome;
+    if (publish == null) return;
+    final chrome = CollabChrome(
       banners: [
         if (_inbox?.pending.isNotEmpty ?? false)
           for (final approval in _inbox!.pending)
@@ -1090,42 +1119,8 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
               onDecide: (decision) => _respond(approval.eventId, decision),
             ),
       ],
-      body: _loading
-          ? Center(
-              child: switch (RenderSnapshots.recentTeam()) {
-                final restore? => RestorePreview(snapshot: restore, restoring: true),
-                null => Text(
-                  '正在恢复上次的团队…',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              },
-            )
-          : team == null
-          ? const SizedBox.shrink()
-          : team.teammates.isEmpty
-          ? _onboarding(team)
-          : _buildChat(team),
-      error: _error == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-                  ),
-                  TextButton(
-                    key: const ValueKey('team-retry'),
-                    onPressed: () {
-                      setState(() => _error = null);
-                      unawaited(_bootEngine());
-                    },
-                    child: const Text('重试'),
-                  ),
-                ],
-              ),
-            ),
-      composer: CollabComposer(
+      error: _error == null ? null : _errorRow(_error!),
+      composer: CollabComposerSpec(
         controller: _draft,
         // 后台还有队友在答（切走再回来）：仍显示停止键，不能重复发。
         busy: _busy || (team?.running.isNotEmpty ?? false),
@@ -1135,26 +1130,15 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
         onChanged: _saveDraft,
         enabled: team != null,
         sendable: (team?.teammates.length ?? 0) >= 2 || _drafts.isNotEmpty,
-        leading: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AttachButton(onPressed: team == null || _busy ? null : _attach),
-            if (team != null && team.teammates.isNotEmpty)
-              PopupMenuButton<Teammate>(
-                key: const ValueKey('team-mention'),
-                tooltip: '点名',
-                icon: const Icon(AppIcons.mention, size: 20),
-                onSelected: _insertMention,
-                itemBuilder: (_) => [
-                  for (final mate in team.teammates) PopupMenuItem(value: mate, child: Text(mate.name)),
-                ],
-              ),
-          ],
-        ),
+        leading: _composerLeading(team),
         hasAttachments: _drafts.isNotEmpty,
         tray: _drafts.isEmpty ? null : ComposerTray(items: _drafts, onRemove: _removeDraft),
+        trayIdentity: _drafts,
       ),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) publish(chrome);
+    });
   }
 
   /// 运行中每秒刷新副标题里的等待秒数；没有队友在跑就停。
@@ -1228,6 +1212,45 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     });
   }
 
+  /// 输入栏上方的一行错误（与议会在同一个位置、同一组留白）。
+  Widget _errorRow(String message) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(message, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+          ),
+          TextButton(
+            key: const ValueKey('team-retry'),
+            onPressed: () {
+              setState(() => _error = null);
+              unawaited(_bootEngine());
+            },
+            child: const Text('重试'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 输入栏左侧：附件 + 点名（@ 成员）。与普通聊天的 ＋ 键同一个位置。
+  Widget _composerLeading(TeamState? team) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AttachButton(onPressed: team == null || _busy ? null : _attach),
+      if (team != null && team.teammates.isNotEmpty)
+        PopupMenuButton<Teammate>(
+          key: const ValueKey('team-mention'),
+          tooltip: '点名',
+          icon: const Icon(AppIcons.mention, size: 20),
+          onSelected: _insertMention,
+          itemBuilder: (_) => [for (final mate in team.teammates) PopupMenuItem(value: mate, child: Text(mate.name))],
+        ),
+    ],
+  );
+
   /// 首次进来还没有队友：聊天区里一块紧凑的初始化面板，加完就地回到聊天。
   Widget _onboarding(TeamState team) {
     final theme = Theme.of(context);
@@ -1261,35 +1284,22 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
 
   Widget _buildChat(TeamState team) {
     final messages = team.messages;
-    // 正在说的那一位：默认顺序分派，同一时刻只会有一位（方案第五部分）。
-    // 万一底层还留着并发（旧版本的可选并行），这里也只挑最靠前的一位显示
-    // 成活动气泡，其余的内容仍会随落盘消息出现，不会堆在聊天顶部。
+    // 正在说的那一位：严格串行下同一时刻只会有一位（底层也由统一调度保证）。
     final active = [
       for (final id in team.running)
         if (team.activity[id] case final activity? when activity.isActive) id,
     ];
     final liveId = active.firstOrNull;
     _recordSnapshot(team);
-    final rows = <CollabTimelineRow>[];
-    // v3 · 4.1：任务图与任务目标不进聊天时间线，只留在任务工作台。
-    for (final msg in messages) {
-      rows.add(CollabTimelineRow(key: ValueKey('team-msg-${msg.id}'), child: _bubble(team, msg)));
-    }
-    if (liveId != null) {
-      final activity = team.activity[liveId]!;
-      rows.add(
-        CollabTimelineRow(
-          key: ValueKey('live-${team.id}-$liveId'),
-          child: _liveBubble(team, liveId, activity),
-        ),
-      );
-    }
-    if (rows.isEmpty) return _emptyChat(team);
-    // 与议会共用同一条时间线：滚动、跟随、渐隐、留白只有一份实现。
-    return CollabTimeline(
+    // 任务图与任务目标不进聊天时间线，只留在任务工作台；聊天里是正常消息流。
+    final items = <ConversationTranscriptItem>[for (final msg in messages) _item(team, msg)];
+    if (liveId != null) items.add(_liveItem(team, liveId, team.activity[liveId]!));
+    if (items.isEmpty) return _emptyChat(team);
+    // 与普通聊天、议会共用同一条时间线：滚动、跟随、展开、位置恢复只有一份实现。
+    return ConversationTranscript(
       key: ValueKey('team-timeline-${team.id}'),
-      rows: rows,
-      controller: _scroll,
+      items: items,
+      controller: _transcript,
       initialOffset: ref.read(conversationModeProvider).scrollOf(ConversationMode.team, _hostKey, team.id),
       onOffsetChanged: (offset) =>
           ref.read(conversationModeProvider.notifier).saveScroll(ConversationMode.team, _hostKey, team.id, offset),
@@ -1323,15 +1333,16 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   }
 
   /// 一位队友正在跑的那一行：头像、名字、真实阶段，正文边收边长。
-  Widget _liveBubble(TeamState team, String mateId, CollabActivity activity) {
+  /// 一位队友正在跑的那一条：身份、真实阶段、正文边收边长。
+  ConversationTranscriptItem _liveItem(TeamState team, String mateId, CollabActivity activity) {
     final mate = team.mate(mateId);
     final brand = mate == null ? ModelBrand.other : brandOf(mate.provider, mate.model);
     final thinking = activity.phase == CollabActivityPhase.thinking;
-    // 一个字都还没到时不建 ThinkingPill（那会画出一个空的三行窗口），
-    // 只留一行真实等待状态（v4.6 · P0-1）。
+    // 一个字都还没到时不建 ThinkingPill，只留一行真实等待状态。
     final waitingOnly = thinking && activity.reasoning.trim().isEmpty;
-    return CollabMessage(
-      key: ValueKey('live-${team.id}-$mateId'),
+    return TranscriptMessageItem(
+      id: 'live-${team.id}-$mateId',
+      authorId: mateId,
       brand: brand,
       name: mate?.name ?? '队友',
       model: mate == null ? null : '${brandLabel(brand)} · ${shortModelName(mate.model)}',
@@ -1376,28 +1387,38 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     );
   }
 
-  Widget _bubble(TeamState team, TeamMsg msg) {
+  /// 一条落盘消息 → 统一记录。用户、队友、系统提示各走各的渲染，
+  /// 但都挂在同一条时间线上。
+  ConversationTranscriptItem _item(TeamState team, TeamMsg msg) {
     final animate = !_seenMessages.contains(msg.id);
     _seenMessages.add(msg.id);
-    if (msg.role == TeamMsgRole.system) return CollabSystemNote(text: msg.text);
-    if (msg.role == TeamMsgRole.user) return CollabUserBubble(text: msg.text, animate: animate);
+    if (msg.role == TeamMsgRole.system) {
+      return TranscriptNoteItem(id: 'team-msg-${msg.id}', text: msg.text);
+    }
+    if (msg.role == TeamMsgRole.user) {
+      return TranscriptUserItem(id: 'team-msg-${msg.id}', text: msg.text, animate: animate);
+    }
 
     final mate = msg.teammateId == null ? null : team.mate(msg.teammateId!);
     final handoff = msg.handoffTo == null ? null : team.mate(msg.handoffTo!);
     final text = handoff == null ? msg.text : '${msg.text}\n\n> 交给 ${handoff.name} 接着做';
-    return CollabMessage(
-      key: ValueKey('team-msg-${msg.id}'),
-      brand: mate == null ? ModelBrand.other : brandOf(mate.provider, mate.model),
+    final brand = mate == null ? ModelBrand.other : brandOf(mate.provider, mate.model);
+    final summary = team.run?.summary.trim();
+    return TranscriptMessageItem(
+      id: 'team-msg-${msg.id}',
+      authorId: mate?.id ?? msg.teammateId ?? 'team',
+      brand: brand,
       name: mate?.name ?? '队友',
       text: text,
       failed: msg.failed,
       animate: animate,
-      model: mate == null ? null : '${brandLabel(brandOf(mate.provider, mate.model))} · ${shortModelName(mate.model)}',
-      // 落盘的公开思考与工具轨迹：历史里照样能展开看（v4.6 · P0-4）。
+      model: mate == null ? null : '${brandLabel(brand)} · ${shortModelName(mate.model)}',
+      // 落盘的公开思考与工具轨迹：历史里照样能展开看。
       reasoning: msg.reasoning,
       tools: msg.tools,
       onNameTap: mate == null ? null : () => _openMateInfo(team, mate.id),
+      // 主管最后那段就是这一轮的汇总：独立一条，垫一层归属底色。
+      summary: summary != null && summary.isNotEmpty && summary == msg.text.trim(),
     );
   }
-
 }

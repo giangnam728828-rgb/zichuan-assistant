@@ -59,8 +59,10 @@ class ConversationAssistantMessage extends StatelessWidget {
     required this.brand,
     required this.name,
     required this.text,
+    this.body,
     this.model,
     this.badge,
+    this.summary = false,
     this.status,
     this.statusColor,
     this.failed = false,
@@ -74,6 +76,9 @@ class ConversationAssistantMessage extends StatelessWidget {
   final ModelBrand brand;
   final String name;
   final String text;
+
+  /// 结构化正文（主席裁决卡）。给了就不再用 [text] 画 Markdown。
+  final Widget? body;
 
   /// 「DeepSeek · V4 Pro」这一行；空则不画。
   final String? model;
@@ -95,14 +100,17 @@ class ConversationAssistantMessage extends StatelessWidget {
   /// 切回一条已有会话时传 false：历史消息不重播进场。
   final bool animate;
 
+  /// 主席裁决 / 主管汇总：独立一条助手消息，但垫一层归属底色。
+  final bool summary;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final accent = failed ? colors.error : brandColorOn(brand, colors);
-    final body = text.trim();
-    final showBody = body.isNotEmpty;
-    return Padding(
+    final textBody = text.trim();
+    final showBody = body != null || textBody.isNotEmpty;
+    final content = Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
       child: EnterOnce(
         enabled: animate,
@@ -153,9 +161,11 @@ class ConversationAssistantMessage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  if (showBody)
+                  if (body != null)
+                    body!
+                  else if (showBody)
                     MarkdownBody(
-                      text: body,
+                      text: textBody,
                       streaming: streaming,
                       reveal: streaming,
                       selectable: false,
@@ -191,14 +201,27 @@ class ConversationAssistantMessage extends StatelessWidget {
         ),
       ),
     );
+    if (!summary) return content;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer.withValues(alpha: 0.28),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.16)),
+      ),
+      child: content,
+    );
   }
 }
 
 /// 一条系统提示（队友加入、主席换人、这一轮取消）。
 class ConversationSystemNote extends StatelessWidget {
-  const ConversationSystemNote({super.key, required this.text});
+  const ConversationSystemNote({super.key, required this.text, this.error = false});
 
   final String text;
+
+  /// 失败 / 取消：用错误色，不画成普通提示。
+  final bool error;
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +232,9 @@ class ConversationSystemNote extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: error ? theme.colorScheme.error : theme.colorScheme.outline,
+          ),
         ),
       ),
     );

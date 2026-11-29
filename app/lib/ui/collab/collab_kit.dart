@@ -65,6 +65,7 @@ class CollabMessage extends StatelessWidget {
     required this.brand,
     required this.name,
     required this.text,
+    this.body,
     this.model,
     this.status,
     this.statusColor,
@@ -78,12 +79,19 @@ class CollabMessage extends StatelessWidget {
     this.toolName = '',
     this.waitingSince,
     this.trailing,
+    this.summary = false,
     this.animate = true,
   });
 
   final ModelBrand brand;
   final String name;
   final String text;
+
+  /// 结构化正文（主席裁决卡）：给了就不再用 [text] 画 Markdown。
+  final Widget? body;
+
+  /// 主席裁决 / 主管汇总：独立一条助手消息，垫一层归属底色。
+  final bool summary;
 
   /// 「DeepSeek · V4 Pro」这一行；空则只显示品牌名。
   final String? model;
@@ -154,6 +162,8 @@ class CollabMessage extends StatelessWidget {
       brand: brand,
       name: name,
       text: text,
+      body: body,
+      summary: summary,
       model: config,
       badge: trailing,
       status: status,
@@ -253,10 +263,7 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
             style: theme.textTheme.labelSmall?.copyWith(fontSize: 11, color: ink),
           ),
         ),
-        if (step.hasDetail) ...[
-          const SizedBox(width: 4),
-          StreamChevron(open: open),
-        ],
+        if (step.hasDetail) ...[const SizedBox(width: 4), StreamChevron(open: open)],
       ],
     );
     if (!step.hasDetail) {
@@ -278,10 +285,7 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
             duration: AppMotion.of(context, AppMotion.standard),
             alignment: AlignmentDirectional.topStart,
             child: open
-                ? Padding(
-                    padding: const EdgeInsets.only(left: 17, top: 4, bottom: 4),
-                    child: _detail(context, step),
-                  )
+                ? Padding(padding: const EdgeInsets.only(left: 17, top: 4, bottom: 4), child: _detail(context, step))
                 : const SizedBox(width: double.infinity),
           ),
         ],
@@ -487,9 +491,7 @@ class _CollabWaitingLineState extends State<CollabWaitingLine> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final brand = theme.brightness == Brightness.dark ? const Color(0xFF4FD1C0) : const Color(0xFF0E7C72);
-    final label = widget.since == null
-        ? l10n.chatThinkingActive
-        : l10n.collabWaitingThought(_seconds);
+    final label = widget.since == null ? l10n.chatThinkingActive : l10n.collabWaitingThought(_seconds);
     return Semantics(
       liveRegion: true,
       label: label,
@@ -504,7 +506,12 @@ class _CollabWaitingLineState extends State<CollabWaitingLine> {
                 shape: Squircle.border(StreamRow.lead * 0.32),
               ),
               child: Center(
-                child: ThinkingOrb(state: OrbState.breathing, size: OrbSize.px20, displaySize: 18, ink: OrbInk.tint(brand)),
+                child: ThinkingOrb(
+                  state: OrbState.breathing,
+                  size: OrbSize.px20,
+                  displaySize: 18,
+                  ink: OrbInk.tint(brand),
+                ),
               ),
             ),
           ),

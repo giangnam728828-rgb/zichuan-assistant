@@ -26,12 +26,7 @@ import 'root_tab.dart';
 import 'shell_insets.dart';
 
 class TabShell extends ConsumerStatefulWidget {
-  const TabShell({
-    super.key,
-    required this.chat,
-    required this.onReselect,
-    this.pageKeys,
-  });
+  const TabShell({super.key, required this.chat, required this.onReselect, this.pageKeys});
 
   /// 共享的 ChatScreen（含它的 GlobalKey），从外层传进来以便宽窄屏搬家。
   final Widget chat;
@@ -46,11 +41,8 @@ class TabShell extends ConsumerStatefulWidget {
 }
 
 class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMixin {
-  late final AnimationController _reveal = AnimationController(
-    vsync: this,
-    duration: AppMotion.standard,
-    value: 1,
-  );
+  late final AnimationController _reveal = AnimationController(vsync: this, duration: AppMotion.standard, value: 1);
+
   /// 标签切换的淡入：时长与曲线跟聊天模式切换同一套规格
   /// （[ConversationTransition]）。减少动画时由 build 直接呈现，不跑这条。
   late final AnimationController _switch = AnimationController(
@@ -70,6 +62,9 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
 
   Timer? _warm;
   RootTab _last = RootTab.chat;
+
+  /// 上一次停留的标签：只用来决定这一帧要不要方向位移（对话页不位移）。
+  RootTab? _fromTab;
   double _direction = 1;
 
   /// 收缩判定（v4.4 · S1）：只认手指拖动，双阈值迟滞，接近底部强制展开。
@@ -99,7 +94,7 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
     _syncKeyboard(MediaQuery.viewInsetsOf(context).bottom > 0);
     // 系统「移除动画」/ 用户关动画是异步翻的：时长跟着调，切换才不会拖一条
     // 半透明的尾巴。
-    final duration = ConversationTransition.duration(context);
+    final duration = ConversationTransition.tabDuration(context);
     if (_switch.duration != duration) _switch.duration = duration;
   }
 
@@ -110,10 +105,19 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
   }
 
   /// 目标状态变了才动动画：收起立刻、展开已在控制器里等过 120ms。
+  ///
+  /// V5.0：键盘弹起时**直接落位**，不再播 240ms 的收起动画。键盘本身有一段
+  /// 系统动画（Scaffold 按 viewInsets 缩内容），两层同时改同一段底部空间时，
+  /// 输入框会先被抬起再被放下——看起来就是「输入框跳一下」。现在只有键盘
+  /// 一层在动；导航在键盘动画开始前就已经让开。
   void _onNavChanged(bool collapsed) {
     if (!mounted) return;
     if (collapsed) {
-      _reveal.reverse();
+      if (_nav.keyboardUp) {
+        _reveal.value = 0;
+      } else {
+        _reveal.reverse();
+      }
     } else {
       _reveal.forward();
     }
@@ -156,7 +160,11 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
       });
     }
     _direction = tab.index >= _last.index ? 1 : -1;
+    _fromTab = _last;
     _last = tab;
+    // 换标签时导航直接回到展开位：不让「导航展开」和「页面淡入」同时推
+    // 同一段底部空间（输入框会跟着上下走两次）。
+    _reveal.value = 1;
     if (reduce) {
       _switch.value = 1;
     } else {
@@ -204,41 +212,41 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
           NotificationListener<ScrollNotification>(
             onNotification: _onScroll,
             child: AnimatedBuilder(
-            animation: Listenable.merge([_switch, _reveal]),
-            builder: (context, child) {
-              final fade = reduce ? 1.0 : _switch.value.clamp(0.0, 1.0);
-              // 与 ShellInsets 同一个公式：抬页面和列表留白不会各算一份漂开。
-              final lift = ShellMetrics.extentAt(_reveal.value, safeBottom: safeBottom);
-              return Padding(
-                padding: EdgeInsets.only(bottom: lift),
-                child: Opacity(
-                  opacity: fade,
-                  child: Transform.translate(
-                    offset: Offset(reduce ? 0 : (1 - fade) * ConversationTransition.shift * direction, 0),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // 淡入时 Opacity 会开一个离屏层:层里没有背景,输入栏的玻璃
-                        // 模糊就采到透明,两侧透出一块灰。垫一层与外壳同源的背景,
-                        // 玻璃才采得到真背景;淡入结束(不再有离屏层)立刻撤掉,光斑照旧。
-                        if (fade < 1) const BackdropFill() else const SizedBox.shrink(),
-                        child ?? const SizedBox.shrink(),
-                      ],
+              animation: Listenable.merge([_switch, _reveal]),
+              builder: (context, child) {
+                final fade = reduce ? 1.0 : _switch.value.clamp(0.0, 1.0);
+                // 与 ShellInsets 同一个公式：抬页面和列表留白不会各算一份漂开。
+                final lift = ShellMetrics.extentAt(_reveal.value, safeBottom: safeBottom);
+                // 对话页有常驻输入栏：换标签时只淡入，不做方向位移——输入框
+                // 横着挪 8dp 再回来，是最容易被看成「抖一下」的一段。
+                final shift = tab == RootTab.chat || _fromTab == RootTab.chat ? 0.0 : ConversationTransition.shift;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: lift),
+                  child: Opacity(
+                    opacity: fade,
+                    child: Transform.translate(
+                      offset: Offset(reduce ? 0 : (1 - fade) * shift * direction, 0),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // 淡入时 Opacity 会开一个离屏层:层里没有背景,输入栏的玻璃
+                          // 模糊就采到透明,两侧透出一块灰。垫一层与外壳同源的背景,
+                          // 玻璃才采得到真背景;淡入结束(不再有离屏层)立刻撤掉,光斑照旧。
+                          if (fade < 1) const BackdropFill() else const SizedBox.shrink(),
+                          child ?? const SizedBox.shrink(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
-            child: IndexedStack(
-              index: tab.index,
-              children: [
-                for (final t in RootTab.values)
-                  TickerMode(
-                    enabled: t == tab,
-                    child: _built.contains(t) ? _page(t) : const SizedBox.shrink(),
-                  ),
-              ],
-            ),
+                );
+              },
+              child: IndexedStack(
+                index: tab.index,
+                children: [
+                  for (final t in RootTab.values)
+                    TickerMode(enabled: t == tab, child: _built.contains(t) ? _page(t) : const SizedBox.shrink()),
+                ],
+              ),
             ),
           ),
           // 底部导航：随键盘/滚动动画连续收起/展开，底部间距 = 安全区 + 8dp。
@@ -246,11 +254,7 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
             left: 0,
             right: 0,
             bottom: 0,
-            child: BottomNav(
-              reveal: _reveal,
-              compact: compact,
-              onReselect: widget.onReselect,
-            ),
+            child: BottomNav(reveal: _reveal, compact: compact, onReselect: widget.onReselect),
           ),
         ],
       ),

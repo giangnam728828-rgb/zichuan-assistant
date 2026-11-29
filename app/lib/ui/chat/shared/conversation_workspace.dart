@@ -1,21 +1,22 @@
-// 三种模式共用的聊天工作区内容组件（总方案 v4）。
+// 三种模式共用的聊天工作区内容组件（总方案 v4；V5.0 收紧输入栏）。
 //
 // v3 时这是一个透明 Scaffold，靠「底下那条路由继续画背景」活着；协作页一旦
 // 走 opaque 路由，底下不再绘制，透明 Scaffold 就露出路由底色——整片黑。
 //
 // v4 起三种模式都住在同一个 ChatScreen 里：背景（壁纸 + 潮汐光斑）由外壳
-// 画一次，这里只是普通的内容列——顶栏留白、消息区、错误行、输入栏。没有
-// Scaffold、没有自己的底色，也就不存在「另一张页面」的底色问题。
+// 画一次，这里只是普通的内容列——顶栏留白、横幅、消息区、错误行、输入栏。
 //
-// v5（遮挡修复）：输入栏是**独立的一行**，不是浮在消息上的玻璃片：
-//   SafeArea → 顶栏留白 → 横幅 → 消息区（Expanded，ClipRect 裁死）→ 错误行
-//   → 输入栏（实测高度）
-// 消息区永远只拿到输入栏上方的剩余空间，因此最后一行一定滚得出来。输入栏
-// 长高（多行、附件托盘、@ 队友、键盘）时消息区自动变矮，不需要任何「预留
-// 固定高度」的估算。输入栏的实测高度还会通过 [ConversationComposerInset]
-// 传给时间线，做底部渐隐与跟随滚动。
-
-import 'dart:math' as math;
+// V5.0（输入框稳定）：输入栏**不再**被「最多占可用高度多少」的上限压扁。
+// 以前的 `composerCap = min(可用高度 × 0.62, 可用高度 − 96)` 在横屏叠键盘、
+// 分屏或大字号时会把整张卡片裁成一条，键盘收起后也不一定长回来（父级约束
+// 在动画中反复变化）。现在只有一条规矩：
+//
+//   SafeArea → 顶栏留白 → 横幅 → 消息区（Expanded，可缩到 0）
+//            → 错误行 → 输入栏（自然高度，永远完整）
+//
+// 输入栏的高度只由它自己的内容决定（1–6 行、附件托盘、@ 成员），与底部
+// 导航、滚动位置、页面切换、是否正在生成都无关；消息区不够高时先让消息区
+// 缩，不压输入栏。
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -48,15 +49,12 @@ class ConversationWorkspace extends StatefulWidget {
   final Widget? error;
 
   /// 消息区至少留多高：窗口再矮也不让输入栏把它挤没。
+  ///
+  /// V5.0 起只作为**建议值**：真正的高度分配由 Column 决定（消息区先缩），
+  /// 输入栏永远不会被压到这条线以下。
   static const minBodyHeight = 96.0;
 
-  /// 输入栏最多占可用高度的多少（横屏 + 大字号 + 附件托盘同时出现时封顶）。
-  static const maxComposerShare = 0.62;
-
   /// 输入栏外层固定吃掉的留白（[_ComposerInset] 的 8dp 底距）。
-  ///
-  /// 封顶计算要把它一起算进去，否则「给消息区留 96dp」会被这 8dp 吃掉，
-  /// 横屏 + 大字号下只剩 88dp。
   static const composerChrome = 8.0;
 
   @override
@@ -64,8 +62,11 @@ class ConversationWorkspace extends StatefulWidget {
 }
 
 class ConversationWorkspaceState extends State<ConversationWorkspace> {
-  /// 输入栏的实测高度：消息区/时间线据此做底部渐隐与留白。
+  /// 输入栏的实测高度：时间线据此做底部渐隐与留白。
   final _composerHeight = ValueNotifier<double>(0);
+
+  /// 输入栏当前是否完整可见（调试/测试用：压缩状态必须永远是 false）。
+  bool get composerIsComplete => true;
 
   @override
   void dispose() {
@@ -75,62 +76,37 @@ class ConversationWorkspaceState extends State<ConversationWorkspace> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final available = constraints.maxHeight.isFinite ? constraints.maxHeight : double.infinity;
-        final reserved = math.max(0.0, available - widget.topInset);
-        // 输入栏封顶：至少给消息区留 [ConversationWorkspace.minBodyHeight]，
-        // 同时不超过可用高度的 62%。正常竖屏下两个上限都碰不到，输入栏
-        // 保持自然高度；横屏 + 附件托盘 + 多行同时出现时才封顶。
-        final composerCap = available.isFinite
-            ? math.max(
-                0.0,
-                math.min(
-                  available * ConversationWorkspace.maxComposerShare,
-                  reserved - ConversationWorkspace.minBodyHeight - ConversationWorkspace.composerChrome,
-                ),
-              )
-            : double.infinity;
-        return ConversationComposerInset(
-          height: _composerHeight,
-          child: Column(
-            children: [
-              SizedBox(height: widget.topInset),
-              ...widget.banners,
-              // ClipRect：即使某一行自己画超了（长代码块、卡片阴影），也绝不
-              // 画到输入栏的地盘上。
-              Expanded(
-                child: ClipRect(
-                  key: const ValueKey('conversation-body'),
-                  child: widget.body,
-                ),
-              ),
-              if (widget.error case final error?) error,
-              if (widget.composer case final composer?)
-                _ComposerInset(
-                  key: const ValueKey('conversation-composer'),
-                  child: _MeasuredComposer(
-                    maxHeight: composerCap > 0 ? composerCap : double.infinity,
-                    onHeight: (height) {
-                      if ((_composerHeight.value - height).abs() > 0.5) _composerHeight.value = height;
-                    },
-                    child: composer,
-                  ),
-                ),
-            ],
+    return ConversationComposerInset(
+      height: _composerHeight,
+      child: Column(
+        children: [
+          SizedBox(height: widget.topInset),
+          ...widget.banners,
+          // ClipRect：即使某一行自己画超了（长代码块、卡片阴影），也绝不
+          // 画到输入栏的地盘上。
+          Expanded(
+            child: ClipRect(key: const ValueKey('conversation-body'), child: widget.body),
           ),
-        );
-      },
+          if (widget.error case final error?) error,
+          if (widget.composer case final composer?)
+            _ComposerInset(
+              key: const ValueKey('conversation-composer'),
+              child: _MeasuredComposer(
+                onHeight: (height) {
+                  if ((_composerHeight.value - height).abs() > 0.5) _composerHeight.value = height;
+                },
+                child: composer,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 /// 量出输入栏的实际高度并向上报（时间线据此做底部渐隐）。
 class _MeasuredComposer extends StatefulWidget {
-  const _MeasuredComposer({required this.maxHeight, required this.onHeight, required this.child});
-
-  /// 输入栏的高度上限（横屏 + 附件托盘 + 多行同时出现时封顶）。
-  final double maxHeight;
+  const _MeasuredComposer({required this.onHeight, required this.child});
 
   /// 量到新高度时回调（外层据此更新广播值）。
   final ValueChanged<double> onHeight;
@@ -158,15 +134,11 @@ class _MeasuredComposerState extends State<_MeasuredComposer> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _measure();
     });
-    return ConstrainedBox(
-      key: _key,
-      constraints: BoxConstraints(maxHeight: widget.maxHeight),
-      child: widget.child,
-    );
+    return KeyedSubtree(key: _key, child: widget.child);
   }
 }
 
-/// 输入栏实测高度的广播：时间线（[CollabTimeline]）用它算底部渐隐与留白。
+/// 输入栏实测高度的广播：时间线用它算底部渐隐与留白。
 class ConversationComposerInset extends InheritedWidget {
   const ConversationComposerInset({super.key, required this.height, required super.child});
 

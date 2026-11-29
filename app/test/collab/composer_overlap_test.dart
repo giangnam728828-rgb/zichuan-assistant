@@ -114,14 +114,21 @@ void main() {
       expect(composer.bottom, lessThanOrEqualTo(780 - 300 + 0.5));
     });
 
-    testWidgets('输入栏封顶：横屏大字号下也给消息区留出空间', (tester) async {
+    testWidgets('输入栏不封顶：横屏大字号下输入栏仍完整，先缩消息区', (tester) async {
+      // 780×360 的横屏、大字号：输入栏长到 260。旧实现会把它压到
+      // `minBodyHeight` 之上的一点点，键盘收起后也不一定长回来；现在
+      // 输入栏按自己的内容占位，消息区先让。
       await _pump(
         tester,
         size: const Size(780, 360),
-        composer: const SizedBox(key: ValueKey('composer-card'), height: 400),
+        composer: const SizedBox(key: ValueKey('composer-card'), height: 260),
       );
       final body = _rect(tester, 'conversation-body');
-      expect(body.height, greaterThanOrEqualTo(ConversationWorkspace.minBodyHeight - 0.5));
+      final composer = _rect(tester, 'conversation-composer');
+      expect(composer.height, greaterThanOrEqualTo(260), reason: '输入栏一格都不能少');
+      expect(body.height, greaterThan(0), reason: '消息区让位但仍在');
+      expect(body.bottom, lessThanOrEqualTo(composer.top + 0.5));
+      expect(tester.takeException(), isNull);
     });
   });
 
