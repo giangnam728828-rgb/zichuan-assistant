@@ -18,7 +18,6 @@ import '../theme/theme.dart';
 import '../chat/widgets/thinking_pill.dart';
 import '../chat/widgets/stream_row.dart';
 import '../chat/shared/conversation_kit.dart';
-import '../providers/provider_brand_icon.dart';
 
 /// 模式标识：一枚小胶囊，字是「议会」/「团队」。
 class CollabModeBadge extends StatelessWidget {

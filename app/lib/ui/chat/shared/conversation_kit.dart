@@ -193,7 +193,7 @@ class ConversationAssistantMessage extends StatelessWidget {
                       ],
                     ),
                   ],
-                  if (footer != null) footer!,
+                  ?footer,
                 ],
               ),
             ),

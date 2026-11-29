@@ -182,8 +182,8 @@ class ConversationTimelineState extends State<ConversationTimeline> with SingleT
   }
 
   @override
-  void didUpdateWidget(ConversationTimeline old) {
-    super.didUpdateWidget(old);
+  void didUpdateWidget(ConversationTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
     _engine.onPinnedChanged = widget.onPinnedChanged;
     _engine.onOffsetChanged = widget.onOffsetChanged;
   }

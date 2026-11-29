@@ -48,7 +48,6 @@ import '../chat/shared/conversation_mode_host.dart';
 import '../chat/shared/conversation_transcript.dart';
 import '../chat/shared/restore_preview.dart';
 import '../chat/model_sheet.dart' show shortModelName;
-import '../providers/provider_brand_icon.dart';
 import '../shell/root_tab.dart';
 import '../theme/app_icons.dart';
 import '../collab/collab_members.dart';

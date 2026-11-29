@@ -32,7 +32,6 @@ import 'package:flutter/scheduler.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/edge_fade.dart';
-import '../../theme/motion.dart';
 import '../../theme/theme.dart';
 import '../../common/ui_trace.dart';
 import '../../pets/pet_perch.dart' show PetAvoid;
@@ -223,13 +222,18 @@ class ConversationScrollEngine {
 
   bool _disposed = false;
 
-  /// 视口是否贴在底部。
+  /// 视口是否贴在底部（写入会同步内部计时/提示状态，所以不是裸字段）。
   bool get pinned => _pinned;
+
+  // setter 有副作用（同步跟随计时与提示），不能退化成裸字段。
+  // ignore: unnecessary_getters_setters
   set pinned(bool value) => _setPinned(value);
 
   /// 点开过内容后的「按住」状态：行自己长高不算新内容。
   bool get held => _held;
   set held(bool value) => _held = value;
+
+
 
   /// 下一帧直接贴住（分界刚确定、新会话首次布局）。
   void snapNextFrame() => _snapNext = true;
@@ -778,7 +782,7 @@ class ConversationViewport extends StatelessWidget {
             ),
           ),
         ),
-        if (footer != null) footer!,
+        ?footer,
         if (showJump)
           Positioned(
             right: jumpRight,
