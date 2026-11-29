@@ -15,30 +15,31 @@ import '../../../plugins/native/native_model.dart';
 import '../../../plugins/native/native_state.dart';
 import '../../../plugins/native/native_surface.dart';
 import '../../../state/plugins_state.dart';
-import '../../pets/pet_perch.dart';
 import '../../theme/theme.dart';
 import '../plugin_widgets.dart' show PluginAvatar;
 import 'native_panel.dart';
 import 'native_taps.dart';
 import 'native_tone.dart';
-import 'rise_reveal.dart';
+import 'plugin_bar_metrics.dart';
 
 /// Strip geometry, shared with the geometry tests.
 abstract final class StripMetrics {
-  /// The activity strip's height.
-  static const height = 36.0;
+  /// The chip keeps the plugin row's height (V5.0.1 · 阶段 E): it sits in
+  /// that row, not on one of its own.
+  static const height = PluginBarMetrics.height;
 
   /// The plugin icon: concentric with the left end (equal air top, left,
   /// bottom).
-  static const icon = 20.0;
+  static const icon = 16.0;
   static const iconInset = (height - icon) / 2;
-  static const iconGap = 8.0;
+  static const iconGap = 6.0;
 
-  /// The text's end, like the activity strip's.
-  static const end = 14.0;
+  /// The text's end, like the capsules'.
+  static const end = 12.0;
 
-  /// Between the strip and what is under it (the activity strip's rhythm).
-  static const below = 6.0;
+  /// Between the strip and what is under it — the row's own rhythm; kept so
+  /// the geometry tests name one number.
+  static const below = PluginBarMetrics.below;
 
   /// How long each plugin's line stays before the next one's.
   static const turn = Duration(seconds: 6);
@@ -95,24 +96,28 @@ class ComposerStrip extends StatelessWidget {
           height: StripMetrics.height,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(StripMetrics.iconInset, 0, StripMetrics.end, 0),
-            child: Row(
-              children: [
-                SizedBox.square(
-                  key: const ValueKey('strip-mark'),
-                  dimension: StripMetrics.icon,
-                  child: glyph != null
-                      ? Icon(glyph, size: 16, color: dsh.textTertiary)
-                      : PluginAvatar(name: package, title: title, icon: avatar, size: StripMetrics.icon),
-                ),
-                const SizedBox(width: StripMetrics.iconGap),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: AppMotion.of(context, AppMotion.quick),
-                    layoutBuilder: (current, previous) =>
-                        Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+            // One switcher for the whole chip: rotating to another plugin
+            // changes the mark and the line together, so they must not
+            // animate as two layers over the same pixels.
+            child: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.quick),
+              layoutBuilder: (current, previous) =>
+                  Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+              child: Row(
+                key: ValueKey('$package#$text#$icon'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    key: const ValueKey('strip-mark'),
+                    dimension: StripMetrics.icon,
+                    child: glyph != null
+                        ? Icon(glyph, size: StripMetrics.icon, color: dsh.textTertiary)
+                        : PluginAvatar(name: package, title: title, icon: avatar, size: StripMetrics.icon),
+                  ),
+                  const SizedBox(width: StripMetrics.iconGap),
+                  Flexible(
                     child: Text(
                       text,
-                      key: ValueKey(text),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -121,8 +126,8 @@ class ComposerStrip extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -150,8 +155,9 @@ class ComposerStrip extends StatelessWidget {
   );
 }
 
-/// The strip on the chat screen. [visible] false (a reply generating, read
-/// only) sinks it; without plugin lines it takes no room at all.
+/// The status chip of the composer's plugin row. [visible] false (a reply
+/// generating, read only) stops the lines taking turns — the row itself
+/// folds away — and without a plugin line it takes no room at all.
 class ComposerStripSlot extends ConsumerStatefulWidget {
   const ComposerStripSlot({super.key, required this.sessionId, required this.visible});
 
@@ -266,40 +272,26 @@ class _ComposerStripSlotState extends ConsumerState<ComposerStripSlot> with Widg
     _schedule(ready.length);
     final shown = ready.isEmpty ? null : ready[_index % ready.length];
     if (shown != null) _last = shown;
-    final last = _last;
-    Widget? strip;
-    if (last != null) {
-      final package = last.strip.package;
-      final plugin = ref.watch(nativeContributionsProvider.select((c) => c.plugin(package)));
-      final bundle = ref.watch(
-        installedPluginsProvider.select((s) => s.value?.where((b) => b.name == package).firstOrNull),
-      );
-      final opens = plugin?.panels.any((p) => p.id == last.strip.panel) ?? false;
-      strip = Padding(
-        padding: const EdgeInsets.only(bottom: StripMetrics.below),
-        // The chat page's pet stands on the strip while it is up.
-        child: PetPerch(
-          kind: PerchKind.plugin,
-          active: widget.visible && shown != null,
-          child: AnimatedSwitcher(
-            duration: AppMotion.of(context, AppMotion.standard),
-            child: ComposerStrip(
-              key: ValueKey('${last.strip.package}#${last.strip.id}'),
-              package: package,
-              title: ref.watch(nativePluginTitleProvider(package)),
-              icon: last.icon ?? plugin?.icon,
-              avatar: bundle?.meta?.icon,
-              tone: last.tone,
-              text: last.text,
-              onTap: opens || last.strip.tappable ? () => _tap(last.strip) : null,
-            ),
-          ),
-        ),
-      );
-    }
-    return RiseReveal(
-      open: widget.visible && shown != null,
-      child: strip ?? const SizedBox(width: double.infinity),
+    // A live line now; the last one only while the row sinks (its reveal
+    // keeps the child on screen until the row is gone).
+    final last = shown ?? (widget.visible ? null : _last);
+    if (last == null) return const SizedBox.shrink();
+    final package = last.strip.package;
+    final plugin = ref.watch(nativeContributionsProvider.select((c) => c.plugin(package)));
+    final bundle = ref.watch(
+      installedPluginsProvider.select((s) => s.value?.where((b) => b.name == package).firstOrNull),
+    );
+    final opens = plugin?.panels.any((p) => p.id == last.strip.panel) ?? false;
+    // Just the chip: the composer's plugin row owns the height, the reveal
+    // and the pet's perch (V5.0.1 · 阶段 E).
+    return ComposerStrip(
+      package: package,
+      title: ref.watch(nativePluginTitleProvider(package)),
+      icon: last.icon ?? plugin?.icon,
+      avatar: bundle?.meta?.icon,
+      tone: last.tone,
+      text: last.text,
+      onTap: opens || last.strip.tappable ? () => _tap(last.strip) : null,
     );
   }
 }

@@ -1,8 +1,8 @@
-// The pet and the plugins' bars above the composer: the
-// capsule row and the status line are perches too. The pet stands on the
-// topmost one — its foot line on the row's top edge within 0.5 px, its body
-// clear of every capsule, the capsules still taking their taps — hops up
-// when a bar appears and back down to the composer when the bars give way.
+// The pet and the plugins' bar above the composer. The capsules and the
+// status line share one row (V5.0.1 · 阶段 E), and that row is the perch: the
+// pet's foot line sits on its top edge within 0.5 px, its body clear of every
+// capsule, the capsules still taking their taps — it hops up when the bar
+// appears and back down to the composer when the bar gives way.
 
 import 'dart:math' as math;
 
@@ -159,7 +159,9 @@ void main() {
     expect(composer.inserted, ['你好']);
   });
 
-  testWidgets('the status line rises: it hops up onto it; the bars give way: back to the composer', (tester) async {
+  testWidgets('a status line joins the row: the perch stays put; the bar gives way: back to the composer', (
+    tester,
+  ) async {
     final bridge = FakeBridge(contributions([usagePlugin(), quickPlugin()]));
     await _pump(tester, bridge, FakeComposer());
     expect(petLayer(tester).perch, PerchKind.plugin);
@@ -174,7 +176,11 @@ void main() {
     await _settle(tester);
     final strip = tester.getRect(find.byType(ComposerStrip));
     expect(petLayer(tester).perch, PerchKind.plugin);
-    expect((_footY(tester) - strip.top).abs(), lessThanOrEqualTo(0.5), reason: 'on the topmost bar');
+    expect(
+      (_footY(tester) - strip.top).abs(),
+      lessThanOrEqualTo(0.5),
+      reason: 'on the row (the chip keeps its height)',
+    );
     expect(_body(tester).bottom, lessThanOrEqualTo(strip.top + 0.5));
 
     // A reply generating: both bars sink behind the composer; the pet goes

@@ -1,14 +1,35 @@
 // What sits between the conversation and the composer for plugins and ui.json —
-// a plugin's status line, then the capsule row. Both give the activity strip
-// its place while a reply generates; with neither, nothing is laid out at all.
+// one row (V5.0.1 · 阶段 E): the chat's own pills, the capsules, and a plugin's
+// status line, all 30dp high over the input. Before this there were two rows
+// (capsules 34 + 8, status line 36 + 6): 84dp of chrome before a plugin had
+// anything to say.
+//
+// The capsules hold the left (they are what a tap aims at) and scroll sideways
+// when they don't fit; the status line sits at the right end inside a hard
+// share of the row, so its text can change every few seconds — or rotate
+// between plugins — without moving a single capsule. Nothing is behind a second
+// tap: every capsule is exactly as reachable as before.
+//
+// The row folds away while a reply generates (the activity strip takes its
+// place) and takes no room at all when there is nothing to draw.
+
+import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../plugins/native/native_state.dart';
+import '../../../ui_config/ui_config_model.dart';
+import '../../../ui_config/ui_config_state.dart';
+import '../../pets/pet_perch.dart';
+import '../../theme/app_icons.dart';
+import 'chat_plugins_sheet.dart';
 import 'composer_capsules.dart';
 import 'composer_strip.dart';
 import 'native_capability_scope.dart';
+import 'plugin_bar_metrics.dart';
+import 'rise_reveal.dart';
 
 class NativeComposerBar extends ConsumerStatefulWidget {
   const NativeComposerBar({
@@ -17,6 +38,7 @@ class NativeComposerBar extends ConsumerStatefulWidget {
     required this.visible,
     this.leading,
     this.strip = true,
+    this.capsules = true,
   });
 
   /// The conversation on screen; null on the new-chat screen.
@@ -25,18 +47,28 @@ class NativeComposerBar extends ConsumerStatefulWidget {
   /// False while a reply generates.
   final bool visible;
 
-  /// The chat's own pills, pinned at the capsule row's start ([ComposerCapsuleRow.leading]).
+  /// The chat's own pills, pinned at the row's start while the capsules
+  /// scroll.
   final Widget? leading;
 
-  /// Draws the status line too; false where it is a card of the chat's dock
-  /// deck instead (`DockStack`).
+  /// Draws the status line in the same row; false where the caller wants the
+  /// capsules only.
   final bool strip;
+
+  /// Draws the capsules (ui.json's and the plugins'); false for a read-only
+  /// conversation, whose row is the status line alone.
+  final bool capsules;
 
   @override
   ConsumerState<NativeComposerBar> createState() => _NativeComposerBarState();
 }
 
 class _NativeComposerBarState extends ConsumerState<NativeComposerBar> {
+  /// The last capsules and pills shown: they stay while the row folds away.
+  List<CapsuleItem> _last = const [];
+  Widget? _lastLeading;
+  bool _lastStrip = false;
+
   @override
   void didUpdateWidget(NativeComposerBar oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -51,16 +83,109 @@ class _NativeComposerBarState extends ConsumerState<NativeComposerBar> {
   @override
   Widget build(BuildContext context) {
     ref.listen(nativePluginsSyncProvider, (_, _) {});
-    // v1.2 capabilities live as long as the chat's plugin bar (a lookup and
-    // nothing more without a plugin that declares one).
+    final quick = ref.watch(uiOverridesProvider.select((o) => o.config.quickActions)) ?? const <UiQuickAction>[];
+    final plugins = ref.watch(nativeComposerActionsProvider);
+    final hidePluginCapsule = ref.watch(uiHiddenProvider(UiHideItem.pluginCapsule));
+    final session = widget.sessionId;
+    final items = widget.capsules
+        ? [
+            ...composerCapsules(context, ref, sessionId: session, quick: quick, plugins: plugins),
+            if (!hidePluginCapsule && session != null && ref.watch(chatPluginsHaveContentProvider(session)))
+              CapsuleItem(
+                id: chatPluginsCapsuleId,
+                label: context.l10n.plugslotsChatEntry,
+                icon: AppIcons.plugin,
+                onTap: () => unawaited(showChatPluginsSheet(context, sessionId: session)),
+              ),
+          ]
+        : const <CapsuleItem>[];
+    final leading = widget.leading;
+    // The status chip says nothing until a plugin's line has text; the row
+    // still opens for it, or every plugin line would wait for a capsule.
+    final hasStrip = widget.strip && ref.watch(nativeStripsProvider).isNotEmpty;
+    final open = widget.visible && (items.isNotEmpty || leading != null || hasStrip);
+    if (open) {
+      _last = items;
+      _lastLeading = leading;
+      _lastStrip = hasStrip;
+    }
+    // The chip keeps its place while the row sinks; it drops the moment no
+    // plugin line has anything to say.
+    final strip = widget.strip && (_lastStrip || hasStrip)
+        ? ComposerStripSlot(sessionId: session, visible: open)
+        : null;
+    final nothing = _last.isEmpty && _lastLeading == null && strip == null;
     return NativeCapabilityScope(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.strip) ComposerStripSlot(sessionId: widget.sessionId, visible: widget.visible),
-          ComposerCapsuleBar(sessionId: widget.sessionId, visible: widget.visible, leading: widget.leading),
-        ],
+      child: RiseReveal(
+        open: open,
+        // The status chip's plugin keeps its live subscription through a
+        // reply; the row itself is offstage, so nothing is measured or drawn.
+        keepAlive: true,
+        child: nothing
+            ? const SizedBox(width: double.infinity)
+            : PetPerch(
+                // The chat page's pet stands on the row's top edge, above the
+                // capsules (never on them); not while the row sinks.
+                kind: PerchKind.plugin,
+                active: open,
+                child: _Row(leading: _lastLeading, items: _last, strip: strip),
+              ),
+      ),
+    );
+  }
+}
+
+/// The row itself: pills, the scrolling capsules, the status chip.
+class _Row extends StatelessWidget {
+  const _Row({required this.leading, required this.items, required this.strip});
+
+  final Widget? leading;
+  final List<CapsuleItem> items;
+  final Widget? strip;
+
+  @override
+  Widget build(BuildContext context) {
+    final leading = this.leading;
+    final strip = this.strip;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PluginBarMetrics.below),
+      child: SizedBox(
+        height: PluginBarMetrics.height,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (leading != null) ...[
+                leading,
+                if (items.isNotEmpty || strip != null) const SizedBox(width: PluginBarMetrics.gap),
+              ],
+              // The band reaches 12 past its edge only where there is room:
+              // under the screen's gutter, away from a pinned pill or the
+              // status chip. There the fade falls on the band's own edge, so a
+              // half-scrolled capsule ends in the fade, not under the chip.
+              if (items.isNotEmpty)
+                Expanded(
+                  child: ComposerCapsuleRow(
+                    items: items,
+                    leftBleed: leading == null ? 12 : 0,
+                    rightBleed: strip == null ? 12 : 0,
+                  ),
+                ),
+              if (strip != null) ...[
+                if (items.isNotEmpty) const SizedBox(width: PluginBarMetrics.gap + 4),
+                ConstrainedBox(
+                  // A hard share of the row: the chip's text changes on its
+                  // own clock, the capsules' place must not. Alone in the row
+                  // it may use all of it.
+                  constraints: BoxConstraints(
+                    maxWidth: items.isEmpty ? constraints.maxWidth : constraints.maxWidth * PluginBarMetrics.stripShare,
+                  ),
+                  child: strip,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

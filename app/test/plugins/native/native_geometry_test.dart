@@ -7,6 +7,7 @@ import 'package:dsh_app/plugins/native/native_model.dart';
 import 'package:dsh_app/ui/plugins/native/composer_capsules.dart';
 import 'package:dsh_app/ui/plugins/native/composer_strip.dart';
 import 'package:dsh_app/ui/plugins/native/native_composer_bar.dart';
+import 'package:dsh_app/ui/plugins/native/plugin_bar_metrics.dart';
 import 'package:dsh_app/ui/plugins/native/native_panel.dart';
 import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
 import 'package:dsh_app/ui_config/ui_config.dart';
@@ -89,18 +90,22 @@ void main() {
       }
       expectClose(composer.top - rects.first.bottom, CapsuleMetrics.below, 'row to composer');
 
-      // The status line: across the composer's width, its mark concentric
-      // with the left end.
+      // The status line shares the row (V5.0.1 · 阶段 E): same height, at the
+      // row's end, its mark concentric with its own left end.
       final strip = tester.getRect(find.byType(ComposerStrip));
       final mark = tester.getRect(find.byKey(const ValueKey('strip-mark')));
-      expectClose(strip.left, composer.left, 'strip left');
       expectClose(strip.right, composer.right, 'strip right');
+      expectClose(strip.top, rects.first.top, 'strip on the capsules\' row');
       expectClose(strip.height, StripMetrics.height, 'strip height');
+      expectClose(strip.height, rects.first.height, 'strip as high as a capsule');
+      final band = tester.getRect(find.byType(ComposerCapsuleRow));
+      expectClose(strip.left - band.right, PluginBarMetrics.gap + 4, 'status line right after the band');
       expectClose(mark.left - strip.left, mark.top - strip.top, 'mark: left = top');
       expectClose(mark.top - strip.top, strip.bottom - mark.bottom, 'mark: top = bottom');
-      expectClose(rects.first.top - strip.bottom, StripMetrics.below, 'strip to capsules');
       final line = tester.getRect(find.descendant(of: find.byType(ComposerStrip), matching: find.byType(Text)).last);
       expectClose(line.center.dy, strip.center.dy, 'strip text on the centre line');
+      // A hard share of the row: the lines may change, the capsules' place may not.
+      expect(strip.width, lessThanOrEqualTo(composer.width * PluginBarMetrics.stripShare + 0.01));
     });
   }
 

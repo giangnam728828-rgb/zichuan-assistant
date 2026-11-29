@@ -76,7 +76,6 @@ import '../features/session_export_page.dart';
 import '../onboarding/local_install.dart';
 import '../pets/pet_perch.dart';
 import '../pets/pet_stage.dart';
-import '../plugins/native/composer_strip.dart' show ComposerStripSlot;
 import '../plugins/native/native_composer_bar.dart';
 import '../plugins/native/native_taps.dart' show NativeComposerHost, NativeComposerScope, runNativeAction;
 import '../plugins/seats/plugin_overlay_layer.dart';
@@ -2289,8 +2288,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                                   todoProgress: ref.watch(dockFoldedProvider),
                                                 ),
                                               ],
-                                              // It gives the activity strip its place while a reply generates.
-                                              if (!readOnly) ComposerStripSlot(sessionId: sessionId, visible: !running),
                                             ],
                                             accessory: pillsBesideStrip
                                                 ? _stripRisk(sessionId, autoApprove: chat?.autoApprove ?? false)
@@ -2298,19 +2295,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                           ),
                                         ),
                                       ),
-                                      // The capsules (ui.json's and plugins'), led
-                                      // by the chat's pills; they step aside while a
-                                      // reply generates; nothing at all without any.
-                                      if (!readOnly)
-                                        _DockAside(
-                                          aside: typing,
-                                          child: NativeComposerBar(
-                                            sessionId: sessionId,
-                                            visible: !running,
-                                            leading: pillsInCapsules ? composerPills : null,
-                                            strip: false,
-                                          ),
+                                      // The composer's one plugin row (V5.0.1 ·
+                                      // 阶段 E): the capsules (ui.json's and the
+                                      // plugins'), led by the chat's pills, with a
+                                      // plugin's status line at its end; it steps
+                                      // aside while a reply generates and takes no
+                                      // room without any of them. On a read-only
+                                      // conversation just the status line
+                                      // (read-only always has a session).
+                                      _DockAside(
+                                        aside: typing,
+                                        child: NativeComposerBar(
+                                          sessionId: sessionId,
+                                          visible: !running,
+                                          leading: pillsInCapsules ? composerPills : null,
+                                          capsules: !readOnly,
                                         ),
+                                      ),
                                       if (_preparedPhoneSkill case final prepared?)
                                         Card(
                                           child: Padding(
@@ -2431,7 +2432,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                                   fraction: contextFraction,
                                                   onTap: () => _openUsage(sessionId, chat?.model),
                                                 ),
-                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -2550,9 +2551,8 @@ class _CollabMoreKey extends StatelessWidget {
         position: PopupMenuPosition.under,
         onSelected: (action) {
           if (!action.enabled) {
-            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-              SnackBar(content: Text(action.disabledReason ?? '这个功能当前不可用')),
-            );
+            ScaffoldMessenger.maybeOf(context)
+                ?.showSnackBar(SnackBar(content: Text(action.disabledReason ?? '这个功能当前不可用')));
             return;
           }
           action.onTap();
@@ -2571,9 +2571,7 @@ class _CollabMoreKey extends StatelessWidget {
                   ],
                   Flexible(
                     child: Text(
-                      action.enabled
-                          ? action.label
-                          : '${action.label}（${action.disabledReason ?? '当前不可用'}）',
+                      action.enabled ? action.label : '${action.label}（${action.disabledReason ?? '当前不可用'}）',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(

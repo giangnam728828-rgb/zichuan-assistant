@@ -7,7 +7,9 @@
 // place). Last, outside the eight, 「插件」 opens the conversation's plugin
 // sheet (chat_plugins_sheet.dart) while it has something. The chat's own
 // pills (「自动允许中」, 「完全权限」, the generation mode) lead the row, pinned
-// while the capsules scroll: one row above the composer, not two.
+// while the capsules scroll. [NativeComposerBar] lays them out in the
+// composer's single plugin row (V5.0.1 · 阶段 E) next to a plugin's status
+// line — one row above the composer, not two.
 
 import 'dart:async';
 
@@ -19,14 +21,10 @@ import '../../../l10n/l10n.dart';
 import '../../../plugins/native/native_model.dart';
 import '../../../plugins/native/native_state.dart';
 import '../../../ui_config/ui_config_model.dart';
-import '../../../ui_config/ui_config_state.dart';
 import '../../common/edge_fade.dart';
-import '../../pets/pet_perch.dart';
-import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
-import 'chat_plugins_sheet.dart';
 import 'native_taps.dart';
-import 'rise_reveal.dart';
+import 'plugin_bar_metrics.dart';
 
 /// One capsule.
 @immutable
@@ -49,18 +47,22 @@ class CapsuleItem {
 
 /// Capsule geometry, shared with the geometry tests.
 abstract final class CapsuleMetrics {
-  static const height = 34.0;
+  static const height = PluginBarMetrics.height;
 
   /// Left and right of the content, equal on both sides.
-  static const inset = 14.0;
+  static const inset = 12.0;
   static const icon = 16.0;
   static const iconGap = 6.0;
 
   /// Between capsules.
-  static const gap = 8.0;
+  static const gap = PluginBarMetrics.gap;
 
-  /// Between the row and the composer (the banners' rhythm).
-  static const below = 8.0;
+  /// Between the row and the composer (the row's own rhythm now).
+  static const below = PluginBarMetrics.below;
+
+  /// A capsule's widest label: longer names end in an ellipsis rather than
+  /// pushing their neighbours out of reach.
+  static const labelMax = 148.0;
 }
 
 /// A glass capsule: an optional icon and a label, the same air left and
@@ -118,7 +120,16 @@ class ComposerCapsule extends ConsumerWidget {
                         Icon(icon, size: CapsuleMetrics.icon, color: colors.onSurfaceVariant),
                         const SizedBox(width: CapsuleMetrics.iconGap),
                       ],
-                      Text(item.label, maxLines: 1, softWrap: false, style: style),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: CapsuleMetrics.labelMax),
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -142,75 +153,62 @@ class ComposerCapsule extends ConsumerWidget {
   }
 }
 
-/// A row of capsules that scrolls sideways when it doesn't fit, fading at
-/// the edge that has more.
+/// The capsules of the composer's plugin row, scrolling sideways when they
+/// don't fit, fading at the edge that has more.
 ///
 /// The first capsule lines up with the composer's edge, but the scrolling
 /// band reaches [bleed] further on each side (the screen's gutter) and
 /// [shadowRoom] above and below, so the glass shadows are never cut and
-/// capsules slide out under the screen's edge, not the composer's. A
-/// [leading] widget stays put at the left; the band starts after it.
+/// capsules slide out under the screen's edge, not the composer's. The row's
+/// height and the chat's own pills come from [NativeComposerBar], which lays
+/// the capsules, the pills and a plugin's status line side by side in one
+/// row.
 class ComposerCapsuleRow extends StatelessWidget {
-  const ComposerCapsuleRow({super.key, required this.items, this.leading, this.bleed = 12});
+  const ComposerCapsuleRow({super.key, required this.items, this.leftBleed = 12, this.rightBleed = 12});
 
   final List<CapsuleItem> items;
 
-  /// Pinned before the capsules (the chat's pills), centred on the row.
-  final Widget? leading;
-
-  /// How far the band reaches past the row on each side.
-  final double bleed;
+  /// How far the band reaches past the row on each side: under the screen's
+  /// gutter it may (12), next to a pinned pill or a plugin's status line it
+  /// must not (0) — a capsule sliding out from under the pill is right, one
+  /// sliding over the status line is not.
+  final double leftBleed;
+  final double rightBleed;
 
   /// The chrome glass shadow's reach (blur 24, offset 8).
-  static const shadowRoom = 32.0;
+  static const shadowRoom = PluginBarMetrics.shadowRoom;
 
   @override
-  Widget build(BuildContext context) {
-    final leading = this.leading;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: CapsuleMetrics.below),
-      child: SizedBox(
-        height: CapsuleMetrics.height,
-        child: leading == null
-            ? _band(left: bleed)
-            : Row(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final extra = leftBleed + rightBleed;
+      return OverflowBox(
+        // The overflow is taken on the side(s) that have room, and the band's
+        // own padding gives it back, so the first capsule stays on the
+        // composer's edge.
+        alignment: extra == 0 ? Alignment.center : Alignment(2 * leftBleed / extra - 1, 0),
+        minWidth: constraints.maxWidth + extra,
+        maxWidth: constraints.maxWidth + extra,
+        minHeight: PluginBarMetrics.height + 2 * shadowRoom,
+        maxHeight: PluginBarMetrics.height + 2 * shadowRoom,
+        child: BackdropGroup(
+          child: HorizontalEdgeFade(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.fromLTRB(leftBleed, shadowRoom, rightBleed, shadowRoom),
+              child: Row(
                 children: [
-                  leading,
-                  if (items.isNotEmpty) ...[
-                    const SizedBox(width: CapsuleMetrics.gap),
-                    // Under the pinned pills nothing slides: the band starts here.
-                    Expanded(child: _band(left: 0)),
+                  for (final (i, item) in items.indexed) ...[
+                    if (i > 0) const SizedBox(width: CapsuleMetrics.gap),
+                    ComposerCapsule(key: ValueKey(item.id), item: item),
                   ],
                 ],
               ),
-      ),
-    );
-  }
-
-  Widget _band({required double left}) => LayoutBuilder(
-    builder: (context, constraints) => OverflowBox(
-      alignment: left == bleed ? Alignment.center : Alignment.centerLeft,
-      minWidth: constraints.maxWidth + left + bleed,
-      maxWidth: constraints.maxWidth + left + bleed,
-      minHeight: CapsuleMetrics.height + 2 * shadowRoom,
-      maxHeight: CapsuleMetrics.height + 2 * shadowRoom,
-      child: BackdropGroup(
-        child: HorizontalEdgeFade(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.fromLTRB(left, shadowRoom, bleed, shadowRoom),
-            child: Row(
-              children: [
-                for (final (i, item) in items.indexed) ...[
-                  if (i > 0) const SizedBox(width: CapsuleMetrics.gap),
-                  ComposerCapsule(key: ValueKey(item.id), item: item),
-                ],
-              ],
             ),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -243,61 +241,4 @@ List<CapsuleItem> composerCapsules(
     );
   }
   return items.length > NativeLimits.capsulesTotal ? items.sublist(0, NativeLimits.capsulesTotal) : items;
-}
-
-/// The row on the chat screen. [visible] false (a reply generating, read
-/// only) folds it away; with no capsules and no [leading] it takes no room.
-class ComposerCapsuleBar extends ConsumerStatefulWidget {
-  const ComposerCapsuleBar({super.key, required this.sessionId, required this.visible, this.leading});
-
-  final String? sessionId;
-  final bool visible;
-
-  /// See [ComposerCapsuleRow.leading].
-  final Widget? leading;
-
-  @override
-  ConsumerState<ComposerCapsuleBar> createState() => _ComposerCapsuleBarState();
-}
-
-class _ComposerCapsuleBarState extends ConsumerState<ComposerCapsuleBar> {
-  /// The last capsules and pills shown: they stay while the row folds away.
-  List<CapsuleItem> _last = const [];
-  Widget? _lastLeading;
-
-  @override
-  Widget build(BuildContext context) {
-    final quick = ref.watch(uiOverridesProvider.select((o) => o.config.quickActions)) ?? const <UiQuickAction>[];
-    final plugins = ref.watch(nativeComposerActionsProvider);
-    final hidePluginCapsule = ref.watch(uiHiddenProvider(UiHideItem.pluginCapsule));
-    final session = widget.sessionId;
-    final items = [
-      ...composerCapsules(context, ref, sessionId: session, quick: quick, plugins: plugins),
-      if (!hidePluginCapsule && session != null && ref.watch(chatPluginsHaveContentProvider(session)))
-        CapsuleItem(
-          id: chatPluginsCapsuleId,
-          label: context.l10n.plugslotsChatEntry,
-          icon: AppIcons.plugin,
-          onTap: () => unawaited(showChatPluginsSheet(context, sessionId: session)),
-        ),
-    ];
-    final leading = widget.leading;
-    final open = widget.visible && (items.isNotEmpty || leading != null);
-    if (open) {
-      _last = items;
-      _lastLeading = leading;
-    }
-    return RiseReveal(
-      open: open,
-      child: _last.isEmpty && _lastLeading == null
-          ? const SizedBox(width: double.infinity)
-          // The chat page's pet stands on the row's top edge, above the
-          // capsules (never on them); not while the row sinks.
-          : PetPerch(
-              kind: PerchKind.plugin,
-              active: open,
-              child: ComposerCapsuleRow(items: _last, leading: _lastLeading),
-            ),
-    );
-  }
 }

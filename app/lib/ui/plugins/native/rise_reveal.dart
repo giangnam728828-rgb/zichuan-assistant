@@ -9,10 +9,16 @@ import 'package:flutter/widgets.dart';
 import '../../theme/motion.dart';
 
 class RiseReveal extends StatefulWidget {
-  const RiseReveal({super.key, required this.open, required this.child});
+  const RiseReveal({super.key, required this.open, required this.child, this.keepAlive = false});
 
   final bool open;
   final Widget child;
+
+  /// Keeps [child] in the tree while closed (offstage, unmeasured): a bar whose
+  /// live subscriptions must survive a reply — otherwise every reply tears
+  /// them down and the line comes back only after its plugin says something
+  /// again. Off by default: a bar nobody subscribes in should cost nothing.
+  final bool keepAlive;
 
   @override
   State<RiseReveal> createState() => _RiseRevealState();
@@ -56,7 +62,12 @@ class _RiseRevealState extends State<RiseReveal> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.open && _rise.isDismissed) return const SizedBox(width: double.infinity);
+    if (!widget.open && _rise.isDismissed) {
+      return SizedBox(
+        width: double.infinity,
+        child: widget.keepAlive ? Offstage(child: widget.child) : null,
+      );
+    }
     return IgnorePointer(
       ignoring: !widget.open,
       child: AnimatedBuilder(

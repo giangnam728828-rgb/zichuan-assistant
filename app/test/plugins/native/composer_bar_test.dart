@@ -361,7 +361,7 @@ void main() {
     final lead = tester.getRect(find.byKey(const ValueKey('pill')));
     final first = tester.getRect(find.byType(ComposerCapsule).first);
     final composer = tester.getRect(find.byKey(const ValueKey('composer')));
-    expect(row.height, CapsuleMetrics.height + CapsuleMetrics.below);
+    expect(row.height, CapsuleMetrics.height, reason: 'the bar, not the band, owns the gap under the row');
     expect(lead.left, composer.left);
     expect(lead.top, first.top);
     expect(first.left - lead.right, CapsuleMetrics.gap);
@@ -378,6 +378,57 @@ void main() {
     await pumpFrames(tester);
     expect(tester.getSize(find.byType(NativeComposerBar)).height, CapsuleMetrics.height + CapsuleMetrics.below);
     expect(find.byKey(const ValueKey('pill')), findsOneWidget);
+  });
+
+  testWidgets('the status line shares the capsules\' one row and never moves them', (tester) async {
+    usePhoneView(tester);
+    final bridge = FakeBridge(contributions([quickPlugin(), usagePlugin()]));
+    await tester.pumpWidget(bar(bridge, quick: _quick));
+    await pumpFrames(tester);
+    // Nothing to say yet: the row is the capsules alone.
+    expect(find.byType(ComposerStrip), findsNothing);
+    final before = [for (final c in find.byType(ComposerCapsule).evaluate()) tester.getRect(find.byWidget(c.widget))];
+
+    bridge.socket.push({
+      't': 'data',
+      'sub': bridge.socket.subOf('cost')!['sub'],
+      'rev': '1',
+      'data': {'text': '本对话 ¥0.42 · 今日 ¥3.1'},
+    });
+    await pumpFrames(tester, 4);
+    final strip = tester.getRect(find.byType(ComposerStrip));
+    final capsules = [for (final c in find.byType(ComposerCapsule).evaluate()) tester.getRect(find.byWidget(c.widget))];
+    // One row: the same top, the same height, the bar no higher than one row.
+    expect(strip.top, capsules.first.top);
+    expect(strip.height, CapsuleMetrics.height);
+    expect(
+      tester.getSize(find.byType(NativeComposerBar)).height,
+      CapsuleMetrics.height + CapsuleMetrics.below,
+      reason: 'one row, not two',
+    );
+    // The capsules did not move when the status line appeared.
+    for (var i = 0; i < capsules.length; i++) {
+      expect(capsules[i], before[i], reason: 'capsule $i must not move');
+    }
+
+    // A longer line (the plugin rotates its text every few seconds) still
+    // leaves every capsule where it was.
+    bridge.socket.push({
+      't': 'data',
+      'sub': bridge.socket.subOf('cost')!['sub'],
+      'rev': '2',
+      'data': {'text': '本对话 ¥12.42 · 今日 ¥33.10 · 本月 ¥188.4'},
+    });
+    await pumpFrames(tester, 4);
+    final after = [for (final c in find.byType(ComposerCapsule).evaluate()) tester.getRect(find.byWidget(c.widget))];
+    for (var i = 0; i < after.length; i++) {
+      expect(after[i], before[i], reason: 'capsule $i must not move when the line grows');
+    }
+    expect(
+      tester.getRect(find.byType(ComposerStrip)).width,
+      lessThanOrEqualTo(strip.width),
+      reason: 'a longer line is cut at the row\'s share, not given more room',
+    );
   });
 
   testWidgets('a reply generating: the bar steps aside', (tester) async {
