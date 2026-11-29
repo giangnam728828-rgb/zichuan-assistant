@@ -14,8 +14,11 @@
 // 2. **双阈值迟滞**：往下读累计 24dp 收起；反向累计 12dp 展开。1–3dp 的
 //    手指抖动到不了阈值，来回轻扫也不会连续开合（达到阈值后本段手势即结账，
 //    要再动 24/12 才会再变一次）。
-// 3. **接近底部强制展开**：距最新消息 < 48dp（`extentAfter`）时一定展开，
-//    不管前面收没收起；回到顶部（overscroll）同理。
+// 3. **接近底部强制展开（仅限真实手势）**：手指拖到距最新消息 < 48dp
+//    （`extentAfter`）时一定展开，不管前面收没收起；回到顶部（overscroll）同理。
+//    V5.0.1 收紧：这条判据只能由带 dragDetails 的事件触发。jumpTo / animateTo /
+//    贴底跟随 / 位置恢复 / 流式内容长高引起的范围变化都不许把导航拉回来——
+//    否则「上翻收起导航、模型继续输出」时导航会自己弹回。
 // 4. **键盘**：弹起立刻收起；收起后延迟 120ms 再展开，避开输入法动画。
 // 5. **只认最外层、竖向、当前标签**：嵌套列表（横向 chip 行、代码块里的
 //    滚动区）与任务/工具/设置页的滚动不参与。
@@ -104,21 +107,23 @@ class NavigationCollapseController {
         if (dragDetails != null && !_keyboard) {
           _dragging = true;
           _accumulate(delta, metrics);
-        } else {
-          // 程序滚动 / 惯性 / 键盘期间：只更新基线。
-          _syncBottom(metrics);
         }
+      // 程序滚动（jumpTo / animateTo / 贴底跟随 / 位置恢复 / 内容高度变化）
+      // 与惯性滑行都落到这里：**只更新基线，不碰目标状态**。
+      //
+      // V5.0.1 · 这里原来会调 _syncBottom()：只要滚动范围变化让 extentAfter
+      // 掉进 48dp，已经收起的导航就被强行拉回来——流式输出贴着底长高时，
+      // 用户上翻收起的导航会自己弹回来，正是本轮要修的 bug。
       case ScrollEndNotification(:final metrics):
         // 松手：快速甩动可能在拖动阶段还没到 24dp（手指抬起很快），
         // 用整段手势位移补一次。只对真实手势生效，程序滚动 _dragging 为 false。
-        if (_dragging) {
+        if (_dragging && !_atBottom(metrics)) {
           final moved = metrics.pixels - _gestureStart;
           if (moved.abs() >= collapseAfter) {
             _set(moved > 0 ? true : false, immediate: false);
           }
         }
         _dragging = false;
-        _syncBottom(metrics);
       case OverscrollNotification(:final metrics, :final dragDetails):
         // 拖到顶（看更早内容）：立刻回来。下拉刷新式的顶部回弹也在此。
         if (dragDetails != null && metrics.pixels <= 0) _set(false);
@@ -130,6 +135,7 @@ class NavigationCollapseController {
     return false;
   }
 
+  /// 一次**真实手指拖动**增量。程序滚动永远不进这里。
   void _accumulate(double delta, ScrollMetrics metrics) {
     if (delta > 0) {
       _down += delta;
@@ -138,19 +144,26 @@ class NavigationCollapseController {
       _up += -delta;
       _down = 0;
     }
+    // 已经贴着最新消息：导航本来就该在，不再判「往下读」——否则手指拖到
+    // 底部的同一帧里会先收起再展开，动画抖一下。
+    if (_atBottom(metrics)) {
+      if (_collapsed) _set(false, immediate: true);
+      return;
+    }
     if (!_collapsed && _down >= collapseAfter) {
       _set(true);
     } else if (_collapsed && _up >= expandAfter) {
       _set(false);
     }
-    _syncBottom(metrics);
   }
 
-  /// 距末尾足够近：一定展开（用户已经回到底部，导航不该继续躲着）。
-  void _syncBottom(ScrollMetrics metrics) {
-    if (_keyboard) return;
-    if (!metrics.hasContentDimensions) return;
-    if (metrics.extentAfter <= bottomZone && _collapsed) _set(false, immediate: true);
+  /// 视口是否已经贴着最新内容（`extentAfter` 进入底区）。
+  ///
+  /// 只有真实手势能拿它做决定；程序滚动一律不看。
+  bool _atBottom(ScrollMetrics metrics) {
+    if (_keyboard) return false;
+    if (!metrics.hasContentDimensions) return false;
+    return metrics.extentAfter <= bottomZone;
   }
 
   /// 键盘开合。弹起立刻收起；收起延迟 [returnDelay] 再展开。

@@ -190,4 +190,107 @@ void main() {
     c.reset();
     expect(c.collapsed, isFalse);
   });
+
+  // ---------------------------------------------------------------------------
+  // V5.0.1：程序滚动不得改导航目标状态。
+  //
+  // 这组用例锁的是「上翻收起导航 → 模型继续输出 / 回到底部按钮 / 位置恢复
+  // → 导航自己弹回来」的回归。判据只有一条：没有 dragDetails 的滚动通知，
+  // 哪怕 extentAfter 已经掉进底区，也不许展开。
+  // ---------------------------------------------------------------------------
+
+  testWidgets('收起后程序 jumpTo 到距底部 48dp 内：不展开', (tester) async {
+    await boot(tester);
+    c.handle(start(100));
+    c.handle(drag(160, 60));
+    expect(c.collapsed, isTrue);
+
+    // jumpTo(1955)：max 2000 → extentAfter = 45，正好落在底区里。
+    c.handle(auto(1955));
+    expect(c.collapsed, isTrue, reason: '程序滚动不许把导航拉回来');
+
+    // 停稳时的结束通知也不许。
+    c.handle(end(1955));
+    expect(c.collapsed, isTrue);
+    expect(changes, [true]);
+  });
+
+  testWidgets('收起后流式内容长高、滚动范围变化：不展开', (tester) async {
+    await boot(tester);
+    c.handle(start(100));
+    c.handle(drag(160, 60));
+    expect(c.collapsed, isTrue);
+
+    // 贴着底长高：pixels 跟着 max 一起涨，extentAfter 始终是 0。
+    for (var i = 0; i < 20; i++) {
+      c.handle(auto(2000 + i * 30.0, max: 2000 + i * 30.0));
+    }
+    expect(c.collapsed, isTrue, reason: '内容长高不是用户操作');
+    expect(changes, [true]);
+  });
+
+  testWidgets('键盘开合与高度变化不产生额外展开', (tester) async {
+    await boot(tester);
+    c.handle(start(100));
+    c.handle(drag(160, 60));
+    expect(c.collapsed, isTrue);
+
+    // 键盘弹起：导航收起（本就是），期间的滚动完全不参与。
+    c.setKeyboard(true);
+    c.handle(auto(1900));
+    expect(c.collapsed, isTrue);
+
+    // 键盘关闭走 120ms 延迟：高度变化引起的滚动不能把它提前。
+    c.setKeyboard(false);
+    c.handle(auto(1920));
+    expect(c.collapsed, isTrue, reason: '延迟没到，高度变化不算用户操作');
+    await tester.pump(const Duration(milliseconds: 60));
+    c.handle(auto(0));
+    expect(c.collapsed, isTrue);
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(c.collapsed, isFalse);
+    expect(changes, [true, false]);
+  });
+
+  testWidgets('真实手势拖到底部附近：展开', (tester) async {
+    await boot(tester);
+    c.handle(start(100));
+    c.handle(drag(160, 60));
+    expect(c.collapsed, isTrue);
+    // 手指继续往下拖到最新消息（extentAfter = 40）。
+    c.handle(drag(1960, 1800));
+    expect(c.collapsed, isFalse, reason: '真实拖动到最新消息附近必须展开');
+    expect(changes, [true, false]);
+  });
+
+  testWidgets('程序恢复滚动位置不影响导航目标状态', (tester) async {
+    await boot(tester);
+    c.handle(start(100));
+    c.handle(drag(160, 60));
+    expect(c.collapsed, isTrue);
+
+    // restore：先落到 0 再跳回中间，最后落到很靠底的位置。
+    c.handle(auto(0));
+    c.handle(auto(1500));
+    expect(c.collapsed, isTrue);
+
+    c.handle(auto(1998));
+    expect(c.collapsed, isTrue, reason: '恢复位置不是「用户回到底部」');
+  });
+
+  testWidgets('快速连续上下拖动不会抖动或重复动画', (tester) async {
+    await boot(tester);
+    for (var i = 0; i < 6; i++) {
+      c.handle(start(600));
+      c.handle(drag(640, 40)); // 收起
+      c.handle(drag(600, -40)); // 想展开（延迟中）
+      c.handle(end(600));
+    }
+    await tester.pump(const Duration(milliseconds: 200));
+
+    for (var i = 1; i < changes.length; i++) {
+      expect(changes[i], isNot(changes[i - 1]), reason: '相邻两次必须相反，不能重复下发同一个目标');
+    }
+    expect(changes.length, lessThanOrEqualTo(12), reason: '六轮来回最多 12 次目标变化');
+  });
 }
