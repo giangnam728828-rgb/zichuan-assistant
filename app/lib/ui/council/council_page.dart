@@ -503,7 +503,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
           _runs[live.id] = live;
           if (!live.phase.isTerminal) _busy = true;
         });
-        _scrollToBottom();
+        _settleScroll();
       }
     }
     var live = false;
@@ -531,8 +531,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     for (final turn in unfinished) {
       unawaited(orchestrator.resume(turn.runId));
     }
-    // 恢复旧会话时停在最新一轮，而不是列表顶部。
-    _scrollToBottom();
+    // 恢复旧会话：本来就贴着底才停在最新一轮；用户停在历史里就别拽他。
+    _settleScroll();
   }
 
   /// 连接级共享：同一个引擎连接上复用同一个编排器，重连后重建。
@@ -1083,6 +1083,15 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   void _copySourceId(String id) {
     Clipboard.setData(ClipboardData(text: id));
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('已复制消息编号 $id')));
+  }
+
+  /// 载入完成后的落位：贴着底才回底，正在看历史就原地不动。
+  ///
+  /// 「切走再回来」要保留阅读位置，所以这里不能无条件 [jumpToBottom]：
+  /// 引擎自己的贴底状态就是判据（首次进入默认贴底）。
+  void _settleScroll() {
+    if (!_transcript.isPinned) return;
+    _scrollToBottom();
   }
 
   void _scrollToBottom() {

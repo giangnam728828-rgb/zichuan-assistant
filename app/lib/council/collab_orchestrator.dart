@@ -25,6 +25,7 @@ import 'package:dsh_client/dsh_client.dart';
 import '../collab/collab_activity.dart';
 import '../collab/collab_intent.dart';
 import '../collab/collab_session_book.dart';
+import '../collab/model_call_gate.dart';
 import 'collab_models.dart';
 import 'council_request.dart';
 import 'collab_store.dart';
@@ -544,7 +545,8 @@ final class CollabOrchestrator {
     if (seats.isEmpty) return;
     // v3 · 2.5：席位执行永远逐位进行。字段 maxConcurrency 只保留旧配置的
     // 可读性，不再当并行开关用（历史里存过 3 的会话也按 1 跑）。
-    const maxWorkers = 1;
+    // V5.0：worker 数只从 [ModelCallGate] 取，全局只有一个 1。
+    const maxWorkers = ModelCallGate.workersPerChannel;
     var index = 0;
     Future<void> worker() async {
       while (true) {

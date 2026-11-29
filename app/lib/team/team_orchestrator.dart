@@ -16,6 +16,7 @@ import 'dart:convert';
 import '../collab/collab_activity.dart';
 import '../collab/collab_intent.dart';
 import '../collab/collab_session_book.dart';
+import '../collab/model_call_gate.dart';
 import '../council/collab_models.dart';
 import '../council/collab_orchestrator.dart';
 import 'team_models.dart';
@@ -31,7 +32,7 @@ final class TeamOrchestrator {
     required TeamStore store,
     DateTime Function()? clock,
     String Function()? newId,
-    this.maxConcurrency = 3,
+    this.maxConcurrency = ModelCallGate.channelsPerTeam,
     this.turnTimeout = const Duration(seconds: 150),
     this.contextLimit = 12,
     this.contextChars = 700,
@@ -60,6 +61,8 @@ final class TeamOrchestrator {
   final FutureOr<void> Function(CollabSessionInfo info)? onSession;
 
   /// 同时在飞的队友数（手机并发：3）。
+  /// 同时能跑的模型通道数。V5.0 起只剩一个来源：[ModelCallGate]
+  /// （恒为 1）。字段留着是为了读旧配置，不再当并行开关用。
   final int maxConcurrency;
 
   /// 单个队友一轮的时限。
@@ -1053,6 +1056,7 @@ final class TeamOrchestrator {
     TeamState snapshot,
     Teammate mate,
     List<CollabAttachment> attachments, {
+
     /// 任务图执行时用任务专属说明；空则用群聊上下文。
     String? promptOverride,
 
@@ -1062,28 +1066,24 @@ final class TeamOrchestrator {
     /// 这一轮的意图：问候/讨论不套执行口吻（v4.3 · P0-B）。
     CollabIntent intent = CollabIntent.discussion,
   }) {
-    return _scheduler.run(
-      teamId,
-      () async {
-        // 「谁在跑」和实时过程只在这里记账：页面上谁在动一目了然；跑完
-        // （含失败、取消）一起擦掉，不留一条「还在动」的残影。
-        _setRunning(teamId, mate.id, on: true);
-        try {
-          return await _runMateTurnBody(
-            teamId,
-            snapshot,
-            mate,
-            attachments,
-            promptOverride: promptOverride,
-            append: append,
-            intent: intent,
-          );
-        } finally {
-          _setRunning(teamId, mate.id, on: false);
-        }
-      },
-      label: mate.name,
-    );
+    return _scheduler.run(teamId, () async {
+      // 「谁在跑」和实时过程只在这里记账：页面上谁在动一目了然；跑完
+      // （含失败、取消）一起擦掉，不留一条「还在动」的残影。
+      _setRunning(teamId, mate.id, on: true);
+      try {
+        return await _runMateTurnBody(
+          teamId,
+          snapshot,
+          mate,
+          attachments,
+          promptOverride: promptOverride,
+          append: append,
+          intent: intent,
+        );
+      } finally {
+        _setRunning(teamId, mate.id, on: false);
+      }
+    }, label: mate.name);
   }
 
   Future<({String text, String? toId})?> _runMateTurnBody(
@@ -1275,9 +1275,7 @@ final class TeamOrchestrator {
     final ask = _lastAsk(state.messages);
     // 资料只属于带着它的那条用户消息（v4.3 · P0-A · 2.4）：这一句没有指代
     // 此前内容时，一个字都不补——上一次交代的仓库/方案不再污染新消息。
-    final askContext = ask == null
-        ? ''
-        : CollabContextPolicy.gate(ask.text, ask.context);
+    final askContext = ask == null ? '' : CollabContextPolicy.gate(ask.text, ask.context);
     if (askContext.isNotEmpty) {
       buffer
         ..writeln()

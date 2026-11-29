@@ -26,6 +26,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:dsh_app/collab/model_call_gate.dart';
 import 'package:dsh_app/council/collab_models.dart';
 import 'package:dsh_app/council/collab_orchestrator.dart';
 import 'package:dsh_app/council/collab_store.dart';
@@ -166,6 +167,14 @@ Future<CollabRun?> _settle(
 }
 
 void main() {
+  test('00 闸门：maxConcurrentModelCalls 恒为 1', () {
+    // 这条不是凑数：议会 worker 数、团队通道数、TeamOrchestrator 默认并发
+    // 都从这里取，把它改成 2，「串行」就只剩 UI 上的排排坐。
+    expect(ModelCallGate.maxConcurrentModelCalls, 1);
+    expect(ModelCallGate.workersPerChannel, 1);
+    expect(ModelCallGate.channelsPerTeam, 1);
+  });
+
   late Directory tmp;
   late CollabStore store;
   late TeamStore teamStore;

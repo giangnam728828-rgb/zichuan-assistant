@@ -13,6 +13,8 @@
 
 import 'dart:async';
 
+import '../collab/model_call_gate.dart';
+
 /// 每个团队的串行执行通道。
 class TeamRunScheduler {
   /// teamId → 队尾（链式 Future）。
@@ -35,6 +37,8 @@ class TeamRunScheduler {
 
   /// 在 [teamId] 的通道里排一次执行：前一个结束（成功/失败/取消）后开始。
   Future<T> run<T>(String teamId, Future<T> Function() action, {String? label}) {
+    // 单通道是产品语义，不是实现细节：验收卡的是 maxConcurrentModelCalls == 1。
+    assert(ModelCallGate.maxConcurrentModelCalls == 1, '团队模型调用必须串行');
     final previous = _tails[teamId] ?? Future<void>.value();
     final done = Completer<void>();
     _tails[teamId] = done.future;
@@ -51,20 +55,23 @@ class TeamRunScheduler {
       if (identical(_tails[teamId], done.future)) _tails.remove(teamId);
     }
 
-    return previous.then((_) async {
-      // 轮到我了：记下持锁人（诊断/界面用），跑完无论如何都释放。
-      if (label != null) _holding[teamId] = label;
-      try {
-        return await action();
-      } finally {
-        _holding.remove(teamId);
+    return previous.then(
+      (_) async {
+        // 轮到我了：记下持锁人（诊断/界面用），跑完无论如何都释放。
+        if (label != null) _holding[teamId] = label;
+        try {
+          return await action();
+        } finally {
+          _holding.remove(teamId);
+          release();
+        }
+      },
+      onError: (Object _, StackTrace __) async {
+        // 前一个失败不该堵住后面：这里不执行 action，直接接力并释放。
         release();
-      }
-    }, onError: (Object _, StackTrace __) async {
-      // 前一个失败不该堵住后面：这里不执行 action，直接接力并释放。
-      release();
-      throw StateError('team scheduler chain broken');
-    });
+        throw StateError('team scheduler chain broken');
+      },
+    );
   }
 
   /// 等一个团队把队列跑干净（取消后用）。

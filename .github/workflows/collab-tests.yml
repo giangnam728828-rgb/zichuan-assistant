@@ -166,6 +166,12 @@ jobs:
         # v4.5 的 44dp 小条已按产品要求取消：这里锁住「输入栏只有一种形态」。
         run: flutter test test/chat/composer_collapse_test.dart --reporter expanded
 
+      - name: v5.0 model calls are strictly serial (evidence)
+        # 每次模型调用的起止/成员/阶段都记一笔：峰值并发恒为 1、相邻调用不重叠。
+        # 覆盖三成员、审议轮、主席综合、团队执行、无依赖多任务、审核汇总、返工、
+        # @ 转交、取消、恢复十种场景。
+        run: flutter test test/collab/serial_dispatch_evidence_test.dart --reporter expanded
+
       - name: v4.6 stream event order and trailing flush
         # 阶段/增量竞争、尾随刷新、终稿校准：内容不能等 done 才出现。
         run: flutter test test/collab/v46_stream_order_test.dart --reporter expanded

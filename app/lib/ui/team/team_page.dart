@@ -694,6 +694,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       _error = preflight.notes.isEmpty ? null : preflight.notes.first;
     });
     _armWaitTicker();
+    // 刚发出去的话要看得见：无条件回底并恢复跟随（用户往上翻的是旧消息，
+    // 自己刚说的那句一定要在视野里）。
+    _transcript.jumpToBottom();
     try {
       // 记下「这件事」（目标、资料编号、仓库/分支、队友、任务图）：
       // 切走页面或重启后说「继续」，靠它接上，不重复派活。
