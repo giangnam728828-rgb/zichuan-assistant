@@ -16,8 +16,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../council/collab_models.dart';
+import '../../../pets/pet_signals.dart' show petHeadroomProvider;
 import '../model_brand_mark.dart';
 import '../../collab/collab_kit.dart';
 import '../../theme/edge_fade.dart';
@@ -153,7 +155,7 @@ class ConversationTranscriptController {
 }
 
 /// 协作会话的消息记录：普通聊天同一套时间线引擎。
-class ConversationTranscript extends StatefulWidget {
+class ConversationTranscript extends ConsumerStatefulWidget {
   const ConversationTranscript({
     super.key,
     required this.items,
@@ -163,7 +165,6 @@ class ConversationTranscript extends StatefulWidget {
     this.onOffsetChanged,
     this.topFade = ConversationViewportMetrics.topFadeExtra,
     this.padding = const EdgeInsets.fromLTRB(0, 4, 0, 0),
-    this.headroom = 0,
     this.showJump = true,
     this.topSlivers = const [],
   });
@@ -183,9 +184,6 @@ class ConversationTranscript extends StatefulWidget {
 
   final EdgeInsets padding;
 
-  /// 宠物站在输入栏上沿时多让出的高度（没有宠物为 0）。
-  final double headroom;
-
   /// 是否显示「回到底部」键（与普通聊天同一颗、同一个位置公式）。
   final bool showJump;
 
@@ -193,10 +191,10 @@ class ConversationTranscript extends StatefulWidget {
   final List<Widget> topSlivers;
 
   @override
-  State<ConversationTranscript> createState() => _ConversationTranscriptState();
+  ConsumerState<ConversationTranscript> createState() => _ConversationTranscriptState();
 }
 
-class _ConversationTranscriptState extends State<ConversationTranscript> with SingleTickerProviderStateMixin {
+class _ConversationTranscriptState extends ConsumerState<ConversationTranscript> with SingleTickerProviderStateMixin {
   late final _engine = ConversationScrollEngine(vsync: this);
   final _centerKey = GlobalKey();
 
@@ -272,11 +270,14 @@ class _ConversationTranscriptState extends State<ConversationTranscript> with Si
     // 视口就变，几何跟着重算并保持贴底。底部留白**不再**叠加输入栏高度——
     // 消息区已经裁在输入栏上方，再加一次会把最后一条顶到半空。
     final composerInset = ConversationComposerInset.maybeOf(context);
+    // 宠物站在输入栏上沿时要让出的高度：与普通聊天读同一个 provider，
+    // 不是各模式自己传一个数（传参一定会有一边忘了传）。
+    final headroom = ref.watch(petHeadroomProvider);
     Widget buildList() => LayoutBuilder(
       builder: (context, constraints) {
         final viewport = constraints.maxHeight;
         // 与普通聊天同一个公式：底部呼吸 + 宠物抬头空间。
-        final bottomPad = ConversationViewportMetrics.bottomPad(headroom: widget.headroom);
+        final bottomPad = ConversationViewportMetrics.bottomPad(headroom: headroom);
         final anchor = ConversationViewportMetrics.anchorFor(viewport: viewport, bottomPad: bottomPad);
         final anchorPixels = viewport * anchor;
         _engine.updateGeometry(
