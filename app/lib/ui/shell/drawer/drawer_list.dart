@@ -8,13 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../collab/collab_conversations.dart';
-import '../../collab/collab_history.dart' show collabKindLabel, showCollabEntrySheet;
 import '../../../l10n/l10n.dart';
 import '../../../state/conversation_mode_state.dart' show conversationModeProvider;
 import '../../../state/drawer_view_state.dart';
 import '../../../state/session_attention_state.dart';
 import '../../../state/session_created_state.dart';
-import '../../../state/sessions_state.dart';
 import '../../../state/workspaces_state.dart';
 import '../../common/empty_view.dart';
 import '../../collab/conversation_nav.dart' show ConversationKind, currentConversationRef;
@@ -73,7 +71,6 @@ class DrawerConversationList extends ConsumerWidget {
     final selection = ref.watch(drawerSelectionProvider);
     final selecting = !readOnly && selection != null;
     final filter = ref.watch(drawerFilterProvider);
-    final current = ref.watch(currentSessionProvider);
     final pending = ref.watch(pendingInteractionsProvider);
     final unread = ref.watch(unreadSessionIdsProvider);
     final pinned = ref.watch(workspacesProvider.select((s) => s.pinnedSessionIds)).toSet();
@@ -159,19 +156,105 @@ class DrawerConversationList extends ConsumerWidget {
       }
     }
 
+    // 状态筛选也要看协作记录（V5.0.2 · P0 · 3.2）。
+    //
+    // 以前 `drawerBlocks` 只筛普通会话，FilteredBlock 里根本没有协作记录，
+    // 于是「运行中」看不到正在跑的团队、「待确认」也看不到可恢复的议会——
+    // 记录不是被过滤掉，是压根没进筛选。这里给协作一份明确规则，不再静默消失。
+    bool matchesFilter(CollabHistoryEntry entry) => switch (filter) {
+      DrawerFilter.all => true,
+      // 「运行中」= 这一刻真的在跑；可恢复的不算在跑，它在「待确认」里。
+      DrawerFilter.running => entry.status == CollabRunStatus.running,
+      // 「待确认」= 有一轮没跑完、等人接着跑（running / recoverable）。
+      // 不能把可恢复的当成已完成而丢掉。
+      DrawerFilter.pending => entry.resumable,
+      // 协作会话没有「未读」这个维度：明确不参与，而不是随机漏。
+      DrawerFilter.unread => false,
+    };
+    final matchingCollab = [
+      for (final entry in collabEntries)
+        if (matchesFilter(entry)) entry,
+    ];
+
     final showLeading = leading != null && filter == DrawerFilter.all && !selecting;
     if (showLeading) {
       const key = ValueKey('leading');
       add(key, (_) => KeyedSubtree(key: key, child: leading!));
     }
+
+    // 日期分组：普通会话与协作记录进同一个日期桶（V5.0.2 · P0 · 3.1）。
+    //
+    // 以前只有在遍历到普通会话的 DayBlock 时才把同一天的协作记录塞进去，
+    // 于是「某一天只有一条团队对话、没有任何普通聊天」的那一天没有 DayBlock，
+    // 协作记录就没有插入位置——collabHistoryProvider 明明返回了它，抽屉里却
+    // 看不到。现在先按天收集两边的记录，再统一输出：某一天只有议会/团队也
+    // 会生成分组。
+    final createdAt = sort == DrawerSort.created ? ref.watch(sessionCreatedProvider) : const <String, DateTime>{};
+    DateTime keyOf(SessionSummary s) =>
+        sort == DrawerSort.created ? (createdAt[s.sessionId] ?? s.updatedAt) : s.updatedAt;
+    final ordinaryByDay = <SessionDay, List<SessionSummary>>{};
+    for (final block in blocks) {
+      if (block is DayBlock) ordinaryByDay[block.day] = block.items;
+    }
+    var daysWritten = false;
+    void writeDays() {
+      if (daysWritten) return;
+      daysWritten = true;
+      for (final day in SessionDay.values) {
+        final ordinary = ordinaryByDay[day] ?? const <SessionSummary>[];
+        final collab = [
+          for (final entry in matchingCollab)
+            if (sessionDayOf(entry.updatedAt, clock) == day) entry,
+        ];
+        if (ordinary.isEmpty && collab.isEmpty) continue;
+        final key = ValueKey('day-${day.name}');
+        add(key, (_) => DrawerEyebrow(sessionDayLabels[day]!, key: key));
+        // 同一天里按更新时间逐条穿插，不再把协作记录堆成另一段。
+        final merged = <({DateTime at, Key key, WidgetBuilder builder})>[
+          for (final s in ordinary)
+            (
+              at: keyOf(s),
+              key: ValueKey('session-${s.sessionId}'),
+              builder: ((_) => tile(s)),
+            ),
+          for (final entry in collab)
+            (
+              at: entry.updatedAt,
+              key: ValueKey('collab-${entry.kind.name}-${entry.id}'),
+              builder: ((_) => collabTile(entry)),
+            ),
+        ]..sort((a, b) => b.at.compareTo(a.at));
+        for (final row in merged) {
+          add(row.key, row.builder);
+        }
+      }
+    }
+
     var foldersLabelled = false;
     for (final block in blocks) {
       switch (block) {
-        case FilteredBlock(filter: final matching, :final items) when items.isEmpty:
+        case FilteredBlock(filter: final matching, :final items) when items.isEmpty && matchingCollab.isEmpty:
           const key = ValueKey('filter-empty');
           add(key, (_) => _FilterEmpty(matching, key: key));
         case FilteredBlock(:final items):
-          addSessions(items);
+          // 同一屏里普通会话与协作记录也按时间倒序混排，不分成两段。
+          final merged = <({DateTime at, Key key, WidgetBuilder builder})>[
+            for (final s in items)
+              (
+                at: keyOf(s),
+                key: ValueKey('session-${s.sessionId}'),
+                builder: ((_) => tile(s)),
+              ),
+            for (final entry in matchingCollab)
+              (
+                at: entry.updatedAt,
+                key: ValueKey('collab-${entry.kind.name}-${entry.id}'),
+                builder: ((_) => collabTile(entry)),
+              ),
+          ]..sort((a, b) => b.at.compareTo(a.at));
+          for (final row in merged) {
+            add(row.key, row.builder);
+          }
         case PinnedBlock(:final items):
           const key = ValueKey('pinned-label');
           add(key, (_) => DrawerEyebrow(l10n.commonPin, key: key));
@@ -204,31 +287,13 @@ class DrawerConversationList extends ConsumerWidget {
               childrenBuilder: () => [for (final s in items) tile(s, inFolder: true)],
             ),
           );
-        case DayBlock(:final day, :final items):
-          final key = ValueKey('day-${day.name}');
-          add(key, (_) => DrawerEyebrow(sessionDayLabels[day]!, key: key));
-          // v3 · 6.2：同一天里，普通会话与协作主会话按更新时间逐条穿插，
-          // 不再把协作记录堆在列表最前面。
-          final merged = <({DateTime at, Key key, WidgetBuilder builder})>[
-            for (final s in items)
-              (
-                at: s.updatedAt,
-                key: ValueKey('session-${s.sessionId}'),
-                builder: ((_) => tile(s)),
-              ),
-            for (final entry in collabEntries)
-              if (sessionDayOf(entry.updatedAt, clock) == day)
-                (
-                  at: entry.updatedAt,
-                  key: ValueKey('collab-${entry.kind.name}-${entry.id}'),
-                  builder: ((_) => collabTile(entry)),
-                ),
-          ]..sort((a, b) => b.at.compareTo(a.at));
-          for (final row in merged) {
-            add(row.key, row.builder);
-          }
+        case DayBlock():
+          writeDays();
       }
     }
+    // 普通会话一条都没有（或全在文件夹/置顶里）：协作记录仍要按天出现。
+    // 状态筛选是平铺的，不按天分组——那里已经由 FilteredBlock 混排过一次。
+    if (filter == DrawerFilter.all) writeDays();
     // Preserve keyed row/folder state when pinning, sorting or hiding the
     // leading row changes indices. A new filter still starts at the top.
     final indices = {for (var i = 0; i < rows.length; i++) rows[i].key: i};
