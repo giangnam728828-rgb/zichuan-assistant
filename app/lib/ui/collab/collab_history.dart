@@ -372,38 +372,84 @@ void openCollabEntry(BuildContext context, CollabHistoryEntry entry, {VoidCallba
 }
 
 /// 长按删除：只删这一条，别的会话不动。
+///
+/// 布局（V5.0.2 · P0 · 4.1）：标题最多两行；说明放在可滚动区；删除与取消
+/// 按钮固定在底部操作区。以前标题和说明都在一个 `mainAxisSize.min` 的
+/// Column 里，团队标题一长就把按钮顶出屏幕——这就是「删除按钮被遮挡」。
+/// 议会与团队走同一个函数，不存在只修一类的问题。
 Future<void> confirmDeleteCollab(BuildContext context, WidgetRef ref, CollabHistoryEntry entry) async {
+  final kind = collabKindLabel(entry.kind);
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
-    builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '删除这条${entry.kind == CollabKind.council ? '议会' : '团队'}会话？',
-              style: Theme.of(context).textTheme.titleMedium,
+    // 内容再长也不超过屏幕的 62%：标题与说明只能在这块里滚，按钮永远可见。
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      final theme = Theme.of(sheetContext);
+      final media = MediaQuery.of(sheetContext);
+      return SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: media.size.height * 0.62),
+          child: Padding(
+            // 底部手势条的高度由 SafeArea 让出；这里再留一点呼吸。
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 12 + media.viewInsets.bottom),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '删除这条$kind会话？',
+                  key: const ValueKey('collab-delete-heading'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                // 说明区：能滚，且只会被压缩，不会把按钮推下去。
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '「${entry.title}」',
+                          key: const ValueKey('collab-delete-title'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          entry.resumable
+                              ? '记录与成员配置会一起删掉；这一轮会先停下，之后不能再恢复。其他会话不受影响。'
+                              : '记录与成员配置会一起删掉，其他会话不受影响。',
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // 底部操作区：不参与滚动，任何标题长度都挤不掉。
+                FilledButton(
+                  key: const ValueKey('collab-delete-confirm'),
+                  style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
+                  onPressed: () => Navigator.pop(sheetContext, true),
+                  child: const Text('删除'),
+                ),
+                const SizedBox(height: 4),
+                TextButton(
+                  key: const ValueKey('collab-delete-cancel'),
+                  onPressed: () => Navigator.pop(sheetContext, false),
+                  child: const Text('取消'),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              '「${entry.title}」的记录与成员配置会一起删掉，其他会话不受影响。',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 14),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-              onPressed: () => Navigator.pop(sheetContext, true),
-              child: const Text('删除'),
-            ),
-            TextButton(onPressed: () => Navigator.pop(sheetContext, false), child: const Text('取消')),
-          ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
   if (confirmed != true) return;
   await deleteCollabEntry(ref, entry);

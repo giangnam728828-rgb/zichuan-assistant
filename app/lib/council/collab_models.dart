@@ -24,6 +24,28 @@ final class CollabAttachment {
   int get size => bytes.length;
 }
 
+/// 从第一句用户发言里取一个能当标题的短句（V5.0.2 · P1 · 4.2）。
+///
+/// 历史列表、详情面板、删除确认都用它：默认标题不能是整段任务描述，否则
+/// 一行历史占两行、删除弹层被标题撑开。**只截显示用的标题**，聊天记录里
+/// 的原文一个字都不动，发给模型的文本也不动。
+///
+/// 取第一行，在 [min] 到 [max] 个字符之间找最靠后的句末标点，让标题停在
+/// 完整的一句话上；找不到就硬截 [max]。
+String collabTitleFrom(String text, {int max = 48, int min = 36}) {
+  final oneLine = text.trim().split(RegExp(r'[\r\n]')).first.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (oneLine.isEmpty) return '';
+  final runes = oneLine.runes.toList();
+  if (runes.length <= max) return oneLine;
+  const breaks = '。！？；，、．.!?;,）)】」”';
+  var cut = max;
+  for (var i = min; i < max; i++) {
+    if (breaks.contains(String.fromCharCode(runes[i]))) cut = i + 1;
+  }
+  // 按 rune 切：emoji 与代理对不会被劈成半个字符。
+  return '${String.fromCharCodes(runes.take(cut)).trimRight()}…';
+}
+
 /// 议会/团队的运行方式。
 enum CollabMode {
   /// 民主：各席位并行作答，主席计票汇总。

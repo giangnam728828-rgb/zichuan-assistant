@@ -391,9 +391,15 @@ final class TeamState {
   /// 历史列表里的标题：显式标题 › 第一句话 › 新团队。
   String get displayTitle {
     final t = title.trim();
+    // 自定义标题原样用：用户自己起的名不能被截。
     if (t.isNotEmpty) return t;
     for (final message in messages) {
-      if (message.role == TeamMsgRole.user && message.text.trim().isNotEmpty) return message.text.trim();
+      if (message.role != TeamMsgRole.user) continue;
+      final text = message.text.trim();
+      if (text.isEmpty) continue;
+      // 默认标题取第一句话的短版本（V5.0.2 · P1 · 4.2）：以前直接拿整段
+      // 任务描述当标题，历史一行两行、删除弹层被顶到屏幕外。原文不动。
+      return collabTitleFrom(text);
     }
     return '新团队';
   }
