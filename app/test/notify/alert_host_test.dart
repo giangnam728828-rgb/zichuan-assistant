@@ -11,6 +11,7 @@ import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/workspaces_state.dart';
 import 'package:dsh_app/ui/common/discard_guard.dart';
 import 'package:dsh_app/ui/notify/chat_alert_host.dart';
+import 'package:dsh_app/ui/theme/glass.dart' show GlassSurface;
 import 'package:dsh_app/ui/shell/home_shell.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -148,6 +149,31 @@ void main() {
     expect(container.read(currentSessionProvider), 's1');
     expect(find.text('等你确认：运行命令'), findsNothing);
     expect(channel.cancelledGroups, contains('local:local|s1'));
+  });
+
+  testWidgets('通知连续切换：同一时刻只有一张玻璃卡，不叠层发灰', (tester) async {
+    await pumpHome(tester);
+
+    Future<void> raise(int seq, String kind) async {
+      source.outcomes['s2'] = outcome(seq, kind);
+      source.emit(const SessionStatusEvent('s2', true));
+      source.emit(const SessionStatusEvent('s2', false));
+      // 动画进行中：如果整张卡还在 AnimatedSwitcher 里交叉淡出，这里会同时
+      // 找到两张玻璃面（颜色一混就是用户看到的「闪灰」）。
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(find.byType(GlassSurface), findsOneWidget, reason: '切换 $kind 时只能有一张玻璃卡');
+    }
+
+    await raise(10, 'completed');
+    await raise(12, 'failed');
+    await raise(14, 'aborted');
+    // 请求类：授权等待。
+    source.emit(approval('e1', 's2'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(find.byType(GlassSurface), findsOneWidget, reason: '授权等待同样只有一张卡');
+    expect(find.text('等你确认：运行命令'), findsOneWidget);
   });
 
   testWidgets('the banner hides by itself after a few seconds', (tester) async {

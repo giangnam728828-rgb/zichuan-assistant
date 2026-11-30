@@ -41,6 +41,8 @@ final class TeamOrchestrator {
     Duration Function(String? error)? retryDelay,
     Duration Function(int minutes)? wakeInterval,
     this.onSession,
+    this.onReasoning,
+    this.declaresReasoning,
   }) : _driver = driver,
        _store = store,
        _clock = clock ?? DateTime.now,
@@ -59,6 +61,12 @@ final class TeamOrchestrator {
 
   /// 开出一个队友会话时的回调：团队页据此登记，历史列表不再单列这些会话。
   final FutureOr<void> Function(CollabSessionInfo info)? onSession;
+
+  /// 一位队友收尾时的思考链路诊断（V5.0.3 · P1 · 4.1）：只报计数与状态。
+  final void Function(CollabReasoningReport report)? onReasoning;
+
+  /// 模型目录是否声明这位队友的模型支持 reasoning；拿不到目录返回 null。
+  final bool? Function(SeatSpec seat)? declaresReasoning;
 
   /// 同时在飞的队友数（手机并发：3）。
   /// 同时能跑的模型通道数。V5.0 起只剩一个来源：[ModelCallGate]
@@ -1148,88 +1156,142 @@ final class TeamOrchestrator {
     final prompt = promptOverride ?? _prompt(snapshot, mate, intent: intent);
     var sessionId = snapshot.sessions[mate.id];
     String? lastError;
+    CollabFailure? lastFailure;
+    // 尝试代次：超时/取消后旧会话流可能还在吐事件，只有当前代次能写进进度。
+    var generation = 0;
     // 这一轮的总起点：重试也传同一个，等待秒数累计而不是每试一次归零
     // （V5.0.2 · P1 · 6）。
     final turnStart = _clock();
-    for (var attempt = 1; attempt <= 2; attempt++) {
-      if (_aborted.contains(teamId)) return null;
-      String? registered;
-      try {
-        if (sessionId == null) {
-          sessionId = await _driver.openSession(_seatOf(mate), workspaceId: workspaceId);
-          if (sessionId.isEmpty) throw StateError('会话没有返回 sessionId');
-          final created = sessionId;
-          // 先落盘会话 id 再发消息：进程中途被杀时下次还能接上同一会话。
-          await _update(teamId, (current) => current.copyWith(sessions: {...current.sessions, mate.id: created}));
-          // 登记它属于这个团队的哪位队友（失败也不影响这一轮）。
-          try {
-            await onSession?.call((
-              sessionId: created,
-              label: mate.name,
-              ownerId: teamId,
-              parentLabel: snapshot.messages.where((m) => m.role == TeamMsgRole.user).firstOrNull?.text,
-            ));
-          } on Object {
-            // 登记只是给历史列表用的，不能挡住群聊。
+    // 这一位的思考链路计数（只数次数与长度，不留正文）。
+    CollabReasoningTrace reasoningTrace = (deltas: 0, finalPart: false, chars: 0);
+    try {
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        if (_aborted.contains(teamId)) return null;
+        final gen = ++generation;
+        String? registered;
+        try {
+          if (sessionId == null) {
+            sessionId = await _driver.openSession(_seatOf(mate), workspaceId: workspaceId);
+            if (sessionId.isEmpty) throw StateError('会话没有返回 sessionId');
+            final created = sessionId;
+            // 先落盘会话 id 再发消息：进程中途被杀时下次还能接上同一会话。
+            await _update(teamId, (current) => current.copyWith(sessions: {...current.sessions, mate.id: created}));
+            // 登记它属于这个团队的哪位队友（失败也不影响这一轮）。
+            try {
+              await onSession?.call((
+                sessionId: created,
+                label: mate.name,
+                ownerId: teamId,
+                parentLabel: snapshot.messages.where((m) => m.role == TeamMsgRole.user).firstOrNull?.text,
+              ));
+            } on Object {
+              // 登记只是给历史列表用的，不能挡住群聊。
+            }
+            if (_aborted.contains(teamId)) {
+              // 取消发生在开会话/落盘的当口：刚开出来的会话也停掉，别留着它空转。
+              unawaited(_driver.cancel(created).catchError((_) {}));
+              return null;
+            }
           }
+          final sid = sessionId;
+          _inflight.putIfAbsent(teamId, () => <String>{}).add(sid);
+          registered = sid;
           if (_aborted.contains(teamId)) {
-            // 取消发生在开会话/落盘的当口：刚开出来的会话也停掉，别留着它空转。
-            unawaited(_driver.cancel(created).catchError((_) {}));
+            // 取消发生在开会话/登记的当口：这一轮还没发出去，直接停下。
+            unawaited(_driver.cancel(sid).catchError((_) {}));
             return null;
           }
-        }
-        final sid = sessionId;
-        _inflight.putIfAbsent(teamId, () => <String>{}).add(sid);
-        registered = sid;
-        if (_aborted.contains(teamId)) {
-          // 取消发生在开会话/登记的当口：这一轮还没发出去，直接停下。
-          unawaited(_driver.cancel(sid).catchError((_) {}));
-          return null;
-        }
-        // v4.6 · P0-4：收尾时的公开思考与工具轨迹，随这条队友消息一起落盘。
-        var trace = const CollabActivity(phase: CollabActivityPhase.thinking);
-        final outcome = await runTurnObserved(
-          driver: _driver,
-          sessionId: sid,
-          text: prompt,
-          timeout: turnTimeout,
-          // 附件只在这一位第一次拿到消息时投递，后续轮次已经在会话上下文里。
-          attachments: snapshot.sessions[mate.id] == null ? attachments : const [],
-          onActivity: (activity) => _setActivity(teamId, mate.id, activity),
-          onTrace: (activity) => trace = activity,
-          startedAt: turnStart,
-          attempt: attempt,
-          totalAttempts: 2,
-        );
-        if (_aborted.contains(teamId)) return null;
-        final text = outcome.text.trim();
-        if (outcome.isCompleted && text.isNotEmpty) {
-          final parsed = parseHandoff(snapshot.teammates, text);
-          final body = parsed.text.isEmpty && parsed.toId != null ? '（这件事交给下一位）' : parsed.text;
-          if (append) {
-            await _appendAnswer(
-              teamId,
-              mate,
-              body,
-              handoffTo: parsed.toId,
-              reasoning: trace.reasoning,
-              tools: trace.tools,
-            );
+          // v4.6 · P0-4：收尾时的公开思考与工具轨迹，随这条队友消息一起落盘。
+          var trace = const CollabActivity(phase: CollabActivityPhase.thinking);
+          final outcome = await runTurnObserved(
+            driver: _driver,
+            sessionId: sid,
+            text: prompt,
+            timeout: turnTimeout,
+            // 附件只在这一位第一次拿到消息时投递，后续轮次已经在会话上下文里。
+            attachments: snapshot.sessions[mate.id] == null ? attachments : const [],
+            onActivity: (activity) {
+              // 旧 attempt 迟到的事件不能覆盖新 attempt 的正文/阶段。
+              if (gen == generation) _setActivity(teamId, mate.id, activity);
+            },
+            onTrace: (activity) {
+              if (gen == generation) trace = activity;
+            },
+            onReasoning: (counts) {
+              // 旧 attempt 的尾巴不能改写这一位的思考诊断。
+              if (gen == generation) reasoningTrace = counts;
+            },
+            startedAt: turnStart,
+            attempt: attempt,
+            totalAttempts: 2,
+          );
+          if (_aborted.contains(teamId)) return null;
+          final text = outcome.text.trim();
+          if (outcome.isCompleted && text.isNotEmpty) {
+            final parsed = parseHandoff(snapshot.teammates, text);
+            final body = parsed.text.isEmpty && parsed.toId != null ? '（这件事交给下一位）' : parsed.text;
+            if (append) {
+              await _appendAnswer(
+                teamId,
+                mate,
+                body,
+                handoffTo: parsed.toId,
+                reasoning: trace.reasoning,
+                tools: trace.tools,
+              );
+            }
+            return (text: body, toId: parsed.toId);
           }
-          return (text: body, toId: parsed.toId);
+          lastError = _reasonOf(outcome);
+          lastFailure = outcome.kind == TurnKind.completed ? null : outcome.failure;
+          // 被中断/取消的回合不再重发：用户已经让它停了。
+          if (outcome.kind == TurnKind.aborted) break;
+        } catch (error) {
+          if (_aborted.contains(teamId)) return null;
+          lastError = '$error';
+          lastFailure = CollabFailure.of(error: lastError);
+        } finally {
+          if (registered != null) _inflight[teamId]?.remove(registered);
         }
-        lastError = _reasonOf(outcome);
-      } catch (error) {
-        if (_aborted.contains(teamId)) return null;
-        lastError = '$error';
-      } finally {
-        if (registered != null) _inflight[teamId]?.remove(registered);
+        if (attempt >= 2) break;
+        // 明确的权限拒绝 / 凭据缺失 / 策略拦截：同一个请求再发一次只会再被拒。
+        if (lastFailure != null && !lastFailure.retryable) break;
+        await _pause(_retryDelay(lastError));
       }
-      if (attempt >= 2) break;
-      await _pause(_retryDelay(lastError));
+    } finally {
+      // 成功、失败、取消都要留下这一位的思考诊断（V5.0.3 · P1 · 4.1）。
+      await _reportReasoning(teamId, mate, reasoningTrace);
     }
-    if (append) await _appendFailure(teamId, mate, lastError ?? '调用失败');
+    if (append) await _appendFailure(teamId, mate, lastError ?? '调用失败', lastFailure);
     return null;
+  }
+
+  /// 发一份队友级思考诊断：只带计数与状态，不含思考正文。
+  Future<void> _reportReasoning(String teamId, Teammate mate, CollabReasoningTrace trace) async {
+    final callback = onReasoning;
+    if (callback == null) return;
+    if (_aborted.contains(teamId)) return;
+    final state = _latest[teamId];
+    if (state == null) return;
+    final last = state.messages.reversed
+        .where((m) => m.role == TeamMsgRole.teammate && m.teammateId == mate.id)
+        .firstOrNull;
+    callback(
+      CollabReasoningReport(
+        seatId: mate.id,
+        seatName: mate.name,
+        provider: mate.provider,
+        model: mate.model,
+        reasoningEffort: mate.reasoningEffort,
+        catalogDeclares: declaresReasoning?.call(_seatOf(mate)),
+        thoughtDeltas: trace.deltas,
+        finalReasoningPart: trace.finalPart,
+        reasoningChars: trace.chars,
+        activityReasoning: trace.chars > 0,
+        // 这一轮真的把思考写进了消息（历史重进还能看到）。
+        persisted: trace.chars > 0 && (last?.reasoning.trim().isNotEmpty ?? false),
+      ),
+    );
   }
 
   static String _reasonOf(TurnOutcome outcome) {
@@ -1271,21 +1333,25 @@ final class TeamOrchestrator {
     );
   });
 
-  Future<void> _appendFailure(String teamId, Teammate mate, String error) => _update(teamId, (current) {
-    return current.copyWith(
-      messages: [
-        ...current.messages,
-        TeamMsg(
-          id: _msgId(),
-          role: TeamMsgRole.teammate,
-          teammateId: mate.id,
-          text: '（这一轮没答上来：$error）',
-          at: _clock(),
-          failed: true,
-        ),
-      ],
-    );
-  });
+  /// 落一条失败消息（V5.0.3 · P0 · 2.2）：正文留空，只存真实错误原文与
+  /// 类别；界面上是一行「失败：类别」+ 可展开详情，不伪造任何回答。
+  Future<void> _appendFailure(String teamId, Teammate mate, String error, [CollabFailure? failure]) =>
+      _update(teamId, (current) {
+        return current.copyWith(
+          messages: [
+            ...current.messages,
+            TeamMsg(
+              id: _msgId(),
+              role: TeamMsgRole.teammate,
+              teammateId: mate.id,
+              text: error,
+              at: _clock(),
+              failed: true,
+              failureKind: failure?.kind.name ?? CollabFailure.of(error: error).kind.name,
+            ),
+          ],
+        );
+      });
 
   // ---------------------------------------------------------------------------
   // 提示词
@@ -1406,6 +1472,9 @@ final class TeamOrchestrator {
     reasoningEffort: mate.reasoningEffort,
     label: mate.name,
     agentPreset: mate.agentPreset,
+    // V5.0.3 · P0 · 3.5：队友自己的权限预设；只读队友在开会话时强制只读。
+    permissionPreset: mate.permissionPreset,
+    readOnly: mate.readOnly,
   );
 
   // ---------------------------------------------------------------------------

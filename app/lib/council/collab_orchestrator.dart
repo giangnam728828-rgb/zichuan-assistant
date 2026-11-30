@@ -35,7 +35,15 @@ enum TurnKind { completed, aborted, failed }
 
 /// 一次 turn 的结果：终稿文本与用量。
 final class TurnOutcome {
-  const TurnOutcome({required this.kind, this.text = '', this.tokensIn = 0, this.tokensOut = 0, this.error});
+  const TurnOutcome({
+    required this.kind,
+    this.text = '',
+    this.tokensIn = 0,
+    this.tokensOut = 0,
+    this.error,
+    this.code = '',
+    this.turnKind = '',
+  });
 
   final TurnKind kind;
   final String text;
@@ -43,7 +51,18 @@ final class TurnOutcome {
   final int tokensOut;
   final String? error;
 
+  /// Host 的结构化错误码（`reason.error.code`）；没有就空着。
+  final String code;
+
+  /// Host 的 `reason.kind` 原文（completed / aborted / blocked / …）。
+  final String turnKind;
+
   bool get isCompleted => kind == TurnKind.completed;
+
+  /// 这次收尾的失败分类（V5.0.3 · P0 · 2.2）：给编排器决定重不重试，给界面
+  /// 决定显示哪一句话。
+  CollabFailure get failure =>
+      CollabFailure.of(error: error, code: code, turnKind: turnKind, cancelled: kind == TurnKind.aborted);
 }
 
 /// 编排器与模型侧之间的最小接口。
@@ -114,8 +133,12 @@ final class CollabTurnStage extends CollabTurnEvent {
 /// 只用于「用户可见的思考」展示：驱动拿不到就一个字都不发，界面只显示
 /// 真实的「正在思考」。
 final class CollabTurnThought extends CollabTurnEvent {
-  const CollabTurnThought(this.text);
+  const CollabTurnThought(this.text, {this.fromMessage = false});
   final String text;
+
+  /// true 表示这段思考来自终稿里的 `ReasoningPart`（模型没有给增量，只在
+  /// 完整消息里带了推理）。诊断要能把「增量」与「终稿补的」分开计数。
+  final bool fromMessage;
 }
 
 /// 正文增量（逐 token）。只来自 Host 的 assistant-stream。
@@ -213,6 +236,8 @@ final class CollabOrchestrator {
     Duration Function(int attempt, TurnOutcome last)? retryDelay,
     Future<void> Function(Duration)? pause,
     this.onSession,
+    this.onReasoning,
+    this.declaresReasoning,
   }) : _driver = driver,
        _store = store,
        _newId = newId ?? _defaultId,
@@ -230,6 +255,15 @@ final class CollabOrchestrator {
 
   /// 开出一个席位会话时的回调：协作页据此登记，历史列表不再单列这些会话。
   final FutureOr<void> Function(CollabSessionInfo info)? onSession;
+
+  /// 一位成员收尾时的思考链路诊断（V5.0.3 · P1 · 4.1）。
+  ///
+  /// 只报计数与状态，不含正文：日志里能回答「这一位到底有没有真思考」，
+  /// 又不会把用户内容带出去。
+  final void Function(CollabReasoningReport report)? onReasoning;
+
+  /// 模型目录是否声明这一位选中的模型支持 reasoning；拿不到目录时返回 null。
+  final bool? Function(SeatSpec seat)? declaresReasoning;
 
   /// 失败重试前的等待：限流给更长的时间，普通错误短等。
   final Duration Function(int attempt, TurnOutcome last) _retryDelay;
@@ -537,7 +571,9 @@ final class CollabOrchestrator {
     final latest = _require(runId);
     if (latest.cancelRequested) throw _Cancelled();
     if (latest.answeredCount == 0) {
-      await _transition(runId, CollabPhase.failed, failure: '所有席位都没能给出答案');
+      // 整轮失败的原因按各席位的真实类别写（V5.0.3 · P0 · 2.1）：以前统一写
+      // 「所有席位都没能给出答案」，用户看不出是拦截、缺凭据还是断网。
+      await _transition(runId, CollabPhase.failed, failure: latest.roundFailureText);
       return;
     }
     // 社交轮（问候/闲聊/半个字）：各席位回应完就结束，不再让主席写一篇
@@ -636,7 +672,7 @@ final class CollabOrchestrator {
       case TurnKind.aborted:
         throw _Cancelled();
       case TurnKind.failed:
-        await _transition(runId, CollabPhase.failed, failure: '主席没能写出裁决：${outcome.error ?? '未知原因'}');
+        await _transition(runId, CollabPhase.failed, failure: '主席没能写出裁决：${outcome.failure.label}');
     }
   }
 
@@ -680,118 +716,185 @@ final class CollabOrchestrator {
     // 这一轮的总起点：重试时也传同一个，界面「已等待 N 秒」才累计
     // 而不是每试一次归零（V5.0.2 · P1 · 6）。
     final turnStart = _clock();
-    while (attempts < 2) {
-      // 会话被删了：不再重试，也不再落盘。
-      if (_forgetting.contains(runId)) return const TurnOutcome(kind: TurnKind.aborted, error: '已删除');
-      attempts++;
-      // 只计数，不设上限：调用次数用于展示与导出，不再作为终止条件。
-      final before = await _update(runId, (r) {
-        return r.copyWith(
-          callsUsed: r.callsUsed + 1,
-          seats: {
-            ...r.seats,
-            seat.id: r.seatOf(seat.id).copyWith(status: SeatStatus.running, attempts: attempts),
-          },
-        );
-      });
-      final state = before.seatOf(seat.id);
-      String sessionId;
-      try {
-        sessionId = state.sessionId ?? await _driver.openSession(seat, workspaceId: before.spec.workspaceId);
-      } on Object catch (e) {
-        last = TurnOutcome(kind: TurnKind.failed, error: '开会话失败：$e');
-        await _update(runId, (r) {
-          final s = r.seatOf(seat.id);
-          return r.withSeat(seat.id, s.copyWith(status: SeatStatus.failed, error: last.error));
-        });
-        continue;
-      }
-      await _update(runId, (r) {
-        final s = r.seatOf(seat.id);
-        return r.withSeat(seat.id, s.copyWith(sessionId: sessionId));
-      });
-      // 先登记为活跃，再等登记表落盘：这中间用户点取消也要能停掉它。
-      _activeSessions.add(sessionId);
-      try {
-        if (_require(runId).cancelRequested) {
-          // 取消发生在开会话/登记的当口：不等这一轮跑完，立刻停。
-          unawaited(_driver.cancel(sessionId).catchError((_) {}));
-          return const TurnOutcome(kind: TurnKind.aborted, error: '已取消');
-        }
-        if (state.sessionId == null) {
-          // 新开出来的会话：登记它属于这次议会的哪个席位（失败也不影响运行）。
-          try {
-            await onSession?.call((
-              sessionId: sessionId,
-              label: seat.label ?? seat.model,
-              ownerId: runId,
-              parentLabel: before.spec.question,
-            ));
-          } on Object {
-            // 登记只是给历史列表用的，不能挡住议会。
-          }
-        }
-        // v4.6 · P0-4：收尾时把公开思考与工具轨迹一起带上，随席位落盘。
-        // 过程中不写盘：每个增量写一次会把并发席位拖成串行。
-        var trace = const CollabActivity(phase: CollabActivityPhase.thinking);
-        final outcome = await runTurnObserved(
-          driver: _driver,
-          sessionId: sessionId,
-          text: prompt,
-          timeout: before.spec.seatTimeout,
-          // 新开的会话才带附件：同一席位后面的修订轮次已经在上下文里了。
-          attachments: state.sessionId == null ? (_runAttachments[runId] ?? const []) : const [],
-          onActivity: (activity) => _setSeatActivity(runId, seat.id, activity),
-          onTrace: (activity) => trace = activity,
-          startedAt: turnStart,
-          attempt: attempts,
-          totalAttempts: 2,
-        );
-        last = outcome;
-        await _update(runId, (r) {
-          final s = r.seatOf(seat.id);
-          return r.withSeat(
-            seat.id,
-            s.copyWith(
-              status: switch (outcome.kind) {
-                TurnKind.completed => SeatStatus.answered,
-                TurnKind.aborted => SeatStatus.cancelled,
-                TurnKind.failed => SeatStatus.failed,
-              },
-              tokensIn: s.tokensIn + outcome.tokensIn,
-              tokensOut: s.tokensOut + outcome.tokensOut,
-              error: outcome.error,
-              // 只覆盖有内容的那一次：重试失败不该把上一轮已保存的
-              // 思考与工具抹成空。
-              reasoning: trace.reasoning.trim().isEmpty ? s.reasoning : trace.reasoning,
-              tools: trace.tools.isEmpty ? s.tools : trace.tools,
-            ),
+    // 尝试代次（V5.0.3 · P0 · 2.3 · 4）：超时/取消之后旧会话流可能还在吐事件，
+    // 只有当前代次的增量能写进席位的活动状态，迟到的旧 attempt 一律丢掉。
+    var generation = 0;
+    // 这一位最后的思考链路计数（只数次数与长度，不留正文）。
+    CollabReasoningTrace reasoningTrace = (deltas: 0, finalPart: false, chars: 0);
+    try {
+      while (attempts < 2) {
+        // 会话被删了：不再重试，也不再落盘。
+        if (_forgetting.contains(runId)) return const TurnOutcome(kind: TurnKind.aborted, error: '已删除');
+        attempts++;
+        final gen = ++generation;
+        // 只计数，不设上限：调用次数用于展示与导出，不再作为终止条件。
+        // 新一次尝试开始时把上一次的失败抹掉：重试成功后席位上不能还挂着旧错误。
+        final before = await _update(runId, (r) {
+          return r.copyWith(
+            callsUsed: r.callsUsed + 1,
+            seats: {
+              ...r.seats,
+              seat.id: r.seatOf(seat.id).copyWith(status: SeatStatus.running, attempts: attempts, clearFailure: true),
+            },
           );
         });
-        if (outcome.kind != TurnKind.failed) return outcome; // aborted 也不重试
-      } on TimeoutException {
-        last = TurnOutcome(kind: TurnKind.failed, error: '超过 ${before.spec.seatTimeout.inSeconds} 秒没有完成');
+        final state = before.seatOf(seat.id);
+        String sessionId;
+        try {
+          sessionId = state.sessionId ?? await _driver.openSession(seat, workspaceId: before.spec.workspaceId);
+        } on Object catch (e) {
+          // 开会话失败：凭据/权限/预设问题原样再开一次也一样，不重试；只有明确
+          // 的网络类失败才保留一次重试（V5.0.3 · P0 · 2.3）。
+          last = TurnOutcome(kind: TurnKind.failed, error: '开会话失败：$e');
+          await _settleFailure(runId, seat, last, SeatStatus.failed);
+          if (!last.failure.retryable || attempts >= 2) return last;
+          if (_require(runId).cancelRequested) return last;
+          await Future<void>.delayed(_retryDelay(attempts, last));
+          continue;
+        }
         await _update(runId, (r) {
           final s = r.seatOf(seat.id);
-          return r.withSeat(seat.id, s.copyWith(status: SeatStatus.timedOut, error: last.error));
+          return r.withSeat(seat.id, s.copyWith(sessionId: sessionId));
         });
-      } on Object catch (e) {
-        last = TurnOutcome(kind: TurnKind.failed, error: '$e');
-        await _update(runId, (r) {
-          final s = r.seatOf(seat.id);
-          return r.withSeat(seat.id, s.copyWith(status: SeatStatus.failed, error: last.error));
-        });
-      } finally {
-        _activeSessions.remove(sessionId);
-        _emitLocal(runId, (r) => r.copyWith(activity: {...r.activity}..remove(seat.id)));
+        // 先登记为活跃，再等登记表落盘：这中间用户点取消也要能停掉它。
+        _activeSessions.add(sessionId);
+        var retryable = true;
+        try {
+          if (_require(runId).cancelRequested) {
+            // 取消发生在开会话/登记的当口：不等这一轮跑完，立刻停。
+            unawaited(_driver.cancel(sessionId).catchError((_) {}));
+            return const TurnOutcome(kind: TurnKind.aborted, error: '已取消');
+          }
+          if (state.sessionId == null) {
+            // 新开出来的会话：登记它属于这次议会的哪个席位（失败也不影响运行）。
+            try {
+              await onSession?.call((
+                sessionId: sessionId,
+                label: seat.label ?? seat.model,
+                ownerId: runId,
+                parentLabel: before.spec.question,
+              ));
+            } on Object {
+              // 登记只是给历史列表用的，不能挡住议会。
+            }
+          }
+          // v4.6 · P0-4：收尾时把公开思考与工具轨迹一起带上，随席位落盘。
+          // 过程中不写盘：每个增量写一次会把并发席位拖成串行。
+          var trace = const CollabActivity(phase: CollabActivityPhase.thinking);
+          final outcome = await runTurnObserved(
+            driver: _driver,
+            sessionId: sessionId,
+            text: prompt,
+            timeout: before.spec.seatTimeout,
+            // 新开的会话才带附件：同一席位后面的修订轮次已经在上下文里了。
+            attachments: state.sessionId == null ? (_runAttachments[runId] ?? const []) : const [],
+            onActivity: (activity) {
+              // 旧 attempt 迟到的事件不能覆盖新 attempt 的正文/阶段。
+              if (gen != generation) return;
+              _setSeatActivity(runId, seat.id, activity);
+            },
+            onTrace: (activity) {
+              if (gen == generation) trace = activity;
+            },
+            onReasoning: (counts) {
+              // 旧 attempt 的尾巴不能改写这一位的思考诊断。
+              if (gen == generation) reasoningTrace = counts;
+            },
+            startedAt: turnStart,
+            attempt: attempts,
+            totalAttempts: 2,
+          );
+          last = outcome;
+          final failure = outcome.kind == TurnKind.failed ? outcome.failure : null;
+          retryable = failure?.retryable ?? true;
+          await _update(runId, (r) {
+            final s = r.seatOf(seat.id);
+            return r.withSeat(
+              seat.id,
+              s.copyWith(
+                status: switch (outcome.kind) {
+                  TurnKind.completed => SeatStatus.answered,
+                  TurnKind.aborted => SeatStatus.cancelled,
+                  TurnKind.failed => SeatStatus.failed,
+                },
+                tokensIn: s.tokensIn + outcome.tokensIn,
+                tokensOut: s.tokensOut + outcome.tokensOut,
+                // 成功/取消把旧失败抹掉；失败按真实类别落盘。
+                clearFailure: !(outcome.kind == TurnKind.failed),
+                error: outcome.kind == TurnKind.failed ? (outcome.error ?? '').trim() : null,
+                failureKind: failure?.kind.name,
+                // 只覆盖有内容的那一次：重试失败不该把上一轮已保存的
+                // 思考与工具抹成空。
+                reasoning: trace.reasoning.trim().isEmpty ? s.reasoning : trace.reasoning,
+                tools: trace.tools.isEmpty ? s.tools : trace.tools,
+              ),
+            );
+          });
+          if (outcome.kind != TurnKind.failed) return outcome; // aborted 也不重试
+          // 明确的权限拒绝 / 凭据缺失 / 策略拦截：同一个请求再发一次只会再被拒。
+          if (!retryable) return outcome;
+        } on TimeoutException {
+          last = TurnOutcome(kind: TurnKind.failed, error: '超过 ${before.spec.seatTimeout.inSeconds} 秒没有完成');
+          await _settleFailure(runId, seat, last, SeatStatus.timedOut);
+        } on Object catch (e) {
+          last = TurnOutcome(kind: TurnKind.failed, error: '$e');
+          retryable = last.failure.retryable;
+          await _settleFailure(runId, seat, last, SeatStatus.failed);
+          if (!retryable) return last;
+        } finally {
+          _activeSessions.remove(sessionId);
+          _emitLocal(runId, (r) => r.copyWith(activity: {...r.activity}..remove(seat.id)));
+        }
+        // 还有一次机会：先退避再试（限流等更久）；用户已取消就收手。
+        if (attempts < 2) {
+          if (_require(runId).cancelRequested) return last;
+          await Future<void>.delayed(_retryDelay(attempts, last));
+        }
       }
-      // 还有一次机会：先退避再试（限流等更久）；用户已取消就收手。
-      if (attempts < 2) {
-        if (_require(runId).cancelRequested) return last;
-        await Future<void>.delayed(_retryDelay(attempts, last));
-      }
+      return last;
+    } finally {
+      // 无论成功、失败、超时还是取消，这一位都要留一份思考诊断：
+      // 「没思考」与「思考没送到」必须分得出来（V5.0.3 · P1 · 4.1）。
+      await _reportReasoning(runId, seat, reasoningTrace);
     }
-    return last;
+  }
+
+  /// 发一份成员级思考诊断：只带计数与状态，不含思考正文。
+  Future<void> _reportReasoning(String runId, SeatSpec seat, CollabReasoningTrace trace) async {
+    final callback = onReasoning;
+    if (callback == null) return;
+    if (_forgetting.contains(runId) || _forgotten.contains(runId)) return;
+    final state = _latest[runId]?.seatOf(seat.id);
+    if (state == null) return;
+    callback(
+      CollabReasoningReport(
+        seatId: seat.id,
+        seatName: seat.displayName,
+        provider: seat.provider,
+        model: seat.model,
+        reasoningEffort: seat.reasoningEffort,
+        catalogDeclares: declaresReasoning?.call(seat),
+        thoughtDeltas: trace.deltas,
+        finalReasoningPart: trace.finalPart,
+        reasoningChars: trace.chars,
+        activityReasoning: trace.chars > 0,
+        persisted: state.reasoning.trim().isNotEmpty,
+      ),
+    );
+  }
+
+  /// 把一次失败落成席位状态（V5.0.3 · P0 · 2.2）：类别与原始错误都写进去，
+  /// 但不伪造任何正文。整轮收尾时 [CollabRun.roundFailureText] 据此归纳。
+  Future<void> _settleFailure(String runId, SeatSpec seat, TurnOutcome outcome, SeatStatus status) async {
+    final failure = outcome.failure;
+    final text = (outcome.error ?? '').trim();
+    await _update(runId, (r) {
+      final s = r.seatOf(seat.id);
+      return r.withSeat(
+        seat.id,
+        s.copyWith(status: status, error: text.isEmpty ? null : text, failureKind: failure.kind.name),
+      );
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -1004,10 +1107,24 @@ final class CollabOrchestrator {
 ///
 /// 每席位一个普通子会话：`session/create` → `session/selectModel` →
 /// `session/prompt` → `session/follow` 直到 `turn/end`。
+/// 普通聊天当前生效的 Agent / 权限预设：协作子会话默认继承这一份。
+///
+/// 只是**默认值**：席位/队友自己配了就用自己那份；两者都空时保留 Host 的
+/// 默认，不凭空覆盖用户已有设置（V5.0.3 · P0 · 3.5 · 7）。
+final class CollabSessionDefaults {
+  const CollabSessionDefaults({this.agentPreset, this.permissionPreset});
+
+  final String? agentPreset;
+  final String? permissionPreset;
+}
+
 final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDriver {
-  DshCollabDriver(this.client);
+  DshCollabDriver(this.client, {this.defaults});
 
   final DshClient client;
+
+  /// 每次开会话时现读：用户在设置里换了预设，下一位成员就用新的。
+  final CollabSessionDefaults Function()? defaults;
 
   /// 每轮结束时的诊断回调（测试/排查用；不输出正文）。
   ///
@@ -1016,10 +1133,24 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
 
   @override
   Future<String> openSession(SeatSpec seat, {String? workspaceId}) async {
+    final inherited = defaults?.call();
     // 预设决定这个会话能用哪些工具（比如联网）；空则用 Host 的默认。
-    final created = await client.createSession(workspaceId: workspaceId, agentPreset: seat.agentPreset);
+    final preset = seat.agentPreset ?? inherited?.agentPreset;
+    final created = await client.createSession(workspaceId: workspaceId, agentPreset: preset);
     if (created.sessionId.isEmpty) {
       throw StateError('session/create 没有返回 sessionId');
+    }
+    // 权限在模型开始运行**之前**落地（V5.0.3 · P0 · 3.5 · 4）。只读成员永远
+    // 强制 read-only，不会因为继承父会话而拿到写权限（3.5 · 5）。
+    final permission = seat.readOnly ? 'read-only' : (seat.permissionPreset ?? inherited?.permissionPreset);
+    if (permission != null && permission.trim().isNotEmpty) {
+      final result = await client.setPermissionPreset(created.sessionId, permission.trim());
+      if (!result.success) {
+        // 不能静默退回一个权限未知的环境：这一席明确失败并说明原因（3.5 · 6）。
+        throw StateError(
+          'PERMISSION_DENIED：权限预设 ${permission.trim()} 没有应用成功${result.text == null ? '' : '：${result.text}'}',
+        );
+      }
     }
     await client.setModel(
       created.sessionId,
@@ -1362,7 +1493,7 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
                   ].join();
                   if (partsReasoning.isNotEmpty && partsReasoning.length > reasoning.length) {
                     reasoning = partsReasoning;
-                    emit(CollabTurnThought(reasoning));
+                    emit(CollabTurnThought(reasoning, fromMessage: true));
                   }
                   if (texts.isNotEmpty) {
                     answer = texts.join('\n');

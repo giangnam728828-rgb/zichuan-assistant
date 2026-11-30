@@ -16,6 +16,7 @@
 import 'dart:async';
 
 import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,12 +36,15 @@ import '../../council/collab_orchestrator.dart';
 import '../../council/collab_store.dart';
 import '../../state/chat_state.dart';
 import '../../state/conversation_mode_state.dart';
+import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/new_chat_modes.dart';
 import '../../state/models_state.dart';
 import '../../state/attachments.dart';
 import '../../state/read_list_identity.dart';
 import '../../state/render_snapshot.dart';
 import '../chat/model_brand_mark.dart';
+import '../chat/new_chat_options.dart';
 import '../chat/widgets/attachments.dart';
 import '../chat/widgets/plus_panel.dart';
 import '../chat/shared/conversation_mode_host.dart';
@@ -69,6 +73,7 @@ class CouncilModeView extends ConsumerStatefulWidget {
     this.topInset = 0,
     this.parentSessionId,
     this.draftController,
+    this.composerFocus,
     this.onChrome,
   });
 
@@ -96,6 +101,9 @@ class CouncilModeView extends ConsumerStatefulWidget {
 
   /// 宿主持有的常驻草稿：切换模式不重建输入框，焦点与文字都留着。
   final TextEditingController? draftController;
+
+  /// 宿主那条输入框的焦点：插件插完文字要回焦到同一个框。
+  final FocusNode? composerFocus;
 
   /// 把横幅 / 错误行 / 输入栏配置发布给宿主（宿主渲染唯一一个输入栏）。
   final ValueChanged<CollabChrome>? onChrome;
@@ -554,8 +562,21 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     if (shared != null && identical(_sharedClient, conn.client)) return _orchestrator = shared;
     // 共享实例活得比视图久，回调里不能抓视图自己的 ref。
     final container = ProviderScope.containerOf(context, listen: false);
+    // 席位默认继承「普通聊天当前实际生效」的 Agent / 权限预设；每次开会话
+    // 现读，设置改了下一位成员立刻用新值（V5.0.3 · P0 · 3.5）。
+    final parentSession = widget.parentSessionId;
+    CollabSessionDefaults inherited() {
+      final presets = container.read(agentPresetsProvider).value;
+      final picked = container.read(pendingNewChatModesProvider).preset;
+      final permission = container.read(permissionStateProvider(parentSession)).value;
+      return CollabSessionDefaults(
+        agentPreset: newChatPresetToApply(presets, picked),
+        permissionPreset: permission?.current ?? permission?.hostDefault,
+      );
+    }
+
     final created = CollabOrchestrator(
-      driver: DshCollabDriver(conn.client),
+      driver: DshCollabDriver(conn.client, defaults: inherited),
       store: CollabStore(await ref.read(councilRootProvider)()),
       // 返回 Future：编排器发消息前会等它落盘，内部会话不会先在历史里闪一下。
       onSession: (info) => container
@@ -569,6 +590,18 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
               parentLabel: info.parentLabel,
             ),
           ),
+      // 成员级思考诊断：只打计数与状态，日志里能核对「这一位到底有没有真思考」。
+      onReasoning: (report) {
+        if (kDebugMode) debugPrint(report.summary);
+      },
+      declaresReasoning: (seat) {
+        final model = findModel(
+          ref.read(modelCatalogProvider).value,
+          ModelSelection(provider: seat.provider, model: seat.model),
+        );
+        if (model == null) return null;
+        return model.efforts.any((e) => e.id != 'off' && e.id != 'none');
+      },
     );
     if (shared != null) unawaited(shared.dispose());
     _shared = created;
@@ -1249,6 +1282,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (next == null) return;
       if (previous == null || !identical(previous.client, next.client)) _onConnectionChanged();
     });
+    // 让继承用的预设缓存保持存活（autoDispose 的 FutureProvider），编排器
+    // 在开会话时才能同步读到当前值。
+    ref.listen(agentPresetsProvider, (_, _) {});
+    ref.listen(permissionStateProvider(widget.parentSessionId), (_, _) {});
     final conversation = _conversation;
     _publishHeader(conversation);
     _publishChrome(conversation);
@@ -1275,8 +1312,12 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
             CollabApprovalBanner(approval: approval, onDecide: (decision) => _respond(approval.eventId, decision)),
       ],
       error: _error == null ? null : _errorRow(_error!),
+      // 插件 `/命令` 落到主席（没有就任一已有席位的子会话）；一条都还没有
+      // 时不指定，插件会明确要求先打开对话（V5.0.3 · P0 · 3.4）。
+      pluginSessionId: _pluginSessionId(conversation),
       composer: CollabComposerSpec(
         controller: _draft,
+        focusNode: widget.composerFocus,
         running: _running,
         submitting: _submitting,
         stopping: _stopping,
@@ -1295,6 +1336,20 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) publish(chrome);
     });
+  }
+
+  /// 插件动作默认执行的子会话：主席优先，其次任一已有席位的会话。
+  String? _pluginSessionId(CouncilConversation? conversation) {
+    final turn = conversation?.turns.lastOrNull;
+    final run = turn == null ? null : _runs[turn.runId];
+    if (run == null) return null;
+    final chair = run.seatOf(run.spec.chair.id).sessionId;
+    if (chair != null) return chair;
+    for (final seat in run.spec.seats) {
+      final id = run.seatOf(seat.id).sessionId;
+      if (id != null) return id;
+    }
+    return null;
   }
 
   /// 把这一屏写进冷启动快照：标题、成员数、最后几轮问答。
@@ -1493,8 +1548,19 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         final activity = run.activity[seat.id];
         final hasAnswer = (state.best ?? '').trim().isNotEmpty;
         if (!live && !hasAnswer) {
-          if (state.status == SeatStatus.pending) waitingNames.add(seat.displayName);
-          continue;
+          // V5.0.3 · P0 · 2.1：没有正文的席位不能一律藏起来。以前这里直接
+          // continue，失败/超时/取消的成员在时间线上凭空消失，整轮失败时用户
+          // 只看得到一句总失败，不知道是谁、为什么。
+          if (state.status == SeatStatus.pending) {
+            waitingNames.add(seat.displayName);
+            continue;
+          }
+          if (state.status == SeatStatus.running) {
+            // 进程重启后残留的 running：没有活动也没有正文，等恢复流程接上。
+            continue;
+          }
+          // failed / timedOut / cancelled：落到下面照常画一条消息，只显示真实
+          // 状态与错误详情，不生成任何正文。
         }
         // 思考与工具：正在跑的取内存里的活动，已结束的取随席位落盘的那一份。
         final reasoning = live ? (activity?.reasoning ?? '') : state.reasoning;
@@ -1526,6 +1592,11 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
             reasoning: reasoning,
             tools: tools,
             toolName: live ? (activity?.toolName ?? '') : '',
+            // 失败席位的原始错误（已做凭据遮挡）放在正文下方可展开，类别在
+            // 状态行上；两者都只讲真实发生过的事（V5.0.3 · P0 · 2.2）。
+            failureDetail: state.status == SeatStatus.failed || state.status == SeatStatus.timedOut
+                ? (state.error ?? '')
+                : '',
             waitingSince: thinking ? activity?.startedAt : null,
             badge: seat.id == run.spec.chairId
                 ? CollabModeBadge(label: '主席', color: Theme.of(context).colorScheme.primary)

@@ -38,22 +38,64 @@ List<ConversationTranscriptItem> _items() => const [
 
 void main() {
   group('聊天视口几何只有一处定义', () {
-    test('底部留白 = 普通聊天的「空隙 + 尾巴」', () {
+    test('底部留白 = 普通聊天的「空隙 + 尾巴」，且至少让出整颗回到底部键', () {
       // 普通聊天：bottomInset(6) + AppSpace.sm(8)。这条断言把两边的数绑死，
       // 以后谁改了单边，这里先红。
       expect(ConversationViewportMetrics.breathing, 6 + AppSpace.sm);
-      expect(ConversationViewportMetrics.bottomPad(), ConversationViewportMetrics.breathing);
+      // V5.0.3 · P0 · 6.2：44dp 的浮动键不许压在正文上，留白至少覆盖
+      // 键的底距 + 直径 + 与正文的视觉间隔。
+      final pad = ConversationViewportMetrics.bottomPad();
+      final jumpTop =
+          ConversationViewportMetrics.jumpBottomFor() +
+          ConversationViewportMetrics.jumpSize;
+      expect(pad, greaterThanOrEqualTo(jumpTop));
+      expect(pad, closeTo(jumpTop + ConversationViewportMetrics.tail, 1e-9));
+    });
+
+    test('普通聊天带输入栏高度时也用同一个按钮安全区', () {
+      // chat_list 的 bottomExtent 分支：底部留白 = max(基础, 键顶 + 间隔)。
+      final pad = ConversationViewportMetrics.bottomPadFor(
+        base: 100,
+        jumpBottom: 112,
+      );
+      expect(
+        pad,
+        closeTo(
+          112 +
+              ConversationViewportMetrics.jumpSize +
+              ConversationViewportMetrics.tail,
+          1e-9,
+        ),
+      );
+      // 基础已经更高时不缩回去。
+      final tall = ConversationViewportMetrics.bottomPadFor(
+        base: 400,
+        jumpBottom: 112,
+      );
+      expect(tall, 400);
     });
 
     test('锚点 = 视口减去留白', () {
-      expect(ConversationViewportMetrics.anchorFor(viewport: 600, bottomPad: 14), closeTo(586 / 600, 1e-9));
+      expect(
+        ConversationViewportMetrics.anchorFor(viewport: 600, bottomPad: 14),
+        closeTo(586 / 600, 1e-9),
+      );
       // 视口为 0（首帧/未布局）时按整屏算，不产生 NaN。
-      expect(ConversationViewportMetrics.anchorFor(viewport: 0, bottomPad: 14), 1.0);
+      expect(
+        ConversationViewportMetrics.anchorFor(viewport: 0, bottomPad: 14),
+        1.0,
+      );
     });
 
     test('浮动键与顶部渐隐用同一组常量', () {
-      expect(ConversationViewportMetrics.jumpBottomFor(), ConversationViewportMetrics.gap + 12);
-      expect(ConversationViewportMetrics.topFadeFor(56), 56 + ConversationViewportMetrics.topFadeExtra);
+      expect(
+        ConversationViewportMetrics.jumpBottomFor(),
+        ConversationViewportMetrics.gap + 12,
+      );
+      expect(
+        ConversationViewportMetrics.topFadeFor(56),
+        56 + ConversationViewportMetrics.topFadeExtra,
+      );
     });
   });
 
@@ -75,7 +117,10 @@ void main() {
                   padding: EdgeInsets.zero,
                 ),
               ),
-              const SizedBox(height: 80, child: ColoredBox(color: Color(0xFF222222))),
+              const SizedBox(
+                height: 80,
+                child: ColoredBox(color: Color(0xFF222222)),
+              ),
             ],
           ),
         ),
@@ -87,11 +132,13 @@ void main() {
     final viewport = tester.getRect(find.byType(ConversationTranscript));
     // 最后一条是主席裁决。
     // 反向段里 i = 0 是最新一条（主席裁决）：widget 树顺序的第一个。
-    final last = tester.getRect(find.byType(ConversationAssistantMessage).first);
+    final last = tester.getRect(
+      find.byType(ConversationAssistantMessage).first,
+    );
     expect(
       viewport.bottom - last.bottom,
-      closeTo(ConversationViewportMetrics.breathing, 1.0),
-      reason: '最后一条与输入栏上沿之间的呼吸必须与普通聊天同一个数',
+      closeTo(ConversationViewportMetrics.bottomPad(), 1.0),
+      reason: '最后一条与输入栏上沿之间的留白必须与普通聊天同一个数，且让出回到底部键',
     );
   });
 
@@ -103,7 +150,12 @@ void main() {
 
     await tester.pumpWidget(
       testApp(
-        Scaffold(body: ConversationTranscript(items: _items(), padding: EdgeInsets.zero)),
+        Scaffold(
+          body: ConversationTranscript(
+            items: _items(),
+            padding: EdgeInsets.zero,
+          ),
+        ),
       ),
     );
     await tester.pump();

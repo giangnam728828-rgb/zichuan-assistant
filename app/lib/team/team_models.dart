@@ -18,6 +18,7 @@ final class Teammate {
     this.reasoningEffort,
     this.readOnly = false,
     this.agentPreset,
+    this.permissionPreset,
   });
 
   factory Teammate.fromJson(Map<String, Object?> json) => Teammate(
@@ -29,6 +30,8 @@ final class Teammate {
     reasoningEffort: json['reasoningEffort'] as String?,
     readOnly: json['readOnly'] as bool? ?? false,
     agentPreset: json['agentPreset'] as String?,
+    // V5.0.3 · P0 · 3.5：空表示沿用普通聊天当前会话的权限预设。
+    permissionPreset: json['permissionPreset'] as String?,
   );
 
   /// 稳定 id（`mate-<时间戳>`），消息里的发言人指向它。
@@ -45,8 +48,12 @@ final class Teammate {
   /// 团队里可以留一位可写的人，其余都设只读，避免同时改同一份代码。
   final bool readOnly;
 
-  /// Agent 预设（决定这个队友能用哪些工具，例如联网）；空表示 Host 默认。
+  /// Agent 预设（决定这个队友能用哪些工具，例如联网）；空表示沿用当前
+  /// 普通聊天实际生效的预设 / Host 默认。
   final String? agentPreset;
+
+  /// 权限预设；空表示沿用普通聊天当前会话的值，再退到 Host 默认。
+  final String? permissionPreset;
 
   Teammate copyWith({
     String? name,
@@ -56,6 +63,7 @@ final class Teammate {
     String? reasoningEffort,
     bool? readOnly,
     String? agentPreset,
+    String? permissionPreset,
   }) => Teammate(
     id: id,
     name: name ?? this.name,
@@ -65,6 +73,7 @@ final class Teammate {
     reasoningEffort: reasoningEffort ?? this.reasoningEffort,
     readOnly: readOnly ?? this.readOnly,
     agentPreset: agentPreset ?? this.agentPreset,
+    permissionPreset: permissionPreset ?? this.permissionPreset,
   );
 
   Map<String, Object?> toJson() => {
@@ -76,6 +85,7 @@ final class Teammate {
     'reasoningEffort': ?reasoningEffort,
     if (readOnly) 'readOnly': true,
     'agentPreset': ?agentPreset,
+    'permissionPreset': ?permissionPreset,
   };
 }
 
@@ -94,11 +104,15 @@ final class TeamMsg {
     this.context = '',
     this.reasoning = '',
     this.tools = const [],
+    this.failureKind,
   });
 
   factory TeamMsg.fromJson(Map<String, Object?> json) => TeamMsg(
     id: json['id'] as String? ?? '',
-    role: TeamMsgRole.values.firstWhere((r) => r.name == json['role'], orElse: () => TeamMsgRole.system),
+    role: TeamMsgRole.values.firstWhere(
+      (r) => r.name == json['role'],
+      orElse: () => TeamMsgRole.system,
+    ),
     teammateId: json['teammateId'] as String?,
     text: json['text'] as String? ?? '',
     at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime.now(),
@@ -111,6 +125,8 @@ final class TeamMsg {
       for (final step in (json['tools'] as List? ?? const []))
         if (step is Map) CollabToolStep.fromJson(step.cast<String, Object?>()),
     ],
+    // V5.0.3 · P0 · 2.2：失败类别随消息落盘，历史里仍按类别显示。
+    failureKind: json['failureKind'] as String?,
   );
 
   final String id;
@@ -136,7 +152,26 @@ final class TeamMsg {
   /// 这一位真实发生过的工具调用（按 callId 唯一，名称与结果都来自事件）。
   final List<CollabToolStep> tools;
 
-  TeamMsg copyWith({String? context, String? reasoning, List<CollabToolStep>? tools}) => TeamMsg(
+  /// 失败类别的落盘名（[CollabFailureKind.name]）；没有失败就空着。
+  final String? failureKind;
+
+  /// 这条消息的失败分类；成功消息或没有分类时按原文再认一次。
+  CollabFailure? get failure {
+    if (!failed) return null;
+    final kind = failureKind;
+    if (kind != null)
+      return CollabFailure(
+        kind: CollabFailureKind.fromName(kind),
+        detail: text,
+      );
+    return CollabFailure.of(error: text);
+  }
+
+  TeamMsg copyWith({
+    String? context,
+    String? reasoning,
+    List<CollabToolStep>? tools,
+  }) => TeamMsg(
     id: id,
     role: role,
     teammateId: teammateId,
@@ -147,6 +182,7 @@ final class TeamMsg {
     context: context ?? this.context,
     reasoning: reasoning ?? this.reasoning,
     tools: tools ?? this.tools,
+    failureKind: failureKind,
   );
 
   Map<String, Object?> toJson() => {
@@ -161,6 +197,7 @@ final class TeamMsg {
     if (context.isNotEmpty) 'context': context,
     if (reasoning.isNotEmpty) 'reasoning': reasoning,
     if (tools.isNotEmpty) 'tools': [for (final step in tools) step.toJson()],
+    if (failureKind != null) 'failureKind': failureKind,
   };
 }
 
@@ -202,7 +239,8 @@ final class TeamState {
     if (legacy.isNotEmpty) {
       for (var i = messages.length - 1; i >= 0; i--) {
         final message = messages[i];
-        if (message.role != TeamMsgRole.user || message.context.isNotEmpty) continue;
+        if (message.role != TeamMsgRole.user || message.context.isNotEmpty)
+          continue;
         messages = [...messages]..[i] = message.copyWith(context: legacy);
         break;
       }
@@ -214,9 +252,13 @@ final class TeamState {
         for (final t in (json['teammates'] as List? ?? const []))
           if (t is Map) Teammate.fromJson(t.cast<String, Object?>()),
       ],
-      sessions: {for (final e in (json['sessions'] as Map? ?? const {}).entries) '${e.key}': e.value as String?},
+      sessions: {
+        for (final e in (json['sessions'] as Map? ?? const {}).entries)
+          '${e.key}': e.value as String?,
+      },
       cursors: {
-        for (final e in (json['cursors'] as Map? ?? const {}).entries) '${e.key}': (e.value as num?)?.toInt() ?? 0,
+        for (final e in (json['cursors'] as Map? ?? const {}).entries)
+          '${e.key}': (e.value as num?)?.toInt() ?? 0,
       },
       messages: messages,
       leadId: json['leadId'] as String?,
@@ -227,9 +269,15 @@ final class TeamState {
         for (final id in (json['running'] as List? ?? const []))
           if (id is String && id.isNotEmpty) id,
       ],
-      run: json['run'] is Map ? TeamRun.fromJson((json['run'] as Map).cast<String, Object?>()) : null,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
+      run: json['run'] is Map
+          ? TeamRun.fromJson((json['run'] as Map).cast<String, Object?>())
+          : null,
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
       rev: (json['rev'] as num?)?.toInt() ?? 0,
     );
   }
@@ -290,8 +338,10 @@ final class TeamState {
   ///
   /// 历史列表只显示有真实对话的团队：刚建好、只配了成员的空团队不占位置。
   /// 只发附件的那条消息落盘时正文是「（附件）」，同样算真实发言。
-  bool get hasUserMessage =>
-      messages.any((message) => message.role == TeamMsgRole.user && message.text.trim().isNotEmpty);
+  bool get hasUserMessage => messages.any(
+    (message) =>
+        message.role == TeamMsgRole.user && message.text.trim().isNotEmpty,
+  );
 
   /// 正在跑的队友 id（按开始顺序）。每次开始/结束都落盘，重开页面还能
   /// 看到「谁在做」；进程重启后由编排器清掉（那已经不是在跑了）。
@@ -458,7 +508,10 @@ List<Teammate> normalizeTeammates(List<Teammate> mates) {
 
 /// 从一条消息里解析 @ 点名；返回 (目标队友, 去掉前缀的正文)。
 /// 没有任何 @ 命中时目标是全体（返回空列表）。
-({List<Teammate> targets, String text}) parseMentions(List<Teammate> mates, String raw) {
+({List<Teammate> targets, String text}) parseMentions(
+  List<Teammate> mates,
+  String raw,
+) {
   var text = raw.trim();
   final targets = <Teammate>[];
   // 反复剥离开头的 @名字（允许连续点名多个）。
@@ -469,7 +522,10 @@ List<Teammate> normalizeTeammates(List<Teammate> mates) {
       final prefix = '@${mate.name}';
       if (text.toLowerCase().startsWith(prefix.toLowerCase())) {
         final rest = text.substring(prefix.length);
-        if (rest.isEmpty || rest.startsWith(' ') || rest.startsWith('，') || rest.startsWith(',')) {
+        if (rest.isEmpty ||
+            rest.startsWith(' ') ||
+            rest.startsWith('，') ||
+            rest.startsWith(',')) {
           targets.add(mate);
           text = rest.replaceFirst(RegExp(r'^[\s，,]+'), '').trim();
           matched = true;
@@ -482,7 +538,9 @@ List<Teammate> normalizeTeammates(List<Teammate> mates) {
 }
 
 /// 移交指令所在的那一行：`移交 @名字` / `交给：名字` / `转交 @名字`。
-final _handoffLine = RegExp(r'^\s*(?:移交|交给|转交)\s*[:：]?\s*@?\s*(.+?)\s*[。.]?\s*$');
+final _handoffLine = RegExp(
+  r'^\s*(?:移交|交给|转交)\s*[:：]?\s*@?\s*(.+?)\s*[。.]?\s*$',
+);
 
 /// 从队友的答复里认出「移交给谁」。
 ///
@@ -505,7 +563,10 @@ final _handoffLine = RegExp(r'^\s*(?:移交|交给|转交)\s*[:：]?\s*@?\s*(.+?
       }
     }
     if (target == null) continue;
-    final rest = [...lines.sublist(0, i), ...lines.sublist(i + 1)].join('\n').trim();
+    final rest = [
+      ...lines.sublist(0, i),
+      ...lines.sublist(i + 1),
+    ].join('\n').trim();
     return (text: rest, toId: target.id);
   }
   return (text: trimmed, toId: null);
@@ -515,11 +576,18 @@ final _handoffLine = RegExp(r'^\s*(?:移交|交给|转交)\s*[:：]?\s*@?\s*(.+?
 ///
 /// 与 [parseMentions] 不同：那个只剥开头的前缀（用户在点名），这个扫全文
 /// （主管在正文里分派）。名字后必须是边界，避免「@阿蓝蓝」误命中「阿蓝」。
-List<Teammate> parseAssignments(List<Teammate> mates, String text, {String? exceptId}) {
+List<Teammate> parseAssignments(
+  List<Teammate> mates,
+  String text, {
+  String? exceptId,
+}) {
   final out = <Teammate>[];
   for (final mate in mates) {
     if (mate.id == exceptId) continue;
-    final pattern = RegExp('@${RegExp.escape(mate.name)}(?![\\w\\u4e00-\\u9fa5])', caseSensitive: false);
+    final pattern = RegExp(
+      '@${RegExp.escape(mate.name)}(?![\\w\\u4e00-\\u9fa5])',
+      caseSensitive: false,
+    );
     if (pattern.hasMatch(text)) out.add(mate);
   }
   return out;

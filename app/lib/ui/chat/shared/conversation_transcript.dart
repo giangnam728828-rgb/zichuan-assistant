@@ -41,7 +41,11 @@ sealed class ConversationTranscriptItem {
 
 /// 用户说的一句话。
 final class TranscriptUserItem extends ConversationTranscriptItem {
-  const TranscriptUserItem({required super.id, required this.text, this.animate = true});
+  const TranscriptUserItem({
+    required super.id,
+    required this.text,
+    this.animate = true,
+  });
 
   final String text;
 
@@ -72,6 +76,7 @@ final class TranscriptMessageItem extends ConversationTranscriptItem {
     this.reasoning = '',
     this.tools = const [],
     this.toolName = '',
+    this.failureDetail = '',
     this.waitingSince,
     this.onNameTap,
     this.animate = true,
@@ -119,6 +124,10 @@ final class TranscriptMessageItem extends ConversationTranscriptItem {
   /// 真实工具名（没有就空着，不编）。
   final String toolName;
 
+  /// 失败席位可展开的原始错误（V5.0.3 · P0 · 2.1）；空则不画详情入口。
+  /// 画之前会做凭据遮挡，正文仍不伪造。
+  final String failureDetail;
+
   /// 这一轮开始的时间（只用于真实等待秒数）。
   final DateTime? waitingSince;
 
@@ -130,7 +139,11 @@ final class TranscriptMessageItem extends ConversationTranscriptItem {
 
 /// 一条系统提示（成员接力、「接下来：…」、已取消、失败原因）。
 final class TranscriptNoteItem extends ConversationTranscriptItem {
-  const TranscriptNoteItem({required super.id, required this.text, this.error = false});
+  const TranscriptNoteItem({
+    required super.id,
+    required this.text,
+    this.error = false,
+  });
 
   final String text;
 
@@ -191,10 +204,12 @@ class ConversationTranscript extends ConsumerStatefulWidget {
   final List<Widget> topSlivers;
 
   @override
-  ConsumerState<ConversationTranscript> createState() => _ConversationTranscriptState();
+  ConsumerState<ConversationTranscript> createState() =>
+      _ConversationTranscriptState();
 }
 
-class _ConversationTranscriptState extends ConsumerState<ConversationTranscript> with SingleTickerProviderStateMixin {
+class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
+    with SingleTickerProviderStateMixin {
   late final _engine = ConversationScrollEngine(vsync: this);
   final _centerKey = GlobalKey();
 
@@ -277,11 +292,20 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
       builder: (context, constraints) {
         final viewport = constraints.maxHeight;
         // 与普通聊天同一个公式：底部呼吸 + 宠物抬头空间。
-        final bottomPad = ConversationViewportMetrics.bottomPad(headroom: headroom);
-        final anchor = ConversationViewportMetrics.anchorFor(viewport: viewport, bottomPad: bottomPad);
+        final bottomPad = ConversationViewportMetrics.bottomPad(
+          headroom: headroom,
+        );
+        final anchor = ConversationViewportMetrics.anchorFor(
+          viewport: viewport,
+          bottomPad: bottomPad,
+        );
         final anchorPixels = viewport * anchor;
         _engine.updateGeometry(
-          ConversationViewportGeometry(viewport: viewport, anchorPixels: anchorPixels, bottomPad: bottomPad),
+          ConversationViewportGeometry(
+            viewport: viewport,
+            anchorPixels: anchorPixels,
+            bottomPad: bottomPad,
+          ),
         );
 
         return ConversationViewport(
@@ -295,12 +319,22 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
           overscrollDisabled: true,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
           jumpBottom: ConversationViewportMetrics.jumpBottomFor(),
-          jumpRight: math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2) + AppSpace.floatInset,
+          jumpRight:
+              math.max(
+                0.0,
+                (constraints.maxWidth - AppSpace.readingWidth) / 2,
+              ) +
+              AppSpace.floatInset,
           showJump: widget.showJump,
           slivers: [
             ...widget.topSlivers,
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(widget.padding.left, widget.padding.top, widget.padding.right, 0),
+              padding: EdgeInsets.fromLTRB(
+                widget.padding.left,
+                widget.padding.top,
+                widget.padding.right,
+                0,
+              ),
               // 反向段：i = 0 是最靠近锚点的那条（最新）。
               sliver: SliverList(
                 key: const ValueKey('transcript-before'),
@@ -308,7 +342,9 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
                   (context, i) => _row(items[split - 1 - i]),
                   childCount: split,
                   findChildIndexCallback: (key) {
-                    final i = key is ValueKey<String> ? _index[key.value] : null;
+                    final i = key is ValueKey<String>
+                        ? _index[key.value]
+                        : null;
                     return i == null || i >= split ? null : split - 1 - i;
                   },
                 ),
@@ -324,7 +360,10 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
     );
 
     if (composerInset == null) return buildList();
-    return ValueListenableBuilder<double>(valueListenable: composerInset, builder: (context, _, _) => buildList());
+    return ValueListenableBuilder<double>(
+      valueListenable: composerInset,
+      builder: (context, _, _) => buildList(),
+    );
   }
 
   /// 一条记录。稳定 key + 稳定的 widget 结构：流式增量只重建这一条。
@@ -333,31 +372,46 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
     if (fresh) {
       _seen.add(item.id);
       // 数据被替换（换了一场会话）时清掉不再存在的 id，避免集合无限长。
-      if (_seen.length > _index.length * 2) _seen.retainWhere(_index.containsKey);
+      if (_seen.length > _index.length * 2)
+        _seen.retainWhere(_index.containsKey);
     }
     final animate = fresh && _engine.pinned;
     final child = switch (item) {
-      TranscriptUserItem() => ConversationUserMessage(text: item.text, animate: animate && item.animate),
+      TranscriptUserItem() => ConversationUserMessage(
+        text: item.text,
+        animate: animate && item.animate,
+      ),
       TranscriptMessageItem() => _message(item, animate && item.animate),
-      TranscriptNoteItem() => ConversationSystemNote(text: item.text, error: item.error),
+      TranscriptNoteItem() => ConversationSystemNote(
+        text: item.text,
+        error: item.error,
+      ),
     };
     return KeyedSubtree(key: item.key, child: child);
   }
 
   Widget _message(TranscriptMessageItem item, bool animate) {
-    final thought = item.thoughtSummary.trim().isNotEmpty ? item.thoughtSummary : item.reasoning;
+    final thought = item.thoughtSummary.trim().isNotEmpty
+        ? item.thoughtSummary
+        : item.reasoning;
     final hasThought = thought.trim().isNotEmpty;
     final waitingOnly = item.thinking && !hasThought;
     // 思考区排在正文之前（V5.0.2 · P0 · 5）：和普通聊天同一顺序，不再甩到
     // footer 里落到答案后面。正文开始输出后 ThinkingPill 自己折回摘要，
     // 仍停在正文上方。
     final prelude = hasThought
-        ? ThinkingPill(reasoning: thought, active: item.thinking, streaming: item.streaming)
+        ? ThinkingPill(
+            reasoning: thought,
+            active: item.thinking,
+            streaming: item.streaming,
+          )
         : waitingOnly
-            ? CollabWaitingLine(since: item.waitingSince)
-            : null;
+        ? CollabWaitingLine(since: item.waitingSince)
+        : null;
     // 工具轨迹留在正文之后：它描述这一轮真正做过什么，是结果的一部分。
     final footer = <Widget>[
+      if (item.failureDetail.trim().isNotEmpty)
+        CollabFailureDetail(label: '', detail: item.failureDetail),
       if (item.tools.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -381,7 +435,10 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
           ? null
           : Padding(
               padding: const EdgeInsets.only(bottom: 2),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: footer),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: footer,
+              ),
             ),
     );
   }

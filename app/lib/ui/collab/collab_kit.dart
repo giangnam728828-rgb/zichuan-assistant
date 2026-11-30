@@ -11,13 +11,14 @@ import 'package:flutter/material.dart';
 import '../../council/collab_models.dart';
 import '../../l10n/l10n.dart';
 import '../chat/model_brand_mark.dart';
+import '../chat/secret_mask.dart';
+import '../chat/shared/conversation_kit.dart';
+import '../chat/widgets/stream_row.dart';
+import '../chat/widgets/thinking_pill.dart';
 import '../common/smooth_size.dart';
 import '../fx/orbs/thinking_orb.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../chat/widgets/thinking_pill.dart';
-import '../chat/widgets/stream_row.dart';
-import '../chat/shared/conversation_kit.dart';
 
 /// 模式标识：一枚小胶囊，字是「议会」/「团队」。
 class CollabModeBadge extends StatelessWidget {
@@ -38,7 +39,11 @@ class CollabModeBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: theme.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.2),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+          height: 1.2,
+        ),
       ),
     );
   }
@@ -54,7 +59,8 @@ class CollabUserBubble extends StatelessWidget {
   final bool animate;
 
   @override
-  Widget build(BuildContext context) => ConversationUserMessage(text: text, animate: animate);
+  Widget build(BuildContext context) =>
+      ConversationUserMessage(text: text, animate: animate);
 }
 
 /// 一条模型消息：品牌图 + 名字 + 普通聊天的裸排正文 + 一行状态。
@@ -128,17 +134,23 @@ class CollabMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final config = model ?? _modelLine(brand, name);
     // 思考正文：公开摘要优先，其次是与普通聊天同源的 reasoning。
-    final thought = thoughtSummary.trim().isNotEmpty ? thoughtSummary : reasoning;
+    final thought = thoughtSummary.trim().isNotEmpty
+        ? thoughtSummary
+        : reasoning;
     final hasThought = thought.trim().isNotEmpty;
     // 情况 A / D：真的在等，但一个字都还没到 —— 只有一行真实状态，
     // **不**建 ThinkingPill（那会画出一个空的三行窗口，正是录屏里那块空白）。
     final waitingOnly = thinking && !hasThought;
     // 思考区排在正文之前（V5.0.2 · P0 · 5）：与普通聊天同序，不甩到 footer。
     final prelude = hasThought
-        ? ThinkingPill(reasoning: thought, active: thinking, streaming: streaming)
+        ? ThinkingPill(
+            reasoning: thought,
+            active: thinking,
+            streaming: streaming,
+          )
         : waitingOnly
-            ? CollabWaitingLine(since: waitingSince)
-            : null;
+        ? CollabWaitingLine(since: waitingSince)
+        : null;
     final footer = <Widget>[
       // 工具轨迹挂在这位成员自己的消息下面：谁调的、调了什么、成没成，
       // 一眼对得上人（v4.3 · P0-C · 4.3）。绝不编造工具名。
@@ -166,7 +178,10 @@ class CollabMessage extends StatelessWidget {
           ? null
           : Padding(
               padding: const EdgeInsets.only(bottom: 2),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: footer),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: footer,
+              ),
             ),
     );
   }
@@ -204,7 +219,9 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
     final colors = theme.colorScheme;
     final tools = widget.tools;
     if (tools.isEmpty) return const SizedBox.shrink();
-    final shown = tools.length <= widget.limit ? tools : tools.sublist(tools.length - widget.limit);
+    final shown = tools.length <= widget.limit
+        ? tools
+        : tools.sublist(tools.length - widget.limit);
     final hidden = tools.length - shown.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +231,10 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
             padding: const EdgeInsets.only(bottom: 2),
             child: Text(
               '另有 $hidden 次工具调用',
-              style: theme.textTheme.labelSmall?.copyWith(color: colors.outline, fontSize: 11),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.outline,
+                fontSize: 11,
+              ),
             ),
           ),
         for (final step in shown) _row(context, step),
@@ -250,10 +270,16 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
             key: ValueKey('collab-tool-${step.id}'),
             maxLines: open ? 3 : 2,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(fontSize: 11, color: ink),
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 11,
+              color: ink,
+            ),
           ),
         ),
-        if (step.hasDetail) ...[const SizedBox(width: 4), StreamChevron(open: open)],
+        if (step.hasDetail) ...[
+          const SizedBox(width: 4),
+          StreamChevron(open: open),
+        ],
       ],
     );
     if (!step.hasDetail) {
@@ -267,7 +293,9 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
           GestureDetector(
             key: ValueKey('collab-tool-toggle-${step.id}'),
             behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => open ? _open.remove(step.id) : _open.add(step.id)),
+            onTap: () => setState(
+              () => open ? _open.remove(step.id) : _open.add(step.id),
+            ),
             child: Semantics(button: true, expanded: open, child: head),
           ),
           // 高度过渡与工具详情一致（220–280ms），减少动画时直接展开。
@@ -275,7 +303,10 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
             duration: AppMotion.of(context, AppMotion.standard),
             alignment: AlignmentDirectional.topStart,
             child: open
-                ? Padding(padding: const EdgeInsets.only(left: 17, top: 4, bottom: 4), child: _detail(context, step))
+                ? Padding(
+                    padding: const EdgeInsets.only(left: 17, top: 4, bottom: 4),
+                    child: _detail(context, step),
+                  )
                 : const SizedBox(width: double.infinity),
           ),
         ],
@@ -299,7 +330,11 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
         children: [
           Text(
             title,
-            style: theme.textTheme.labelSmall?.copyWith(fontSize: 10.5, color: colors.outline, letterSpacing: 0.4),
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 10.5,
+              color: colors.outline,
+              letterSpacing: 0.4,
+            ),
           ),
           const SizedBox(height: 2),
           Text(body, style: tint == null ? mono : mono?.copyWith(color: tint)),
@@ -310,10 +345,16 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 参数来自 tool/call 的原文；流式时可能不完整，如实展示。
-        if (step.arguments.trim().isNotEmpty) block('参数', step.arguments.trim()),
-        if (step.result.trim().isNotEmpty) block('结果', _clip(step.result.trim())),
+        if (step.arguments.trim().isNotEmpty)
+          block('参数', step.arguments.trim()),
+        if (step.result.trim().isNotEmpty)
+          block('结果', _clip(step.result.trim())),
         if (step.detail.trim().isNotEmpty)
-          block(step.status == CollabToolStatus.failed ? '错误' : '说明', step.detail.trim(), tint: colors.error),
+          block(
+            step.status == CollabToolStatus.failed ? '错误' : '说明',
+            step.detail.trim(),
+            tint: colors.error,
+          ),
       ],
     );
   }
@@ -353,6 +394,7 @@ class CollabComposer extends StatelessWidget {
     this.sendable = true,
     this.tray,
     this.hasAttachments = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -381,6 +423,9 @@ class CollabComposer extends StatelessWidget {
   /// 有附件时发送键在正文为空时也亮（S6：只发附件也允许）。
   final bool hasAttachments;
 
+  /// 插件把文字插进草稿后要回焦的那一个输入框（普通聊天同款）。
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     return ConversationComposer(
@@ -397,6 +442,7 @@ class CollabComposer extends StatelessWidget {
       sendable: sendable,
       tray: tray,
       hasAttachments: hasAttachments,
+      focusNode: focusNode,
     );
   }
 }
@@ -492,8 +538,12 @@ class _CollabWaitingLineState extends State<CollabWaitingLine> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final brand = theme.brightness == Brightness.dark ? const Color(0xFF4FD1C0) : const Color(0xFF0E7C72);
-    final label = widget.since == null ? l10n.chatThinkingActive : l10n.collabWaitingThought(_seconds);
+    final brand = theme.brightness == Brightness.dark
+        ? const Color(0xFF4FD1C0)
+        : const Color(0xFF0E7C72);
+    final label = widget.since == null
+        ? l10n.chatThinkingActive
+        : l10n.collabWaitingThought(_seconds);
     return Semantics(
       liveRegion: true,
       label: label,
@@ -504,7 +554,9 @@ class _CollabWaitingLineState extends State<CollabWaitingLine> {
             dimension: StreamRow.lead,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: brand.withValues(alpha: theme.brightness == Brightness.dark ? 0.18 : 0.10),
+                color: brand.withValues(
+                  alpha: theme.brightness == Brightness.dark ? 0.18 : 0.10,
+                ),
                 shape: Squircle.border(StreamRow.lead * 0.32),
               ),
               child: Center(
@@ -526,15 +578,115 @@ class _CollabWaitingLineState extends State<CollabWaitingLine> {
 }
 
 /// 席位状态的一句话（议会消息下面那行）。
+///
+/// V5.0.3 · P0 · 2.2：失败只说**类别**（拦截 / 缺凭据 / 权限 / 超时 / 断网），
+/// 原始错误留给消息下面可展开的详情，不再把一长串后端文本塞进状态行。
 (String, Color) seatStatus(CollabRun run, SeatSpec seat, ColorScheme colors) {
   final state = run.seatOf(seat.id);
+  final retried = state.attempts > 1 ? '（重试 ${state.attempts - 1} 次后）' : '';
   return switch (state.status) {
     SeatStatus.pending => ('等待中', colors.onSurfaceVariant),
     SeatStatus.running => ('作答中…', colors.primary),
     SeatStatus.answered => ('已作答', colors.onSurfaceVariant),
     SeatStatus.revised => ('已修订', colors.onSurfaceVariant),
-    SeatStatus.failed => ('失败${state.error == null ? '' : '：${state.error}'}', colors.error),
-    SeatStatus.timedOut => ('超时${state.attempts > 1 ? '（重试后）' : ''}', colors.error),
+    SeatStatus.failed => (
+      '失败：${state.failure?.label ?? '未知错误'}$retried',
+      colors.error,
+    ),
+    SeatStatus.timedOut => ('超时$retried', colors.error),
     SeatStatus.cancelled => ('已取消', colors.onSurfaceVariant),
   };
+}
+
+/// 失败席位消息下面的一行：类别 + 可展开的原始错误（V5.0.3 · P0 · 2.1）。
+///
+/// 只在这位成员真的没有答案时出现；原文先做凭据遮挡，展开后可选可复制。
+/// 版面与工具轨迹同为「这一轮发生过什么」的补充，不抢正文的位置。
+class CollabFailureDetail extends StatefulWidget {
+  const CollabFailureDetail({super.key, required this.label, this.detail = ''});
+
+  /// 一句话类别（[CollabFailure.label]）。
+  final String label;
+
+  /// Host 给的原始错误；空则不画展开入口。
+  final String detail;
+
+  @override
+  State<CollabFailureDetail> createState() => _CollabFailureDetailState();
+}
+
+class _CollabFailureDetailState extends State<CollabFailureDetail> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final detail = maskSecrets(widget.detail.trim(), mark: '•');
+    final hasDetail = detail.isNotEmpty;
+    final label = widget.label.trim().isEmpty ? '错误详情' : widget.label;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: hasDetail ? () => setState(() => _open = !_open) : null,
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(AppIcons.error, size: 13, color: colors.error),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 11,
+                        color: colors.error,
+                      ),
+                    ),
+                  ),
+                  if (hasDetail) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      _open ? '收起' : '详情',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 11,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Icon(
+                      _open ? Icons.expand_less : Icons.expand_more,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (_open && hasDetail)
+            Container(
+              margin: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.error.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: SelectableText(
+                detail,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 11,
+                  height: 1.45,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

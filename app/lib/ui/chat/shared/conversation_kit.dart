@@ -27,7 +27,11 @@ const double conversationHeaderHeight = 56;
 
 /// 我说的一句话：直接用普通聊天的 [UserBubble]。
 class ConversationUserMessage extends StatelessWidget {
-  const ConversationUserMessage({super.key, required this.text, this.animate = true});
+  const ConversationUserMessage({
+    super.key,
+    required this.text,
+    this.animate = true,
+  });
 
   final String text;
 
@@ -156,7 +160,9 @@ class ConversationAssistantMessage extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontSize: 11,
-                              color: colors.onSurfaceVariant.withValues(alpha: 0.72),
+                              color: colors.onSurfaceVariant.withValues(
+                                alpha: 0.72,
+                              ),
                             ),
                           ),
                         ),
@@ -166,7 +172,8 @@ class ConversationAssistantMessage extends StatelessWidget {
                   const SizedBox(height: 4),
                   if (prelude case final prelude?) ...[
                     prelude,
-                    if (showBody || (status?.isNotEmpty ?? false)) const SizedBox(height: 6),
+                    if (showBody || (status?.isNotEmpty ?? false))
+                      const SizedBox(height: 6),
                   ],
                   if (body != null)
                     body!
@@ -179,13 +186,21 @@ class ConversationAssistantMessage extends StatelessWidget {
                       repairBareViews: true,
                     )
                   else if (emptyLabel case final label? when label.isNotEmpty)
-                    Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    Text(
+                      label,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   if (status case final line? when line.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (streaming) ...[ConversationStatusDot(color: accent), const SizedBox(width: 6)],
+                        if (streaming) ...[
+                          ConversationStatusDot(color: accent),
+                          const SizedBox(width: 6),
+                        ],
                         Flexible(
                           child: Text(
                             line,
@@ -216,7 +231,11 @@ class ConversationAssistantMessage extends StatelessWidget {
 
 /// 一条系统提示（队友加入、主席换人、这一轮取消）。
 class ConversationSystemNote extends StatelessWidget {
-  const ConversationSystemNote({super.key, required this.text, this.error = false});
+  const ConversationSystemNote({
+    super.key,
+    required this.text,
+    this.error = false,
+  });
 
   final String text;
 
@@ -262,6 +281,7 @@ class ConversationComposer extends StatefulWidget {
     this.sendable = true,
     this.tray,
     this.hasAttachments = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -288,6 +308,9 @@ class ConversationComposer extends StatefulWidget {
   /// 已选但未发送的附件托盘（议会/团队复用普通聊天那一块）。
   final Widget? tray;
   final bool hasAttachments;
+
+  /// 插件插入后要回焦的输入框；不传则由 Composer 自己建一个。
+  final FocusNode? focusNode;
 
   @override
   State<ConversationComposer> createState() => _ConversationComposerState();
@@ -345,6 +368,7 @@ class _ConversationComposerState extends State<ConversationComposer> {
       leading: widget.leading,
       tray: widget.tray,
       hasAttachments: widget.hasAttachments,
+      focusNode: widget.focusNode,
       maxLines: Composer.linesFor(context),
     );
   }
@@ -361,8 +385,12 @@ class ConversationStatusDot extends StatefulWidget {
   State<ConversationStatusDot> createState() => _ConversationStatusDotState();
 }
 
-class _ConversationStatusDotState extends State<ConversationStatusDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(vsync: this, duration: AppMotion.breath);
+class _ConversationStatusDotState extends State<ConversationStatusDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breath = AnimationController(
+    vsync: this,
+    duration: AppMotion.breath,
+  );
 
   @override
   void didChangeDependencies() {
@@ -386,7 +414,12 @@ class _ConversationStatusDotState extends State<ConversationStatusDot> with Sing
     return AnimatedBuilder(
       animation: _breath,
       builder: (context, _) {
-        final t = 0.45 + 0.55 * (AppMotion.reduced(context) ? 1.0 : Curves.easeInOut.transform(_breath.value));
+        final t =
+            0.45 +
+            0.55 *
+                (AppMotion.reduced(context)
+                    ? 1.0
+                    : Curves.easeInOut.transform(_breath.value));
         return Container(
           width: widget.size,
           height: widget.size,
@@ -431,7 +464,10 @@ class _EnterOnceState extends State<EnterOnce> {
       },
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
+        child: Transform.translate(
+          offset: Offset(0, 6 * (1 - t)),
+          child: child,
+        ),
       ),
       child: widget.child,
     );

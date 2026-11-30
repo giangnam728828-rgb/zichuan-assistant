@@ -21,9 +21,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../state/composer_insert.dart';
 import '../../../state/conversation_mode_state.dart';
 import '../../../state/hosts_state.dart';
 import '../../council/council_page.dart';
+import '../../plugins/native/native_composer_bar.dart';
+import '../../plugins/native/native_taps.dart';
 import '../../team/team_page.dart';
 import '../../collab/collab_kit.dart';
 import 'conversation_transition.dart';
@@ -102,7 +105,10 @@ class CollabHeaderInfo {
 
   static bool _sameActions(List<CollabMenuAction> a, List<CollabMenuAction> b) {
     for (var i = 0; i < a.length; i++) {
-      if (a[i].key != b[i].key || a[i].label != b[i].label || a[i].enabled != b[i].enabled) return false;
+      if (a[i].key != b[i].key ||
+          a[i].label != b[i].label ||
+          a[i].enabled != b[i].enabled)
+        return false;
     }
     return true;
   }
@@ -115,7 +121,9 @@ class CollabHeaderInfo {
     failed,
     onTitleTap != null,
     onNew != null,
-    Object.hashAll([for (final action in actions) Object.hash(action.key, action.label)]),
+    Object.hashAll([
+      for (final action in actions) Object.hash(action.key, action.label),
+    ]),
   );
 }
 
@@ -139,6 +147,7 @@ class CollabComposerSpec {
     this.tray,
     this.trayIdentity,
     this.hasAttachments = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -165,6 +174,9 @@ class CollabComposerSpec {
   final Object? trayIdentity;
   final bool hasAttachments;
 
+  /// 插件插入后回焦的输入框（宿主每个模式一条）。
+  final FocusNode? focusNode;
+
   bool sameAs(CollabComposerSpec? other) =>
       other != null &&
       identical(other.controller, controller) &&
@@ -179,7 +191,8 @@ class CollabComposerSpec {
       (other.onChanged != null) == (onChanged != null) &&
       (other.leading != null) == (leading != null) &&
       (other.tray != null) == (tray != null) &&
-      identical(other.trayIdentity, trayIdentity);
+      identical(other.trayIdentity, trayIdentity) &&
+      identical(other.focusNode, focusNode);
 
   Widget build() => CollabComposer(
     controller: controller,
@@ -195,14 +208,24 @@ class CollabComposerSpec {
     leading: leading,
     tray: tray,
     hasAttachments: hasAttachments,
+    focusNode: focusNode,
   );
 }
 
 /// 模式视图发布给宿主的一整块「输入栏之外的界面」。
 class CollabChrome {
-  const CollabChrome({this.banners = const [], this.error, this.composer});
+  const CollabChrome({
+    this.banners = const [],
+    this.error,
+    this.composer,
+    this.pluginSessionId,
+  });
 
-  const CollabChrome.empty() : banners = const [], error = null, composer = null;
+  const CollabChrome.empty()
+    : banners = const [],
+      error = null,
+      composer = null,
+      pluginSessionId = null;
 
   /// 消息区上方的横幅（审批等）。
   final List<Widget> banners;
@@ -213,11 +236,18 @@ class CollabChrome {
   /// 输入栏配置；null 时只留消息区（会话还在恢复）。
   final CollabComposerSpec? composer;
 
+  /// 插件动作的默认执行会话（主席 / 主管的子会话）。
+  ///
+  /// null 表示这一轮还没有可用目标——插件里的 `/命令` 会明确提示「需要打开
+  /// 一条对话」，不会静默落到普通聊天的父会话上（V5.0.3 · P0 · 3.4）。
+  final String? pluginSessionId;
+
   bool sameAs(CollabChrome? other) =>
       other != null &&
       other.banners.length == banners.length &&
       (other.error != null) == (error != null) &&
       ((other.composer == null) == (composer == null)) &&
+      other.pluginSessionId == pluginSessionId &&
       (composer == null || composer!.sameAs(other.composer));
 }
 
@@ -244,7 +274,8 @@ class ConversationModeHost extends ConsumerStatefulWidget {
   final String? parentSessionId;
 
   @override
-  ConsumerState<ConversationModeHost> createState() => _ConversationModeHostState();
+  ConsumerState<ConversationModeHost> createState() =>
+      _ConversationModeHostState();
 }
 
 class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
@@ -260,6 +291,20 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
     ConversationMode.team: TextEditingController(),
   };
 
+  /// 每个模式一个焦点节点：插件把文字插进草稿后回焦到当前这一个。
+  final _focus = <ConversationMode, FocusNode>{
+    ConversationMode.council: FocusNode(debugLabel: 'council-composer'),
+    ConversationMode.team: FocusNode(debugLabel: 'team-composer'),
+  };
+
+  /// 当前草稿的归属凭据（V5.0.3 · P0 · 3.3）：换模式、换会话、换主机、
+  /// 新建会话都会换一个新对象，旧插件回调据此作废，不能写进新草稿。
+  Object _draftOwner = Object();
+  String? _ownerKey;
+
+  /// 插件控件写入的宿主：绑定**当前协作**输入框，而不是普通聊天那条。
+  late final _composerHost = _CollabComposerHost(this);
+
   ConversationMode? _lastMode;
   Duration _switch = Duration.zero;
 
@@ -270,6 +315,9 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
     }
     for (final controller in _drafts.values) {
       controller.dispose();
+    }
+    for (final focus in _focus.values) {
+      focus.dispose();
     }
     super.dispose();
   }
@@ -284,7 +332,9 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
   Widget build(BuildContext context) {
     // 只订阅请求相关字段：草稿变化不触发工作区重建。
     final request = ref.watch(
-      conversationModeProvider.select((s) => (s.requestNonce, s.openId, s.openRunId, s.createNew)),
+      conversationModeProvider.select(
+        (s) => (s.requestNonce, s.openId, s.openRunId, s.createNew),
+      ),
     );
     final hostKey = conversationHostKey(ref.watch(activeHostProvider));
     final mode = widget.mode;
@@ -294,8 +344,19 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
     //
     // 每次构建都要重新判断：`_switch` 若只赋值一次就一直是非零，之后打开
     // 历史会话、新建会话、恢复运行都会白白淡入一次。
-    _switch = _lastMode != null && _lastMode != mode ? ConversationTransition.duration(context) : Duration.zero;
+    _switch = _lastMode != null && _lastMode != mode
+        ? ConversationTransition.duration(context)
+        : Duration.zero;
     _lastMode = mode;
+
+    // 归属凭据只在「这条草稿真正换了主人」时更新；普通重建不动它，正在
+    // 等回调的插件动作仍能写回同一条草稿。
+    final ownerKey =
+        '${mode.name}|$hostKey|${request.$1}|${request.$2}|${request.$3}|${request.$4}';
+    if (_ownerKey != ownerKey) {
+      _ownerKey = ownerKey;
+      _draftOwner = Object();
+    }
 
     final key = ValueKey('${mode.name}-$hostKey-${request.$1}');
     final remembered = ref.read(conversationModeProvider).idFor(mode, hostKey);
@@ -306,8 +367,11 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
         topInset: widget.topInset,
         parentSessionId: widget.parentSessionId,
         draftController: _drafts[mode],
+        composerFocus: _focus[mode],
         onChrome: (chrome) => _publish(mode, chrome),
-        conversationId: request.$2 ?? (request.$4 || request.$3 != null ? null : remembered),
+        conversationId:
+            request.$2 ??
+            (request.$4 || request.$3 != null ? null : remembered),
         runId: request.$3,
         createNew: request.$4,
         resumeLatest: !request.$4 && request.$2 == null && request.$3 == null,
@@ -318,6 +382,7 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
         topInset: widget.topInset,
         parentSessionId: widget.parentSessionId,
         draftController: _drafts[mode],
+        composerFocus: _focus[mode],
         onChrome: (chrome) => _publish(mode, chrome),
         teamId: request.$2 ?? (request.$4 ? null : remembered),
         createNew: request.$4,
@@ -332,7 +397,7 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
         // 模式视图要等本地登记表读完才发第一份 chrome。这一帧如果先不画
         // 输入栏，切过来时输入框会“晚一帧才出现”，连带消息区高度跳一下。
         // 用常驻草稿控制器先占住位置：同一张卡、同一个高度，只是先禁用。
-        final composer =
+        final spec =
             chrome.composer ??
             CollabComposerSpec(
               controller: _drafts[mode]!,
@@ -341,26 +406,80 @@ class _ConversationModeHostState extends ConsumerState<ConversationModeHost> {
               sendable: false,
               hint: '正在打开…',
               onSend: () {},
+              focusNode: _focus[mode],
             );
-        return ConversationWorkspace(
-          topInset: widget.topInset,
-          banners: chrome.banners,
-          error: chrome.error,
-          composer: composer.build(),
-          body: ConversationTransition.reduced(context)
-              ? view
-              : AnimatedSwitcher(
-                  // 只在模式切换时给时长；其余情况 0 —— 不播入场，也不拖半透明尾巴。
-                  duration: _switch,
-                  switchInCurve: ConversationTransition.curveIn,
-                  switchOutCurve: ConversationTransition.curveOut,
-                  // 输入框在宿主里，永远不在切换层里。
-                  transitionBuilder: (child, animation) =>
-                      ConversationTransition.mode(context: context, animation: animation, child: child),
-                  child: view,
-                ),
+        final composer = spec.build();
+        // 普通聊天同一条插件行（V5.0.3 · P0 · 3.2）：快捷操作与已装插件的
+        // 胶囊直接可见，状态行共用同一条；议会/团队不再另做一套按钮。
+        final pluginBar = NativeComposerBar(
+          key: ValueKey('collab-plugin-bar-${mode.name}'),
+          sessionId: chrome.pluginSessionId,
+          // 与本轮是否在跑无关：协作回合可能很长，插件入口不该整轮消失。
+          visible: true,
+        );
+        return NativeComposerScope(
+          host: _composerHost,
+          ref: ref,
+          child: ConversationWorkspace(
+            topInset: widget.topInset,
+            banners: chrome.banners,
+            error: chrome.error,
+            pluginBar: pluginBar,
+            composer: composer,
+            body: ConversationTransition.reduced(context)
+                ? view
+                : AnimatedSwitcher(
+                    // 只在模式切换时给时长；其余情况 0 —— 不播入场，也不拖半透明尾巴。
+                    duration: _switch,
+                    switchInCurve: ConversationTransition.curveIn,
+                    switchOutCurve: ConversationTransition.curveOut,
+                    // 输入框在宿主里，永远不在切换层里。
+                    transitionBuilder: (child, animation) =>
+                        ConversationTransition.mode(
+                          context: context,
+                          animation: animation,
+                          child: child,
+                        ),
+                    child: view,
+                  ),
+          ),
         );
       },
     );
   }
+}
+
+/// 插件控件写草稿时的宿主（V5.0.3 · P0 · 3.3）。
+///
+/// 与普通聊天的 `_ChatComposerHost` 同一份协议，但读写的永远是**当前协作
+/// 模式**那一条草稿与焦点；[draftOwner] 跟着模式/会话/主机变化，旧回调在
+/// `runNativeTap` 里就被判过期，不会污染另一条草稿。
+class _CollabComposerHost implements NativeComposerHost {
+  _CollabComposerHost(this._state);
+
+  final _ConversationModeHostState _state;
+
+  ConversationMode get _mode => _state.widget.mode;
+
+  /// 插件命令的默认会话：主席 / 主管的子会话；没有就 null（明确提示需要
+  /// 一条对话），绝不回落到普通聊天的父会话。
+  @override
+  String? get sessionId => _state._chrome[_mode]?.value.pluginSessionId;
+
+  @override
+  Object get draftOwner => _state._draftOwner;
+
+  @override
+  String get draft => _state._drafts[_mode]?.text ?? '';
+
+  @override
+  void insert(String text) {
+    final controller = _state._drafts[_mode];
+    if (controller == null) return;
+    controller.value = insertComposerToken(controller.value, text);
+    _state._focus[_mode]?.requestFocus();
+  }
+
+  @override
+  BuildContext? get context => _state.mounted ? _state.context : null;
 }

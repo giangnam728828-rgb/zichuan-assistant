@@ -38,6 +38,12 @@ import '../council/collab_orchestrator.dart';
 /// 时间线。数据累积不受它影响——窗口只决定「什么时候通知界面」。
 const collabActivityThrottle = Duration(milliseconds: 40);
 
+/// 一轮里的思考链路计数（V5.0.3 · P1 · 4.1）。
+///
+/// 只有次数与长度，不含正文：`deltas` 是收到的 reasoning 增量个数，
+/// `finalPart` 表示终稿消息里补了 `ReasoningPart`，`chars` 是思考正文长度。
+typedef CollabReasoningTrace = ({int deltas, bool finalPart, int chars});
+
 /// 跑一轮，同时把真实过程回调出去；返回终稿。
 ///
 /// 驱动支持 [CollabStreamingDriver] 时逐事件转发；不支持的假驱动退回一次性
@@ -54,6 +60,7 @@ Future<TurnOutcome> runTurnObserved({
   List<CollabAttachment> attachments = const [],
   Duration throttle = collabActivityThrottle,
   void Function(CollabActivity activity)? onTrace,
+  void Function(CollabReasoningTrace trace)? onReasoning,
   DateTime? startedAt,
   int attempt = 1,
   int totalAttempts = 1,
@@ -75,6 +82,7 @@ Future<TurnOutcome> runTurnObserved({
     );
     onActivity(activity);
     onTrace?.call(activity);
+    onReasoning?.call((deltas: 0, finalPart: false, chars: 0));
     return outcome;
   }
 
@@ -91,6 +99,11 @@ Future<TurnOutcome> runTurnObserved({
   DateTime? lastEmit;
   Timer? trailing;
   var closed = false;
+  // 思考链路计数：只数次数与长度，不留正文（V5.0.3 · P1 · 4.1）。
+  var thoughtDeltas = 0;
+  var finalReasoning = false;
+  var reasoningChars = 0;
+
   /// 上一次发出去的阶段名（用来吃掉完全重复的阶段事件）。
   var lastStage = '';
 
@@ -210,6 +223,7 @@ Future<TurnOutcome> runTurnObserved({
     }
     flush();
     onTrace?.call(snapshot());
+    onReasoning?.call((deltas: thoughtDeltas, finalPart: finalReasoning, chars: reasoningChars));
     completer.complete(outcome);
   }
 
@@ -254,8 +268,14 @@ Future<TurnOutcome> runTurnObserved({
               }
               // 阶段变化不节流：工具/思考只来一两次，漏了界面就停在上一句。
               flush();
-            case CollabTurnThought(:final text):
+            case CollabTurnThought(:final text, :final fromMessage):
               if (text == reasoning) break;
+              if (fromMessage) {
+                finalReasoning = true;
+              } else {
+                thoughtDeltas++;
+              }
+              if (text.length > reasoningChars) reasoningChars = text.length;
               // 先落缓冲，再谈通知：节流绝不能吃掉思考正文。
               reasoning = text;
               // 思考正文到达时只在还没有正文的情况下切回思考态：正文已经
@@ -289,6 +309,7 @@ Future<TurnOutcome> runTurnObserved({
       onTimeout: () {
         phase = CollabActivityPhase.failed;
         flush();
+        onReasoning?.call((deltas: thoughtDeltas, finalPart: finalReasoning, chars: reasoningChars));
         return const TurnOutcome(kind: TurnKind.failed, error: '这一轮超时了');
       },
     );

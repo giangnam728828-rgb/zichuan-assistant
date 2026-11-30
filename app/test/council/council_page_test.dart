@@ -100,6 +100,39 @@ final class _Driver implements CollabSessionDriver {
   Future<void> cancel(String sessionId) async {}
 }
 
+/// 失败驱动：按模型名决定这一席是真被拦截还是正常回答。
+final class _BlockedDriver implements CollabSessionDriver {
+  _BlockedDriver({this.blockedModels = const {'flash', 'pro'}});
+
+  final Set<String> blockedModels;
+  final calls = <String, int>{};
+  final _blocked = <String>{};
+
+  @override
+  Future<String> openSession(SeatSpec seat, {String? workspaceId}) async {
+    final id = 'sess-${seat.id}';
+    if (blockedModels.contains(seat.model)) _blocked.add(id);
+    return id;
+  }
+
+  @override
+  Future<TurnOutcome> runTurn(
+    String sessionId,
+    String text, {
+    Duration? timeout,
+    List<CollabAttachment> attachments = const [],
+  }) async {
+    calls[sessionId] = (calls[sessionId] ?? 0) + 1;
+    if (_blocked.contains(sessionId)) {
+      return const TurnOutcome(kind: TurnKind.failed, error: 'policy blocked');
+    }
+    return const TurnOutcome(kind: TurnKind.completed, text: '我的看法是这样。');
+  }
+
+  @override
+  Future<void> cancel(String sessionId) async {}
+}
+
 /// 可控驱动：`runTurn` 挂住不返回，直到 [releaseAll] 或取消。
 ///
 /// 「停止键有没有真取消」必须看席位会话收到了什么，不能只看 UI 有没有
@@ -463,5 +496,57 @@ void main() {
     final turn = conversations.conversations.values.expand((c) => c.turns).last;
     expect(runs.runs[turn.runId]?.phase, CollabPhase.cancelled);
     expect(find.byKey(const ValueKey('composer-send')), findsOneWidget);
+  });
+
+  testWidgets('全员被拦截：每个成员都留在时间线上，显示真实失败与可展开详情', (tester) async {
+    final driver = _BlockedDriver();
+    final orchestrator = CollabOrchestrator(driver: driver, store: runs, retryDelay: (_, _) => Duration.zero);
+    addTearDown(orchestrator.dispose);
+    await _pump(tester, orchestrator, conversations);
+
+    await tester.enterText(find.byType(TextField), '这版要不要上线？');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('composer-send')));
+    await _waitForTurns(tester, conversations, runs);
+
+    // 两位成员各一条消息：失败不能因为没有正文就消失。
+    expect(find.byType(ConversationAssistantMessage), findsNWidgets(2));
+    expect(find.text('V41 Flash'), findsOneWidget);
+    expect(find.text('V4 Pro'), findsOneWidget);
+    // 状态行说真实类别，不是「没有给出答案」，也没有伪造正文。
+    expect(find.textContaining('失败：本轮被 Host 拦截'), findsNWidgets(2));
+    expect(find.text('我的看法是这样。'), findsNothing);
+    // 原始错误保留在可展开的详情里。
+    expect(find.text('详情'), findsNWidgets(2));
+    // 被拦截是明确拒绝：同一请求不重发。
+    expect(driver.calls.values.every((n) => n == 1), isTrue);
+    // 整轮收尾也按类别说明，而不是一句总失败。
+    expect(find.textContaining('本轮被 Host 拦截'), findsWidgets);
+  });
+
+  testWidgets('一位成员被拦截，其他成员照常作答且仍有裁决', (tester) async {
+    final orchestrator = CollabOrchestrator(
+      // 被拦截的是非主席席位：主席（flash）仍能正常作答并写出裁决。
+      driver: _BlockedDriver(blockedModels: {'pro'}),
+      store: runs,
+      retryDelay: (_, _) => Duration.zero,
+    );
+    addTearDown(orchestrator.dispose);
+    await _pump(tester, orchestrator, conversations);
+
+    await tester.enterText(find.byType(TextField), '这版要不要上线？');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('composer-send')));
+    await _waitForTurns(tester, conversations, runs);
+
+    // 失败的那一位仍然在时间线上，其他成员与裁决都正常。
+    expect(find.textContaining('失败：本轮被 Host 拦截'), findsOneWidget);
+    expect(find.textContaining('我的看法是这样。'), findsWidgets);
+    expect(find.text('主席裁决'), findsOneWidget);
+    final saved = conversations.conversations.values.single;
+    final run = runs.runs[saved.turns.single.runId]!;
+    expect(run.phase, CollabPhase.done);
+    expect(run.answeredCount, greaterThan(0));
+    expect(run.seats.values.where((s) => s.status == SeatStatus.failed), hasLength(1));
   });
 }

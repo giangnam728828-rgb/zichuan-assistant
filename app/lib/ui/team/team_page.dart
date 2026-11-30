@@ -16,6 +16,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +34,9 @@ import '../../council/collab_orchestrator.dart';
 import '../../state/attachments.dart';
 import '../../state/chat_state.dart';
 import '../../state/conversation_mode_state.dart';
+import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/new_chat_modes.dart';
 import '../../state/models_state.dart';
 import '../../state/read_list_identity.dart';
 import '../../state/render_snapshot.dart';
@@ -42,6 +45,7 @@ import '../../team/team_models.dart';
 import '../../team/team_store.dart';
 import '../../team/team_orchestrator.dart';
 import '../chat/model_brand_mark.dart';
+import '../chat/new_chat_options.dart';
 import '../chat/widgets/attachments.dart';
 import '../chat/widgets/plus_panel.dart';
 import '../chat/shared/conversation_mode_host.dart';
@@ -71,6 +75,7 @@ class TeamModeView extends ConsumerStatefulWidget {
     this.topInset = 0,
     this.parentSessionId,
     this.draftController,
+    this.composerFocus,
     this.onChrome,
   });
 
@@ -103,6 +108,9 @@ class TeamModeView extends ConsumerStatefulWidget {
   /// 宿主持有的常驻草稿：切换模式不重建输入框，焦点与文字都留着。
   final TextEditingController? draftController;
 
+  /// 宿主那条输入框的焦点：插件插完文字要回焦到同一个框。
+  final FocusNode? composerFocus;
+
   /// 把横幅 / 错误行 / 输入栏配置发布给宿主。
   final ValueChanged<CollabChrome>? onChrome;
 
@@ -121,6 +129,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
   CollabApprovalInbox? _inbox;
   TeamState? _team;
   bool _loading = true;
+
   /// 正在提交新消息 / 恢复运行：只锁发送，不锁停止。
   bool _submitting = false;
 
@@ -514,8 +523,21 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     final root = override != null ? await override() : await ref.read(teamRootProvider)();
     // 共享实例活得比视图久，回调里不能抓视图自己的 ref。
     final container = ProviderScope.containerOf(context, listen: false);
+    // 队友默认继承普通聊天当前生效的 Agent / 权限预设；只读队友仍强制只读
+    // （V5.0.3 · P0 · 3.5）。
+    final parentSession = widget.parentSessionId;
+    CollabSessionDefaults inherited() {
+      final presets = container.read(agentPresetsProvider).value;
+      final picked = container.read(pendingNewChatModesProvider).preset;
+      final permission = container.read(permissionStateProvider(parentSession)).value;
+      return CollabSessionDefaults(
+        agentPreset: newChatPresetToApply(presets, picked),
+        permissionPreset: permission?.current ?? permission?.hostDefault,
+      );
+    }
+
     final created = TeamOrchestrator(
-      driver: DshCollabDriver(conn.client),
+      driver: DshCollabDriver(conn.client, defaults: inherited),
       store: TeamStore(root),
       // 返回 Future：编排器发消息前会等它落盘，内部会话不会先在历史里闪一下。
       onSession: (info) => container
@@ -529,6 +551,18 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
               parentLabel: info.parentLabel,
             ),
           ),
+      // 队友级思考诊断：只打计数与状态，日志里能核对「这一位到底有没有真思考」。
+      onReasoning: (report) {
+        if (kDebugMode) debugPrint(report.summary);
+      },
+      declaresReasoning: (seat) {
+        final model = findModel(
+          ref.read(modelCatalogProvider).value,
+          ModelSelection(provider: seat.provider, model: seat.model),
+        );
+        if (model == null) return null;
+        return model.efforts.any((e) => e.id != 'off' && e.id != 'none');
+      },
     );
     if (existing != null) unawaited(existing.dispose());
     _shared = created;
@@ -1114,6 +1148,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       if (next == null) return;
       if (previous == null || !identical(previous.client, next.client)) _onConnectionChanged();
     });
+    // 继承用的预设缓存保持存活，开会话时同步可读。
+    ref.listen(agentPresetsProvider, (_, _) {});
+    ref.listen(permissionStateProvider(widget.parentSessionId), (_, _) {});
     final theme = Theme.of(context);
     final team = _team;
     _publishHeader(team);
@@ -1151,8 +1188,14 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
             ),
       ],
       error: _error == null ? null : _errorRow(_error!),
+      // 插件 `/命令` 落到主管（没有就任一已有队友的子会话）；一个都没有时
+      // 不指定，插件会要求先打开对话（V5.0.3 · P0 · 3.4）。
+      pluginSessionId: team == null
+          ? null
+          : (team.leadId == null ? null : team.sessions[team.leadId]) ?? team.sessions.values.firstOrNull,
       composer: CollabComposerSpec(
         controller: _draft,
+        focusNode: widget.composerFocus,
         // 后台还有队友在答（切走再回来）：仍显示停止键，不能重复发。
         running: team?.running.isNotEmpty ?? false,
         submitting: _submitting,
@@ -1436,7 +1479,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
 
     final mate = msg.teammateId == null ? null : team.mate(msg.teammateId!);
     final handoff = msg.handoffTo == null ? null : team.mate(msg.handoffTo!);
-    final text = handoff == null ? msg.text : '${msg.text}\n\n> 交给 ${handoff.name} 接着做';
+    // 失败消息只显示真实状态与原始错误（可展开），不把「没答上来」当正文。
+    final failure = msg.failure;
+    final text = msg.failed ? '' : (handoff == null ? msg.text : '${msg.text}\n\n> 交给 ${handoff.name} 接着做');
     final brand = mate == null ? ModelBrand.other : brandOf(mate.provider, mate.model);
     return TranscriptMessageItem(
       id: 'team-msg-${msg.id}',
@@ -1445,6 +1490,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       name: mate?.name ?? '队友',
       text: text,
       failed: msg.failed,
+      status: failure == null ? null : '失败：${failure.label}',
+      statusColor: failure == null ? null : Theme.of(context).colorScheme.error,
+      failureDetail: msg.failed ? msg.text : '',
       animate: animate,
       model: mate == null ? null : '${brandLabel(brand)} · ${shortModelName(mate.model)}',
       // 落盘的公开思考与工具轨迹：历史里照样能展开看。

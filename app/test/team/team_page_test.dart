@@ -100,6 +100,41 @@ final class _Driver implements CollabSessionDriver {
 
 Teammate _mate(String id, String name) => Teammate(id: id, name: name, provider: 'deepseek', model: 'flash');
 
+/// 按名字拦截一位队友：只有它失败，其他人照常回答。
+final class _BlockedMateDriver implements CollabSessionDriver {
+  _BlockedMateDriver({required this.blocked});
+
+  final String blocked;
+  final calls = <String, int>{};
+  final _labels = <String, String>{};
+  var _sessions = 0;
+
+  @override
+  Future<String> openSession(SeatSpec seat, {String? workspaceId}) async {
+    final id = 's${_sessions++}';
+    _labels[id] = seat.label ?? '';
+    return id;
+  }
+
+  @override
+  Future<TurnOutcome> runTurn(
+    String sessionId,
+    String text, {
+    Duration? timeout,
+    List<CollabAttachment> attachments = const [],
+  }) async {
+    final label = _labels[sessionId] ?? '';
+    calls[label] = (calls[label] ?? 0) + 1;
+    if (label == blocked) {
+      return const TurnOutcome(kind: TurnKind.failed, error: 'policy blocked');
+    }
+    return const TurnOutcome(kind: TurnKind.completed, text: '收到');
+  }
+
+  @override
+  Future<void> cancel(String sessionId) async {}
+}
+
 /// 推进微任务与帧（内存仓库没有真实 IO，几帧就够）。
 Future<void> _settle(WidgetTester tester, {int frames = 12}) async {
   for (var i = 0; i < frames; i++) {
@@ -249,7 +284,8 @@ void main() {
     await tester.runAsync(() async {
       orch = TeamOrchestrator(driver: _Driver(), store: store);
       addTearDown(orch.dispose);
-      final team = await orch.create(teammates: [_mate('m1', '阿蓝'), _mate('m2', '阿橙')], leadId: 'm1');
+      // 不设主管：没点名时全体队友各答一句，失败的那一位才有机会上场。
+      final team = await orch.create(teammates: [_mate('m1', '阿蓝'), _mate('m2', '阿橙')]);
       await orch.send(team.id, '@阿蓝 在吗');
       opened = team.id;
     });
@@ -551,6 +587,45 @@ void main() {
 
     driver.releaseAll();
     await _settle(tester, frames: 10);
+  });
+
+  testWidgets('一位队友被拦截：失败消息留在群里，别人照常答完', (tester) async {
+    late TeamOrchestrator orch;
+    late _BlockedMateDriver driver;
+    late String opened;
+    await tester.runAsync(() async {
+      driver = _BlockedMateDriver(blocked: '阿橙');
+      orch = TeamOrchestrator(driver: driver, store: store, retryDelay: (_) => Duration.zero);
+      addTearDown(orch.dispose);
+      // 不设主管：没点名时全体队友各答一句，失败的那一位才有机会上场。
+      final team = await orch.create(teammates: [_mate('m1', '阿蓝'), _mate('m2', '阿橙')]);
+      await orch.send(team.id, '这版要不要上线？');
+      opened = team.id;
+    });
+    await _pump(tester, orch, teamId: opened);
+    // 两位队友是串行跑的：等到两条队友消息都落盘，而不是「没人跑」的那一瞬间。
+    for (var i = 0; i < 300; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      final s = store.teams[opened];
+      if (s != null && s.running.isEmpty && s.messages.where((m) => m.role == TeamMsgRole.teammate).length >= 2) {
+        break;
+      }
+    }
+
+    // 失败的那一位没有消失，也没有被伪造一句正文。
+    expect(find.textContaining('失败：本轮被 Host 拦截'), findsOneWidget);
+    expect(find.text('详情'), findsOneWidget);
+    // 另一位照常作答。
+    expect(find.textContaining('收到'), findsOneWidget);
+
+    final state = store.teams[opened]!;
+    final failed = state.messages.singleWhere((m) => m.role == TeamMsgRole.teammate && m.failure != null);
+    // 正文位置是空的：原始错误只放在可展开的详情里，不当成回答。
+    expect(find.textContaining('policy blocked'), findsNothing);
+    expect(failed.text, 'policy blocked', reason: '原始错误留着给详情用');
+    expect(failed.failureKind, CollabFailureKind.blocked.name);
+    // 被拦截是明确拒绝：同一请求不重发。
+    expect(driver.calls['阿橙'], 1);
   });
 }
 

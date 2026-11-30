@@ -51,17 +51,20 @@ class TopBoundedScrollController extends ScrollController {
   final double Function()? prependCorrection;
 
   @override
-  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) =>
-      _TopBoundedScrollPosition(
-        leadingBoundary: leadingBoundary,
-        prependCorrection: prependCorrection,
-        physics: physics,
-        context: context,
-        initialPixels: initialScrollOffset,
-        keepScrollOffset: keepScrollOffset,
-        oldPosition: oldPosition,
-        debugLabel: debugLabel,
-      );
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _TopBoundedScrollPosition(
+    leadingBoundary: leadingBoundary,
+    prependCorrection: prependCorrection,
+    physics: physics,
+    context: context,
+    initialPixels: initialScrollOffset,
+    keepScrollOffset: keepScrollOffset,
+    oldPosition: oldPosition,
+    debugLabel: debugLabel,
+  );
 }
 
 class _TopBoundedScrollPosition extends ScrollPositionWithSingleContext {
@@ -96,7 +99,9 @@ class _TopBoundedScrollPosition extends ScrollPositionWithSingleContext {
     }
     // 首次布局不做尺寸修正：短会话否则会先画一帧旧锚点。
     if (!hasContentDimensions || minScrollExtent == maxScrollExtent) {
-      final initial = hasContentDimensions ? pixels.clamp(minScrollExtent, maxScrollExtent) : maxScrollExtent;
+      final initial = hasContentDimensions
+          ? pixels.clamp(minScrollExtent, maxScrollExtent)
+          : maxScrollExtent;
       if (initial != pixels) {
         correctPixels(initial);
         return false;
@@ -114,7 +119,11 @@ class _TopBoundedScrollPosition extends ScrollPositionWithSingleContext {
 /// 时保持阅读位置的行为只有一份实现。
 @immutable
 class ConversationViewportGeometry {
-  const ConversationViewportGeometry({required this.viewport, required this.anchorPixels, required this.bottomPad});
+  const ConversationViewportGeometry({
+    required this.viewport,
+    required this.anchorPixels,
+    required this.bottomPad,
+  });
 
   /// 视口（消息区）高度。
   final double viewport;
@@ -161,12 +170,35 @@ abstract final class ConversationViewportMetrics {
   /// 顶部渐隐从顶栏下沿再往下延伸的一段。
   static const topFadeExtra = 16.0;
 
+  /// 「回到底部」键的触控直径（三种模式同一颗键）。
+  static const jumpSize = 44.0;
+
   /// 底部留白：呼吸 + 宠物抬头空间（没有宠物时为 0）。
-  static double bottomPad({double breathingRoom = breathing, double headroom = 0}) =>
-      breathingRoom + headroom;
+  ///
+  /// V5.0.3 · P0 · 6.2：至少要让出整颗回到底部键——它的底边、直径，再加
+  /// 与正文之间的一段视觉间隔。以前只有 14dp，按钮顶边在 62dp 处，等于压在
+  /// 最后约 48dp 的正文上；三种模式现在都从这一个公式取数。
+  static double bottomPad({
+    double breathingRoom = breathing,
+    double headroom = 0,
+  }) => bottomPadFor(
+    base: breathingRoom,
+    jumpBottom: jumpBottomFor(),
+    headroom: headroom,
+  );
+
+  /// 给定基础呼吸和按钮离底距离，算出不会被按钮压住的最小底部留白。
+  static double bottomPadFor({
+    required double base,
+    required double jumpBottom,
+    double headroom = 0,
+  }) => math.max(base, jumpBottom + jumpSize + tail) + headroom;
 
   /// 锚点比例：锚点像素 = 视口高度 − 底部留白。
-  static double anchorFor({required double viewport, required double bottomPad}) =>
+  static double anchorFor({
+    required double viewport,
+    required double bottomPad,
+  }) =>
       viewport <= 0 ? 1.0 : ((viewport - bottomPad) / viewport).clamp(0.0, 1.0);
 
   /// 「回到底部」键离底的距离：输入栏上沿再上 12dp。
@@ -182,8 +214,11 @@ abstract final class ConversationViewportMetrics {
 /// 在 `dispose` 里 [dispose]。滚动控制器由引擎持有（也可以传入外部控制器，
 /// 例如普通聊天的 [TopBoundedScrollController]）。
 class ConversationScrollEngine {
-  ConversationScrollEngine({required TickerProvider vsync, ScrollController? controller, this.followOnNewRows = true})
-    : scroll = controller ?? ScrollController() {
+  ConversationScrollEngine({
+    required TickerProvider vsync,
+    ScrollController? controller,
+    this.followOnNewRows = true,
+  }) : scroll = controller ?? ScrollController() {
     _ownsScroll = controller == null;
     _glide = vsync.createTicker(_onGlide);
   }
@@ -207,7 +242,9 @@ class ConversationScrollEngine {
   int _fingers = 0;
 
   /// 通过 `jumpTo` 结束一次拖动时，剩下的手势不再移动内容；这时跟随要等。
-  bool get _userHasList => _fingers > 0 || (scroll.hasClients && scroll.position.isScrollingNotifier.value);
+  bool get _userHasList =>
+      _fingers > 0 ||
+      (scroll.hasClients && scroll.position.isScrollingNotifier.value);
 
   /// 向上翻（手指往下拖或惯性向上）：无论离底多近，都不算「在底部」。
   bool _goingUp = false;
@@ -273,8 +310,6 @@ class ConversationScrollEngine {
   bool get held => _held;
   set held(bool value) => _held = value;
 
-
-
   /// 下一帧直接贴住（分界刚确定、新会话首次布局）。
   void snapNextFrame() => _snapNext = true;
 
@@ -323,37 +358,49 @@ class ConversationScrollEngine {
   ///
   /// 上面的行是进入视野才测量的，所以顶部可能比一开始估计的更近或更远：
   /// 到了就停，没到就再走一段；手指一碰就交给用户。
-  Future<void> goToTop({Duration duration = const Duration(milliseconds: 600)}) async {
+  Future<void> goToTop({
+    Duration duration = const Duration(milliseconds: 600),
+  }) async {
     if (!scroll.hasClients) return;
     _stopGlide();
     _setPinned(false);
     final position = scroll.position;
     void stopAtTop() {
-      if (position.pixels < position.minScrollExtent) position.jumpTo(position.minScrollExtent);
+      if (position.pixels < position.minScrollExtent)
+        position.jumpTo(position.minScrollExtent);
     }
 
     scroll.addListener(stopAtTop);
     for (
       var tries = 0;
-      tries < 3 && (alive?.call() ?? true) && _fingers == 0 && position.pixels > position.minScrollExtent + 1;
+      tries < 3 &&
+          (alive?.call() ?? true) &&
+          _fingers == 0 &&
+          position.pixels > position.minScrollExtent + 1;
       tries++
     ) {
       if (duration == Duration.zero) {
         position.jumpTo(position.minScrollExtent);
       } else {
-        await position.animateTo(position.minScrollExtent, duration: duration, curve: AppMotion.glide);
+        await position.animateTo(
+          position.minScrollExtent,
+          duration: duration,
+          curve: AppMotion.glide,
+        );
       }
     }
     if (alive?.call() ?? true) scroll.removeListener(stopAtTop);
   }
 
   void _onGlide(Duration elapsed) {
-    if (_disposed || !scroll.hasClients || !_pinned || _held) return _stopGlide();
+    if (_disposed || !scroll.hasClients || !_pinned || _held)
+      return _stopGlide();
     if (_userHasList) {
       _followWaiting = true;
       return _stopGlide();
     }
-    final seconds = (elapsed - _glideLast).inMicroseconds / Duration.microsecondsPerSecond;
+    final seconds =
+        (elapsed - _glideLast).inMicroseconds / Duration.microsecondsPerSecond;
     _glideLast = elapsed;
     final p = scroll.position;
     final gap = p.maxScrollExtent - p.pixels;
@@ -391,7 +438,8 @@ class ConversationScrollEngine {
     if (!_pinned) return;
     // 帧尾：布局已经定了，再排一帧只会让「贴底」晚一帧（居中列表上表现为
     // 最后一条被输入栏盖住半行）。这里直接落位。
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.postFrameCallbacks) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.postFrameCallbacks) {
       _jumpToBottomNow();
       return;
     }
@@ -399,7 +447,10 @@ class ConversationScrollEngine {
     _followScheduled = true;
     var attempts = 0;
     void step(Duration _) {
-      if (_disposed || !scroll.hasClients || !_pinned || !(alive?.call() ?? true)) {
+      if (_disposed ||
+          !scroll.hasClients ||
+          !_pinned ||
+          !(alive?.call() ?? true)) {
         _followScheduled = false;
         return;
       }
@@ -487,7 +538,9 @@ class ConversationScrollEngine {
       follow();
       return;
     }
-    final duration = _motionDuration.inMilliseconds > 0 ? _motionDuration : const Duration(milliseconds: 220);
+    final duration = _motionDuration.inMilliseconds > 0
+        ? _motionDuration
+        : const Duration(milliseconds: 220);
     unawaited(
       scroll
           .animateTo(target, duration: duration, curve: AppMotion.glide)
@@ -542,13 +595,21 @@ class ConversationScrollEngine {
     // 流体档（普通聊天）近的交给滑行、远的直接跳；非流体档（议会/团队）
     // 不滑行，直接贴住。以前只在流体档跟随，协作时间线于是停在「差一条」
     // 的位置，最后一条被输入栏盖住。
-    if (_pinned && !_held && scroll.hasClients && !_userHasList && !_atBottom(0.5)) {
+    if (_pinned &&
+        !_held &&
+        scroll.hasClients &&
+        !_userHasList &&
+        !_atBottom(0.5)) {
       if (_glidable && _atBottom(_glideReach)) {
         _startGlide();
       } else {
         follow();
       }
-    } else if (_pinned && !_held && scroll.hasClients && _userHasList && !_atBottom(_glideReach)) {
+    } else if (_pinned &&
+        !_held &&
+        scroll.hasClients &&
+        _userHasList &&
+        !_atBottom(_glideReach)) {
       _followWaiting = true;
     }
     // 点开的内容长出了视口：不再算贴底，之后的新内容不把它顶走。
@@ -575,7 +636,8 @@ class ConversationScrollEngine {
       // 手指往下拖 = 往回看：立刻停止跟随，别和用户抢。
       _setPinned(false);
       _goingUp = true;
-    } else if (n is UserScrollNotification && n.direction == ScrollDirection.reverse) {
+    } else if (n is UserScrollNotification &&
+        n.direction == ScrollDirection.reverse) {
       _goingUp = false;
     } else if (_gliding) {
       // 自己的滑行：仍算跟随，暂时落后不算离开。
@@ -613,7 +675,9 @@ class ConversationScrollEngine {
     final previous = _geometry;
     _geometry = next;
     if (previous == null) return false;
-    final changed = previous.viewport != next.viewport || previous.bottomPad != next.bottomPad;
+    final changed =
+        previous.viewport != next.viewport ||
+        previous.bottomPad != next.bottomPad;
     if (!changed) return false;
     if (_pinned) {
       follow();
@@ -651,11 +715,13 @@ class ConversationScrollEngine {
 
   /// 把滚动通知/metrics 的消费推迟到布局之后（帧内改 notifier 会标脏别的元素）。
   void _consume(ScrollMetrics metrics, void Function(ScrollMetrics) consume) {
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
       final position = scroll.hasClients ? scroll.position : null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_disposed || !scroll.hasClients) return;
-        if (identical(scroll.position, position) && (alive?.call() ?? true)) consume(scroll.position);
+        if (identical(scroll.position, position) && (alive?.call() ?? true))
+          consume(scroll.position);
       });
     } else {
       consume(metrics);
@@ -665,18 +731,34 @@ class ConversationScrollEngine {
   /// 普通聊天：把浮动编辑器的「滚到可见」按真实矩形处理（居中视口少了 anchor）。
   ///
   /// 返回 true 表示已经处理（调用方不再走 Flutter 默认行为）。
-  bool revealRect(RenderObject target, Rect? rect, Duration duration, Curve curve) {
+  bool revealRect(
+    RenderObject target,
+    Rect? rect,
+    Duration duration,
+    Curve curve,
+  ) {
     if (!scroll.hasClients) return false;
     final viewport = centerKey?.currentContext?.findRenderObject()?.parent;
     if (viewport is! RenderViewport || !viewport.hasSize) return false;
-    if (_fingers > 0 || scroll.position.userScrollDirection != ScrollDirection.idle) return true;
-    final revealed = MatrixUtils.transformRect(target.getTransformTo(viewport), rect ?? target.paintBounds);
+    if (_fingers > 0 ||
+        scroll.position.userScrollDirection != ScrollDirection.idle)
+      return true;
+    final revealed = MatrixUtils.transformRect(
+      target.getTransformTo(viewport),
+      rect ?? target.paintBounds,
+    );
     final leading = revealed.top - topInset;
     final trailing = revealed.bottom - (_geometry?.anchorPixels ?? 0);
     if (leading < 0 && trailing > 0) return true;
     final shift = trailing > 0 ? trailing : math.min(0.0, leading);
     if (shift.abs() > precisionErrorTolerance) {
-      unawaited(scroll.position.moveTo(scroll.position.pixels + shift, duration: duration, curve: curve));
+      unawaited(
+        scroll.position.moveTo(
+          scroll.position.pixels + shift,
+          duration: duration,
+          curve: curve,
+        ),
+      );
     }
     return true;
   }
@@ -704,7 +786,8 @@ class ConversationScrollEngine {
   }
 
   /// 当前是否还挂着同一个 position（调试/测试用）。
-  ScrollPosition? get position => scroll.hasClients ? scroll.position : _lastPosition;
+  ScrollPosition? get position =>
+      scroll.hasClients ? scroll.position : _lastPosition;
 
   /// 记录最后已知 position，供 dispose 后诊断。
   void notePosition() {
@@ -812,7 +895,8 @@ class ConversationViewport extends StatelessWidget {
                     center: center,
                     anchor: anchor,
                     scrollBehavior: overscrollDisabled
-                        ? ScrollConfiguration.of(context).copyWith(overscroll: false)
+                        ? ScrollConfiguration.of(context)
+                              .copyWith(overscroll: false)
                         : null,
                     keyboardDismissBehavior: keyboardDismissBehavior,
                     slivers: slivers,
@@ -830,7 +914,8 @@ class ConversationViewport extends StatelessWidget {
             child: avoidPet
                 ? ValueListenableBuilder<bool>(
                     valueListenable: engine.jumpVisible,
-                    builder: (context, visible, child) => PetAvoid(active: visible, child: child!),
+                    builder: (context, visible, child) =>
+                        PetAvoid(active: visible, child: child!),
                     child: button,
                   )
                 : button,
@@ -888,9 +973,16 @@ class ConversationJumpButton extends StatelessWidget {
             children: [
               Icon(AppIcons.approval, size: 18, color: dsh.warning),
               const SizedBox(width: 8),
-              Text(l10n.chatWaitingCount(waiting), style: AppType.tabular(theme.textTheme.labelLarge!)),
+              Text(
+                l10n.chatWaitingCount(waiting),
+                style: AppType.tabular(theme.textTheme.labelLarge!),
+              ),
               const SizedBox(width: 4),
-              Icon(AppIcons.scrollToBottom, size: 18, color: colors.onSurfaceVariant),
+              Icon(
+                AppIcons.scrollToBottom,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -909,7 +1001,13 @@ class ConversationJumpButton extends StatelessWidget {
               blur: false,
               circle: true,
               onTap: onTap,
-              child: Center(child: Icon(AppIcons.scrollToBottom, size: 22, color: colors.onSurface)),
+              child: Center(
+                child: Icon(
+                  AppIcons.scrollToBottom,
+                  size: 22,
+                  color: colors.onSurface,
+                ),
+              ),
             ),
           ),
           Positioned(
@@ -950,13 +1048,17 @@ class ConversationJumpButton extends StatelessWidget {
             duration: quick,
             child: Semantics(
               button: true,
-              label: waiting > 0 ? l10n.chatWaitingBackToBottom(waiting) : l10n.chatBackToBottom,
+              label: waiting > 0
+                  ? l10n.chatWaitingBackToBottom(waiting)
+                  : l10n.chatBackToBottom,
               excludeSemantics: true,
               onTap: onTap,
               child: AnimatedSwitcher(
                 duration: quick,
-                layoutBuilder: (current, previous) =>
-                    Stack(alignment: Alignment.centerRight, children: [...previous, ?current]),
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.centerRight,
+                  children: [...previous, ?current],
+                ),
                 child: waiting > 0 ? pill : circle,
               ),
             ),

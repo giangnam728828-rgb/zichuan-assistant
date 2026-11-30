@@ -6,6 +6,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../collab/collab_session_book.dart';
 import '../notify/chat_alerts.dart';
 import '../notify/answer_native_request.dart';
 import '../notify/notify_channel.dart';
@@ -18,6 +19,7 @@ import 'android_features.dart';
 import 'bots_state.dart';
 import 'chat_state.dart';
 import 'connection_state.dart';
+import 'conversation_mode_state.dart';
 import 'hosts_state.dart';
 import 'phone_turn_end.dart';
 import 'phone_state.dart' show phoneChannelProvider;
@@ -27,6 +29,20 @@ export '../notify/chat_alerts.dart';
 export '../notify/notify_channel.dart';
 
 final notifyChannelProvider = Provider<NotifyChannel>((ref) => NotifyChannel());
+
+/// 协作子会话的通知标题（V5.0.3 · P0 · 2.4）。
+///
+/// Host 给这些子会话按提示词自动起名，直接用会把「你是议会第 2 位成员…」
+/// 这种编排前缀当成标题。这里换成成员身份：「议会 · 成员名」/「团队 · 队友名」。
+/// 没登记或没有名字时返回 null，让通知退回 Host 的标题。
+String? collabAlertTitle(CollabSessionOwner? owner) {
+  final label = owner?.label.trim() ?? '';
+  if (owner == null || label.isEmpty) return null;
+  return switch (owner.kind) {
+    CollabSessionKind.council => '议会 · $label',
+    CollabSessionKind.team => '团队 · $label',
+  };
+}
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
@@ -559,6 +575,12 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
       },
       skipApproval: (sessionId) =>
           attached() && scope.exists(chatProvider(sessionId)) && scope.read(chatProvider(sessionId)).autoApprove,
+      // 议会/团队的子会话在 Host 那边是按提示词自动起名的；通知里换成
+      // 「议会 · 成员名」/「团队 · 队友名」（V5.0.3 · P0 · 2.4）。
+      titleOf: (sessionId) {
+        if (!scope.mounted) return null;
+        return collabAlertTitle(scope.read(collabSessionBookProvider)[sessionId]);
+      },
       announceDelay: timing.announce,
       reconcileDelay: timing.reconcile,
     );
@@ -781,6 +803,9 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
   void _deliver(ChatAlert alert) {
     // DS Bot's own conversations: it sends its own notifications.
     if (ref.read(dsBotSessionFilterProvider)(alert.host, alert.sessionId)) return;
+    // 协作页就在前台：成员失败、待批准工具已经画在那条消息下面，顶部不再弹
+    // 一条重复的横幅把当前会话遮住（V5.0.3 · P0 · 2.4）。
+    if (_collabPageShows(alert)) return;
     // The companion's reply is on her page; it isn't a finished task. A request
     // that really waits on the person (an older host's preset has tools) still
     // goes through.
@@ -805,6 +830,21 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
       case AlertDelivery.system:
         unawaited(_channel.show(postFor(alert)));
     }
+  }
+
+  /// 这条通知对应的协作子会话，是不是正停在用户眼前的那个协作页。
+  bool _collabPageShows(ChatAlert alert) {
+    // 对话页不在一屏：不可能是「眼前这个协作页」。
+    if (!ref.read(appForegroundProvider) || !ref.read(chatOnScreenProvider)) return false;
+    final kind = switch (ref.read(conversationModeProvider).mode) {
+      ConversationMode.council => CollabSessionKind.council,
+      ConversationMode.team => CollabSessionKind.team,
+      ConversationMode.chat => null,
+    };
+    if (kind == null) return false;
+    final owners = ref.read(collabSessionBookProvider);
+    final owner = owners[alert.sessionId] ?? owners[alert.sourceSessionId];
+    return owner?.kind == kind;
   }
 
   void _onWithdraw(HostRef host, String sessionId, String key) {

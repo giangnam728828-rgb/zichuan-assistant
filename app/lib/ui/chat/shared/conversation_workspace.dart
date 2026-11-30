@@ -31,6 +31,7 @@ class ConversationWorkspace extends StatefulWidget {
     this.banners = const [],
     this.composer,
     this.error,
+    this.pluginBar,
   });
 
   /// 顶栏（含状态栏）占掉的高度：消息区从它下面开始。
@@ -47,6 +48,12 @@ class ConversationWorkspace extends StatefulWidget {
 
   /// 输入栏上方的一行错误；null 不占位。
   final Widget? error;
+
+  /// 输入栏正上方那一条插件胶囊行（与普通聊天同一个 NativeComposerBar）。
+  ///
+  /// 和输入栏一起被量高：时间线的底部留白把这一行也算进去，胶囊不会压住
+  /// 最后一段正文（V5.0.3 · P0 · 3.2 / 6.2）。
+  final Widget? pluginBar;
 
   /// 消息区至少留多高：窗口再矮也不让输入栏把它挤没。
   ///
@@ -85,7 +92,10 @@ class ConversationWorkspaceState extends State<ConversationWorkspace> {
           // ClipRect：即使某一行自己画超了（长代码块、卡片阴影），也绝不
           // 画到输入栏的地盘上。
           Expanded(
-            child: ClipRect(key: const ValueKey('conversation-body'), child: widget.body),
+            child: ClipRect(
+              key: const ValueKey('conversation-body'),
+              child: widget.body,
+            ),
           ),
           if (widget.error case final error?) error,
           if (widget.composer case final composer?)
@@ -93,9 +103,16 @@ class ConversationWorkspaceState extends State<ConversationWorkspace> {
               key: const ValueKey('conversation-composer'),
               child: _MeasuredComposer(
                 onHeight: (height) {
-                  if ((_composerHeight.value - height).abs() > 0.5) _composerHeight.value = height;
+                  if ((_composerHeight.value - height).abs() > 0.5)
+                    _composerHeight.value = height;
                 },
-                child: composer,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.pluginBar case final bar?) bar,
+                    composer,
+                  ],
+                ),
               ),
             ),
         ],
@@ -140,15 +157,21 @@ class _MeasuredComposerState extends State<_MeasuredComposer> {
 
 /// 输入栏实测高度的广播：时间线用它算底部渐隐与留白。
 class ConversationComposerInset extends InheritedWidget {
-  const ConversationComposerInset({super.key, required this.height, required super.child});
+  const ConversationComposerInset({
+    super.key,
+    required this.height,
+    required super.child,
+  });
 
   final ValueListenable<double> height;
 
-  static ValueListenable<double>? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ConversationComposerInset>()?.height;
+  static ValueListenable<double>? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<ConversationComposerInset>()
+      ?.height;
 
   @override
-  bool updateShouldNotify(ConversationComposerInset old) => old.height != height;
+  bool updateShouldNotify(ConversationComposerInset old) =>
+      old.height != height;
 }
 
 /// 输入栏底部的留白：与 ChatScreen 的 `_ComposerBottom` 同一套规则——
@@ -161,12 +184,18 @@ class _ComposerInset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (ShellInsets.maybeOf(context) != null) {
-      return Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 8), child: child);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: child,
+      );
     }
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 8),
-      child: Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 0), child: child),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+        child: child,
+      ),
     );
   }
 }
