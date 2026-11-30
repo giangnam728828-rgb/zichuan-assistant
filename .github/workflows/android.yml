@@ -87,29 +87,55 @@ jobs:
     - name: Old base + new engine combination
       # 把新构建的 ENGINE_PATHS 覆盖到 2.3.0 的真实 rootfs 上，在 rootfs 内跑
       # node / npm / pnpm / dsh / python，并比较 /usr、/var/lib/dpkg、/opt/python、
-      # /root 的摘要。x86_64 runner 通过 qemu-user binfmt 执行 aarch64，属于
-      # AArch64 用户态验证，不等同真机；真机验收另做。
+      # /root 的摘要。x86_64 runner 用 qemu-user binfmt 执行 aarch64，属于 AArch64
+      # 用户态验证，不等同真机；真机验收另做。
       # 不用 proot：proot 5.4 不翻译 statx()，node 在它里面 stat 到的是宿主机
       # 的 /opt，会误报 Cannot find module。
       if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
       timeout-minutes: 40
       run: |
+        set -euo pipefail
+        # runner 镜像会换：ubuntu-26.04 起 qemu-user-static 只剩虚包，由
+        # qemu-user-binfmt 提供（二进制也不再叫 -static）。按名字挨个试，
+        # 别把某一个发行版的包名写死。
         sudo apt-get update -qq
-        sudo apt-get install -y -qq qemu-user-static binfmt-support
-        sudo modprobe binfmt_misc 2>/dev/null || true
-        if [ ! -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ]; then
-          sudo update-binfmts --enable qemu-aarch64
+        installed=""
+        for pkg in qemu-user-binfmt qemu-user-static qemu-user; do
+          if sudo apt-get install -y -qq "$pkg"; then installed="$pkg"; break; fi
+        done
+        echo "qemu package: ${installed:-none}"
+        if ! grep -q binfmt_misc /proc/mounts; then
+          sudo mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
         fi
-        test -e /proc/sys/fs/binfmt_misc/qemu-aarch64
+        if [ ! -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ]; then
+          sudo systemctl restart systemd-binfmt || true
+        fi
+        if [ ! -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ]; then
+          static=$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)
+          test -n "$static"
+          # 这里必须写文本形式的 \xNN：内核自己解码转义。用 printf 写成真正的
+          # 0x00 字节会让 magic 在第一个 NUL 处断掉，变成一个匹配所有 ELF 的
+          # 条目，宿主机的 ls/node 全部被 qemu 劫持。
+          sudo tee /proc/sys/fs/binfmt_misc/register >/dev/null <<EOF
+        :qemu-aarch64:M::\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\xb7\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:$static:CF
+        EOF
+        fi
+        test -e /proc/sys/fs/binfmt_misc/qemu-aarch64 || {
+          echo "no qemu-aarch64 binfmt handler on this runner" >&2
+          exit 1
+        }
+        cat /proc/sys/fs/binfmt_misc/qemu-aarch64
         work="$RUNNER_TEMP/compat"
         mkdir -p "$work/old" "$work/new"
         unzip -p runtime/.cache/compatibility/zichuan-assistant-2.3.0.apk \
           assets/runtime/rootfs-arm64-v8a.tar.xz > "$work/old.tar.xz"
         # 2.3.0 的 rootfs 是 2025 年打的包，个别目录的延迟属性恢复会让 GNU tar
         # 以 2 退出（"Directory renamed before its status could be extracted"）。
-        # 文件本身是完整的：这里只容忍这一类告警，并用关键路径与条目数复核。
+        # 文件本身是完整的：只容忍这一类告警和它带出来的总结行，再用关键路径复核。
         if ! tar -xJf "$work/old.tar.xz" -C "$work/old" 2>"$work/tar.log"; then
-          if grep -v 'Directory renamed before its status could be extracted' "$work/tar.log" | grep -q .; then
+          if grep -v -e 'Directory renamed before its status could be extracted' \
+                      -e 'Exiting with failure status due to previous errors' \
+                      "$work/tar.log" | grep -q .; then
             cat "$work/tar.log"
             exit 1
           fi
@@ -121,6 +147,9 @@ jobs:
         echo "old entries: $(find "$work/old" | wc -l)  archive entries: $(tar -tJf "$work/old.tar.xz" | wc -l)"
         tar -xJf runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz -C "$work/new"
         rm -f "$work/old.tar.xz"
+        # 先证明这个组合真的能执行：binfmt 没生效时这里就停，不要等到摘要阶段。
+        sudo chroot "$work/new" /bin/true
+        echo "aarch64 user-mode execution: OK"
         sudo bash runtime/tools/compat_smoke.sh --old "$work/old" --new "$work/new" \
           --work "$work" --runner chroot
         sudo rm -rf "$work"
