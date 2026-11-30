@@ -133,18 +133,13 @@ class CollabMessage extends StatelessWidget {
     // 情况 A / D：真的在等，但一个字都还没到 —— 只有一行真实状态，
     // **不**建 ThinkingPill（那会画出一个空的三行窗口，正是录屏里那块空白）。
     final waitingOnly = thinking && !hasThought;
+    // 思考区排在正文之前（V5.0.2 · P0 · 5）：与普通聊天同序，不甩到 footer。
+    final prelude = hasThought
+        ? ThinkingPill(reasoning: thought, active: thinking, streaming: streaming)
+        : waitingOnly
+            ? CollabWaitingLine(since: waitingSince)
+            : null;
     final footer = <Widget>[
-      if (hasThought)
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          // 与普通聊天同一个组件、同一套展开收起：思考正文一旦到达就换成它。
-          child: ThinkingPill(reasoning: thought, active: thinking, streaming: streaming),
-        )
-      else if (waitingOnly)
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: CollabWaitingLine(since: waitingSince),
-        ),
       // 工具轨迹挂在这位成员自己的消息下面：谁调的、调了什么、成没成，
       // 一眼对得上人（v4.3 · P0-C · 4.3）。绝不编造工具名。
       if (tools.isNotEmpty)
@@ -166,6 +161,7 @@ class CollabMessage extends StatelessWidget {
       streaming: streaming,
       onNameTap: onNameTap,
       animate: animate,
+      prelude: prelude,
       footer: footer.isEmpty
           ? null
           : Padding(

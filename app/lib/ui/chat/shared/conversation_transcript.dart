@@ -348,17 +348,16 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
     final thought = item.thoughtSummary.trim().isNotEmpty ? item.thoughtSummary : item.reasoning;
     final hasThought = thought.trim().isNotEmpty;
     final waitingOnly = item.thinking && !hasThought;
+    // 思考区排在正文之前（V5.0.2 · P0 · 5）：和普通聊天同一顺序，不再甩到
+    // footer 里落到答案后面。正文开始输出后 ThinkingPill 自己折回摘要，
+    // 仍停在正文上方。
+    final prelude = hasThought
+        ? ThinkingPill(reasoning: thought, active: item.thinking, streaming: item.streaming)
+        : waitingOnly
+            ? CollabWaitingLine(since: item.waitingSince)
+            : null;
+    // 工具轨迹留在正文之后：它描述这一轮真正做过什么，是结果的一部分。
     final footer = <Widget>[
-      if (hasThought)
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: ThinkingPill(reasoning: thought, active: item.thinking, streaming: item.streaming),
-        )
-      else if (waitingOnly)
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: CollabWaitingLine(since: item.waitingSince),
-        ),
       if (item.tools.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -377,6 +376,7 @@ class _ConversationTranscriptState extends ConsumerState<ConversationTranscript>
       failed: item.failed,
       streaming: item.streaming,
       animate: animate,
+      prelude: prelude,
       footer: footer.isEmpty
           ? null
           : Padding(

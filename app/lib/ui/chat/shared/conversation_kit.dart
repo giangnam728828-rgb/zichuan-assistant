@@ -68,6 +68,7 @@ class ConversationAssistantMessage extends StatelessWidget {
     this.streaming = false,
     this.emptyLabel,
     this.onNameTap,
+    this.prelude,
     this.footer,
     this.animate = true,
   });
@@ -94,6 +95,12 @@ class ConversationAssistantMessage extends StatelessWidget {
   /// 还没有正文时占位的一句话。
   final String? emptyLabel;
   final VoidCallback? onNameTap;
+
+  /// 正文之前的思考区 / 真实等待状态（V5.0.2 · P0 · 5）。
+  ///
+  /// 与普通聊天同序：ThinkingPill（或没有公开思考时的等待行）排在 Markdown
+  /// 正文**之前**，不再通过 footer 甩到答案后面。
+  final Widget? prelude;
   final Widget? footer;
 
   /// 切回一条已有会话时传 false：历史消息不重播进场。
@@ -157,6 +164,10 @@ class ConversationAssistantMessage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
+                  if (prelude case final prelude?) ...[
+                    prelude,
+                    if (showBody || (status?.isNotEmpty ?? false)) const SizedBox(height: 6),
+                  ],
                   if (body != null)
                     body!
                   else if (showBody)
