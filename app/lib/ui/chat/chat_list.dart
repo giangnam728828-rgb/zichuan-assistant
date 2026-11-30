@@ -878,7 +878,6 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
     final body = StreamFadeIn(
       enabled: fresh != null,
       index: fresh ?? 0,
-      rise: row is UserRow || row is PendingRow,
       child: _rowWidget(row),
     );
     return KeyedSubtree(

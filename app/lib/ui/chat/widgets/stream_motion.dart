@@ -52,14 +52,15 @@ class _StreamPressState extends State<StreamPress> {
 /// 高度也跟着长:贴底跟随时,上面的内容随之平滑上移,而不是新行一出现
 /// 整列"顿"地跳上去一截(卡片、整段回复尤其明显)。
 ///
-/// [rise]:刚发出的气泡。灵动档下它从输入框方向弹着升起来,高度还是原来的节奏。
+/// V5.0.2 · P1 · 8:刚发出的用户气泡不再从输入框方向弹 36dp 升起 + 缩放到
+/// 0.94——那会和列表自动滚动、Dock/输入框几何变化同时争位置,发送后上下跳。
+/// 现在与普通消息同一条轻量淡入,位置只由视口的锚点与贴底控制这一处决定。
 class StreamFadeIn extends StatefulWidget {
-  const StreamFadeIn({super.key, required this.child, this.enabled = true, this.index = 0, this.rise = false});
+  const StreamFadeIn({super.key, required this.child, this.enabled = true, this.index = 0});
 
   final Widget child;
   final bool enabled;
   final int index;
-  final bool rise;
 
   @override
   State<StreamFadeIn> createState() => _StreamFadeInState();
@@ -69,13 +70,6 @@ class _StreamFadeInState extends State<StreamFadeIn> with SingleTickerProviderSt
   AnimationController? _controller;
   Animation<double>? _t;
 
-  /// 升起的进度,会超过 1;不升起时是 null,整棵树都不多这一层。
-  Animation<double>? _lift;
-
-  /// 气泡升起的距离,大约从输入框到列表底。
-  static const _riseBy = 36.0;
-  static const _riseScale = 0.94;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -83,23 +77,14 @@ class _StreamFadeInState extends State<StreamFadeIn> with SingleTickerProviderSt
       return;
     }
     final delay = Duration(milliseconds: 30 * widget.index.clamp(0, 7));
-    final rise = widget.rise && AppMotion.fluid(context);
-    final total = delay + (rise ? AppMotion.riseCurve.duration : AppMotion.standard);
-    final controller = AnimationController(vsync: this, duration: total);
+    final controller = AnimationController(vsync: this, duration: delay + AppMotion.standard);
     _controller = controller;
-    final start = delay.inMicroseconds / total.inMicroseconds;
-    if (rise) {
-      _lift = CurvedAnimation(
-        parent: controller,
-        curve: Interval(start, 1, curve: AppMotion.riseCurve),
-      );
-    }
+    final start = delay.inMicroseconds / controller.duration!.inMicroseconds;
     _t = CurvedAnimation(
       parent: controller,
       curve: Interval(
         start,
-        // 高度和透明度还是原来那么长,只有升起的弹簧走完全程。
-        rise ? (delay + AppMotion.standard).inMicroseconds / total.inMicroseconds : 1,
+        1,
         // 与输入条上胶囊的升降同一条曲线:新行长高、胶囊收回同时发生时
         // 内容只朝一个方向走,不会先顶上去再落回来。
         curve: AppMotion.std,
@@ -126,10 +111,7 @@ class _StreamFadeInState extends State<StreamFadeIn> with SingleTickerProviderSt
         // child would rebuild the row and lose its state (an open tool row,
         // a bubble easing out of "发送中"). At rest they paint nothing extra.
         final v = t.value.clamp(0.0, 1.0);
-        final lift = _lift?.value;
         return ClipRect(
-          // 升起的气泡从下面露出来,不能被自己正在长高的行裁掉。
-          clipBehavior: v < 1 && lift == null ? Clip.hardEdge : Clip.none,
           child: Align(
             alignment: Alignment.topCenter,
             heightFactor: v,
@@ -139,16 +121,7 @@ class _StreamFadeInState extends State<StreamFadeIn> with SingleTickerProviderSt
               width: double.infinity,
               child: Opacity(
                 opacity: v,
-                child: lift == null
-                    ? Transform.translate(offset: Offset(0, 8 * (1 - v)), child: child)
-                    : Transform.translate(
-                        offset: Offset(0, _riseBy * (1 - lift)),
-                        child: Transform.scale(
-                          scale: _riseScale + (1 - _riseScale) * lift,
-                          alignment: AlignmentDirectional.bottomEnd,
-                          child: child,
-                        ),
-                      ),
+                child: Transform.translate(offset: Offset(0, 8 * (1 - v)), child: child),
               ),
             ),
           ),

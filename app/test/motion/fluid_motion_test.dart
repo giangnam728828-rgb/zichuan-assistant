@@ -356,13 +356,12 @@ void main() {
     });
   });
 
-  group('StreamFadeIn.rise', () {
+  group('StreamFadeIn', () {
     double yOf(WidgetTester tester) => tester.getBottomRight(find.byKey(const Key('bubble'))).dy;
 
-    Widget row({required bool rise}) => Align(
+    Widget row() => Align(
       alignment: Alignment.topCenter,
       child: StreamFadeIn(
-        rise: rise,
         child: const Align(
           alignment: Alignment.centerRight,
           heightFactor: 1,
@@ -371,28 +370,30 @@ void main() {
       ),
     );
 
-    testWidgets('a sent bubble comes up from below and settles exactly', (tester) async {
-      await tester.pumpWidget(shell(row(rise: true), fluid: true));
+    testWidgets('a sent bubble enters with a light fade, not a 36dp rise', (tester) async {
+      await tester.pumpWidget(shell(row(), fluid: true));
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 16));
       final early = yOf(tester);
       await tester.pumpAndSettle();
       final rest = yOf(tester);
-      expect(early, greaterThan(rest + 10));
+      // V5.0.2 · P1 · 8：只做 8dp 的轻量上移，不再从输入框方向弹 36dp。
+      expect(early, greaterThan(rest));
+      expect(early - rest, lessThanOrEqualTo(10));
       expect(rest, 40);
     });
 
-    testWidgets('its row is not cut while it grows, only then is it at rest', (tester) async {
-      await tester.pumpWidget(shell(row(rise: true), fluid: true));
+    testWidgets('its row is cut while it grows, only then is it at rest', (tester) async {
+      await tester.pumpWidget(shell(row(), fluid: true));
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 40));
-      expect(tester.widget<ClipRect>(find.byType(ClipRect).first).clipBehavior, Clip.none);
+      expect(tester.widget<ClipRect>(find.byType(ClipRect).first).clipBehavior, Clip.hardEdge);
       await tester.pumpAndSettle();
-      expect(tester.widget<ClipRect>(find.byType(ClipRect).first).clipBehavior, Clip.none);
+      expect(tester.widget<ClipRect>(find.byType(ClipRect).first).clipBehavior, Clip.hardEdge);
     });
 
-    testWidgets('on the standard tier it is the same entrance as any other row', (tester) async {
-      await tester.pumpWidget(shell(row(rise: true), fluid: false));
+    testWidgets('the same entrance on the fluid and standard tiers', (tester) async {
+      await tester.pumpWidget(shell(row(), fluid: false));
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.widget<ClipRect>(find.byType(ClipRect).first).clipBehavior, Clip.hardEdge);
