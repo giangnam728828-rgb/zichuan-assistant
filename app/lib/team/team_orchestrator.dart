@@ -107,6 +107,13 @@ final class TeamOrchestrator {
   /// 已被取消的团队：在飞的队友看到它就收手，不再落结果。
   final _aborted = <String>{};
 
+  /// 正在删除的团队：新的发送、恢复、定时唤醒一律不再启动。
+  final _deleting = <String>{};
+
+  /// 已经删掉的团队：迟到的 `_update()` 一律失败，不能把旧快照写回盘
+  /// （V5.0.2 · P0 · 4.3）。
+  final _deleted = <String>{};
+
   /// 取消发生的时刻：新消息只清除「它开始之前」的取消，
   /// 不会把刚按下的停止又悄悄打开。
   final _abortedAt = <String, DateTime>{};
@@ -254,8 +261,10 @@ final class TeamOrchestrator {
     final body = text.trim();
     // 只发附件也允许（S6）；群聊里显示「（附件）」占位。
     if (body.isEmpty && attachments.isEmpty) throw ArgumentError('消息不能为空');
+    if (_gone(teamId)) throw StateError('团队已删除：$teamId');
     final startedAt = _clock();
     return _serial(teamId, () async {
+      if (_gone(teamId)) throw StateError('团队已删除：$teamId');
       // 这次发送开始之后按下的停止，不能被当成上一轮的旧标记清掉。
       if (_abortedAt[teamId] case final at? when !at.isBefore(startedAt)) {
         final stopped = _latest[teamId] ?? await load(teamId);
@@ -363,7 +372,7 @@ final class TeamOrchestrator {
 
   /// 到点：像用户发了一句那样驱动一轮。
   Future<void> _wake(String teamId) async {
-    if (_disposed) return;
+    if (_disposed || _gone(teamId)) return;
     final state = await load(teamId);
     if (state == null || state.wakeMinutes == null) return;
     if (_active.contains(teamId) || _aborted.contains(teamId)) return;
@@ -462,21 +471,67 @@ final class TeamOrchestrator {
       return current.copyWith(
         running: const [],
         // 任务图一起停：没完成的任务标取消，已完成的成果保留。
-        run: run == null
-            ? null
-            : run.copyWith(
-                status: TeamRunStatus.cancelled,
-                tasks: [
-                  for (final task in run.tasks)
-                    if (task.isOpen) task.copyWith(status: TeamTaskStatus.cancelled) else task,
-                ],
-              ),
+        run: run?.copyWith(
+          status: TeamRunStatus.cancelled,
+          tasks: [
+            for (final task in run.tasks)
+              if (task.isOpen) task.copyWith(status: TeamTaskStatus.cancelled) else task,
+          ],
+        ),
         messages: [
           ...current.messages,
           TeamMsg(id: _msgId(), role: TeamMsgRole.system, text: '已停止这一轮。', at: _clock()),
         ],
       );
     });
+  }
+
+  /// 这个团队是不是正在删 / 已删掉：所有会「重新开一轮」的入口都先问它。
+  bool _gone(String teamId) => _deleting.contains(teamId) || _deleted.contains(teamId);
+
+  /// 删除一个团队（编排器级，V5.0.2 · P0 · 4.3）。
+  ///
+  /// 只删文件是不够的：内存里还留着 [_latest] 快照，后台那一轮跑完会用
+  /// [_update] 把整份状态重新写回 JSON——历史里删掉的团队又冒出来。
+  /// 所以顺序是「先标记 → 再取消 → 等安静 → 才删盘」，删完之后任何迟到的
+  /// 写入都直接失败，不会再有第二次落盘。绝不先删文件再让后台写回。
+  Future<void> deleteTeam(String teamId) async {
+    if (teamId.trim().isEmpty) return;
+    _deleting.add(teamId);
+    // 新的发送、恢复、定时唤醒从这一刻起都不再碰它。
+    _wakeTimers.remove(teamId)?.cancel();
+    try {
+      await cancel(teamId);
+    } on Object {
+      // 取消过程中写不进去（比如上一轮已经取消过）不算删除失败。
+    }
+    await _awaitQuiet(teamId);
+    // 从这里开始，任何针对这个 id 的 _update() 都不再落盘。
+    _deleted.add(teamId);
+    try {
+      await _store.delete(teamId);
+    } on Object {
+      // 文件删不掉也把内存清干净：至少这个进程里它不会再出现。
+    }
+    _latest.remove(teamId);
+    _active.remove(teamId);
+    _runActive.remove(teamId);
+    _inflight.remove(teamId);
+    _aborted.remove(teamId);
+    _abortedAt.remove(teamId);
+    _locks.remove(teamId);
+    _writeGates.remove(teamId);
+    _deleting.remove(teamId);
+  }
+
+  /// 等在跑的队友、任务图与模型通道退出。有限次等待：不依赖时钟，
+  /// 也不会因为一次卡死的请求把删除永远挂住。
+  Future<void> _awaitQuiet(String teamId) async {
+    for (var i = 0; i < 100; i++) {
+      final quiet = !_active.contains(teamId) && !_runActive.contains(teamId) && !_scheduler.isBusy(teamId);
+      if (quiet) return;
+      await _pause(const Duration(milliseconds: 50));
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -591,7 +646,7 @@ final class TeamOrchestrator {
   }
 
   Future<void> _executeRun(String teamId, TeamRun run) async {
-    if (!_runActive.add(teamId)) return;
+    if (_gone(teamId) || !_runActive.add(teamId)) return;
     try {
       if (_aborted.contains(teamId)) {
         await _markRunCancelled(teamId, run.id);
@@ -599,6 +654,8 @@ final class TeamOrchestrator {
       }
       await _runReadyRound(teamId, run.id);
       await _reviewAndSummarize(teamId, run.id);
+    } on StateError {
+      // 跑到一半被删了：这一轮到此为止，不再写任何东西。
     } finally {
       _runActive.remove(teamId);
     }
@@ -853,6 +910,7 @@ final class TeamOrchestrator {
 
   /// 应用被杀/引擎断开后继续：已完成的跳过，中断的重新排队。
   Future<TeamState?> resumeRun(String teamId) async {
+    if (_gone(teamId)) return null;
     final state = await load(teamId);
     final run = state?.run;
     if (state == null || run == null || run.isTerminal) return state;
@@ -906,17 +964,6 @@ final class TeamOrchestrator {
   static String _clipLong(String text, int limit) {
     final one = text.trim();
     return one.length <= limit ? one : '${one.substring(0, limit)}…';
-  }
-
-  /// 顺序跑一组（v3：默认严格一个接一个）。
-  ///
-  /// 保留这个方法是为了兼容仍可能用到它的路径；即使有并发参数也不再真正
-  /// 并行——所有模型调用本来就会被 [_scheduler] 排到同一条队列。
-  Future<void> _eachAll(List<String> ids, Future<void> Function(String id) task) async {
-    for (final id in ids) {
-      if (_aborted.contains(id)) return;
-      await task(id);
-    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1066,7 +1113,10 @@ final class TeamOrchestrator {
     /// 这一轮的意图：问候/讨论不套执行口吻（v4.3 · P0-B）。
     CollabIntent intent = CollabIntent.discussion,
   }) {
+    if (_gone(teamId)) return Future<({String text, String? toId})?>.value(null);
     return _scheduler.run(teamId, () async {
+      // 拿到通道时再问一次：排队等通道的这段时间里可能已经被删了。
+      if (_gone(teamId)) return null;
       // 「谁在跑」和实时过程只在这里记账：页面上谁在动一目了然；跑完
       // （含失败、取消）一起擦掉，不留一条「还在动」的残影。
       _setRunning(teamId, mate.id, on: true);
@@ -1372,7 +1422,7 @@ final class TeamOrchestrator {
 
   /// 群聊默认顺序回答：一个接一个，同一时刻只有一位在说话（方案第五部分）。
   ///
-  /// 任务图的执行走自己的调度（[_eachAll]），不受这里影响；需要真正并行
+  /// 任务图的执行走自己的调度（[_scheduler]），不受这里影响；需要真正并行
   /// 群聊发言时显式传 [concurrency]。
   Future<void> _each(List<String> ids, Future<void> Function(String id) task, {int concurrency = 1}) async {
     if (ids.isEmpty) return;
@@ -1392,6 +1442,8 @@ final class TeamOrchestrator {
   /// 串行更新：读最新 → 改 → 原子落盘 → 广播。
   Future<TeamState> _update(String teamId, TeamState Function(TeamState current) mutate) {
     final task = _queue.then((_) async {
+      // 团队已经删掉：迟到的这一笔不能再落盘，否则历史里会复活一条。
+      if (_deleted.contains(teamId)) throw StateError('团队已删除：$teamId');
       final current = _latest[teamId] ?? await _store.load(teamId);
       if (current == null) throw StateError('团队不存在：$teamId');
       final next = mutate(current).copyWith(updatedAt: _clock(), rev: current.rev + 1);

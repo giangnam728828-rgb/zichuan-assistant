@@ -68,7 +68,7 @@ final class _MemConversationStore extends CouncilConversationStore {
   }
 
   @override
-  Future<void> delete(String id) async => conversations.remove(id);
+  Future<void> delete(String id, {Iterable<String> runIds = const []}) async => conversations.remove(id);
 }
 
 /// 慢驱动：每个席位停 120ms，记下每席调用次数。

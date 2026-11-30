@@ -211,17 +211,22 @@ final class CollabOrchestrator {
     String Function()? newId,
     DateTime Function()? clock,
     Duration Function(int attempt, TurnOutcome last)? retryDelay,
+    Future<void> Function(Duration)? pause,
     this.onSession,
   }) : _driver = driver,
        _store = store,
        _newId = newId ?? _defaultId,
        _clock = clock ?? DateTime.now,
-       _retryDelay = retryDelay ?? _defaultRetryDelay;
+       _retryDelay = retryDelay ?? _defaultRetryDelay,
+       _pause = pause ?? ((d) => Future<void>.delayed(d));
 
   final CollabSessionDriver _driver;
   final CollabStore _store;
   final String Function() _newId;
   final DateTime Function() _clock;
+
+  /// 等驱动退出时的短暂停顿（测试注入成立即返回）。
+  final Future<void> Function(Duration) _pause;
 
   /// 开出一个席位会话时的回调：协作页据此登记，历史列表不再单列这些会话。
   final FutureOr<void> Function(CollabSessionInfo info)? onSession;
@@ -255,6 +260,13 @@ final class CollabOrchestrator {
 
   /// 最新快照的内存索引（重启后由 load 补齐）。
   final _latest = <String, CollabRun>{};
+
+  /// 正在被忘掉的运行（会话被删）：驱动循环看到它就收手。
+  final _forgetting = <String>{};
+
+  /// 已经忘掉的运行：迟到的 `_update()` 与落盘一律拒绝，被删的议会
+  /// 不能再自己把运行文件写回来（V5.0.2 · P0 · 4.4）。
+  final _forgotten = <String>{};
 
   static String _defaultId() => 'c${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
 
@@ -352,6 +364,45 @@ final class CollabOrchestrator {
     }
   }
 
+  /// 忘掉一组运行（议会会话被删时调用，V5.0.2 · P0 · 4.4）。
+  ///
+  /// 只删会话记录是不够的：正在跑的 run 下一轮 [_update] 会把
+  /// `runs/<runId>/run.json` 重新写出来，历史里删掉的议会又带着运行目录
+  /// 回来。这里先让驱动收手、取消在飞的席位，再等落盘队列安静，最后才把
+  /// 内存与盘上的运行一起清掉；之后任何写入都直接失败。
+  Future<void> forgetRuns(Iterable<String> runIds) async {
+    final ids = {
+      for (final id in runIds)
+        if (id.trim().isNotEmpty) id.trim(),
+    };
+    if (ids.isEmpty) return;
+    _forgetting.addAll(ids);
+    for (final id in ids) {
+      try {
+        await cancel(id);
+      } on Object {
+        // 已到终态、或内存里已经没有它：都不影响删除。
+      }
+    }
+    // 等这次驱动真的退出（有限次；不依赖时钟，也不会被卡死的请求挂住）。
+    for (var i = 0; i < 40; i++) {
+      if (!ids.any(_driving.contains)) break;
+      await _pause(const Duration(milliseconds: 50));
+    }
+    await _queue;
+    // 从这里开始，任何针对这些 id 的 _update() 都不再落盘。
+    _forgotten.addAll(ids);
+    for (final id in ids) {
+      _latest.remove(id);
+      _forgetting.remove(id);
+      try {
+        await _store.delete(id);
+      } on Object {
+        // 目录删不掉也把内存清干净：这个进程里它不会再被写回。
+      }
+    }
+  }
+
   Future<void> dispose() async {
     _disposed = true;
     await _events.close();
@@ -372,6 +423,8 @@ final class CollabOrchestrator {
   /// 在串行队列里更新一次运行状态：读最新 → 改 → 落盘 → 广播。
   Future<CollabRun> _update(String runId, CollabRun Function(CollabRun current) mutate) {
     final task = _queue.then((_) async {
+      // 会话已经删掉：这一笔不能再落盘，否则运行目录又会被建回来。
+      if (_forgotten.contains(runId)) throw StateError('运行已删除：$runId');
       final current = _latest[runId] ?? await _store.load(runId);
       if (current == null) throw StateError('运行不存在：$runId');
       final next = mutate(current).copyWith(updatedAt: _clock(), rev: current.rev + 1);
@@ -419,6 +472,8 @@ final class CollabOrchestrator {
   Future<void> _drive(String runId) async {
     try {
       while (true) {
+        // 会话在跑的过程中被删了：不再往下走，也不再落盘。
+        if (_forgetting.contains(runId)) return;
         final run = _require(runId);
         if (run.cancelRequested) {
           await _transition(runId, CollabPhase.cancelled);
@@ -603,7 +658,8 @@ final class CollabOrchestrator {
     var index = 0;
     Future<void> worker() async {
       while (true) {
-        if (index >= seats.length) return;
+        // 会话被删了：不再开下一位，等在飞的这一位收手。
+        if (index >= seats.length || _forgetting.contains(runId)) return;
         final seat = seats[index++];
         if (_require(runId).cancelRequested) return;
         final outcome = await _runSeat(runId, seat, promptOf(_require(runId), seat));
@@ -622,6 +678,8 @@ final class CollabOrchestrator {
     var attempts = 0;
     var last = const TurnOutcome(kind: TurnKind.failed, error: '没有结果');
     while (attempts < 2) {
+      // 会话被删了：不再重试，也不再落盘。
+      if (_forgetting.contains(runId)) return const TurnOutcome(kind: TurnKind.aborted, error: '已删除');
       attempts++;
       // 只计数，不设上限：调用次数用于展示与导出，不再作为终止条件。
       final before = await _update(runId, (r) {

@@ -52,7 +52,7 @@ final class _MemConversationStore extends CouncilConversationStore {
   }
 
   @override
-  Future<void> delete(String id) async => conversations.remove(id);
+  Future<void> delete(String id, {Iterable<String> runIds = const []}) async => conversations.remove(id);
 }
 
 TeamState _team(String id, String title, DateTime at, {int mates = 2}) => TeamState(

@@ -816,6 +816,55 @@ void main() {
     });
   });
 
+  group('删除（V5.0.2 · P0 · 4.3）', () {
+    test('后台那一轮跑完也写不回来：删掉的团队不会复活', () async {
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      // 先让一位队友在飞，模拟「后台还在跑」。
+      unawaited(orch.send(team.id, '@阿蓝 慢慢来'));
+      await waitUntil(() => driver.inflight > 0);
+
+      await orch.deleteTeam(team.id);
+
+      expect(await store.load(team.id), isNull, reason: '文件必须已经删掉');
+      expect(orch.peek(team.id), isNull, reason: '内存快照也要清');
+      // 后台那一轮的收尾（_setRunning / _update）不能再落盘。
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(await store.load(team.id), isNull, reason: '迟到的写入不能把 JSON 写回来');
+      expect(
+        dir.listSync().where((e) => e.path.contains(team.id)),
+        isEmpty,
+        reason: '临时文件也不该留下',
+      );
+    });
+
+    test('删除后旧的发送被拒绝，不会又建一个会话', () async {
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      await orch.deleteTeam(team.id);
+
+      // send 的入参校验是同步抛：已删除的团队在排队之前就被挡住。
+      expect(() => orch.send(team.id, '还在吗'), throwsStateError);
+      expect(await store.load(team.id), isNull);
+      expect(await orch.resumeRun(team.id), isNull);
+    });
+
+    test('连点两次删除：第二次不抛错，也不重建文件', () async {
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      await orch.deleteTeam(team.id);
+      await orch.deleteTeam(team.id);
+      expect(await store.load(team.id), isNull);
+      expect(await store.list(), isEmpty);
+    });
+
+    test('删一条不影响另一条：另一个团队的记录与运行都在', () async {
+      final a = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')], title: 'A');
+      final b = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')], title: 'B');
+      await orch.deleteTeam(a.id);
+
+      expect(await store.load(a.id), isNull);
+      expect((await store.load(b.id))?.title, 'B');
+    });
+  });
+
   group('附件', () {
     test('随这条消息投给被点名的队友，别人收不到', () async {
       final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);

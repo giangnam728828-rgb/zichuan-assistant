@@ -22,6 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../council/collab_models.dart';
+import '../state/conversation_mode_state.dart';
+import '../state/hosts_state.dart';
 import '../team/team_models.dart';
 import 'collab_export.dart';
 import 'collab_runtime.dart';
@@ -149,7 +151,8 @@ final class CouncilConversation {
   String get displayTitle {
     final t = title.trim();
     if (t.isNotEmpty) return t;
-    if (turns.isNotEmpty) return turns.first.question;
+    // 和团队同一条规则：默认标题是第一句话的短版本，不是整段议题。
+    if (turns.isNotEmpty) return collabTitleFrom(turns.first.question);
     return '新议会';
   }
 
@@ -233,10 +236,17 @@ class CouncilConversationStore {
     await tmp.rename(file.path);
   }
 
-  /// 删掉一次议会：会话记录 + 它的运行目录。
-  Future<void> delete(String id) async {
-    final dir = Directory('${root.path}/runs/$id');
-    if (await dir.exists()) await dir.delete(recursive: true);
+  /// 删掉一次议会留下的运行目录。
+  ///
+  /// 运行目录是按 **runId** 建的（`runs/<runId>`），不是会话 id——以前
+  /// 这里拿会话 id 去删，永远删不到东西。现在把这条会话的每个 runId 都传
+  /// 进来；`id` 仍作为兜底（旧数据里理论上可能用会话 id 建过目录）。
+  Future<void> delete(String id, {Iterable<String> runIds = const []}) async {
+    for (final name in {...runIds, id}) {
+      if (name.trim().isEmpty) continue;
+      final dir = Directory('${root.path}/runs/${name.trim()}');
+      if (await dir.exists()) await dir.delete(recursive: true);
+    }
   }
 }
 
@@ -344,11 +354,11 @@ class CouncilConversationsNotifier extends Notifier<Map<String, CouncilConversat
     return next;
   }
 
-  Future<void> remove(String id) async {
+  Future<void> remove(String id, {Iterable<String> runIds = const []}) async {
     final next = {...state}..remove(id);
     await _write(next);
     try {
-      await (await _store()).delete(id);
+      await (await _store()).delete(id, runIds: runIds);
     } on Object {
       // 运行目录删不掉不影响会话记录已经没了。
     }
@@ -630,12 +640,42 @@ Future<bool> resumeCollabEntry(WidgetRef ref, CollabHistoryEntry entry) async {
 }
 
 /// 删除一条协作会话：只删它自己，别的会话不动。
+///
+/// 顺序很重要（V5.0.2 · P0 · 4.3 / 4.4）：**先让编排器收手，再删盘**。
+/// 以前团队只调 `TeamStore.delete()`，绕开了共享编排器的 `_latest` 内存
+/// 快照——后台那一轮跑完会用旧快照把整个 JSON 重新写回来，删掉的团队
+/// 又出现在历史里。议会同理：正在跑的 run 会把 `runs/<runId>` 重建。
 Future<void> deleteCollabEntry(WidgetRef ref, CollabHistoryEntry entry) async {
   if (entry.kind == CollabKind.council) {
-    await ref.read(councilConversationsProvider.notifier).remove(entry.id);
+    final conversation = ref.read(councilConversationsProvider)[entry.id];
+    final runIds = [
+      for (final turn in conversation?.turns ?? const <CouncilTurn>[])
+        if (turn.runId.trim().isNotEmpty) turn.runId,
+    ];
+    final orchestrator = sharedCouncilOrchestrator;
+    if (orchestrator != null) await orchestrator.forgetRuns(runIds);
+    await ref.read(councilConversationsProvider.notifier).remove(entry.id, runIds: runIds);
   } else {
-    final store = await ref.read(teamStoreProvider.future);
-    await store.delete(entry.id);
+    final orchestrator = sharedTeamOrchestrator;
+    if (orchestrator != null) {
+      await orchestrator.deleteTeam(entry.id);
+    } else {
+      // 还没连上引擎：没有内存快照可绕，直接删盘。
+      final store = await ref.read(teamStoreProvider.future);
+      await store.delete(entry.id);
+    }
   }
+  // 模式状态里指向它的记忆：记住的 id、草稿、滚动位置（4.5）。
+  forgetCollabEntryMemory(ref, entry);
   ref.invalidate(collabHistoryProvider);
+}
+
+/// 把模式状态里指向这条协作会话的记忆清掉（V5.0.2 · P0 · 4.5）。
+///
+/// 不这样做的话：删掉当前正在看的议会 → 切到团队再切回来 → 工作区仍拿着
+/// 那个 id 去找，找不到就卡在空白或反复重建；草稿也会永远留在存档里。
+void forgetCollabEntryMemory(WidgetRef ref, CollabHistoryEntry entry) {
+  final host = conversationHostKey(ref.read(activeHostProvider));
+  final mode = entry.kind == CollabKind.council ? ConversationMode.council : ConversationMode.team;
+  ref.read(conversationModeProvider.notifier).forgetConversation(mode, host, entry.id);
 }

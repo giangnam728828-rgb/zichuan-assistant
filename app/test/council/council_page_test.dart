@@ -74,7 +74,7 @@ final class _MemConversationStore extends CouncilConversationStore {
   }
 
   @override
-  Future<void> delete(String id) async => conversations.remove(id);
+  Future<void> delete(String id, {Iterable<String> runIds = const []}) async => conversations.remove(id);
 }
 
 /// 记录开了几个席位会话，回答一句话。

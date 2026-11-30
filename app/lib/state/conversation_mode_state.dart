@@ -304,6 +304,41 @@ class ConversationModeController extends Notifier<ConversationModeState> {
 
   /// 发出去之后清掉草稿。
   void clearDraft(ConversationMode mode, String host, String? id) => saveDraft(mode, host, id, '');
+
+  /// 忘掉一条**已被删掉**的协作会话（V5.0.2 · P0 · 4.5）。
+  ///
+  /// 清三样东西：这个主机上该模式最后使用的 id、这条会话专属的草稿、
+  /// 这条会话的滚动位置。别的会话的草稿与位置一个字都不动。
+  ///
+  /// 如果删的正好是当前打开的那条：[requestNonce] 加一并置 `createNew`，
+  /// 工作区会安全地开一条空白会话，而不是继续指着一个已经不存在的 id
+  /// （否则切模式回来时会在历史里找一个永远找不到的会话）。
+  void forgetConversation(ConversationMode mode, String host, String id) {
+    if (mode == ConversationMode.chat || id.trim().isEmpty) return;
+    final key = ConversationModeState._draftKey(mode, host, id);
+    final drafts = {...state.drafts}..remove(key);
+    final scroll = {...state.scrollOffsets}..remove(key);
+    final councilIds = {...state.councilIds};
+    final teamIds = {...state.teamIds};
+    if (mode == ConversationMode.council) {
+      if (councilIds[host] == id) councilIds.remove(host);
+    } else if (teamIds[host] == id) {
+      teamIds.remove(host);
+    }
+    // 只有「正开着它」才需要让工作区动：切走再回来时它自己会按启动规则走。
+    final open = state.mode == mode && state.idFor(mode, host) == id;
+    _commit(
+      ConversationModeState(
+        mode: state.mode,
+        councilIds: councilIds,
+        teamIds: teamIds,
+        drafts: drafts,
+        scrollOffsets: scroll,
+        requestNonce: open ? state.requestNonce + 1 : state.requestNonce,
+        createNew: open || state.createNew,
+      ),
+    );
+  }
 }
 
 final conversationModeProvider = NotifierProvider<ConversationModeController, ConversationModeState>(

@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:dsh_app/council/collab_models.dart';
 import 'package:dsh_app/council/collab_orchestrator.dart';
 import 'package:dsh_app/council/collab_store.dart';
+import 'package:dsh_app/collab/collab_conversations.dart' show CouncilConversationStore;
 import 'package:flutter_test/flutter_test.dart';
 
 /// 一个席位在一次调用里的剧本。
@@ -379,4 +380,63 @@ void main() {
     expect(batches.any((batch) => batch.isEmpty), isTrue, reason: '主席那一步不带附件');
     await o.dispose();
   });
+
+  group('删除（V5.0.2 · P0 · 4.4）', () {
+    test('forgetRuns：内存快照与运行目录一起清掉', () async {
+      final driver = FakeDriver({});
+      final o = make(driver, newId: () => 'runA');
+      await o.submit(spec(seats: 2));
+      await waitTerminal(o, 'runA');
+      final dir = Directory('${tmp.path}/runs/runA');
+      expect(dir.existsSync(), isTrue);
+
+      await o.forgetRuns(['runA']);
+
+      expect(o.peek('runA'), isNull);
+      expect(await o.snapshot('runA'), isNull);
+      expect(dir.existsSync(), isFalse, reason: '运行目录要一起删');
+      await o.dispose();
+    });
+
+    test('正在跑的议会：删掉之后不会再把运行目录写回来', () async {
+      final driver = FakeDriver({
+        'seat0': const FakeScript(FakeKind.hang),
+        'seat1': const FakeScript(FakeKind.hang),
+        'seat2': const FakeScript(FakeKind.hang),
+      });
+      final o = make(driver, newId: () => 'runB');
+      await o.submit(spec(seats: 3, timeout: const Duration(seconds: 30)));
+
+      // 等它真的开始跑（有席位在等模型）。
+      final deadline = DateTime.now().add(const Duration(seconds: 2));
+      while (driver.cancelled.isEmpty && DateTime.now().isBefore(deadline)) {
+        expect(dirOf(tmp, 'runB').existsSync(), isTrue);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      await o.forgetRuns(['runB']);
+      expect(dirOf(tmp, 'runB').existsSync(), isFalse);
+
+      // 再等一会儿：迟到的席位收尾不能把目录建回来。
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(dirOf(tmp, 'runB').existsSync(), isFalse, reason: '删掉的议会不能复活运行目录');
+      expect(o.peek('runB'), isNull);
+      await o.dispose();
+    });
+
+    test('会话 Store 按 runId 删目录，不再拿会话 id 空删', () async {
+      final conversationRoot = Directory.systemTemp.createTempSync('conv_store');
+      addTearDown(() => conversationRoot.deleteSync(recursive: true));
+      final runDir = Directory('${conversationRoot.path}/runs/r1')..createSync(recursive: true);
+      File('${runDir.path}/run.json').writeAsStringSync('{}');
+      final store = CouncilConversationStore(conversationRoot);
+
+      await store.delete('conv1', runIds: ['r1']);
+
+      expect(runDir.existsSync(), isFalse);
+    });
+  });
 }
+
+/// `<root>/runs/<id>`：议会运行的目录。
+Directory dirOf(Directory root, String id) => Directory('${root.path}/runs/$id');

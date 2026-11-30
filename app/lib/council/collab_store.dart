@@ -68,6 +68,20 @@ class CollabStore {
     return null;
   }
 
+  /// 删掉一次运行的目录（会话被删时用）：`run.json`、`verdict.md` 与
+  /// 写了一半的临时文件一起清。
+  Future<void> delete(String id) async {
+    if (id.trim().isEmpty) return;
+    final dir = _runDir(id.trim());
+    if (!await dir.exists()) return;
+    try {
+      await dir.delete(recursive: true);
+    } on Object {
+      // 删不掉交给上层决定：至少内存里已经不再持有它。
+      rethrow;
+    }
+  }
+
   /// 裁决正文单独落一份可读的 Markdown。
   Future<void> writeVerdict(CollabRun run) async {
     final verdict = run.verdict;
