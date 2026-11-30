@@ -313,9 +313,10 @@ class _PushInState extends State<_PushIn> {
   }
 }
 
-/// The page underneath while another is pushed over it: drifts a quarter to the
-/// left and dims slightly. Under a page growing out of one of its cards it stays
-/// where it is, and that page does the dimming.
+/// The page underneath while another is pushed over it: drifts slightly to the
+/// left and dims a little, so the incoming fade has a steady backdrop instead
+/// of the old page sliding a quarter away. Under a page growing out of one of
+/// its cards it stays where it is, and that page does the dimming.
 class _Recede extends StatefulWidget {
   const _Recede({required this.animation, required this.linear, required this.child, this.route});
 
@@ -387,8 +388,10 @@ class _RecedeState extends State<_Recede> {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final Animation<double> motion = CardOrigin._covered(widget.route) ? kAlwaysDismissedAnimation : _curved;
+    // 只让一点点（V5.0.2 · P1 · 7）：旧页面不再横移四分之一屏，淡入的新页面
+    // 后面始终是一块稳定的原聊天背景，而不是「被替换 + 整页甩到一边」。
     return SlideTransition(
-      position: Tween<Offset>(begin: Offset.zero, end: const Offset(-0.25, 0)).animate(motion),
+      position: Tween<Offset>(begin: Offset.zero, end: const Offset(-0.08, 0)).animate(motion),
       textDirection: Directionality.of(context),
       transformHitTests: false,
       child: Stack(

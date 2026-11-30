@@ -62,6 +62,24 @@ void main() {
     expect(tester.getCenter(find.text('page b')).dx, closeTo(width / 2, 0.01));
   });
 
+  testWidgets('push: the old page yields only a sliver, not a quarter of the screen', (tester) async {
+    // V5.0.2 · P1 · 7：旧页面不再横移 25%，只让开 8% 左右，淡入的新页面后面
+    // 是一块稳定的原聊天背景，不是「整页甩到一边再换一张」。
+    await tester.pumpWidget(_app());
+    final width = tester.getSize(find.byType(MaterialApp)).width;
+    final pushStart = tester.getCenter(find.text('push'));
+    await tester.tap(find.text('push'));
+    await tester.pump();
+    // 300ms 动画走到 240ms：旧页面仍在树里，且位移已经接近最终值。
+    await tester.pump(const Duration(milliseconds: 240));
+
+    final now = tester.getCenter(find.text('push'));
+    final drift = pushStart.dx - now.dx;
+    expect(drift, greaterThan(0), reason: '旧页面仍会向左让一点，保留层次');
+    expect(drift, lessThan(width * 0.15), reason: '让开的幅度被弱化，不能再像以前那样横移 25%');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('an edge swipe past the middle pops the page', (tester) async {
     await _push(tester);
     final width = tester.getSize(find.byType(MaterialApp)).width;
