@@ -68,6 +68,9 @@ class RuntimeInstaller(
         if (recoveredVersion == manifest.runtimeVersion) return
         if (resumeRootfsInstall(baseDir, manifest.runtimeVersion, manifest.abi, manifest.raw,
                 keepDir, dropKept, sync)) return
+        // Refuse an incompatible base before spending a minute extracting 550 MB.
+        // Read-only: the real path below still owns every write and every refusal.
+        preflightEngineCompatibility(baseDir, manifest.raw, manifest.abi, onLog)
         val archives = manifest.archivesForInstall(Files.exists(rootfs.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
         checkFreeSpace(archives)
         staging.mkdirs()
@@ -209,11 +212,15 @@ internal fun activateRuntimeUpdate(
 ) {
     val rootfs = File(base, "rootfs")
     if (Files.exists(rootfs.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-        val spec = checkEngineCompatibility(base, raw, version, abi)
+        val spec = checkEngineCompatibility(base, raw, version, abi, onLog = onLog)
         // Finish an interrupted first install before the engine journal can mark it ready.
         if (keep != null && !File(base, "rootfs.version").present()) restoreKept(keep, rootfs, dropKept)
+        // Only the engine paths change: the installed Ubuntu system, its package
+        // database and the user's Python stay exactly as they are.
+        onLog("[dsh-app] runtime compatibility: base upgrade: skipped")
         onLog("[dsh-app] upgrading engine; preserving installed Linux system and user tools")
         EngineUpgrade(base, sync).activate(version, spec)
+        onLog("[dsh-app] runtime compatibility: engine upgrade: committed")
         File(base, "staging").deleteRecursivelySafely()
     } else {
         if (File(base, "home.carry").exists() || File(base, "rootfs.old").exists()) {

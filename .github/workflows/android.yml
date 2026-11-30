@@ -73,6 +73,58 @@ jobs:
       timeout-minutes: 45
       run: bash runtime/build-runtime.sh arm64-v8a
 
+    - name: Verify runtime compatibility baseline
+      # 2.3.0 是用户手上最老的基础环境。这里下载当时真正发布的那只 APK，
+      # 读它自己的 manifest 与 /opt/python/bin/python3，再和本次构建的
+      # baseId / Ubuntu / Python 对照。不一致就不许出包——不能拿手写
+      # manifest 冒充旧环境。
+      if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      timeout-minutes: 20
+      run: |
+        python3 runtime/tools/verify_compat_baseline.py \
+          --new-manifest runtime/out/arm64-v8a/assets/runtime/manifest.json
+
+    - name: Old base + new engine combination
+      # 把新构建的 ENGINE_PATHS 覆盖到 2.3.0 的真实 rootfs 上，在 rootfs 内跑
+      # node / npm / pnpm / dsh / python，并比较 /usr、/var/lib/dpkg、/opt/python、
+      # /root 的摘要。x86_64 runner 通过 qemu-user binfmt 执行 aarch64，属于
+      # AArch64 用户态验证，不等同真机；真机验收另做。
+      # 不用 proot：proot 5.4 不翻译 statx()，node 在它里面 stat 到的是宿主机
+      # 的 /opt，会误报 Cannot find module。
+      if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      timeout-minutes: 40
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq qemu-user-static binfmt-support
+        sudo modprobe binfmt_misc 2>/dev/null || true
+        if [ ! -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ]; then
+          sudo update-binfmts --enable qemu-aarch64
+        fi
+        test -e /proc/sys/fs/binfmt_misc/qemu-aarch64
+        work="$RUNNER_TEMP/compat"
+        mkdir -p "$work/old" "$work/new"
+        unzip -p runtime/.cache/compatibility/zichuan-assistant-2.3.0.apk \
+          assets/runtime/rootfs-arm64-v8a.tar.xz > "$work/old.tar.xz"
+        # 2.3.0 的 rootfs 是 2025 年打的包，个别目录的延迟属性恢复会让 GNU tar
+        # 以 2 退出（"Directory renamed before its status could be extracted"）。
+        # 文件本身是完整的：这里只容忍这一类告警，并用关键路径与条目数复核。
+        if ! tar -xJf "$work/old.tar.xz" -C "$work/old" 2>"$work/tar.log"; then
+          if grep -v 'Directory renamed before its status could be extracted' "$work/tar.log" | grep -q .; then
+            cat "$work/tar.log"
+            exit 1
+          fi
+          echo "::warning::tar delayed directory metadata on the 2.3.0 rootfs; contents verified below"
+        fi
+        for marker in etc/os-release opt/python/bin/python3 opt/node/bin/node usr/lib/os-release; do
+          test -e "$work/old/$marker"
+        done
+        echo "old entries: $(find "$work/old" | wc -l)  archive entries: $(tar -tJf "$work/old.tar.xz" | wc -l)"
+        tar -xJf runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz -C "$work/new"
+        rm -f "$work/old.tar.xz"
+        sudo bash runtime/tools/compat_smoke.sh --old "$work/old" --new "$work/new" \
+          --work "$work" --runner chroot
+        sudo rm -rf "$work"
+
     - name: Build tawcroot native lib
       timeout-minutes: 20
       run: python3 -I runtime/tawcroot/build.py
@@ -106,6 +158,22 @@ jobs:
         echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
         export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
         bash build-apk.sh
+
+    - name: Runtime upgrade JVM tests
+      # 兼容判定、迁移放行/拒绝、事务恢复、首装：全部是 JVM 单测，不需要设备。
+      # gradlew 由上面的 flutter build 生成（仓库不跟踪它）。
+      timeout-minutes: 25
+      working-directory: app/android
+      run: |
+        ./gradlew :app:testArm64DebugUnitTest \
+          --tests 'io.github.ccch1mneyyy.dsh_app.runtime.*' --console=plain
+
+    - name: Flutter analyze and engine tests
+      timeout-minutes: 20
+      working-directory: app
+      run: |
+        flutter analyze lib/ui/engine lib/state/app_info.dart
+        flutter test test/engine --reporter expanded
 
     - name: Verify signature
       # vivo 的安装器不认 v3：带 v3 的包会提示「套件似乎无效 / 欠缺开发者证书」。

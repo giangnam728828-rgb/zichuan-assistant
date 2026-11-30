@@ -44,12 +44,86 @@ ENGINE_PATHS = [
 ] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]
 
 
-def upgrade_descriptor(abi, ubuntu_version, base_sha, deb_shas, python_sha):
+def upgrade_descriptor(abi, ubuntu_version, base_sha, deb_shas, python_sha, compatible_from=()):
     # Deliberately excludes DSH, Node, bridges, patches and build timestamps.
     system = [abi, base_sha, sorted(deb_shas), python_sha]
     identity = hashlib.sha256(json.dumps(system, sort_keys=True).encode()).hexdigest()
     return {"schema": 1, "baseId": identity, "ubuntuVersion": ubuntu_version,
-            "paths": ENGINE_PATHS}
+            "paths": ENGINE_PATHS, "compatibleFromBaseIds": list(compatible_from)}
+
+
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def load_approved_transitions(path):
+    """Read the reviewed old-base -> new-base migrations, or fail the build.
+
+    The file is a build input: its SHA-256 travels with the runtime identity, so
+    changing the policy changes what was built. Nothing here is inferred from
+    version numbers, prefixes or wildcards.
+    """
+    try:
+        with open(path, "rb") as source:
+            document = json.load(source)
+    except FileNotFoundError:
+        raise SystemExit("compatibility config not found: " + path)
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise SystemExit("invalid compatibility config %s: %s" % (path, exc))
+    if not isinstance(document, dict) or document.get("schema") != 1:
+        raise SystemExit("compatibility config schema 1 is required: " + path)
+    rows = document.get("transitions")
+    if not isinstance(rows, list):
+        raise SystemExit("compatibility config needs a transitions list: " + path)
+    approved, seen = {abi: [] for abi in ABI}, set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise SystemExit("compatibility transition must be an object")
+        abi, from_id, to_id = row.get("abi"), row.get("fromBaseId"), row.get("toBaseId")
+        os_release, python = row.get("osRelease"), row.get("python3Sha256")
+        if abi not in ABI:
+            raise SystemExit("compatibility transition has unknown ABI: %r" % (abi,))
+        if not isinstance(from_id, str) or not HEX64.match(from_id):
+            raise SystemExit("compatibility transition needs a 64-hex fromBaseId (%s)" % abi)
+        if not isinstance(to_id, str) or not HEX64.match(to_id):
+            raise SystemExit("compatibility transition needs a 64-hex toBaseId (%s)" % abi)
+        if from_id == to_id:
+            raise SystemExit("compatibility transition must change the baseId (%s)" % abi)
+        if (abi, from_id) in seen:
+            raise SystemExit("duplicate compatibility transition for %s from %s" % (abi, from_id))
+        if (not isinstance(os_release, dict) or set(os_release) != {"ID", "VERSION_ID"}
+                or not all(isinstance(v, str) and v for v in os_release.values())):
+            raise SystemExit("compatibility transition needs ID and VERSION_ID (%s)" % abi)
+        if not isinstance(python, str) or not HEX64.match(python):
+            raise SystemExit("compatibility transition needs a 64-hex python3Sha256 (%s)" % abi)
+        seen.add((abi, from_id))
+        approved[abi].append({"fromBaseId": from_id, "toBaseId": to_id,
+                              "osRelease": os_release, "python3Sha256": python})
+    return approved
+
+
+def approved_compatible_base_ids(approved, abi, base_id, compatibility):
+    """The old ids this exact build may upgrade, after checking every constraint.
+
+    A config that still describes an older target for this ABI fails the build:
+    the base identity changed, so the migration has to be reviewed again rather
+    than silently carried over.
+    """
+    rows = approved.get(abi, [])
+    if not rows:
+        return []
+    matching = [row for row in rows if row["toBaseId"] == base_id]
+    if not matching:
+        raise SystemExit(
+            "compatibility config has no transition to the built baseId %s for %s; "
+            "review runtime/compatibility/approved-base-transitions.json" % (base_id, abi))
+    for row in matching:
+        if row["osRelease"] != compatibility["osRelease"]:
+            raise SystemExit("compatibility transition claims Ubuntu %s but this build is %s"
+                             % (row["osRelease"], compatibility["osRelease"]))
+        if row["python3Sha256"] != compatibility["python3Sha256"]:
+            raise SystemExit("compatibility transition claims Python %s but this build is %s"
+                             % (row["python3Sha256"], compatibility["python3Sha256"]))
+    return [row["fromBaseId"] for row in matching]
 
 ABI = {
     "arm64-v8a": {"machine": 183, "npm_cpu": "arm64", "node": "arm64", "ubuntu": "arm64", "termux": "aarch64"},
@@ -1723,16 +1797,29 @@ def cmd_assemble(args):
             e.mode = (e.mode & 0o777) | 0o600
 
     # 7. The same normalized tree feeds either the legacy archive or both layers.
+    # Both schemas describe the base the same way: an installed system can only be
+    # upgraded through the engine paths, so it must be able to verify Ubuntu and
+    # Python from its own rootfs before anything moves.
     if layered:
         base, engine = partition_entries(entries)
         compatibility = base_compatibility(base, with_python=bool(args.python))
-        runtime_info["baseCompatibility"] = compatibility
-        entries["etc/dsh-app/runtime.json"].data = (json.dumps(runtime_info, indent=2, sort_keys=True) + "\n").encode()
+    else:
+        compatibility = base_compatibility(entries, with_python=bool(args.python))
+    compatible_from = approved_compatible_base_ids(
+        load_approved_transitions(args.compatibility), abi, upgrade["baseId"], compatibility)
+    upgrade["compatibleFromBaseIds"] = compatible_from
+    runtime_info["upgrade"] = upgrade
+    runtime_info["baseCompatibility"] = compatibility
+    report["upgrade"] = upgrade
+    report["baseCompatibility"] = compatibility
+    report["compatibilitySha256"] = digest(args.compatibility)
+    entries["etc/dsh-app/runtime.json"].data = (json.dumps(runtime_info, indent=2, sort_keys=True) + "\n").encode()
+    if layered:
         base_stats, cache = write_base_archive(base, args.base_out, args, sources)
         engine_stats = write_archive(engine, args.engine_out, args, layered=True)
         report.update(entry_statistics(entries))
         report.update(layers={"base": layer_descriptor(base_stats), "engine": layer_descriptor(engine_stats)},
-                      baseCompatibility=compatibility, baseCache=cache,
+                      baseCache=cache,
                       archiveBytes=base_stats["archiveBytes"] + engine_stats["archiveBytes"],
                       tarBytes=base_stats["tarBytes"] + engine_stats["tarBytes"])
     else:
@@ -1859,16 +1946,21 @@ def cmd_manifest(args):
             names = {"%s-%s.tar.%s" % (kind, args.abi, suffix) for suffix in ("xz", "gz")}
             if layer["asset"] not in names:
                 raise SystemExit("invalid %s asset name for ABI %s" % (kind, args.abi))
+    if not report.get("baseCompatibility"):
+        raise SystemExit("build report has no baseCompatibility; rebuild with the current rtbuild")
+    if not report.get("compatibilitySha256"):
+        raise SystemExit("build report has no compatibilitySha256; rebuild with the current build-runtime.sh")
     m = {
         "schema": 2 if layered else 1,
         "runtimeVersion": v["runtimeVersion"],
-        "upgrade": report.get("upgrade"),
+        "upgrade": report["upgrade"],
         "abi": args.abi,
-        **({"layers": report["layers"], "baseCompatibility": report["baseCompatibility"]} if layered else {
+        **({"layers": report["layers"]} if layered else {
             "rootfs": report["archive"],
             "rootfsFormat": "tar.xz" if report["archive"].endswith(".xz") else "tar.gz",
             "rootfsSha256": report["archiveSha256"],
         }),
+        "baseCompatibility": report["baseCompatibility"],
         "rootfsBytes": report["archiveBytes"],
         "tarBytes": report["tarBytes"],
         **({} if layered else {"tarSha256": report["tarSha256"]}),
@@ -1910,7 +2002,7 @@ def cmd_manifest(args):
             "compatibilityGate": "nonempty or unreadable PRoot hard-link backing store selects proot; late L2S targets are refused without data migration",
         },
         "launch": launch_template(args.abi),
-        "build": v.get("build", {}),
+        "build": {**v.get("build", {}), "compatibilitySha256": report["compatibilitySha256"]},
     }
     with open(args.out + ".tmp", "w") as f:
         json.dump(m, f, indent=2)
@@ -1984,6 +2076,8 @@ def main():
     p.add_argument("--python", help="python-build-standalone install_only tarball -> /opt/python")
     p.add_argument("--bridge", help="dsh-go-bridge package dir -> " + DSH_GO_BRIDGE + " (+ overlay row)")
     p.add_argument("--app-plugin", help="app-owned native plugin dir -> " + DSH_APP_PLUGIN + " (+ overlay row)")
+    p.add_argument("--compatibility", required=True,
+                   help="reviewed base transitions (runtime/compatibility/approved-base-transitions.json)")
     p.set_defaults(fn=cmd_assemble)
 
     p = sub.add_parser("manifest")

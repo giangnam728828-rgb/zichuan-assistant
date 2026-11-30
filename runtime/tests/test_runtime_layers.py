@@ -56,6 +56,13 @@ class LayerPackaging(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.base, self.node, self.python = [self.root / name for name in ('ubuntu.gz', 'node.gz', 'python.gz')]
+        # assemble 会重建 /usr/local/bin 的命令别名；缺 JDK 与编译器会直接失败，
+        # 这些 fixture 必须先满足产物契约，才谈得上验证分层产物本身。
+        toolchain = [('usr/lib/jvm/java-21-openjdk-arm64/bin/' + tool, 'file', 'jvm', 0o755)
+                     for tool in ('java', 'javac', 'jar', 'javadoc', 'jarsigner',
+                                  'jshell', 'jlink', 'jmod', 'javap', 'jpackage')]
+        toolchain += [('usr/bin/' + tool, 'file', 'cc', 0o755)
+                      for tool in ('gcc-13', 'g++-13', 'cpp-13', 'clang-18', 'clang++-18')]
         archive(self.base, [
             ('usr/lib/os-release', 'file', 'ID=ubuntu\nVERSION_ID="24.04"\n', 0o644),
             ('etc/os-release', 'symlink', '../usr/lib/os-release', 0o777),
@@ -64,7 +71,7 @@ class LayerPackaging(unittest.TestCase):
             ('usr/share/link', 'symlink', '/usr/lib/fixture', 0o777),
             ('tmp', 'dir', '', 0o1777),
             ('root/' + 'long-name-' * 15 + '/data', 'file', 'long path', 0o600),
-        ])
+        ] + toolchain)
         archive(self.node, [('node/bin/node', 'file', 'node fixture', 0o755)])
         archive(self.python, [('python/bin/python3.14', 'file', 'python fixture', 0o755),
                               ('python/bin/python3', 'symlink', 'python3.14', 0o777)])
@@ -82,6 +89,8 @@ class LayerPackaging(unittest.TestCase):
                              tallocVersion='2', androidShmemVersion='0', dshGoBridge='fixture')
         self.jni = self.root / 'jni.json'
         self.jni.write_text('{}')
+        self.compatibility = self.root / 'compatibility.json'
+        self.compatibility.write_text(json.dumps({"schema": 1, "transitions": []}))
 
     def command(self, name, *, layered=True, with_python=True, compress='gz'):
         out = self.root / name
@@ -90,6 +99,7 @@ class LayerPackaging(unittest.TestCase):
                    '--abi', 'arm64-v8a', '--base', str(self.base), '--node', str(self.node),
                    '--dsh-prefix', str(self.root / 'dsh'), '--pnpm-prefix', str(self.root / 'pnpm'),
                    '--bridge', str(self.root / 'bridge'), '--runtime-info', json.dumps(self.versions),
+                   '--compatibility', str(self.compatibility),
                    '--report', str(out / 'report.json'), '--compress', compress, '--threads', '4']
         if with_python:
             command += ['--python', str(self.python)]
@@ -158,7 +168,9 @@ class LayerPackaging(unittest.TestCase):
         combined = {**base, **engine}
         runtime_path = 'etc/dsh-app/runtime.json'
         updated = json.loads(combined[runtime_path][3])
-        self.assertEqual(updated.pop('baseCompatibility'), report['baseCompatibility'])
+        # Both schemas publish the same compatibility descriptor now, so the
+        # merged tree and the legacy tree must be identical as-is.
+        self.assertEqual(updated['baseCompatibility'], report['baseCompatibility'])
         self.assertEqual(updated, json.loads(old[runtime_path][3]))
         self.assertEqual(combined[runtime_path][:3] + combined[runtime_path][4:],
                          old[runtime_path][:3] + old[runtime_path][4:])

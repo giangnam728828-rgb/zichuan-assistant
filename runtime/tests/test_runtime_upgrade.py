@@ -54,7 +54,15 @@ class RuntimeUpgradePackaging(unittest.TestCase):
                         entry.size = len(data)
                         tar.addfile(entry, io.BytesIO(data))
                 return target
-            base = archive('base.tar.gz', {'etc/os-release': 'ID=ubuntu\nVERSION_ID="24.04"\n'})
+            # assemble 会重建 /usr/local/bin 里的命令别名，缺了 JDK 与编译器就会
+            # 直接失败；fixture 必须带上它们，否则这里测的不是 upgrade 契约。
+            base_files = {'etc/os-release': 'ID=ubuntu\nVERSION_ID="24.04"\n'}
+            for tool in ('java', 'javac', 'jar', 'javadoc', 'jarsigner', 'jshell',
+                         'jlink', 'jmod', 'javap', 'jpackage'):
+                base_files['usr/lib/jvm/java-21-openjdk-arm64/bin/' + tool] = 'jvm'
+            for tool in ('gcc-13', 'g++-13', 'cpp-13', 'clang-18', 'clang++-18'):
+                base_files['usr/bin/' + tool] = 'cc'
+            base = archive('base.tar.gz', base_files)
             node = archive('node.tar.gz', {'node/bin/node': 'node fixture'})
             python = archive('python.tar.gz', {'python/bin/python3': 'python fixture'})
             dsh = root / 'dsh/node_modules/package'
@@ -64,6 +72,8 @@ class RuntimeUpgradePackaging(unittest.TestCase):
             pnpm.mkdir(parents=True)
             (pnpm / 'pnpm.mjs').write_text('pnpm fixture')
             (pnpm / 'pnpx.mjs').write_text('pnpx fixture')
+            compatibility = root / 'compatibility.json'
+            compatibility.write_text(json.dumps({"schema": 1, "transitions": []}))
             versions = dict(runtimeVersion='test-engine', abi='arm64-v8a', ubuntuVersion='24.04.5',
                             nodeVersion='24', dshVersion='test', pnpmVersion='11', prootVersion='5',
                             tallocVersion='2', androidShmemVersion='0')
@@ -71,6 +81,7 @@ class RuntimeUpgradePackaging(unittest.TestCase):
             subprocess.run([sys.executable, '-I', str(HERE / 'lib/rtbuild.py'), 'assemble',
                             '--abi', 'arm64-v8a', '--base', str(base), '--node', str(node),
                             '--python', str(python), '--dsh-prefix', str(root / 'dsh'),
+                            '--compatibility', str(compatibility),
                             '--pnpm-prefix', str(root / 'pnpm'), '--runtime-info', json.dumps(versions),
                             '--out', str(out), '--report', str(report), '--compress', 'gz'], check=True,
                            capture_output=True, text=True)
@@ -86,6 +97,90 @@ class RuntimeUpgradePackaging(unittest.TestCase):
                            capture_output=True, text=True)
             self.assertEqual(archived['upgrade'], json.loads(report.read_text())['upgrade'])
             self.assertEqual(archived['upgrade'], json.loads(manifest.read_text())['upgrade'])
+            # 空白名单时既不能凭空放行，也不能丢字段：Android 端把「字段缺失」
+            # 和「列表为空」当成两件事（前者是旧包，后者是本包不放行任何旧基座）。
+            self.assertEqual(archived['upgrade']['compatibleFromBaseIds'], [])
+            self.assertEqual(archived['baseCompatibility']['osRelease'],
+                             {'ID': 'ubuntu', 'VERSION_ID': '24.04'})
+            published = json.loads(manifest.read_text())
+            self.assertEqual(published['baseCompatibility'], archived['baseCompatibility'])
+            self.assertEqual(len(published['build']['compatibilitySha256']), 64)
+
+
+class RuntimeCompatibilityPolicy(unittest.TestCase):
+    """The reviewed whitelist is the only thing that may unblock an old base."""
+
+    OLD = 'a' * 64
+    NEW = 'b' * 64
+    PYTHON = 'c' * 64
+
+    def row(self, **overrides):
+        row = {
+            'abi': 'arm64-v8a',
+            'fromBaseId': self.OLD,
+            'toBaseId': self.NEW,
+            'osRelease': {'ID': 'ubuntu', 'VERSION_ID': '24.04'},
+            'python3Sha256': self.PYTHON,
+        }
+        row.update(overrides)
+        return row
+
+    def load(self, rows):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'compatibility.json'
+            path.write_text(json.dumps({'schema': 1, 'transitions': rows}))
+            return rtbuild.load_approved_transitions(path)
+
+    def compatibility(self, **overrides):
+        value = {
+            'osRelease': {'ID': 'ubuntu', 'VERSION_ID': '24.04'},
+            'python3Sha256': self.PYTHON,
+        }
+        value.update(overrides)
+        return value
+
+    def test_a_reviewed_transition_is_returned_for_its_exact_target(self):
+        approved = self.load([self.row()])
+        self.assertEqual(
+            rtbuild.approved_compatible_base_ids(approved, 'arm64-v8a', self.NEW, self.compatibility()),
+            [self.OLD])
+
+    def test_the_transition_only_applies_to_the_base_id_it_names(self):
+        approved = self.load([self.row()])
+        with self.assertRaises(SystemExit):
+            rtbuild.approved_compatible_base_ids(approved, 'arm64-v8a', 'd' * 64, self.compatibility())
+
+    def test_a_transition_cannot_hide_behind_a_different_ubuntu_or_python(self):
+        approved = self.load([self.row()])
+        for compatibility in (self.compatibility(osRelease={'ID': 'ubuntu', 'VERSION_ID': '26.04'}),
+                              self.compatibility(python3Sha256='e' * 64)):
+            with self.assertRaises(SystemExit):
+                rtbuild.approved_compatible_base_ids(approved, 'arm64-v8a', self.NEW, compatibility)
+
+    def test_malformed_policy_rows_stop_the_build(self):
+        for bad in (
+            self.row(abi='armeabi-v7a'),
+            self.row(fromBaseId='not-a-hash'),
+            self.row(toBaseId=self.OLD),
+            self.row(osRelease={'ID': 'ubuntu'}),
+            self.row(python3Sha256='short'),
+            self.row(abi=None),
+        ):
+            with self.assertRaises(SystemExit):
+                self.load([bad])
+
+    def test_duplicate_and_other_abi_rows_are_kept_apart(self):
+        with self.assertRaises(SystemExit):
+            self.load([self.row(), self.row()])
+        approved = self.load([self.row(abi='x86_64')])
+        self.assertEqual(
+            rtbuild.approved_compatible_base_ids(approved, 'arm64-v8a', self.NEW, self.compatibility()),
+            [])
+
+    def test_an_empty_policy_blocks_every_old_base_without_failing_the_build(self):
+        self.assertEqual(
+            rtbuild.approved_compatible_base_ids(self.load([]), 'arm64-v8a', self.NEW, self.compatibility()),
+            [])
 
 
 if __name__ == '__main__':

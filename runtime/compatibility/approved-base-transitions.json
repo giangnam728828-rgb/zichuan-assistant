@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "note": "Reviewed engine-only migrations between runtime base identities. A new engine may be installed over an existing Linux system only through a record here; nothing is inferred from versions or prefixes. Every record is checked against the built baseId, ABI, Ubuntu identity and Python digest at build time (runtime/lib/rtbuild.py) and against the installed rootfs at install time (RuntimeUpgradeCompatibility.kt). A change to the base identity requires a new reviewed record; old records are never reused automatically.",
+  "transitions": [
+    {
+      "abi": "arm64-v8a",
+      "fromBaseId": "45a4808fff54faca7c18266223c630d39b8d2a407fd637d57e1b89657ec39f10",
+      "toBaseId": "836cacc51ab7a8f0137caf6a72f524c4d1847f95573da492928f6b6cb6c253d5",
+      "osRelease": {
+        "ID": "ubuntu",
+        "VERSION_ID": "24.04"
+      },
+      "python3Sha256": "de526a2604e34a8011b7a90f149ffd9e59034c3846e954212aafc6f45aee3a1b",
+      "review": "2.3.0 (preview-46284376026) -> 2.4.0 (preview-46368952112). Both APKs carry the same Ubuntu 24.04.5 base and the same /opt/python/bin/python3 (23,235,696 bytes, SHA-256 de526a26...), verified by extracting the published artifacts. Only the arm64 deb lock revision set changed (14 packages, all security revisions), so the engine can be replaced in place without touching /usr, /var/lib/dpkg or /opt/python."
+    }
+  ]
+}

@@ -14,7 +14,9 @@ import org.junit.Test
 class RuntimeUpgradeIntegrationTest {
     private val base = Files.createTempDirectory("runtime-update-route").toFile()
     private fun write(path: String, value: String) = File(base, path).apply { parentFile!!.mkdirs(); writeText(value) }
-    private fun info(version: String, layered: Boolean = true, id: String = "a".repeat(64)) = JSONObject()
+    private val newId = "a".repeat(64)
+    private val oldId = "b".repeat(64)
+    private fun info(version: String, layered: Boolean = true, id: String = newId) = JSONObject()
         .put("runtimeVersion", version).put("abi", "arm64-v8a").put("ubuntuVersion", "24.04.5")
         .apply {
             if (layered) put("upgrade", JSONObject().put("schema", 1).put("baseId", id)
@@ -24,18 +26,18 @@ class RuntimeUpgradeIntegrationTest {
 
     @After fun cleanup() { base.deleteRecursively() }
 
-    private fun stage() {
+    private fun stage(manifest: JSONObject = next) {
         for (path in ENGINE_PATHS) write("staging/$path" + if (path in setOf("opt/dsh", "opt/node", "opt/dsh-go",
             "etc/dsh-app", "usr/local/lib/node_modules/pnpm")) "/version" else "", "new engine")
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        write("staging/etc/dsh-app/runtime.json", manifest.toString())
         write("staging/etc/os-release", "ID=ubuntu\nVERSION_ID=24.04\n")
         write("staging/opt/python/bin/python3", "python")
         write("staging/usr/bin/gh", "factory gh (must not replace the user copy)")
         write("staging/var/lib/dpkg/status", "factory package database")
     }
 
-    private fun installed(layered: Boolean) {
-        write("rootfs/etc/dsh-app/runtime.json", info("old", layered).toString())
+    private fun installed(layered: Boolean, id: String = newId) {
+        write("rootfs/etc/dsh-app/runtime.json", info("old", layered, id).toString())
         write("rootfs/etc/os-release", "ID=ubuntu\nVERSION_ID=24.04\n")
         write("rootfs/opt/python/bin/python3", "python")
         write("rootfs/opt/python/lib/site-packages/user.py", "user pip package")
@@ -46,8 +48,8 @@ class RuntimeUpgradeIntegrationTest {
         write("rootfs.version", "old")
     }
 
-    private fun activate(keep: File? = null, dropKept: Boolean = false) =
-        activateRuntimeUpdate(base, "new", "arm64-v8a", next, keep, dropKept, sync = {})
+    private fun activate(keep: File? = null, dropKept: Boolean = false, manifest: JSONObject = next) =
+        activateRuntimeUpdate(base, manifest.getString("runtimeVersion"), "arm64-v8a", manifest, keep, dropKept, sync = {})
 
     @Test fun productionRouteKeepsTheEntireUserSystemForLegacyAndLayeredUpgrades() {
         for (layered in listOf(false, true)) {
@@ -311,5 +313,74 @@ class RuntimeUpgradeIntegrationTest {
         activate()
         assertEquals("factory package database", File(base, "rootfs/var/lib/dpkg/status").readText())
         assertEquals("new", File(base, "rootfs.version").readText())
+    }
+
+    /** Digest of a user-owned subtree, skipping the engine paths an upgrade may replace. */
+    private fun digest(relative: String): String {
+        val text = StringBuilder()
+        fun walk(file: File, prefix: String) {
+            val path = prefix.trimStart('/')
+            if (ENGINE_PATHS.any { path == it || path.startsWith("$it/") }) return
+            if (file.isDirectory) {
+                text.append("D ").append(prefix).append('\n')
+                file.listFiles()?.sortedBy { it.name }?.forEach { walk(it, "$prefix/${it.name}") }
+            } else {
+                val sha = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+                    .joinToString("") { "%02x".format(it) }
+                text.append("F ").append(prefix).append(' ').append(sha).append('\n')
+            }
+        }
+        val root = File(base, relative)
+        if (root.exists()) walk(root, relative)
+        return MessageDigest.getInstance("SHA-256").digest(text.toString().toByteArray())
+            .joinToString("") { "%02x".format(it) }
+    }
+
+    private fun reviewedNext() {
+        next.put("baseCompatibility", layerDescriptor())
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray().put(oldId))
+    }
+
+    @Test fun reviewedMigrationReplacesOnlyTheEngineAndPublishesTheNewBase() {
+        installed(layered = true, id = oldId)
+        reviewedNext()
+        stage()
+        val guarded = listOf("usr", "var/lib/dpkg", "opt/python", "root")
+        val before = guarded.associateWith { digest(it) }
+
+        activate()
+
+        assertEquals("new engine", File(base, "rootfs/opt/dsh/version").readText())
+        assertEquals("new", File(base, "rootfs.version").readText())
+        val published = JSONObject(File(base, "rootfs/etc/dsh-app/runtime.json").readText())
+        assertEquals(newId, published.getJSONObject("upgrade").getString("baseId"))
+        assertEquals("user gh", File(base, "rootfs/usr/bin/gh").readText())
+        assertEquals("user package database", File(base, "rootfs/var/lib/dpkg/status").readText())
+        assertEquals("user pip package", File(base, "rootfs/opt/python/lib/site-packages/user.py").readText())
+        assertEquals("user work", File(base, "rootfs/root/workspace/project").readText())
+        assertEquals(before, guarded.associateWith { digest(it) })
+
+        // The next ordinary engine upgrade has the same base and needs no old id.
+        val later = info("newer")
+        stage(later)
+        activate(manifest = later)
+        assertEquals("newer", File(base, "rootfs.version").readText())
+        assertEquals(before, guarded.associateWith { digest(it) })
+    }
+
+    @Test fun unknownOldBasesAndDifferentPythonStayBlockedOnTheProductionRoute() {
+        installed(layered = true, id = "c".repeat(64))
+        reviewedNext()
+        stage()
+        assertThrows(RuntimeUpgradeBlocked::class.java) { activate() }
+        assertEquals("old", File(base, "rootfs.version").readText())
+        assertEquals("user gh", File(base, "rootfs/usr/bin/gh").readText())
+        assertFalse(File(base, "engine.upgrade").exists())
+
+        installed(layered = true, id = oldId)
+        write("rootfs/opt/python/bin/python3", "different python")
+        assertThrows(RuntimeUpgradeBlocked::class.java) { activate() }
+        assertEquals("old", File(base, "rootfs.version").readText())
+        assertEquals("user pip package", File(base, "rootfs/opt/python/lib/site-packages/user.py").readText())
     }
 }

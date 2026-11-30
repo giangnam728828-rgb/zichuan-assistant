@@ -37,6 +37,9 @@ OUT="${RUNTIME_OUT:-$HERE/out}"   # the app build reads runtime/out; RUNTIME_OUT
 RUNTIME_LAYERS="${RUNTIME_LAYERS:-0}"  # opt in until Android/host validation completes
 BASE_LAYER_CACHE="${BASE_LAYER_CACHE:-$CACHE/base-layers}"
 LOCKS="$HERE/locks"
+# Reviewed old-base -> new-base migrations. It is a build input: its digest is part
+# of the runtime identity, so changing the policy changes the built artifact.
+COMPAT="${RUNTIME_COMPATIBILITY:-$HERE/compatibility/approved-base-transitions.json}"
 PY=(python3 -I "$HERE/lib/rtbuild.py")
 
 # ---- pinned inputs (override via environment; pinned hashes then must be updated too) ----
@@ -120,6 +123,7 @@ case "$RUNTIME_LAYERS" in 0|1) ;; *) die "RUNTIME_LAYERS must be 0 or 1" ;; esac
 for tool in curl sha256sum python3 tar xz zstd; do
   command -v "$tool" >/dev/null || die "missing host tool: $tool"
 done
+[[ -f "$COMPAT" ]] || die "missing compatibility config: $COMPAT"
 
 RUNTIME_INPUT_STORE_URL="${RUNTIME_INPUT_STORE_URL:-}"  # explicit HTTPS or local file:// CAS directory
 case "$RUNTIME_INPUT_STORE_URL" in
@@ -491,6 +495,7 @@ PYEOF
       sha256 "$base"; sha256 "$node"; sha256 "$python"; sha256sum "${extra_debs[@]}" | cut -d' ' -f1
       sha256 "$proot_deb"; sha256 "$talloc_deb"; sha256 "$shmem_deb"
       sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256_tree "$suite_plugin"
+      sha256 "$COMPAT"
       # Preserve the reviewed pre-OHOS Android identity; changed Android inputs still invalidate it.
       python3 -I "$HERE/lib/android_recipe.py" --dsh-version "$DSH_VERSION"
     } | sha256sum | cut -c1-12 )"
@@ -511,6 +516,7 @@ PYEOF
   log "assembling rootfs ($COMPRESS)"
   "${PY[@]}" assemble --abi "$abi" --base "$base" --node "$node" --dsh-prefix "$prefix" --pnpm-prefix "$pnpm_prefix" \
     "${archive_args[@]}" --report "$out/build-report.json" --runtime-info "$runtime_info" \
+    --compatibility "$COMPAT" \
     --compress "$COMPRESS" --xz-preset "$XZ_PRESET" --threads "$XZ_THREADS" --epoch "$SOURCE_DATE_EPOCH" "${prune[@]}" \
     "${extra_debs[@]/#/--deb=}" --python "$python" --bridge "$bridge" --app-plugin "$suite_plugin"
 
@@ -555,7 +561,10 @@ for abi in ("x86_64", "arm64-v8a"):
         index["schema"] = 2
         for key in ("rootfs", "rootfsSha256"):
             del index["abis"][abi][key]
-        index["abis"][abi].update({key: m[key] for key in ("schema", "layers", "baseCompatibility", "upgrade")})
+        index["abis"][abi].update({key: m[key] for key in ("schema", "layers")})
+    # Both schemas publish the base descriptor and the reviewed upgrade policy:
+    # the index is what release checks read, so it must not hide them.
+    index["abis"][abi].update({key: m[key] for key in ("baseCompatibility", "upgrade")})
     index["abis"][abi]["jniLibs"] = {n: {"sha256": v["sha256"], "bytes": v["bytes"]} for n, v in m["jniLibs"].items()}
 json.dump(index, open(os.path.join(out, "manifest.json"), "w"), indent=2)
 print("wrote " + os.path.join(out, "manifest.json"))

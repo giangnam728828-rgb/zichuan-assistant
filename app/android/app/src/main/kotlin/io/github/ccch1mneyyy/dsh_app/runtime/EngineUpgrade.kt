@@ -19,11 +19,35 @@ internal val ENGINE_PATHS = listOf(
     "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
 )
 
-internal data class EngineUpgradeSpec(val baseId: String, val ubuntuVersion: String, val paths: List<String>) {
+internal data class EngineUpgradeSpec(
+    val baseId: String,
+    val ubuntuVersion: String,
+    val paths: List<String>,
+    /**
+     * Old base identities this engine was built and reviewed to upgrade in place.
+     * Empty for an ordinary build; never inferred from versions or prefixes.
+     */
+    val compatibleFromBaseIds: List<String> = emptyList(),
+) {
     fun validate() {
-        if (!baseId.matches(Regex("[a-f0-9]{64}")) || ubuntuVersion.isBlank() || paths != ENGINE_PATHS) {
+        if (!baseId.matches(HEX_ID) || ubuntuVersion.isBlank() || paths != ENGINE_PATHS) {
             throw RuntimeUpgradeBlocked("manifest")
         }
+        if (compatibleFromBaseIds.size > MAX_TRANSITIONS) throw RuntimeUpgradeBlocked("manifest")
+        if (compatibleFromBaseIds.any { !it.matches(HEX_ID) }) throw RuntimeUpgradeBlocked("manifest")
+        if (compatibleFromBaseIds.distinct().size != compatibleFromBaseIds.size) {
+            throw RuntimeUpgradeBlocked("manifest")
+        }
+        // A build cannot claim to upgrade from itself: that would turn an exact
+        // identity check into a no-op.
+        if (baseId in compatibleFromBaseIds) throw RuntimeUpgradeBlocked("manifest")
+    }
+
+    private companion object {
+        val HEX_ID = Regex("[a-f0-9]{64}")
+
+        /** Far above any real migration set; a bound keeps a corrupt manifest small. */
+        const val MAX_TRANSITIONS = 64
     }
 }
 

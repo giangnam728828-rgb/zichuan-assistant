@@ -12,8 +12,11 @@ import org.junit.Test
 class RuntimeUpgradeCompatibilityTest {
     private val base = Files.createTempDirectory("upgrade-compatibility").toFile()
     private val abi = "arm64-v8a"
-    private fun descriptor(id: String = "a".repeat(64)) = JSONObject()
-        .put("schema", 1).put("baseId", id).put("ubuntuVersion", "24.04.5").put("paths", JSONArray(ENGINE_PATHS))
+    private val newId = "a".repeat(64)
+    private val oldId = "b".repeat(64)
+    private fun descriptor(id: String = newId, compatible: List<String> = emptyList()) = JSONObject()
+        .put("schema", 1).put("baseId", id).put("ubuntuVersion", "24.04.5")
+        .put("paths", JSONArray(ENGINE_PATHS)).put("compatibleFromBaseIds", JSONArray(compatible))
     private fun info(version: String, layered: Boolean = true): JSONObject = JSONObject()
         .put("runtimeVersion", version).put("abi", abi).put("ubuntuVersion", "24.04.5")
         .apply { if (layered) put("upgrade", descriptor()) }
@@ -103,8 +106,20 @@ class RuntimeUpgradeCompatibilityTest {
         .put("osRelease", JSONObject().put("ID", "ubuntu").put("VERSION_ID", "24.04"))
         .put("python3Sha256", python)
 
-    private fun pythonSha() = MessageDigest.getInstance("SHA-256")
-        .digest("same python binary".toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun pythonSha(text: String = "same python binary") = MessageDigest.getInstance("SHA-256")
+        .digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    /**
+     * A 2.3.0-style install (oldId) offered this build's reviewed migration.
+     * The payload and the APK must carry the same descriptor.
+     */
+    private fun reviewedMigration() {
+        installed()
+        write("rootfs/etc/dsh-app/runtime.json", info("old").put("upgrade", descriptor(oldId)).toString())
+        next.put("baseCompatibility", baseCompatibility())
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray().put(oldId))
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+    }
 
     private fun layeredAssets(legacy: Boolean = false) {
         installed(layered = !legacy)
@@ -180,5 +195,78 @@ class RuntimeUpgradeCompatibilityTest {
         assertEquals("runtime_upgrade_blocked:base", assertThrows(RuntimeUpgradeBlocked::class.java) {
             checkLayeredFirstInstall(staging, next, "new", abi)
         }.message)
+    }
+
+    @Test fun reviewedTransitionAllowsTheEngineUpgrade() {
+        reviewedMigration()
+        val spec = check()
+        assertEquals(newId, spec.baseId)
+        assertEquals(listOf(oldId), spec.compatibleFromBaseIds)
+    }
+
+    @Test fun reverseMigrationIsNotImpliedByTheForwardRecord() {
+        // The 2.3.0 engine approves nothing newer; a forward record never works backwards.
+        reviewedMigration()
+        next.getJSONObject("upgrade").put("baseId", oldId)
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray())
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("base")
+    }
+
+    @Test fun transitionRequiresTheRecordedUbuntuAndPython() {
+        reviewedMigration()
+        write("rootfs/opt/python/bin/python3", "different python")
+        rejected("base")
+        reviewedMigration()
+        write("rootfs/etc/os-release", "ID=debian\nVERSION_ID=\"24.04\"\n")
+        rejected("base")
+        reviewedMigration()
+        write("rootfs/etc/os-release", "ID=ubuntu\nVERSION_ID=\"26.04\"\n")
+        rejected("base")
+    }
+
+    @Test fun unlistedOrLegacyManifestsCannotAdoptAnotherBase() {
+        reviewedMigration()
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray())
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("base")
+        reviewedMigration()
+        next.getJSONObject("upgrade").remove("compatibleFromBaseIds")
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("base")
+    }
+
+    @Test fun malformedOrDuplicateTransitionsAreManifestErrors() {
+        reviewedMigration()
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray().put("c".repeat(63)))
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("manifest")
+        reviewedMigration()
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray().put(oldId).put(oldId))
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("manifest")
+        reviewedMigration()
+        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray().put(newId))
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("manifest")
+        reviewedMigration()
+        next.getJSONObject("upgrade").put("baseId", "xyz")
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        rejected("manifest")
+    }
+
+    @Test fun thePayloadMustDeclareTheSameTransitionPolicyAsTheApk() {
+        reviewedMigration()
+        val shipped = JSONObject(next.toString())
+        shipped.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray())
+        write("staging/etc/dsh-app/runtime.json", shipped.toString())
+        rejected("manifest")
+    }
+
+    @Test fun theSameBaseStillUpgradesWhenTheBuildCarriesACompatibilityDescriptor() {
+        installed()
+        next.put("baseCompatibility", baseCompatibility())
+        write("staging/etc/dsh-app/runtime.json", next.toString())
+        assertEquals(newId, check().baseId)
     }
 }

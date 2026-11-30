@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "note": "The published APK that defines the oldest Linux base users still run. CI re-downloads it, reads its real runtime manifest and /opt/python/bin/python3, and refuses a release that does not match both this baseline and the approved transition record. Never replace this with a hand-written manifest.",
+  "version": "2.3.0",
+  "apk": {
+    "url": "https://github.com/giangnam728828-rgb/zichuan-assistant/releases/download/preview-46284376026/zichuan-assistant-2.3.0.apk",
+    "sha256": "5a5085af116703e17351a0b71fcac0dd3d487028b7522d05f1ef2d262397ee59",
+    "manifestEntry": "assets/runtime/manifest.json",
+    "rootfsEntry": "assets/runtime/rootfs-arm64-v8a.tar.xz"
+  },
+  "baseId": "45a4808fff54faca7c18266223c630d39b8d2a407fd637d57e1b89657ec39f10",
+  "osRelease": {
+    "ID": "ubuntu",
+    "VERSION_ID": "24.04"
+  },
+  "python3Sha256": "de526a2604e34a8011b7a90f149ffd9e59034c3846e954212aafc6f45aee3a1b"
+}
