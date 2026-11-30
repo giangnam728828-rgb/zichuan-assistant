@@ -138,8 +138,11 @@ void main() {
       final h = DockHarness(state: _state(todos: todosDone));
       await h.pump(tester);
       expect(find.text('3/3 · 全部完成'), findsOneWidget);
+      // 收起态就有一个对勾（V5.0.2 · P1 · 2.1）：一眼知道全部完成。
+      expect(find.byIcon(AppIcons.success), findsOneWidget);
       await h.emit(tester, _state(todos: todosDone, running: false));
       expect(find.text('3/3 · 全部完成'), findsOneWidget);
+      expect(find.byIcon(AppIcons.success), findsOneWidget);
       expect(_dockHeight(tester), DockMetrics.height + DockMetrics.gap);
     });
 

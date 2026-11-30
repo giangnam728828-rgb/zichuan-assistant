@@ -116,7 +116,12 @@ class _TodoBarState extends State<TodoBar> {
         onTap: _toggle,
         customBorder: const RoundedSuperellipseBorder(borderRadius: DockMetrics.shape),
         child: DockRow(
-          leading: DockGlyph.icon(AppIcons.todo, color: colors.onSurfaceVariant),
+          // 全部完成时换成对勾 + 成功色（V5.0.2 · P1 · 2.1）：
+          // 收起态一眼就知道「8/8 全部完成」，不再只是一个中性清单图标。
+          leading: DockGlyph.icon(
+            s.allDone ? AppIcons.success : AppIcons.todo,
+            color: s.allDone ? dsh.success : colors.onSurfaceVariant,
+          ),
           content: _Line(summary: s),
           accessory: DockProgressLine(fraction: s.fraction),
           trailing: DockGlyph(
