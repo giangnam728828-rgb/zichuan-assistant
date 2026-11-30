@@ -77,4 +77,14 @@ class RuntimeUpgradePreflightTest {
         assertNull(preflight(next()))
         assertTrue(File(base, "home.carry/workspace/project").isFile)
     }
+
+    @Test fun anythingItCannotReadIsLeftToTheRealPath() {
+        // A repair install still has to run: the shortcut may not invent a refusal
+        // for a manifest or an installed tree it cannot parse.
+        installed(id = oldId)
+        assertNull(preflight(JSONObject()))
+        File(base, "rootfs/etc/dsh-app/runtime.json").delete()
+        assertNull(preflight(next(approved = listOf(oldId))))
+        assertEquals("old", File(base, "rootfs.version").readText())
+    }
 }

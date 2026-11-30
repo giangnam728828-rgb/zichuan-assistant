@@ -205,10 +205,10 @@ class RuntimeUpgradeCompatibilityTest {
     }
 
     @Test fun reverseMigrationIsNotImpliedByTheForwardRecord() {
-        // The 2.3.0 engine approves nothing newer; a forward record never works backwards.
-        reviewedMigration()
+        // The record says "old may become new". It must never let new be replaced
+        // by old: an older APK carries no whitelist and a downgrade is not a migration.
+        installed()                       // the installed system is already newId
         next.getJSONObject("upgrade").put("baseId", oldId)
-        next.getJSONObject("upgrade").put("compatibleFromBaseIds", JSONArray())
         write("staging/etc/dsh-app/runtime.json", next.toString())
         rejected("base")
     }

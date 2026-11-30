@@ -94,7 +94,8 @@ internal fun checkEngineCompatibility(
  * Read-only form of the same checks, run before a 550 MB extraction instead of
  * after it. It only looks at an already installed runtime; first installs,
  * interrupted transactions and unmarked trees are left to the real path, which
- * also owns every write.
+ * also owns every write. Anything it cannot parse is left to that path too, so a
+ * recoverable install can never be turned into a failure by the shortcut.
  */
 internal fun preflightEngineCompatibility(
     baseDir: File, raw: JSONObject, abi: String, onLog: (String) -> Unit = {},
@@ -111,9 +112,16 @@ internal fun preflightEngineCompatibility(
         throw RuntimeUpgradeBlocked("base")
     }
 
-    val next = parseUpgrade(raw)
-    val base = if (raw.has("baseCompatibility")) parseBaseCompatibility(raw) else null
-    val previous = readRuntimeInfo(rootfs)
+    // Preflight is an optimisation, never a new gate: if anything here cannot be
+    // read, the authoritative path below decides. Only a positively proven
+    // incompatibility (base / ABI / Ubuntu / Python / baseId) may stop the install
+    // here, because that refusal is exactly what the real path would produce --
+    // it just happens before a 554 MB extraction instead of after it.
+    val next = try { parseUpgrade(raw) } catch (_: RuntimeUpgradeBlocked) { return null }
+    val base = if (raw.has("baseCompatibility")) {
+        try { parseBaseCompatibility(raw) } catch (_: RuntimeUpgradeBlocked) { return null }
+    } else null
+    val previous = try { readRuntimeInfo(rootfs) } catch (_: RuntimeUpgradeBlocked) { return null }
     if (previous.optString("abi") != abi) {
         reject("abi is ${previous.optString("abi")}, expected $abi")
     }
@@ -126,7 +134,7 @@ internal fun preflightEngineCompatibility(
         reject("installed Python digest differs from the base this engine was built for ($expectedPython)")
     }
     if (previous.has("upgrade")) {
-        val previousBaseId = parseUpgrade(previous).baseId
+        val previousBaseId = try { parseUpgrade(previous).baseId } catch (_: RuntimeUpgradeBlocked) { return null }
         if (previousBaseId != next.baseId) {
             if (!approvedTransition(previousBaseId, next, base, rootfs, installed, onLog)) {
                 reject("baseId $previousBaseId is not an approved predecessor of ${next.baseId}")
