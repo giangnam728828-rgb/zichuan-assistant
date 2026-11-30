@@ -1502,8 +1502,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         // 只有「在等、且一个字都没到」才轮到那行真实等待状态。
         final thinking = live && activity?.phase == CollabActivityPhase.thinking;
         final waitingOnly = thinking && reasoning.trim().isEmpty;
+        // 重试时（attempt > 1）即使还没到正文，也要讲清「第一次超时，正在重试」。
+        final retrying = activity?.isRetry ?? false;
         final (statusText, color) = live
-            ? (waitingOnly ? null : activity?.label, Theme.of(context).colorScheme.primary)
+            ? ((waitingOnly && !retrying) ? null : activity?.label, Theme.of(context).colorScheme.primary)
             : seatStatus(run, seat, Theme.of(context).colorScheme);
         final text = live && (activity?.text.trim().isNotEmpty ?? false) ? activity!.text : (state.best ?? '');
         final brand = brandOf(seat.provider, seat.model);

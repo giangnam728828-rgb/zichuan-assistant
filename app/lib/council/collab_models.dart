@@ -216,6 +216,8 @@ final class CollabActivity {
     this.tools = const [],
     this.at,
     this.startedAt,
+    this.attempt = 1,
+    this.totalAttempts = 1,
   });
 
   final CollabActivityPhase phase;
@@ -268,18 +270,34 @@ final class CollabActivity {
     return ms < 0 ? 0 : ms ~/ 1000;
   }
 
+  /// 这是这一轮的第几次尝试（1 起）。
+  final int attempt;
+
+  /// 这一轮最多试几次（一次失败后重试一次 = 2）。
+  final int totalAttempts;
+
+  /// 正在重试（不是第一次尝试）。用来把「模型突然又开始思考」说成
+  /// 「第一次超时，正在重试」，而不是看起来像忘了上文从头再来（V5.0.2 · P1 · 6）。
+  bool get isRetry => attempt > 1;
+
   bool get isActive => phase != CollabActivityPhase.done && phase != CollabActivityPhase.failed;
 
   /// 界面上的那一句话。
-  String get label => switch (phase) {
-    CollabActivityPhase.thinking => '正在思考…',
-    CollabActivityPhase.tool => toolName.isEmpty
-        ? (detail.isEmpty ? '正在调用工具…' : '正在用 $detail…')
-        : (toolStatus.isEmpty ? '正在用 $toolName…' : '$toolName · $toolStatus'),
-    CollabActivityPhase.replying => '正在回答…',
-    CollabActivityPhase.done => '已完成',
-    CollabActivityPhase.failed => '这一轮没跑完',
-  };
+  String get label {
+    // 真正超时重试时先讲清「这是重试」，再接阶段本身；累计等待秒数由
+    // 等待行单独报，这里只负责说明当前尝试。
+    final retry = isRetry ? '第一次请求超时，正在重试（$attempt/$totalAttempts）' : null;
+    final base = switch (phase) {
+      CollabActivityPhase.thinking => '正在思考…',
+      CollabActivityPhase.tool => toolName.isEmpty
+          ? (detail.isEmpty ? '正在调用工具…' : '正在用 $detail…')
+          : (toolStatus.isEmpty ? '正在用 $toolName…' : '$toolName · $toolStatus'),
+      CollabActivityPhase.replying => '正在回答…',
+      CollabActivityPhase.done => '已完成',
+      CollabActivityPhase.failed => '这一轮没跑完',
+    };
+    return retry == null ? base : '$retry · $base';
+  }
 
   CollabActivity copyWith({
     CollabActivityPhase? phase,
@@ -293,6 +311,8 @@ final class CollabActivity {
     String? toolStatus,
     DateTime? at,
     DateTime? startedAt,
+    int? attempt,
+    int? totalAttempts,
   }) {
     return CollabActivity(
       phase: phase ?? this.phase,
@@ -306,6 +326,8 @@ final class CollabActivity {
       toolStatus: toolStatus ?? this.toolStatus,
       at: at ?? this.at,
       startedAt: startedAt ?? this.startedAt,
+      attempt: attempt ?? this.attempt,
+      totalAttempts: totalAttempts ?? this.totalAttempts,
     );
   }
 }

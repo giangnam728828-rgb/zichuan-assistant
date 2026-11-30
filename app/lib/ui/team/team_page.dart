@@ -1380,7 +1380,9 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       name: mate?.name ?? '队友',
       model: mate == null ? null : '${brandLabel(brand)} · ${shortModelName(mate.model)}',
       text: activity.text,
-      status: waitingOnly ? null : activity.label,
+      // 重试时（attempt > 1）即使还没到正文，也要讲清「第一次超时，正在重试」，
+      // 不能只给一行等待秒数（V5.0.2 · P1 · 6）。
+      status: (waitingOnly && !activity.isRetry) ? null : activity.label,
       statusColor: Theme.of(context).colorScheme.primary,
       streaming: true,
       thinking: thinking,

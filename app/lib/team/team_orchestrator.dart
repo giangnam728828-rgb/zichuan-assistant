@@ -1148,6 +1148,9 @@ final class TeamOrchestrator {
     final prompt = promptOverride ?? _prompt(snapshot, mate, intent: intent);
     var sessionId = snapshot.sessions[mate.id];
     String? lastError;
+    // 这一轮的总起点：重试也传同一个，等待秒数累计而不是每试一次归零
+    // （V5.0.2 · P1 · 6）。
+    final turnStart = _clock();
     for (var attempt = 1; attempt <= 2; attempt++) {
       if (_aborted.contains(teamId)) return null;
       String? registered;
@@ -1194,6 +1197,9 @@ final class TeamOrchestrator {
           attachments: snapshot.sessions[mate.id] == null ? attachments : const [],
           onActivity: (activity) => _setActivity(teamId, mate.id, activity),
           onTrace: (activity) => trace = activity,
+          startedAt: turnStart,
+          attempt: attempt,
+          totalAttempts: 2,
         );
         if (_aborted.contains(teamId)) return null;
         final text = outcome.text.trim();

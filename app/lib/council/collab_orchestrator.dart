@@ -677,6 +677,9 @@ final class CollabOrchestrator {
   Future<TurnOutcome> _runSeat(String runId, SeatSpec seat, String prompt) async {
     var attempts = 0;
     var last = const TurnOutcome(kind: TurnKind.failed, error: '没有结果');
+    // 这一轮的总起点：重试时也传同一个，界面「已等待 N 秒」才累计
+    // 而不是每试一次归零（V5.0.2 · P1 · 6）。
+    final turnStart = _clock();
     while (attempts < 2) {
       // 会话被删了：不再重试，也不再落盘。
       if (_forgetting.contains(runId)) return const TurnOutcome(kind: TurnKind.aborted, error: '已删除');
@@ -740,6 +743,9 @@ final class CollabOrchestrator {
           attachments: state.sessionId == null ? (_runAttachments[runId] ?? const []) : const [],
           onActivity: (activity) => _setSeatActivity(runId, seat.id, activity),
           onTrace: (activity) => trace = activity,
+          startedAt: turnStart,
+          attempt: attempts,
+          totalAttempts: 2,
         );
         last = outcome;
         await _update(runId, (r) {

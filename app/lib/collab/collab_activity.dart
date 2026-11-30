@@ -54,8 +54,14 @@ Future<TurnOutcome> runTurnObserved({
   List<CollabAttachment> attachments = const [],
   Duration throttle = collabActivityThrottle,
   void Function(CollabActivity activity)? onTrace,
+  DateTime? startedAt,
+  int attempt = 1,
+  int totalAttempts = 1,
 }) async {
   final now = DateTime.now();
+  // 这一轮的总起点：重试时由调用方把同一次请求的第一次起点传进来，
+  // 「已等待 N 秒」才累计而不是每试一次归零（V5.0.2 · P1 · 6）。
+  final turnStart = startedAt ?? now;
   final streaming = driver is CollabStreamingDriver ? driver as CollabStreamingDriver : null;
   if (streaming == null) {
     final outcome = await driver.runTurn(sessionId, text, timeout: timeout, attachments: attachments);
@@ -63,7 +69,9 @@ Future<TurnOutcome> runTurnObserved({
       phase: outcome.isCompleted ? CollabActivityPhase.done : CollabActivityPhase.failed,
       text: outcome.text,
       at: now,
-      startedAt: now,
+      startedAt: turnStart,
+      attempt: attempt,
+      totalAttempts: totalAttempts,
     );
     onActivity(activity);
     onTrace?.call(activity);
@@ -97,7 +105,9 @@ Future<TurnOutcome> runTurnObserved({
     toolName: toolName,
     toolStatus: toolStatus,
     at: DateTime.now(),
-    startedAt: now,
+    startedAt: turnStart, // 跨重试累计的起点，不是每次调用重新计时
+    attempt: attempt,
+    totalAttempts: totalAttempts,
   );
 
   /// 立即发一次：低频状态与收尾走这里，同时把挂着的尾随刷新撤掉。
