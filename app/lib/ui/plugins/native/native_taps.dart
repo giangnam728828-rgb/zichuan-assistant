@@ -756,7 +756,9 @@ Future<void> _runEffect(
 Future<void> runUiAction(BuildContext context, WidgetRef ref, UiAction action) async {
   HapticFeedback.selectionClick();
   final composer = NativeComposerScope.maybeOf(context);
-  final sessionId = composer?.sessionId ?? ref.read(currentSessionProvider);
+  // 协作输入框接管时，动作只能落在它自己的会话上：这一位还没开会话就提示
+  // 「先打开对话」，绝不静默回落到普通聊天的父会话（V5.0.3 · P0 · 3.3）。
+  final sessionId = composer != null ? composer.sessionId : ref.read(currentSessionProvider);
   switch (action) {
     case UiSendAction(:final text):
       insertIntoComposer(context, ref, text, sessionId: sessionId, composer: composer);
