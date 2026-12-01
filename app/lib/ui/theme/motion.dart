@@ -148,7 +148,11 @@ abstract final class AppMotion {
   static const page = Duration(milliseconds: 300);
 
   /// 二级页推入 / 推出(iOS 式水平推入)。
-  static const push = Duration(milliseconds: 300);
+  ///
+  /// V5.0.5 · P1 · 11：收进 180–240 的统一区间（和标签 200ms、模式 240ms
+  /// 同一档），推入不再比页面内的内容切换慢一拍。卡片长出来的灵动档仍用
+  /// [pushFluid]：它要走的路更远。
+  static const push = Duration(milliseconds: 240);
 
   /// 灵动档的二级页:卡片展开成页面要走得更远。
   static const pushFluid = Duration(milliseconds: 360);

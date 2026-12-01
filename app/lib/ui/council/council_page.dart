@@ -23,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../collab/collab_approval_banner.dart';
 import '../../collab/collab_context_pack.dart';
+import '../../collab/collab_frame_updates.dart';
 import '../../collab/collab_task_context.dart';
 import '../../collab/github_delivery.dart';
 import '../../collab/collab_approvals.dart';
@@ -136,6 +137,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   /// 已经呈现过的回合：切回旧会话时不再重播每条消息的进场。
   final _seenTurns = <String>{};
 
+  /// 恢复代次：换会话/换连接后，上一轮还在读盘的历史结果必须作废。
+  int _loadSerial = 0;
+
   /// 本轮正在执行（本页自己发起的，或切回来时仍在跑的回合）。
   bool _running = false;
 
@@ -191,7 +195,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     }
     _timers.clear();
     _sub?.cancel();
-    _paint?.cancel();
+    _runFrames.dispose();
     _waitTicker?.cancel();
     _inbox?.dispose();
     if (_ownsDraft) _draft.dispose();
@@ -363,9 +367,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       // 用 _limit 而不是 Future.timeout：页面销毁时计时器一起取消，测试不会
       // 报「Timer still pending」，登记本身仍走应用级容器完成。
       unawaited(
-        _limit(_registerPastSessions(orchestrator), const Duration(seconds: 6))
-            .then<void>((_) {})
-            .catchError((Object error) => _trace('registerPastSessions', watch, error)),
+        _limit(
+          _registerPastSessions(orchestrator),
+          const Duration(seconds: 6),
+        ).then<void>((_) {}).catchError((Object error) => _trace('registerPastSessions', watch, error)),
       );
 
       // 深链只带 runId：找回它所属的会话（可能需要编排器读运行记录）。
@@ -520,29 +525,57 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       }
     }
     active ??= conversation.turns.isEmpty ? null : conversation.turns.last;
+
+    // 1. 当前回合优先：内存里已经有这一轮（切走再切回来、后台仍在跑）就
+    //    当场画出来，连一次 await 都不做；没有才给 2 秒读盘窗口。
+    var live = false;
     if (active != null) {
       _seenTurns.add(active.runId);
-      final live =
-          orchestrator.peek(active.runId) ??
-          await _limit<CollabRun?>(orchestrator.snapshot(active.runId), const Duration(seconds: 2));
-      if (live != null && mounted) {
-        setState(() {
-          _runs[live.id] = live;
-          if (!live.phase.isTerminal) _running = true;
-        });
+      var snapshot = orchestrator.peek(active.runId);
+      if (snapshot == null) {
+        snapshot = await _limit<CollabRun?>(orchestrator.snapshot(active.runId), const Duration(seconds: 2));
+      }
+      if (!mounted) return;
+      if (snapshot != null) {
+        _runs[snapshot.id] = snapshot;
+        live = !snapshot.phase.isTerminal;
+        setState(() {});
         _settleScroll();
       }
     }
-    var live = false;
+
+    // 2. 还没跑完的回合立刻接上驱动：不等历史读完，也不重复起第二条驱动
+    //    （orchestrator.resume 有 _driving 守卫）。
     for (final turn in conversation.turns) {
-      if (turn.runId == active?.runId) {
-        final current = _runs[turn.runId];
-        if (current != null && !current.phase.isTerminal) live = true;
+      if (!turn.running) continue;
+      unawaited(orchestrator.resume(turn.runId));
+      live = true;
+    }
+    if (live && mounted) setState(() => _running = true);
+
+    // 3. 历史回合全部放到后台：逐条读盘不能挡住当前回合首屏，也不能一条
+    //    接一条地把页面卡住（V5.0.5 · P0 · 7.2）。
+    final serial = ++_loadSerial;
+    unawaited(_loadHistoryTurns(conversation, active, serial));
+  }
+
+  /// 历史回合的后台补齐：每读完一条只更新那一条，不回滚当前回合。
+  Future<void> _loadHistoryTurns(CouncilConversation conversation, CouncilTurn? active, int serial) async {
+    final orchestrator = _orchestrator;
+    if (orchestrator == null) return;
+    var live = _running;
+    bool stale() => !mounted || serial != _loadSerial || _conversation == null || _conversation!.id != conversation.id;
+    for (final turn in conversation.turns) {
+      if (stale()) return;
+      if (turn.runId == active?.runId) continue;
+      if (_runs.containsKey(turn.runId)) {
+        _seenTurns.add(turn.runId);
         continue;
       }
       _seenTurns.add(turn.runId);
       // snapshot 先看内存：切回来时还在跑的席位、流式正文都在。
       final run = await orchestrator.snapshot(turn.runId);
+      if (stale()) return;
       if (run == null) continue;
       if (run.phase.isTerminal) {
         // 视图不在的时候跑完了：把终态写回会话记录，历史里不会一直挂「运行中」。
@@ -550,14 +583,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       } else {
         live = true;
       }
-      if (mounted) setState(() => _runs[run.id] = run);
+      setState(() => _runs[run.id] = run);
     }
     // 视图退出前发起的任务还在跑：回来时输入栏仍是停止态，不能重复提交。
     if (live && mounted) setState(() => _running = true);
-    final unfinished = conversation.turns.where((turn) => turn.running);
-    for (final turn in unfinished) {
-      unawaited(orchestrator.resume(turn.runId));
-    }
     // 恢复旧会话：本来就贴着底才停在最新一轮；用户停在历史里就别拽他。
     _settleScroll();
   }
@@ -625,25 +654,18 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     return _orchestrator = created;
   }
 
-  /// 待上屏的最新快照与合并定时器（32ms ≈ 30fps，肉眼仍是连续流式）。
-  CollabRun? _pendingRun;
-  Timer? _paint;
+  /// 帧同步上屏：同一帧内多少条 delta 都只重建一次（V5.0.5 · P0 · 4）。
+  ///
+  /// 以前这里还有一层 32ms Timer，和数据层的 40ms 叠成两层固定节流；现在
+  /// 只有这一层，而且挂在屏幕帧上，120Hz 设备可以每帧更新。
+  late final FrameCoalescer<CollabRun> _runFrames = FrameCoalescer<CollabRun>(onFlush: _flushRun);
 
-  void _pushRun(CollabRun run) {
-    _pendingRun = run;
-    if (run.phase.isTerminal) {
-      _flushRun();
-      return;
-    }
-    _paint ??= Timer(const Duration(milliseconds: 32), _flushRun);
+  void _pushRun(CollabRun run, {bool immediate = false}) {
+    _runFrames.push(run, immediate: immediate || run.phase.isTerminal);
   }
 
-  void _flushRun() {
-    _paint?.cancel();
-    _paint = null;
-    final run = _pendingRun;
-    _pendingRun = null;
-    if (!mounted || run == null) return;
+  void _flushRun(CollabRun run) {
+    if (!mounted) return;
     setState(() {
       _runs[run.id] = run;
       if (run.phase.isTerminal) {
@@ -651,6 +673,32 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         _stopping = false;
       }
     });
+  }
+
+  /// 这一份快照要不要绕开帧合并、立刻上屏。
+  ///
+  /// 终态、阶段变化、席位跑完/失败、工具从「执行中」落到完成/失败：这些是
+  /// 低频但用户正在盯着的状态，不能等普通增量的下一帧窗口。
+  bool _needsImmediate(CollabRun? before, CollabRun run) {
+    if (before == null) return true;
+    if (run.phase.isTerminal || before.phase != run.phase) return true;
+    for (final seat in run.spec.seats) {
+      final was = before.seatOf(seat.id).status;
+      final now = run.seatOf(seat.id).status;
+      if (was != now && now != SeatStatus.running) return true;
+    }
+    for (final entry in run.activity.entries) {
+      final previous = before.activity[entry.key];
+      if (previous == null) {
+        if (entry.value.tools.isNotEmpty) return true;
+        continue;
+      }
+      final was = {for (final step in previous.tools) step.id: step.status};
+      for (final step in entry.value.tools) {
+        if (was[step.id] == CollabToolStatus.calling && step.status != CollabToolStatus.calling) return true;
+      }
+    }
+    return false;
   }
 
   void _listen() {
@@ -669,9 +717,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       _syncTurn(run);
       _rememberSeatSessions(run);
       _armWaitTicker();
-      // 正文/思考是逐 delta 来的：把 UI 刷新合并到 ~30ms 一帧（任务书 6.2），
-      // 否则每个 token 都要重建整个时间线。终态立即刷，状态不会落后。
-      _pushRun(run);
+      // 正文/思考是逐 delta 来的：交给帧同步合并器，一帧最多重建一次；
+      // 终态、席位结束、工具结束立即上屏。
+      _pushRun(run, immediate: _needsImmediate(_runs[run.id], run));
     });
   }
 

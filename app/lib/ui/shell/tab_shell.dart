@@ -346,9 +346,9 @@ class _TabShellState extends ConsumerState<TabShell> with TickerProviderStateMix
             child: BottomNav(
               reveal: _reveal,
               compact: compact,
-              // 对话页保留整块玻璃底板；其他根页只留图标与文字这一条
-              // （V5.0.4 · P1 · 4）。
-              bare: tab != RootTab.chat,
+              // 四个根页统一：底部只有一个圆角矩形导航模块。任务 / 工具 /
+              // 设置不再走 bare（那会把模块本身的玻璃底板也去掉，只剩几个
+              // 漂浮图标）；对话页本轮冻结，保持原样（V5.0.5 · P1 · 10）。
               onReselect: widget.onReselect,
             ),
           ),

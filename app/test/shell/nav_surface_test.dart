@@ -1,8 +1,11 @@
-// V5.0.4 · P1 · 4：非对话页的底部导航只留图标与文字，不再垫一整块玻璃。
+// V5.0.5 · P1 · 10：非对话页的底部导航也只保留一个圆角矩形模块。
 //
-// 对话页完全保留原来的 chrome 玻璃（填充、描边、投影）。其余三个根标签
-// 用同一颗 BottomNav 的 bare 样式：没有底板，但高度、触控区、角标、
-// 选中指示器都还在。
+// V5.0.4 曾经把任务 / 工具 / 设置页的导航传成 `bare: true`：那个参数的语义
+// 是「不画玻璃底板」，结果把导航自己的圆角矩形表面也一起删掉了，只剩四个
+// 漂浮图标。这一轮恢复非对话页导航的玻璃表面，同时保证：
+// - 模块仍然只有一个（没有在导航外面再垫一层色板/卡片）；
+// - 高度、触控区、四个标签、选中指示器都还在；
+// - 对话页完全不变（本轮冻结）。
 
 import 'package:dsh_app/ui/shell/bottom_nav.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
@@ -20,9 +23,7 @@ import 'adaptive/support.dart';
 
 ProviderContainer _c(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
 
-GlassSurface _surface(WidgetTester tester) => tester.widget<GlassSurface>(
-  find.descendant(of: find.byType(BottomNav), matching: find.byType(GlassSurface)).first,
-);
+Finder _surfaces() => find.descendant(of: find.byType(BottomNav), matching: find.byType(GlassSurface));
 
 void main() {
   setUpAll(loadTestFonts);
@@ -32,19 +33,8 @@ void main() {
   });
   tearDown(thawClocks);
 
-  testWidgets('对话页：导航保留原有玻璃底板', (tester) async {
-    useWindow(tester, const Size(390, 844));
-    mockClipboard(tester);
-    await tester.pumpWidget(homeApp());
-    await pumpFrames(tester, 8);
-
-    expect(_c(tester).read(rootTabProvider), RootTab.chat);
-    expect(_surface(tester).bare, isFalse, reason: '对话页的导航材质本轮冻结，保持原样');
-    expect(_surface(tester).tier, GlassTier.chrome);
-  });
-
-  for (final tab in [RootTab.tasks, RootTab.tools, RootTab.settings]) {
-    testWidgets('${tab.name} 页：导航只有图标和文字，没有底板', (tester) async {
+  for (final tab in RootTab.values) {
+    testWidgets('${tab.name} 页：底部只有一个圆角矩形导航模块', (tester) async {
       useWindow(tester, const Size(390, 844));
       mockClipboard(tester);
       await tester.pumpWidget(homeApp());
@@ -54,16 +44,15 @@ void main() {
       await pumpFrames(tester, 8);
       expect(_c(tester).read(rootTabProvider), tab);
 
-      expect(_surface(tester).bare, isTrue, reason: '非对话页不要整块玻璃底色');
+      // 只有一个表面：非对话页不能只剩图标，也不能在外面再套第二张大卡片。
+      expect(_surfaces(), findsOneWidget, reason: '导航模块本身必须存在，且只能有一个');
+      final surface = tester.widget<GlassSurface>(_surfaces());
+      expect(surface.bare, isFalse, reason: '${tab.name} 页的导航需要自己的玻璃表面');
+      expect(surface.tier, GlassTier.chrome);
 
-      // 高度与触控区不变：玻璃本体仍是 56dp，单个标签至少 48dp。
-      final glass = tester.getSize(
-        find.descendant(of: find.byType(BottomNav), matching: find.byType(GlassSurface)).first,
-      );
+      final glass = tester.getSize(_surfaces());
       expect(glass.height, ShellMetrics.navHeight);
-      final target = tester.getSize(
-        find.descendant(of: find.byType(BottomNav), matching: find.byType(InkWell)).first,
-      );
+      final target = tester.getSize(find.descendant(of: find.byType(BottomNav), matching: find.byType(InkWell)).first);
       expect(target.height, greaterThanOrEqualTo(ShellMetrics.minTapTarget));
 
       // 四个标签文字都在（图标 + 文字这一条完整保留）。
@@ -72,4 +61,17 @@ void main() {
       }
     });
   }
+
+  testWidgets('对话页：导航材质与高度保持原样（本轮冻结）', (tester) async {
+    useWindow(tester, const Size(390, 844));
+    mockClipboard(tester);
+    await tester.pumpWidget(homeApp());
+    await pumpFrames(tester, 8);
+
+    expect(_c(tester).read(rootTabProvider), RootTab.chat);
+    final surface = tester.widget<GlassSurface>(_surfaces());
+    expect(surface.bare, isFalse);
+    expect(surface.tier, GlassTier.chrome);
+    expect(tester.getSize(_surfaces()).height, ShellMetrics.navHeight);
+  });
 }

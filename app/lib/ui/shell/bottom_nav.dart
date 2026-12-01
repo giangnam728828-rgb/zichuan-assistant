@@ -57,7 +57,6 @@ class BottomNav extends ConsumerWidget {
     super.key,
     required this.reveal,
     required this.compact,
-    this.bare = false,
     this.onReselect,
   });
 
@@ -66,12 +65,6 @@ class BottomNav extends ConsumerWidget {
 
   /// 手机横屏等矮窗口：只保留图标。
   final bool compact;
-
-  /// 只留「图标 + 文字 + 选中指示器」这一条，不画玻璃底板。
-  ///
-  /// 任务 / 工具 / 设置页用（V5.0.4 · P1 · 4）：整块 chrome 玻璃的填充、
-  /// 描边和投影在非对话页像导航之外又多了一块底色。对话页保持原样。
-  final bool bare;
 
   /// 重复点击当前标签。
   final void Function(RootTab tab)? onReselect;
@@ -120,7 +113,6 @@ class BottomNav extends ConsumerWidget {
               height: ShellMetrics.navHeight,
               child: GlassSurface(
                 tier: GlassTier.chrome,
-                bare: bare,
                 borderRadius: const BorderRadius.all(Radius.circular(AppShape.float)),
                 // 上下 4 + 触控 48 = 56（[ShellMetrics.navHeight] 同一个公式）。
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: ShellMetrics.navPadding),

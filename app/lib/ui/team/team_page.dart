@@ -23,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../collab/collab_approval_banner.dart';
 import '../../collab/collab_context_pack.dart';
+import '../../collab/collab_frame_updates.dart';
 import '../../collab/collab_task_context.dart';
 import '../../collab/github_delivery.dart';
 import '../../collab/collab_approvals.dart';
@@ -177,7 +178,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     _timers.clear();
     _waitTicker?.cancel();
     _sub?.cancel();
-    _paint?.cancel();
+    _teamFrames.dispose();
     _inbox?.dispose();
     if (_ownsDraft) _draft.dispose();
     super.dispose();
@@ -338,9 +339,10 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       // 用 _limit 而不是 Future.timeout：页面销毁时计时器一起取消，测试不会
       // 报「Timer still pending」，登记本身仍走应用级容器完成。
       unawaited(
-        _limit(_registerPastSessions(orchestrator), const Duration(seconds: 6))
-            .then<void>((_) {})
-            .catchError((Object error) => _trace('registerPastSessions', watch, error)),
+        _limit(
+          _registerPastSessions(orchestrator),
+          const Duration(seconds: 6),
+        ).then<void>((_) {}).catchError((Object error) => _trace('registerPastSessions', watch, error)),
       );
       // 让编排器认一遍当前团队：擦掉上次进程留下的「在跑」残影、接上定时唤醒。
       final team = _team;
@@ -391,32 +393,44 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       _lastBeatAt = DateTime.now();
       _invalidateHistory();
       _armWaitTicker();
-      _syncTaskProgress(state);
-      // 与议会同一条规则：逐 delta 的事件合并到 ~30ms 一帧再上屏；
-      // 终态（全部完成/失败）立即刷，状态徽标不会慢半拍。
-      _pushTeam(state);
+      _syncTaskProgressThrottled(state);
+      // 与议会同一条规则：逐 delta 的事件交给帧同步合并器，同一帧只重建
+      // 一次；全部结束、阶段变化、新消息立即上屏（V5.0.5 · P0 · 4）。
+      _pushTeam(state, immediate: _teamNeedsImmediate(_team, state));
     });
   }
 
-  TeamState? _pendingTeam;
-  Timer? _paint;
+  /// 帧同步上屏：唯一的一层合并，不再有固定 Timer。
+  late final FrameCoalescer<TeamState> _teamFrames = FrameCoalescer<TeamState>(onFlush: _flushTeam);
 
-  void _pushTeam(TeamState state) {
-    _pendingTeam = state;
-    if (state.running.isEmpty) {
-      _flushTeam();
-      return;
-    }
-    _paint ??= Timer(const Duration(milliseconds: 32), _flushTeam);
+  void _pushTeam(TeamState state, {bool immediate = false}) {
+    _teamFrames.push(state, immediate: immediate || state.running.isEmpty);
   }
 
-  void _flushTeam() {
-    _paint?.cancel();
-    _paint = null;
-    final state = _pendingTeam;
-    _pendingTeam = null;
-    if (!mounted || state == null) return;
+  void _flushTeam(TeamState state) {
+    if (!mounted) return;
     setState(() => _team = state);
+  }
+
+  bool _teamNeedsImmediate(TeamState? before, TeamState now) {
+    if (before == null) return true;
+    if (now.running.isEmpty) return true;
+    if (before.run?.status != now.run?.status) return true;
+    if (before.messages.length != now.messages.length) return true;
+    return false;
+  }
+
+  /// 任务进度只在阶段/任务图真的变化时同步：逐 delta 都写一遍会让整个
+  /// 任务中心跟着每个 token 重建。
+  String? _lastTaskProgress;
+  void _syncTaskProgressThrottled(TeamState team) {
+    final run = team.run;
+    final signature =
+        '${team.running.length}|${run?.status.name}|'
+        '${run?.tasks.map((task) => '${task.id}:${task.status.name}').join(',')}';
+    if (signature == _lastTaskProgress) return;
+    _lastTaskProgress = signature;
+    _syncTaskProgress(team);
   }
 
   /// 把团队的任务图与运行状态写进任务上下文（落盘）。
