@@ -200,6 +200,7 @@ jobs:
         ./gradlew :app:testArm64DebugUnitTest \
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeUpgrade*' \
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeInstallerRecoveryTest' \
+          --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ActiveWorkLedgerTest' \
           --console=plain
 
     - name: Flutter analyze
