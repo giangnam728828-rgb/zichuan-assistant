@@ -7,6 +7,7 @@
 // 这里验证：后台期间的 inset 变化不参与判定；回前台只对账最终位置；
 // 阅读位置（中间 / 贴底）保持；键盘仍然开着时导航保持收起。
 
+import 'package:dsh_app/state/conversation_mode_state.dart' show ConversationMode, conversationModeProvider;
 import 'package:dsh_app/ui/chat/chat_list.dart';
 import 'package:dsh_app/ui/shell/bottom_nav.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
@@ -131,4 +132,25 @@ void main() {
     // 对账是直接落位：如果还在播 240ms 的展开动画，这一刻只会到一半。
     expect(_navOpacity(tester), greaterThan(0.8), reason: '回来只同步最终位置，不重播动画');
   });
+
+  testWidgets('议会模式下切出去再回来：页面不重建、不抛 Ref 错误、位置不变', (tester) async {
+    useWindow(tester, const Size(390, 700));
+    mockClipboard(tester);
+    await tester.pumpWidget(homeApp(session: 's1'));
+    await pumpFrames(tester, 8);
+    _c(tester).read(conversationModeProvider.notifier).setMode(ConversationMode.council);
+    await pumpFrames(tester, 10);
+    expect(tester.takeException(), isNull);
+
+    await _background(tester);
+    await _foreground(tester);
+    await tester.pump(const Duration(milliseconds: 260));
+    await pumpFrames(tester, 6);
+
+    expect(tester.takeException(), isNull, reason: '共享编排器的回调不能再碰已销毁页面的 ref');
+    expect(_c(tester).read(conversationModeProvider).mode, ConversationMode.council, reason: '回来还在议会');
+    expect(_navOpacity(tester), greaterThan(0.8));
+  });
 }
+
+ProviderContainer _c(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(HomeShell)));

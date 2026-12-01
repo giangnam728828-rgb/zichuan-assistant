@@ -5,9 +5,11 @@
 // 这里用一个**真实创建**的编排器验证：页面卸载后回调仍然有效，不再抛
 // 「Using "ref" when a widget is about to or has been unmounted is unsafe」。
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dsh_app/collab/collab_conversations.dart';
+import 'package:dsh_app/collab/collab_session_book.dart' show collabSessionBookProvider;
 import 'package:dsh_client/dsh_client.dart' show ModelCatalog, ModelInfo, ModelSelection, ProviderGroup, ReasoningEffort;
 import 'package:dsh_app/collab/collab_runtime.dart';
 import 'package:dsh_app/council/collab_models.dart';
@@ -131,5 +133,26 @@ void main() {
     );
     // 目录里没有这个模型：未知（null），不是「不支持」。
     expect(orchestrator.declaresReasoning!(unknown), isNull);
+
+    // 页面销毁之后编排器仍会开新会话：登记回调必须还能完成（走应用级容器），
+    // 不能再碰页面 ref，也不能把异常抛回给运行。这里不 await 写盘：登记表在
+    // 落盘前就把新条目放进了内存状态，widget 测试里正好能看到。
+    unawaited(
+      Future.sync(
+        () => orchestrator.onSession?.call((
+          sessionId: 'seat-session',
+          label: 'V41 Flash',
+          ownerId: 'run-after-dispose',
+          parentLabel: '页面已经关掉的议会',
+        )),
+      ),
+    );
+    await tester.pump();
+    expect(
+      container.read(collabSessionBookProvider).containsKey('seat-session'),
+      isTrue,
+      reason: '页面销毁不影响全局会话登记',
+    );
+    expect(tester.takeException(), isNull);
   });
 }

@@ -4,9 +4,11 @@
 // 页面销毁后它必须仍然有效，不能抛
 // 「Using "ref" when a widget is about to or has been unmounted is unsafe」。
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dsh_app/collab/collab_conversations.dart';
+import 'package:dsh_app/collab/collab_session_book.dart' show collabSessionBookProvider;
 import 'package:dsh_app/collab/collab_runtime.dart';
 import 'package:dsh_app/council/collab_models.dart';
 import 'package:dsh_app/state/models_state.dart';
@@ -129,5 +131,24 @@ void main() {
     );
     // 目录里没有这个模型：未知（null），不是「不支持」。
     expect(orchestrator.declaresReasoning!(unknown), isNull);
+
+    // 页面销毁后新会话仍要登记进全局登记表：走应用级容器，不碰页面 ref。
+    unawaited(
+      Future.sync(
+        () => orchestrator.onSession?.call((
+          sessionId: 'mate-session',
+          label: 'V41 Flash',
+          ownerId: 'run-after-dispose',
+          parentLabel: '页面已经关掉的团队',
+        )),
+      ),
+    );
+    await tester.pump();
+    expect(
+      container.read(collabSessionBookProvider).containsKey('mate-session'),
+      isTrue,
+      reason: '页面销毁不影响全局会话登记',
+    );
+    expect(tester.takeException(), isNull);
   });
 }
