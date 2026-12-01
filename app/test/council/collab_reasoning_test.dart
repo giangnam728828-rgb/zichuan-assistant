@@ -11,7 +11,6 @@
 import 'dart:math' as math;
 import 'dart:io';
 
-import 'package:dsh_app/collab/collab_activity.dart';
 import 'package:dsh_app/council/collab_models.dart';
 import 'package:dsh_app/council/collab_orchestrator.dart';
 import 'package:dsh_app/council/collab_store.dart';

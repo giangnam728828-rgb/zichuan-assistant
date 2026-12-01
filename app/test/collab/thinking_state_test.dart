@@ -91,7 +91,6 @@ void main() {
       text: '问题',
       timeout: const Duration(seconds: 5),
       onActivity: activities.add,
-      throttle: Duration.zero,
     );
 
     expect(outcome.isCompleted, isTrue);
@@ -117,7 +116,6 @@ void main() {
       text: '问题',
       timeout: const Duration(seconds: 5),
       onActivity: activities.add,
-      throttle: Duration.zero,
     );
     for (final activity in activities) {
       expect(activity.thoughtSummary, isEmpty);

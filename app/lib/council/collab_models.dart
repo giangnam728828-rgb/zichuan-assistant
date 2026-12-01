@@ -353,6 +353,13 @@ final class CollabReasoningReport {
     required this.reasoningChars,
     required this.activityReasoning,
     required this.persisted,
+    this.started = 0,
+    this.textDeltas = 0,
+    this.toolCalls = 0,
+    this.toolFailures = 0,
+    this.firstTextMs,
+    this.replacedFinalText = false,
+    this.persistedTools = false,
   });
 
   final String seatId;
@@ -383,6 +390,27 @@ final class CollabReasoningReport {
   /// 收尾后是否随席位落盘（历史重进还能看到）。
   final bool persisted;
 
+  // ---- V5.0.5 · P0 · 3.2：成员级完整链路计数（仍然只有次数，不含正文） ----
+
+  /// 收到几次 `AssistantStreamStarted`；0 表示 Host 根本没开始过流。
+  final int started;
+
+  /// 正文增量个数。
+  final int textDeltas;
+
+  /// 工具调用次数与失败次数。
+  final int toolCalls;
+  final int toolFailures;
+
+  /// 第一个正文增量距本轮开始的毫秒数；没收到为 null。
+  final int? firstTextMs;
+
+  /// 终稿是否替换了已经流出来的增量（正文被校准）。
+  final bool replacedFinalText;
+
+  /// 工具轨迹是否随席位落盘。
+  final bool persistedTools;
+
   /// 一行可粘日志的摘要：`reasoning[V4 Pro/deepseek effort=high ...]`。
   String get summary {
     final declared = switch (catalogDeclares) {
@@ -392,7 +420,10 @@ final class CollabReasoningReport {
     };
     return 'reasoning[$seatName/$provider:$model '
         'effort=${reasoningEffort ?? '-'} declared=$declared '
-        'deltas=$thoughtDeltas finalPart=$finalReasoningPart chars=$reasoningChars '
+        'started=$started text=$textDeltas deltas=$thoughtDeltas '
+        'finalPart=$finalReasoningPart chars=$reasoningChars '
+        'firstText=${firstTextMs ?? '-'}ms replaced=$replacedFinalText '
+        'tools=$toolCalls failed=$toolFailures toolsSaved=$persistedTools '
         'activity=$activityReasoning persisted=$persisted]';
   }
 }

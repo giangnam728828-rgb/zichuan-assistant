@@ -19,6 +19,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:dsh_client/dsh_client.dart';
 
@@ -90,6 +91,15 @@ abstract interface class CollabSessionDriver {
 /// 一轮进行中的真实事件（驱动能吐多少就吐多少，不编）。
 sealed class CollabTurnEvent {
   const CollabTurnEvent();
+}
+
+/// Host 真正开始了一次 assistant stream（`AssistantStreamStarted`）。
+///
+/// 与「阶段变成 thinking」区分开：thinking 也可能是本地等待/重试，只有这个
+/// 事件能证明模型这一次真的开始产出了（诊断与「正在思考」都据此更新）。
+final class CollabTurnStarted extends CollabTurnEvent {
+  const CollabTurnStarted(this.attemptId);
+  final String attemptId;
 }
 
 /// 进入某个阶段：思考 / 调工具 / 开始写正文。`detail` 是真实的工具名等。
@@ -224,7 +234,31 @@ class CollabStreamDiagnostics {
       'firstTextMs=$firstTextMs, replaced=$replaced, elapsedMs=$elapsedMs)';
 }
 
+/// 单个席位崩溃后，这一轮还能不能继续。
+enum _SeatCrash { recorded, runGone, storageBroken }
+
 class _Cancelled implements Exception {}
+
+/// 这次运行已经从本地删掉（或不在内存里）：不能再往下执行，也不能把它写回盘。
+final class _RunGone implements Exception {
+  const _RunGone(this.runId);
+  final String runId;
+
+  @override
+  String toString() => '运行已删除：$runId';
+}
+
+/// 状态落盘失败（磁盘满、权限、目录被移走…）。
+///
+/// 这时继续执行下一位只会让盘上的快照与真正跑过的席位各说一套，所以整轮
+/// 必须明确结束；不能把异常吞掉假装其他成员正常完成（V5.0.5 · P0 · 2.2）。
+final class _StorageUnavailable implements Exception {
+  const _StorageUnavailable(this.cause);
+  final Object cause;
+
+  @override
+  String toString() => '状态存储不可用：$cause';
+}
 
 /// 议会/团队的编排器。
 final class CollabOrchestrator {
@@ -369,16 +403,26 @@ final class CollabOrchestrator {
     _latest[run.id] = run;
     if (run.phase.isTerminal) return run;
     // 上次执行到一半被打断：running 的席位保留 sessionId，回到待执行。
-    final fixed = await _update(run.id, (current) {
-      var next = current;
-      for (final seat in current.spec.seats) {
-        final state = current.seatOf(seat.id);
-        if (state.status == SeatStatus.running) {
-          next = next.withSeat(seat.id, state.copyWith(status: SeatStatus.pending));
+    late final CollabRun fixed;
+    try {
+      fixed = await _update(run.id, (current) {
+        var next = current;
+        for (final seat in current.spec.seats) {
+          final state = current.seatOf(seat.id);
+          if (state.status == SeatStatus.running) {
+            next = next.withSeat(seat.id, state.copyWith(status: SeatStatus.pending));
+          }
         }
-      }
-      return next;
-    });
+        return next;
+      });
+    } on _RunGone {
+      // 读盘与落盘之间会话被删了：这里不再把它建回来。
+      return null;
+    } on _StorageUnavailable {
+      // 落盘失败时盘上仍是上一份完整快照，返回它让界面照实显示；
+      // 下一次 resume 还能再试，不要在这里抛给页面。
+      return run;
+    }
     _driveLater(fixed.id);
     return fixed;
   }
@@ -387,7 +431,14 @@ final class CollabOrchestrator {
   Future<void> cancel(String runId) async {
     final current = _latest[runId] ?? await _store.load(runId);
     if (current == null || current.phase.isTerminal) return;
-    await _update(runId, (r) => r.copyWith(cancelRequested: true));
+    try {
+      await _update(runId, (r) => r.copyWith(cancelRequested: true));
+    } on _RunGone {
+      return;
+    } on _StorageUnavailable {
+      // 取消标志写不进去：至少把正在飞的请求停掉，驱动循环会在下一次
+      // 状态更新失败时明确结束（不能假装已取消）。
+    }
     // 只停这次运行的席位：同一连接上可能还有别的议会在跑，不能一起掐掉。
     final sessions = <String>{
       for (final seat in current.spec.seats)
@@ -458,11 +509,17 @@ final class CollabOrchestrator {
   Future<CollabRun> _update(String runId, CollabRun Function(CollabRun current) mutate) {
     final task = _queue.then((_) async {
       // 会话已经删掉：这一笔不能再落盘，否则运行目录又会被建回来。
-      if (_forgotten.contains(runId)) throw StateError('运行已删除：$runId');
+      if (_forgotten.contains(runId)) throw _RunGone(runId);
       final current = _latest[runId] ?? await _store.load(runId);
-      if (current == null) throw StateError('运行不存在：$runId');
+      if (current == null) throw _RunGone(runId);
       final next = mutate(current).copyWith(updatedAt: _clock(), rev: current.rev + 1);
-      await _store.save(next);
+      try {
+        await _store.save(next);
+      } on Object catch (error) {
+        // 落盘失败与「这一位模型失败」是两件事：必须让驱动循环看见并终止，
+        // 不能当成普通席位异常继续跑下一位。
+        throw _StorageUnavailable(error);
+      }
       _latest[runId] = next;
       if (!_disposed && !_events.isClosed) _events.add(next);
       return next;
@@ -490,17 +547,34 @@ final class CollabOrchestrator {
     unawaited(
       _drive(runId)
           .catchError((Object e) async {
+            // 到这一步说明驱动循环里出现了没有归类的异常（编排器自身的问题）。
+            // 先尽量落盘；落不下也必须让内存里的这一轮明确失败——界面上
+            // 不能留一条永远「正在运行」的议会（V5.0.5 · P0 · 2.2 · 5）。
             try {
               final latest = await _store.load(runId);
               if (latest != null && !latest.phase.isTerminal) {
                 await _update(runId, (r) => r.copyWith(phase: CollabPhase.failed, failure: '内部错误：$e'));
               }
             } on Object {
-              // 落盘也失败：盘上是上一次完整快照，可再次 resume。
+              _failLocally(runId, '内部错误：$e');
             }
           })
           .whenComplete(() => _driving.remove(runId)),
     );
+  }
+
+  /// 盘已经写不进去时的最后一份内存状态：只广播，不再尝试落盘。
+  void _failLocally(String runId, String failure) {
+    final current = _latest[runId];
+    if (current == null || current.phase.isTerminal) return;
+    final next = current.copyWith(
+      phase: CollabPhase.failed,
+      failure: failure,
+      updatedAt: _clock(),
+      rev: current.rev + 1,
+    );
+    _latest[runId] = next;
+    if (!_disposed && !_events.isClosed) _events.add(next);
   }
 
   Future<void> _drive(String runId) async {
@@ -534,6 +608,17 @@ final class CollabOrchestrator {
       }
     } on _Cancelled {
       await _transition(runId, CollabPhase.cancelled);
+    } on _RunGone {
+      // 会话已删：安静收手，绝不把运行写回来。
+      return;
+    } on _StorageUnavailable catch (error) {
+      // 状态存储坏了：继续跑下去只会让「跑过的席位」与盘上快照对不上。
+      // 明确把这一轮标成失败（写不进去就只改内存），不假装其他成员正常。
+      try {
+        await _update(runId, (r) => r.copyWith(phase: CollabPhase.failed, failure: '$error'));
+      } on Object {
+        _failLocally(runId, '$error');
+      }
     }
   }
 
@@ -550,10 +635,13 @@ final class CollabOrchestrator {
     if (_require(runId).phase == CollabPhase.queued) {
       await _transition(runId, CollabPhase.round1);
     }
-    var run = _require(runId);
-    // 循证：第一轮只问权威席位（主席），其余席位到校验轮再上场。
-    final pending = run.spec.mode == CollabMode.evidence
-        ? [run.spec.chair]
+    final run = _require(runId);
+    final evidence = run.spec.mode == CollabMode.evidence;
+    // 循证：第一轮先问权威席位（主席），其余席位到校验轮再上场。
+    //
+    // 已答过的席位不再问一次：进程恢复后回到 round1 时，这里只补没跑完的。
+    final pending = evidence
+        ? [if (!run.seatOf(run.spec.chair.id).isUsable) run.spec.chair]
         : [
             for (final seat in run.spec.seats)
               if (!run.seatOf(seat.id).isUsable) seat,
@@ -570,6 +658,27 @@ final class CollabOrchestrator {
     );
     final latest = _require(runId);
     if (latest.cancelRequested) throw _Cancelled();
+
+    // 循证模式：主席回答之后，其余**每一位已配置并启用的成员**都必须真正
+    // 执行自己的校验或简短回应；不能因为这句话「不需要综合」就把整轮标成
+    // 完成（V5.0.5 · P0 · 2.1）。
+    //
+    // 校验轮本身就是「其余席位各自的 turn」，所以这里只负责把它排上；
+    // 真正的收尾（done / synthesizing / failed）在校验轮跑完之后决定。
+    if (evidence) {
+      final rest = [
+        for (final seat in latest.spec.seats)
+          if (seat.id != latest.spec.chair.id && !latest.seatOf(seat.id).isUsable) seat,
+      ];
+      if (rest.isEmpty) {
+        // 恢复场景：其余席位在上一进程已经跑过，直接按校验轮之后的状态收尾。
+        await _finishAfterVerify(runId);
+        return;
+      }
+      await _transition(runId, CollabPhase.verifying);
+      return;
+    }
+
     if (latest.answeredCount == 0) {
       // 整轮失败的原因按各席位的真实类别写（V5.0.3 · P0 · 2.1）：以前统一写
       // 「所有席位都没能给出答案」，用户看不出是拦截、缺凭据还是断网。
@@ -584,7 +693,7 @@ final class CollabOrchestrator {
     }
     final next = switch (latest.spec.mode) {
       CollabMode.deliberative => CollabPhase.reviewing,
-      CollabMode.evidence => CollabPhase.verifying,
+      CollabMode.evidence => CollabPhase.synthesizing, // 上面已提前返回
       CollabMode.quick => CollabPhase.synthesizing,
     };
     await _transition(runId, next);
@@ -594,13 +703,10 @@ final class CollabOrchestrator {
   // 校验轮（循证）：权威首答 + 其余席位校验补漏
 
   Future<void> _verify(String runId) async {
-    var run = _require(runId);
+    final run = _require(runId);
     final authority = run.spec.chair;
     final first = run.seatOf(authority.id).best;
-    if (first == null || first.isEmpty) {
-      await _transition(runId, CollabPhase.failed, failure: '权威席位没有给出首答');
-      return;
-    }
+    final social = !CouncilRequestRules.of(run.spec.question).synthesizes;
     final seats = [
       for (final seat in run.spec.seats)
         if (seat.id != authority.id && !run.seatOf(seat.id).isUsable) seat,
@@ -608,7 +714,12 @@ final class CollabOrchestrator {
     await _eachSeat(
       runId,
       seats,
-      (current, seat) => _verifyPrompt(current, seat, first),
+      // 主席没有给出首答（失败/超时）或这句只是问候：其余成员按正常问题
+      // 独立回答，而不是对着一份空首答「校验」。宁可各自说一句，也不能
+      // 把成员跳过去（V5.0.5 · P0 · 2.1 · 2/3）。
+      (current, seat) => (first == null || first.isEmpty || social)
+          ? _roundPrompt(current, seat)
+          : _verifyPrompt(current, seat, first),
       (seat, outcome) => _update(runId, (current) {
         if (outcome.kind != TurnKind.completed) return current;
         final state = current.seatOf(seat.id);
@@ -616,6 +727,21 @@ final class CollabOrchestrator {
       }),
     );
     if (_require(runId).cancelRequested) throw _Cancelled();
+    await _finishAfterVerify(runId);
+  }
+
+  /// 校验轮之后的收尾：没有可用答案才算整轮失败；社交轮到此结束；
+  /// 其余进入主席综合。
+  Future<void> _finishAfterVerify(String runId) async {
+    final latest = _require(runId);
+    if (latest.answeredCount == 0) {
+      await _transition(runId, CollabPhase.failed, failure: latest.roundFailureText);
+      return;
+    }
+    if (!CouncilRequestRules.of(latest.spec.question).synthesizes) {
+      await _transition(runId, CollabPhase.done);
+      return;
+    }
     await _transition(runId, CollabPhase.synthesizing);
   }
 
@@ -659,21 +785,43 @@ final class CollabOrchestrator {
       await _transition(runId, CollabPhase.failed, failure: '没有可综合的答案');
       return;
     }
-    final outcome = await _runSeat(runId, chair, _synthPrompt(run, answers));
-    switch (outcome.kind) {
-      case TurnKind.completed:
-        final verdict = outcome.text.trim();
-        final latest = _require(runId);
-        if (latest.cancelRequested) throw _Cancelled();
-        final withVerdict = await _update(runId, (r) => r.copyWith(verdict: verdict.isEmpty ? '（主席没有写出裁决）' : verdict));
-        // 裁决正文单独存一份可读的 Markdown，落好了才进终态。
-        await _store.writeVerdict(withVerdict);
-        await _transition(runId, CollabPhase.done);
-      case TurnKind.aborted:
-        throw _Cancelled();
-      case TurnKind.failed:
-        await _transition(runId, CollabPhase.failed, failure: '主席没能写出裁决：${outcome.failure.label}');
+    // 主席先写裁决；主席这一路失败（连接/额度/模型错误）时，换一位**有可用
+    // 答案的成员**再试一次，而不是把一场已经答完的议会整轮判失败。
+    // 这不是并发：仍然严格一位一位地跑。
+    final candidates = [
+      chair,
+      for (final seat in run.spec.seats)
+        if (seat.id != chair.id && run.seatOf(seat.id).isUsable) seat,
+    ];
+    CollabFailure? lastFailure;
+    for (final seat in candidates) {
+      if (_require(runId).cancelRequested) throw _Cancelled();
+      final outcome = await _runSeat(runId, seat, _synthPrompt(run, answers));
+      switch (outcome.kind) {
+        case TurnKind.completed:
+          final verdict = outcome.text.trim();
+          final latest = _require(runId);
+          if (latest.cancelRequested) throw _Cancelled();
+          final withVerdict = await _update(
+            runId,
+            (r) => r.copyWith(verdict: verdict.isEmpty ? '（${seat.displayName} 没有写出裁决）' : verdict),
+          );
+          // 裁决正文单独存一份可读的 Markdown，落好了才进终态。
+          await _store.writeVerdict(withVerdict);
+          await _transition(runId, CollabPhase.done);
+          return;
+        case TurnKind.aborted:
+          throw _Cancelled();
+        case TurnKind.failed:
+          lastFailure = outcome.failure;
+          continue;
+      }
     }
+    await _transition(
+      runId,
+      CollabPhase.failed,
+      failure: '没有成员能写出裁决${lastFailure == null ? '' : '：${lastFailure.label}'}',
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -695,15 +843,66 @@ final class CollabOrchestrator {
     Future<void> worker() async {
       while (true) {
         // 会话被删了：不再开下一位，等在飞的这一位收手。
-        if (index >= seats.length || _forgetting.contains(runId)) return;
+        if (index >= seats.length || _forgetting.contains(runId) || _forgotten.contains(runId)) return;
         final seat = seats[index++];
         if (_require(runId).cancelRequested) return;
-        final outcome = await _runSeat(runId, seat, promptOf(_require(runId), seat));
-        await apply(seat, outcome);
+        final String prompt;
+        try {
+          prompt = promptOf(_require(runId), seat);
+        } on _RunGone {
+          return;
+        } on Object {
+          // 取提示词是纯字符串拼接，出错说明这一位的数据坏了：只结束这一位，
+          // 不能让后面配好的成员一起消失。
+          final recorded = await _recordSeatCrash(runId, seat, '这一位的数据不完整');
+          if (recorded == _SeatCrash.runGone) return;
+          if (recorded == _SeatCrash.storageBroken) throw _StorageUnavailable('席位状态落盘失败');
+          continue;
+        }
+        TurnOutcome outcome;
+        try {
+          // 单个席位自己的执行边界：模型连接失败、会话创建失败、工具失败、
+          // 诊断回调异常都只能结束这一位，不能掀翻整个 worker（V5.0.5 · P0 · 2.2）。
+          outcome = await _runSeat(runId, seat, prompt);
+        } on _RunGone {
+          return;
+        } on _StorageUnavailable {
+          rethrow;
+        } on Object catch (error, stack) {
+          final recorded = await _recordSeatCrash(runId, seat, '$error', stack);
+          if (recorded == _SeatCrash.runGone) return;
+          if (recorded == _SeatCrash.storageBroken) throw _StorageUnavailable(error);
+          // 这一位已经有明确的失败记录：继续下一位。
+          continue;
+        }
+        try {
+          await apply(seat, outcome);
+        } on _RunGone {
+          return;
+        } on _StorageUnavailable {
+          rethrow;
+        } on Object catch (error) {
+          // apply 只做状态落盘（外加广播）；这里失败说明状态存储不可用。
+          throw _StorageUnavailable(error);
+        }
       }
     }
 
     await Future.wait([for (var i = 0; i < maxWorkers; i++) worker()]);
+  }
+
+  /// 把一次未预期的席位异常落成这一位的失败；返回「这一轮还能不能继续」。
+  Future<_SeatCrash> _recordSeatCrash(String runId, SeatSpec seat, String error, [StackTrace? stack]) async {
+    developer.log('seat ${seat.id} crashed: $error', name: 'council', error: error, stackTrace: stack);
+    try {
+      await _settleFailure(runId, seat, TurnOutcome(kind: TurnKind.failed, error: '席位执行异常：$error'), SeatStatus.failed);
+      return _SeatCrash.recorded;
+    } on _RunGone {
+      return _SeatCrash.runGone;
+    } on Object {
+      // 连失败都写不进去：盘已经不可信，整轮必须明确终止。
+      return _SeatCrash.storageBroken;
+    }
   }
 
   /// 跑一个席位的一轮：先落盘「running」（先写盘再执行），超时/失败重试一次。
@@ -720,7 +919,7 @@ final class CollabOrchestrator {
     // 只有当前代次的增量能写进席位的活动状态，迟到的旧 attempt 一律丢掉。
     var generation = 0;
     // 这一位最后的思考链路计数（只数次数与长度，不留正文）。
-    CollabReasoningTrace reasoningTrace = (deltas: 0, finalPart: false, chars: 0);
+    var reasoningTrace = const CollabStreamStats();
     try {
       while (attempts < 2) {
         // 会话被删了：不再重试，也不再落盘。
@@ -796,8 +995,8 @@ final class CollabOrchestrator {
             onTrace: (activity) {
               if (gen == generation) trace = activity;
             },
-            onReasoning: (counts) {
-              // 旧 attempt 的尾巴不能改写这一位的思考诊断。
+            onStats: (counts) {
+              // 旧 attempt 的尾巴不能改写这一位的诊断。
               if (gen == generation) reasoningTrace = counts;
             },
             startedAt: turnStart,
@@ -813,7 +1012,9 @@ final class CollabOrchestrator {
               seat.id,
               s.copyWith(
                 status: switch (outcome.kind) {
-                  TurnKind.completed => SeatStatus.answered,
+                  // 已经修订过的席位再被叫来综合时，不能把「已修订」降回
+                  // 「已答」：历史与界面都靠这个状态区分两轮。
+                  TurnKind.completed => s.revised == null ? SeatStatus.answered : SeatStatus.revised,
                   TurnKind.aborted => SeatStatus.cancelled,
                   TurnKind.failed => SeatStatus.failed,
                 },
@@ -836,6 +1037,11 @@ final class CollabOrchestrator {
         } on TimeoutException {
           last = TurnOutcome(kind: TurnKind.failed, error: '超过 ${before.spec.seatTimeout.inSeconds} 秒没有完成');
           await _settleFailure(runId, seat, last, SeatStatus.timedOut);
+        } on _RunGone {
+          rethrow;
+        } on _StorageUnavailable {
+          // 落盘失败不是「这一位模型失败」：往上交给驱动循环终止整轮。
+          rethrow;
         } on Object catch (e) {
           last = TurnOutcome(kind: TurnKind.failed, error: '$e');
           retryable = last.failure.retryable;
@@ -860,27 +1066,40 @@ final class CollabOrchestrator {
   }
 
   /// 发一份成员级思考诊断：只带计数与状态，不含思考正文。
-  Future<void> _reportReasoning(String runId, SeatSpec seat, CollabReasoningTrace trace) async {
+  Future<void> _reportReasoning(String runId, SeatSpec seat, CollabStreamStats trace) async {
     final callback = onReasoning;
     if (callback == null) return;
     if (_forgetting.contains(runId) || _forgotten.contains(runId)) return;
     final state = _latest[runId]?.seatOf(seat.id);
     if (state == null) return;
-    callback(
-      CollabReasoningReport(
-        seatId: seat.id,
-        seatName: seat.displayName,
-        provider: seat.provider,
-        model: seat.model,
-        reasoningEffort: seat.reasoningEffort,
-        catalogDeclares: declaresReasoning?.call(seat),
-        thoughtDeltas: trace.deltas,
-        finalReasoningPart: trace.finalPart,
-        reasoningChars: trace.chars,
-        activityReasoning: trace.chars > 0,
-        persisted: state.reasoning.trim().isNotEmpty,
-      ),
-    );
+    // 诊断是辅助：回调里抛异常不能覆盖这一位真实的模型结果，更不能让
+    // 整个 worker 退出（V5.0.5 · P0 · 2.2 · 6）。
+    try {
+      callback(
+        CollabReasoningReport(
+          seatId: seat.id,
+          seatName: seat.displayName,
+          provider: seat.provider,
+          model: seat.model,
+          reasoningEffort: seat.reasoningEffort,
+          catalogDeclares: declaresReasoning?.call(seat),
+          thoughtDeltas: trace.thoughtDeltas,
+          finalReasoningPart: trace.finalReasoningPart,
+          reasoningChars: trace.reasoningChars,
+          activityReasoning: trace.reasoningChars > 0,
+          persisted: state.reasoning.trim().isNotEmpty,
+          started: trace.started,
+          textDeltas: trace.textDeltas,
+          toolCalls: trace.toolCalls,
+          toolFailures: trace.toolFailures,
+          firstTextMs: trace.firstTextMs,
+          replacedFinalText: trace.replacedFinalText,
+          persistedTools: state.tools.isNotEmpty,
+        ),
+      );
+    } on Object catch (error) {
+      developer.log('reasoning diagnostic failed: $error', name: 'council');
+    }
   }
 
   /// 把一次失败落成席位状态（V5.0.3 · P0 · 2.2）：类别与原始错误都写进去，
@@ -1331,6 +1550,20 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
     var baseline = 0; // 快照之前的旧事件（历史回放）不参与本轮
     var sawSnapshot = false;
     var finished = false;
+    // 一个 turn 可能有多步（调工具后接着写）。每一步的终稿都要留下：
+    // 只留最后一条会把前面已经回答的正文吞掉，正文看起来像「突然变短」。
+    final textBySeq = <int, String>{};
+    final reasoningBySeq = <int, String>{};
+
+    String joinedText() => [
+      for (final entry in textBySeq.entries)
+        if (entry.value.trim().isNotEmpty) entry.value,
+    ].join('\n\n');
+
+    String joinedReasoning() => [
+      for (final entry in reasoningBySeq.entries)
+        if (entry.value.trim().isNotEmpty) entry.value,
+    ].join('\n\n');
 
     // 诊断计数：只有次数与时间，没有任何正文。
     final clock = Stopwatch()..start();
@@ -1419,10 +1652,21 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
                   diagAttempt = event.attemptId;
                   // 这次 attempt 是否发生在本轮开始之后：决定了它的增量算不算。
                   attempts[event.attemptId] = !sawSnapshot || event.startedAfterSeq >= baseline;
-                  if (accepting(event.attemptId)) enter('thinking');
+                  if (accepting(event.attemptId)) {
+                    emit(CollabTurnStarted(event.attemptId));
+                    enter('thinking');
+                  }
                   return;
                 }
                 if (event is AssistantChunkEvent) {
+                  // Host 在少数版本里先发增量、后发 AssistantStreamStarted，
+                  // 或者根本不发 started。本轮还没有任何已知 attempt 时，
+                  // 第一个出现的 attempt 就是这一次的；一旦已经确认过
+                  // attempt，再来的陌生 id 只可能是上一次重试的尾巴，必须丢。
+                  if (event.attemptId.isNotEmpty && !attempts.containsKey(event.attemptId)) {
+                    if (attempts.isNotEmpty) return;
+                    attempts[event.attemptId] = true;
+                  }
                   if (!accepting(event.attemptId)) return;
                   diagChunks++;
                   final chunk = event.chunk;
@@ -1491,12 +1735,15 @@ final class DshCollabDriver implements CollabSessionDriver, CollabStreamingDrive
                     for (final part in event.message.parts)
                       if (part is ReasoningPart) part.text,
                   ].join();
-                  if (partsReasoning.isNotEmpty && partsReasoning.length > reasoning.length) {
-                    reasoning = partsReasoning;
+                  if (partsReasoning.isNotEmpty) {
+                    // 同一 seq 重复到达时覆盖，不会越拼越长；新的一步追加。
+                    reasoningBySeq[event.seq] = partsReasoning;
+                    reasoning = joinedReasoning();
                     emit(CollabTurnThought(reasoning, fromMessage: true));
                   }
                   if (texts.isNotEmpty) {
-                    answer = texts.join('\n');
+                    textBySeq[event.seq] = texts.join('\n');
+                    answer = joinedText();
                     // 终稿与已经流出来的增量不一致：这是**替换**，不是追加。
                     diagReplaced = diagStreamed.isNotEmpty && answer.trim() != diagStreamed.trim();
                     // 完整消息立即进入 UI 数据流：模型不给增量、只给终稿时，

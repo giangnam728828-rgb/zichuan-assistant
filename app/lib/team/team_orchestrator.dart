@@ -1163,7 +1163,7 @@ final class TeamOrchestrator {
     // （V5.0.2 · P1 · 6）。
     final turnStart = _clock();
     // 这一位的思考链路计数（只数次数与长度，不留正文）。
-    CollabReasoningTrace reasoningTrace = (deltas: 0, finalPart: false, chars: 0);
+    var reasoningTrace = const CollabStreamStats();
     try {
       for (var attempt = 1; attempt <= 2; attempt++) {
         if (_aborted.contains(teamId)) return null;
@@ -1217,8 +1217,8 @@ final class TeamOrchestrator {
             onTrace: (activity) {
               if (gen == generation) trace = activity;
             },
-            onReasoning: (counts) {
-              // 旧 attempt 的尾巴不能改写这一位的思考诊断。
+            onStats: (counts) {
+              // 旧 attempt 的尾巴不能改写这一位的诊断。
               if (gen == generation) reasoningTrace = counts;
             },
             startedAt: turnStart,
@@ -1267,7 +1267,7 @@ final class TeamOrchestrator {
   }
 
   /// 发一份队友级思考诊断：只带计数与状态，不含思考正文。
-  Future<void> _reportReasoning(String teamId, Teammate mate, CollabReasoningTrace trace) async {
+  Future<void> _reportReasoning(String teamId, Teammate mate, CollabStreamStats trace) async {
     final callback = onReasoning;
     if (callback == null) return;
     if (_aborted.contains(teamId)) return;
@@ -1276,22 +1276,33 @@ final class TeamOrchestrator {
     final last = state.messages.reversed
         .where((m) => m.role == TeamMsgRole.teammate && m.teammateId == mate.id)
         .firstOrNull;
-    callback(
-      CollabReasoningReport(
-        seatId: mate.id,
-        seatName: mate.name,
-        provider: mate.provider,
-        model: mate.model,
-        reasoningEffort: mate.reasoningEffort,
-        catalogDeclares: declaresReasoning?.call(_seatOf(mate)),
-        thoughtDeltas: trace.deltas,
-        finalReasoningPart: trace.finalPart,
-        reasoningChars: trace.chars,
-        activityReasoning: trace.chars > 0,
-        // 这一轮真的把思考写进了消息（历史重进还能看到）。
-        persisted: trace.chars > 0 && (last?.reasoning.trim().isNotEmpty ?? false),
-      ),
-    );
+    try {
+      callback(
+        CollabReasoningReport(
+          seatId: mate.id,
+          seatName: mate.name,
+          provider: mate.provider,
+          model: mate.model,
+          reasoningEffort: mate.reasoningEffort,
+          catalogDeclares: declaresReasoning?.call(_seatOf(mate)),
+          thoughtDeltas: trace.thoughtDeltas,
+          finalReasoningPart: trace.finalReasoningPart,
+          reasoningChars: trace.reasoningChars,
+          activityReasoning: trace.reasoningChars > 0,
+          // 这一轮真的把思考写进了消息（历史重进还能看到）。
+          persisted: trace.reasoningChars > 0 && (last?.reasoning.trim().isNotEmpty ?? false),
+          started: trace.started,
+          textDeltas: trace.textDeltas,
+          toolCalls: trace.toolCalls,
+          toolFailures: trace.toolFailures,
+          firstTextMs: trace.firstTextMs,
+          replacedFinalText: trace.replacedFinalText,
+          persistedTools: last?.tools.isNotEmpty ?? false,
+        ),
+      );
+    } on Object {
+      // 诊断失败不影响这一位真实的结果。
+    }
   }
 
   static String _reasonOf(TurnOutcome outcome) {

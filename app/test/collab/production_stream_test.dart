@@ -178,7 +178,6 @@ void main() {
       text: '写点东西',
       timeout: const Duration(seconds: 5),
       onActivity: activities.add,
-      throttle: const Duration(milliseconds: 8),
     );
 
     events.add(_snapshot());

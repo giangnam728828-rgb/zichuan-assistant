@@ -13,36 +13,86 @@
 // 3. 工具调用按 callId 记录真实名称与真实结果（完成/失败 + 错误原因），
 //    界面按成员各画各的行。
 //
-// v4.6 · P0-2：修掉「内容要等 done 才出现」的根因。
+// v5.0.5 · P0 · 4：这里**不再有固定 Timer 节流**。
 //
-// 以前这里只有一个「到点才发」的节流：`push()` 在 90ms 窗口内直接 return，
-// 而阶段事件又走 `push(force: true)` 并把 lastEmit 一起刷新——于是紧跟在
-// `Stage(replying)` 后面的第一个正文增量、紧跟在 `Stage(thinking)` 后面的
-// 第一个思考增量，每次都被丢掉。丢掉之后没有补发，缓冲里其实已经有字，
-// 界面却要等下一个阶段事件或这一轮结束才看得到。
-//
-// 现在分三类：
-// - **数据先落缓冲**：任何增量到达立刻写进 buffer/reasoning，永不丢字；
-// - **UI 通知合并**：40ms 一个窗口，窗口到期一定补发一次（尾随刷新），
-//   保证最后一段内容不会悬在半空；
-// - **低频状态立即发**：阶段真正变化、工具开始/完成/失败、收尾，马上发。
+// 以前这里有一层 40ms 合并、议会/团队页又各有一层 32ms Timer：正文最多
+// 25 次/秒上屏，120Hz 屏幕也只能按 25Hz 跳。现在数据到达立刻落缓冲并通知
+// 界面，由界面唯一的一层「帧同步合并器」按屏幕帧合并；同一帧内多少条 delta
+// 都只触发一次重建。数据层永不丢字，也不再自己造一个假帧时钟。
 
 import 'dart:async';
 
 import '../council/collab_models.dart';
 import '../council/collab_orchestrator.dart';
 
-/// UI 通知的默认合并窗口。
+/// 一位成员一轮的链路计数（V5.0.5 · P0 · 3.2）。
 ///
-/// 40ms 大约两帧：既不会让流式看起来一顿一顿，也不会每个 token 重建一次
-/// 时间线。数据累积不受它影响——窗口只决定「什么时候通知界面」。
-const collabActivityThrottle = Duration(milliseconds: 40);
+/// 只有次数、长度与时间，不含正文、提示词或工具凭据：可以直接写日志。
+/// 每个席位各有一份，互不串线。
+final class CollabStreamStats {
+  const CollabStreamStats({
+    this.attemptId = '',
+    this.started = 0,
+    this.textDeltas = 0,
+    this.thoughtDeltas = 0,
+    this.toolCalls = 0,
+    this.toolFailures = 0,
+    this.finalReasoningPart = false,
+    this.reasoningChars = 0,
+    this.firstTextMs,
+    this.replacedFinalText = false,
+  });
 
-/// 一轮里的思考链路计数（V5.0.3 · P1 · 4.1）。
-///
-/// 只有次数与长度，不含正文：`deltas` 是收到的 reasoning 增量个数，
-/// `finalPart` 表示终稿消息里补了 `ReasoningPart`，`chars` 是思考正文长度。
-typedef CollabReasoningTrace = ({int deltas, bool finalPart, int chars});
+  /// Host 真正开始的 attempt（空 = 没收到 `AssistantStreamStarted`）。
+  final String attemptId;
+
+  /// 收到几次 `AssistantStreamStarted`。
+  final int started;
+
+  /// 正文 / reasoning 增量个数。
+  final int textDeltas;
+  final int thoughtDeltas;
+
+  /// 工具调用次数与其中失败的次数。
+  final int toolCalls;
+  final int toolFailures;
+
+  /// 终稿消息里是否带 `ReasoningPart`。
+  final bool finalReasoningPart;
+
+  /// 思考正文最终字符数（只用来判断「有没有内容」）。
+  final int reasoningChars;
+
+  /// 第一个正文增量距本轮开始的毫秒数；没收到为 null。
+  final int? firstTextMs;
+
+  /// 终稿与已经流出来的增量是否不一致（发生了替换校准）。
+  final bool replacedFinalText;
+
+  CollabStreamStats copyWith({
+    String? attemptId,
+    int? started,
+    int? textDeltas,
+    int? thoughtDeltas,
+    int? toolCalls,
+    int? toolFailures,
+    bool? finalReasoningPart,
+    int? reasoningChars,
+    int? firstTextMs,
+    bool? replacedFinalText,
+  }) => CollabStreamStats(
+    attemptId: attemptId ?? this.attemptId,
+    started: started ?? this.started,
+    textDeltas: textDeltas ?? this.textDeltas,
+    thoughtDeltas: thoughtDeltas ?? this.thoughtDeltas,
+    toolCalls: toolCalls ?? this.toolCalls,
+    toolFailures: toolFailures ?? this.toolFailures,
+    finalReasoningPart: finalReasoningPart ?? this.finalReasoningPart,
+    reasoningChars: reasoningChars ?? this.reasoningChars,
+    firstTextMs: firstTextMs ?? this.firstTextMs,
+    replacedFinalText: replacedFinalText ?? this.replacedFinalText,
+  );
+}
 
 /// 跑一轮，同时把真实过程回调出去；返回终稿。
 ///
@@ -58,9 +108,8 @@ Future<TurnOutcome> runTurnObserved({
   required Duration timeout,
   required void Function(CollabActivity activity) onActivity,
   List<CollabAttachment> attachments = const [],
-  Duration throttle = collabActivityThrottle,
   void Function(CollabActivity activity)? onTrace,
-  void Function(CollabReasoningTrace trace)? onReasoning,
+  void Function(CollabStreamStats stats)? onStats,
   DateTime? startedAt,
   int attempt = 1,
   int totalAttempts = 1,
@@ -82,7 +131,7 @@ Future<TurnOutcome> runTurnObserved({
     );
     onActivity(activity);
     onTrace?.call(activity);
-    onReasoning?.call((deltas: 0, finalPart: false, chars: 0));
+    onStats?.call(const CollabStreamStats());
     return outcome;
   }
 
@@ -96,13 +145,9 @@ Future<TurnOutcome> runTurnObserved({
   var buffer = StringBuffer();
   var tools = const <CollabToolStep>[];
   var attemptId = '';
-  DateTime? lastEmit;
-  Timer? trailing;
   var closed = false;
-  // 思考链路计数：只数次数与长度，不留正文（V5.0.3 · P1 · 4.1）。
-  var thoughtDeltas = 0;
-  var finalReasoning = false;
-  var reasoningChars = 0;
+  // 链路计数：只数次数与长度，不留正文（V5.0.5 · P0 · 3.2）。
+  var stats = const CollabStreamStats();
 
   /// 上一次发出去的阶段名（用来吃掉完全重复的阶段事件）。
   var lastStage = '';
@@ -123,25 +168,10 @@ Future<TurnOutcome> runTurnObserved({
     totalAttempts: totalAttempts,
   );
 
-  /// 立即发一次：低频状态与收尾走这里，同时把挂着的尾随刷新撤掉。
+  /// 立即把最新缓冲交给界面。没有节流：界面自己做帧同步合并。
   void flush() {
-    trailing?.cancel();
-    trailing = null;
     if (closed) return;
-    lastEmit = DateTime.now();
     onActivity(snapshot());
-  }
-
-  /// 合并通知：窗口内只排一次刷新，**到期一定发**，且发的总是最新缓冲。
-  void coalesce() {
-    if (closed) return;
-    final stamp = DateTime.now();
-    final wait = lastEmit == null ? Duration.zero : throttle - stamp.difference(lastEmit!);
-    if (wait <= Duration.zero) {
-      flush();
-      return;
-    }
-    trailing ??= Timer(wait, flush);
   }
 
   /// 工具状态按 callId 就地更新：同一次调用只占一行，状态从「执行中」走到
@@ -207,7 +237,10 @@ Future<TurnOutcome> runTurnObserved({
     // 已经正确显示出来的正文，不能被空串抹掉。
     final finalText = outcome.text.trim();
     if (finalText.isNotEmpty && finalText != buffer.toString().trim()) {
+      // 走到这里说明最后一条完整消息与逐段拼出来的正文不一致（例如模型
+      // 改了措辞）。用完整消息校准一次，避免界面同时存在两份。
       buffer = StringBuffer(finalText);
+      stats = stats.copyWith(replacedFinalText: true);
     }
     // 收尾时把还挂着的工具收住：这一轮结束了，不该有一条永远「执行中」。
     if (tools.any((s) => s.status == CollabToolStatus.calling)) {
@@ -223,7 +256,7 @@ Future<TurnOutcome> runTurnObserved({
     }
     flush();
     onTrace?.call(snapshot());
-    onReasoning?.call((deltas: thoughtDeltas, finalPart: finalReasoning, chars: reasoningChars));
+    onStats?.call(stats.copyWith(reasoningChars: reasoningCharsOf(reasoning)));
     completer.complete(outcome);
   }
 
@@ -232,11 +265,20 @@ Future<TurnOutcome> runTurnObserved({
       .listen(
         (event) {
           switch (event) {
+            case CollabTurnStarted(attemptId: final startedAttempt):
+              attemptId = startedAttempt;
+              stats = stats.copyWith(attemptId: startedAttempt, started: stats.started + 1);
+              phase = CollabActivityPhase.thinking;
+              flush();
             case final CollabTurnStage stage:
               detail = stage.detail;
               // 摘要只接受提供方明确公开的那一份。
               if (stage.summary.isNotEmpty) thoughtSummary = stage.summary;
               if (stage.stage == 'tool') {
+                if (stage.arguments.isNotEmpty || stage.toolStatus == '执行中') {
+                  stats = stats.copyWith(toolCalls: stats.toolCalls + 1);
+                }
+                if (stage.failed) stats = stats.copyWith(toolFailures: stats.toolFailures + 1);
                 applyTool(stage);
               } else {
                 // 阶段没变、也没带新信息：不必打断正在排队的正文刷新。
@@ -271,26 +313,29 @@ Future<TurnOutcome> runTurnObserved({
             case CollabTurnThought(:final text, :final fromMessage):
               if (text == reasoning) break;
               if (fromMessage) {
-                finalReasoning = true;
+                stats = stats.copyWith(finalReasoningPart: true);
               } else {
-                thoughtDeltas++;
+                stats = stats.copyWith(thoughtDeltas: stats.thoughtDeltas + 1);
               }
-              if (text.length > reasoningChars) reasoningChars = text.length;
-              // 先落缓冲，再谈通知：节流绝不能吃掉思考正文。
+              // 先落缓冲，再谈通知：任何合并都不能吃掉思考正文。
               reasoning = text;
               // 思考正文到达时只在还没有正文的情况下切回思考态：正文已经
               // 开始写了就不该把状态倒回去。
               if (buffer.isEmpty) phase = CollabActivityPhase.thinking;
-              coalesce();
+              flush();
             case CollabTurnText(:final delta, :final replace):
               if (replace) {
                 if (delta.trim().isEmpty) break;
                 buffer = StringBuffer(delta);
               } else {
+                if (stats.firstTextMs == null) {
+                  stats = stats.copyWith(firstTextMs: DateTime.now().difference(turnStart).inMilliseconds);
+                }
+                stats = stats.copyWith(textDeltas: stats.textDeltas + 1);
                 buffer.write(delta);
               }
               phase = CollabActivityPhase.replying;
-              coalesce();
+              flush();
             case CollabTurnDone(:final outcome):
               settle(outcome);
           }
@@ -309,14 +354,15 @@ Future<TurnOutcome> runTurnObserved({
       onTimeout: () {
         phase = CollabActivityPhase.failed;
         flush();
-        onReasoning?.call((deltas: thoughtDeltas, finalPart: finalReasoning, chars: reasoningChars));
+        onStats?.call(stats.copyWith(reasoningChars: reasoningCharsOf(reasoning)));
         return const TurnOutcome(kind: TurnKind.failed, error: '这一轮超时了');
       },
     );
   } finally {
     closed = true;
-    trailing?.cancel();
-    trailing = null;
     await sub.cancel();
   }
 }
+
+/// 只看长度，不带走正文。
+int reasoningCharsOf(String text) => text.length;

@@ -53,7 +53,6 @@ Future<List<CollabActivity>> _run(List<CollabTurnEvent> events) async {
     sessionId: 's1',
     text: '你们好',
     timeout: const Duration(seconds: 2),
-    throttle: Duration.zero,
     onActivity: seen.add,
   );
   return seen;
