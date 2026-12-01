@@ -74,8 +74,19 @@ jobs:
       - name: Analyze changed areas
         run: |
           flutter analyze lib/collab lib/council lib/team lib/ui/collab lib/ui/council lib/ui/team \
-            lib/ui/chat/shared lib/state/conversation_mode_state.dart || true
+            lib/ui/chat/shared lib/state/conversation_mode_state.dart lib/state/active_work.dart \
+            lib/performance lib/diagnostics/lifecycle_timeline.dart || true
           flutter analyze test/collab test/chat/conversation_mode_switcher_test.dart || true
+
+      # V5.0.5：保活租约、帧耗时、前后台时间线都属于「没有真机也要守住」的部分。
+      - name: Keep-alive lease
+        run: flutter test test/state/active_work_test.dart --reporter expanded
+
+      - name: Frame timing
+        run: flutter test test/performance/frame_timing_test.dart --reporter expanded
+
+      - name: Lifecycle timeline
+        run: flutter test test/diagnostics/lifecycle_timeline_test.dart --reporter expanded
 
       - name: Context pack
         run: flutter test test/collab/collab_context_pack_test.dart --reporter expanded
