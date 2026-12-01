@@ -145,7 +145,10 @@ abstract final class AppMotion {
   static double rubberBand(double x, {double limit = 48}) => (1 - 1 / (x * 0.55 / limit + 1)) * limit;
 
   /// 页面级的步骤切换(引导各步、启动页 → 主页)。
-  static const page = Duration(milliseconds: 300);
+  ///
+  /// V5.0.5 · P1 · 11：与 [push] 同收进 180–240 区间——同一个 App 里「换一页」
+  /// 不该有多套节奏。弹层进出仍是 [sheetIn]/[sheetOut]（物理距离更远）。
+  static const page = Duration(milliseconds: 240);
 
   /// 二级页推入 / 推出(iOS 式水平推入)。
   ///

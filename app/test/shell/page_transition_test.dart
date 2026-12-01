@@ -42,7 +42,7 @@ Future<void> _backGesture(WidgetTester tester, String method, [Map<String, dynam
 
 void main() {
   testWidgets('push: the new page fades in while rising 2%, the old one stays put', (tester) async {
-    // 川水第 6 步：推入改成淡入 + 小位移（300ms），不再是整页从右边滑过来。
+    // 川水第 6 步：推入改成淡入 + 小位移（V5.0.5 起 240ms），不再是整页从右边滑过来。
     // 返回手势仍然是横向跟随手指（见下面几条）。
     await tester.pumpWidget(_app());
     final width = tester.getSize(find.byType(MaterialApp)).width;
