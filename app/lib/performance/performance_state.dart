@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../diagnostics/lifecycle_timeline.dart';
 import '../state/android_features.dart';
 import 'frame_timing.dart';
 import 'performance_policy.dart';
@@ -215,6 +216,8 @@ Map<String, Object?> performanceDiagnostics(Ref ref) {
     ...ref.read(performanceProvider).toMap(),
     'frameTiming':
         timing?.toMap() ?? {'frames': 0, 'measuredHz': null, 'seenSinceLaunch': FrameTimingProbe.instance.seen},
+    // 前后台时间线：回来之后多久画出第一帧、一共回来过几次（V5.0.5 · P1 · 8）。
+    'lifecycle': LifecycleTimeline.instance.toMap(),
     'preferences': {
       'mode': prefs.mode.name,
       'blurOverride': prefs.blur,
