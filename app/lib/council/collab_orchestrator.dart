@@ -27,6 +27,7 @@ import '../collab/collab_activity.dart';
 import '../collab/collab_intent.dart';
 import '../collab/collab_session_book.dart';
 import '../collab/model_call_gate.dart';
+import '../state/active_work.dart';
 import 'collab_models.dart';
 import 'council_request.dart';
 import 'collab_store.dart';
@@ -272,12 +273,19 @@ final class CollabOrchestrator {
     this.onSession,
     this.onReasoning,
     this.declaresReasoning,
-  }) : _driver = driver,
+    ActiveWork? activeWork,
+  }) : _activeWork = activeWork,
+       _driver = driver,
        _store = store,
        _newId = newId ?? _defaultId,
        _clock = clock ?? DateTime.now,
        _retryDelay = retryDelay ?? _defaultRetryDelay,
        _pause = pause ?? ((d) => Future<void>.delayed(d));
+
+  /// 后台保活租约（V5.0.5 · P0 · 5）；不传就用全局实例。
+  final ActiveWork? _activeWork;
+
+  ActiveWork get _work => _activeWork ?? ActiveWork.instance;
 
   final CollabSessionDriver _driver;
   final CollabStore _store;
@@ -554,6 +562,9 @@ final class CollabOrchestrator {
   void _driveLater(String runId) {
     if (_driving.contains(runId)) return;
     _driving.add(runId);
+    // 这一轮从开始到收尾都要进程活着：挂一份具名租约，收尾时摘掉
+    // （V5.0.5 · P0 · 5）。挂/摘重复调用无副作用，恢复执行不会叠出第二份。
+    unawaited(_work.hold('council:$runId'));
     unawaited(
       _drive(runId)
           .catchError((Object e) async {
@@ -569,7 +580,10 @@ final class CollabOrchestrator {
               _failLocally(runId, '内部错误：$e');
             }
           })
-          .whenComplete(() => _driving.remove(runId)),
+          .whenComplete(() {
+            _driving.remove(runId);
+            unawaited(_work.release('council:$runId'));
+          }),
     );
   }
 

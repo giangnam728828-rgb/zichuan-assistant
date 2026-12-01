@@ -22,6 +22,7 @@ import '../council/collab_orchestrator.dart';
 import 'team_models.dart';
 import 'team_run_scheduler.dart';
 import 'team_request.dart';
+import '../state/active_work.dart';
 import 'team_store.dart';
 import 'team_tasks.dart';
 
@@ -43,13 +44,20 @@ final class TeamOrchestrator {
     this.onSession,
     this.onReasoning,
     this.declaresReasoning,
-  }) : _driver = driver,
+    ActiveWork? activeWork,
+  }) : _activeWork = activeWork,
+       _driver = driver,
        _store = store,
        _clock = clock ?? DateTime.now,
        _newId = newId ?? _defaultId,
        _pause = pause ?? ((d) => Future<void>.delayed(d)),
        _retryDelay = retryDelay ?? _defaultRetryDelay,
        _wakeInterval = wakeInterval ?? ((minutes) => Duration(minutes: minutes));
+
+  /// 后台保活租约（V5.0.5 · P0 · 5）；不传就用全局实例。
+  final ActiveWork? _activeWork;
+
+  ActiveWork get _work => _activeWork ?? ActiveWork.instance;
 
   final CollabSessionDriver _driver;
   final TeamStore _store;
@@ -318,6 +326,8 @@ final class TeamOrchestrator {
       });
       if (targets.isEmpty) return after;
       _active.add(teamId);
+      // 群聊一轮从点名到级联收尾都要进程活着（V5.0.5 · P0 · 5）。
+      unawaited(_work.hold('team:$teamId'));
       try {
         final lead = after.lead;
         final plan = routed;
@@ -348,6 +358,7 @@ final class TeamOrchestrator {
         if (next.isNotEmpty) await _drive(teamId, next, attachments: attachments);
       } finally {
         _active.remove(teamId);
+        unawaited(_work.release('team:$teamId'));
       }
       return _latest[teamId] ?? after;
     });

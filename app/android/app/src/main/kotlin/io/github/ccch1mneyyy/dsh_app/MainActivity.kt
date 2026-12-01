@@ -217,6 +217,15 @@ class MainActivity : FlutterActivity() {
                     applyRefreshRate()
                     result.success(null)
                 }
+                // 后台保活租约（V5.0.5 · P0 · 5）：议会/团队开始跑就挂上，收尾摘掉。
+                "activeWork" -> {
+                    io.github.ccch1mneyyy.dsh_app.runtime.ActiveWork.update(
+                        applicationContext,
+                        call.argument<String>("name") ?: "",
+                        call.argument<Boolean>("active") == true,
+                    )
+                    result.success(null)
+                }
                 "setFrameActive" -> {
                     framesActive = call.argument<Boolean>("active") ?: framesActive
                     applyRefreshRate()

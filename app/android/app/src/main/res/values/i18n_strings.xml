@@ -284,6 +284,9 @@
     <string name="service_running">Local DSH is running</string>
     <string name="service_stopping">Stopping…</string>
     <string name="service_title">Local DSH</string>
+    <string name="service_work_channel">Collaboration</string>
+    <string name="service_work_channel_description">Council and team runs that keep working while the app is in the background</string>
+    <string name="service_work_running">A collaboration is running in the background</string>
     <string name="service_stop_phone">Stop phone control</string>
     <string name="service_stop">Stop engine</string>
     <string name="service_package_checksum_failed">Runtime verification failed (SHA-256 mismatch). Reinstall the app</string>

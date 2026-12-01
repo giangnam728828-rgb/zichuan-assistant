@@ -13,6 +13,8 @@ import 'dart:io';
 import 'package:dsh_app/council/collab_models.dart';
 import 'package:dsh_app/council/collab_orchestrator.dart';
 import 'package:dsh_app/council/collab_store.dart';
+import 'package:dsh_app/state/active_work.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 一位模拟成员的行为。
@@ -124,14 +126,18 @@ void main() {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   });
 
-  CollabOrchestrator make(CollabSessionDriver driver, {void Function(CollabReasoningReport)? onReasoning}) =>
-      CollabOrchestrator(
-        driver: driver,
-        store: store,
-        newId: () => 'run-seats',
-        retryDelay: (_, _) => Duration.zero,
-        onReasoning: onReasoning,
-      );
+  CollabOrchestrator make(
+    CollabSessionDriver driver, {
+    void Function(CollabReasoningReport)? onReasoning,
+    ActiveWork? activeWork,
+  }) => CollabOrchestrator(
+    driver: driver,
+    store: store,
+    newId: () => 'run-seats',
+    retryDelay: (_, _) => Duration.zero,
+    onReasoning: onReasoning,
+    activeWork: activeWork,
+  );
 
   Future<CollabRun> run(CollabOrchestrator o, CouncilSpec spec) async {
     final terminal = o.events.firstWhere((run) => run.phase.isTerminal);
@@ -262,6 +268,20 @@ void main() {
     expect(done.seatOf('seat2').sessionId, 'own');
     final ids = [for (final seat in done.spec.seats) done.seatOf(seat.id).sessionId];
     expect(ids.toSet().length, 3);
+    await o.dispose();
+  });
+
+  test('一轮议会在跑的时候挂着后台保活租约，收尾就摘掉', () async {
+    final driver = _SeatDriver({});
+    // 没有原生侧也不要紧：租约表照样记名字，只是不发通道调用。
+    final lease = ActiveWork(channel: const MethodChannel('test/active-work'));
+    final o = make(driver, activeWork: lease);
+    final terminal = o.events.firstWhere((run) => run.phase.isTerminal);
+    await o.submit(_spec());
+    expect(lease.held, {'council:run-seats'}, reason: '开工就要挂上，后台才不会被系统收走');
+    await terminal.timeout(const Duration(seconds: 5));
+    await Future<void>.delayed(Duration.zero);
+    expect(lease.held, isEmpty, reason: '收尾必须摘掉，不能把前台服务钉死');
     await o.dispose();
   });
 

@@ -26,6 +26,8 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 class DshService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
+    /** A lease-backed foreground hold with no engine behind it (V5.0.5 · P0 · 5). */
+    private var holding = false
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var networkWatch: NetworkAccess.Watch? = null
     private var installSink: RuntimeController.EventSink? = null
@@ -69,7 +71,7 @@ class DshService : Service() {
                 installSink = null
                 if (controller.phase != RuntimeController.Phase.STARTING && controller.phase != RuntimeController.Phase.RUNNING) {
                     running = false
-                    stopForegroundCompat()
+                    if (holding) foreground(buildHoldNotification(this)) else stopForegroundCompat()
                 }
                 postInstallAlert(this, intent.getBooleanExtra(EXTRA_INSTALL_OK, true))
             }
@@ -79,13 +81,32 @@ class DshService : Service() {
                 // l10n:keep agent stop reason
                 if (taskId != null) PhoneControl.get(this).stopShownTask("用户在通知里停止", taskId)
             }
+            // 议会/团队在后台跑：只为「进程别被收走」把服务留在前台，不碰引擎。
+            ACTION_HOLD -> {
+                holding = true
+                ensureChannel(this)
+                if (!running) foreground(buildHoldNotification(this))
+                acquireWakeLock()
+            }
+            ACTION_RELEASE -> {
+                if (ActiveWork.isEmpty()) {
+                    holding = false
+                    if (!running) {
+                        releaseWakeLock()
+                        stopForegroundCompat()
+                    }
+                } else if (!running) {
+                    updateHoldNotification(this)
+                }
+            }
             ACTION_STOP -> {
                 if (controller.phase != RuntimeController.Phase.INSTALLING) {
                     val expected = if (intent.hasExtra(EXTRA_STOP_GENERATION))
                         intent.getIntExtra(EXTRA_STOP_GENERATION, -1) else null
                     if (controller.stopProcess(expected, intent.getStringExtra(EXTRA_STOP_OWNER))) {
                         running = false
-                        stopForegroundCompat()
+                        // 还有协作任务挂着租约时，引擎停了进程也不能退到后台。
+                        if (holding) foreground(buildHoldNotification(this)) else stopForegroundCompat()
                     }
                 }
             }
@@ -101,12 +122,13 @@ class DshService : Service() {
             }
         }
         // A newer accepted command may still be waiting for onStartCommand, including a no-op stop.
-        if (!running && installSink == null) stopSelf(startId)
+        if (!running && !holding && installSink == null) stopSelf(startId)
         return if (running && installSink == null && controller.canRecreateService()) START_STICKY else START_NOT_STICKY
     }
 
     override fun onDestroy() {
         running = false
+        holding = false
         installSink?.let { RuntimeController.get(this).removeSink(it) }
         installSink = null
         networkWatch?.let { RuntimeController.get(this).onNetworkWatchStopped(it) }
@@ -175,6 +197,23 @@ class DshService : Service() {
         }
     }
 
+    private fun releaseWakeLock() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+    }
+
+    /** Redraws the hold notification after a lease changed (counts are not shown, names are not). */
+    private fun updateHoldNotification(context: Context) {
+        if (!holding || running) return
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            val app = context.applicationContext
+            notificationMain.post { updateHoldNotification(app) }
+            return
+        }
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIFICATION_ID, buildHoldNotification(context))
+    }
+
     private fun stopForegroundCompat() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
         else @Suppress("DEPRECATION") stopForeground(true)
@@ -186,6 +225,8 @@ class DshService : Service() {
         const val ACTION_START = "io.github.ccch1mneyyy.dsh_app.START"
         const val ACTION_STOP = "io.github.ccch1mneyyy.dsh_app.STOP"
         const val ACTION_PHONE_STOP = "io.github.ccch1mneyyy.dsh_app.PHONE_STOP"
+        const val ACTION_HOLD = "io.github.ccch1mneyyy.dsh_app.HOLD"
+        const val ACTION_RELEASE = "io.github.ccch1mneyyy.dsh_app.RELEASE"
         private const val PHONE_TASK_SCHEME = "dsh-phone-task"
         private const val EXTRA_STOP_GENERATION = "stopGeneration"
         private const val EXTRA_STOP_OWNER = "stopOwner"
@@ -198,6 +239,7 @@ class DshService : Service() {
         /** With [ACTION_INSTALL_DONE]: the unpack finished (true) or stopped. */
         const val EXTRA_INSTALL_OK = "ok"
         private const val CHANNEL_ID = "dsh-runtime"
+        private const val WORK_CHANNEL_ID = "dsh-active-work"
         private const val NOTIFICATION_ID = 3080
         private const val ALERT_ID = 3081
         private const val ALERT_CHANNEL = "dsh-runtime-alert"
@@ -300,6 +342,44 @@ class DshService : Service() {
             if (running) context.startService(Intent(context, DshService::class.java).setAction(ACTION_STOP)
                 .putExtra(EXTRA_STOP_GENERATION, generation)
                 .putExtra(EXTRA_STOP_OWNER, owner))
+        }
+
+        /** 有协作任务开始跑：把服务放到前台（引擎没跑时也放，只是不启动引擎）。 */
+        fun beginHold(context: Context) {
+            val intent = Intent(context, DshService::class.java).setAction(ACTION_HOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
+            else context.startService(intent)
+        }
+
+        /** 最后一份租约摘掉：没有引擎就退出前台。 */
+        fun endHold(context: Context) {
+            context.startService(Intent(context, DshService::class.java).setAction(ACTION_RELEASE))
+        }
+
+        /** 协作任务在后台跑的那条通知：不提供「停止引擎」，它没在跑引擎。 */
+        private fun buildHoldNotification(context: Context): Notification {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                nm.createNotificationChannel(
+                    NotificationChannel(WORK_CHANNEL_ID, AppStrings.get(context, R.string.service_work_channel), NotificationManager.IMPORTANCE_LOW).apply {
+                        description = AppStrings.get(context, R.string.service_work_channel_description)
+                        setShowBadge(false)
+                    },
+                )
+            }
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, WORK_CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION") Notification.Builder(context)
+            }
+            return builder
+                .setSmallIcon(R.drawable.ic_stat_dsh)
+                .setContentTitle(AppStrings.APP_NAME)
+                .setContentText(AppStrings.get(context, R.string.service_work_running))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(openApp(context, NOTIFICATION_ID))
+                .build()
         }
 
         private fun ensureChannel(context: Context) {
