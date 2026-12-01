@@ -167,9 +167,19 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
 
   late final String _hostKey = conversationHostKey(ref.read(activeHostProvider));
 
+  /// 应用级容器：共享编排器活得比视图久。
+  ///
+  /// 长生命周期回调（declaresReasoning / inherited / onSession）和「页面关掉
+  /// 了也要完成」的落盘只能读它。抓页面的 [ref] 的话，用户离开议会后旧
+  /// Widget 被销毁，下一次回调就会抛
+  /// 「Using "ref" when a widget is about to or has been unmounted is unsafe」
+  /// （V5.0.4 · P0 · 2.2）。
+  late final ProviderContainer _app;
+
   @override
   void initState() {
     super.initState();
+    _app = ProviderScope.containerOf(context, listen: false);
     _bootLocal();
     unawaited(_bootBackground());
   }
@@ -284,7 +294,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     if (last != null && last.seats.length >= 2) {
       return notifier.createLocal(seats: last.seats, mode: last.mode, chairId: last.chairId);
     }
-    final catalog = ref.read(currentModelCatalogProvider);
+    final catalog = _app.read(currentModelCatalogProvider);
     final seats = <SeatSpec>[];
     if (catalog != null) {
       for (final group in catalog.groups) {
@@ -350,10 +360,12 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       if (orchestrator == null || !mounted) return;
       _listen();
       _watchApprovals();
+      // 用 _limit 而不是 Future.timeout：页面销毁时计时器一起取消，测试不会
+      // 报「Timer still pending」，登记本身仍走应用级容器完成。
       unawaited(
-        _registerPastSessions(orchestrator).timeout(const Duration(seconds: 6)).catchError((Object error) {
-          _trace('registerPastSessions', watch, error);
-        }),
+        _limit(_registerPastSessions(orchestrator), const Duration(seconds: 6))
+            .then<void>((_) {})
+            .catchError((Object error) => _trace('registerPastSessions', watch, error)),
       );
 
       // 深链只带 runId：找回它所属的会话（可能需要编排器读运行记录）。
@@ -453,7 +465,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
               ),
       ];
       if (owners.isNotEmpty) {
-        unawaited(ref.read(collabSessionBookProvider.notifier).registerAll(owners));
+        // 页面可能已经在读盘期间关掉：登记是全局动作，走应用级容器。
+        unawaited(_app.read(collabSessionBookProvider.notifier).registerAll(owners));
       }
     } on Object {
       // 登记失败只影响历史列表的折叠，不影响议会。
@@ -463,11 +476,12 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
   /// 通知点进来（或旧数据只有 runId）：找到它属于哪条会话；找不到就为它
   /// 补一条会话记录，老数据也能在历史里出现。
   Future<CouncilConversation> _conversationForRun(String runId) async {
-    for (final conversation in ref.read(councilConversationsProvider).values) {
+    for (final conversation in _app.read(councilConversationsProvider).values) {
       if (conversation.turns.any((turn) => turn.runId == runId)) return conversation;
     }
     final run = await _orchestrator?.store.load(runId);
-    final notifier = ref.read(councilConversationsProvider.notifier);
+    // 读盘期间页面可能已经销毁：后面的补记录属于全局数据，用应用级容器。
+    final notifier = _app.read(councilConversationsProvider.notifier);
     if (run == null) return _createLocal(notifier);
     final created = notifier.createLocal(seats: run.spec.seats, mode: run.spec.mode, chairId: run.spec.chairId);
     return notifier.save(
@@ -560,15 +574,13 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     _client = conn.client;
     final shared = _shared;
     if (shared != null && identical(_sharedClient, conn.client)) return _orchestrator = shared;
-    // 共享实例活得比视图久，回调里不能抓视图自己的 ref。
-    final container = ProviderScope.containerOf(context, listen: false);
     // 席位默认继承「普通聊天当前实际生效」的 Agent / 权限预设；每次开会话
     // 现读，设置改了下一位成员立刻用新值（V5.0.3 · P0 · 3.5）。
     final parentSession = widget.parentSessionId;
     CollabSessionDefaults inherited() {
-      final presets = container.read(agentPresetsProvider).value;
-      final picked = container.read(pendingNewChatModesProvider).preset;
-      final permission = container.read(permissionStateProvider(parentSession)).value;
+      final presets = _app.read(agentPresetsProvider).value;
+      final picked = _app.read(pendingNewChatModesProvider).preset;
+      final permission = _app.read(permissionStateProvider(parentSession)).value;
       return CollabSessionDefaults(
         agentPreset: newChatPresetToApply(presets, picked),
         permissionPreset: permission?.current ?? permission?.hostDefault,
@@ -577,9 +589,9 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
 
     final created = CollabOrchestrator(
       driver: DshCollabDriver(conn.client, defaults: inherited),
-      store: CollabStore(await ref.read(councilRootProvider)()),
+      store: CollabStore(await _app.read(councilRootProvider)()),
       // 返回 Future：编排器发消息前会等它落盘，内部会话不会先在历史里闪一下。
-      onSession: (info) => container
+      onSession: (info) => _app
           .read(collabSessionBookProvider.notifier)
           .register(
             CollabSessionOwner(
@@ -595,8 +607,10 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         if (kDebugMode) debugPrint(report.summary);
       },
       declaresReasoning: (seat) {
+        // 目录还没加载完时 findModel 返回 null（未知），不能当成「不支持
+        // reasoning」——那会让席位在目录到达前被误判成没有思考能力。
         final model = findModel(
-          ref.read(modelCatalogProvider).value,
+          _app.read(modelCatalogProvider).value,
           ModelSelection(provider: seat.provider, model: seat.model),
         );
         if (model == null) return null;
@@ -679,7 +693,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     turns[index] = turn.copyWith(phase: phase, summary: summary, failure: failure);
     final next = conversation.copyWith(turns: turns);
     _conversation = next;
-    unawaited(ref.read(councilConversationsProvider.notifier).save(next));
+    // 可能在页面销毁后由迟到的快照触发：落盘走应用级容器。
+    unawaited(_app.read(councilConversationsProvider.notifier).save(next));
     _syncTaskProgress(run);
   }
 
@@ -711,7 +726,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     };
     final result = run.phase == CollabPhase.done ? collabNotifierLead(run) : '';
     unawaited(
-      ref
+      _app
           .read(collabTaskProvider.notifier)
           .patch(
             taskId,
@@ -994,7 +1009,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         turns: [...conversation.turns, turn],
       );
       setState(() => _conversation = next);
-      await ref.read(councilConversationsProvider.notifier).save(next);
+      await _app.read(councilConversationsProvider.notifier).save(next);
 
       // 先把「这件事」记下来（目标、资料编号、仓库/分支、成员）：
       // 切走页面、隔天说「继续」，都能靠它接上，而不是从零再问一遍。
@@ -1007,7 +1022,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         pack: pack,
         memberIds: [for (final seat in conversation.seats) seat.id],
       );
-      unawaited(ref.read(collabTaskProvider.notifier).upsert(task));
+      unawaited(_app.read(collabTaskProvider.notifier).upsert(task));
 
       final CollabRun run;
       try {
@@ -1030,10 +1045,13 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
             ],
           );
           setState(() => _conversation = failed);
-          await ref.read(councilConversationsProvider.notifier).save(failed);
+          await _app.read(councilConversationsProvider.notifier).save(failed);
         }
         rethrow;
       }
+      // 提交期间用户可能已经离开：运行由共享编排器继续跑，回来时
+      // _loadTurns 会重新接上；这里不能再订阅、也不能 setState。
+      if (!mounted) return;
       _listen();
       setState(() {
         _runs[run.id] = run;
@@ -1145,8 +1163,8 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
           .triggerBuild(repo: task.repo, branch: task.branch, interval: const Duration(seconds: 5));
       if (!mounted) return;
       final updated = collabTaskWithDelivery(task, result);
-      await ref.read(collabTaskProvider.notifier).patch(task.id, (current) => updated);
-      setState(() => _error = result.error);
+      await _app.read(collabTaskProvider.notifier).patch(task.id, (current) => updated);
+      if (mounted) setState(() => _error = result.error);
     } on Object catch (error) {
       if (mounted) setState(() => _error = '$error');
     } finally {
@@ -1200,7 +1218,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
         final next = conversation.copyWith(seats: seats, mode: mode, chairId: chairId);
         if (!mounted) return;
         setState(() => _conversation = next);
-        await ref.read(councilConversationsProvider.notifier).save(next);
+        await _app.read(councilConversationsProvider.notifier).save(next);
       },
     );
   }
@@ -1228,7 +1246,7 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
     if (next == null || next.trim().isEmpty || !mounted) return;
     final updated = conversation.copyWith(title: next.trim());
     setState(() => _conversation = updated);
-    await ref.read(councilConversationsProvider.notifier).save(updated);
+    await _app.read(councilConversationsProvider.notifier).save(updated);
   }
 
   Future<void> _export() async {

@@ -21,7 +21,8 @@
 //    否则「上翻收起导航、模型继续输出」时导航会自己弹回。
 // 4. **键盘**：弹起立刻收起；收起后延迟 120ms 再展开，避开输入法动画。
 // 5. **只认最外层、竖向、当前标签**：嵌套列表（横向 chip 行、代码块里的
-//    滚动区）与任务/工具/设置页的滚动不参与。
+//    滚动区）不参与；四个根标签（对话/任务/工具/设置）都参与，由外壳在
+//    每个页面上单独挂监听、只放行当前标签的通知（V5.0.4 · P0 · 3）。
 //
 // 控制器只管「目标状态」，动画仍由外壳的一条 [AnimationController] 驱动，
 // 所以导航位移、页面抬升、列表留白始终是同一个进度。
@@ -59,6 +60,12 @@ class NavigationCollapseController {
   bool _collapsed = false;
   bool _keyboard = false;
   Timer? _return;
+
+  /// 这次收起是键盘引起的，还是手指滚出来的。
+  ///
+  /// 回前台对账时只处理键盘那一种：手势收起的导航是用户自己选的阅读姿态，
+  /// 不能因为切了一次 APP 就弹回来（V5.0.4 · P0 · 7.4）。
+  bool _collapsedByKeyboard = false;
 
   /// 当前目标状态：true = 导航应收起。
   bool get collapsed => _collapsed;
@@ -173,10 +180,46 @@ class NavigationCollapseController {
     _dragging = false;
     if (up) {
       _return?.cancel();
-      _set(true);
+      final was = _collapsed;
+      _set(true, byKeyboard: true);
+      if (was) return; // 本来就是手指收起的：别把原因记到键盘头上
     } else {
       _scheduleExpand();
     }
+  }
+
+  /// APP 进后台：冻结手势判定，但**不改目标状态**，也不排展开定时器。
+  ///
+  /// 后台期间系统会临时改键盘 inset；如果照常走 [setKeyboard]，导航会在
+  /// 回前台时先展开再收起，页面跟着上下跳（V5.0.4 · P0 · 7.4）。
+  void suspend() {
+    _return?.cancel();
+    _return = null;
+    _dragging = false;
+    _down = 0;
+    _up = 0;
+  }
+
+  /// 回前台的一次性对账：只认键盘的最终状态，直接落位，不播动画。
+  void syncForResume(bool keyboardUp) {
+    _return?.cancel();
+    _return = null;
+    _dragging = false;
+    _down = 0;
+    _up = 0;
+    if (keyboardUp) {
+      _keyboard = true;
+      if (!_collapsed) {
+        _set(true, immediate: true, byKeyboard: true);
+      } else {
+        _collapsedByKeyboard = true;
+      }
+      return;
+    }
+    _keyboard = false;
+    // 键盘收起：只有「当初是键盘把它收起来的」才跟着展开；
+    // 用户上翻收起的那一次保持收起，位置不跳。
+    if (_collapsed && _collapsedByKeyboard) _set(false, immediate: true);
   }
 
   /// 换标签 / 换会话 / 新建对话 / 点「回到底部」：立即展开，并清掉手势残留。
@@ -199,12 +242,13 @@ class NavigationCollapseController {
     });
   }
 
-  void _set(bool want, {bool immediate = false}) {
+  void _set(bool want, {bool immediate = false, bool byKeyboard = false}) {
     if (want) {
       // 想收起：取消还没到点的展开，别在 120ms 后自己弹回来。
       _return?.cancel();
       if (_collapsed) return;
       _collapsed = true;
+      _collapsedByKeyboard = byKeyboard;
       // 结算：本段手势已经改变过状态，要再动一个完整阈值才会再变。
       _down = 0;
       _up = 0;
@@ -222,6 +266,7 @@ class NavigationCollapseController {
     }
     _return?.cancel();
     _collapsed = false;
+    _collapsedByKeyboard = false;
     _down = 0;
     _up = 0;
     onChange?.call(false);

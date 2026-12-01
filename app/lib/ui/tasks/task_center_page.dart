@@ -187,12 +187,7 @@ class _TaskCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    [
-                      if (owner != null) '负责人 $owner',
-                      if (task.currentStep.isNotEmpty) task.currentStep,
-                      if (total > 0) '$done/$total',
-                      task.stage.label,
-                    ].join(' · '),
+                    _subtitle(task, owner: owner, done: done, total: total),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
@@ -295,6 +290,36 @@ class _TaskCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// 卡片第二行：负责人 · 当前步骤 · 进度 · 阶段，每样只说一次。
+  ///
+  /// V5.0.4 · P1 · 8：以前无条件把 currentStep 和 stage.label 拼在一起，
+  /// 议会完成时就成了「已完成 · 已完成」；团队没拆子任务时还会出现
+  /// 「任务图 0/0」。现在步骤与阶段重复的只留一处，数字只在真有子任务时出现。
+  static String _subtitle(
+    CollabTaskContext task, {
+    required String? owner,
+    required int done,
+    required int total,
+  }) {
+    final stage = task.stage.label;
+    final step = task.currentStep.trim();
+    // 「已失败」→「失败」、「已完成」→「完成」：步骤用这些词开头时，阶段
+    // 已经被它说完了，不再补一遍；步骤本身就是阶段（「已完成」）时反过来
+    // 只留阶段，两边都只说一次。
+    final bare = stage.startsWith('已') ? stage.substring(1) : stage;
+    final stepRepeatsStage =
+        step.isNotEmpty &&
+        step != stage &&
+        (step.startsWith(stage) || (bare.isNotEmpty && step.startsWith(bare)));
+    final parts = <String>[
+      if (owner != null && owner.trim().isNotEmpty) '负责人 ${owner.trim()}',
+      if (step.isNotEmpty && step != stage) step,
+      if (total > 0) '$done/$total',
+      if (!stepRepeatsStage) stage,
+    ];
+    return parts.join(' · ');
   }
 
   static String? _currentOwner(CollabTaskContext task) {

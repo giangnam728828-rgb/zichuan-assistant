@@ -172,7 +172,7 @@ class ChatList extends ConsumerStatefulWidget {
 }
 
 class _ChatListState extends ConsumerState<ChatList>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   /// 三种会话共用的滚动引擎（V5.0）：手势、贴底、流体滑行、展开锁定都在这里。
   /// 本页只保留聊天自己的东西——行派生、历史插入补偿、浮动按钮的等待数。
   late final _engine = ConversationScrollEngine(
@@ -286,6 +286,7 @@ class _ChatListState extends ConsumerState<ChatList>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.toTop?.onTap = _goToTop;
     // 引擎只认几何与回调，不知道聊天页的存在：在这里把两者的接口对上。
     _engine.centerKey = _centerKey;
@@ -319,8 +320,25 @@ class _ChatListState extends ConsumerState<ChatList>
     }
   }
 
+  /// 前后台诊断（V5.0.4 · P0 · 7.2）：只打位置与视口，不含任何正文。
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!kDebugMode) return;
+    final p = _scroll.hasClients ? _scroll.position : null;
+    debugPrint(
+      '[resume] chat-list ${state.name}'
+      ' pixels=${p?.pixels.toStringAsFixed(1)}'
+      ' max=${p?.maxScrollExtent.toStringAsFixed(1)}'
+      ' viewport=${p?.viewportDimension.toStringAsFixed(1)}'
+      ' pinned=$_pinned'
+      ' anchor=${_anchorPixels.toStringAsFixed(1)}'
+      ' composer=${(widget.bottomExtent?.value ?? 0).toStringAsFixed(1)}',
+    );
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.toTop?.onTap == _goToTop) widget.toTop?.onTap = null;
     // This conversation's calls leave the tool summary caches with it.
     forgetToolSummaries({

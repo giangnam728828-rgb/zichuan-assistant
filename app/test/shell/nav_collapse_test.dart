@@ -293,4 +293,51 @@ void main() {
     }
     expect(changes.length, lessThanOrEqualTo(12), reason: '六轮来回最多 12 次目标变化');
   });
+
+  // V5.0.4 · P0 · 3.2：扩展到四个根标签后，判定器自己的两条过滤仍然生效——
+  // 横向 chip 行、卡片里的嵌套列表不能把整页导航带走。
+  testWidgets('横向滚动不参与', (tester) async {
+    await boot(tester);
+    // 同样是一次「往下拖 60dp」，但滚动轴是横向。
+    FixedScrollMetrics row(double pixels) => FixedScrollMetrics(
+      minScrollExtent: 0,
+      maxScrollExtent: 2000,
+      pixels: pixels,
+      viewportDimension: 600,
+      axisDirection: AxisDirection.right,
+      devicePixelRatio: 3,
+    );
+    c.handle(ScrollStartNotification(metrics: row(100), context: ctx, dragDetails: DragStartDetails()));
+    c.handle(
+      ScrollUpdateNotification(
+        metrics: row(160),
+        context: ctx,
+        dragDetails: DragUpdateDetails(delta: const Offset(-60, 0), globalPosition: Offset.zero),
+      ),
+    );
+    c.handle(ScrollEndNotification(metrics: row(160), context: ctx));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(c.collapsed, isFalse);
+    expect(changes, isEmpty);
+  });
+
+  testWidgets('嵌套列表（depth > 1）不参与', (tester) async {
+    await boot(tester);
+    // depth 只有 ScrollUpdateNotification 能直接指定：内层 viewport 的增量
+    // 进到外壳时 depth 至少为 2。
+    c.handle(
+      ScrollUpdateNotification(
+        metrics: _m(160),
+        context: ctx,
+        dragDetails: DragUpdateDetails(delta: const Offset(0, -60), globalPosition: Offset.zero),
+        depth: 2,
+      ),
+    );
+    c.handle(ScrollEndNotification(metrics: _m(160), context: ctx));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(c.collapsed, isFalse, reason: '内层滚动区不改变导航目标状态');
+    expect(changes, isEmpty);
+  });
 }

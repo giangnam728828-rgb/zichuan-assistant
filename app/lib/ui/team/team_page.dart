@@ -156,9 +156,16 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
 
   late final String _hostKey = conversationHostKey(ref.read(activeHostProvider));
 
+  /// 应用级容器：共享编排器活得比视图久。
+  ///
+  /// 长生命周期回调（declaresReasoning / inherited / onSession）和「页面关掉
+  /// 了也要完成」的落盘只能读它，不能抓页面的 [ref]（V5.0.4 · P0 · 2.2）。
+  late final ProviderContainer _app;
+
   @override
   void initState() {
     super.initState();
+    _app = ProviderScope.containerOf(context, listen: false);
     unawaited(_bootLocal());
   }
 
@@ -273,7 +280,8 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       }
     }
     if (mates.isEmpty) {
-      final catalog = ref.read(currentModelCatalogProvider);
+      // 读盘之后才走到这里：页面可能已经销毁，目录从应用级容器读。
+      final catalog = _app.read(currentModelCatalogProvider);
       if (catalog != null) {
         // V4.4 · 7.5：默认给一支「有身份」的小队，而不是「队友 1/2」这种
         // 占位名。名字可以随时改，brief 也会进入主管的规划提示词。
@@ -327,10 +335,12 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       if (orchestrator == null || !mounted) return;
       _listen();
       // 把已经建过的团队会话补登记进协作登记表：老会话不再单列在历史里。
+      // 用 _limit 而不是 Future.timeout：页面销毁时计时器一起取消，测试不会
+      // 报「Timer still pending」，登记本身仍走应用级容器完成。
       unawaited(
-        _registerPastSessions(orchestrator).timeout(const Duration(seconds: 6)).catchError((Object error) {
-          _trace('registerPastSessions', watch, error);
-        }),
+        _limit(_registerPastSessions(orchestrator), const Duration(seconds: 6))
+            .then<void>((_) {})
+            .catchError((Object error) => _trace('registerPastSessions', watch, error)),
       );
       // 让编排器认一遍当前团队：擦掉上次进程留下的「在跑」残影、接上定时唤醒。
       final team = _team;
@@ -449,8 +459,18 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
             (current) => current.copyWith(
               stage: stage,
               items: items,
+              // 没拆出子任务时不说「任务图 0/0」（V5.0.4 · P1 · 8.2）：
+              // 数字只在这轮真的有任务图时才有意义。
               currentStep: run == null
                   ? (team.running.isEmpty ? '等待派活' : '队友在答')
+                  : run.tasks.isEmpty
+                  ? switch (run.status) {
+                      TeamRunStatus.planning => '主管在安排',
+                      TeamRunStatus.running || TeamRunStatus.reviewing || TeamRunStatus.summarizing => '队友在答',
+                      TeamRunStatus.done => '已收尾',
+                      TeamRunStatus.failed => '失败：${run.note.isEmpty ? '未知原因' : run.note}',
+                      TeamRunStatus.cancelled => '已取消',
+                    }
                   : '任务图 ${run.doneCount}/${run.tasks.length}${run.note.isEmpty ? '' : ' · ${run.note}'}',
               done: [
                 for (final item in items)
@@ -502,7 +522,8 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
               ),
       ];
       if (owners.isNotEmpty) {
-        unawaited(ref.read(collabSessionBookProvider.notifier).registerAll(owners));
+        // 页面可能已经在读盘期间关掉：登记是全局动作，走应用级容器。
+        unawaited(_app.read(collabSessionBookProvider.notifier).registerAll(owners));
       }
     } on Object {
       // 登记失败只影响历史列表的折叠。
@@ -520,16 +541,14 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
     final existing = _shared;
     if (existing != null && identical(_sharedClient, conn.client)) return _orchestrator = existing;
     final override = widget.teamStoreRoot;
-    final root = override != null ? await override() : await ref.read(teamRootProvider)();
-    // 共享实例活得比视图久，回调里不能抓视图自己的 ref。
-    final container = ProviderScope.containerOf(context, listen: false);
+    final root = override != null ? await override() : await _app.read(teamRootProvider)();
     // 队友默认继承普通聊天当前生效的 Agent / 权限预设；只读队友仍强制只读
     // （V5.0.3 · P0 · 3.5）。
     final parentSession = widget.parentSessionId;
     CollabSessionDefaults inherited() {
-      final presets = container.read(agentPresetsProvider).value;
-      final picked = container.read(pendingNewChatModesProvider).preset;
-      final permission = container.read(permissionStateProvider(parentSession)).value;
+      final presets = _app.read(agentPresetsProvider).value;
+      final picked = _app.read(pendingNewChatModesProvider).preset;
+      final permission = _app.read(permissionStateProvider(parentSession)).value;
       return CollabSessionDefaults(
         agentPreset: newChatPresetToApply(presets, picked),
         permissionPreset: permission?.current ?? permission?.hostDefault,
@@ -540,7 +559,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
       driver: DshCollabDriver(conn.client, defaults: inherited),
       store: TeamStore(root),
       // 返回 Future：编排器发消息前会等它落盘，内部会话不会先在历史里闪一下。
-      onSession: (info) => container
+      onSession: (info) => _app
           .read(collabSessionBookProvider.notifier)
           .register(
             CollabSessionOwner(
@@ -556,8 +575,10 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
         if (kDebugMode) debugPrint(report.summary);
       },
       declaresReasoning: (seat) {
+        // 目录还没加载完时 findModel 返回 null（未知），不能当成「不支持
+        // reasoning」——那会让队友在目录到达前被误判成没有思考能力。
         final model = findModel(
-          ref.read(modelCatalogProvider).value,
+          _app.read(modelCatalogProvider).value,
           ModelSelection(provider: seat.provider, model: seat.model),
         );
         if (model == null) return null;
@@ -834,8 +855,8 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
           .triggerBuild(repo: task.repo, branch: task.branch, interval: const Duration(seconds: 5));
       if (!mounted) return;
       final updated = collabTaskWithDelivery(task, result);
-      await ref.read(collabTaskProvider.notifier).patch(task.id, (current) => updated);
-      setState(() => _error = result.error);
+      await _app.read(collabTaskProvider.notifier).patch(task.id, (current) => updated);
+      if (mounted) setState(() => _error = result.error);
     } on Object catch (error) {
       if (mounted) setState(() => _error = '$error');
     } finally {

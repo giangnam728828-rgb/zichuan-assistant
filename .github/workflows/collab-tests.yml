@@ -25,6 +25,8 @@ on:
       - 'tooling/test_check_motion_policy.py'
       - 'app/test/collab/**'
       - 'app/test/drawer/current_highlight_test.dart'
+      - 'app/test/shell/**'
+      - 'app/test/tasks/**'
       - 'app/test/team/**'
       - 'app/test/council/**'
       - 'app/test/chat/conversation_mode_switcher_test.dart'
@@ -143,6 +145,16 @@ jobs:
 
       - name: v4.3 timeline follows growing messages
         run: flutter test test/collab/v43_scroll_follow_test.dart --reporter expanded
+
+      - name: v5.0.4 shell interaction (nav on all tabs, bare nav, double back, resume)
+        # 四个根标签共用一套收缩判定；非对话导航去掉整块玻璃；手机端返回两次
+        # 才退出（运行中任务仍先确认）；前后台切换保持阅读位置、不重播动画。
+        run: |
+          flutter test test/shell/nav_all_tabs_test.dart --reporter expanded
+          flutter test test/shell/nav_surface_test.dart --reporter expanded
+          flutter test test/shell/double_back_test.dart --reporter expanded
+          flutter test test/shell/resume_state_test.dart --reporter expanded
+          flutter test test/tasks --reporter expanded
 
       - name: v4.4 nav collapse (gesture-only, hysteresis)
         run: flutter test test/shell/nav_collapse_test.dart --reporter expanded

@@ -50,6 +50,7 @@ import '../web/local_web_screen.dart';
 import 'adaptive/adaptive_layout.dart';
 import 'adaptive/adaptive_rail.dart';
 import 'adaptive/adaptive_scaffold.dart';
+import 'double_back.dart';
 import 'drawer_drag.dart';
 import 'quick_panel.dart';
 import 'session_search_page.dart' show showSessionSearch;
@@ -89,7 +90,7 @@ class HomeShell extends ConsumerStatefulWidget {
   ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateMixin {
+class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _drawer = AnimationController(
     vsync: this,
     duration: AppMotion.emphasized,
@@ -114,6 +115,15 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   final Map<RootTab, GlobalKey> _pageKeys = {
     for (final tab in RootTab.values) tab: GlobalKey(debugLabel: 'page:${tab.name}'),
   };
+
+  /// 双击返回退出的间隔（V5.0.4 · P0 · 6）：2 秒内第二次才真的退出。
+  static const _exitWindow = Duration(seconds: 2);
+
+  /// 双击判定（纯逻辑，时间可注入）：第一次只提示，2 秒内第二次才退出。
+  final _backGuard = DoubleBackGuard();
+
+  /// 超时清状态的计时器。
+  Timer? _backTimer;
 
   /// 有任务在跑时按返回：问一次，避免误触打断。
   Future<void> _confirmLeaveWhileRunning() async {
@@ -149,6 +159,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _drawer.addListener(() {
       final open = _drawer.value > 0;
       if (open != _open) setState(() => _open = open);
@@ -166,11 +177,65 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _backTimer?.cancel();
     unawaited(_petSettings?.cancel());
     _drawer.dispose();
     _quickPanel.dispose();
     _identityBar.dispose();
     super.dispose();
+  }
+
+  /// 切到后台就清掉双击状态：回来不能沿用上一次没走完的那一下
+  /// （V5.0.4 · P0 · 6.5）。
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _clearExitWindow();
+  }
+
+  /// 清掉双击退出的计时（切标签、进后台、真的退出之后都调）。
+  void _clearExitWindow() {
+    _backTimer?.cancel();
+    _backTimer = null;
+    _backGuard.reset();
+  }
+
+  /// 手机端返回：先收浮层，再回对话，最后才是「2 秒内连按两次退出」。
+  ///
+  /// 顺序按 V5.0.4 · P0 · 6.3：快捷面板 → 多选 → 抽屉 → 非对话标签回对话
+  /// → 双击退出。任务在跑时保留原来的退出确认，不因为连按两次就绕过。
+  void _handlePhoneBack(RootTab tab, {required bool selecting, required bool running}) {
+    if (_quickPanelOpen) {
+      _closeQuickPanel();
+      return;
+    }
+    if (selecting) {
+      ref.read(drawerSelectionProvider.notifier).end();
+      return;
+    }
+    if (_open) {
+      _closeDrawer();
+      return;
+    }
+    if (tab != RootTab.chat) {
+      ref.read(rootTabProvider.notifier).jumpToChat();
+      return;
+    }
+    if (running) {
+      unawaited(_confirmLeaveWhileRunning());
+      return;
+    }
+    if (_backGuard.press()) {
+      _clearExitWindow();
+      unawaited(SystemNavigator.pop());
+      return;
+    }
+    _backTimer?.cancel();
+    _backTimer = Timer(_exitWindow, _clearExitWindow);
+    // 只留一条：连点三次也只看到一个提示。
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('再按一次返回退出'), duration: _exitWindow));
   }
 
   /// 320 of list, plus the cutout or navigation bar it covers on a phone on
@@ -386,6 +451,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
       child: widget.chatBuilder?.call(_onMenu) ?? ChatScreen(onOpenDrawer: _onHistory, backdrop: false),
     );
     final tab = ref.watch(rootTabProvider);
+    // 换标签就作废上一次的「返回」：连按两下必须落在同一页面上。
+    ref.listen(rootTabProvider, (_, _) => _clearExitWindow());
     final badges = ref.watch(navBadgesProvider);
     // 只有「左侧什么都没有」的手机布局才用底部四标签；有 rail / 侧栏的宽屏
     // 仍走原来的侧栏导航（否则底部导航会挤进平板的三栏布局）。
@@ -398,29 +465,25 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     return SafeModeNoticeListener(
       child: PhoneStopWatcher(
         child: PopScope(
-          // Android 14 预测性返回：只有停在「对话」、没有浮层、没有多选、没有任务在跑时才退出。
-          // 少任何一项都会变成「按返回直接退应用」，所以这里逐项都列出来。
-          canPop: phone
-              ? (tab == RootTab.chat && !_open && !_quickPanelOpen && !selecting && !badges.chatRunning)
-              : (!_open && !_quickPanelOpen && !(selecting && sidebar)),
+          // 手机端：返回键一律先经过 [_handlePhoneBack]（双击退出，V5.0.4 ·
+          // P0 · 6）。宽屏仍由系统在「什么都没有开着」时直接退出。
+          canPop: phone ? false : (!_open && !_quickPanelOpen && !(selecting && sidebar)),
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
             // 顺序要紧：先把浮层/多选/抽屉一类「挡在前面的东西」收掉，
             // 都收完了才谈退出。反过来的话，任务在跑时按返回会连抽屉一起无视，
             // 永远只弹退出确认（多选也清不掉）。
+            if (phone) {
+              _handlePhoneBack(tab, selecting: selecting, running: badges.chatRunning);
+              return;
+            }
             final selection = ref.read(drawerSelectionProvider.notifier);
-            if (phone && tab != RootTab.chat) {
-              // 非对话标签：先回到对话，不退出应用。
-              ref.read(rootTabProvider.notifier).jumpToChat();
-            } else if (_quickPanelOpen) {
+            if (_quickPanelOpen) {
               _closeQuickPanel();
             } else if (selection.active) {
               selection.end();
             } else if (_open) {
               _closeDrawer();
-            } else if (phone && badges.chatRunning) {
-              // 什么都没有开着、任务还在跑：问一次再退。
-              unawaited(_confirmLeaveWhileRunning());
             }
           },
           child: AnnotatedRegion<SystemUiOverlayStyle>(
