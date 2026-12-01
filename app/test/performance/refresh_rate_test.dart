@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:dsh_app/performance/frame_timing.dart';
 import 'package:dsh_app/performance/performance_state.dart';
 import 'package:dsh_app/performance/refresh_rate.dart';
 import 'package:dsh_app/state/android_features.dart';
@@ -325,6 +326,36 @@ void main() {
       await container.read(performancePrefsProvider.notifier).setFrameCache(true);
       expect(sent, isEmpty);
       expect(container.read(holder)['preferences'], isNot(contains('frameCache')));
+    });
+  });
+
+  group('帧耗时诊断', () {
+    tearDown(FrameTimingProbe.instance.resetForTest);
+
+    test('没采到帧就写 null，不拿 60 或 120 冒充实测值', () async {
+      FrameTimingProbe.instance.resetForTest();
+      final holder = Provider<Map<String, Object?>>(performanceDiagnostics);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await waitLoaded(container);
+      final timing = container.read(holder)['frameTiming'] as Map;
+      expect(timing['frames'], 0);
+      expect(timing['measuredHz'], isNull);
+    });
+
+    test('采到连续帧后诊断里有实测刷新率与 Build/Raster 分位数', () async {
+      FrameTimingProbe.instance.resetForTest();
+      FrameTimingProbe.instance.feedForTest(frames: 120, gapUs: 8333, buildUs: 4000, rasterUs: 5000);
+      final holder = Provider<Map<String, Object?>>(performanceDiagnostics);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await waitLoaded(container);
+      final timing = container.read(holder)['frameTiming'] as Map;
+      expect(timing['frames'], 120);
+      expect(timing['measuredHz'], closeTo(120, 1));
+      expect(timing['buildP50Us'], 4000);
+      expect(timing['rasterP95Us'], 5000);
+      expect(timing['reliable'], isTrue);
     });
   });
 }

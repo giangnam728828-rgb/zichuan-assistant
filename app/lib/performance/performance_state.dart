@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../state/android_features.dart';
+import 'frame_timing.dart';
 import 'performance_policy.dart';
 
 export 'performance_policy.dart';
@@ -208,8 +209,12 @@ Future<void> performanceReady(Ref ref) async {
 
 Map<String, Object?> performanceDiagnostics(Ref ref) {
   final prefs = ref.read(performancePrefsProvider);
+  // 实测值：窗口内没有帧就给 null，让诊断里明确写「没采到」，不用系统声明值冒充。
+  final timing = FrameTimingProbe.instance.snapshot(window: const Duration(seconds: 10));
   return {
     ...ref.read(performanceProvider).toMap(),
+    'frameTiming':
+        timing?.toMap() ?? {'frames': 0, 'measuredHz': null, 'seenSinceLaunch': FrameTimingProbe.instance.seen},
     'preferences': {
       'mode': prefs.mode.name,
       'blurOverride': prefs.blur,

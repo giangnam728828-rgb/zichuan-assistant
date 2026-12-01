@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'companion/companion_initiative_owner.dart' show companionInitiativeProvider;
 import 'l10n/l10n.dart';
 import 'performance/performance_state.dart';
+import 'performance/frame_timing.dart';
 import 'performance/refresh_rate.dart';
 import 'state/app_info.dart';
 import 'state/appearance_state.dart';
@@ -80,6 +81,9 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     // switch as an in-app setting; the app answers frames to run at the fastest rate
     // while it is actually drawing (see RefreshRateService).
     RefreshRateService.instance.start();
+    // 帧耗时采样：只读引擎已经报上来的数据，不申请帧、不装计时器；真机验收时
+    // 导出诊断即可看到实测刷新率与 Build/Raster 分位数（见 FrameTimingProbe）。
+    FrameTimingProbe.instance.attach();
     WidgetsBinding.instance.addObserver(this);
   }
 
