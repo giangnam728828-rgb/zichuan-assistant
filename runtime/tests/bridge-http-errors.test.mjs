@@ -218,13 +218,16 @@ test('capabilities advertise implemented families independently of service avail
   assert.deepEqual(response.body, {v: 1, bridge: version, capabilities: [
     'inventory', 'occupancy', 'native-ui', 'native-stream', 'native-media', 'native-files',
     'plugin-config', 'session-deletion', 'companion', 'companion-prompt-context', 'companion-recall', 'companion-signals',
-    'speech',
+    'speech', 'turn-control',
   ]});
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   const deletion = await request('/dsh-go/v1/sessions/deletion');
   assert.equal(deletion.status, 200);
   assert.equal(deletion.body.supported, false, 'implemented route does not grant deletion authority');
+  const turns = await request('/dsh-go/v1/turns');
+  assert.equal(turns.status, 200);
+  assert.deepEqual(turns.body, {supported: true, version: 1, pause: true, resume: true}, 'turn control is advertised like every implemented family');
   const wrongMethod = await request('/dsh-go/v1/capabilities', {method: 'POST'});
   assert.equal(wrongMethod.status, 405);
   assert.equal(wrongMethod.body.error.code, 'method-not-allowed');

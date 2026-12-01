@@ -52,6 +52,7 @@ export 'src/session_export.dart';
 export 'src/speech_api.dart';
 export 'src/subscriptions_api.dart';
 export 'src/terminal_api.dart';
+export 'src/turn_control_api.dart';
 export 'src/transcript.dart';
 export 'src/workspace_api.dart';
 export 'src/workspace_upload.dart';

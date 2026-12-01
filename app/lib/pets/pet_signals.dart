@@ -477,7 +477,7 @@ PetActivity petActivityOf(ActivityKind? kind) => switch (kind) {
   null => PetActivity.none,
   ActivityKind.tool || ActivityKind.writing => PetActivity.working,
   ActivityKind.approval || ActivityKind.question => PetActivity.waiting,
-  ActivityKind.stopping => PetActivity.stopping,
+  ActivityKind.stopping || ActivityKind.paused => PetActivity.stopping,
   ActivityKind.waiting ||
   ActivityKind.thinking ||
   ActivityKind.retry ||

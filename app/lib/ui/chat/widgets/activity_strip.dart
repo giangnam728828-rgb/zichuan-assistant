@@ -108,11 +108,14 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
         if (shown != null) {
           _last = shown;
           // 等你时最慢的一档(0),不停下。
-          _lastLevel = shown.waiting || shown.kind == ActivityKind.stopping ? 0 : pulse.level;
+          _lastLevel = shown.waiting || shown.kind == ActivityKind.stopping || shown.kind == ActivityKind.paused ? 0 : pulse.level;
         }
         _drive(shown != null);
         final strip = _last;
         if (strip == null) return const SizedBox(width: double.infinity);
+        // 暂停键只看能力广告（canPause），不看这颗胶囊此刻画的是什么；继续键
+        // 只属于暂停条本身（V5.0.5 · P0 · 4）。
+        final canPause = shown != null && ref.read(chatProvider(sessionId)).canPause;
         // The chat page's pet stands on the strip: one mascot a screen, so
         // the whale tail steps aside while it does.
         final perches = PetPerchScope.maybeOf(context);
@@ -131,6 +134,8 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
                   speedLevel: _lastLevel,
                   tokensPerSecond: () => pulse.tokensPerSecond,
                   onTap: shown == null ? null : widget.onTap,
+                  onPause: canPause ? () => ref.read(chatProvider(sessionId).notifier).pauseTurn() : null,
+                  onResume: () => ref.read(chatProvider(sessionId).notifier).resumeTurn(),
                   todoProgress: widget.todoProgress,
                   whale: occupied != PerchKind.strip,
                 ),
@@ -153,6 +158,8 @@ class ActivityStrip extends StatefulWidget {
     this.speedLevel = 1,
     this.tokensPerSecond,
     this.onTap,
+    this.onPause,
+    this.onResume,
     this.whaleColor,
     this.todoProgress = true,
     this.whale = true,
@@ -166,6 +173,12 @@ class ActivityStrip extends StatefulWidget {
   /// 长按时读一次当前估算速度。
   final double Function()? tokensPerSecond;
   final VoidCallback? onTap;
+
+  /// 暂停当前一轮（V5.0.5 · P0 · 4）；为 null 时不画暂停键。
+  final VoidCallback? onPause;
+
+  /// 从暂停点继续；为 null 时不画继续键。
+  final VoidCallback? onResume;
 
   /// 河川标记颜色;缺省按主题取品牌红/玫粉,等待时使用警示色。
   final Color? whaleColor;
@@ -266,6 +279,13 @@ class _ActivityStripState extends State<ActivityStrip> {
                       ),
                     ),
                   ),
+                  if (a.kind == ActivityKind.paused && widget.onResume != null) ...[
+                    Container(width: 0.5, height: 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: theme.colorScheme.outlineVariant),
+                    _StripAction(label: l10n.commonResume, onTap: widget.onResume!),
+                  ] else if (a.kind != ActivityKind.paused && widget.onPause != null) ...[
+                    Container(width: 0.5, height: 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: theme.colorScheme.outlineVariant),
+                    _StripAction(label: l10n.commonPause, onTap: widget.onPause!),
+                  ],
                   if (widget.todoProgress && a.todoTotal > 0) ...[
                     Container(
                       width: 0.5,
@@ -428,6 +448,34 @@ class TodoProgress extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 胶囊右端的小文字键（暂停 / 继续）：不抢玻璃的整条点击，也不进语义层——
+/// 外层 Semantics 已把整颗胶囊当按钮读。
+class _StripAction extends StatelessWidget {
+  const _StripAction({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }

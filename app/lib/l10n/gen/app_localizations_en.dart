@@ -4918,11 +4918,6 @@ class L10nEn extends L10n {
   String get chatThinking => 'Thinking';
 
   @override
-  String collabWaitingThought(int seconds) {
-    return 'Thinking · ${seconds}s';
-  }
-
-  @override
   String get chatTranslate => 'Translate';
 
   @override
@@ -5134,6 +5129,11 @@ class L10nEn extends L10n {
   String get chatHistory => 'History';
 
   @override
+  String collabWaitingThought(int seconds) {
+    return 'Thinking · waited $seconds s';
+  }
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -5318,6 +5318,12 @@ class L10nEn extends L10n {
 
   @override
   String get commonStopping => 'Stopping';
+
+  @override
+  String get commonPause => 'Pause';
+
+  @override
+  String get commonResume => 'Resume';
 
   @override
   String get commonWaitingApproval => 'Needs approval';
@@ -20606,6 +20612,12 @@ class L10nEn extends L10n {
 
   @override
   String get stateChatStopFailed => 'Couldn’t stop. Try again.';
+
+  @override
+  String get stateChatPauseFailed => 'Couldn’t pause. Try again.';
+
+  @override
+  String get stateChatResumeFailed => 'Couldn’t resume. Try again.';
 
   @override
   String get stateChatTurnEnded => 'This turn has ended. Your message will start a new turn.';

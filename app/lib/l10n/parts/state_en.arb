@@ -119,6 +119,8 @@
   "stateChatImageModelRequired": "This model doesn’t list image input. Switch models or set its Input to Text + image and resend.",
   "stateSendFailed": "Couldn’t send",
   "stateChatStopFailed": "Couldn’t stop. Try again.",
+  "stateChatPauseFailed": "Couldn\u2019t pause. Try again.",
+  "stateChatResumeFailed": "Couldn\u2019t resume. Try again.",
   "stateChatTurnEnded": "This turn has ended. Your message will start a new turn.",
   "stateChatSteerFailed": "Couldn’t steer",
   "stateChatUndoTooLate": "Too late. AI has already read this message.",

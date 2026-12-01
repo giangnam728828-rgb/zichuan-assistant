@@ -4626,11 +4626,6 @@ class L10nZh extends L10n {
   String get chatThinking => '思考';
 
   @override
-  String collabWaitingThought(int seconds) {
-    return '正在思考 · 已等待 $seconds 秒';
-  }
-
-  @override
   String get chatTranslate => '翻译';
 
   @override
@@ -4822,6 +4817,11 @@ class L10nZh extends L10n {
   String get chatHistory => '历史';
 
   @override
+  String collabWaitingThought(int seconds) {
+    return '正在思考 · 已等待 $seconds 秒';
+  }
+
+  @override
   String get commonCancel => '取消';
 
   @override
@@ -5006,6 +5006,12 @@ class L10nZh extends L10n {
 
   @override
   String get commonStopping => '正在停止';
+
+  @override
+  String get commonPause => '暂停';
+
+  @override
+  String get commonResume => '继续';
 
   @override
   String get commonWaitingApproval => '等你确认';
@@ -19531,6 +19537,12 @@ class L10nZh extends L10n {
 
   @override
   String get stateChatStopFailed => '没能停下，再试一次';
+
+  @override
+  String get stateChatPauseFailed => '没能暂停，再试一次';
+
+  @override
+  String get stateChatResumeFailed => '没能继续，再试一次';
 
   @override
   String get stateChatTurnEnded => '这一轮已经结束，消息会作为新一轮发送';

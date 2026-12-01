@@ -67,6 +67,9 @@ const engineNoteSources = {
   'goal',
   // dsh-schedule: a reminder came due.
   'schedule',
+  // dsh-go-bridge turn resume (V5.0.5): the synthetic note that wakes a paused
+  // turn again. The model reads it; no chat surface draws it.
+  'turn-resume',
   // dsh-user-questions: the answer to a question, shown on its card.
   'user-question-reply',
   // dsh-tool-goal, dsh-tools / dsh-spill-policy: context a tool call left
@@ -272,6 +275,8 @@ class ChatState {
     this.syncing = false,
     this.resyncing = false,
     this.stopping = false,
+    this.paused = false,
+    this.canPause = false,
     this.title,
     this.approvals = const [],
     this.questions = const [],
@@ -309,6 +314,17 @@ class ChatState {
 
   /// Stop was asked for and the turn has not ended yet.
   final bool stopping;
+
+  /// The connected Host advertises turn control (V5.0.5 · P0 · 4). False until
+  /// the capability probe lands; the pause key stays hidden until then, and a
+  /// Host without the bridge never turns it on.
+  final bool canPause;
+
+  /// A pause point is held for the last turn (V5.0.5 · P0 · 4): the Host
+  /// committed its visible prefix as an interrupted assistant message and the
+  /// user may resume it. Cleared by a resume, a fresh turn, or a snapshot
+  /// whose newest turn did not end paused.
+  final bool paused;
   final String? title;
   final List<ApprovalRequest> approvals;
   final List<UserQuestionRequest> questions;
@@ -385,6 +401,8 @@ class ChatState {
     bool? syncing,
     bool? resyncing,
     bool? stopping,
+    bool? paused,
+    bool? canPause,
     bool? loading,
     bool? loadingOlder,
     String? error,
@@ -406,6 +424,8 @@ class ChatState {
     syncing: syncing ?? this.syncing,
     resyncing: resyncing ?? this.resyncing,
     stopping: stopping ?? this.stopping,
+    paused: paused ?? this.paused,
+    canPause: canPause ?? this.canPause,
     title: title,
     approvals: approvals,
     questions: questions,
@@ -894,6 +914,8 @@ class ChatController extends Notifier<ChatState> {
             // The stopped turn is over, even when what waited in the inbox
             // starts the next one at once (running never reads false).
             if (event is TurnEndedEvent && state.stopping) _endStopping();
+            // 暂停点（V5.0.5 · P0 · 4）只跟引擎事件走，快照恢复同样成立。
+            _trackTurnPause(event, endings);
             _trackApprovals(event);
             if (event is SessionSnapshotEvent) {
               // A replacement transcript may have the same sequence bounds.
@@ -903,6 +925,9 @@ class ChatController extends Notifier<ChatState> {
               // One publication: no ready state containing the old inbox.
               _publish(freshSnapshot: true);
               if (!_syncReady.isCompleted) _syncReady.complete(true);
+              // 暂停键能不能出现，由连接上的能力广告决定（V5.0.5 · P0 · 4）。
+              final probeClient = _client;
+              if (probeClient != null) unawaited(turnControlAvailable(probeClient));
               _activateInteraction();
             } else if (changed) {
               _schedule();
@@ -1211,6 +1236,10 @@ class ChatController extends Notifier<ChatState> {
       syncing: !_canControl,
       resyncing: state.resyncing,
       stopping: running && state.stopping,
+      // 暂停点与能力广告不随重投影丢失：它们不来自 transcript，一丢暂停条
+      // 与暂停键就会闪烁（V5.0.5 · P0 · 4）。
+      paused: state.paused,
+      canPause: state.canPause,
       title: _transcript.title,
       approvals: _transcript.pendingApprovals.values.toList(),
       questions: _transcript.pendingQuestions.values.toList(),
@@ -1678,6 +1707,33 @@ class ChatController extends Notifier<ChatState> {
     state = state.copyWith(stopping: false, error: error);
   }
 
+  /// 暂停点（V5.0.5 · P0 · 4）只跟引擎事件走：turn 以 `paused-by-user` 钩子
+  /// 结束就是「已暂停、可继续」；任何新的 turn/start 都把它清掉（继续的续写
+  /// turn 由 [resumeTurn] 先清，这里是兜底）。快照恢复走同一条路，所以重启
+  /// 进程后暂停条也还在。
+  void _trackTurnPause(DshEvent event, List<TurnEndedEvent> endings) {
+    bool endedPaused(TurnEndedEvent end) {
+      if (!end.reason.isAborted || end.reason.cancelCause != 'hook') return false;
+      final cause = end.reason.raw['reason'];
+      return cause is Map && cause['reason'] == 'paused-by-user';
+    }
+
+    if (event is TurnStartedEvent) {
+      if (state.paused) state = state.copyWith(paused: false);
+      return;
+    }
+    final last = [
+      ...endings,
+      if (event is TurnEndedEvent) event,
+    ].fold<TurnEndedEvent?>(null, (best, end) => best == null || end.seq > best.seq ? end : best);
+    if (last == null) return;
+    if (endedPaused(last)) {
+      if (!state.paused) state = state.copyWith(paused: true);
+    } else if (state.paused) {
+      state = state.copyWith(paused: false);
+    }
+  }
+
   /// `session/cancel` behind 「正在停止」; false, with the stop key back and
   /// [failure] in the banner, when it did not go through.
   Future<bool> _stop(_ChatOperation operation, {String? failure}) async {
@@ -1691,6 +1747,76 @@ class ChatController extends Notifier<ChatState> {
       return false;
     }
   }
+
+  /// 暂停当前一轮（V5.0.5 · P0 · 4）。能力没广告就返回 false——UI 压根不该
+  /// 显示暂停键；暂停点由 turn/end 的 `paused-by-user` 钩子确认，这里不抢跑。
+  /// 停止与暂停是两件事：暂停保留待办 inbox，且之后能接着写。
+  Future<bool> pauseTurn() async {
+    final client = _client;
+    if (client == null || !_canControl || !state.running || state.stopping || state.paused) return false;
+    if (!await turnControlAvailable(client)) return false;
+    final operation = _ChatOperation(ref, client, _syncScope);
+    try {
+      await client.pauseTurn(sessionId);
+      return _currentOperation(operation);
+    } on DshRemoteException {
+      // `turn-not-running`：一轮自己结束了，暂停点无从谈起，不算失败。
+      return false;
+    } catch (error, stack) {
+      appErrorLog.record(AppErrorSource.session, error, stack);
+      if (_currentOperation(operation)) state = state.copyWith(error: appL10n.stateChatPauseFailed);
+      return false;
+    }
+  }
+
+  /// 从暂停点继续：Host 唤醒同一会话，带着被中断前缀续写。续写是一个新的
+  /// 引擎 turn，`turn/start` 会清掉这里的暂停态。
+  Future<bool> resumeTurn() async {
+    final client = _client;
+    if (client == null || !_canControl || !state.paused || state.running) return false;
+    final operation = _ChatOperation(ref, client, _syncScope);
+    try {
+      await client.resumeTurn(sessionId);
+      if (_currentOperation(operation)) state = state.copyWith(paused: false);
+      return true;
+    } on DshRemoteException catch (error) {
+      if (_currentOperation(operation)) {
+        // 暂停点已不存在（桥重启/过期）：把暂停态收掉，不反复报错。
+        if (error.code == 'turn-pause-expired') {
+          state = state.copyWith(paused: false);
+        } else {
+          state = state.copyWith(error: appL10n.stateChatResumeFailed);
+        }
+      }
+      return false;
+    } catch (error, stack) {
+      appErrorLog.record(AppErrorSource.session, error, stack);
+      if (_currentOperation(operation)) state = state.copyWith(error: appL10n.stateChatResumeFailed);
+      return false;
+    }
+  }
+
+  Future<bool>? _turnControlProbe;
+  Object? _turnControlProbeGeneration;
+
+  /// 能力探测：答过 true 就按连接一代缓存；没答上来不缓存——桥是插件，可能
+  /// 比 App 晚就绪，下一次快照再问。结果写进 [ChatState.canPause]，暂停键只
+  /// 在真有能力时出现。
+  Future<bool> turnControlAvailable(DshClient client) {
+    final generation = client.mux.generation;
+    if (_turnControlProbe != null && _turnControlProbeOk && identical(_turnControlProbeGeneration, generation)) {
+      return _turnControlProbe!;
+    }
+    _turnControlProbeGeneration = generation;
+    _turnControlProbe = client.supportsTurnControl().catchError((Object _) => false).then((ok) {
+      _turnControlProbeOk = ok;
+      if (ref.mounted && _canControl && state.canPause != ok) state = state.copyWith(canPause: ok);
+      return ok;
+    });
+    return _turnControlProbe!;
+  }
+
+  bool _turnControlProbeOk = false;
 
   /// The stop key. What waits in the inbox then goes right away, as if the
   /// turn had ended: DSH keeps the inbox across a stop but starts no turn

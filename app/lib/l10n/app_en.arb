@@ -1409,14 +1409,6 @@
   "chatReadOnlySubagent": "One-shot subagent · View only",
   "chatThinkingActive": "Thinking",
   "chatThinking": "Thinking",
-  "collabWaitingThought": "Thinking · {seconds}s",
-  "@collabWaitingThought": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "chatTranslate": "Translate",
   "chatTranslationUnavailable": "Translation unavailable",
   "chatViewOriginal": "View original",
@@ -1470,6 +1462,7 @@
   "chatMentionSemantics": "{kind}: {label}",
   "chatArtifactSemantics": "{name}, {description}",
   "chatHistory": "History",
+  "collabWaitingThought": "Thinking · waited {seconds} s",
   "commonCancel": "Cancel",
   "commonRetry": "Retry",
   "commonClose": "Close",
@@ -1532,6 +1525,8 @@
   "commonDeclined": "Declined",
   "commonFailed": "Failed",
   "commonStopping": "Stopping",
+  "commonPause": "Pause",
+  "commonResume": "Resume",
   "commonWaitingApproval": "Needs approval",
   "commonWaitingAnswer": "Needs your answer",
   "commonNotConnected": "Not connected",
@@ -5986,6 +5981,8 @@
   "stateChatImageModelRequired": "This model doesn’t list image input. Switch models or set its Input to Text + image and resend.",
   "stateSendFailed": "Couldn’t send",
   "stateChatStopFailed": "Couldn’t stop. Try again.",
+  "stateChatPauseFailed": "Couldn’t pause. Try again.",
+  "stateChatResumeFailed": "Couldn’t resume. Try again.",
   "stateChatTurnEnded": "This turn has ended. Your message will start a new turn.",
   "stateChatSteerFailed": "Couldn’t steer",
   "stateChatUndoTooLate": "Too late. AI has already read this message.",

@@ -204,6 +204,9 @@ enum ActivityKind {
   /// 正在停止本轮。
   stopping,
 
+  /// 停在暂停点上（V5.0.5 · P0 · 4）：上一轮被用户暂停，正文已落盘，等继续。
+  paused,
+
   /// 请求发出去了,还没有一个字回来(或两步之间)。
   waiting,
 
@@ -329,7 +332,10 @@ class RunActivity {
 /// 生成中的这一刻在做什么:正在停止 > 等你 > 正在跑的工具 > 正在流的回复 /
 /// 推理 > 重试 > 等首字。
 RunActivity? runActivityOf(ChatState s) {
-  if (!s.running) return null;
+  if (!s.running) {
+    // 暂停点（V5.0.5 · P0 · 4）：轮停了，但暂停点还握在 Host 手里。
+    return s.paused ? RunActivity(kind: ActivityKind.paused, title: appL10n.commonPaused) : null;
+  }
   if (s.stopping) {
     return RunActivity(kind: ActivityKind.stopping, title: appL10n.commonStopping);
   }

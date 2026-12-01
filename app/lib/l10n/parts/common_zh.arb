@@ -61,6 +61,8 @@
   "commonDeclined": "已拒绝",
   "commonFailed": "失败",
   "commonStopping": "正在停止",
+  "commonPause": "暂停",
+  "commonResume": "继续",
   "commonWaitingApproval": "等你确认",
   "commonWaitingAnswer": "等你回答",
   "commonNotConnected": "未连接",

@@ -8546,12 +8546,6 @@ abstract class L10n {
   /// **'思考'**
   String get chatThinking;
 
-  /// No description provided for @collabWaitingThought.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在思考 · 已等待 {seconds} 秒'**
-  String collabWaitingThought(int seconds);
-
   /// No description provided for @chatTranslate.
   ///
   /// In zh, this message translates to:
@@ -8869,6 +8863,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'历史'**
   String get chatHistory;
+
+  /// No description provided for @collabWaitingThought.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在思考 · 已等待 {seconds} 秒'**
+  String collabWaitingThought(int seconds);
 
   /// No description provided for @commonCancel.
   ///
@@ -9241,6 +9241,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'正在停止'**
   String get commonStopping;
+
+  /// No description provided for @commonPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停'**
+  String get commonPause;
+
+  /// No description provided for @commonResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续'**
+  String get commonResume;
 
   /// No description provided for @commonWaitingApproval.
   ///
@@ -35965,6 +35977,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'没能停下，再试一次'**
   String get stateChatStopFailed;
+
+  /// No description provided for @stateChatPauseFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'没能暂停，再试一次'**
+  String get stateChatPauseFailed;
+
+  /// No description provided for @stateChatResumeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'没能继续，再试一次'**
+  String get stateChatResumeFailed;
 
   /// No description provided for @stateChatTurnEnded.
   ///

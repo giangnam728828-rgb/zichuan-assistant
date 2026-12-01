@@ -556,7 +556,7 @@ ActivityFlavor? activityFlavor(RunActivity a, DateTime now) {
   ActivityFlavor phrase(List<String> pool) => (text: pickAt(pool, seed, slot), source: FlavorSource.phrase);
 
   switch (a.kind) {
-    case ActivityKind.stopping || ActivityKind.tool || ActivityKind.approval || ActivityKind.question:
+    case ActivityKind.stopping || ActivityKind.paused || ActivityKind.tool || ActivityKind.approval || ActivityKind.question:
       return null;
     case ActivityKind.compaction:
       return phrase(compactionPhrases);

@@ -1,0 +1,10 @@
+{
+  "collabWaitingThought": "正在思考 · 已等待 {seconds} 秒",
+  "@collabWaitingThought": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
+}

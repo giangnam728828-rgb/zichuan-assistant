@@ -61,6 +61,8 @@
   "commonDeclined": "Declined",
   "commonFailed": "Failed",
   "commonStopping": "Stopping",
+  "commonPause": "Pause",
+  "commonResume": "Resume",
   "commonWaitingApproval": "Needs approval",
   "commonWaitingAnswer": "Needs your answer",
   "commonNotConnected": "Not connected",

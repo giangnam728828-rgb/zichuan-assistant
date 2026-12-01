@@ -42,6 +42,11 @@ class FakeDsh {
   /// from before the route serves (and what a carrier without it looks like).
   Map<String, Object?> Function(String sessionId, String? name, List<int> bytes)? uploadFileBinary;
 
+  /// Ad-hoc non-`/api/` HTTP routes (`/dsh-go/...`), answered before the
+  /// built-in 404. A path with no entry serves 404, which is exactly what a
+  /// Host without that bridge route serves.
+  final Map<String, Future<void> Function(HttpRequest request)?> httpRoutes = {};
+
   /// Called for each logical stream the client opens (not `$events`).
   void Function(FakeMuxSocket socket, String streamId, String endpoint, Map<String, Object?> payload)? onOpen;
 
@@ -118,6 +123,11 @@ class FakeDsh {
         }
       }
       await response.close();
+      return;
+    }
+    final route = httpRoutes[request.uri.path];
+    if (route != null) {
+      await route(request);
       return;
     }
     if (request.uri.path == '/api/remote.mux') {

@@ -1,0 +1,10 @@
+{
+  "collabWaitingThought": "Thinking · waited {seconds} s",
+  "@collabWaitingThought": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
+}
