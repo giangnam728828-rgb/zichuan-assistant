@@ -27,9 +27,11 @@ object ActiveWork {
     fun update(context: Context, name: String, active: Boolean) {
         val name2 = name.trim().take(80)
         if (name2.isEmpty()) return
+        // 后台起前台服务会被系统拒绝（Android 12+ 的 FGS 启动限制）：拒绝就是
+        // 不保活，绝不能让一次租约把 App 崩掉。
         when (ledger.set(name2, active)) {
-            true -> DshService.beginHold(context)
-            false -> DshService.endHold(context)
+            true -> runCatching { DshService.beginHold(context) }
+            false -> runCatching { DshService.endHold(context) }
             null -> Unit
         }
     }
@@ -37,7 +39,7 @@ object ActiveWork {
     /** The app is going away: nothing may keep the process up for work that no longer exists. */
     fun releaseAll(context: Context) {
         ledger.clear()
-        DshService.endHold(context)
+        runCatching { DshService.endHold(context) }
     }
 
     /** Line about the hold for the runtime log (no user content, names only). */
