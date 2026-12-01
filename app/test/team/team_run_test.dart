@@ -221,6 +221,50 @@ void main() {
       expect(back.run!.tasks.single.result, '结果');
       expect(back.run!.goal, '做调研');
     });
+
+    test('主管内部过程随 TeamRun 落盘，旧 JSON 没有 process 也能读', () {
+      final now = DateTime(2026, 11, 27, 12);
+      final run = TeamRun(
+        id: 'run1',
+        sessionId: 'team1',
+        status: TeamRunStatus.running,
+        supervisorId: 'lead',
+        goal: '做调研',
+        tasks: const [TeamTask(id: 't1', title: '调研', ownerId: 'r1')],
+        process: [
+          TeamRunStep(
+            id: 'p1',
+            kind: TeamStepKind.planning,
+            title: '主管规划',
+            ownerId: 'lead',
+            status: TeamStepStatus.done,
+            startedAt: now,
+            endedAt: now.add(const Duration(milliseconds: 800)),
+            model: 'prov · mod',
+            toolCalls: 2,
+            reasoningChars: 40,
+            note: '拆成 1 个任务',
+          ),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final back = TeamRun.fromJson(run.toJson());
+      expect(back.process.single.kind, TeamStepKind.planning);
+      expect(back.process.single.toolCalls, 2);
+      expect(back.process.single.durationMs, 800);
+
+      final legacy = TeamRun.fromJson({
+        'id': 'old',
+        'sessionId': 'team1',
+        'status': 'running',
+        'supervisorId': 'lead',
+        'tasks': const [],
+        'createdAt': now.toIso8601String(),
+        'updatedAt': now.toIso8601String(),
+      });
+      expect(legacy.process, isEmpty);
+    });
   });
 
   group('编排', () {
@@ -253,6 +297,13 @@ void main() {
       expect(state.run!.tasks, hasLength(2));
       expect(state.run!.tasks.every((t) => t.status == TeamTaskStatus.done), isTrue);
       expect(state.run!.summary, contains('最终汇总'));
+      // 主管规划、两条任务执行、审核、汇总都留了真实过程（V5.1 · P0 · 2.3）。
+      expect(
+        state.run!.process.map((step) => step.kind),
+        containsAll([TeamStepKind.planning, TeamStepKind.task, TeamStepKind.review, TeamStepKind.summary]),
+      );
+      expect(state.run!.process.where((step) => step.kind == TeamStepKind.task), hasLength(2));
+      expect(state.run!.process.every((step) => step.status == TeamStepStatus.done), isTrue);
 
       // 写手的提示词里带上了上游「调研」的结果。
       final writePrompt = driver.prompts.firstWhere((p) => p.contains('「写作」'));

@@ -19,8 +19,10 @@ void main() {
     });
 
     test('owner/repo 形式也认，但不把路径/版本号当仓库', () {
-      expect(CollabTaskFacts.repo('目标仓库 giangnam728828-rgb/zichuan-assistant 分支 ui-chuan-shui'),
-          'giangnam728828-rgb/zichuan-assistant');
+      expect(
+        CollabTaskFacts.repo('目标仓库 giangnam728828-rgb/zichuan-assistant 分支 ui-chuan-shui'),
+        'giangnam728828-rgb/zichuan-assistant',
+      );
       expect(CollabTaskFacts.repo('见 docs/guide 里的说明'), isNull);
       expect(CollabTaskFacts.repo('版本 1.2.3'), isNull);
     });
@@ -39,9 +41,7 @@ void main() {
     });
 
     test('scan 一次取三项', () {
-      final facts = CollabTaskFacts.scan(
-        '按方案改 https://github.com/a/b 分支 dev，token 用 ghp_1234567890123456',
-      );
+      final facts = CollabTaskFacts.scan('按方案改 https://github.com/a/b 分支 dev，token 用 ghp_1234567890123456');
       expect(facts.repo, 'a/b');
       expect(facts.branch, 'dev');
       expect(facts.credentialRef, 'github.token');
@@ -54,7 +54,8 @@ void main() {
         history: [
           CollabContextMessage(
             id: 'm1',
-            text: '【方案】把输入栏挡住的内容修掉。仓库 https://github.com/giangnam728828-rgb/zichuan-assistant 分支 ui-chuan-shui，'
+            text:
+                '【方案】把输入栏挡住的内容修掉。仓库 https://github.com/giangnam728828-rgb/zichuan-assistant 分支 ui-chuan-shui，'
                 '${'细节' * 120}',
             role: CollabContextRole.user,
           ),
@@ -109,6 +110,20 @@ void main() {
           CollabTaskItem(id: 't1', title: '改布局', owner: '队友甲', deps: [], status: CollabTaskStage.done, result: '已改'),
           CollabTaskItem(id: 't2', title: '补测试', owner: '队友乙', deps: ['t1']),
         ],
+        process: [
+          CollabTaskProcessStep(
+            id: 'p1',
+            title: '主管规划',
+            owner: '主管',
+            status: CollabTaskStage.done,
+            model: 'prov · mod',
+            toolCalls: 1,
+            attempts: 2,
+            note: '拆成 2 个任务',
+            startedAt: DateTime(2026, 11, 27, 10),
+            endedAt: DateTime(2026, 11, 27, 10, 0, 1),
+          ),
+        ],
         stage: CollabTaskStage.running,
         currentStep: '任务图 1/2',
         done: const ['改布局'],
@@ -130,6 +145,10 @@ void main() {
       expect(back.items.map((i) => i.id), ['t1', 't2']);
       expect(back.items.first.status, CollabTaskStage.done);
       expect(back.items.last.deps, ['t1']);
+      expect(back.process.single.title, '主管规划');
+      expect(back.process.single.toolCalls, 1);
+      expect(back.process.single.attempts, 2);
+      expect(back.process.single.durationMs, 1000);
       expect(back.stage, CollabTaskStage.running);
       expect(back.testStatus, '未跑');
       expect(back.rev, 3);
@@ -193,11 +212,7 @@ void main() {
     });
 
     test('有仓库但没有凭据：提醒权限风险', () {
-      final pre = collabTaskPreflight(
-        goal: '提交并构建 APK',
-        pack: const CollabContextPack(),
-        repo: 'owner/repo',
-      );
+      final pre = collabTaskPreflight(goal: '提交并构建 APK', pack: const CollabContextPack(), repo: 'owner/repo');
       expect(pre.notes.join(), contains('凭据'));
     });
 
@@ -209,10 +224,7 @@ void main() {
     test('指代 + 要动作 + 短句才拦；长句自带上下文不拦', () {
       final long = '按前面那一大段方案执行，同时注意 ${'细节' * 40}';
       expect(collabTaskPreflight(goal: long, pack: const CollabContextPack()).blocking, isNull);
-      expect(
-        collabTaskPreflight(goal: '照上面的方案改', pack: const CollabContextPack()).blocking,
-        isNotNull,
-      );
+      expect(collabTaskPreflight(goal: '照上面的方案改', pack: const CollabContextPack()).blocking, isNotNull);
     });
 
     test('普通提问：既无拦阻也无提醒', () {

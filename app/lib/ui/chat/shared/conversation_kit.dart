@@ -192,6 +192,9 @@ class ConversationAssistantMessage extends StatelessWidget {
                         color: colors.onSurfaceVariant,
                       ),
                     ),
+                  // V5.1 · P0 · 2.1：工具执行记录属于「这一轮做过什么」，
+                  // 排在正文之后、完成/失败状态之前；状态是最后一句结论。
+                  ?footer,
                   if (status case final line? when line.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Row(
@@ -215,7 +218,6 @@ class ConversationAssistantMessage extends StatelessWidget {
                       ],
                     ),
                   ],
-                  ?footer,
                 ],
               ),
             ),

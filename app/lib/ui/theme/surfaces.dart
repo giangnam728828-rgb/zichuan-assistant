@@ -10,13 +10,15 @@ import 'palette.dart';
 /// | 层级 | 用在哪 | 模糊 |
 /// |---|---|---|
 /// | [chrome] | 顶栏胶囊、圆钮、输入条、底栏 —— 浮在滚动内容上的 | 有 |
-/// | [sheet] | 底部弹层、菜单、抽屉 | 有 |
+/// | [sheet] | 底部弹层、菜单、抽屉 | 无（近实心，首帧即最终色） |
 /// | [card] | 设置卡、审批卡、工具组 —— 躺在页面背景上的 | 无 |
 /// | [pill] | 思考胶囊、模型胶囊、状态 chip —— 滚动列表里的小件 | 无 |
 ///
-/// 只有 chrome / sheet 真模糊:它们背后是会滚动的内容,模糊才有意义;
-/// card / pill 背后只是静态渐变,半透明白(或白光)就已经读作"磨砂",
-/// 再上 `BackdropFilter` 只是白白烧 GPU(列表里几十个就是几十次模糊)。
+/// 只有 chrome 真模糊:它背后是会滚动的内容,模糊才有意义。sheet 以前也开
+/// 模糊，后来改成近实心填充:底部弹层第一帧就要是最终色，BackdropFilter
+/// 采样未就绪时会透出白底（弹层闪色）；card / pill 背后只是静态渐变，
+/// 半透明白(或白光)就已经读作"磨砂"，再上 `BackdropFilter` 只是白白烧
+/// GPU(列表里几十个就是几十次模糊)。
 enum GlassTier { chrome, sheet, card, pill }
 
 /// 一种玻璃材质的全部参数。
@@ -176,7 +178,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
       scrim: const Color(0xFF08110F).withValues(alpha: 0.40),
       accent: accent,
       blurEnabled: blurEnabled,
-      // 川水:仅 chrome / sheet 两档真模糊,模糊 σ=20;填充按主色紫染
+      // 川水:仅 chrome 一档真模糊,模糊 σ=20;填充按主色紫染
       // (浅 14% / 深 18%),让玻璃透出一点知川紫而不是纯白块。
       chrome: GlassStyle(
         fill: chromeFill,

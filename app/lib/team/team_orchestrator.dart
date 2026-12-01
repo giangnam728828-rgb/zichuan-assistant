@@ -559,6 +559,8 @@ final class TeamOrchestrator {
   /// 让主管出计划。返回 true 表示这一轮已经按任务图处理（不管成败），
   /// false 表示没有拿到可用计划，调用方退回群聊分派。
   Future<bool> _planAndRun(String teamId, TeamState state, Teammate lead, List<CollabAttachment> attachments) async {
+    final planStarted = _clock();
+    CollabActivity? planTrace;
     final reply = await _runMateTurn(
       teamId,
       state,
@@ -566,6 +568,7 @@ final class TeamOrchestrator {
       attachments,
       promptOverride: _planPrompt(state, lead),
       append: false,
+      onSettled: (trace) => planTrace = trace,
     );
     if (reply == null) return false;
     final plan = parseTeamPlan(reply.text);
@@ -588,6 +591,24 @@ final class TeamOrchestrator {
       status: plan.tasks.isEmpty ? TeamRunStatus.done : TeamRunStatus.running,
       supervisorId: lead.id,
       tasks: bound.tasks!,
+      // 规划也是真实发生过的一步：模型真的被调用、可能用了工具、可能重试。
+      // 它不写进群聊正文，但任务工作台必须看得到（V5.1 · P0 · 2.3）。
+      process: [
+        TeamRunStep(
+          id: 'step${now.microsecondsSinceEpoch.toRadixString(36)}',
+          kind: TeamStepKind.planning,
+          title: '主管规划',
+          ownerId: lead.id,
+          status: TeamStepStatus.done,
+          startedAt: planStarted,
+          endedAt: now,
+          model: '${lead.provider} · ${lead.model}',
+          toolCalls: planTrace?.tools.length ?? 0,
+          reasoningChars: planTrace?.reasoning.length ?? 0,
+          attempts: planTrace?.attempt ?? 1,
+          note: plan.tasks.isEmpty ? '未拆分，直接作答' : '拆成 ${plan.tasks.length} 个任务',
+        ),
+      ],
       goal: _lastUserText(state),
       // 任务本身带着当初交代的资料：恢复时队友还看得到方案与仓库要求。
       context: ask == null ? '' : CollabContextPolicy.gate(ask.text, ask.context),
@@ -729,12 +750,32 @@ final class TeamOrchestrator {
     final current = await load(teamId);
     if (current == null) return;
     final live = current.run?.task(task.id) ?? task;
+    final stepStarted = _clock();
+    CollabActivity? stepTrace;
     final reply = await _runMateTurn(
       teamId,
       current,
       mate,
       const [],
       promptOverride: _taskPrompt(current, current.run ?? run, live),
+      onSettled: (trace) => stepTrace = trace,
+    );
+    await _recordStep(
+      teamId,
+      TeamRunStep(
+        id: 'step${stepStarted.microsecondsSinceEpoch.toRadixString(36)}',
+        kind: TeamStepKind.task,
+        title: '执行：${task.title}',
+        ownerId: mate.id,
+        status: reply == null ? TeamStepStatus.failed : TeamStepStatus.done,
+        startedAt: stepStarted,
+        endedAt: _clock(),
+        model: '${mate.provider} · ${mate.model}',
+        toolCalls: stepTrace?.tools.length ?? 0,
+        reasoningChars: stepTrace?.reasoning.length ?? 0,
+        attempts: stepTrace?.attempt ?? 1,
+        note: reply == null ? '执行失败' : '已交回结果',
+      ),
     );
     if (reply == null) {
       await _update(
@@ -838,7 +879,34 @@ final class TeamOrchestrator {
       '{"reviews":[{"taskId":"t1","verdict":"pass","note":"一句话结论"}]}',
       'verdict 只能是 pass 或 revise；revise 表示这份结果没完成任务、需要返工。不要因为措辞不好就退回。',
     ].join('\n');
-    final reply = await _runMateTurn(teamId, state, lead, const [], promptOverride: prompt, append: false);
+    final reviewStarted = _clock();
+    CollabActivity? reviewTrace;
+    final reply = await _runMateTurn(
+      teamId,
+      state,
+      lead,
+      const [],
+      promptOverride: prompt,
+      append: false,
+      onSettled: (trace) => reviewTrace = trace,
+    );
+    await _recordStep(
+      teamId,
+      TeamRunStep(
+        id: 'step${reviewStarted.microsecondsSinceEpoch.toRadixString(36)}',
+        kind: TeamStepKind.review,
+        title: '主管审核',
+        ownerId: lead.id,
+        status: reply == null ? TeamStepStatus.failed : TeamStepStatus.done,
+        startedAt: reviewStarted,
+        endedAt: _clock(),
+        model: '${lead.provider} · ${lead.model}',
+        toolCalls: reviewTrace?.tools.length ?? 0,
+        reasoningChars: reviewTrace?.reasoning.length ?? 0,
+        attempts: reviewTrace?.attempt ?? 1,
+        note: reply == null ? '审核调用失败' : '已给出审核结论',
+      ),
+    );
     if (reply == null) return const {};
     return _parseReviews(reply.text);
   }
@@ -873,6 +941,9 @@ final class TeamOrchestrator {
     if (run.status == TeamRunStatus.cancelled || _aborted.contains(teamId)) return;
     final lead = state.mate(run.supervisorId);
     String summary = '';
+    final summaryStarted = _clock();
+    CollabActivity? summaryTrace;
+    ({String text, String? toId})? reply;
     if (lead != null) {
       final results = [
         for (final task in run.tasks)
@@ -887,15 +958,44 @@ final class TeamOrchestrator {
         '',
         '直接写答复本身；不要 JSON，不要提任务编号，不要罗列过程。用户只想要结论。',
       ].join('\n');
-      final reply = await _runMateTurn(teamId, state, lead, const [], promptOverride: prompt, append: false);
+      reply = await _runMateTurn(
+        teamId,
+        state,
+        lead,
+        const [],
+        promptOverride: prompt,
+        append: false,
+        onSettled: (trace) => summaryTrace = trace,
+      );
       summary = reply?.text.trim() ?? '';
     }
+    final modelFailed = lead != null && (reply == null || summary.isEmpty);
     if (summary.isEmpty) {
       summary = [
         for (final task in run.tasks)
           if (task.result.trim().isNotEmpty) task.result.trim(),
       ].join('\n\n');
     }
+    await _recordStep(
+      teamId,
+      TeamRunStep(
+        id: 'step${summaryStarted.microsecondsSinceEpoch.toRadixString(36)}',
+        kind: TeamStepKind.summary,
+        title: '主管汇总',
+        ownerId: lead?.id ?? run.supervisorId,
+        status: summary.isEmpty ? TeamStepStatus.failed : TeamStepStatus.done,
+        startedAt: summaryStarted,
+        endedAt: _clock(),
+        model: lead == null ? '' : '${lead.provider} · ${lead.model}',
+        modelCalled: lead != null,
+        toolCalls: summaryTrace?.tools.length ?? 0,
+        reasoningChars: summaryTrace?.reasoning.length ?? 0,
+        attempts: summaryTrace?.attempt ?? 1,
+        note: lead == null
+            ? '没有主管，直接拼接任务结果'
+            : (modelFailed ? (summary.isEmpty ? '汇总调用失败' : '汇总调用失败，改用已有结果') : '已生成最终答复'),
+      ),
+    );
     final finalNote = note.isEmpty ? '' : note;
     await _update(
       teamId,
@@ -1101,7 +1201,7 @@ final class TeamOrchestrator {
     _emit(next);
   }
 
-  /// 一位队友此刻的真实进度：内存 + 广播，不写盘（每 90ms 一次，写盘会拖慢并发）。
+  /// 一位队友此刻的真实进度：内存 + 广播，不写盘（每个事件一次；界面按帧合并）。
   void _setActivity(String teamId, String mateId, CollabActivity activity) {
     final current = _latest[teamId];
     if (current == null) return;
@@ -1110,6 +1210,21 @@ final class TeamOrchestrator {
     final next = current.copyWith(activity: {...current.activity, mateId: activity});
     _latest[teamId] = next;
     _emit(next);
+  }
+
+  /// 记一条任务图内部过程（V5.1 · P0 · 2.3）。
+  ///
+  /// 只挂在这一轮的任务图上；旧会话没有 `run` 时什么都不写。上限 60 条，
+  /// 超出丢最早的，避免一张长任务把整个团队 JSON 撑大。
+  Future<void> _recordStep(String teamId, TeamRunStep step) async {
+    final live = _latest[teamId];
+    if (live == null || live.run == null) return;
+    await _update(teamId, (current) {
+      final run = current.run;
+      if (run == null) return current;
+      final next = [...run.process, step];
+      return current.copyWith(run: run.copyWith(process: next.length <= 60 ? next : next.sublist(next.length - 60)));
+    });
   }
 
   /// 一位队友的一轮正文：开会话、问、落答案或失败，失败重试一次。
@@ -1131,6 +1246,10 @@ final class TeamOrchestrator {
 
     /// 这一轮的意图：问候/讨论不套执行口吻（v4.3 · P0-B）。
     CollabIntent intent = CollabIntent.discussion,
+
+    /// 收尾时交出最后一次尝试的完整过程快照（含失败时的思考与工具）。
+    /// 只有任务图内部步骤需要它；群聊消息仍以落盘消息为准。
+    void Function(CollabActivity trace)? onSettled,
   }) {
     if (_gone(teamId)) return Future<({String text, String? toId})?>.value(null);
     return _scheduler.run(teamId, () async {
@@ -1148,6 +1267,7 @@ final class TeamOrchestrator {
           promptOverride: promptOverride,
           append: append,
           intent: intent,
+          onSettled: onSettled,
         );
       } finally {
         _setRunning(teamId, mate.id, on: false);
@@ -1163,6 +1283,7 @@ final class TeamOrchestrator {
     String? promptOverride,
     bool append = true,
     CollabIntent intent = CollabIntent.discussion,
+    void Function(CollabActivity trace)? onSettled,
   }) async {
     final prompt = promptOverride ?? _prompt(snapshot, mate, intent: intent);
     var sessionId = snapshot.sessions[mate.id];
@@ -1175,10 +1296,26 @@ final class TeamOrchestrator {
     final turnStart = _clock();
     // 这一位的思考链路计数（只数次数与长度，不留正文）。
     var reasoningTrace = const CollabStreamStats();
+    // 当前 attempt 的完整过程快照：每次重试重置；只接受当前代次的事件。
+    // 失败/超时也要把它随失败消息落盘，历史里仍能展开看当时的思考与工具。
+    var attemptTrace = CollabActivity(
+      phase: CollabActivityPhase.thinking,
+      startedAt: turnStart,
+      attempt: 1,
+      totalAttempts: 2,
+    );
     try {
       for (var attempt = 1; attempt <= 2; attempt++) {
         if (_aborted.contains(teamId)) return null;
         final gen = ++generation;
+        // 快照属于 attempt：新一次尝试从空白开始，旧 attempt 的迟到事件
+        // 被 gen 挡在门外，不会污染这一份。
+        attemptTrace = CollabActivity(
+          phase: CollabActivityPhase.thinking,
+          startedAt: turnStart,
+          attempt: attempt,
+          totalAttempts: 2,
+        );
         String? registered;
         try {
           if (sessionId == null) {
@@ -1213,7 +1350,6 @@ final class TeamOrchestrator {
             return null;
           }
           // v4.6 · P0-4：收尾时的公开思考与工具轨迹，随这条队友消息一起落盘。
-          var trace = const CollabActivity(phase: CollabActivityPhase.thinking);
           final outcome = await runTurnObserved(
             driver: _driver,
             sessionId: sid,
@@ -1223,10 +1359,13 @@ final class TeamOrchestrator {
             attachments: snapshot.sessions[mate.id] == null ? attachments : const [],
             onActivity: (activity) {
               // 旧 attempt 迟到的事件不能覆盖新 attempt 的正文/阶段。
-              if (gen == generation) _setActivity(teamId, mate.id, activity);
+              if (gen == generation) {
+                attemptTrace = activity;
+                _setActivity(teamId, mate.id, activity);
+              }
             },
             onTrace: (activity) {
-              if (gen == generation) trace = activity;
+              if (gen == generation) attemptTrace = activity;
             },
             onStats: (counts) {
               // 旧 attempt 的尾巴不能改写这一位的诊断。
@@ -1247,8 +1386,8 @@ final class TeamOrchestrator {
                 mate,
                 body,
                 handoffTo: parsed.toId,
-                reasoning: trace.reasoning,
-                tools: trace.tools,
+                reasoning: attemptTrace.reasoning,
+                tools: attemptTrace.tools,
               );
             }
             return (text: body, toId: parsed.toId);
@@ -1272,8 +1411,19 @@ final class TeamOrchestrator {
     } finally {
       // 成功、失败、取消都要留下这一位的思考诊断（V5.0.3 · P1 · 4.1）。
       await _reportReasoning(teamId, mate, reasoningTrace);
+      // 任务图内部步骤需要最后一次 attempt 的真实过程；群聊消息不用它。
+      onSettled?.call(attemptTrace);
     }
-    if (append) await _appendFailure(teamId, mate, lastError ?? '调用失败', lastFailure);
+    if (append) {
+      await _appendFailure(
+        teamId,
+        mate,
+        lastError ?? '调用失败',
+        lastFailure,
+        reasoning: attemptTrace.reasoning,
+        tools: attemptTrace.tools,
+      );
+    }
     return null;
   }
 
@@ -1357,23 +1507,35 @@ final class TeamOrchestrator {
 
   /// 落一条失败消息（V5.0.3 · P0 · 2.2）：正文留空，只存真实错误原文与
   /// 类别；界面上是一行「失败：类别」+ 可展开详情，不伪造任何回答。
-  Future<void> _appendFailure(String teamId, Teammate mate, String error, [CollabFailure? failure]) =>
-      _update(teamId, (current) {
-        return current.copyWith(
-          messages: [
-            ...current.messages,
-            TeamMsg(
-              id: _msgId(),
-              role: TeamMsgRole.teammate,
-              teammateId: mate.id,
-              text: error,
-              at: _clock(),
-              failed: true,
-              failureKind: failure?.kind.name ?? CollabFailure.of(error: error).kind.name,
-            ),
-          ],
-        );
-      });
+  ///
+  /// V5.1 · P0 · 2.2：失败前已经产生的思考与工具也随消息落盘。它们属于
+  /// 这最后一次 attempt（旧 attempt 的迟到事件已被代次挡掉），历史重进仍能
+  /// 展开；不是重新生成，也不把失败说成回答。
+  Future<void> _appendFailure(
+    String teamId,
+    Teammate mate,
+    String error,
+    CollabFailure? failure, {
+    String reasoning = '',
+    List<CollabToolStep> tools = const [],
+  }) => _update(teamId, (current) {
+    return current.copyWith(
+      messages: [
+        ...current.messages,
+        TeamMsg(
+          id: _msgId(),
+          role: TeamMsgRole.teammate,
+          teammateId: mate.id,
+          text: error,
+          at: _clock(),
+          failed: true,
+          failureKind: failure?.kind.name ?? CollabFailure.of(error: error).kind.name,
+          reasoning: reasoning,
+          tools: tools,
+        ),
+      ],
+    );
+  });
 
   // ---------------------------------------------------------------------------
   // 提示词

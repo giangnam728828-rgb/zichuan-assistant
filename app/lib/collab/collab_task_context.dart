@@ -108,6 +108,77 @@ final class CollabTaskItem {
   );
 }
 
+/// 任务工作台里的一条内部过程记录（V5.1 · P0 · 2.3）。
+///
+/// 团队主管的规划/审核/汇总、成员的任务执行都记在这里；它不进入聊天正文，
+/// 但用户展开任务时能看到这一步是谁做的、有没有真的调模型和工具、试了几次。
+final class CollabTaskProcessStep {
+  const CollabTaskProcessStep({
+    required this.id,
+    required this.title,
+    this.owner = '',
+    this.status = CollabTaskStage.planning,
+    this.model = '',
+    this.modelCalled = true,
+    this.toolCalls = 0,
+    this.attempts = 1,
+    this.note = '',
+    this.startedAt,
+    this.endedAt,
+  });
+
+  final String id;
+  final String title;
+  final String owner;
+  final CollabTaskStage status;
+  final String model;
+  final bool modelCalled;
+  final int toolCalls;
+  final int attempts;
+  final String note;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+
+  int get durationMs {
+    final start = startedAt;
+    final end = endedAt;
+    if (start == null || end == null) return 0;
+    final ms = end.difference(start).inMilliseconds;
+    return ms < 0 ? 0 : ms;
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    if (owner.isNotEmpty) 'owner': owner,
+    'status': status.name,
+    if (model.isNotEmpty) 'model': model,
+    if (!modelCalled) 'modelCalled': false,
+    if (toolCalls > 0) 'toolCalls': toolCalls,
+    if (attempts > 1) 'attempts': attempts,
+    if (note.isNotEmpty) 'note': note,
+    if (startedAt case final at?) 'startedAt': at.toIso8601String(),
+    if (endedAt case final at?) 'endedAt': at.toIso8601String(),
+  };
+
+  factory CollabTaskProcessStep.fromJson(Map<String, Object?> json) => CollabTaskProcessStep(
+    id: json['id'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    owner: json['owner'] as String? ?? '',
+    status: CollabTaskStage.values.firstWhere(
+      (s) => s.name == json['status'],
+      orElse: () => CollabTaskStage.planning,
+    ),
+    model: json['model'] as String? ?? '',
+    modelCalled: json['modelCalled'] as bool? ?? true,
+    toolCalls: (json['toolCalls'] as num?)?.toInt() ?? 0,
+    attempts: (json['attempts'] as num?)?.toInt() ?? 1,
+    note: json['note'] as String? ?? '',
+    startedAt: DateTime.tryParse(json['startedAt'] as String? ?? ''),
+    endedAt: DateTime.tryParse(json['endedAt'] as String? ?? ''),
+  );
+}
+
 /// 一次任务的完整上下文。
 final class CollabTaskContext {
   const CollabTaskContext({
@@ -122,6 +193,7 @@ final class CollabTaskContext {
     this.credentialRef,
     this.memberIds = const [],
     this.items = const [],
+    this.process = const [],
     this.stage = CollabTaskStage.planning,
     this.currentStep = '',
     this.done = const [],
@@ -175,6 +247,9 @@ final class CollabTaskContext {
   /// 子任务与依赖（团队任务图的投影；议会为空）。
   final List<CollabTaskItem> items;
 
+  /// 主管规划/审核/汇总与成员执行的过程（团队任务图的投影；议会为空）。
+  final List<CollabTaskProcessStep> process;
+
   final CollabTaskStage stage;
 
   /// 眼下这一步在做什么（给人看的一句话）。
@@ -227,6 +302,7 @@ final class CollabTaskContext {
     String? credentialRef,
     List<String>? memberIds,
     List<CollabTaskItem>? items,
+    List<CollabTaskProcessStep>? process,
     CollabTaskStage? stage,
     String? currentStep,
     List<String>? done,
@@ -253,6 +329,7 @@ final class CollabTaskContext {
     credentialRef: credentialRef ?? this.credentialRef,
     memberIds: memberIds ?? this.memberIds,
     items: items ?? this.items,
+    process: process ?? this.process,
     stage: stage ?? this.stage,
     currentStep: currentStep ?? this.currentStep,
     done: done ?? this.done,
@@ -282,6 +359,7 @@ final class CollabTaskContext {
     if (credentialRef != null) 'credentialRef': credentialRef,
     if (memberIds.isNotEmpty) 'memberIds': memberIds,
     if (items.isNotEmpty) 'items': [for (final item in items) item.toJson()],
+    if (process.isNotEmpty) 'process': [for (final step in process) step.toJson()],
     'stage': stage.name,
     if (currentStep.isNotEmpty) 'currentStep': currentStep,
     if (done.isNotEmpty) 'done': done,
@@ -323,6 +401,10 @@ final class CollabTaskContext {
     items: [
       for (final item in _asList(json['items']))
         if (item is Map) CollabTaskItem.fromJson(item.cast<String, Object?>()),
+    ],
+    process: [
+      for (final step in _asList(json['process']))
+        if (step is Map) CollabTaskProcessStep.fromJson(step.cast<String, Object?>()),
     ],
     stage: CollabTaskStage.values.firstWhere(
       (s) => s.name == json['stage'],

@@ -343,8 +343,9 @@ final class TeamState {
         message.role == TeamMsgRole.user && message.text.trim().isNotEmpty,
   );
 
-  /// 正在跑的队友 id（按开始顺序）。每次开始/结束都落盘，重开页面还能
-  /// 看到「谁在做」；进程重启后由编排器清掉（那已经不是在跑了）。
+  /// 正在跑的队友 id（按开始顺序）。只在内存与广播里维护；下一次状态落盘
+  /// 时会顺带写进 JSON，但进程重启后不会恢复成「还在跑」——编排器初始化时
+  /// 会把它清掉（那已经不是在跑了）。
   final List<String> running;
   final DateTime createdAt;
   final DateTime updatedAt;

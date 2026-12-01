@@ -23,7 +23,9 @@ void main() {
 
     await tester.pumpWidget(
       testApp(
-        Scaffold(body: ConversationTranscript(items: [item], padding: EdgeInsets.zero)),
+        Scaffold(
+          body: ConversationTranscript(items: [item], padding: EdgeInsets.zero),
+        ),
       ),
     );
     await tester.pump();
@@ -86,5 +88,39 @@ void main() {
     final body = tester.getRect(find.textContaining('这是回答正文'));
     final trace = tester.getRect(find.byType(CollabToolTrace));
     expect(trace.top, greaterThanOrEqualTo(body.bottom), reason: '工具轨迹属于结果的一部分，留在正文之后');
+  });
+
+  testWidgets('完成/失败状态排在工具轨迹之后', (tester) async {
+    await pump(
+      tester,
+      const TranscriptMessageItem(
+        id: 'seat-1',
+        authorId: 'a',
+        name: '甲',
+        brand: ModelBrand.deepseek,
+        text: '这是回答正文',
+        status: '已完成',
+        tools: [CollabToolStep(id: 't1', name: 'read_file', status: CollabToolStatus.done)],
+      ),
+    );
+
+    final trace = tester.getRect(find.byType(CollabToolTrace));
+    final status = tester.getRect(find.text('已完成'));
+    expect(status.top, greaterThanOrEqualTo(trace.bottom), reason: '状态是这一轮最后一句，不能压在工具记录前面');
+  });
+
+  testWidgets('减少动画：思考胶囊不跑持续装饰动画', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: const Scaffold(body: ThinkingPill(reasoning: '先看边界条件，再决定怎么改。', active: true)),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(tester.binding.transientCallbackCount, 0, reason: '系统要求减少动画时，思考光球/扫光必须停在静止帧');
   });
 }

@@ -23,8 +23,8 @@ import 'surfaces.dart';
 ///
 /// ## 性能约定
 ///
-/// - 只有 [GlassTier.chrome] / [GlassTier.sheet] 默认真模糊;同屏真模糊的
-///   元素控制在 3 个以内(顶栏、输入条、弹层)。
+/// - 只有 [GlassTier.chrome] 默认真模糊（sheet 用近实心填充，避免首帧闪色）;
+///   同屏真模糊的元素控制在 3 个以内(顶栏、输入条、弹层)。
 /// - 同屏多个**互不重叠**的模糊件(顶栏左圆钮 + 标题胶囊 + 右圆钮)放进同一个
 ///   `BackdropGroup`,并传 [grouped] = true,引擎只采一次背景。
 /// - 模糊用 `ImageFilterConfig.blur(bounded: true)`:采样不越出形状边界,

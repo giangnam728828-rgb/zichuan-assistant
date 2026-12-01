@@ -123,6 +123,103 @@ final class TeamTask {
   };
 }
 
+/// 主管内部步骤的种类：规划、执行、审核、汇总。
+///
+/// 这些调用都 `append: false`，不会变成群聊正文；但它们是这一轮真实发生过的
+/// 工作，任务工作台要能看见，不能只剩一张结果图。
+enum TeamStepKind { planning, task, review, summary }
+
+enum TeamStepStatus { done, failed }
+
+/// 任务图里一条主管/成员的内部过程记录（V5.1 · P0 · 2.3）。
+///
+/// 只记真实发生的事：模型是否真的被调用、用了几个工具、第几次尝试、
+/// 从什么时候到什么时候。没有的字段就是 0/空，不补默认值冒充。
+final class TeamRunStep {
+  const TeamRunStep({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.ownerId,
+    required this.status,
+    required this.startedAt,
+    required this.endedAt,
+    this.model = '',
+    this.modelCalled = true,
+    this.toolCalls = 0,
+    this.reasoningChars = 0,
+    this.attempts = 1,
+    this.note = '',
+  });
+
+  factory TeamRunStep.fromJson(Map<String, Object?> json) => TeamRunStep(
+    id: json['id'] as String? ?? '',
+    kind: TeamStepKind.values.firstWhere((k) => k.name == json['kind'], orElse: () => TeamStepKind.task),
+    title: json['title'] as String? ?? '',
+    ownerId: json['ownerId'] as String? ?? '',
+    status: TeamStepStatus.values.firstWhere((s) => s.name == json['status'], orElse: () => TeamStepStatus.done),
+    startedAt: DateTime.tryParse(json['startedAt'] as String? ?? '') ?? DateTime.now(),
+    endedAt: DateTime.tryParse(json['endedAt'] as String? ?? '') ?? DateTime.now(),
+    model: json['model'] as String? ?? '',
+    modelCalled: json['modelCalled'] as bool? ?? true,
+    toolCalls: (json['toolCalls'] as num?)?.toInt() ?? 0,
+    reasoningChars: (json['reasoningChars'] as num?)?.toInt() ?? 0,
+    attempts: (json['attempts'] as num?)?.toInt() ?? 1,
+    note: json['note'] as String? ?? '',
+  );
+
+  final String id;
+  final TeamStepKind kind;
+
+  /// 给人看的一句话，例如「主管规划」「执行：调研」。
+  final String title;
+
+  /// 执行成员（队友 id）。
+  final String ownerId;
+  final TeamStepStatus status;
+  final DateTime startedAt;
+  final DateTime endedAt;
+
+  /// 实际提供方/模型；拿不到时为空。
+  final String model;
+
+  /// 这一步是否真的调用过模型。
+  final bool modelCalled;
+
+  /// 真实工具调用次数。
+  final int toolCalls;
+
+  /// 思考正文字符数（只记长度，不存正文）。
+  final int reasoningChars;
+
+  /// 第几次尝试（重试后 > 1）。
+  final int attempts;
+  final String note;
+
+  int get durationMs {
+    final ms = endedAt.difference(startedAt).inMilliseconds;
+    return ms < 0 ? 0 : ms;
+  }
+
+  bool get retried => attempts > 1;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'kind': kind.name,
+    'title': title,
+    'ownerId': ownerId,
+    'status': status.name,
+    'startedAt': startedAt.toIso8601String(),
+    'endedAt': endedAt.toIso8601String(),
+    if (model.isNotEmpty) 'model': model,
+    if (!modelCalled) 'modelCalled': false,
+    if (toolCalls > 0) 'toolCalls': toolCalls,
+    if (reasoningChars > 0) 'reasoningChars': reasoningChars,
+    if (attempts > 1) 'attempts': attempts,
+    if (note.isNotEmpty) 'note': note,
+  };
+}
+
 /// 一次团队运行：一张任务图 + 主管 + 汇总。
 final class TeamRun {
   const TeamRun({
@@ -137,6 +234,7 @@ final class TeamRun {
     this.summary = '',
     this.note = '',
     this.context = '',
+    this.process = const [],
   });
 
   factory TeamRun.fromJson(Map<String, Object?> json) => TeamRun(
@@ -147,6 +245,10 @@ final class TeamRun {
     tasks: [
       for (final task in (json['tasks'] as List? ?? const []))
         if (task is Map) TeamTask.fromJson(task.cast<String, Object?>()),
+    ],
+    process: [
+      for (final step in (json['process'] as List? ?? const []))
+        if (step is Map) TeamRunStep.fromJson(step.cast<String, Object?>()),
     ],
     goal: json['goal'] as String? ?? '',
     summary: json['summary'] as String? ?? '',
@@ -163,6 +265,11 @@ final class TeamRun {
   /// 主管（队友 id）。任务图必须有一位主管，否则退回群聊分派。
   final String supervisorId;
   final List<TeamTask> tasks;
+
+  /// 主管规划、执行、审核、汇总的真实过程（V5.1 · P0 · 2.3）。
+  ///
+  /// 只追加、带上限；旧数据没有这个字段时读成空列表。
+  final List<TeamRunStep> process;
 
   /// 用户这一轮的目标（原文，供恢复与提示词使用）。
   final String goal;
@@ -196,6 +303,7 @@ final class TeamRun {
   TeamRun copyWith({
     TeamRunStatus? status,
     List<TeamTask>? tasks,
+    List<TeamRunStep>? process,
     String? summary,
     String? note,
     DateTime? updatedAt,
@@ -205,6 +313,7 @@ final class TeamRun {
     status: status ?? this.status,
     supervisorId: supervisorId,
     tasks: tasks ?? this.tasks,
+    process: process ?? this.process,
     goal: goal,
     summary: summary ?? this.summary,
     note: note ?? this.note,
@@ -226,6 +335,7 @@ final class TeamRun {
     'status': status.name,
     'supervisorId': supervisorId,
     'tasks': [for (final task in tasks) task.toJson()],
+    if (process.isNotEmpty) 'process': [for (final step in process) step.toJson()],
     'goal': goal,
     'summary': summary,
     'note': note,

@@ -248,6 +248,8 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
     final failed = step.status == CollabToolStatus.failed;
     final open = _open.contains(step.id);
     final ink = failed ? colors.error : colors.onSurfaceVariant;
+    // 折叠状态也会显示工具名/错误标签：错误原文常带 token，必须在这里就遮。
+    final label = maskSecrets(step.label.trim(), mark: '•');
     final head = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,7 +268,7 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
         const SizedBox(width: 5),
         Expanded(
           child: Text(
-            step.label,
+            label,
             key: ValueKey('collab-tool-${step.id}'),
             maxLines: open ? 3 : 2,
             overflow: TextOverflow.ellipsis,
@@ -317,6 +319,11 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
   Widget _detail(BuildContext context, CollabToolStep step) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    // 三条原文都只在展示层遮挡：模型入参、工具返回、错误详情都可能夹带
+    // 凭据；原始 CollabToolStep 不动，下一次执行/落盘仍是原文（V5.1 · P0 · 3）。
+    final arguments = maskSecrets(step.arguments.trim(), mark: '•');
+    final result = maskSecrets(step.result.trim(), mark: '•');
+    final detail = maskSecrets(step.detail.trim(), mark: '•');
     final mono = theme.textTheme.bodySmall?.copyWith(
       fontFamily: 'monospace',
       fontSize: 11.5,
@@ -344,15 +351,13 @@ class _CollabToolTraceState extends State<CollabToolTrace> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 参数来自 tool/call 的原文；流式时可能不完整，如实展示。
-        if (step.arguments.trim().isNotEmpty)
-          block('参数', step.arguments.trim()),
-        if (step.result.trim().isNotEmpty)
-          block('结果', _clip(step.result.trim())),
-        if (step.detail.trim().isNotEmpty)
+        // 参数来自 tool/call 的原文；流式时可能不完整，如实展示（仅遮凭据）。
+        if (arguments.isNotEmpty) block('参数', arguments),
+        if (result.isNotEmpty) block('结果', _clip(result)),
+        if (detail.isNotEmpty)
           block(
             step.status == CollabToolStatus.failed ? '错误' : '说明',
-            step.detail.trim(),
+            detail,
             tint: colors.error,
           ),
       ],

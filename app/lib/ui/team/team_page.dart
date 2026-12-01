@@ -473,6 +473,24 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
             (current) => current.copyWith(
               stage: stage,
               items: items,
+              // 主管规划/审核/汇总与成员执行的真实过程：任务工作台展开可见，
+              // 不进群聊正文（V5.1 · P0 · 2.3）。
+              process: [
+                for (final step in run?.process ?? const <TeamRunStep>[])
+                  CollabTaskProcessStep(
+                    id: step.id,
+                    title: step.title,
+                    owner: team.mate(step.ownerId)?.name ?? step.ownerId,
+                    status: step.status == TeamStepStatus.done ? CollabTaskStage.done : CollabTaskStage.failed,
+                    model: step.model,
+                    modelCalled: step.modelCalled,
+                    toolCalls: step.toolCalls,
+                    attempts: step.attempts,
+                    note: step.note,
+                    startedAt: step.startedAt,
+                    endedAt: step.endedAt,
+                  ),
+              ],
               // 没拆出子任务时不说「任务图 0/0」（V5.0.4 · P1 · 8.2）：
               // 数字只在这轮真的有任务图时才有意义。
               currentStep: run == null
