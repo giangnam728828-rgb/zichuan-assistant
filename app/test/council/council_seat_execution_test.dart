@@ -247,6 +247,24 @@ void main() {
     await o.dispose();
   });
 
+  test('重复的 seed 不会让两位成员指向同一个子会话', () async {
+    final driver = _SeatDriver({});
+    final o = make(driver);
+    final terminal = o.events.firstWhere((run) => run.phase.isTerminal);
+    await o.submit(
+      _spec(),
+      // 旧数据/恢复快照里两个席位错误地共用一个会话：只有第一位可以沿用。
+      seedSessions: const {'seat0': 'shared', 'seat1': 'shared', 'seat2': 'own'},
+    );
+    final done = await terminal.timeout(const Duration(seconds: 5));
+    expect(done.seatOf('seat0').sessionId, 'shared');
+    expect(done.seatOf('seat1').sessionId, isNot('shared'));
+    expect(done.seatOf('seat2').sessionId, 'own');
+    final ids = [for (final seat in done.spec.seats) done.seatOf(seat.id).sessionId];
+    expect(ids.toSet().length, 3);
+    await o.dispose();
+  });
+
   test('诊断回调抛异常：不覆盖模型结果，也不终止整轮', () async {
     final reports = <CollabReasoningReport>[];
     final driver = _SeatDriver({});

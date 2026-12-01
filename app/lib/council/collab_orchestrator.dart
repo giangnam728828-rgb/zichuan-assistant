@@ -364,11 +364,21 @@ final class CollabOrchestrator {
     final effective = withGatedContext(spec);
     final now = _clock();
     final id = (runId == null || runId.trim().isEmpty) ? _newId() : runId.trim();
+    // 一位成员一个子会话：即使调用方给了重复的 seed（旧数据/恢复快照），
+    // 也只让第一位沿用，其余重新开会话——三个席位指向同一个 sessionId
+    // 会让它们互相看到对方的上下文（V5.0.5 · P0 · 2.3）。
+    final seeds = <String, String>{};
+    final claimed = <String>{};
+    for (final seat in effective.seats) {
+      final seeded = seedSessions[seat.id]?.trim() ?? '';
+      if (seeded.isEmpty || !claimed.add(seeded)) continue;
+      seeds[seat.id] = seeded;
+    }
     final run = CollabRun(
       id: id,
       spec: effective,
       phase: CollabPhase.queued,
-      seats: {for (final s in effective.seats) s.id: SeatState(sessionId: seedSessions[s.id])},
+      seats: {for (final s in effective.seats) s.id: SeatState(sessionId: seeds[s.id])},
       createdAt: now,
       updatedAt: now,
     );
