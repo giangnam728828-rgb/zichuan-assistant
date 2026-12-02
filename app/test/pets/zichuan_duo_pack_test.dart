@@ -65,6 +65,7 @@ void main() {
     });
 
     test('每段动画帧号合法、时长为正、box 在画布内', () {
+      final dragName = duo.reaction('drag')?.name;
       for (final anim in duo.animations.values) {
         expect(anim.frames, isNotEmpty, reason: anim.name);
         for (final f in anim.frames) {
@@ -72,9 +73,16 @@ void main() {
           expect(f.ms, greaterThanOrEqualTo(1), reason: anim.name);
         }
         expect(anim.box.left, greaterThanOrEqualTo(0), reason: anim.name);
-        expect(anim.box.top, greaterThanOrEqualTo(0), reason: anim.name);
         expect(anim.box.right, lessThanOrEqualTo(512), reason: anim.name);
-        expect(anim.box.bottom, lessThanOrEqualTo(341), reason: anim.name);
+        if (anim.name == dragName) {
+          // 拎起姿势故意上移出画布：held 窗口向上长出容纳它
+          // （与 Kotlin PetFramesTest.everyDragPixelIsInsideTheHeldFrame 同一契约）。
+          expect(anim.box.top, lessThan(0), reason: anim.name);
+          expect(anim.box.bottom, lessThanOrEqualTo(341), reason: anim.name);
+        } else {
+          expect(anim.box.top, greaterThanOrEqualTo(0), reason: anim.name);
+          expect(anim.box.bottom, lessThanOrEqualTo(341), reason: anim.name);
+        }
       }
     });
 

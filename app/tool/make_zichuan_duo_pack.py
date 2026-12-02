@@ -64,6 +64,8 @@ ANIMS = {
     "ask":       ("08", [(3, 2600), (0, 1600)], "notification：等待用户确认/回答"),
     # 跑动：单姿势跑步帧，位移由舞台插值。
     "walk":      ("01", [(3, 480)], "roam：安全区域内并肩小跑"),
+    # 拎起反应：复用跑动姿势，放置盒上移 DRAG_LIFT，使held窗口向上长出（Kotlin PetFramesTest 要求拖拽像素超出rest）。
+    "react-drag": ("01", [(3, 480)], "drag 反应：被拎起的并肩小跑，放置盒上移"),
     # 打招呼：挥手 → 剪刀手。
     "greet":     ("09", [(1, 1300), (8, 1500)], "点击回应：挥手打招呼"),
     # 聊天贴近：头靠头 + 爱心，回到并坐。
@@ -168,6 +170,10 @@ def main() -> int:
             "loop": True,
         }
 
+    # 拎起高度（艺术像素）：大于 walk 图集透明顶边距 31，保证拖拽像素超出 rest 窗口。
+    DRAG_LIFT = 120
+    animations["react-drag"]["box"]["y"] -= DRAG_LIFT
+
     # contentBox = idle 实际选用姿势的并集包围盒（不是整段拼版的并集）。
     union = None
     for i, _ms in ANIMS["idle"][1]:
@@ -191,6 +197,9 @@ def main() -> int:
         "canvas": {"w": CANVAS_W, "h": CANVAS_H},
         "anchor": {"x": CANVAS_W // 2, "baseline": CANVAS_H},
         "contentBox": content,
+        # wide=contentBox：rest 窗口保持 idle 整格（与无 wide 时的并集一致），
+        # 且不被 react-drag 的上移盒撑大；应用内点击区域语义不变。
+        "hitBoxes": {"wide": content},
         "animations": animations,
         "states": {
             "idle": ["idle", "lounge"],
@@ -222,7 +231,7 @@ def main() -> int:
             "tapLeft": "greet",
             "tapRight": "cheer",
             "tickle": "pair-kiss",
-            "drag": "walk",
+            "drag": "react-drag",
         },
         "sleep": {"afterMs": 90000},
     }

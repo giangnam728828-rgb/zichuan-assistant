@@ -283,6 +283,16 @@
       ],
       "usage": "roam：安全区域内并肩小跑"
     },
+    "react-drag": {
+      "source": "01",
+      "frames": [
+        [
+          3,
+          480
+        ]
+      ],
+      "usage": "drag 反应：被拎起的并肩小跑，放置盒上移"
+    },
     "greet": {
       "source": "09",
       "frames": [
