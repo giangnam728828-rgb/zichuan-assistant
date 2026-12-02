@@ -219,7 +219,8 @@ jobs:
       working-directory: app
       run: |
         flutter analyze --no-fatal-infos lib/pets lib/ui/pets test/pets
-        sudo apt-get install -y -qq fonts-noto-cjk
+        # Light 面在 fonts-noto-cjk-extra（test_fonts.dart 严格需要）；新 runner 镜像不再预装。
+        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
         files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart')
@@ -233,7 +234,7 @@ jobs:
       timeout-minutes: 20
       working-directory: app
       run: |
-        sudo apt-get install -y -qq fonts-noto-cjk || true
+        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra || true
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         if [ -z "$font" ]; then
           echo "::warning::no Noto CJK font on this runner; engine widget tests skipped"
