@@ -17,6 +17,10 @@ assets/pets/zichuan-duo/（pack.json schema 1 + 平铺 PNG 图集），
   - 逐帧检查真实 alpha：只有含实际透明像素的 GIF 才进运行时包。
     02/03 两个不透明 GIF 只作为动作参考，catalog 里标记 opaque。
   - 所有帧统一贴回 512×341 画布：水平居中、脚线对齐底边。
+  - alpha=0 的像素 RGB 一并归零（MASCOT-01）：GIF 调色板残留的非零 RGB
+    会在双线性过滤（pixelArt=false → 双端 isFilterBitmap=true）下渗进
+    角色边缘，浅色壁纸/白底上出现黑边暗晕——悬浮窗黑边问题的素材侧
+    根因。归零不改变任何可见像素。
 
 用法：python3 app/tool/make_zichuan_duo_pack.py [--repo-root <path>]
 依赖：Pillow。生成物提交进仓库；CI 不重跑本脚本。
@@ -144,6 +148,11 @@ def main() -> int:
         sheet = Image.new("RGBA", (w * COLS, h * 3))
         for i, (rgba, _ms) in enumerate(frames):
             sheet.paste(rgba, ((i % COLS) * w, (i // COLS) * h))
+        # alpha=0 的像素 RGB 归零（见文件头规则）：双线性过滤不再采样到
+        # 调色板残留色，透明区外的可见像素一个都不动。
+        r, g, b, a = sheet.split()
+        transparent = a.point(lambda v: 255 if v == 0 else 0)
+        sheet = Image.composite(Image.new("RGBA", sheet.size, (0, 0, 0, 0)), sheet, transparent)
         sheet_path = out_dir / SHEET_OF[key]
         sheet.save(sheet_path, optimize=True)
         assert max(sheet.size) <= 4096, f"{sheet_path}: side > 4096"
