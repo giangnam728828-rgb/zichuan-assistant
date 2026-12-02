@@ -601,6 +601,18 @@ private class PetWheelIcons {
                 addCircle(14f, 8f, 2.6f, Path.Direction.CW)
                 addCircle(8f, 16f, 2.6f, Path.Direction.CW)
             }
+            PetMenuItem.PAUSE -> {
+                // Two pause bars; the row's label flips to 「继续」 while paused.
+                addRoundRect(RectF(7f, 5.5f, 10f, 18.5f), 1.2f, 1.2f, Path.Direction.CW)
+                addRoundRect(RectF(14f, 5.5f, 17f, 18.5f), 1.2f, 1.2f, Path.Direction.CW)
+            }
+            PetMenuItem.LOCK -> {
+                // A padlock: shackle arc over a rounded body.
+                addRoundRect(RectF(5.5f, 10.5f, 18.5f, 19.5f), 2f, 2f, Path.Direction.CW)
+                moveTo(8.5f, 10.5f); lineTo(8.5f, 8f)
+                arcTo(RectF(8.5f, 4.5f, 15.5f, 11.5f), 180f, 180f)
+                lineTo(15.5f, 10.5f)
+            }
         }
     }
 
