@@ -1,0 +1,315 @@
+// 导演层（方案 §8 M1-5 验收 + §9 状态同步）：注入脚本化 planner 后，
+// 移动积分、互动全流程、忙碌中断、暂停、序列防污染全部确定可测。
+import 'dart:ui';
+
+import 'package:dsh_app/pets/mascot/mascot_actor.dart';
+import 'package:dsh_app/pets/mascot/mascot_behavior.dart';
+import 'package:dsh_app/pets/mascot/mascot_director.dart';
+import 'package:dsh_app/pets/mascot/mascot_ids.dart';
+import 'package:dsh_app/pets/mascot/mascot_interaction.dart';
+import 'package:dsh_app/pets/mascot/mascot_snapshot.dart';
+import 'package:dsh_app/pets/mascot/mascot_world.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 依次吐出脚本决策的 planner；脚本耗尽后返回空计划，避免默认行为
+/// 引入随机性。
+class ScriptedPlanner {
+  final List<List<MascotDecision>> _script = [];
+
+  void enqueue(List<MascotDecision> decisions) => _script.add(decisions);
+
+  /// Tear-off that satisfies [MascotPlanner].
+  MascotPlanner get asPlanner => plan;
+
+  MascotBehaviorPlan plan(MascotBehaviorContext ctx) {
+    final decisions = _script.isEmpty ? const <MascotDecision>[] : _script.removeAt(0);
+    return MascotBehaviorPlan(decisions: decisions, nextCheckMs: ctx.nowMs + 1000);
+  }
+}
+
+/// 无脚本 planner：除脚本外所有 tick 都不产生决策。
+MascotBehaviorPlan _noPlan(MascotBehaviorContext ctx) =>
+    MascotBehaviorPlan(decisions: const [], nextCheckMs: ctx.nowMs + 1000);
+
+MascotDirector _director({
+  MascotWorld? world,
+  MascotPlanner? planner,
+  MascotAutonomyPrefs prefs = const MascotAutonomyPrefs(),
+}) => MascotDirector(
+  world: world ?? MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
+  prefs: prefs,
+  planner: planner ?? _noPlan,
+);
+
+void main() {
+  group('移动积分与独立性（M1-5 验收 1–4）', () {
+    test('B 走向目标时 A 保持原位原状态原朝向', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      final initial = director.tick(0);
+      final aBefore = initial.actor(MascotActorId.a);
+
+      // 脚本：B 向右走一段。
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(320, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      var snapshot = director.tick(1000);
+      expect(snapshot.actor(MascotActorId.b).isMoving, isTrue);
+      expect(snapshot.actor(MascotActorId.b).targetPosition, const Offset(320, 150));
+      // A 在同一次 tick 里纹丝不动。
+      expect(snapshot.actor(MascotActorId.a), aBefore);
+
+      // 后续 tick：B 逼近目标，A 依旧不动（脚本已空，无新决策）。
+      for (final t in [1250, 1500, 1750, 2000]) {
+        snapshot = director.tick(t);
+        expect(snapshot.actor(MascotActorId.a), aBefore, reason: 't=$t 时 A 不得被 B 的移动影响');
+        expect(snapshot.actor(MascotActorId.b).position.dx, greaterThan(100));
+      }
+      // 到达后清目标、停在目标点（dt 每帧上限 250ms，多走几帧到终点）。
+      var t = 2250;
+      while (snapshot.actor(MascotActorId.b).targetPosition != null && t < 10000) {
+        snapshot = director.tick(t);
+        t += 250;
+      }
+      expect(snapshot.actor(MascotActorId.b).position, const Offset(320, 150));
+      expect(snapshot.actor(MascotActorId.b).targetPosition, isNull);
+      expect(snapshot.actor(MascotActorId.b).isMoving, isFalse);
+    });
+
+    test('移动速度按 dt 积分，跑步比走路快', () {
+      // 决策帧先落到状态上，下一帧才开始积分移动：分别在决策后一帧测量。
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(380, 150),
+          action: MascotActions.moveRun,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      director.tick(1000); // 决策帧
+      final runTick = director.tick(1250); // 积分帧（dt=250ms）
+      final runDistance = (runTick.actor(MascotActorId.b).position.dx - 248).abs();
+
+      final planner2 = ScriptedPlanner();
+      final director2 = _director(planner: planner2.asPlanner);
+      director2.tick(0);
+      planner2.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(380, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      director2.tick(1000);
+      final walkTick = director2.tick(1250);
+      final walkDistance = (walkTick.actor(MascotActorId.b).position.dx - 248).abs();
+      expect(walkDistance, greaterThan(0), reason: '走路帧确实移动了');
+      expect(runDistance, greaterThan(walkDistance), reason: '同 dt 下跑步位移应更大');
+    });
+
+    test('各自朝向独立：B 走向右侧时 A 可以同时面向左侧', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(380, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+        MascotDecision(
+          actor: MascotActorId.a,
+          action: MascotActions.idleLookAround,
+          facing: MascotFacing.left,
+          state: MascotActorState.idle,
+        ),
+      ]);
+      var snapshot = director.tick(1000); // B 得到移动决策
+      snapshot = director.tick(1250); // A 得到观察决策
+      expect(snapshot.actor(MascotActorId.a).facing, MascotFacing.left);
+      expect(snapshot.actor(MascotActorId.b).facing, MascotFacing.right, reason: 'B 朝自己的移动方向');
+    });
+  });
+
+  group('双人互动全流程（M1-5 验收 5）', () {
+    test('发起 → 走近 → 演出 → 结束，全程对齐且结束后原地恢复', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+
+      // B 发起 hug。
+      planner.enqueue([MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairHug)]);
+      final assigned = director.tick(1000);
+      final assignedSession = assigned.interaction;
+      expect(assignedSession, isNotNull);
+      expect(assignedSession!.initiator, MascotActorId.b);
+      expect(assignedSession.receiver, MascotActorId.a);
+      expect(assignedSession.phase, MascotInteractionPhase.approaching);
+      // 双方都在向各自目标走。
+      expect(assigned.actor(MascotActorId.b).targetPosition, assignedSession.initiatorTarget);
+      expect(assigned.actor(MascotActorId.a).targetPosition, assignedSession.receiverTarget);
+      expect(assigned.actor(MascotActorId.a).isMoving, isTrue, reason: 'A 也被拉入会话走向自己的点位');
+
+      // 走路若干 tick（速度 ~42 px/s，两点距离 < 200px，最多几秒）。
+      // 注意会话对象会被 withPhase 替换：阶段判断永远读当前快照。
+      var snapshot = assigned;
+      for (var t = 1500; t < 20000; t += 250) {
+        snapshot = director.tick(t);
+        if (snapshot.interaction?.phase == MascotInteractionPhase.performing) break;
+      }
+      final performing = snapshot.interaction;
+      expect(performing, isNotNull, reason: '双方到齐后应处于会话中');
+      expect(performing!.phase, MascotInteractionPhase.performing, reason: '双方到齐后开演');
+      // 演出中：双方 interacting，动作都是 pair_hug，位置锁定在目标点位。
+      expect(snapshot.actor(performing.initiator).state, MascotActorState.interacting);
+      expect(snapshot.actor(performing.receiver).state, MascotActorState.interacting);
+      expect(snapshot.actor(performing.initiator).currentAction, MascotActions.pairHug);
+      expect(snapshot.actor(performing.receiver).currentAction, MascotActions.pairHug);
+      expect(snapshot.actor(performing.initiator).position, performing.initiatorTarget);
+      expect(snapshot.actor(performing.receiver).position, performing.receiverTarget);
+      expect(
+        snapshot.actor(performing.initiator).facing,
+        snapshot.actor(performing.receiver).facing.flipped,
+        reason: '相向而立',
+      );
+
+      // 演出时长（4400ms）结束 → 双方在原地恢复独立 idle，位置不瞬移。
+      final endAt = performing.startedMs + MascotActions.pairDurationMs[MascotActions.pairHug]! + 250;
+      snapshot = director.tick(endAt);
+      expect(snapshot.interaction, isNull, reason: '会话已结束');
+      expect(snapshot.actor(MascotActorId.a).state, MascotActorState.idle);
+      expect(snapshot.actor(MascotActorId.b).state, MascotActorState.idle);
+      expect(snapshot.actor(MascotActorId.a).position, performing.receiverTarget, reason: 'A 留在会面点，不瞬移');
+      expect(snapshot.actor(MascotActorId.b).position, performing.initiatorTarget);
+    });
+
+    test('忙碌打断互动：会话取消，双方停下恢复工作姿态', () {
+      // 这条用真实行为核心：忙碌决策来自 planMascotBehavior，不来自脚本。
+      final planner = ScriptedPlanner();
+      final director = MascotDirector(
+        world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
+        planner: (ctx) => ctx.work.phase.busy ? planMascotBehavior(ctx) : planner.asPlanner(ctx),
+      );
+      director.tick(0);
+      planner.enqueue([MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);
+      final assigned = director.tick(1000);
+      expect(assigned.interaction, isNotNull);
+
+      // 工作状态到来（真实 sequence 更大）。
+      final accepted = director.applyWork(const MascotWorkState(phase: MascotWorkPhase.working, sequence: 2));
+      expect(accepted, isTrue);
+      final busy = director.tick(1250);
+      expect(busy.interaction, isNull, reason: '互动被打断');
+      expect(busy.actor(MascotActorId.a).state, MascotActorState.working);
+      expect(busy.actor(MascotActorId.b).state, MascotActorState.working);
+      expect(busy.actor(MascotActorId.b).targetPosition, isNull, reason: '被打断的人不再有走路目标');
+    });
+  });
+
+  group('状态同步与防污染（M1-5 验收 6 + §9）', () {
+    test('旧序列事件不能覆盖新状态', () {
+      final director = _director();
+      expect(director.applyWork(const MascotWorkState(phase: MascotWorkPhase.working, sequence: 5)), isTrue);
+      expect(director.workPhase, MascotWorkPhase.working);
+      final stale = director.applyWork(const MascotWorkState(phase: MascotWorkPhase.idle, sequence: 3));
+      expect(stale, isFalse, reason: 'seq 3 < 5，拒绝');
+      expect(director.workPhase, MascotWorkPhase.working, reason: '状态未被旧事件覆盖');
+      expect(director.sequence, 5);
+    });
+
+    test('任务状态变更传递给双方；从忙碌回到闲置时双方恢复安静姿态', () {
+      // 真实行为核心：忙碌→working，回闲置→安静姿态。
+      final director = MascotDirector(
+        world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
+        planner: planMascotBehavior,
+      );
+      director.tick(0);
+      director.applyWork(const MascotWorkState(phase: MascotWorkPhase.working, sequence: 1));
+      final busy = director.tick(1000);
+      expect(busy.actor(MascotActorId.a).state, MascotActorState.working);
+      expect(busy.actor(MascotActorId.b).state, MascotActorState.working);
+
+      director.applyWork(const MascotWorkState(phase: MascotWorkPhase.idle, sequence: 2));
+      final idle = director.tick(2000);
+      // 回到闲置后可以立刻自主活动（含走动），但绝不还挂着工作/互动姿态。
+      expect(idle.actor(MascotActorId.a).state, isNot(MascotActorState.working));
+      expect(idle.actor(MascotActorId.b).state, isNot(MascotActorState.working));
+      expect(idle.actor(MascotActorId.a).state, isNot(MascotActorState.interacting));
+      expect(idle.actor(MascotActorId.b).state, isNot(MascotActorState.interacting));
+    });
+
+    test('用户暂停：会话取消、移动清空、之后 tick 不再产生任何变化', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(360, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      director.tick(1000);
+
+      director.setPaused(true);
+      final paused = director.tick(1250);
+      expect(paused.actor(MascotActorId.b).targetPosition, isNull);
+      expect(paused.actor(MascotActorId.b).isMoving, isFalse);
+
+      final frozen = director.tick(5000);
+      expect(frozen.actor(MascotActorId.a), paused.actor(MascotActorId.a), reason: '暂停后 A 完全冻结');
+      expect(frozen.actor(MascotActorId.b), paused.actor(MascotActorId.b), reason: '暂停后 B 完全冻结');
+    });
+
+    test('stopActor 就地放置并回 idle', () {
+      final director = _director();
+      director.tick(0);
+      director.stopActor(MascotActorId.a, const Offset(50, 60));
+      final snapshot = director.tick(1000);
+      expect(snapshot.actor(MascotActorId.a).position, const Offset(50, 60));
+      expect(snapshot.actor(MascotActorId.a).isMoving, isFalse);
+    });
+
+    test('同一份 snapshot 供两个表面消费（应用内 + 悬浮层）', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairHug)]);
+      final snapshot = director.tick(1000);
+
+      final inApp = _RecordingAdapter();
+      final overlay = _RecordingAdapter();
+      inApp.render(snapshot); // 应用内适配器
+      overlay.render(snapshot); // 悬浮层适配器（同一条数据）
+      expect(inApp.last, overlay.last, reason: '两个表面拿到完全相同的角色状态');
+      expect(inApp.last!.actor(MascotActorId.a).targetPosition, overlay.last!.actor(MascotActorId.a).targetPosition);
+      expect(inApp.last!.interaction!.actionId, MascotActions.pairHug);
+    });
+
+    test('stampAction 重置冷却：点击回应后不再立刻自主行动', () {
+      final director = _director();
+      director.tick(0);
+      director.stampAction(MascotActorId.a, 500);
+      // 快速连打几帧（默认 planner 不给决策，这里只验证盖章不抛错且被记录）。
+      final snapshot = director.tick(600);
+      expect(snapshot.actor(MascotActorId.a).lastActionMs, 500);
+    });
+  });
+}
+
+class _RecordingAdapter implements MascotSurfaceAdapter {
+  MascotSnapshot? last;
+  @override
+  void render(MascotSnapshot snapshot) => last = snapshot;
+}
