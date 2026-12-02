@@ -2,6 +2,28 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 2.6.0 · 2026-12-02
+
+### 中文
+
+- **知川双子桌宠。** 两位确认形象 v1.1 的 2D 动漫角色（原图标人物 + 银蓝搭档）住进聊天页：站在输入框上沿，待机、思考、工作、等待、完成、出错各有对应动作，键盘弹出与页面切换自动贴合，不挡输入框和消息。
+- **真实工作状态联动。** 普通聊天、团队、议会的运行状态直接驱动角色：发消息→思考，工具执行→工作，等待确认→张望，完成→欢呼，失败→困惑；忙碌中不会被随机互动打断，旧任务事件不会污染新任务。
+- **闲置时有自己的生活。** 45–150 秒随机间隔的小互动：聊天、伸懒腰、摸头、趴腿、拥抱、轻吻（低频），同一动作不连续播放；沿输入框上沿散步。
+- **App 外全局悬浮。** 授权悬浮窗后，离开知川助手也能看到双子；拖动、吸边、位置记忆，长按菜单可暂停/锁定/隐藏，通知栏可暂停或关闭；屏幕关闭自动停帧省电。
+- **互动设置。** 设置 › 宠物新增：允许自由走动、允许随机互动、允许亲密动作、随机互动频率（低频/适中/高频），全部持久化；暂停动画与锁定位置开关与悬浮窗同一份状态。
+- **轻量与克制。** 图集缓存、不可见停帧、省电降级、页面销毁释放；不承诺强制停止后仍运行。
+- 当前为姿势交替动画原型（源素材为 9 姿势拼版），平滑逐帧/骨骼动画与单角色显示待第二阶段素材。
+
+### English
+
+- **The Zhichuan duo desktop pet.** Two confirmed 2D anime characters (the original app-icon girl + her silver-blue partner) live above the composer: idle, thinking, working, waiting, success and error each have their own motion; keyboard and page changes re-fit automatically, never covering the input or messages.
+- **Real work-state linkage.** Chat, team and council run states drive the pair directly: send → thinking, tool run → working, approval wait → looking around, done → cheer, failure → confused; busy states are never interrupted by random play, and stale task events cannot pollute new ones.
+- **A life of their own when idle.** Random moments every 45–150s: chat, stretch, head-pat, lounge, hug, kiss (rare); the same moment never plays twice in a row; strolls along the composer's top edge.
+- **Global overlay outside the app.** With the overlay permission, the duo stays visible over other apps; drag, edge-snap, position memory; long-press menu to pause/lock/hide; notification actions to pause or stop; frames stop when the screen is off.
+- **Interaction settings.** Settings › Pets adds: free strolls, random idle moments, affectionate moments, idle frequency (calm/normal/lively), all persisted; pause and position-lock switches share one state with the overlay.
+- **Light and restrained.** Sheet caching, off-screen frame stop, battery-saver degradation, release on dispose; no promise of surviving a force-stop.
+- Currently a pose-alternation prototype (source art is 9-pose sheets); smooth frame/skeletal animation and single-character display await phase-two assets.
+
 ## 2.0.0 · 2026-11-25
 
 ### 中文
