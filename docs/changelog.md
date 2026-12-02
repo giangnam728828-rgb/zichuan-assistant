@@ -13,6 +13,7 @@
 - **互动设置。** 设置 › 宠物新增：允许自由走动、允许随机互动、允许亲密动作、随机互动频率（低频/适中/高频），全部持久化；暂停动画与锁定位置开关与悬浮窗同一份状态。
 - **轻量与克制。** 图集缓存、不可见停帧、省电降级、页面销毁释放；不承诺强制停止后仍运行。
 - 当前为姿势交替动画原型（源素材为 9 姿势拼版），平滑逐帧/骨骼动画与单角色显示待第二阶段素材。
+- **修复。** 引擎运行时的 proot 升到 5.1.107.104（上游 Termux 仓库已下架 102，构建下载 404；104 为同系列修订版）。
 
 ### English
 
@@ -23,6 +24,7 @@
 - **Interaction settings.** Settings › Pets adds: free strolls, random idle moments, affectionate moments, idle frequency (calm/normal/lively), all persisted; pause and position-lock switches share one state with the overlay.
 - **Light and restrained.** Sheet caching, off-screen frame stop, battery-saver degradation, release on dispose; no promise of surviving a force-stop.
 - Currently a pose-alternation prototype (source art is 9-pose sheets); smooth frame/skeletal animation and single-character display await phase-two assets.
+- **Fixes.** The engine runtime's proot is bumped to 5.1.107.104 (upstream Termux dropped 102, breaking the build download with a 404; 104 is the same-series revision).
 
 ## 2.0.0 · 2026-11-25
 
