@@ -253,14 +253,12 @@ void main() {
       tester,
       SettingsPageId.pets,
       () => _app(tester, const PetSettingsPage(), _running()),
-      // 知川助手：宠物页这组入口目前不显示（自愈/外显能力随主题层再调整）。
+      // 知川助手：大小/安静/App 外显示已随宠物页恢复显示；
+      // 显示时机与悬浮取景仍是无 spot 的自定义行，不在索引里。
       absent: {
         'pet-display-when',
         'pet-overlay-shows',
         'pet-overlay-framing',
-        'pet-size',
-        'pet-quiet',
-        'pet-outside-app',
       },
     );
   });

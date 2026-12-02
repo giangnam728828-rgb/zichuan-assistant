@@ -19,6 +19,7 @@ import '../../state/ui_mode_state.dart';
 import '../../state/web_target.dart';
 import '../../ui_config/ui_skill.dart' show petThemeSkillName;
 import '../common/expand_reveal.dart';
+import '../settings/index/spots.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
 import '../shell/page_frame.dart';
@@ -126,6 +127,45 @@ class PetSettingsPage extends ConsumerWidget {
                       value: Text(l10n.botsPetHiddenUntil(_clock(hidden))),
                       chevron: false,
                       onTap: () => unawaited(notifier.unhide()),
+                    ),
+                ],
+              ),
+              // 互动（方案 §9）：走动 / 随机互动 / 亲密动作 / 频率，全部持久化。
+              SettingsSection(
+                children: [
+                  SettingsSwitchTile(
+                    spot: Spots.petWander,
+                    title: l10n.botsPetWander,
+                    subtitle: l10n.botsPetWanderSubtitle,
+                    value: prefs.wander,
+                    onChanged: (v) => unawaited(notifier.setWander(v)),
+                  ),
+                  SettingsSwitchTile(
+                    spot: Spots.petPlayful,
+                    title: l10n.botsPetPlayful,
+                    subtitle: l10n.botsPetPlayfulSubtitle,
+                    value: prefs.playful,
+                    onChanged: (v) => unawaited(notifier.setPlayful(v)),
+                  ),
+                  if (prefs.playful)
+                    SettingsSwitchTile(
+                      spot: Spots.petAffection,
+                      title: l10n.botsPetAffection,
+                      subtitle: l10n.botsPetAffectionSubtitle,
+                      value: prefs.affection,
+                      onChanged: (v) => unawaited(notifier.setAffection(v)),
+                    ),
+                  if (prefs.playful)
+                    SettingsSegmentTile<PetIdlePace>(
+                      spot: Spots.petIdlePace,
+                      title: l10n.botsPetIdlePace,
+                      segments: [
+                        PillSegment(PetIdlePace.calm, l10n.botsPetIdlePaceCalm),
+                        PillSegment(PetIdlePace.normal, l10n.botsPetIdlePaceNormal),
+                        PillSegment(PetIdlePace.lively, l10n.botsPetIdlePaceLively),
+                      ],
+                      selected: prefs.idlePace,
+                      onChanged: (v) => unawaited(notifier.setIdlePace(v)),
                     ),
                 ],
               ),

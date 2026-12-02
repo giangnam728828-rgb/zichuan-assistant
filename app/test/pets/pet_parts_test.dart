@@ -304,14 +304,17 @@ void main() {
       await tester.pump();
       expect(c.read(petPrefsProvider).packId, 'whale-girl');
       await tester.ensureVisible(find.text('大'));
+      await tester.pump(); // ensureVisible 是零时长跳滚：先落一帧再点，免得按旧布局点空。
       await tester.tap(find.text('大'));
       await tester.pump();
       expect(c.read(petPrefsProvider).size, PetSize.large);
       await tester.ensureVisible(find.text('安静模式'));
+      await tester.pump();
       await tester.tap(find.text('安静模式'));
       await tester.pump();
       expect(c.read(petPrefsProvider).quiet, isTrue);
       await tester.ensureVisible(find.text('不显示'));
+      await tester.pump();
       await tester.tap(find.text('不显示'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

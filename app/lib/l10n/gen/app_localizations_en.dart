@@ -3263,6 +3263,36 @@ class L10nEn extends L10n {
   String get botsPetQuietSubtitle => 'Animations only, no bubbles';
 
   @override
+  String get botsPetWander => 'Free strolls';
+
+  @override
+  String get botsPetWanderSubtitle => 'Idle strolls along the composer\'s top edge';
+
+  @override
+  String get botsPetPlayful => 'Random idle moments';
+
+  @override
+  String get botsPetPlayfulSubtitle => 'Occasional chats, stretches and pair play while idle';
+
+  @override
+  String get botsPetAffection => 'Affectionate moments';
+
+  @override
+  String get botsPetAffectionSubtitle => 'Hugs and kisses join the random pool; taps still work when off';
+
+  @override
+  String get botsPetIdlePace => 'Idle moment frequency';
+
+  @override
+  String get botsPetIdlePaceCalm => 'Calm';
+
+  @override
+  String get botsPetIdlePaceNormal => 'Normal';
+
+  @override
+  String get botsPetIdlePaceLively => 'Lively';
+
+  @override
   String get botsPetShowNow => 'Show now';
 
   @override
@@ -18364,6 +18394,18 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwPetQuiet => 'quiet,pet quiet';
+
+  @override
+  String get searchKwPetWander => 'wander,stroll,pet walk';
+
+  @override
+  String get searchKwPetPlayful => 'random idle,pet play,idle moments';
+
+  @override
+  String get searchKwPetAffection => 'affection,hug,kiss';
+
+  @override
+  String get searchKwPetIdlePace => 'idle frequency,pace';
 
   @override
   String get searchKwPetOutside => 'overlay,floating pet,outside app';

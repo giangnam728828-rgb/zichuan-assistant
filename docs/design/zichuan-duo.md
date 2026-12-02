@@ -96,10 +96,53 @@ overlay 通道 / 设置测试进 CI 桌宠门槛。本地 400/400 过（含 over
 顺带修复分支原有缺陷：引导页测试仍期望旧名「DSH」，已随改名更新为「知川助手」；
 overlay 设置 golden 随新开关重生成。真机项（通知动作、拖动锁定手感）待真机。
 
-## 6. 已知限制（如实记录）
+## 6. A5 双人行为与互动开关
+
+引擎（`PetLayer`）原已有加权闲置池、游走、触摸反应与忙碌守卫。A5 增量：
+
+- **去重**：`_lastIdleAnim` 记录上一次闲置小动作，下一次加权抽取跳过它
+  （只剩一个候选时不受限）；两次互动之间仍有 45–150s 冷却间隔。
+- **亲密动作声明**：`pack.json` 新增可选 `intimate`（动画名列表，导入校验
+  引用合法），双子声明 `["pair-hug", "pair-kiss"]`；`PetPack.intimate` 解析、
+  `pet_library_export` 导出。关闭「允许亲密动作」时它们退出随机池，
+  主动点按（tickle）仍可触发——开关只管随机性。
+- **四个持久化偏好**（`PetPrefs`，SharedPreferences）：
+  `wander`（允许自由走动）、`playful`（允许随机互动）、`affection`
+  （允许亲密动作）、`idlePace`（频率：低频 ×2 / 适中 ×1 / 高频 ×0.6，
+  间隔钳制 20s–300s）。默认全开、适中。
+- `PetLayer`：`_armIdle/_armRoam` 按开关挂定时器；偏好变化即时重挂
+  （不等旧间隔走完）；`_idleTick` 过滤亲密池并去重；忙碌守卫不变。
+
+测试：`test/pets/zichuan_duo_behavior_test.dart`（闲置才播、去重、冷却、
+忙碌不打断、三开关各自生效、低频 90s 内绝不触发）；
+`test/pets/pet_interaction_prefs_test.dart`（默认值、持久化往返、未知值回落）。
+
+## 7. A6 设置、性能与生命周期
+
+- **设置页互动区**（`pet_settings_page.dart`）：走动 / 随机互动 / 亲密动作
+  三开关 + 频率三档；关闭随机互动后亲密与频率行收起。四行均注册
+  `SettingSpot`（`pet-wander` / `pet-playful` / `pet-affection` /
+  `pet-idle-pace`，含中英搜索关键词），进设置搜索索引，符合既有
+  「每行必有 spot」架构（`index_sync_test`）。
+- **生命周期与性能**（既有基础设施，本次核验）：屏幕关闭/亮屏/解锁与
+  省电模式广播（`PetOverlay.kt` SCREEN_OFF/ON、USER_PRESENT、
+  POWER_SAVE_MODE_CHANGED）；省电时 companion 渲染降级；轻量机
+  `performance_policy.petEnabled=false` 默认不启用桌宠；`PetSheets`
+  图集缓存 pin/clear，页面销毁释放控制器与定时器（`PetLayer.dispose`）；
+  悬浮位置/暂停/锁定原生持久化，进程回收后通知动作仅 `stopSelf`。
+- 测试：`test/pets/pet_interaction_settings_test.dart`（开关与档位真实
+  写回偏好、收起逻辑）；保活既有 `pet_overlay_keepalive_test.dart`。
+- 顺带修复分支遗留缺陷：`pet_parts_test` 的 ensureVisible 零时长跳滚后
+  未落帧即点击（页面变长后暴露）；`index_sync_test` 宠物页 absent 集
+  过时（大小/安静/App 外显示早已恢复显示）。
+
+## 8. 已知限制（如实记录）
 
 - 姿势交替原型，非平滑逐帧动画；独立角色 A/B 立绘与分层部件待第二阶段素材。
   因此「仅显示角色 A / 仅显示角色 B」暂不可用（现有素材均为双人同框）。
 - 无真机环境：A4/A7 的真机验收项标注「待真机」，不以模拟器或单测冒充。
+- 分支既有、与桌宠无关且不在 CI 门槛内的两处测试缺陷（本次未改，如实记录）：
+  `index_sync_test`「设置」英文 models 行文案 Model/Models 不一致；
+  `web_mode_test` 英文手柄面板 golden 0.06% 字体渲染差。
 - targetSdk 28 为项目有意选择（rootfs 执行限制，见 architecture.md）；
   Android 12+ 前台服务新约束按实际 target 生效情况处理，不承诺永久保活。

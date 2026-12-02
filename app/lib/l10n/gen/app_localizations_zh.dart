@@ -3078,6 +3078,36 @@ class L10nZh extends L10n {
   String get botsPetQuietSubtitle => '只做动作，不冒气泡';
 
   @override
+  String get botsPetWander => '允许自由走动';
+
+  @override
+  String get botsPetWanderSubtitle => '闲置时沿输入框上沿散步，随时可关';
+
+  @override
+  String get botsPetPlayful => '允许随机互动';
+
+  @override
+  String get botsPetPlayfulSubtitle => '闲置时偶尔聊天、伸懒腰、互相打闹';
+
+  @override
+  String get botsPetAffection => '允许亲密动作';
+
+  @override
+  String get botsPetAffectionSubtitle => '拥抱、轻吻加入随机互动；关闭后点按仍可触发';
+
+  @override
+  String get botsPetIdlePace => '随机互动频率';
+
+  @override
+  String get botsPetIdlePaceCalm => '低频';
+
+  @override
+  String get botsPetIdlePaceNormal => '适中';
+
+  @override
+  String get botsPetIdlePaceLively => '高频';
+
+  @override
   String get botsPetShowNow => '立即显示';
 
   @override
@@ -17438,6 +17468,18 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwPetQuiet => '安静,宠物安静';
+
+  @override
+  String get searchKwPetWander => '走动,散步,宠物走动';
+
+  @override
+  String get searchKwPetPlayful => '随机互动,闲置互动,宠物互动';
+
+  @override
+  String get searchKwPetAffection => '亲密,拥抱,轻吻';
+
+  @override
+  String get searchKwPetIdlePace => '互动频率,随机频率';
 
   @override
   String get searchKwPetOutside => '悬浮窗,桌面宠物,宠物悬浮';
