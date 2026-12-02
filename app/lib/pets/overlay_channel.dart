@@ -44,6 +44,8 @@ class PetOverlayStatus {
     this.alwaysShow = false,
     this.permission = PetOverlayPermission.denied,
     this.snoozed = false,
+    this.paused = false,
+    this.locked = false,
     this.showing = false,
     this.sdk = 0,
     this.manufacturer = '',
@@ -68,6 +70,8 @@ class PetOverlayStatus {
     alwaysShow: m['alwaysShow'] == true,
     permission: PetOverlayPermission.fromName(m['permission']),
     snoozed: m['snoozed'] == true,
+    paused: m['userPaused'] == true,
+    locked: m['positionLocked'] == true,
     showing: m['showing'] == true,
     sdk: (m['sdk'] as num?)?.toInt() ?? 0,
     manufacturer: m['manufacturer'] is String ? m['manufacturer']! as String : '',
@@ -94,6 +98,12 @@ class PetOverlayStatus {
 
   /// 「今天不再显示」 until midnight.
   final bool snoozed;
+
+  /// 用户主动暂停：窗口保留，动画停帧（Android `userPaused`）。
+  final bool paused;
+
+  /// 锁定位置：拖动不生效（Android `positionLocked`）。
+  final bool locked;
 
   /// The pet is on screen right now.
   final bool showing;
@@ -137,6 +147,8 @@ class PetOverlayStatus {
     alwaysShow: alwaysShow,
     permission: permission,
     snoozed: snoozed,
+    paused: paused,
+    locked: locked,
     showing: showing,
     sdk: sdk,
     manufacturer: manufacturer,
@@ -164,6 +176,8 @@ class PetOverlayStatus {
       other.alwaysShow == alwaysShow &&
       other.permission == permission &&
       other.snoozed == snoozed &&
+      other.paused == paused &&
+      other.locked == locked &&
       other.showing == showing &&
       other.sdk == sdk &&
       other.manufacturer == manufacturer &&
@@ -180,12 +194,14 @@ class PetOverlayStatus {
       other.companionProblem == companionProblem;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     native,
     enabled,
     alwaysShow,
     permission,
     snoozed,
+    paused,
+    locked,
     showing,
     sdk,
     manufacturer,
@@ -200,7 +216,7 @@ class PetOverlayStatus {
     companionRendering,
     companionFallback,
     companionProblem,
-  );
+  ]);
 
   @override
   String toString() =>
@@ -269,6 +285,12 @@ class PetOverlayChannel {
 
   /// Ends 「今天不再显示」.
   Future<PetOverlayStatus> unsnooze() => _call('unsnooze');
+
+  /// 暂停 / 继续悬浮动画（窗口保留）。
+  Future<PetOverlayStatus> setPaused(bool on) => _call('setPaused', {'on': on});
+
+  /// 锁定 / 解锁悬浮位置。
+  Future<PetOverlayStatus> setPositionLocked(bool on) => _call('setPositionLocked', {'on': on});
 
   /// Opens 「显示在其他应用上层」 for this app (else its app info page).
   Future<bool> requestPermission() => _bool('requestPermission');
@@ -425,6 +447,11 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
   Future<void> setAlwaysShow(bool on) async => _set(await _channel.setAlwaysShow(on));
 
   Future<void> unsnooze() async => _set(await _channel.unsnooze());
+
+  /// 暂停 / 继续悬浮动画；通知栏动作经 statusChanges 同步回这里。
+  Future<void> setPaused(bool on) async => _set(await _channel.setPaused(on));
+
+  Future<void> setPositionLocked(bool on) async => _set(await _channel.setPositionLocked(on));
 
   /// To 「显示在其他应用上层」 again (the restricted-settings guide): the
   /// switch turns on with it, so coming back granted is all it takes.

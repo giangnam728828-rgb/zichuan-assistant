@@ -20750,6 +20750,30 @@ abstract class L10n {
   /// **'开始录音'**
   String get petActionVoiceStart;
 
+  /// No description provided for @petOverlayPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停动画'**
+  String get petOverlayPause;
+
+  /// No description provided for @petOverlayPauseSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'窗口保留，动作停住；通知栏也可暂停'**
+  String get petOverlayPauseSub;
+
+  /// No description provided for @petOverlayLock.
+  ///
+  /// In zh, this message translates to:
+  /// **'锁定位置'**
+  String get petOverlayLock;
+
+  /// No description provided for @petOverlayLockSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'锁定后不能拖动，点按和长按照常'**
+  String get petOverlayLockSub;
+
   /// No description provided for @phoneDiagnosticsCollecting.
   ///
   /// In zh, this message translates to:

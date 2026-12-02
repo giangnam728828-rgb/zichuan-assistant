@@ -11164,6 +11164,18 @@ class L10nZh extends L10n {
   String get petActionVoiceStart => '开始录音';
 
   @override
+  String get petOverlayPause => '暂停动画';
+
+  @override
+  String get petOverlayPauseSub => '窗口保留，动作停住；通知栏也可暂停';
+
+  @override
+  String get petOverlayLock => '锁定位置';
+
+  @override
+  String get petOverlayLockSub => '锁定后不能拖动，点按和长按照常';
+
+  @override
   String get phoneDiagnosticsCollecting => '正在收集…';
 
   @override

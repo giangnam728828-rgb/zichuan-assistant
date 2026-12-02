@@ -7,5 +7,9 @@
   "petActionVoiceTitle": "Voice for Quick ask",
   "petActionVoiceReturn": "Back to pet",
   "petActionVoiceStop": "Finish recording",
-  "petActionVoiceStart": "Record"
+  "petActionVoiceStart": "Record",
+  "petOverlayPause": "Pause animation",
+  "petOverlayPauseSub": "The window stays; frames freeze. Also in the notification",
+  "petOverlayLock": "Lock position",
+  "petOverlayLockSub": "No dragging while locked; taps and long-press still work"
 }

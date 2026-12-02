@@ -116,6 +116,12 @@
     <string name="pet_settings">Pet settings</string>
     <string name="pet_channel">Floating pet</string>
     <string name="pet_running">Floating pet is on</string>
+    <string name="pet_paused">Floating pet is paused</string>
+    <string name="pet_pause">Pause</string>
+    <string name="pet_resume">Resume</string>
+    <string name="pet_lock">Lock position</string>
+    <string name="pet_unlock">Unlock position</string>
+    <string name="pet_notif_stop">Turn off pet</string>
     <string name="pet_window_title">DSH pet</string>
     <string name="pet_label">Pet</string>
     <string name="pet_open_channel">Open from pet</string>

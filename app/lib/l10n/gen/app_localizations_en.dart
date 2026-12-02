@@ -11762,6 +11762,18 @@ class L10nEn extends L10n {
   String get petActionVoiceStart => 'Record';
 
   @override
+  String get petOverlayPause => 'Pause animation';
+
+  @override
+  String get petOverlayPauseSub => 'The window stays; frames freeze. Also in the notification';
+
+  @override
+  String get petOverlayLock => 'Lock position';
+
+  @override
+  String get petOverlayLockSub => 'No dragging while locked; taps and long-press still work';
+
+  @override
   String get phoneDiagnosticsCollecting => 'Collecting…';
 
   @override

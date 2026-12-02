@@ -142,6 +142,27 @@ void main() {
       await a.cancel();
       await b.cancel();
     });
+
+    test('pause and lock: status keys, methods, and notification-side events', () async {
+      final native = FakeOverlayNative(permission: 'granted', paused: true, locked: true)..install();
+      final channel = PetOverlayChannel();
+      final s = await channel.status();
+      expect(s.paused, isTrue);
+      expect(s.locked, isTrue);
+      expect(s.taskPaused, isFalse, reason: 'Android userPaused 不得读成 iOS taskPaused');
+      expect(s.copyWith(refused: true).paused, isTrue);
+      expect(s.copyWith(refused: true).locked, isTrue);
+      expect((await channel.setPaused(false)).paused, isFalse);
+      expect((await channel.setPositionLocked(false)).locked, isFalse);
+      // 通知栏动作：原生改状态后经事件同步回 Dart（设置页不显示虚假状态）。
+      final statuses = <PetOverlayStatus>[];
+      final sub = channel.statusChanges.listen(statuses.add);
+      native.paused = true;
+      await native.emitStatus();
+      await pumpEventQueue();
+      expect(statuses.single.paused, isTrue);
+      await sub.cancel();
+    });
   });
 
   group('PetOverlayController', () {

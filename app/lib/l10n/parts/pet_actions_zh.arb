@@ -7,5 +7,9 @@
   "petActionVoiceTitle": "语音问一句",
   "petActionVoiceReturn": "返回桌宠",
   "petActionVoiceStop": "结束录音",
-  "petActionVoiceStart": "开始录音"
+  "petActionVoiceStart": "开始录音",
+  "petOverlayPause": "暂停动画",
+  "petOverlayPauseSub": "窗口保留，动作停住；通知栏也可暂停",
+  "petOverlayLock": "锁定位置",
+  "petOverlayLockSub": "锁定后不能拖动，点按和长按照常"
 }

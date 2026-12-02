@@ -91,6 +91,8 @@ internal object PetOverlay {
     private const val K_ENABLED = "enabled"
     private const val K_ALWAYS = "alwaysShow"
     private const val K_SNOOZE = "snoozedUntil"
+    private const val K_PAUSED = "userPaused"
+    private const val K_LOCK = "positionLocked"
     private const val K_TAP_HINTS = "tapHints"
     private const val TAP_HINTS = 3
     private const val K_SIDE = "dockSide"
@@ -200,6 +202,8 @@ internal object PetOverlay {
         machine.enabled = prefs.getBoolean(K_ENABLED, false)
         machine.alwaysShow = prefs.getBoolean(K_ALWAYS, false)
         machine.snoozedUntil = prefs.getLong(K_SNOOZE, 0L)
+        machine.userPaused = prefs.getBoolean(K_PAUSED, false)
+        machine.positionLocked = prefs.getBoolean(K_LOCK, false)
         dock = Dock(
             if (prefs.getString(K_SIDE, null) == "left") Side.LEFT else Side.RIGHT,
             prefs.getFloat(K_Y, Dock.DEFAULT.yFraction),
@@ -333,6 +337,27 @@ internal object PetOverlay {
         return status()
     }
 
+    /** 暂停 / 继续动画：窗口保留，帧停住；持久化，重启后恢复。 */
+    fun setPaused(on: Boolean): Map<String, Any?> {
+        if (!initialized) return emptyMap()
+        machine.userPaused = on
+        prefs.edit().putBoolean(K_PAUSED, on).apply()
+        evaluate()
+        return status()
+    }
+
+    /** 锁定 / 解锁位置：锁定后拖动不生效，点按与长按照常。 */
+    fun setPositionLocked(on: Boolean): Map<String, Any?> {
+        if (!initialized) return emptyMap()
+        machine.positionLocked = on
+        prefs.edit().putBoolean(K_LOCK, on).apply()
+        evaluate()
+        return status()
+    }
+
+    /** 通知动作进入时 Flutter 可能尚未初始化：未初始化就什么都不动。 */
+    val ready: Boolean get() = initialized
+
     /** Status after a real check: adds (and removes) an invisible window unless the pet's own proves it. */
     fun permissionStatus(): Map<String, Any?> {
         refreshCanDraw()
@@ -351,6 +376,9 @@ internal object PetOverlay {
             "canDraw" to canDraw,
             "accessibility" to a11y,
             "snoozed" to machine.snoozed(now()),
+            // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
+            "userPaused" to machine.userPaused,
+            "positionLocked" to machine.positionLocked,
             "showing" to (petView?.isAttachedToWindow == true && !capture.inFlight),
             "sdk" to Build.VERSION.SDK_INT,
             "manufacturer" to Build.MANUFACTURER,
@@ -1068,6 +1096,8 @@ internal object PetOverlay {
     private fun petListener(ticket: OverlayWindowOwner.Ticket) = object : PetView.Listener {
         override fun onDragStart() {
             if (!alive(ticket)) return
+            // 锁定位置：不进入拖动，点按与长按照常。
+            if (machine.positionLocked) return
             val v = petView ?: return
             val p = petParams ?: return
             slideAnim?.cancel()
@@ -1532,6 +1562,8 @@ internal object PetOverlay {
         PetMenuItem.SCREENSHOT -> R.string.pet_screenshot
         PetMenuItem.STOP -> R.string.pet_stop
         PetMenuItem.SWITCH_HOST -> R.string.pet_switch_host
+        PetMenuItem.PAUSE -> if (machine.userPaused) R.string.pet_resume else R.string.pet_pause
+        PetMenuItem.LOCK -> if (machine.positionLocked) R.string.pet_unlock else R.string.pet_lock
         PetMenuItem.SNOOZE -> R.string.pet_snooze
         PetMenuItem.SETTINGS -> R.string.pet_settings
     })
@@ -1542,6 +1574,8 @@ internal object PetOverlay {
         PetMenuItem.SCREENSHOT -> R.string.pet_wheel_screenshot
         PetMenuItem.STOP -> R.string.pet_wheel_stop
         PetMenuItem.SWITCH_HOST -> R.string.pet_wheel_hosts
+        PetMenuItem.PAUSE -> if (machine.userPaused) R.string.pet_resume else R.string.pet_pause
+        PetMenuItem.LOCK -> if (machine.positionLocked) R.string.pet_unlock else R.string.pet_lock
         PetMenuItem.SNOOZE -> R.string.pet_wheel_snooze
         PetMenuItem.SETTINGS -> R.string.pet_wheel_settings
     })
@@ -1559,6 +1593,14 @@ internal object PetOverlay {
                 callDart("stop", mapOf("host" to target?.host, "sessionId" to target?.sessionId)) { evaluate() }
             }
             PetMenuItem.SWITCH_HOST -> showHosts(ticket)
+            PetMenuItem.PAUSE -> {
+                dismissMenu()
+                setPaused(!machine.userPaused)
+            }
+            PetMenuItem.LOCK -> {
+                dismissMenu()
+                setPositionLocked(!machine.positionLocked)
+            }
             PetMenuItem.SNOOZE -> {
                 dismissMenu()
                 snoozeToday()

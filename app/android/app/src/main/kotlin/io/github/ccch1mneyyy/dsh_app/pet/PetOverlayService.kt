@@ -29,6 +29,21 @@ class PetOverlayService : Service() {
             PetOverlay.snoozeToday()
             return START_NOT_STICKY
         }
+        // 通知动作可能在进程被回收后到达：Flutter 没初始化就收起服务，不动任何状态。
+        if (intent?.action == ACTION_PAUSE || intent?.action == ACTION_STOP) {
+            if (!PetOverlay.ready) {
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            if (intent.action == ACTION_PAUSE) {
+                PetOverlay.setPaused(PetOverlay.status()["userPaused"] != true)
+            } else {
+                // 关闭全局桌宠：移除窗口、停服务；Flutter 设置页经 status 事件同步。
+                PetOverlay.setEnabled(false)
+            }
+            refreshNotification(this)
+            return START_NOT_STICKY
+        }
         ensureChannel(this)
         val n = notification(this)
         try {
@@ -53,6 +68,8 @@ class PetOverlayService : Service() {
 
     companion object {
         private const val ACTION_SNOOZE = "io.github.ccch1mneyyy.dsh_app.PET_SNOOZE"
+        private const val ACTION_PAUSE = "io.github.ccch1mneyyy.dsh_app.PET_PAUSE"
+        private const val ACTION_STOP = "io.github.ccch1mneyyy.dsh_app.PET_STOP"
         private const val CHANNEL_ID = "dsh-pet"
         private const val NOTIFICATION_ID = 3090
 
@@ -97,14 +114,37 @@ class PetOverlayService : Service() {
                 Intent(context, PetOverlayService::class.java).setAction(ACTION_SNOOZE),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
+            val paused = PetOverlay.ready && PetOverlay.status()["userPaused"] == true
+            val pause = PendingIntent.getService(
+                context, NOTIFICATION_ID + 2,
+                Intent(context, PetOverlayService::class.java).setAction(ACTION_PAUSE),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val stop = PendingIntent.getService(
+                context, NOTIFICATION_ID + 3,
+                Intent(context, PetOverlayService::class.java).setAction(ACTION_STOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
             return Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_dsh)
                 .setContentTitle(AppStrings.APP_NAME)
-                .setContentText(AppStrings.get(context, R.string.pet_running))
+                .setContentText(AppStrings.get(context, if (paused) R.string.pet_paused else R.string.pet_running))
                 .setOngoing(true)
                 .setContentIntent(open)
+                .addAction(Notification.Action.Builder(null, AppStrings.get(context, if (paused) R.string.pet_resume else R.string.pet_pause), pause).build())
                 .addAction(Notification.Action.Builder(null, AppStrings.get(context, R.string.pet_snooze), snooze).build())
+                .addAction(Notification.Action.Builder(null, AppStrings.get(context, R.string.pet_notif_stop), stop).build())
                 .build()
+        }
+
+        /** 动作执行后刷新通知文案（暂停 ↔ 继续）。 */
+        private fun refreshNotification(context: Context) {
+            if (!running) return
+            try {
+                context.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(context))
+            } catch (e: Exception) {
+                Log.w("DshPet", "pet notification refresh failed", e)
+            }
         }
     }
 }

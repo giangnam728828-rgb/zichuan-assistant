@@ -216,4 +216,22 @@ class OverlayMachineTest {
         m.onForeground(false, t0 + dim + 3)
         assertFalse(m.decide(t0 + dim + 4).dimmed)
     }
+
+    @Test fun userPauseFreezesFramesEvenWhileActive() {
+        val m = OverlayMachine().apply { enabled = true; canHost = true; hasPet = true }
+        m.onPush(push("working"), t0)
+        m.onForeground(false, t0 + 10)
+        m.userPaused = true
+        val d = m.decide(t0 + 20)
+        assertEquals(Visibility.SHOWN, d.visibility)
+        assertTrue(d.dimmed)
+        m.userPaused = false
+        assertFalse(m.decide(t0 + 21).dimmed)
+    }
+
+    @Test fun pauseAndLockAreAlwaysMenuRows() {
+        val items = PetMenuItem.of(push("idle"), screenshots = false)
+        assertTrue(PetMenuItem.PAUSE in items)
+        assertTrue(PetMenuItem.LOCK in items)
+    }
 }

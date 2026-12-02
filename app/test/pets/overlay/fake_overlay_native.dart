@@ -10,6 +10,8 @@ class FakeOverlayNative {
     this.enabled = false,
     this.alwaysShow = false,
     this.snoozed = false,
+    this.paused = false,
+    this.locked = false,
     this.sdk = 35,
     this.manufacturer = 'vivo',
     this.opens = true,
@@ -23,6 +25,8 @@ class FakeOverlayNative {
   bool enabled;
   bool alwaysShow;
   bool snoozed;
+  bool paused;
+  bool locked;
   int sdk;
   String manufacturer;
 
@@ -44,6 +48,8 @@ class FakeOverlayNative {
     'canDraw': permission == 'granted' || permission == 'blocked',
     'accessibility': permission == 'accessibility',
     'snoozed': snoozed,
+    'userPaused': paused,
+    'positionLocked': locked,
     'showing': false,
     'sdk': sdk,
     'manufacturer': manufacturer,
@@ -71,6 +77,12 @@ class FakeOverlayNative {
         return status;
       case 'unsnooze':
         snoozed = false;
+        return status;
+      case 'setPaused':
+        paused = args['on'] == true;
+        return status;
+      case 'setPositionLocked':
+        locked = args['on'] == true;
         return status;
       case 'status' || 'permissionStatus':
         return status;

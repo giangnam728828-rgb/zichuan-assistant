@@ -201,6 +201,7 @@ jobs:
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeUpgrade*' \
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeInstallerRecoveryTest' \
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ActiveWorkLedgerTest' \
+          --tests 'io.github.ccch1mneyyy.dsh_app.pet.*' \
           --console=plain
 
     - name: Flutter analyze
@@ -221,7 +222,7 @@ jobs:
         sudo apt-get install -y -qq fonts-noto-cjk
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        files=$(ls test/pets/*_test.dart | grep -v 'pet_golden_test.dart')
+        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
     - name: Flutter engine widget tests

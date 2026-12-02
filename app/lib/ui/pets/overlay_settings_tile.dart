@@ -77,6 +77,21 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
             onChanged: (v) => unawaited(overlay.setAlwaysShow(v)),
           ),
         ),
+        // 暂停动画 / 锁定位置（方案 §4.3 / §9）：与通知栏、长按菜单同一份原生状态。
+        if (on)
+          SettingsSwitchTile(
+            title: l10n.petOverlayPause,
+            subtitle: l10n.petOverlayPauseSub,
+            value: s.paused,
+            onChanged: (v) => unawaited(overlay.setPaused(v)),
+          ),
+        if (on)
+          SettingsSwitchTile(
+            title: l10n.petOverlayLock,
+            subtitle: l10n.petOverlayLockSub,
+            value: s.locked,
+            onChanged: (v) => unawaited(overlay.setPositionLocked(v)),
+          ),
         if (on) const _OverlayRendererTile(),
         if (on) const _OverlayFramingTile(),
         if (restricted)

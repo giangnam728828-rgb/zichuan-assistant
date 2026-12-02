@@ -93,7 +93,7 @@ data class PetHost(val ref: String, val label: String, val current: Boolean)
 
 /** The long-press menu's rows (docs/design/pets.md §2.7): shortcuts only where they apply. */
 enum class PetMenuItem {
-    ASK, NEW_CHAT, SCREENSHOT, STOP, SWITCH_HOST, SNOOZE, SETTINGS;
+    ASK, NEW_CHAT, SCREENSHOT, STOP, SWITCH_HOST, PAUSE, LOCK, SNOOZE, SETTINGS;
 
     companion object {
         /** [screenshots]: whether this Android can take one (the accessibility screenshot, Android 11+). */
@@ -103,6 +103,8 @@ enum class PetMenuItem {
             if (screenshots) add(SCREENSHOT)
             if (push?.canStop == true) add(STOP)
             if ((push?.hosts?.size ?: 0) > 1) add(SWITCH_HOST)
+            add(PAUSE)
+            add(LOCK)
             add(SNOOZE)
             add(SETTINGS)
         }
@@ -326,6 +328,12 @@ class OverlayMachine {
     var alwaysShow = false
     var snoozedUntil = 0L
 
+    /** 用户主动暂停：窗口还在、帧停住（强制 dimmed），忙碌也不播放。 */
+    var userPaused = false
+
+    /** 锁定位置：拖动不生效，点按与长按照常。 */
+    var positionLocked = false
+
     /** A window type is usable (accessibility overlay, or the overlay permission works). */
     var canHost = false
 
@@ -404,6 +412,8 @@ class OverlayMachine {
     }
 
     private fun withDim(d: Decision, now: Long): Decision {
+        // 用户暂停优先于一切：即使有任务在跑也停帧（方案 §4.3 / §7.5）。
+        if (userPaused) return d.copy(dimmed = true)
         if (last?.active == true || d.bubble != null || holding) return d
         val dimAt = lastCallAt + DIM_AFTER_MS
         if (now >= dimAt) return d.copy(dimmed = true)

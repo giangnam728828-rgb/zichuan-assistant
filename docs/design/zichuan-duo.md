@@ -74,7 +74,29 @@ working > thinking > idle > sleeping`（`pet_mood.dart`）。忙碌中不会被�
 安静模式（`pet_prefs.quiet`）与性能策略（`performance_policy.petEnabled`）
 可整体关闭；随机种子 `PetLayer.random` 可在测试中固定。
 
-## 5. 已知限制（如实记录）
+## 5. A4 全局悬浮增强（暂停 / 锁定 / 通知动作）
+
+原生悬浮层（`PetOverlayService` + `PetOverlay` + `OverlayMachine`）原已覆盖
+权限流、前台服务、dimmed 停帧、屏幕关闭暂停、拖动与长按菜单。A4 增量：
+
+- `OverlayMachine.userPaused`：用户主动暂停 → 强制 dimmed（窗口保留、停帧），
+  与系统 dimmed / 屏幕关闭（`Visibility.PAUSED`）互不混淆；恢复即回原状态。
+- `OverlayMachine.positionLocked`：锁定后拖动守卫直接丢弃 MOVE，点按 / 长按照常。
+- 长按菜单新增 暂停↔继续 / 锁定↔解锁 两项（`PetMenuItem.PAUSE/LOCK`）。
+- 服务通知新增 暂停↔继续 / 关闭桌宠 动作；进程未初始化时收到动作仅 `stopSelf`。
+- 状态键用 `userPaused` / `positionLocked`（`paused` 已被 iOS PiP 的
+  `taskPaused` 语义占用）；通知动作经 `publishStatus → statusChanges` 自动
+  同步回 Dart，设置页两个新开关与原生同一份状态，不显示虚假状态。
+- Dart：`PetOverlayStatus.paused/locked` + `setPaused/setPositionLocked`
+  通道与控制器方法；设置页「App 外显示」展开区新增两开关；中英 l10n 各 4 键。
+
+测试：Kotlin `OverlayMachineTest`（暂停强制 dimmed、菜单含 PAUSE/LOCK）进
+CI gradle 门槛（`--tests '...pet.*'`，同时编译验证全部 pet Kotlin）；Dart
+overlay 通道 / 设置测试进 CI 桌宠门槛。本地 400/400 过（含 overlay 子目录）。
+顺带修复分支原有缺陷：引导页测试仍期望旧名「DSH」，已随改名更新为「知川助手」；
+overlay 设置 golden 随新开关重生成。真机项（通知动作、拖动锁定手感）待真机。
+
+## 6. 已知限制（如实记录）
 
 - 姿势交替原型，非平滑逐帧动画；独立角色 A/B 立绘与分层部件待第二阶段素材。
   因此「仅显示角色 A / 仅显示角色 B」暂不可用（现有素材均为双人同框）。
