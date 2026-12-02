@@ -156,3 +156,16 @@ debug 构建用 `PetOverlayProbe`（adb 广播 `io.github.ccch1mneyyy.dsh_app.PE
 已满足：双角色数据模型独立、互动协调完整、双表面同源状态、动画接口预留、
 透明素材缺陷修复并锁定。待补：聊天页接入 Director（替换 PetLayer 行为段）、
 悬浮层消费 `duo` 快照的双窗渲染、生产素材启动、真机验收。
+
+## 9. 修复迭代记录（CI 发现）
+
+- run 46863560081 attempt 1：runner 在 checkout 后卡死于 free-disk-space 步骤
+  （基础设施故障，日志归档缺失），与代码无关，重跑。
+- attempt 2：构建/JVM/analyze 走到 `Runtime upgrade JVM tests` 时
+  PetFramesTest 两例 `ArrayIndexOutOfBoundsException`——修复工具用
+  `ImageIO.createImageOutputStream` 覆写**已存在的更长文件时不截断**，
+  8 张图集变成「新前缀 + 旧文件尾部残留」的损坏 PNG；Dart `image` 解码器
+  宽容忽略尾部（本地测试未发现），Kotlin 手写解码器遍历到 IEND 之后越界。
+  已改为**先删除再写入**重新生成全部 8 张，并用三重校验锁定：块遍历恰在
+  IEND 处等于文件大小、Kotlin 风格解码全量解压一致、alpha 审计计数与
+  修复前逐张相同。教训：写二进制产物必须显式截断/先删后写。
