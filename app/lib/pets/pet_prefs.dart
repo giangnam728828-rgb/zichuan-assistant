@@ -54,7 +54,9 @@ class PetPrefs {
   const PetPrefs({
     this.packId = defaultPetId,
     this.packExplicit = true,
-    this.size = PetSize.medium,
+    // 知川双子是宽幅双人画布：medium（30dp 高）下整对只有 ~47dp 宽，
+    // 存在感太弱。新装默认 large；已保存的选择不受影响。
+    this.size = PetSize.large,
     this.customHeight = 30,
     this.quiet = false,
     this.position = defaultPosition,
@@ -202,7 +204,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
             ? defaultPetId
             : noPetId,
         packExplicit: explicit,
-        size: PetSize.fromName(prefs.getString(keys.size)),
+        size: PetSize.fromName(prefs.getString(keys.size) ?? PetSize.large.name),
         customHeight: _customHeight(prefs.getDouble(keys.customHeight)),
         quiet: prefs.getBool(keys.quiet) ?? false,
         position: (prefs.getDouble(keys.position) ?? PetPrefs.defaultPosition).clamp(0.0, 1.0),

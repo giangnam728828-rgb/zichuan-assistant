@@ -346,8 +346,12 @@ PetLayerState petLayer(WidgetTester tester) => tester.state<PetLayerState>(find.
 Rect petCanvas(WidgetTester tester) => tester.getRect(find.byKey(const ValueKey('pet-body')));
 
 /// Logical px per art px at [size] on the test view.
-double petScaleOn(WidgetTester tester, PetPack pack, [PetSize size = PetSize.medium]) {
+double petScaleOn(WidgetTester tester, PetPack pack, [PetSize size = PetSize.medium, double customHeight = 30]) {
   final dpr = tester.view.devicePixelRatio;
+  // Non-pixel art (知川双子): smooth scale to the target body height, as petScale does.
+  if (!pack.pixelArt) {
+    return (size == PetSize.custom ? customHeight : size.bodyHeight) / pack.contentBox.height;
+  }
   int k(PetSize s) => (s.bodyHeight * dpr / pack.contentBox.height).round().clamp(1, 1 << 20);
   final small = k(PetSize.small);
   final medium = [small + 1, k(PetSize.medium)].reduce((a, b) => a > b ? a : b);

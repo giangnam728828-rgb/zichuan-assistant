@@ -317,7 +317,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(petPrefsProvider).packId, noPetId);
       expect(find.text('安静模式'), findsNothing);
-      expect(find.byType(PetPreview), findsNWidgets(3));
+      // 不显示 + 两个导入夹具 + 内置知川双子。
+      expect(find.byType(PetPreview), findsNWidgets(4));
     });
 
     testWidgets('自定义: a slider under the sizes, saved on release, the pet at that height', (tester) async {
