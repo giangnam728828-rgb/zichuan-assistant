@@ -8,6 +8,14 @@
 - **位置**：`app/assets/whale/` 目录包含生成的 river-mark 精灵图（one still frame + three loops）
 - **来源**：非上游 DSH Go 的鲸鱼/桌宠素材，为独立创作
 
+## 知川双子桌宠（用户确认形象 v1.1）
+
+- **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材，随 APK 发行。
+- **运行时包**：`app/assets/pets/zichuan-duo/`（pack.json + 8 张平铺 PNG 图集），
+  由 `app/tool/make_zichuan_duo_pack.py` 从源 GIF 按动作选帧生成。
+- **溯源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览），不随 APK 发行；
+  其中 02、03 两个 GIF 无透明像素，仅作动作参考。
+
 ## 排除的上游受限美术
 
 以下上游 DSH Go 的美术资源**不随本 fork 发行**：

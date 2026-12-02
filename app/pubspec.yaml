@@ -169,6 +169,9 @@ flutter:
     - assets/whale/
     # 知川助手品牌资产：猫耳伙伴启动背景、头像、图标（用户提供的角色形象）。
     - assets/brand/
+    # 知川双子内置桌宠包（用户确认形象 v1.1）。只打包运行时图集；
+    # assets/mascot/ 的参考图与源 GIF 是溯源素材，不进 APK。
+    - assets/pets/zichuan-duo/
     # 模型厂商的真实品牌标记（OpenAI / DeepSeek / Gemini / 通义 / 星火…）。
     - assets/brands/
     # Engine-side auth bridge (ChatGPT / Claude sign-in), copied into the guest at

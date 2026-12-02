@@ -12,11 +12,13 @@ import '../performance/performance_state.dart';
 import 'pet_library.dart';
 import 'pet_state.dart';
 
-/// No mascot artwork ships with 知川助手; imported packs remain available.
-const builtInPets = <String>[];
+/// 知川双子：用户确认形象 v1.1 的双角色内置包（assets/pets/zichuan-duo/，
+/// 由 tool/make_zichuan_duo_pack.py 从 assets/mascot/animation/ 生成）。
+/// 上游鲸鱼美术仍按许可排除；导入包不受影响。
+const builtInPets = <String>['zichuan-duo'];
 
-/// No pet is selected until the user imports one.
-const defaultPetId = noPetId;
+/// The dual companion ships as the default; 「不显示」 remains an explicit choice.
+const defaultPetId = 'zichuan-duo';
 
 /// Explicit choice for the existing Android overlay. Pixel remains the default.
 enum PetOverlayRenderer {

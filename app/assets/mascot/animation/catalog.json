@@ -1,0 +1,395 @@
+{
+  "version": "1.1",
+  "pack": "zichuan-duo",
+  "note": "源 GIF 为 9 姿势拼版；运行时动画按 ANIMS 选帧重组，慢速交替。",
+  "entries": [
+    {
+      "id": "01",
+      "source": "assets/mascot/animation/01_双人互动_坐着思考工作拥抱庆祝.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 512,
+      "frameH": 341,
+      "frames": 9,
+      "frameMs": 240,
+      "durationMs": 2160,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-01.png，运行时动画按帧重组"
+    },
+    {
+      "id": "02",
+      "source": "assets/mascot/animation/02_日常活动_走动拥抱工作.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 434,
+      "frameH": 390,
+      "frames": 9,
+      "frameMs": 280,
+      "durationMs": 2520,
+      "loop": true,
+      "hasTransparency": false,
+      "runtime": false,
+      "usage": "仅动作参考（无透明像素，不得进透明悬浮窗）"
+    },
+    {
+      "id": "03",
+      "source": "assets/mascot/animation/03_放松与拥抱_休息互动.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 439,
+      "frameH": 388,
+      "frames": 9,
+      "frameMs": 280,
+      "durationMs": 2520,
+      "loop": true,
+      "hasTransparency": false,
+      "runtime": false,
+      "usage": "仅动作参考（无透明像素，不得进透明悬浮窗）"
+    },
+    {
+      "id": "04",
+      "source": "assets/mascot/animation/04_基础待机_坐姿与表情.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 512,
+      "frameH": 341,
+      "frames": 9,
+      "frameMs": 220,
+      "durationMs": 1980,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-04.png，运行时动画按帧重组"
+    },
+    {
+      "id": "05",
+      "source": "assets/mascot/animation/05_陪伴场景_聊天与拥抱.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 510,
+      "frameH": 339,
+      "frames": 9,
+      "frameMs": 300,
+      "durationMs": 2700,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-05.png，运行时动画按帧重组"
+    },
+    {
+      "id": "06",
+      "source": "assets/mascot/animation/06_庆祝动作_挥手与击掌气氛.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 512,
+      "frameH": 341,
+      "frames": 9,
+      "frameMs": 220,
+      "durationMs": 1980,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-06.png，运行时动画按帧重组"
+    },
+    {
+      "id": "07",
+      "source": "assets/mascot/animation/07_双人动作_走动与拥抱.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 510,
+      "frameH": 338,
+      "frames": 9,
+      "frameMs": 320,
+      "durationMs": 2880,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-07.png，运行时动画按帧重组"
+    },
+    {
+      "id": "08",
+      "source": "assets/mascot/animation/08_双人互动_拥抱思考庆祝.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 512,
+      "frameH": 341,
+      "frames": 9,
+      "frameMs": 260,
+      "durationMs": 2340,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-08.png，运行时动画按帧重组"
+    },
+    {
+      "id": "09",
+      "source": "assets/mascot/animation/09_表情动作_思考工作微笑.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 512,
+      "frameH": 341,
+      "frames": 9,
+      "frameMs": 220,
+      "durationMs": 1980,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-09.png，运行时动画按帧重组"
+    },
+    {
+      "id": "10",
+      "source": "assets/mascot/animation/10_温馨日常_靠肩休息与饮品.gif",
+      "participants": [
+        "zichuan-a",
+        "zichuan-b"
+      ],
+      "format": "gif",
+      "frameW": 512,
+      "frameH": 341,
+      "frames": 9,
+      "frameMs": 180,
+      "durationMs": 1620,
+      "loop": true,
+      "hasTransparency": true,
+      "runtime": true,
+      "usage": "姿势拼版 → 图集 src-10.png，运行时动画按帧重组"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "source": "04",
+      "frames": [
+        [
+          0,
+          2600
+        ],
+        [
+          4,
+          2600
+        ],
+        [
+          1,
+          2200
+        ]
+      ],
+      "usage": "idle 主循环：并坐、托腮、微笑"
+    },
+    "think": {
+      "source": "09",
+      "frames": [
+        [
+          2,
+          2800
+        ],
+        [
+          0,
+          1400
+        ]
+      ],
+      "usage": "thinking：托腮思考"
+    },
+    "work": {
+      "source": "01",
+      "frames": [
+        [
+          4,
+          3000
+        ],
+        [
+          0,
+          1200
+        ]
+      ],
+      "usage": "working/juggling：并肩看笔记本工作"
+    },
+    "cheer": {
+      "source": "01",
+      "frames": [
+        [
+          8,
+          1500
+        ],
+        [
+          1,
+          1500
+        ]
+      ],
+      "usage": "attention：任务完成庆祝"
+    },
+    "confused": {
+      "source": "01",
+      "frames": [
+        [
+          2,
+          2600
+        ],
+        [
+          0,
+          1600
+        ]
+      ],
+      "usage": "error：困惑、担心（低强度）"
+    },
+    "ask": {
+      "source": "08",
+      "frames": [
+        [
+          3,
+          2600
+        ],
+        [
+          0,
+          1600
+        ]
+      ],
+      "usage": "notification：等待用户确认/回答"
+    },
+    "walk": {
+      "source": "01",
+      "frames": [
+        [
+          3,
+          480
+        ]
+      ],
+      "usage": "roam：安全区域内并肩小跑"
+    },
+    "greet": {
+      "source": "09",
+      "frames": [
+        [
+          1,
+          1300
+        ],
+        [
+          8,
+          1500
+        ]
+      ],
+      "usage": "点击回应：挥手打招呼"
+    },
+    "pair-chat": {
+      "source": "10",
+      "frames": [
+        [
+          1,
+          2600
+        ],
+        [
+          0,
+          2000
+        ]
+      ],
+      "usage": "闲置互动：靠近聊天"
+    },
+    "stretch": {
+      "source": "07",
+      "frames": [
+        [
+          2,
+          2200
+        ],
+        [
+          0,
+          1800
+        ]
+      ],
+      "usage": "闲置互动：伸懒腰"
+    },
+    "headpat": {
+      "source": "04",
+      "frames": [
+        [
+          2,
+          2200
+        ],
+        [
+          3,
+          1800
+        ]
+      ],
+      "usage": "闲置互动：摸头照顾"
+    },
+    "pair-hug": {
+      "source": "05",
+      "frames": [
+        [
+          3,
+          3200
+        ],
+        [
+          0,
+          1200
+        ]
+      ],
+      "usage": "低频闲置互动：拥抱"
+    },
+    "pair-kiss": {
+      "source": "06",
+      "frames": [
+        [
+          7,
+          3000
+        ],
+        [
+          1,
+          1600
+        ]
+      ],
+      "usage": "最低频闲置互动：贴脸轻吻"
+    },
+    "sleep": {
+      "source": "04",
+      "frames": [
+        [
+          8,
+          3600
+        ]
+      ],
+      "usage": "sleeping：靠肩睡着"
+    },
+    "lounge": {
+      "source": "09",
+      "frames": [
+        [
+          7,
+          2800
+        ],
+        [
+          0,
+          1400
+        ]
+      ],
+      "usage": "闲置变体：趴着晃腿"
+    }
+  }
+}

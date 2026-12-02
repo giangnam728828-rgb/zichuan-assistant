@@ -7,7 +7,7 @@ permissions:
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, ui-chuan-shui ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -210,6 +210,19 @@ jobs:
       timeout-minutes: 20
       working-directory: app
       run: flutter analyze --no-fatal-infos lib/ui/engine lib/state/app_info.dart
+
+    - name: Pet module analyze and tests
+      # 桌宠模块（知川双子内置包 + 状态机 + 舞台）是硬门槛：
+      # analyze 只挡 error；golden 对比对平台敏感，不进这个门。
+      timeout-minutes: 25
+      working-directory: app
+      run: |
+        flutter analyze --no-fatal-infos lib/pets lib/ui/pets test/pets
+        sudo apt-get install -y -qq fonts-noto-cjk
+        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+        files=$(ls test/pets/*_test.dart | grep -v 'pet_golden_test.dart')
+        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
     - name: Flutter engine widget tests
       # 这些是 UI/文案层的回归，test/flutter_test_config.dart 会强制加载真实
