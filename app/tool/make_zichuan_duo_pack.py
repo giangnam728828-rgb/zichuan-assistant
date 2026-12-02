@@ -215,6 +215,8 @@ def main() -> int:
             ],
             "everyMs": {"mean": 90000, "min": 45000, "max": 150000},
         },
+        # 亲密动作声明：设置里「允许亲密动作」关闭时退出随机池（点按仍可触发）。
+        "intimate": ["pair-hug", "pair-kiss"],
         "roam": {"anim": "walk", "faces": "front"},
         "reactions": {
             "tapLeft": "greet",

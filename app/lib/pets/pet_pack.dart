@@ -104,6 +104,7 @@ class PetPack {
     this.hitBoxByAnim = const {},
     this.idlePool = const [],
     this.idleEvery = const PetEvery(),
+    this.intimate = const {},
     this.bonus = const {},
     this.dir,
   });
@@ -178,6 +179,11 @@ class PetPack {
 
   /// How often an idle extra plays.
   final PetEvery idleEvery;
+
+  /// Animations the author marks as intimate (hug, kiss): they leave the
+  /// random idle pool while 「允许亲密动作」 is off (方案 §9). Deliberate
+  /// touches (a tickle) still play them — the switch governs randomness only.
+  final Set<String> intimate;
 
   /// State name → an occasional alternative (attention's extras).
   final Map<String, PetBonus> bonus;
@@ -413,6 +419,7 @@ class PetPack {
         min: (_num(every['min']) ?? 45000).round(),
         max: (_num(every['max']) ?? 300000).round(),
       ),
+      intimate: {for (final name in _list(json['intimate'])) known(name, 'intimate')},
       bonus: bonus,
       dir: dir,
     );

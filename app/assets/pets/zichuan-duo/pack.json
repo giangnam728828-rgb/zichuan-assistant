@@ -432,6 +432,10 @@
       "max": 150000
     }
   },
+  "intimate": [
+    "pair-hug",
+    "pair-kiss"
+  ],
   "roam": {
     "anim": "walk",
     "faces": "front"

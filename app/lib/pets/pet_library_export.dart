@@ -64,6 +64,7 @@ Map<String, Object?> _petExportJson(Map<String, Object?> raw) {
       'everyMs': {'mean': pack.idleEvery.mean, 'min': pack.idleEvery.min, 'max': pack.idleEvery.max},
     };
   }
+  if (pack.intimate.isNotEmpty) out['intimate'] = pack.intimate.toList()..sort();
   if (pack.bonus.isNotEmpty) {
     out['bonus'] = {
       for (final entry in pack.bonus.entries) entry.key: {'anims': entry.value.anims, 'chance': entry.value.chance},

@@ -342,6 +342,13 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   PetPack? _statePack;
   PetPack? _pinned;
 
+  /// The last idle extra played: the next pick skips it (方案 §4.2 去重，
+  /// 同一动作不连续播放；间隔本身另有 45–150s 冷却).
+  String? _lastIdleAnim;
+
+  /// Interaction prefs as last seen; a change re-arms the idle timers.
+  (bool, bool, bool, PetIdlePace)? _idleFlags;
+
   /// Where the foot stands now, in stage coordinates (tests).
   @visibleForTesting
   Offset? get foot => _spot == null ? null : _spot!.rect.topLeft + Offset(_footX(_spot!), 0);
@@ -624,13 +631,24 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     _roamTimer?.cancel();
     final pack = _pack;
     if (_reduced || pack == null) return;
-    _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
+    // 「允许随机互动」off: no idle extras at all (方案 §9 关闭随机动作).
+    if (ref.read(petPrefsProvider).playful) _idleTimer = Timer(_idleDraw(pack), _idleTick);
     _armRoam();
   }
 
   void _armRoam() {
     _roamTimer?.cancel();
+    // 「允许自由走动」off: it stays where it was put.
+    if (!ref.read(petPrefsProvider).wander) return;
     _roamTimer = Timer(PetMetrics.roamEvery.draw(PetLayer.random.nextDouble()), _roam);
+  }
+
+  /// One idle interval: the pack's own draw, scaled by 「随机互动频率」.
+  /// 少 ×2（至 5 分钟）、多 ×0.6（不低于 20s）；标准即包的 45–150s。
+  Duration _idleDraw(PetPack pack) {
+    final pace = ref.read(petPrefsProvider).idlePace;
+    final ms = (pack.idleEvery.draw(PetLayer.random.nextDouble()).inMilliseconds * pace.scale).round();
+    return Duration(milliseconds: ms.clamp(20000, 300000));
   }
 
   /// Plays one idle extra (weighted pick, for its ms), then back to idle.
@@ -638,10 +656,16 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     if (!mounted || !_active) return;
     final pack = _pack;
     if (pack == null || _lastState != PetStateName.idle) return;
-    final pool = pack.idles;
+    final prefs = ref.read(petPrefsProvider);
+    var pool = pack.idles;
+    // 「允许亲密动作」off: the pack's intimate extras (hug, kiss) stay out
+    // of the random pool; a deliberate tickle still plays them.
+    if (!prefs.affection) pool = [for (final e in pool) if (!pack.intimate.contains(e.anim)) e];
+    // 去重：不连续播放同一个动作（只剩一个候选时不受此限）。
+    if (pool.length > 1) pool = [for (final e in pool) if (e.anim != _lastIdleAnim) e];
     if (pool.isEmpty) return;
     if (_walking || _reaction != null || _dragging || !_visible) {
-      _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
+      _idleTimer = Timer(_idleDraw(pack), _idleTick);
       return;
     }
     final total = pool.fold<double>(0, (sum, e) => sum + e.weight);
@@ -654,13 +678,14 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         break;
       }
     }
+    _lastIdleAnim = chosen.anim;
     final anim = pack.animations[chosen.anim];
     setState(() => _variant = anim);
     final ms = chosen.ms > 0 ? chosen.ms : (anim?.durationMs ?? 4800);
     _idleTimer = Timer(Duration(milliseconds: ms), () {
       if (!mounted) return;
       setState(() => _variant = null);
-      _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
+      _idleTimer = Timer(_idleDraw(pack), _idleTick);
     });
   }
 
@@ -870,6 +895,17 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
       _ready = false;
     }
     _armUnhide(prefs);
+    // Interaction switches changed: re-arm so they take effect right away,
+    // without waiting out an interval armed under the old settings.
+    final flags = (prefs.wander, prefs.playful, prefs.affection, prefs.idlePace);
+    if (_idleFlags != flags) {
+      _idleFlags = flags;
+      if (_lastState == PetStateName.idle) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _active && _lastState == PetStateName.idle) _armIdle();
+        });
+      }
+    }
     _schedulePoll();
 
     final spot = _spot;

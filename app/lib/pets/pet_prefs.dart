@@ -49,6 +49,26 @@ enum PetOverlayFraming {
       prefs.floatZoom == half.zoom && prefs.floatY == half.y ? half : full;
 }
 
+/// 「随机互动频率」: scales the pack's own idle interval (方案 §4.2/§9).
+/// The pack stays the source of the base rhythm; this only stretches or
+/// compresses it, so a calm phone and a lively one share the same art.
+enum PetIdlePace {
+  /// 少：间隔 ×2，最长到 5 分钟。
+  calm(2.0),
+
+  /// 标准：包自己的间隔（双子 45–150s）。
+  normal(1.0),
+
+  /// 多：间隔 ×0.6，最短不低于 20s。
+  lively(0.6);
+
+  const PetIdlePace(this.scale);
+
+  final double scale;
+
+  static PetIdlePace fromName(String? value) => values.asNameMap()[value] ?? normal;
+}
+
 @immutable
 class PetPrefs {
   const PetPrefs({
@@ -59,6 +79,10 @@ class PetPrefs {
     this.size = PetSize.large,
     this.customHeight = 30,
     this.quiet = false,
+    this.wander = true,
+    this.playful = true,
+    this.affection = true,
+    this.idlePace = PetIdlePace.normal,
     this.position = defaultPosition,
     this.hiddenUntil,
     this.overlayRenderer = PetOverlayRenderer.pixel,
@@ -86,6 +110,19 @@ class PetPrefs {
   /// 「安静模式」: moves only, no bubbles.
   final bool quiet;
 
+  /// 「允许自由走动」: idle strolls along the perch (方案 §9 互动设置).
+  final bool wander;
+
+  /// 「允许随机互动」: the pack's idle extras (chat, stretch, …) play at all.
+  final bool playful;
+
+  /// 「允许亲密动作」: idle extras the pack marks `intimate` (hug, kiss) join
+  /// the pool. Off keeps them out; a deliberate tickle still works.
+  final bool affection;
+
+  /// 「随机互动频率」: scales the pack's idle interval.
+  final PetIdlePace idlePace;
+
   /// Where its foot stands along its perch, as a share of the perch's width.
   final double position;
 
@@ -106,6 +143,10 @@ class PetPrefs {
     PetSize? size,
     double? customHeight,
     bool? quiet,
+    bool? wander,
+    bool? playful,
+    bool? affection,
+    PetIdlePace? idlePace,
     double? position,
     DateTime? hiddenUntil,
     bool clearHidden = false,
@@ -119,6 +160,10 @@ class PetPrefs {
     size: size ?? this.size,
     customHeight: customHeight ?? this.customHeight,
     quiet: quiet ?? this.quiet,
+    wander: wander ?? this.wander,
+    playful: playful ?? this.playful,
+    affection: affection ?? this.affection,
+    idlePace: idlePace ?? this.idlePace,
     position: position ?? this.position,
     hiddenUntil: clearHidden ? null : (hiddenUntil ?? this.hiddenUntil),
     overlayRenderer: overlayRenderer ?? this.overlayRenderer,
@@ -135,6 +180,10 @@ class PetPrefs {
       other.size == size &&
       other.customHeight == customHeight &&
       other.quiet == quiet &&
+      other.wander == wander &&
+      other.playful == playful &&
+      other.affection == affection &&
+      other.idlePace == idlePace &&
       other.position == position &&
       other.hiddenUntil == hiddenUntil &&
       other.overlayRenderer == overlayRenderer &&
@@ -143,8 +192,8 @@ class PetPrefs {
       other.loaded == loaded;
 
   @override
-  int get hashCode => Object.hash(packId, packExplicit, size, customHeight, quiet, position, hiddenUntil,
-      overlayRenderer, floatZoom, floatY, loaded);
+  int get hashCode => Object.hashAll([packId, packExplicit, size, customHeight, quiet, wander, playful,
+      affection, idlePace, position, hiddenUntil, overlayRenderer, floatZoom, floatY, loaded]);
 }
 
 class PetPrefsController extends Notifier<PetPrefs> {
@@ -153,6 +202,10 @@ class PetPrefsController extends Notifier<PetPrefs> {
     size: 'pet.size',
     customHeight: 'pet.custom_height',
     quiet: 'pet.quiet',
+    wander: 'pet.wander',
+    playful: 'pet.playful',
+    affection: 'pet.affection',
+    idlePace: 'pet.idle_pace',
     position: 'pet.position',
     hidden: 'pet.hidden_until',
     renderer: 'pet.overlay_renderer',
@@ -207,6 +260,10 @@ class PetPrefsController extends Notifier<PetPrefs> {
         size: PetSize.fromName(prefs.getString(keys.size) ?? PetSize.large.name),
         customHeight: _customHeight(prefs.getDouble(keys.customHeight)),
         quiet: prefs.getBool(keys.quiet) ?? false,
+        wander: prefs.getBool(keys.wander) ?? true,
+        playful: prefs.getBool(keys.playful) ?? true,
+        affection: prefs.getBool(keys.affection) ?? true,
+        idlePace: PetIdlePace.fromName(prefs.getString(keys.idlePace)),
         position: (prefs.getDouble(keys.position) ?? PetPrefs.defaultPosition).clamp(0.0, 1.0),
         hiddenUntil: hidden == null ? null : DateTime.fromMillisecondsSinceEpoch(hidden),
         overlayRenderer: PetOverlayRenderer.fromName(prefs.getString(keys.renderer)),
@@ -264,6 +321,11 @@ class PetPrefsController extends Notifier<PetPrefs> {
   static double _customHeight(double? dp) =>
       dp == null || !dp.isFinite ? 30 : dp.clamp(PetSize.customMin, PetSize.customMax).toDouble();
   Future<void> setQuiet(bool v) => _save((s) => s.copyWith(quiet: v), (p) => p.setBool(keys.quiet, v));
+  Future<void> setWander(bool v) => _save((s) => s.copyWith(wander: v), (p) => p.setBool(keys.wander, v));
+  Future<void> setPlayful(bool v) => _save((s) => s.copyWith(playful: v), (p) => p.setBool(keys.playful, v));
+  Future<void> setAffection(bool v) => _save((s) => s.copyWith(affection: v), (p) => p.setBool(keys.affection, v));
+  Future<void> setIdlePace(PetIdlePace v) =>
+      _save((s) => s.copyWith(idlePace: v), (p) => p.setString(keys.idlePace, v.name));
   Future<void> setOverlayRenderer(PetOverlayRenderer value) =>
       _save((s) => s.copyWith(overlayRenderer: value), (p) => p.setString(keys.renderer, value.name));
 

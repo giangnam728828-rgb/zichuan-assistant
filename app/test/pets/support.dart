@@ -155,6 +155,18 @@ class FixedPetPrefs extends PetPrefsController {
   Future<void> setQuiet(bool v) async => state = state.copyWith(quiet: v);
 
   @override
+  Future<void> setWander(bool v) async => state = state.copyWith(wander: v);
+
+  @override
+  Future<void> setPlayful(bool v) async => state = state.copyWith(playful: v);
+
+  @override
+  Future<void> setAffection(bool v) async => state = state.copyWith(affection: v);
+
+  @override
+  Future<void> setIdlePace(PetIdlePace v) async => state = state.copyWith(idlePace: v);
+
+  @override
   Future<void> setPosition(double v) async => state = state.copyWith(position: v.clamp(0.0, 1.0));
 
   @override
