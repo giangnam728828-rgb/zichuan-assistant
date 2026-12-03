@@ -114,16 +114,17 @@ void main() {
       expect(a.overlaps(world.footprintAt(const Offset(164, 150))), isFalse, reason: '间距 64 ≥ 宽 56，两框应分离');
     });
 
-    test('applySurfaceRestrictions 是禁区更新的唯一入口，且立刻生效', () {
+    test('applySurfaceRestrictions 是禁区更新的唯一入口，且立刻生效（obstacle 语义）', () {
       final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
       const spot = Offset(200, 150);
       expect(world.accepts(spot), isTrue, reason: '初始无禁区');
 
-      world.applySurfaceRestrictions(const [Rect.fromLTRB(150, 100, 250, 200)]);
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(const [Rect.fromLTRB(150, 100, 250, 200)]));
       expect(world.forbidden, hasLength(1));
+      expect(world.usesFootPointSemantics, isFalse);
       expect(world.accepts(spot), isFalse, reason: '新禁区覆盖该点后应拒绝');
 
-      world.applySurfaceRestrictions(const []);
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(const []));
       expect(world.forbidden, isEmpty);
       expect(world.accepts(spot), isTrue, reason: '清空禁区后恢复可用');
     });
@@ -131,7 +132,7 @@ void main() {
     test('applySurfaceRestrictions 会复制入参，外部改动不影响内部', () {
       final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
       final external = <Rect>[const Rect.fromLTRB(0, 0, 10, 10)];
-      world.applySurfaceRestrictions(external);
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(external));
       external.add(const Rect.fromLTRB(100, 100, 200, 200));
       expect(world.forbidden, hasLength(1), reason: '内部不应受到外部列表后续修改的影响');
     });
@@ -144,8 +145,28 @@ void main() {
     test('禁区更新不改变 bounds（逻辑界固定）', () {
       final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
       final before = world.bounds;
-      world.applySurfaceRestrictions(const [Rect.fromLTRB(10, 10, 20, 20)]);
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(const [Rect.fromLTRB(10, 10, 20, 20)]));
       expect(world.bounds, before);
+    });
+
+    // —— M2-1 复审 P1-1：两种禁区语义互不混用，尺寸只算一次 ——
+
+    test('obstacle 语义保持原有"身体压到障碍即拒绝"的保护（不回归）', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(const [Rect.fromLTRB(150, 100, 250, 200)]));
+      // (130,150) 中心在外接框逻辑上不必要，但 56×72 身体会压进 [150,250]。
+      expect(world.accepts(const Offset(130, 150)), isFalse, reason: 'obstacle 语义必须按外接框扩张后判定');
+      expect(world.accepts(const Offset(80, 150)), isTrue, reason: '远处不受影响');
+    });
+
+    test('foot-point 语义：脚点禁入区不再被二次扩张（P1-1）', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800));
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(const [Rect.fromLTRB(500, 500, 700, 700)]));
+      expect(world.usesFootPointSemantics, isTrue);
+      expect(world.footBlocked, hasLength(1));
+      // 脚点 (490,650) 在禁入区外；若再按 56×72 外接框扩张会被误拒，正确行为是放行。
+      expect(world.accepts(const Offset(490, 650)), isTrue, reason: '尺寸只算一次，不得二次扩张');
+      expect(world.accepts(const Offset(600, 600)), isFalse, reason: '脚点落在禁入区内 → 拒绝');
     });
   });
 }

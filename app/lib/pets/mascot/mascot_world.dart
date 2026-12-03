@@ -5,21 +5,66 @@
 // surface it is on.
 //
 // M2-1 §5.5: `bounds` is fixed for the life of a world (the logical frame a
-// Director works in), while the forbidden set is the *only* geometric input
+// Director works in), while the restrictions are the *only* geometric input
 // that changes when a surface is re-bound (rotation, keyboard, new perch).
 // All updates go through [applySurfaceRestrictions] — never through a second
 // setter — so there is exactly one way the walkable area can change.
+//
+// M2-1 review P1-1: there are two *distinct* kinds of restriction and they
+// must not be mixed, because one of them already accounts for the actor's
+// size and the other does not:
+//   * [MascotSurfaceRestrictions.obstacles] — solid rects in **world units**
+//     that the actor's whole body must stay out of. `accepts` expands them by
+//     the world footprint (`extent`) before testing. This is the original
+//     MASCOT-01 behaviour.
+//   * [MascotSurfaceRestrictions.footBlocked] — logical rects where the
+//     actor's **position token (foot point)** may not enter. A `MascotViewport`
+//     has *already* expanded each physical forbidden rect by the real draw box
+//     and inverse-mapped it, so the actor size is applied exactly ONCE.
+//     `accepts` tests these by point containment and never expands them again.
+//
+// Double-expanding a viewport-derived region (bug caught in review) made the
+// logic layer keep blocking positions the character had already legally left.
 
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect, Size;
 
 import 'mascot_actor.dart' show MascotFacing;
 
+/// A typed bundle of surface restrictions for [MascotWorld.applySurfaceRestrictions].
+///
+/// Exactly one kind is ever populated per surface: either legacy logic-space
+/// [obstacles] (body-expanded by the world) or viewport-derived [footBlocked]
+/// rects (already body-expanded upstream). Keeping them apart guarantees the
+/// actor's draw size is applied once and only once.
+class MascotSurfaceRestrictions {
+  const MascotSurfaceRestrictions._({
+    required this.obstacles,
+    required this.footBlocked,
+    required this.usesFootPointSemantics,
+  });
+
+  /// Solid world-unit obstacles the whole body must avoid (world expands them).
+  const MascotSurfaceRestrictions.obstacles(List<Rect> rects)
+    : this._(obstacles: rects, footBlocked: const [], usesFootPointSemantics: false);
+
+  /// Logical rects the foot point must not enter, already expanded upstream by
+  /// one actor draw box (world does NOT expand them again).
+  const MascotSurfaceRestrictions.footBlocked(List<Rect> rects)
+    : this._(obstacles: const [], footBlocked: rects, usesFootPointSemantics: true);
+
+  final List<Rect> obstacles;
+  final List<Rect> footBlocked;
+  final bool usesFootPointSemantics;
+}
+
 /// The area two mascots live in. All coordinates are world units — a surface
 /// adapter maps them onto its own canvas before drawing.
 class MascotWorld {
   MascotWorld({required this.bounds, List<Rect> forbidden = const [], this.extent = defaultExtent})
-    : _forbidden = List<Rect>.unmodifiable(forbidden);
+    : _obstacles = List<Rect>.unmodifiable(forbidden),
+      _footBlocked = const [],
+      _footPointSemantics = false;
 
   /// Default on-screen footprint of one actor in world units. Placeholder
   /// until per-character art defines real bounds; pair spacing is derived
@@ -38,18 +83,27 @@ class MascotWorld {
   /// Where actors may stand. Nothing is placed outside it, ever.
   ///
   /// Fixed for the world's lifetime: an immutable logical frame. Surface
-  /// re-binding changes forbidden zones, not the logical bounds.
+  /// re-binding changes restrictions, not the logical bounds.
   final Rect bounds;
 
-  /// Rectangles actors never enter (input row, send button, jump-to-bottom
-  /// key, system bars). Positions inside them are rejected, not clamped.
-  ///
-  /// Backed by a mutable list and exposed read-only; the only mutator is
-  /// [applySurfaceRestrictions].
-  List<Rect> _forbidden;
+  /// Solid obstacle rects (legacy MASCOT-01 semantics): the body must avoid.
+  List<Rect> _obstacles;
 
-  /// Read-only view of the forbidden zones.
-  List<Rect> get forbidden => _forbidden;
+  /// Foot-point-blocked rects (viewport semantics): size already applied.
+  List<Rect> _footBlocked;
+
+  /// Whether `accepts` interprets the stored rects as foot-blocked (no box
+  /// expansion) rather than as solid obstacles (box expansion).
+  bool _footPointSemantics;
+
+  /// Read-only view of the solid obstacles (legacy compatibility).
+  List<Rect> get forbidden => _obstacles;
+
+  /// Read-only view of the foot-point-blocked rects (viewport semantics).
+  List<Rect> get footBlocked => _footBlocked;
+
+  /// True when this world is driven by a viewport's pre-expanded restrictions.
+  bool get usesFootPointSemantics => _footPointSemantics;
 
   /// On-screen footprint of one actor in world units.
   final Size extent;
@@ -79,17 +133,20 @@ class MascotWorld {
     return MascotWorld(bounds: bounds, forbidden: s.forbidden);
   }
 
-  /// Replace the forbidden set after a surface geometry change.
+  /// Replace the surface restrictions after a geometry change.
   ///
   /// M2-1 §5.5: the single entry point for updating the walkable area. It
   /// deliberately does **not** touch [bounds] — the logical frame never moves
   /// when a surface is re-bound, so actor identity, positions and behaviour
   /// sequences survive rotation / keyboard / perch changes untouched.
   ///
-  /// [forbiddenLogical] rects are in this world's logical units. The list is
-  /// copied, so the caller may reuse or mutate its own list afterwards.
-  void applySurfaceRestrictions(List<Rect> forbiddenLogical) {
-    _forbidden = List<Rect>.unmodifiable(forbiddenLogical);
+  /// Pass [MascotSurfaceRestrictions.footBlocked] for viewport-derived rects
+  /// (already sized) or [MascotSurfaceRestrictions.obstacles] for legacy solid
+  /// rects. The lists are copied, so the caller may reuse its own list.
+  void applySurfaceRestrictions(MascotSurfaceRestrictions restrictions) {
+    _obstacles = List<Rect>.unmodifiable(restrictions.obstacles);
+    _footBlocked = List<Rect>.unmodifiable(restrictions.footBlocked);
+    _footPointSemantics = restrictions.usesFootPointSemantics;
   }
 
   /// The actor's real footprint rectangle at [position], centre-anchored,
@@ -100,12 +157,25 @@ class MascotWorld {
   /// logic tests — and the pair-spacing regression test — stay viewport-free.
   Rect footprintAt(Offset position) => Rect.fromCenter(center: position, width: extent.width, height: extent.height);
 
-  /// True when the actor's whole footprint at [position] fits inside the
-  /// bounds and out of every forbidden rect.
+  /// True when the actor at [position] is on legal ground.
+  ///
+  /// In legacy mode ([MascotSurfaceRestrictions.obstacles]) the whole
+  /// footprint must sit inside [bounds] and off every obstacle — the actor size
+  /// is applied here. In foot-point mode (viewport-derived) the position token
+  /// must sit inside [bounds] and outside every pre-expanded [footBlocked] rect
+  /// — no second box expansion, so a size already accounted for upstream is
+  /// never counted twice (M2-1 review P1-1).
   bool accepts(Offset position) {
+    if (_footPointSemantics) {
+      if (!bounds.contains(position)) return false;
+      for (final b in _footBlocked) {
+        if (b.contains(position)) return false;
+      }
+      return true;
+    }
     final foot = footprintAt(position);
     if (!bounds.contains(foot.topLeft) || !bounds.contains(foot.bottomRight)) return false;
-    for (final f in _forbidden) {
+    for (final f in _obstacles) {
       if (foot.overlaps(f)) return false;
     }
     return true;

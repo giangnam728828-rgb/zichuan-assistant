@@ -180,16 +180,80 @@ void main() {
       expect(vp.actorRectAt(pair.a).overlaps(vp.actorRectAt(pair.b)), isFalse);
     });
 
-    test('表面恰好只够一个角色 → initialPairPlacement 返回 null（约束 D）', () {
-      // 物理区恰好 56×72：单人放得下，但无论并排还是上下，两人都会重叠。
+    test('120×200 确能放下两人（候选按脚点区实际边界生成，P2-1）', () {
+      // 脚点区 = (28,72)–(92,200)，宽 64 ≥ 56+2，两人站最左/最右恰好放得下。
+      final vp = MascotViewport.tryCreateFromRects(
+        logicalBounds: _logical,
+        physicalBounds: const Rect.fromLTRB(0, 0, 120, 200),
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+      );
+      expect(vp, isNotNull);
+      final pair = vp!.initialPairPlacement();
+      expect(pair, isNotNull, reason: '固定比例采样会误拒此区域，实际能放下');
+      expect(vp.pairFits(pair!.a, pair.b), isTrue);
+      final ra = vp.actorRectAt(pair.a);
+      final rb = vp.actorRectAt(pair.b);
+      expect(ra.overlaps(rb), isFalse, reason: '两人真实框不得重叠');
+      expect(MascotViewport.rectsClear(ra, rb), isTrue, reason: '至少留 2px');
+    });
+
+    test('物理区恰好等于角色宽度 → 脚点区零宽，判为不可用（P1-2）', () {
+      final vp = MascotViewport.tryCreateFromRects(
+        logicalBounds: _logical,
+        physicalBounds: const Rect.fromLTRB(0, 100, _drawW, 500),
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+      );
+      expect(vp, isNull, reason: '零宽脚点区无法可逆映射，必须拒绝');
+    });
+
+    test('物理区恰好等于角色高度 → 脚点区零高，判为不可用（P1-2）', () {
+      final vp = MascotViewport.tryCreateFromRects(
+        logicalBounds: _logical,
+        physicalBounds: const Rect.fromLTRB(0, 0, 1000, _drawH),
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+      );
+      expect(vp, isNull);
+    });
+
+    test('两维都恰好等于角色尺寸 → 脚点区退化为点，判为不可用（P1-2）', () {
       final vp = MascotViewport.tryCreateFromRects(
         logicalBounds: _logical,
         physicalBounds: const Rect.fromLTRB(0, 0, _drawW, _drawH),
         drawWidthPx: _drawW,
         drawHeightPx: _drawH,
       );
-      expect(vp, isNotNull, reason: '单人仍放得下');
-      expect(vp!.initialPairPlacement(), isNull, reason: '两人放不下时必须返回 null，不能挤压');
+      expect(vp, isNull);
+    });
+
+    test('逻辑界零宽/零高 → 不可逆，判为不可用（P1-2）', () {
+      final zeroW = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTWH(0, 0, 0, 800),
+        physicalBounds: _physical,
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+      );
+      expect(zeroW, isNull);
+      final zeroH = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTWH(0, 0, 1600, 0),
+        physicalBounds: _physical,
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+      );
+      expect(zeroH, isNull);
+    });
+
+    test('可用但只够一人（60×100）→ initialPairPlacement 返回 null（约束 D）', () {
+      final vp = MascotViewport.tryCreateFromRects(
+        logicalBounds: _logical,
+        physicalBounds: const Rect.fromLTRB(0, 0, 60, 100),
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+      );
+      expect(vp, isNotNull, reason: '脚点区 4×28 仍为正面积，viewport 可用');
+      expect(vp!.initialPairPlacement(), isNull, reason: '两人在 60×100 内横竖都会重叠，必须返回 null');
     });
   });
 
@@ -244,9 +308,11 @@ void main() {
       )!;
       const actors = [Offset(640, 300), Offset(960, 500)];
       for (final p in actors) {
-        expect(chat.toLogical(chat.toSurface(p)), equals(chat.toLogical(chat.toSurface(p))));
-        expect(overlay.toLogical(overlay.toSurface(p)).dx, closeTo(p.dx, 1e-6));
-        expect(overlay.toLogical(overlay.toSurface(p)).dy, closeTo(p.dy, 1e-6));
+        // 各自与原始 p 比较（不是左右同一表达式自比较）。
+        expect(chat.toLogical(chat.toSurface(p)).dx, closeTo(p.dx, 1e-6), reason: '聊天表面逆映射 dx');
+        expect(chat.toLogical(chat.toSurface(p)).dy, closeTo(p.dy, 1e-6), reason: '聊天表面逆映射 dy');
+        expect(overlay.toLogical(overlay.toSurface(p)).dx, closeTo(p.dx, 1e-6), reason: '悬浮表面逆映射 dx');
+        expect(overlay.toLogical(overlay.toSurface(p)).dy, closeTo(p.dy, 1e-6), reason: '悬浮表面逆映射 dy');
         // 派生量（真实框）随表面不同，但逻辑位置相同。
         expect(chat.actorRectAt(p), isNot(equals(overlay.actorRectAt(p))));
       }
@@ -277,6 +343,37 @@ void main() {
       final b = vp.toSurface(p);
       expect(a, equals(b));
       expect(vp.actorRectAt(p), equals(vp.actorRectAt(p)));
+    });
+  });
+
+  group('跨层：viewport 禁区 → world.applySurfaceRestrictions → world.accepts（P1-1）', () {
+    test('footBlocked 语义下跨层判定与 viewport 一致，且不二次扩张', () {
+      const fr = Rect.fromLTRB(400, 400, 600, 500);
+      final vp = _vp(forbidden: const [fr]);
+      final world = MascotWorld(bounds: _logical);
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(vp.forbiddenLogical()));
+      expect(world.usesFootPointSemantics, isTrue);
+
+      // 网格一致性：两层对同一逻辑点的判定必须相同。
+      var compared = 0;
+      for (var x = 20.0; x < 1600; x += 53) {
+        for (var y = 20.0; y < 800; y += 47) {
+          final p = Offset(x, y);
+          expect(world.accepts(p), vp.acceptsLogical(p), reason: '跨层判定不一致 @ $p');
+          compared++;
+        }
+      }
+      expect(compared, greaterThan(100));
+
+      // 关键反例：脚点在扩张区外，但 56×72 的 body 会压进物理禁区。
+      const p = Offset(570, 700);
+      expect(vp.acceptsLogical(p), isTrue, reason: 'viewport 认为该脚点合法');
+      expect(world.accepts(p), isTrue, reason: 'foot-point 语义：尺寸只算一次，应放行');
+
+      // 若误把它当作 obstacle（再按 56×72 扩张一次）就会误拒——正是本次修掉的 bug。
+      final legacy = MascotWorld(bounds: _logical)
+        ..applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(vp.forbiddenLogical()));
+      expect(legacy.accepts(p), isFalse, reason: '旧 obstacle 路径会二次扩张而误拒，反证 foot-point 语义必要');
     });
   });
 }

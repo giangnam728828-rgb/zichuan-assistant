@@ -18,9 +18,10 @@
 //     draw box (so a foot point whose *body* would overlap is rejected even
 //     when the point itself is outside the rect), then inverse-maps it.
 //
-// When the surface is too small for even one actor, tryCreate() returns null
-// (constraint D): callers must fall back safely rather than shrink, overlap,
-// or let the character leave the band.
+// When the surface cannot give a genuine two-dimensional foot region (too
+// small for one actor, or exactly one-actor-sized so the foot region collapses
+// to a line/point), tryCreate() returns null (constraint D): callers must fall
+// back safely rather than shrink, overlap, or claim a bogus invertible mapping.
 
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect;
@@ -90,12 +91,22 @@ class MascotViewport {
     return vp.isUsable ? vp : null;
   }
 
-  /// True when at least one full actor draw box fits on this surface.
+  /// True when this viewport is a genuine two-dimensional mapping.
+  ///
+  /// M2-1 review P1-2: it is not enough that one actor *fits*. The legal foot
+  /// region must have **positive area on both axes**, otherwise `toSurface`
+  /// collapses every logical point onto a single foot point and `toLogical`
+  /// cannot be its inverse — yet the viewport would still claim to be usable.
+  /// A surface exactly one actor wide/tall (foot region zero-width/height) is
+  /// therefore rejected; callers get null and must fall back safely.
+  ///
+  /// The logical frame must also be non-degenerate: a zero-width/height logical
+  /// world cannot be a reversible mapping either.
   bool get isUsable {
     if (!(drawWidthPx > 0) || !(drawHeightPx > 0)) return false;
-    if (physicalBounds.width < drawWidthPx) return false;
-    if (physicalBounds.height < drawHeightPx) return false;
-    return true;
+    if (!(logicalBounds.width > _eps) || !(logicalBounds.height > _eps)) return false;
+    final f = legalFootBounds;
+    return f.width > _eps && f.height > _eps;
   }
 
   /// Region the foot point (bottom-centre) may occupy so the whole draw box
@@ -139,9 +150,18 @@ class MascotViewport {
     return Rect.fromLTRB(f.dx - halfW, f.dy - drawHeightPx, f.dx + halfW, f.dy);
   }
 
-  /// Logical forbidden zones: each physical forbidden rect is first expanded by
-  /// one actor draw box (the *body*, not just the foot point, must stay out),
-  /// then inverse-mapped into logical units.
+  /// Logical **foot-point forbidden** zones.
+  ///
+  /// Each physical forbidden rect is first expanded by one actor draw box (the
+  /// *body*, not just the foot point, must stay out), then inverse-mapped into
+  /// logical units. The result means exactly: **the actor's position token (foot
+  /// point) may not enter these rects**.
+  ///
+  /// Because the actor size is already baked in here, these rects must be handed
+  /// to [MascotWorld] via `MascotSurfaceRestrictions.footBlocked`, which tests
+  /// them by point containment and does **not** expand them a second time
+  /// (M2-1 review P1-1). Passing them as ordinary obstacles would double-count
+  /// the draw box and over-block legal ground.
   List<Rect> forbiddenLogical() {
     final halfW = drawWidthPx / 2.0;
     final out = <Rect>[];
@@ -196,22 +216,27 @@ class MascotViewport {
     return math.max(gapX, gapY) >= minPairGapPx - _eps;
   }
 
-  /// A pair of non-overlapping initial stand spots, or null when the surface
-  /// cannot legally hold two actors side by side (constraints C + D).
+  /// A pair of non-overlapping initial stand spots, or null when no legal pair
+  /// of positions exists on this surface.
+  ///
+  /// M2-1 review P2-1: candidates are generated from the **actual legal foot
+  /// region** (its edges), not from fixed fractions of the logical world, so a
+  /// surface where two actors genuinely fit is not wrongly rejected. The widest
+  /// available separation is at the region edges, so those are tried first:
+  /// horizontal span, vertical span, then the two diagonals.
   ({Offset a, Offset b})? initialPairPlacement() {
     if (!isUsable) return null;
-    final c = logicalBounds.center;
-    final w = logicalBounds.width;
-    final h = logicalBounds.height;
-    for (final f in <double>[0.25, 0.2, 0.15, 0.1, 0.05, 0.0]) {
-      final a = Offset(c.dx - w * f, c.dy);
-      final b = Offset(c.dx + w * f, c.dy);
-      if (pairFits(a, b)) return (a: a, b: b);
-    }
-    // Wide-but-short bands may only separate vertically.
-    for (final f in <double>[0.25, 0.15, 0.05]) {
-      final a = Offset(c.dx, c.dy - h * f);
-      final b = Offset(c.dx, c.dy + h * f);
+    final f = legalFootBounds;
+    final mid = f.center;
+    final candidates = <(Offset, Offset)>[
+      (Offset(f.left, mid.dy), Offset(f.right, mid.dy)),
+      (Offset(mid.dx, f.top), Offset(mid.dx, f.bottom)),
+      (Offset(f.left, f.top), Offset(f.right, f.bottom)),
+      (Offset(f.left, f.bottom), Offset(f.right, f.top)),
+    ];
+    for (final c in candidates) {
+      final a = toLogical(c.$1);
+      final b = toLogical(c.$2);
       if (pairFits(a, b)) return (a: a, b: b);
     }
     return null;
