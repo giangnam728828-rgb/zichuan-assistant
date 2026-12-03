@@ -49,7 +49,8 @@ void main() {
       final random = math.Random(3);
       for (var i = 0; i < 200; i++) {
         final target = world.proposeTarget(random, near: const Offset(200, 150));
-        expect(world.accepts(target), isTrue, reason: '第 $i 次提议的目标越界/踩禁区: $target');
+        expect(target, isNotNull, reason: '第 $i 次提议不应为空（表面宽裕）');
+        expect(world.accepts(target!), isTrue, reason: '第 $i 次提议的目标越界/踩禁区: $target');
       }
     });
 
@@ -87,7 +88,9 @@ void main() {
       );
       final random = math.Random(9);
       for (var i = 0; i < 100; i++) {
-        expect(world.accepts(world.proposeTarget(random)), isTrue);
+        final target = world.proposeTarget(random);
+        expect(target, isNotNull);
+        expect(world.accepts(target!), isTrue);
       }
     });
   });

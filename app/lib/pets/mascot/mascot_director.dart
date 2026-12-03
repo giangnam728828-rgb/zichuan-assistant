@@ -18,6 +18,7 @@ import 'mascot_behavior.dart';
 import 'mascot_ids.dart';
 import 'mascot_interaction.dart';
 import 'mascot_snapshot.dart';
+import 'mascot_viewport.dart';
 import 'mascot_world.dart';
 
 /// Dual-companion runtime. One instance per presentation context is NOT how
@@ -77,8 +78,19 @@ class MascotDirector {
   int _lastNowMs = -1;
   int? _nextCheckMs;
 
+  /// Surface geometry currently bound (null = no surface yet). Only the
+  /// runtime sets this; it lets the director validate pair spots against the
+  /// REAL draw boxes instead of the logic-side margin (review P1-4).
+  MascotViewport? _viewport;
+
   /// When the behaviour pass next wants a tick (null = nothing scheduled).
   int? get nextCheckMs => _nextCheckMs;
+
+  MascotViewport? get viewport => _viewport;
+
+  /// Binds the surface used for screen-space pair validation. Does not touch
+  /// actor state; geometry application is the runtime's job.
+  void setViewport(MascotViewport? next) => _viewport = next;
 
   /// Latest accepted work sequence (mirrored into every snapshot).
   int get sequence => _work.sequence;
@@ -87,8 +99,13 @@ class MascotDirector {
 
   /// Applies a new work state. Returns false when the event is stale (an
   /// older sequence must never override a newer state — 状态同步防污染).
-  bool applyWork(MascotWorkState next) {
+  bool applyWork(MascotWorkState next, {int? nowMs}) {
     if (next.sequence <= _work.sequence) return false;
+    // M2-1 review P1-2: resolve the absolute-time landing point BEFORE any
+    // interruption clears movement, otherwise actors freeze at the last
+    // sampled position instead of where they really were when the event came.
+    final resolvedAt = nowMs ?? (_lastNowMs >= 0 ? _lastNowMs : null);
+    if (resolvedAt != null) resolveTo(resolvedAt);
     final wasBusy = _work.phase.busy;
     _work = next;
     // A busy phase interrupts a running interaction: 工作时不能继续拥抱.
@@ -140,8 +157,11 @@ class MascotDirector {
   /// Places the actor, drops its target, back to idle.
   void stopActor(MascotActorId id, Offset position) {
     final a = _actors[id]!;
+    // Never invent a position: when no legal point exists keep the actor where
+    // it is (review P2-1).
+    final placed = world.nearestWalkable(position);
     _actors[id] = a.copyWith(
-      position: _nearestWalkable(position),
+      position: placed ?? a.position,
       targetPosition: null,
       movement: null,
       state: MascotActorState.idle,
@@ -182,12 +202,12 @@ class MascotDirector {
   /// interrupt an in-flight interaction, clamp every actor into the new
   /// walkable area, drop targets that fell into a forbidden zone, and rebuild
   /// the remaining moves from the resolved position so nobody teleports.
-  void applySurfaceChange(int nowMs) {
+  void applySurfaceChange(int nowMs, {bool interruptInteraction = true}) {
     resolveTo(nowMs);
-    if (coordinator.active) _releaseInterrupted(coordinator.interrupt());
+    if (interruptInteraction && coordinator.active) _releaseInterrupted(coordinator.interrupt());
     for (final id in MascotActorId.values) {
       final a = _actors[id]!;
-      final p = _nearestWalkable(a.position);
+      final p = world.nearestWalkable(a.position) ?? a.position;
       var target = a.targetPosition;
       var movement = a.movement;
       if (target != null && !world.accepts(target)) {
@@ -311,24 +331,37 @@ class MascotDirector {
       // Pair initiation is a proposal — the coordinator validates it.
       final wanted = d.initiatePair;
       if (wanted != null) {
+        final other = _actors[d.actor.opposite]!;
+        final vp = _viewport;
+        ({Offset a, Offset b})? planned;
+        if (vp != null) {
+          // Real screen boxes decide whether the pair physically fits (P1-4).
+          planned = vp.meetingSpotsFor(a.position, other.position);
+          if (planned == null) {
+            _actors[d.actor] = _observeOther(a, other, d.markActionTime, nowMs);
+            continue;
+          }
+        }
         final session = coordinator.begin(
           initiator: a,
-          receiver: _actors[d.actor.opposite]!,
+          receiver: other,
           actionId: wanted,
           world: world,
           nowMs: nowMs,
+          spots: planned,
         );
         if (session != null) {
+          if (vp != null && !vp.pairFits(session.initiatorTarget, session.receiverTarget)) {
+            // Defensive re-check: logic-side spots never override screen truth.
+            coordinator.interrupt();
+            _actors[d.actor] = _observeOther(a, other, d.markActionTime, nowMs);
+            continue;
+          }
           _assignSession(session, nowMs);
           return; // both actors now belong to the session
         }
         // Refused (too close/edge case): fall back to observing the other.
-        _actors[d.actor] = a.copyWith(
-          currentAction: MascotActions.idleLookAround,
-          state: MascotActorState.idle,
-          facing: MascotFacing.towards(a.position, _actors[d.actor.opposite]!.position),
-          lastActionMs: d.markActionTime ? nowMs : null,
-        );
+        _actors[d.actor] = _observeOther(a, other, d.markActionTime, nowMs);
         continue;
       }
 
@@ -437,27 +470,13 @@ class MascotDirector {
   String _quietActionFor(MascotActor a) =>
       a.id == MascotActorId.a ? MascotActions.idleSit : MascotActions.idleLookAround;
 
-  /// Clamps [p] into the world and, when it still lands on a forbidden spot,
-  /// walks outwards deterministically to the nearest acceptable point.
-  ///
-  /// Needed after a surface change or a drag release: "inside the bounds" is
-  /// not the same as "legal" once a surface injects forbidden zones.
-  Offset _nearestWalkable(Offset p) {
-    final clamped = world.clamp(p);
-    if (world.accepts(clamped)) return clamped;
-    final b = world.bounds;
-    final maxRadius = math.max(b.width, b.height);
-    for (var radius = 8.0; radius <= maxRadius; radius += 8) {
-      for (var i = 0; i < 12; i++) {
-        final angle = i * math.pi / 6;
-        final candidate = world.clamp(
-          Offset(clamped.dx + math.cos(angle) * radius, clamped.dy + math.sin(angle) * radius),
-        );
-        if (world.accepts(candidate)) return candidate;
-      }
-    }
-    return clamped;
-  }
+  /// Fallback when a pair proposal is refused: look at the other actor.
+  MascotActor _observeOther(MascotActor a, MascotActor other, bool markActionTime, int nowMs) => a.copyWith(
+    currentAction: MascotActions.idleLookAround,
+    state: MascotActorState.idle,
+    facing: MascotFacing.towards(a.position, other.position),
+    lastActionMs: markActionTime ? nowMs : null,
+  );
 
   Map<MascotActorId, Offset> _positions() => {for (final e in _actors.entries) e.key: e.value.position};
 }

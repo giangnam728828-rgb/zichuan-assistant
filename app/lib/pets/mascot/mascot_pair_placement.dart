@@ -46,27 +46,64 @@ class MascotPairPlacement {
 
     bool accepts(Offset f) => _accepts(f, physicalBounds, drawWidthPx, drawHeightPx, physicalForbidden);
 
-    // ---- horizontal separation: |dx| >= drawW + gap ----------------------
-    for (final y in _criticalYs(foot, physicalForbidden, drawHeightPx)) {
-      for (final iv in _freeXIntervals(y, foot, physicalForbidden, drawWidthPx, drawHeightPx)) {
-        if (iv.$2 - iv.$1 < drawWidthPx + minGapPx - _eps) continue;
-        final a = Offset(iv.$1, y);
-        final b = Offset(iv.$1 + drawWidthPx + minGapPx, y);
+    final ys = _criticalYs(foot, physicalForbidden, drawHeightPx);
+    final xs = _criticalXs(foot, physicalForbidden, drawWidthPx);
+
+    // Free intervals are recomputed per candidate row/column; the sets are small
+    // (O(#forbidden)) and this keeps the search obviously correct.
+    final xFreeAt = <double, List<(double, double)>>{
+      for (final y in ys) y: _freeXIntervals(y, foot, physicalForbidden, drawWidthPx, drawHeightPx),
+    };
+    final yFreeAt = <double, List<(double, double)>>{
+      for (final x in xs) x: _freeYIntervals(x, foot, physicalForbidden, drawWidthPx, drawHeightPx),
+    };
+
+    final needX = drawWidthPx + minGapPx;
+    final needY = drawHeightPx + minGapPx;
+
+    // Horizontal separation with **independent rows**: a diagonal layout where
+    // |dx| >= needX is legal even when the two actors sit on different rows.
+    // (The old same-row-only scan missed exactly this; review P1-3.)
+    for (final y1 in ys) {
+      for (final y2 in ys) {
+        final pick = _pickPair(xFreeAt[y1]!, xFreeAt[y2]!, needX);
+        if (pick == null) continue;
+        final a = Offset(pick.$1, y1);
+        final b = Offset(pick.$2, y2);
         if (accepts(a) && accepts(b) && _clear(a, b, drawWidthPx, drawHeightPx, minGapPx)) {
           return (a: a, b: b);
         }
       }
     }
 
-    // ---- vertical separation: |dy| >= drawH + gap ------------------------
-    for (final x in _criticalXs(foot, physicalForbidden, drawWidthPx)) {
-      for (final iv in _freeYIntervals(x, foot, physicalForbidden, drawWidthPx, drawHeightPx)) {
-        if (iv.$2 - iv.$1 < drawHeightPx + minGapPx - _eps) continue;
-        final a = Offset(x, iv.$1);
-        final b = Offset(x, iv.$1 + drawHeightPx + minGapPx);
+    // Vertical separation with independent columns.
+    for (final x1 in xs) {
+      for (final x2 in xs) {
+        final pick = _pickPair(yFreeAt[x1]!, yFreeAt[x2]!, needY);
+        if (pick == null) continue;
+        final a = Offset(x1, pick.$1);
+        final b = Offset(x2, pick.$2);
         if (accepts(a) && accepts(b) && _clear(a, b, drawWidthPx, drawHeightPx, minGapPx)) {
           return (a: a, b: b);
         }
+      }
+    }
+    return null;
+  }
+
+  /// Picks one value from each interval list that are at least [need] apart.
+  ///
+  /// Tries "first list's value on the left, second on the right" and the
+  /// mirrored case, so callers do not have to consider ordering themselves.
+  static (double, double)? _pickPair(List<(double, double)> first, List<(double, double)> second, double need) {
+    for (final a in first) {
+      for (final b in second) {
+        final v1 = a.$1;
+        final v2 = math.max(b.$1, v1 + need);
+        if (v2 <= b.$2 + _eps) return (v1, v2);
+        final w2 = b.$1;
+        final w1 = math.max(a.$1, w2 + need);
+        if (w1 <= a.$2 + _eps) return (w1, w2);
       }
     }
     return null;

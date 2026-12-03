@@ -39,6 +39,7 @@ class MascotRuntime {
     MascotSnapshotPublisher? publisher,
     MascotWorkStateAdapter? adapter,
     MascotAutonomyPrefs prefs = const MascotAutonomyPrefs(),
+    MascotPlanner? planner,
     MascotNowMs? nowMs,
     math.Random? random,
     int? runtimeEpoch,
@@ -47,7 +48,13 @@ class MascotRuntime {
        adapter = adapter ?? MascotWorkStateAdapter() {
     _clock = clock ?? MascotRuntimeClock(nowMs: _now);
     _publisher = publisher ?? MascotSnapshotPublisher(runtimeEpoch: _epoch);
-    _director = MascotDirector(world: world, prefs: prefs, random: random, runtimeEpoch: _epoch);
+    _director = MascotDirector(
+      world: world,
+      prefs: prefs,
+      random: random,
+      planner: planner ?? planMascotBehavior,
+      runtimeEpoch: _epoch,
+    );
     _clock.onDue = _onClockDue;
   }
 
@@ -117,13 +124,32 @@ class MascotRuntime {
   /// ordinary obstacles — that would expand the actor twice), then let the
   /// director clamp/resolve everyone without resetting identity or behaviour.
   void bindViewport(MascotViewport? next) {
-    _viewport = next;
+    final previous = _viewport;
+
+    // Unbind: the surface goes away, display-only. State (and any running
+    // interaction) is preserved — review P1-1.
     if (next == null) {
+      _viewport = null;
+      _director.setViewport(null);
       world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(const []));
-    } else {
-      world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(next.forbiddenLogical()));
+      _director.applySurfaceChange(_now(), interruptInteraction: false);
+      _requestTick();
+      return;
     }
-    _director.applySurfaceChange(_now());
+
+    // Re-binding an identical geometry is a no-op: do not interrupt anything.
+    final sameGeometry = previous != null && previous.sameGeometryAs(next);
+    _viewport = next;
+    _director.setViewport(next);
+    if (sameGeometry) {
+      _requestTick();
+      return;
+    }
+
+    // A real geometry change: apply restrictions, resolve landings, and only
+    // then decide whether the in-flight interaction must be interrupted.
+    world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(next.forbiddenLogical()));
+    _director.applySurfaceChange(_now(), interruptInteraction: previous != null);
     _requestTick();
   }
 
@@ -141,17 +167,20 @@ class MascotRuntime {
       return;
     }
     _signalUntilMs = null;
-    if (!_director.applyWork(adapted)) {
+    if (!_director.applyWork(adapted, nowMs: _now())) {
       // An externally supplied work state may have pushed the version higher
       // than the adapter's counter; retry once with a strictly larger one.
-      _director.applyWork(MascotWorkState(phase: adapted.phase, sequence: _nextSeq()));
+      _director.applyWork(
+        MascotWorkState(phase: adapted.phase, sequence: _nextSeq()),
+        nowMs: _now(),
+      );
     }
     _requestTick();
   }
 
   /// Applies a work state directly (tests, overlay actions, manual probes).
   bool applyWork(MascotWorkState next) {
-    final accepted = _director.applyWork(next);
+    final accepted = _director.applyWork(next, nowMs: _now());
     if (!accepted) return false;
     _realWork = next;
     _signalUntilMs = null;
@@ -167,7 +196,11 @@ class MascotRuntime {
   void applySignal(MascotSignal signal) {
     final phase = _phaseForSignal(signal.kind);
     if (phase == null) return;
-    if (!_director.applyWork(MascotWorkState(phase: phase, sequence: _nextSeq()))) return;
+    if (!_director.applyWork(
+      MascotWorkState(phase: phase, sequence: _nextSeq()),
+      nowMs: _now(),
+    ))
+      return;
     _signalUntilMs = _now() + _durationForSignal(signal.kind);
     _requestTick();
   }
@@ -241,7 +274,10 @@ class MascotRuntime {
     // No real state yet: fall back to idle rather than getting stuck in the
     // reaction phase forever.
     final phase = _realWork?.phase ?? MascotWorkPhase.idle;
-    _director.applyWork(MascotWorkState(phase: phase, sequence: _nextSeq()));
+    _director.applyWork(
+      MascotWorkState(phase: phase, sequence: _nextSeq()),
+      nowMs: now,
+    );
   }
 
   /// Earliest instant worth waking for: next behaviour check, nearest ETA,

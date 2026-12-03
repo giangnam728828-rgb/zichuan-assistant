@@ -122,4 +122,69 @@ void main() {
       expect(_legal(pair.b, const Rect.fromLTRB(0, 0, 80, 300), const []), isTrue);
     });
   });
+
+  group('对角布局（复审 P1-3）：分离不要求同一行/同一列', () {
+    // 300×250、角色 56×72；两块障碍挡住同排/同列的组合，但 (50,100) 与
+    // (250,200) 这对**对角**站位完全合法（真实框不碰障碍、间距充足）。
+    const physical = Rect.fromLTRB(0, 0, 300, 250);
+    const forbidden = [Rect.fromLTRB(0, 100, 200, 180), Rect.fromLTRB(80, 50, 280, 110)];
+    const a = Offset(50, 100);
+    const b = Offset(250, 200);
+
+    test('审计给的对角两点本身合法且互不重叠', () {
+      expect(_legal(a, physical, forbidden), isTrue);
+      expect(_legal(b, physical, forbidden), isTrue);
+      expect(_boxOf(a).overlaps(_boxOf(b)), isFalse);
+      expect(_gapOf(_boxOf(a), _boxOf(b)), greaterThanOrEqualTo(2.0));
+    });
+
+    test('求解器必须找到解（旧"同一行/列"实现此处返回 null）', () {
+      final pair = _solve(physical, forbidden: forbidden);
+      expect(pair, isNotNull, reason: '对角布局合法，返回 null 即违反完备性');
+      expect(_legal(pair!.a, physical, forbidden), isTrue);
+      expect(_legal(pair.b, physical, forbidden), isTrue);
+      expect(_gapOf(_boxOf(pair.a), _boxOf(pair.b)), greaterThanOrEqualTo(2.0 - 1e-6));
+    });
+
+    test('暴力网格找不到时求解器才可为 null（小样本对照）', () {
+      final surfaces = <(Rect, List<Rect>)>[
+        (physical, forbidden),
+        (const Rect.fromLTRB(0, 0, 300, 250), const [Rect.fromLTRB(100, 0, 200, 250)]),
+        (const Rect.fromLTRB(0, 0, 300, 250), const [Rect.fromLTRB(0, 60, 300, 140)]),
+        (const Rect.fromLTRB(0, 0, 220, 200), const [Rect.fromLTRB(80, 0, 140, 200)]),
+      ];
+      for (final (surface, obstacles) in surfaces) {
+        final sol = _solve(surface, forbidden: obstacles);
+        final brute = _bruteForce(surface, obstacles);
+        if (brute != null) {
+          expect(sol, isNotNull, reason: '暴力能找到合法对，求解器不得返回 null：$surface $obstacles');
+        }
+        if (sol != null) {
+          expect(_legal(sol.a, surface, obstacles), isTrue);
+          expect(_legal(sol.b, surface, obstacles), isTrue);
+          expect(_gapOf(_boxOf(sol.a), _boxOf(sol.b)), greaterThanOrEqualTo(2.0 - 1e-6));
+        }
+      }
+    });
+  });
+}
+
+/// 粗网格暴力搜索：仅用于「求解器不得漏解」的对照。
+({Offset a, Offset b})? _bruteForce(Rect physical, List<Rect> forbidden) {
+  final foot = _footOf(physical);
+  for (var x1 = foot.left; x1 <= foot.right; x1 += 8) {
+    for (var y1 = foot.top; y1 <= foot.bottom; y1 += 8) {
+      final a = Offset(x1, y1);
+      if (!_legal(a, physical, forbidden)) continue;
+      for (var x2 = foot.left; x2 <= foot.right; x2 += 8) {
+        for (var y2 = foot.top; y2 <= foot.bottom; y2 += 8) {
+          final b = Offset(x2, y2);
+          if (!_legal(b, physical, forbidden)) continue;
+          if (_boxOf(a).overlaps(_boxOf(b))) continue;
+          if (_gapOf(_boxOf(a), _boxOf(b)) >= 2.0 - 1e-6) return (a: a, b: b);
+        }
+      }
+    }
+  }
+  return null;
 }

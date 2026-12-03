@@ -8,6 +8,7 @@ import 'package:dsh_app/pets/mascot/mascot_director.dart';
 import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_interaction.dart';
 import 'package:dsh_app/pets/mascot/mascot_snapshot.dart';
+import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
 import 'package:dsh_app/pets/mascot/mascot_world.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -403,6 +404,42 @@ void main() {
       expect(a.movement, isNull);
       expect(a.isMoving, isFalse);
       expect(a.position.dx, lessThanOrEqualTo(300), reason: '位置被拉回可走区');
+    });
+  });
+  group('复审 P1-4：互动必须通过真实屏幕绘制框校验', () {
+    MascotViewport vp(Rect physical) => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+      physicalBounds: physical,
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    test('真实屏幕放不下两人时拒绝互动', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      // 60×100：脚点区 4×28，两人真实框必然重叠。
+      director.setViewport(vp(const Rect.fromLTRB(0, 0, 60, 100)));
+      planner.enqueue([const MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);
+      final snapshot = director.tick(1000);
+      expect(snapshot.interaction, isNull, reason: '逻辑间距 64 映射到屏幕只剩几 px，必须拒绝');
+    });
+
+    test('放得下时互动目标满足真实框间距', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      final viewport = vp(const Rect.fromLTRB(0, 0, 1000, 400));
+      director.setViewport(viewport);
+      planner.enqueue([const MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);
+      final snapshot = director.tick(1000);
+      final session = snapshot.interaction;
+      expect(session, isNotNull);
+      expect(viewport.pairFits(session!.initiatorTarget, session.receiverTarget), isTrue, reason: '会面点必须通过真实绘制框校验');
+      expect(
+        viewport.actorRectAt(session.initiatorTarget).overlaps(viewport.actorRectAt(session.receiverTarget)),
+        isFalse,
+      );
     });
   });
 }

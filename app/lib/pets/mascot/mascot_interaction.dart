@@ -125,12 +125,17 @@ class MascotInteractionCoordinator {
 
   /// Tries to start an interaction. Returns the created session or null with
   /// a reason — the director logs it and both actors simply carry on.
+  /// [spots] lets the caller supply meeting spots that were already validated
+  /// against the **real screen boxes** (M2-1 review P1-4). When omitted the
+  /// coordinator falls back to the logic-side [MascotWorld.meetingSpots], which
+  /// only knows the behaviour margin, not the draw size.
   MascotInteractionSession? begin({
     required MascotActor initiator,
     required MascotActor receiver,
     required String actionId,
     required MascotWorld world,
     required int nowMs,
+    ({Offset a, Offset b})? spots,
   }) {
     // 参与者必须存在且是两个人；动作必须是双人动作。
     if (initiator.id == receiver.id) return null;
@@ -139,13 +144,20 @@ class MascotInteractionCoordinator {
     if (!interruptible(initiator) || !interruptible(receiver)) return null;
     if (active) return null;
 
-    final spots = world.meetingSpots(initiator.position, receiver.position);
-    if (spots == null) return null; // 表面太小，摆不下两个人
-
-    // meetingSpots returns the LEFT and RIGHT spots around the midpoint.
-    // Assign them by proximity: whichever mapping makes the two walk less.
-    final left = spots.a;
-    final right = spots.b;
+    // Caller-supplied (already screen-validated) spots win; otherwise fall back
+    // to the logic-side proposal. Kept as two branches so the record types do
+    // not get widened to a plain Record by `??`.
+    final Offset left;
+    final Offset right;
+    if (spots != null) {
+      left = spots.a;
+      right = spots.b;
+    } else {
+      final proposed = world.meetingSpots(initiator.position, receiver.position);
+      if (proposed == null) return null; // 表面太小，摆不下两个人
+      left = proposed.a;
+      right = proposed.b;
+    }
     final direct = (initiator.position - left).distance + (receiver.position - right).distance;
     final swapped = (initiator.position - right).distance + (receiver.position - left).distance;
     final initiatorTarget = direct <= swapped ? left : right;

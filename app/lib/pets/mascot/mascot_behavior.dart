@@ -303,6 +303,15 @@ MascotDecision _decideIdle(MascotActorId id, MascotBehaviorContext ctx) {
       // 偶尔小跑（B 的 runChance 更高）；目标永远由 world 提议并约束。
       final running = ctx.random.nextDouble() < p.runChance;
       final target = ctx.world.proposeTarget(ctx.random, near: actor.position);
+      if (target == null) {
+        // 世界没有任何可走点（极端窄面）：安全退化为安静动作，绝不返回非法目标。
+        return MascotDecision(
+          actor: id,
+          action: id == MascotActorId.a ? MascotActions.idleSit : MascotActions.idleLookAround,
+          state: MascotActorState.idle,
+          markActionTime: true,
+        );
+      }
       return MascotDecision(
         actor: id,
         targetPosition: target,

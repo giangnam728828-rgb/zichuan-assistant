@@ -1,7 +1,9 @@
 // MascotRuntime 测试（M2-1 §4）：单例、三标识、稀疏调度、表面绑定、暂停。
 import 'dart:ui';
 
+import 'package:dsh_app/pets/mascot/mascot_actor.dart';
 import 'package:dsh_app/pets/mascot/mascot_behavior.dart';
+import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_clock.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
@@ -31,13 +33,17 @@ class _ClockHarness {
   _FakeTimer get last => timers.last;
 }
 
-MascotRuntime _runtime(_ClockHarness harness, {int? epoch}) {
+/// 测试默认不产生自主决策，避免随机行为干扰断言。
+MascotBehaviorPlan _noPlan(MascotBehaviorContext ctx) => const MascotBehaviorPlan(decisions: [], nextCheckMs: null);
+
+MascotRuntime _runtime(_ClockHarness harness, {int? epoch, MascotPlanner? planner}) {
   final clock = MascotRuntimeClock(nowMs: () => harness.now, timerFactory: harness.call);
   return MascotRuntime(
     world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
     clock: clock,
     nowMs: () => harness.now,
     runtimeEpoch: epoch,
+    planner: planner ?? _noPlan,
   );
 }
 
@@ -177,6 +183,85 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       expect(container.read(mascotDuoEnabledProvider), isFalse);
+    });
+  });
+
+  group('复审 P1-1：解绑与重复绑定不得打断互动', () {
+    MascotRuntime runtimeWithSession(_ClockHarness h) {
+      final runtime = _runtime(h);
+      runtime.start();
+      final session = runtime.director.coordinator.begin(
+        initiator: runtime.director.actor(MascotActorId.b),
+        receiver: runtime.director.actor(MascotActorId.a),
+        actionId: MascotActions.pairGreeting,
+        world: runtime.world,
+        nowMs: h.now,
+      );
+      expect(session, isNotNull);
+      expect(runtime.director.coordinator.active, isTrue);
+      return runtime;
+    }
+
+    test('bindViewport(null) 只解除显示，不打断进行中的互动', () {
+      final h = _ClockHarness();
+      final runtime = runtimeWithSession(h);
+      runtime.bindViewport(null);
+      expect(runtime.viewport, isNull);
+      expect(runtime.director.coordinator.active, isTrue, reason: '解绑不得中断互动');
+      runtime.dispose();
+    });
+
+    test('同一几何重复绑定是 no-op，不打断互动', () {
+      final h = _ClockHarness();
+      final runtime = runtimeWithSession(h);
+      MascotViewport make() => MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+        physicalBounds: const Rect.fromLTRB(0, 100, 1000, 500),
+        drawWidthPx: 56,
+        drawHeightPx: 72,
+        physicalForbidden: const [Rect.fromLTRB(400, 400, 600, 500)],
+      )!;
+      runtime.bindViewport(make());
+      expect(runtime.director.coordinator.active, isTrue, reason: '首次绑定不应中断');
+      runtime.bindViewport(make());
+      expect(runtime.director.coordinator.active, isTrue, reason: '等价几何重复绑定不得中断');
+      runtime.dispose();
+    });
+  });
+
+  group('复审 P1-2：工作状态到达前先解析落点', () {
+    test('忙碌中断时位置等于事件时刻的解析位置，而非上次采样', () {
+      final h = _ClockHarness();
+      var move = true;
+      final runtime = MascotRuntime(
+        world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
+        clock: MascotRuntimeClock(nowMs: () => h.now, timerFactory: h.call),
+        nowMs: () => h.now,
+        runtimeEpoch: 11,
+        planner: (ctx) => move
+            ? const MascotBehaviorPlan(
+                decisions: [
+                  MascotDecision(
+                    actor: MascotActorId.b,
+                    targetPosition: Offset(1400, 400),
+                    action: MascotActions.moveWalk,
+                    state: MascotActorState.moving,
+                  ),
+                ],
+                nextCheckMs: null,
+              )
+            : const MascotBehaviorPlan(decisions: [], nextCheckMs: null),
+      );
+      runtime.start();
+      final spec = runtime.director.actor(MascotActorId.b).movement;
+      expect(spec, isNotNull);
+      move = false;
+      // 走到一半时收到忙碌事件。
+      h.now = spec!.departMs + (spec.etaMs - spec.departMs) ~/ 2;
+      final expected = spec.positionAt(h.now);
+      expect(runtime.applyWork(const MascotWorkState(phase: MascotWorkPhase.working, sequence: 3)), isTrue);
+      expect(runtime.director.actor(MascotActorId.b).position, expected, reason: '必须先解析真实落点再中断');
+      runtime.dispose();
     });
   });
 }

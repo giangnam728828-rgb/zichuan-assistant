@@ -217,6 +217,21 @@ class MascotViewport {
     return math.max(gapX, gapY) >= minPairGapPx - _eps;
   }
 
+  /// True when [other] describes the same surface geometry (bounds, draw size
+  /// and forbidden set). Re-binding an identical geometry must be a no-op: it
+  /// must not interrupt an interaction that is currently playing
+  /// (M2-1 review P1-1).
+  bool sameGeometryAs(MascotViewport other) {
+    if (logicalBounds != other.logicalBounds) return false;
+    if (physicalBounds != other.physicalBounds) return false;
+    if (drawWidthPx != other.drawWidthPx || drawHeightPx != other.drawHeightPx) return false;
+    if (physicalForbidden.length != other.physicalForbidden.length) return false;
+    for (var i = 0; i < physicalForbidden.length; i++) {
+      if (physicalForbidden[i] != other.physicalForbidden[i]) return false;
+    }
+    return true;
+  }
+
   /// A pair of non-overlapping initial stand spots, or null when **no** legal
   /// pair of positions exists on this surface.
   ///

@@ -191,9 +191,15 @@ class MascotWorld {
     return Offset(x, y);
   }
 
-  /// A random walkable target. Retries a few times to dodge forbidden rects;
-  /// falls back to the clamped center if the surface is pathological.
-  Offset proposeTarget(math.Random random, {Offset? near, double radius = 160}) {
+  /// A random walkable target, or null when this world admits no walkable
+  /// point at all.
+  ///
+  /// M2-1 review P2-2: the old fallback returned the clamped centre **without
+  /// validating it**, so a pathological surface could hand the behaviour layer
+  /// an illegal target. Now the random phase is followed by a deterministic
+  /// nearest-walkable sweep, and failure is reported as null instead of a
+  /// guess — callers must fall back to a quiet action.
+  Offset? proposeTarget(math.Random random, {Offset? near, double radius = 160}) {
     for (var attempt = 0; attempt < 12; attempt++) {
       final angle = random.nextDouble() * math.pi * 2;
       final distance = radius * (0.35 + 0.65 * random.nextDouble());
@@ -205,7 +211,27 @@ class MascotWorld {
       );
       if (accepts(candidate)) return candidate;
     }
-    return clamp(bounds.center);
+    return nearestWalkable(near ?? bounds.center);
+  }
+
+  /// The closest position to [p] that [accepts] returns true for, or null when
+  /// no legal position exists (fully blocked surface).
+  ///
+  /// Deterministic expanding ring search; used by drag release, surface
+  /// changes and the [proposeTarget] fallback. Returning null is meaningful:
+  /// callers must **not** invent a position (M2-1 review P2-1).
+  Offset? nearestWalkable(Offset p) {
+    final start = clamp(p);
+    if (accepts(start)) return start;
+    final maxRadius = math.max(bounds.width, bounds.height);
+    for (var radius = 4.0; radius <= maxRadius; radius += 4) {
+      for (var i = 0; i < 16; i++) {
+        final angle = i * math.pi / 8;
+        final candidate = clamp(Offset(start.dx + math.cos(angle) * radius, start.dy + math.sin(angle) * radius));
+        if (accepts(candidate)) return candidate;
+      }
+    }
+    return null;
   }
 
   /// Distance between two actors (center to center).
@@ -229,8 +255,11 @@ class MascotWorld {
     if ((spotA - spotB).distance < pairSpacing * 0.8) {
       spotA = Offset(spotA.dx - half, spotA.dy);
       spotB = Offset(spotB.dx + half, spotB.dy);
-      if (!accepts(spotA) || !accepts(spotB)) return null;
     }
+    // M2-1 review P2-3: validate BOTH spots on the normal path too. Previously
+    // only the "nudged apart" branch checked them, so an obstacle sitting
+    // between two legal stands could still produce an illegal meeting point.
+    if (!accepts(spotA) || !accepts(spotB)) return null;
     return (
       a: spotA,
       b: spotB,
