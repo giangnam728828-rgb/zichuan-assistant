@@ -70,7 +70,7 @@ void main() {
         expect(snapshot.actor(MascotActorId.a), aBefore, reason: 't=$t 时 A 不得被 B 的移动影响');
         expect(snapshot.actor(MascotActorId.b).position.dx, greaterThan(100));
       }
-      // 到达后清目标、停在目标点（dt 每帧上限 250ms，多走几帧到终点）。
+      // 到达后清目标、停在目标点（绝对时间：到 ETA 即解析置位）。
       var t = 2250;
       while (snapshot.actor(MascotActorId.b).targetPosition != null && t < 10000) {
         snapshot = director.tick(t);
@@ -81,8 +81,9 @@ void main() {
       expect(snapshot.actor(MascotActorId.b).isMoving, isFalse);
     });
 
-    test('移动速度按 dt 积分，跑步比走路快', () {
-      // 决策帧先落到状态上，下一帧才开始积分移动：分别在决策后一帧测量。
+    test('绝对时间移动：同一时刻跑步位移大于走路', () {
+      // 决策帧发出 MovementSpec，下一帧按绝对时间解析位置。
+      final startX = 200 + MascotWorld.pairSpacing;
       final planner = ScriptedPlanner();
       final director = _director(planner: planner.asPlanner);
       director.tick(0);
@@ -95,8 +96,8 @@ void main() {
         ),
       ]);
       director.tick(1000); // 决策帧
-      final runTick = director.tick(1250); // 积分帧（dt=250ms）
-      final runDistance = (runTick.actor(MascotActorId.b).position.dx - 248).abs();
+      final runTick = director.tick(1250); // 决策后 250ms 的解析位置
+      final runDistance = (runTick.actor(MascotActorId.b).position.dx - startX).abs();
 
       final planner2 = ScriptedPlanner();
       final director2 = _director(planner: planner2.asPlanner);
@@ -111,9 +112,9 @@ void main() {
       ]);
       director2.tick(1000);
       final walkTick = director2.tick(1250);
-      final walkDistance = (walkTick.actor(MascotActorId.b).position.dx - 248).abs();
+      final walkDistance = (walkTick.actor(MascotActorId.b).position.dx - startX).abs();
       expect(walkDistance, greaterThan(0), reason: '走路帧确实移动了');
-      expect(runDistance, greaterThan(walkDistance), reason: '同 dt 下跑步位移应更大');
+      expect(runDistance, greaterThan(walkDistance), reason: '同一时刻跑步应走得更远');
     });
 
     test('各自朝向独立：B 走向右侧时 A 可以同时面向左侧', () {
@@ -304,6 +305,104 @@ void main() {
       // 快速连打几帧（默认 planner 不给决策，这里只验证盖章不抛错且被记录）。
       final snapshot = director.tick(600);
       expect(snapshot.actor(MascotActorId.a).lastActionMs, 500);
+    });
+  });
+
+  group('M2-1 §4.3：绝对时间移动（取代 dt 步进）', () {
+    test('一次长 tick 就能走完 3 秒的路（稀疏调度可兼容）', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(380, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      final departed = director.tick(1000);
+      final move = departed.actor(MascotActorId.b).movement;
+      expect(move, isNotNull, reason: '决策后必须带 MovementSpec');
+      expect(move!.departMs, 1000);
+      expect(move.etaMs, greaterThan(1000));
+      expect(move.from, departed.actor(MascotActorId.b).position);
+      expect(move.to, const Offset(380, 150));
+
+      // 直接跳到 ETA：必须精确到达，而不是只推进 250ms。
+      final arrived = director.tick(move.etaMs);
+      expect(arrived.actor(MascotActorId.b).position, const Offset(380, 150));
+      expect(arrived.actor(MascotActorId.b).targetPosition, isNull);
+      expect(arrived.actor(MascotActorId.b).movement, isNull);
+      expect(arrived.actor(MascotActorId.b).isMoving, isFalse);
+    });
+
+    test('positionAt 端点解析：出发前=from，ETA 后=to，中途线性', () {
+      const spec = MascotMovementSpec(from: Offset(0, 0), to: Offset(100, 50), departMs: 1000, etaMs: 3000);
+      expect(spec.positionAt(0), const Offset(0, 0));
+      expect(spec.positionAt(1000), const Offset(0, 0));
+      expect(spec.positionAt(2000), const Offset(50, 25));
+      expect(spec.positionAt(3000), const Offset(100, 50));
+      expect(spec.positionAt(99999), const Offset(100, 50));
+    });
+
+    test('零距离移动 ETA == 出发时间，立即到达', () {
+      final eta = MascotMovementSpec.etaFor(
+        from: const Offset(10, 10),
+        to: const Offset(10, 10),
+        departMs: 500,
+        speed: 40,
+      );
+      expect(eta, 500);
+      const spec = MascotMovementSpec(from: Offset(10, 10), to: Offset(10, 10), departMs: 500, etaMs: 500);
+      expect(spec.positionAt(500), const Offset(10, 10));
+    });
+
+    test('暂停前先解析落点：冻结在真实位置而不是上一帧近似值', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(380, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      director.tick(1000);
+      // 在 1500ms 暂停：位置必须解析到中途，而不是停在 1000ms 的值。
+      director.setPaused(true, nowMs: 1500);
+      final a = director.actor(MascotActorId.b);
+      expect(a.movement, isNull, reason: '暂停后不再移动');
+      expect(a.targetPosition, isNull);
+      expect(a.position.dx, greaterThan(264), reason: '必须已离开出发点');
+      expect(a.position.dx, lessThan(380), reason: '还没到终点');
+    });
+
+    test('表面变更：目标落入禁区则原地停下，不瞬移', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      planner.enqueue([
+        MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: const Offset(380, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      director.tick(1000);
+      // 把右半区全部设为禁区（foot-point 语义）。
+      director.world.applySurfaceRestrictions(
+        MascotSurfaceRestrictions.footBlocked(const [Rect.fromLTRB(300, 0, 400, 300)]),
+      );
+      director.applySurfaceChange(1500);
+      final a = director.actor(MascotActorId.b);
+      expect(a.targetPosition, isNull, reason: '目标在禁区里必须放弃');
+      expect(a.movement, isNull);
+      expect(a.isMoving, isFalse);
+      expect(a.position.dx, lessThanOrEqualTo(300), reason: '位置被拉回可走区');
     });
   });
 }

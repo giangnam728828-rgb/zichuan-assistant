@@ -12,6 +12,15 @@ import 'mascot_ids.dart';
 import 'mascot_interaction.dart';
 
 /// Immutable view of the whole duo at one moment.
+///
+/// M2-1 §4.2: three identifiers are carried, and they are NOT interchangeable:
+///   * [sequence] / [workSeq] — business-state version (workSeq). Only the
+///     Dart side uses it to reject a stale `PetState`; it never orders
+///     snapshots.
+///   * [snapshotSeq] — bumped by the publisher on every real publish; this is
+///     what consumers compare to decide "is this newer?".
+///   * [runtimeEpoch] — random per runtime lifetime; a different epoch makes
+///     every older snapshot/预告 void at once.
 class MascotSnapshot {
   const MascotSnapshot({
     required this.sequence,
@@ -19,9 +28,14 @@ class MascotSnapshot {
     required this.actors,
     this.interaction,
     required this.capturedMs,
+    this.snapshotSeq = 0,
+    this.runtimeEpoch = 0,
   });
 
-  /// Latest accepted work-state sequence (also the snapshot's own version).
+  /// Latest accepted work-state sequence (business version).
+  ///
+  /// Kept under its M1 name so the v1 wire codec and existing tests stay
+  /// byte-compatible; [workSeq] is the explicit alias new code should read.
   final int sequence;
   final MascotWorkState work;
   final Map<MascotActorId, MascotActor> actors;
@@ -32,7 +46,27 @@ class MascotSnapshot {
   /// Clock stamp when the director produced this snapshot.
   final int capturedMs;
 
+  /// Publish counter within one runtime lifetime (0 = not published yet).
+  final int snapshotSeq;
+
+  /// Runtime lifetime identifier; changes whenever the runtime is rebuilt.
+  final int runtimeEpoch;
+
+  /// Business-state version (explicit name for [sequence]).
+  int get workSeq => sequence;
+
   MascotActor actor(MascotActorId id) => actors[id]!;
+
+  /// A copy stamped with the publisher's numbering (immutable value object).
+  MascotSnapshot withVersion({required int snapshotSeq, required int runtimeEpoch}) => MascotSnapshot(
+    sequence: sequence,
+    work: work,
+    actors: actors,
+    interaction: interaction,
+    capturedMs: capturedMs,
+    snapshotSeq: snapshotSeq,
+    runtimeEpoch: runtimeEpoch,
+  );
 }
 
 /// A surface that consumes duo state. Both renderers implement this; the

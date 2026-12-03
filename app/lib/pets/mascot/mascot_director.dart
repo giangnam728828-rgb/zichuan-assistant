@@ -1,8 +1,14 @@
-// The director (MASCOT-01 §4.4/§4.5): the single brain that owns actor
-// state, integrates movement, drives the interaction coordinator and hands
-// the SAME snapshot to every surface adapter. Surfaces render; they never
-// decide. All randomness and all time come in through the constructor and
-// tick arguments, so behavior is fully reproducible in tests.
+// The director (MASCOT-01 §4.4/§4.5, M2-1 §4.3): the single brain that owns
+// actor state, resolves movement in **absolute time**, drives the interaction
+// coordinator and hands the SAME snapshot to every surface adapter. Surfaces
+// render; they never decide. All randomness and all time come in through the
+// constructor and tick arguments, so behavior is fully reproducible in tests.
+//
+// M2-1 change: the old `dt = (now - last).clamp(0, 250)` integration is gone.
+// A move is a [MascotMovementSpec] (from/to/departMs/etaMs) and the position at
+// any instant is a pure function of the clock. That is what makes sparse
+// scheduling possible: one tick after a 3-second walk lands exactly on target,
+// and renderers interpolate between ticks without asking for frames.
 
 import 'dart:math' as math;
 import 'dart:ui' show Offset;
@@ -26,6 +32,7 @@ class MascotDirector {
     MascotPlanner planner = planMascotBehavior,
     Offset? positionA,
     Offset? positionB,
+    this.runtimeEpoch = 0,
   }) : prefs = prefs,
        random = random ?? math.Random(7),
        planner = planner,
@@ -61,9 +68,17 @@ class MascotDirector {
   final MascotInteractionCoordinator coordinator;
   final MascotPlanner planner;
 
+  /// Identifies this director's lifetime (M2-1 §4.2). Supplied by the runtime;
+  /// carried into every snapshot so a restarted runtime invalidates old data.
+  final int runtimeEpoch;
+
   late Map<MascotActorId, MascotActor> _actors;
   MascotWorkState _work = const MascotWorkState(phase: MascotWorkPhase.idle, sequence: 0);
-  int _lastTickMs = -1;
+  int _lastNowMs = -1;
+  int? _nextCheckMs;
+
+  /// When the behaviour pass next wants a tick (null = nothing scheduled).
+  int? get nextCheckMs => _nextCheckMs;
 
   /// Latest accepted work sequence (mirrored into every snapshot).
   int get sequence => _work.sequence;
@@ -88,7 +103,7 @@ class MascotDirector {
           _actors[id] = a.copyWith(
             state: MascotActorState.idle,
             currentAction: a.id == MascotActorId.a ? MascotActions.idleSit : MascotActions.idleLookAround,
-            lastActionMs: _lastTickMs < 0 ? null : _lastTickMs,
+            lastActionMs: _lastNowMs < 0 ? null : _lastNowMs,
           );
         }
       }
@@ -98,7 +113,11 @@ class MascotDirector {
 
   /// User paused the mascot (设置开关 / 通知动作). No more autonomous
   /// behavior at all; a running interaction is stopped in place.
-  void setPaused(bool paused) {
+  ///
+  /// [nowMs] lets the caller resolve the exact landing point before freezing
+  /// (M2-1 §4.3: never freeze on a stale stepped value).
+  void setPaused(bool paused, {int? nowMs}) {
+    if (nowMs != null) resolveTo(nowMs);
     prefs = MascotAutonomyPrefs(
       wander: prefs.wander,
       playful: prefs.playful,
@@ -110,6 +129,7 @@ class MascotDirector {
       _releaseInterrupted(coordinator.interrupt());
     }
     if (paused) {
+      _nextCheckMs = null;
       for (final id in MascotActorId.values) {
         _actors[id] = _stopInPlace(_actors[id]!);
       }
@@ -121,8 +141,9 @@ class MascotDirector {
   void stopActor(MascotActorId id, Offset position) {
     final a = _actors[id]!;
     _actors[id] = a.copyWith(
-      position: world.clamp(position),
+      position: _nearestWalkable(position),
       targetPosition: null,
+      movement: null,
       state: MascotActorState.idle,
       currentAction: _quietActionFor(a),
     );
@@ -135,16 +156,73 @@ class MascotDirector {
     _actors[id] = _actors[id]!.copyWith(lastActionMs: nowMs);
   }
 
+  /// Resolves every actor's position to [nowMs] without changing behaviour.
+  ///
+  /// Call this **before** any state change that depends on where the actor
+  /// really is (pause / drag / surface rebind), so no stale stepped value is
+  /// ever used (§4.3).
+  void resolveTo(int nowMs) {
+    for (final id in MascotActorId.values) {
+      final a = _actors[id]!;
+      final m = a.movement;
+      if (m == null) continue;
+      _actors[id] = a.copyWith(position: m.positionAt(nowMs));
+    }
+  }
+
+  /// The actor's position resolved at [nowMs] (does not mutate state).
+  Offset resolvedPosition(MascotActorId id, int nowMs) {
+    final a = _actors[id]!;
+    return a.movement?.positionAt(nowMs) ?? a.position;
+  }
+
+  /// Re-applies the (already updated) world restrictions to the actors.
+  ///
+  /// M2-1 §5.5 six-step rebind, the director half: resolve landing points,
+  /// interrupt an in-flight interaction, clamp every actor into the new
+  /// walkable area, drop targets that fell into a forbidden zone, and rebuild
+  /// the remaining moves from the resolved position so nobody teleports.
+  void applySurfaceChange(int nowMs) {
+    resolveTo(nowMs);
+    if (coordinator.active) _releaseInterrupted(coordinator.interrupt());
+    for (final id in MascotActorId.values) {
+      final a = _actors[id]!;
+      final p = _nearestWalkable(a.position);
+      var target = a.targetPosition;
+      var movement = a.movement;
+      if (target != null && !world.accepts(target)) {
+        target = null;
+        movement = null;
+      }
+      if (movement != null && target != null) {
+        movement = MascotMovementSpec(
+          from: p,
+          to: target,
+          departMs: nowMs,
+          etaMs: MascotMovementSpec.etaFor(from: p, to: target, departMs: nowMs, speed: a.speed),
+        );
+      }
+      _actors[id] = a.copyWith(
+        position: p,
+        targetPosition: target,
+        movement: movement,
+        state: target == null && a.state == MascotActorState.moving ? MascotActorState.idle : a.state,
+        currentAction: target == null && a.state == MascotActorState.moving ? _quietActionFor(a) : a.currentAction,
+      );
+    }
+  }
+
   /// Advances the world to [nowMs] and returns the snapshot every adapter
   /// should render. Callers drive the clock; the director never schedules.
   MascotSnapshot tick(int nowMs) {
-    final dt = _lastTickMs < 0 ? 0 : (nowMs - _lastTickMs).clamp(0, 250); // ms, capped
-    _lastTickMs = nowMs;
-
+    _lastNowMs = nowMs;
     if (!prefs.paused) {
-      _integrateMovement(nowMs, dt);
+      _resolveArrivals(nowMs);
+      _resolveMovingPositions(nowMs);
       _progressInteraction(nowMs);
       _planAndApply(nowMs);
+    } else {
+      _resolveMovingPositions(nowMs);
     }
     return snapshot(nowMs);
   }
@@ -160,30 +238,37 @@ class MascotDirector {
         ? coordinator.session
         : null,
     capturedMs: nowMs,
+    runtimeEpoch: runtimeEpoch,
   );
 
   // -- internals ------------------------------------------------------------
 
-  /// Linear movement towards targets; runs stay faster via [MascotActor.speed].
-  void _integrateMovement(int nowMs, int dtMs) {
-    if (dtMs <= 0) return;
+  /// Actors whose move has reached (or passed) its ETA land exactly on target,
+  /// clear their move and report arrival to the coordinator.
+  void _resolveArrivals(int nowMs) {
+    final arrived = <MascotActorId>[];
     for (final id in MascotActorId.values) {
       final a = _actors[id]!;
-      final target = a.targetPosition;
-      if (target == null || a.state != MascotActorState.moving) continue;
-      final step = a.speed * dtMs / 1000.0;
-      final delta = target - a.position;
-      final dist = delta.distance;
-      if (dist <= step || dist < 0.5) {
-        // 到站即站定（回 idle）；若这正是双人会面的最后一步，紧随其后的
-        // _applyPerformingPose 会把双方切进互动姿态。
-        _actors[id] = a.copyWith(position: target, targetPosition: null, state: MascotActorState.idle);
-        coordinator.onArrived(id, _positions(), nowMs: nowMs);
-        _applyPerformingPose(nowMs);
-      } else {
-        final moved = a.position + delta / dist * step;
-        _actors[id] = a.copyWith(position: moved, facing: MascotFacing.towards(a.position, target));
-      }
+      final m = a.movement;
+      if (m == null || nowMs < m.etaMs) continue;
+      _actors[id] = a.copyWith(position: m.to, targetPosition: null, movement: null, state: MascotActorState.idle);
+      arrived.add(id);
+    }
+    if (arrived.isEmpty) return;
+    for (final id in arrived) {
+      coordinator.onArrived(id, _positions(), nowMs: nowMs);
+    }
+    _applyPerformingPose(nowMs);
+  }
+
+  /// Actors still in flight get their position resolved for this tick, so the
+  /// behaviour pass always plans from real coordinates.
+  void _resolveMovingPositions(int nowMs) {
+    for (final id in MascotActorId.values) {
+      final a = _actors[id]!;
+      final m = a.movement;
+      if (m == null || nowMs >= m.etaMs) continue;
+      _actors[id] = a.copyWith(position: m.positionAt(nowMs));
     }
   }
 
@@ -217,6 +302,7 @@ class MascotDirector {
         random: random,
       ),
     );
+    _nextCheckMs = plan.nextCheckMs;
     final inSession = coordinator.active;
     for (final d in plan.decisions) {
       if (inSession) break; // session drives both actors this tick
@@ -247,38 +333,65 @@ class MascotDirector {
       }
 
       var next = a;
-      if (d.clearTarget) next = next.copyWith(targetPosition: null);
+      if (d.action != null) next = next.copyWith(currentAction: d.action);
+      if (d.state != null) next = next.copyWith(state: d.state);
+      if (d.facing != null) next = next.copyWith(facing: d.facing);
+      if (d.markActionTime) next = next.copyWith(lastActionMs: nowMs);
+      if (d.clearTarget) next = next.copyWith(targetPosition: null, movement: null);
       if (d.targetPosition != null) {
         next = next.copyWith(
           targetPosition: d.targetPosition,
           facing: MascotFacing.towards(a.position, d.targetPosition!),
         );
       }
-      if (d.action != null) next = next.copyWith(currentAction: d.action);
-      if (d.facing != null) next = next.copyWith(facing: d.facing);
-      if (d.state != null) next = next.copyWith(state: d.state);
-      if (d.markActionTime) next = next.copyWith(lastActionMs: nowMs);
+      next = _withMoveFor(next, nowMs);
       _actors[d.actor] = next;
     }
+  }
+
+  /// Ensures `movement` matches `targetPosition`/`state` after a decision.
+  MascotActor _withMoveFor(MascotActor a, int nowMs) {
+    final to = a.targetPosition;
+    if (to == null) {
+      return a.movement == null ? a : a.copyWith(movement: null);
+    }
+    if (a.state != MascotActorState.moving) {
+      return a.movement == null ? a : a.copyWith(movement: null);
+    }
+    final from = a.position;
+    return a.copyWith(
+      movement: MascotMovementSpec(
+        from: from,
+        to: to,
+        departMs: nowMs,
+        etaMs: MascotMovementSpec.etaFor(from: from, to: to, departMs: nowMs, speed: a.speed),
+      ),
+    );
   }
 
   /// Both actors start walking to their meeting spots.
   void _assignSession(MascotInteractionSession s, int nowMs) {
     final initiator = _actors[s.initiator]!;
     final receiver = _actors[s.receiver]!;
-    _actors[s.initiator] = initiator.copyWith(
-      targetPosition: s.initiatorTarget,
-      facing: MascotFacing.towards(initiator.position, s.initiatorTarget),
-      currentAction: MascotActions.moveWalk,
-      state: MascotActorState.moving,
-      lastActionMs: nowMs,
+    _actors[s.initiator] = _withMoveFor(
+      initiator.copyWith(
+        targetPosition: s.initiatorTarget,
+        facing: MascotFacing.towards(initiator.position, s.initiatorTarget),
+        currentAction: MascotActions.moveWalk,
+        state: MascotActorState.moving,
+        lastActionMs: nowMs,
+      ),
+      nowMs,
     );
-    _actors[s.receiver] = receiver.copyWith(
-      targetPosition: s.receiverTarget,
-      facing: MascotFacing.towards(receiver.position, s.receiverTarget),
-      currentAction: MascotActions.moveWalk,
-      state: MascotActorState.moving,
-      lastActionMs: nowMs,
+    _actors[s.receiver] = _withMoveFor(
+      receiver.copyWith(
+        targetPosition: s.receiverTarget,
+        facing: MascotFacing.towards(receiver.position, s.receiverTarget),
+        currentAction: MascotActions.moveWalk,
+        state: MascotActorState.moving,
+        lastActionMs: nowMs,
+      ),
+      nowMs,
     );
   }
 
@@ -291,6 +404,7 @@ class MascotDirector {
     _actors[s.initiator] = ini.copyWith(
       position: s.initiatorTarget,
       targetPosition: null,
+      movement: null,
       facing: s.initiatorFacing,
       currentAction: s.actionId,
       state: MascotActorState.interacting,
@@ -298,6 +412,7 @@ class MascotDirector {
     _actors[s.receiver] = rec.copyWith(
       position: s.receiverTarget,
       targetPosition: null,
+      movement: null,
       facing: s.receiverFacing,
       currentAction: s.actionId,
       state: MascotActorState.interacting,
@@ -317,10 +432,32 @@ class MascotDirector {
   }
 
   MascotActor _stopInPlace(MascotActor a) =>
-      a.copyWith(targetPosition: null, state: MascotActorState.idle, currentAction: _quietActionFor(a));
+      a.copyWith(targetPosition: null, movement: null, state: MascotActorState.idle, currentAction: _quietActionFor(a));
 
   String _quietActionFor(MascotActor a) =>
       a.id == MascotActorId.a ? MascotActions.idleSit : MascotActions.idleLookAround;
+
+  /// Clamps [p] into the world and, when it still lands on a forbidden spot,
+  /// walks outwards deterministically to the nearest acceptable point.
+  ///
+  /// Needed after a surface change or a drag release: "inside the bounds" is
+  /// not the same as "legal" once a surface injects forbidden zones.
+  Offset _nearestWalkable(Offset p) {
+    final clamped = world.clamp(p);
+    if (world.accepts(clamped)) return clamped;
+    final b = world.bounds;
+    final maxRadius = math.max(b.width, b.height);
+    for (var radius = 8.0; radius <= maxRadius; radius += 8) {
+      for (var i = 0; i < 12; i++) {
+        final angle = i * math.pi / 6;
+        final candidate = world.clamp(
+          Offset(clamped.dx + math.cos(angle) * radius, clamped.dy + math.sin(angle) * radius),
+        );
+        if (world.accepts(candidate)) return candidate;
+      }
+    }
+    return clamped;
+  }
 
   Map<MascotActorId, Offset> _positions() => {for (final e in _actors.entries) e.key: e.value.position};
 }

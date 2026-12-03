@@ -376,4 +376,34 @@ void main() {
       expect(legacy.accepts(p), isFalse, reason: '旧 obstacle 路径会二次扩张而误拒，反证 foot-point 语义必要');
     });
   });
+
+  group('初始站位委托确定性求解器（第二步遗留修复）', () {
+    test('边缘被挡、中央可放两人时不再误返回 null', () {
+      final vp = MascotViewport.tryCreateFromRects(
+        logicalBounds: _logical,
+        physicalBounds: const Rect.fromLTRB(0, 0, 400, 200),
+        drawWidthPx: _drawW,
+        drawHeightPx: _drawH,
+        physicalForbidden: const [
+          Rect.fromLTRB(0, 0, 50, 200),
+          Rect.fromLTRB(350, 0, 400, 200),
+          Rect.fromLTRB(0, 0, 400, 20),
+          Rect.fromLTRB(0, 180, 400, 200),
+        ],
+      );
+      expect(vp, isNotNull);
+      final pair = vp!.initialPairPlacement();
+      expect(pair, isNotNull, reason: '中央明明放得下，旧四候选会误判为 null');
+      expect(vp.pairFits(pair!.a, pair.b), isTrue);
+      expect(vp.actorRectAt(pair.a).overlaps(vp.actorRectAt(pair.b)), isFalse);
+    });
+
+    test('求得的站位与 viewport 自己的合法性判定一致', () {
+      final vp = _vp(forbidden: const [Rect.fromLTRB(700, 420, 820, 500)]);
+      final pair = vp.initialPairPlacement();
+      expect(pair, isNotNull);
+      expect(vp.acceptsLogical(pair!.a), isTrue);
+      expect(vp.acceptsLogical(pair.b), isTrue);
+    });
+  });
 }

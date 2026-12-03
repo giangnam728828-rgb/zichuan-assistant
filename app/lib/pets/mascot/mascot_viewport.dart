@@ -26,6 +26,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect;
 
+import 'mascot_pair_placement.dart';
 import 'mascot_world.dart' show MascotWorld;
 
 /// Maps one logical world onto one physical surface. Immutable value object:
@@ -216,30 +217,26 @@ class MascotViewport {
     return math.max(gapX, gapY) >= minPairGapPx - _eps;
   }
 
-  /// A pair of non-overlapping initial stand spots, or null when no legal pair
-  /// of positions exists on this surface.
+  /// A pair of non-overlapping initial stand spots, or null when **no** legal
+  /// pair of positions exists on this surface.
   ///
-  /// M2-1 review P2-1: candidates are generated from the **actual legal foot
-  /// region** (its edges), not from fixed fractions of the logical world, so a
-  /// surface where two actors genuinely fit is not wrongly rejected. The widest
-  /// available separation is at the region edges, so those are tried first:
-  /// horizontal span, vertical span, then the two diagonals.
+  /// M2-1 review carry-over: this delegates to [MascotPairPlacement], a
+  /// deterministic interval search over the actual legal foot region. The old
+  /// four-extreme-candidate version could wrongly return null when UI blocked
+  /// the edges but the middle was free; therefore `null` now means "provably
+  /// no pair", never "my candidates missed".
   ({Offset a, Offset b})? initialPairPlacement() {
     if (!isUsable) return null;
-    final f = legalFootBounds;
-    final mid = f.center;
-    final candidates = <(Offset, Offset)>[
-      (Offset(f.left, mid.dy), Offset(f.right, mid.dy)),
-      (Offset(mid.dx, f.top), Offset(mid.dx, f.bottom)),
-      (Offset(f.left, f.top), Offset(f.right, f.bottom)),
-      (Offset(f.left, f.bottom), Offset(f.right, f.top)),
-    ];
-    for (final c in candidates) {
-      final a = toLogical(c.$1);
-      final b = toLogical(c.$2);
-      if (pairFits(a, b)) return (a: a, b: b);
-    }
-    return null;
+    final px = MascotPairPlacement.solve(
+      legalFootBounds: legalFootBounds,
+      physicalBounds: physicalBounds,
+      drawWidthPx: drawWidthPx,
+      drawHeightPx: drawHeightPx,
+      physicalForbidden: physicalForbidden,
+      minGapPx: minPairGapPx,
+    );
+    if (px == null) return null;
+    return (a: toLogical(px.a), b: toLogical(px.b));
   }
 
   /// Screen-space-validated interaction meeting spots around the midpoint of

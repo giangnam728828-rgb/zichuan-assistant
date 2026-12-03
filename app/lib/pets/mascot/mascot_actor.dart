@@ -64,6 +64,63 @@ enum MascotActivityPreference {
   );
 }
 
+/// Immutable description of one linear move in **absolute time**
+/// (M2-1 §4.3). Replaces the M1 `dt`-integration model: the position at any
+/// instant is a pure function of the clock, so a single sparse tick can jump
+/// a 3-second walk straight to its landing point, and renderers can
+/// interpolate between ticks without asking the logic layer for frames.
+///
+/// [etaMs] is `departMs + distance/speed*1000`; a zero-length move has
+/// `etaMs == departMs` and always reports [to].
+class MascotMovementSpec {
+  const MascotMovementSpec({required this.from, required this.to, required this.departMs, required this.etaMs});
+
+  /// Where the actor stood when the move was issued (logical coordinates).
+  final Offset from;
+
+  /// Where the actor will stand at [etaMs] (logical coordinates).
+  final Offset to;
+
+  /// Clock stamp (epoch ms) the actor started walking.
+  final int departMs;
+
+  /// Clock stamp (epoch ms) the actor is expected to arrive.
+  final int etaMs;
+
+  /// True when the move has no travel time (already there).
+  bool get isInstant => etaMs <= departMs;
+
+  /// Arrival time for a move from [from] to [to] at [speed] world units/s.
+  static int etaFor({required Offset from, required Offset to, required int departMs, required double speed}) {
+    final dist = (to - from).distance;
+    if (!(speed > 0) || dist <= 0) return departMs;
+    return departMs + (dist / speed * 1000).round();
+  }
+
+  /// Position at absolute time [tMs]. Clamped at both ends; at or past
+  /// [etaMs] this returns [to] exactly (analytic arrival, no stepping).
+  Offset positionAt(int tMs) {
+    if (tMs <= departMs) return from;
+    if (tMs >= etaMs || etaMs <= departMs) return to;
+    final p = (tMs - departMs) / (etaMs - departMs);
+    return Offset(from.dx + (to.dx - from.dx) * p, from.dy + (to.dy - from.dy) * p);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is MascotMovementSpec &&
+      other.from == from &&
+      other.to == to &&
+      other.departMs == departMs &&
+      other.etaMs == etaMs;
+
+  @override
+  int get hashCode => Object.hash(from, to, departMs, etaMs);
+
+  @override
+  String toString() => 'MascotMovementSpec($from→$to, $departMs..$etaMs)';
+}
+
 /// Immutable state of one companion. All mutation goes through copyWith on
 /// the director, so a stale snapshot can never be mutated in place.
 class MascotActor {
@@ -77,6 +134,7 @@ class MascotActor {
     required this.state,
     required this.activityPreference,
     this.lastActionMs,
+    this.movement,
   });
 
   /// The actor's identity and personality are fixed at birth: A stays gentle,
@@ -98,6 +156,11 @@ class MascotActor {
   /// Wall-clock (ms) of the last autonomous action, for cooldown bookkeeping.
   final int? lastActionMs;
 
+  /// The move in progress, if any (M2-1 §4.3). When non-null, [position] is
+  /// the value resolved at the last tick and [targetPosition] equals
+  /// [MascotMovementSpec.to]; when null the actor is standing still.
+  final MascotMovementSpec? movement;
+
   bool get isMoving => state == MascotActorState.moving;
   bool get isInteracting => state == MascotActorState.interacting;
 
@@ -111,6 +174,7 @@ class MascotActor {
     String? currentAction,
     MascotActorState? state,
     int? lastActionMs,
+    Object? movement = _unset,
   }) => MascotActor(
     id: id,
     personality: personality,
@@ -121,6 +185,7 @@ class MascotActor {
     state: state ?? this.state,
     activityPreference: activityPreference,
     lastActionMs: lastActionMs ?? this.lastActionMs,
+    movement: identical(movement, _unset) ? this.movement : movement as MascotMovementSpec?,
   );
 
   /// The other actor's personality preset never bleeds in: a copy keeps
@@ -138,7 +203,8 @@ class MascotActor {
       other.currentAction == currentAction &&
       other.state == state &&
       other.activityPreference == activityPreference &&
-      other.lastActionMs == lastActionMs;
+      other.lastActionMs == lastActionMs &&
+      other.movement == movement;
 
   @override
   int get hashCode => Object.hash(
@@ -151,6 +217,7 @@ class MascotActor {
     state,
     activityPreference,
     lastActionMs,
+    movement,
   );
 
   @override
