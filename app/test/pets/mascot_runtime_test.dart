@@ -31,7 +31,7 @@ class _ClockHarness {
   _FakeTimer get last => timers.last;
 }
 
-MascotRuntime _runtime(_ClockHarness harness, {int epoch = 7}) {
+MascotRuntime _runtime(_ClockHarness harness, {int? epoch}) {
   final clock = MascotRuntimeClock(nowMs: () => harness.now, timerFactory: harness.call);
   return MascotRuntime(
     world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
