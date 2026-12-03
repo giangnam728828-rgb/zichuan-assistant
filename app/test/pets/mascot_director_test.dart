@@ -40,6 +40,8 @@ MascotDirector _director({
   world: world ?? MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
   prefs: prefs,
   planner: planner ?? _noPlan,
+  // 纯逻辑用例显式开启：生产默认没有 viewport 就不允许双人互动（P1-4）。
+  allowPairWithoutViewport: true,
 );
 
 void main() {
@@ -440,6 +442,62 @@ void main() {
         viewport.actorRectAt(session.initiatorTarget).overlaps(viewport.actorRectAt(session.receiverTarget)),
         isFalse,
       );
+    });
+  });
+  group('复审 P1-4：没有有效 Viewport 不得启动互动', () {
+    test('生产默认（未绑定 viewport）拒绝互动', () {
+      final planner = ScriptedPlanner();
+      final director = MascotDirector(
+        world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
+        planner: planner.asPlanner,
+      );
+      expect(director.allowPairWithoutViewport, isFalse, reason: '生产默认必须是关闭的');
+      director.tick(0);
+      planner.enqueue([const MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);
+      final snapshot = director.tick(1000);
+      expect(snapshot.interaction, isNull, reason: '没有真实表面时不得用逻辑间距当碰撞证明');
+    });
+
+    test('禁区挡住会面区时拒绝互动', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      final viewport = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+        physicalBounds: const Rect.fromLTRB(0, 0, 300, 200),
+        drawWidthPx: 56,
+        drawHeightPx: 72,
+        physicalForbidden: const [Rect.fromLTRB(100, 0, 200, 200)],
+      )!;
+      director.setViewport(viewport);
+      planner.enqueue([const MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);
+      final snapshot = director.tick(1000);
+      expect(snapshot.interaction, isNull, reason: '会面点落在禁区里必须拒绝');
+    });
+
+    test('表面尺寸变化后旧互动目标不合法必须中断', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner);
+      director.tick(0);
+      final wide = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+        physicalBounds: const Rect.fromLTRB(0, 0, 1000, 400),
+        drawWidthPx: 56,
+        drawHeightPx: 72,
+      )!;
+      director.setViewport(wide);
+      planner.enqueue([const MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);
+      expect(director.tick(1000).interaction, isNotNull);
+
+      final narrow = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+        physicalBounds: const Rect.fromLTRB(0, 0, 60, 100),
+        drawWidthPx: 56,
+        drawHeightPx: 72,
+      )!;
+      director.setViewport(narrow);
+      director.applySurfaceChange(1200);
+      expect(director.coordinator.active, isFalse, reason: '新表面放不下旧目标时必须中断');
     });
   });
 }

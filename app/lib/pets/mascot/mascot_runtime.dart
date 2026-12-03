@@ -73,6 +73,12 @@ class MascotRuntime {
   late final MascotDirector _director;
 
   MascotViewport? _viewport;
+
+  /// Last geometry ever bound, remembered across an unbind so that
+  /// "unbind → rebind with different geometry" is still recognised as a real
+  /// geometry change (review P1-1.1).
+  MascotViewport? _lastViewport;
+
   bool _running = false;
 
   /// Latest real (non-transient) work state, re-applied after a reaction.
@@ -124,8 +130,6 @@ class MascotRuntime {
   /// ordinary obstacles — that would expand the actor twice), then let the
   /// director clamp/resolve everyone without resetting identity or behaviour.
   void bindViewport(MascotViewport? next) {
-    final previous = _viewport;
-
     // Unbind: the surface goes away, display-only. State (and any running
     // interaction) is preserved — review P1-1.
     if (next == null) {
@@ -137,19 +141,23 @@ class MascotRuntime {
       return;
     }
 
-    // Re-binding an identical geometry is a no-op: do not interrupt anything.
-    final sameGeometry = previous != null && previous.sameGeometryAs(next);
+    // Compare against the last geometry we ever had — not against the current
+    // one, which is null right after an unbind.
+    final remembered = _lastViewport;
+    final firstBind = remembered == null;
+    final sameGeometry = remembered != null && remembered.sameGeometryAs(next);
     _viewport = next;
+    _lastViewport = next;
     _director.setViewport(next);
-    if (sameGeometry) {
-      _requestTick();
-      return;
-    }
 
-    // A real geometry change: apply restrictions, resolve landings, and only
-    // then decide whether the in-flight interaction must be interrupted.
+    // Always (re)apply restrictions: an unbind cleared them.
     world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(next.forbiddenLogical()));
-    _director.applySurfaceChange(_now(), interruptInteraction: previous != null);
+
+    // Interrupt only on a genuine geometry change:
+    //   first bind                → no
+    //   identical geometry rebind → no
+    //   different geometry (even after an unbind, or direct swap) → yes
+    _director.applySurfaceChange(_now(), interruptInteraction: !firstBind && !sameGeometry);
     _requestTick();
   }
 

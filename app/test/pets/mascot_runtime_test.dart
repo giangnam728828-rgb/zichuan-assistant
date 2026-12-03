@@ -264,4 +264,154 @@ void main() {
       runtime.dispose();
     });
   });
+  group('复审 P1-1：解绑后重绑不同几何必须中断', () {
+    MascotViewport wide() => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+      physicalBounds: const Rect.fromLTRB(0, 0, 1600, 400),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    MascotViewport narrow() => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+      physicalBounds: const Rect.fromLTRB(0, 0, 300, 400),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    void startLogicSession(MascotRuntime runtime, _ClockHarness h) {
+      final session = runtime.director.coordinator.begin(
+        initiator: runtime.director.actor(MascotActorId.b),
+        receiver: runtime.director.actor(MascotActorId.a),
+        actionId: MascotActions.pairGreeting,
+        world: runtime.world,
+        nowMs: h.now,
+      );
+      expect(session, isNotNull);
+      expect(runtime.director.coordinator.active, isTrue);
+    }
+
+    test('无 viewport 时的互动：首次绑定合法表面后保留且目标通过 pairFits', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      runtime.start();
+      startLogicSession(runtime, h);
+
+      final viewport = wide();
+      runtime.bindViewport(viewport);
+      expect(runtime.director.coordinator.active, isTrue, reason: '首次绑定不因几何变化中断');
+      final session = runtime.director.coordinator.session!;
+      expect(
+        viewport.pairFits(session.initiatorTarget, session.receiverTarget),
+        isTrue,
+        reason: '继续运行的互动目标必须通过新 Viewport 的 pairFits',
+      );
+      runtime.dispose();
+    });
+
+    test('无 viewport 时的互动：首次绑定不合法表面必须中断', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      runtime.start();
+      startLogicSession(runtime, h);
+
+      runtime.bindViewport(narrow());
+      expect(runtime.director.coordinator.active, isFalse, reason: '旧目标在新表面上放不下，不得继续');
+      runtime.dispose();
+    });
+
+    test('解绑后重绑不同尺寸 → 中断', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      runtime.start();
+      startLogicSession(runtime, h);
+
+      runtime.bindViewport(wide());
+      expect(runtime.director.coordinator.active, isTrue);
+      runtime.bindViewport(null);
+      expect(runtime.director.coordinator.active, isTrue, reason: '解绑本身不中断');
+      runtime.bindViewport(narrow());
+      expect(runtime.director.coordinator.active, isFalse, reason: '不同几何的重绑必须中断');
+      runtime.dispose();
+    });
+
+    test('解绑后重绑相同几何 → 保留互动且目标仍合法', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      runtime.start();
+      startLogicSession(runtime, h);
+
+      final first = wide();
+      runtime.bindViewport(first);
+      runtime.bindViewport(null);
+      final again = wide();
+      runtime.bindViewport(again);
+      expect(runtime.director.coordinator.active, isTrue, reason: '完全相同的几何不得误中断');
+      final session = runtime.director.coordinator.session!;
+      expect(again.pairFits(session.initiatorTarget, session.receiverTarget), isTrue);
+      runtime.dispose();
+    });
+  });
+
+  group('复审 P1-4：Runtime 未绑定真实表面时不得建立互动', () {
+    test('start() 时没有 viewport，planner 提议互动必须被拒绝', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(
+        h,
+        planner: (ctx) => const MascotBehaviorPlan(
+          decisions: [MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)],
+          nextCheckMs: null,
+        ),
+      );
+      runtime.start();
+      expect(runtime.lastSnapshot!.interaction, isNull);
+      expect(runtime.director.allowPairWithoutViewport, isFalse);
+      runtime.dispose();
+    });
+
+    test('绑定有效 viewport 后允许屏幕框合法的互动', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(
+        h,
+        planner: (ctx) => const MascotBehaviorPlan(
+          decisions: [MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)],
+          nextCheckMs: null,
+        ),
+      );
+      final viewport = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+        physicalBounds: const Rect.fromLTRB(0, 0, 1600, 400),
+        drawWidthPx: 56,
+        drawHeightPx: 72,
+      )!;
+      runtime.bindViewport(viewport);
+      runtime.start();
+      final session = runtime.lastSnapshot!.interaction;
+      expect(session, isNotNull);
+      expect(viewport.pairFits(session!.initiatorTarget, session.receiverTarget), isTrue);
+      runtime.dispose();
+    });
+
+    test('窄屏下 planner 提议互动必须被拒绝', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(
+        h,
+        planner: (ctx) => const MascotBehaviorPlan(
+          decisions: [MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)],
+          nextCheckMs: null,
+        ),
+      );
+      runtime.bindViewport(
+        MascotViewport.tryCreateFromRects(
+          logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+          physicalBounds: const Rect.fromLTRB(0, 0, 120, 300),
+          drawWidthPx: 56,
+          drawHeightPx: 72,
+        )!,
+      );
+      runtime.start();
+      expect(runtime.lastSnapshot!.interaction, isNull, reason: '窄屏放不下两人');
+      runtime.dispose();
+    });
+  });
 }

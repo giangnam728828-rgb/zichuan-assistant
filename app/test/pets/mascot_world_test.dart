@@ -172,4 +172,89 @@ void main() {
       expect(world.accepts(const Offset(600, 600)), isFalse, reason: '脚点落在禁入区内 → 拒绝');
     });
   });
+  group('复审 P2-1：nearestWalkable 完备性（不得因采样漏解）', () {
+    MascotWorld footWorld(Rect bounds, List<Rect> blocked) =>
+        MascotWorld(bounds: bounds)..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(blocked));
+
+    test('2×2 孤立合法区域必须被找到', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [
+        Rect.fromLTRB(0, 0, 100, 10),
+        Rect.fromLTRB(0, 12, 100, 100),
+        Rect.fromLTRB(0, 0, 10, 12),
+        Rect.fromLTRB(12, 0, 100, 12),
+      ]);
+      expect(world.accepts(const Offset(11, 11)), isTrue, reason: '洞里确实合法');
+      final found = world.nearestWalkable(const Offset(50, 50));
+      expect(found, isNotNull, reason: '存在 2×2 合法洞，不能因采样而返回 null');
+      expect(world.accepts(found!), isTrue);
+      expect(found.dx, inInclusiveRange(10, 12));
+      expect(found.dy, inInclusiveRange(10, 12));
+    });
+
+    test('4×4 狭窄走廊（obstacle 模式按外接框内缩）', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 60, 76), extent: const Size(56, 72));
+      final found = world.nearestWalkable(const Offset(0, 0));
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue);
+      expect(found.dx, inInclusiveRange(28, 32));
+      expect(found.dy, inInclusiveRange(36, 40));
+    });
+
+    test('合法区域贴近 bounds 边缘也能找到', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(0, 0, 98, 100)]);
+      final found = world.nearestWalkable(const Offset(10, 10));
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue);
+      expect(found.dx, greaterThanOrEqualTo(98));
+    });
+
+    test('完全阻塞时返回 null（明确无解，不是采样未命中）', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(0, 0, 100, 100)]);
+      expect(world.nearestWalkable(const Offset(50, 50)), isNull);
+    });
+
+    test('随机禁区 vs 0.5px 网格参考：不得漏解，且返回点必须合法', () {
+      final random = math.Random(20261204);
+      for (var i = 0; i < 40; i++) {
+        final rects = <Rect>[];
+        final count = random.nextInt(4);
+        for (var k = 0; k < count; k++) {
+          final x1 = random.nextDouble() * 100;
+          final y1 = random.nextDouble() * 100;
+          final w = random.nextDouble() * 60;
+          final h = random.nextDouble() * 60;
+          rects.add(Rect.fromLTRB(x1, y1, math.min(x1 + w, 100), math.min(y1 + h, 100)));
+        }
+        final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), rects);
+        final start = Offset(random.nextDouble() * 100, random.nextDouble() * 100);
+
+        Offset? reference;
+        for (var x = 0.0; x <= 100 && reference == null; x += 0.5) {
+          for (var y = 0.0; y <= 100; y += 0.5) {
+            final candidate = Offset(x, y);
+            if (world.accepts(candidate)) {
+              reference = candidate;
+              break;
+            }
+          }
+        }
+
+        final found = world.nearestWalkable(start);
+        if (reference != null) {
+          expect(found, isNotNull, reason: '第 $i 组：网格找到 ${reference}，求解器不得漏解 rects=$rects');
+        }
+        if (found != null) {
+          expect(world.accepts(found), isTrue, reason: '第 $i 组返回了非法点 $found');
+        }
+      }
+    });
+
+    test('有合法点时必须能把落在禁区里的角色移出去', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(0, 0, 50, 100)]);
+      final moved = world.nearestWalkable(const Offset(25, 50));
+      expect(moved, isNotNull);
+      expect(world.accepts(moved!), isTrue);
+      expect(moved.dx, greaterThanOrEqualTo(50), reason: '不得留在新禁区内');
+    });
+  });
 }

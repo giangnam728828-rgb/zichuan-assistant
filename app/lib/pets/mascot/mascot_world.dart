@@ -80,6 +80,8 @@ class MascotWorld {
   /// happens in screen space on the real draw boxes (MascotViewport / §5.4).
   static const double pairSpacing = 64;
 
+  static const double _eps = 1e-9;
+
   /// Where actors may stand. Nothing is placed outside it, ever.
   ///
   /// Fixed for the world's lifetime: an immutable logical frame. Surface
@@ -215,23 +217,112 @@ class MascotWorld {
   }
 
   /// The closest position to [p] that [accepts] returns true for, or null when
-  /// no legal position exists (fully blocked surface).
+  /// **no** legal position exists.
   ///
-  /// Deterministic expanding ring search; used by drag release, surface
-  /// changes and the [proposeTarget] fallback. Returning null is meaningful:
-  /// callers must **not** invent a position (M2-1 review P2-1).
+  /// M2-1 review P2-1: the previous expanding-ring sampler could miss a narrow
+  /// but real free pocket. This version is exhaustive for axis-aligned rects:
+  ///
+  /// * the feasible set is `allowed` minus a union of axis-aligned rects, so its
+  ///   boundary is made of horizontal/vertical segments whose endpoints have
+  ///   coordinates drawn from `{allowed edges} ∪ {block edges}`;
+  /// * the nearest point from `p` therefore lies on such a segment — either the
+  ///   perpendicular projection (covered by the x-sweep and y-sweep) or a corner
+  ///   (covered by the full cross product of candidate x/y values).
+  ///
+  /// Hence a non-null result always satisfies [accepts], and null means the
+  /// feasible set is genuinely empty (not "sampling missed it").
   Offset? nearestWalkable(Offset p) {
-    final start = clamp(p);
-    if (accepts(start)) return start;
-    final maxRadius = math.max(bounds.width, bounds.height);
-    for (var radius = 4.0; radius <= maxRadius; radius += 4) {
-      for (var i = 0; i < 16; i++) {
-        final angle = i * math.pi / 8;
-        final candidate = clamp(Offset(start.dx + math.cos(angle) * radius, start.dy + math.sin(angle) * radius));
-        if (accepts(candidate)) return candidate;
+    final halfW = extent.width / 2;
+    final halfH = extent.height / 2;
+
+    // In foot-point mode the position token itself must avoid the rects; in
+    // obstacle mode the actor's whole footprint must avoid them, which is the
+    // same test after expanding each obstacle by half the footprint.
+    final Rect allowed;
+    final List<Rect> blocks;
+    if (_footPointSemantics) {
+      allowed = bounds;
+      blocks = _footBlocked;
+    } else {
+      allowed = Rect.fromLTRB(bounds.left + halfW, bounds.top + halfH, bounds.right - halfW, bounds.bottom - halfH);
+      blocks = [
+        for (final f in _obstacles) Rect.fromLTRB(f.left - halfW, f.top - halfH, f.right + halfW, f.bottom + halfH),
+      ];
+    }
+    if (allowed.width < 0 || allowed.height < 0) return null;
+
+    bool legal(Offset c) {
+      if (c.dx < allowed.left - _eps || c.dx > allowed.right + _eps) return false;
+      if (c.dy < allowed.top - _eps || c.dy > allowed.bottom + _eps) return false;
+      for (final b in blocks) {
+        if (_footPointSemantics) {
+          // Foot rects use inclusive containment (same as accepts()).
+          if (b.contains(c)) return false;
+        } else {
+          // Strict interior: a box merely touching an obstacle edge is legal,
+          // matching Rect.overlaps().
+          if (c.dx > b.left && c.dx < b.right && c.dy > b.top && c.dy < b.bottom) return false;
+        }
+      }
+      return true;
+    }
+
+    final start = Offset(
+      p.dx.clamp(allowed.left, allowed.right).toDouble(),
+      p.dy.clamp(allowed.top, allowed.bottom).toDouble(),
+    );
+    if (legal(start)) return start;
+
+    final xs = <double>{allowed.left, allowed.right, start.dx};
+    final ys = <double>{allowed.top, allowed.bottom, start.dy};
+    for (final b in blocks) {
+      xs
+        ..add(b.left)
+        ..add(b.right);
+      ys
+        ..add(b.top)
+        ..add(b.bottom);
+    }
+    // Coordinates to sweep. Midpoints matter: with inclusive containment
+    // (foot rects) a legal pocket can be an OPEN interval whose own boundary
+    // coordinates are all blocked, so edge-only candidates would miss it.
+    List<double> axes(Set<double> raw, double lo, double hi) {
+      final base = raw.where((v) => v >= lo - _eps && v <= hi + _eps).toList()..sort();
+      final withMids = <double>[...base];
+      for (var i = 0; i + 1 < base.length; i++) {
+        final gap = base[i + 1] - base[i];
+        if (gap > _eps) withMids.add(base[i] + gap / 2);
+      }
+      withMids.sort();
+      return withMids;
+    }
+
+    final xsIn = axes(xs, allowed.left, allowed.right);
+    final ysIn = axes(ys, allowed.top, allowed.bottom);
+
+    Offset? best;
+    var bestDistance = double.infinity;
+    void consider(Offset candidate) {
+      if (!legal(candidate)) return;
+      final d = (candidate - start).distance;
+      if (d < bestDistance - 1e-9) {
+        bestDistance = d;
+        best = candidate;
       }
     }
-    return null;
+
+    for (final x in xsIn) {
+      consider(Offset(x, start.dy));
+    }
+    for (final y in ysIn) {
+      consider(Offset(start.dx, y));
+    }
+    for (final x in xsIn) {
+      for (final y in ysIn) {
+        consider(Offset(x, y));
+      }
+    }
+    return best;
   }
 
   /// Distance between two actors (center to center).

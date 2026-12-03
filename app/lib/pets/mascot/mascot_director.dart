@@ -34,7 +34,9 @@ class MascotDirector {
     Offset? positionA,
     Offset? positionB,
     this.runtimeEpoch = 0,
+    bool allowPairWithoutViewport = false,
   }) : prefs = prefs,
+       allowPairWithoutViewport = allowPairWithoutViewport,
        random = random ?? math.Random(7),
        planner = planner,
        coordinator = coordinator ?? MascotInteractionCoordinator() {
@@ -68,6 +70,13 @@ class MascotDirector {
   final math.Random random;
   final MascotInteractionCoordinator coordinator;
   final MascotPlanner planner;
+
+  /// Pure-logic escape hatch (M2-1 review P1-4). Production leaves this false:
+  /// without a bound [MascotViewport] there is no real-screen proof that two
+  /// draw boxes fit, so a pair proposal must be refused rather than validated
+  /// against the logic-side `meetingSpots()` margin. Logic-only tests opt in
+  /// explicitly — it is never the production default.
+  final bool allowPairWithoutViewport;
 
   /// Identifies this director's lifetime (M2-1 §4.2). Supplied by the runtime;
   /// carried into every snapshot so a restarted runtime invalidates old data.
@@ -230,6 +239,13 @@ class MascotDirector {
         currentAction: target == null && a.state == MascotActorState.moving ? _quietActionFor(a) : a.currentAction,
       );
     }
+    // A still-running interaction must not keep targets that the (possibly new)
+    // surface can no longer hold (review P1-1.4).
+    final session = coordinator.session;
+    final viewport = _viewport;
+    if (session != null && viewport != null && !viewport.pairFits(session.initiatorTarget, session.receiverTarget)) {
+      _releaseInterrupted(coordinator.interrupt());
+    }
   }
 
   /// Advances the world to [nowMs] and returns the snapshot every adapter
@@ -333,6 +349,11 @@ class MascotDirector {
       if (wanted != null) {
         final other = _actors[d.actor.opposite]!;
         final vp = _viewport;
+        if (vp == null && !allowPairWithoutViewport) {
+          // No real surface: logic spacing is NOT a screen-collision proof.
+          _actors[d.actor] = _observeOther(a, other, d.markActionTime, nowMs);
+          continue;
+        }
         ({Offset a, Offset b})? planned;
         if (vp != null) {
           // Real screen boxes decide whether the pair physically fits (P1-4).
