@@ -203,6 +203,7 @@ void main() {
       final director = MascotDirector(
         world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
         planner: (ctx) => ctx.work.phase.busy ? planMascotBehavior(ctx) : planner.asPlanner(ctx),
+        allowPairWithoutViewport: true,
       );
       director.tick(0);
       planner.enqueue([MascotDecision(actor: MascotActorId.b, initiatePair: MascotActions.pairGreeting)]);

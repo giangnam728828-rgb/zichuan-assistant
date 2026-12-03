@@ -213,16 +213,29 @@ void main() {
 
     test('同一几何重复绑定是 no-op，不打断互动', () {
       final h = _ClockHarness();
-      final runtime = runtimeWithSession(h);
+      final runtime = _runtime(h);
+      runtime.start();
       MascotViewport make() => MascotViewport.tryCreateFromRects(
         logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
-        physicalBounds: const Rect.fromLTRB(0, 100, 1000, 500),
+        physicalBounds: const Rect.fromLTRB(0, 0, 1600, 400),
         drawWidthPx: 56,
         drawHeightPx: 72,
-        physicalForbidden: const [Rect.fromLTRB(400, 400, 600, 500)],
       )!;
-      runtime.bindViewport(make());
-      expect(runtime.director.coordinator.active, isTrue, reason: '首次绑定不应中断');
+      final viewport = make();
+      runtime.bindViewport(viewport);
+      // 用该表面的合法会面点开会话，确保后续断言只考察"重复绑定"本身。
+      final session = runtime.director.coordinator.begin(
+        initiator: runtime.director.actor(MascotActorId.b),
+        receiver: runtime.director.actor(MascotActorId.a),
+        actionId: MascotActions.pairGreeting,
+        world: runtime.world,
+        nowMs: h.now,
+        spots: viewport.meetingSpotsFor(
+          runtime.director.actor(MascotActorId.a).position,
+          runtime.director.actor(MascotActorId.b).position,
+        ),
+      );
+      expect(session, isNotNull);
       runtime.bindViewport(make());
       expect(runtime.director.coordinator.active, isTrue, reason: '等价几何重复绑定不得中断');
       runtime.dispose();
@@ -404,13 +417,13 @@ void main() {
       runtime.bindViewport(
         MascotViewport.tryCreateFromRects(
           logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
-          physicalBounds: const Rect.fromLTRB(0, 0, 120, 300),
+          physicalBounds: const Rect.fromLTRB(0, 0, 100, 300),
           drawWidthPx: 56,
           drawHeightPx: 72,
         )!,
       );
       runtime.start();
-      expect(runtime.lastSnapshot!.interaction, isNull, reason: '窄屏放不下两人');
+      expect(runtime.lastSnapshot!.interaction, isNull, reason: '窄屏（脚点区宽 44 < 58）放不下两人');
       runtime.dispose();
     });
   });

@@ -251,21 +251,11 @@ class MascotWorld {
     }
     if (allowed.width < 0 || allowed.height < 0) return null;
 
-    bool legal(Offset c) {
-      if (c.dx < allowed.left - _eps || c.dx > allowed.right + _eps) return false;
-      if (c.dy < allowed.top - _eps || c.dy > allowed.bottom + _eps) return false;
-      for (final b in blocks) {
-        if (_footPointSemantics) {
-          // Foot rects use inclusive containment (same as accepts()).
-          if (b.contains(c)) return false;
-        } else {
-          // Strict interior: a box merely touching an obstacle edge is legal,
-          // matching Rect.overlaps().
-          if (c.dx > b.left && c.dx < b.right && c.dy > b.top && c.dy < b.bottom) return false;
-        }
-      }
-      return true;
-    }
+    // The authority is [accepts]; never re-implement its boundary rules here.
+    // (A hand-rolled copy diverged once already: dart:ui's Rect.contains treats
+    // the right/bottom edge as EXCLUSIVE, so `<= allowed.right` admitted points
+    // that accepts() rejects — the outward boundary of a surface is not legal.)
+    bool legal(Offset c) => accepts(c);
 
     final start = Offset(
       p.dx.clamp(allowed.left, allowed.right).toDouble(),
