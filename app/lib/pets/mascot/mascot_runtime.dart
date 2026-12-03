@@ -130,14 +130,20 @@ class MascotRuntime {
   /// ordinary obstacles — that would expand the actor twice), then let the
   /// director clamp/resolve everyone without resetting identity or behaviour.
   void bindViewport(MascotViewport? next) {
-    // Unbind: the surface goes away, display-only. State (and any running
-    // interaction) is preserved — review P1-1.
+    // Unbind: the surface goes away — display-only, and *nothing else*.
+    //
+    // Review P1-1 (round 4): the previous version also switched the world back
+    // to `obstacle` semantics and re-ran applySurfaceChange, which silently
+    // re-positioned actors (e.g. a foot-legal (0,0) became (28,36)) and could
+    // clear targets/movement. A disappearing surface must not touch logical
+    // positions, movement specs or the running interaction.
+    //
+    // So: keep `foot-point` semantics and merely drop the surface's blocked
+    // regions; do not resolve, clamp, interrupt or republish.
     if (next == null) {
       _viewport = null;
       _director.setViewport(null);
-      world.applySurfaceRestrictions(MascotSurfaceRestrictions.obstacles(const []));
-      _director.applySurfaceChange(_now(), interruptInteraction: false);
-      _requestTick();
+      world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(const []));
       return;
     }
 

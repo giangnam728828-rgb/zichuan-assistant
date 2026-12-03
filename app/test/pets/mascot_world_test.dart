@@ -249,6 +249,31 @@ void main() {
       }
     });
 
+    test('最近点以原始输入 p 为基准（两个合法口袋）', () {
+      const bounds = Rect.fromLTRB(0, 0, 100, 100);
+      final blocked = <Rect>[];
+      for (var cx = 0; cx < 5; cx++) {
+        for (var cy = 0; cy < 5; cy++) {
+          final pocketA = cx == 0 && cy == 4; // x[0,20)  y[80,100)
+          final pocketB = cx == 1 && cy == 2; // x[20,40) y[40,60)
+          if (pocketA || pocketB) continue;
+          blocked.add(Rect.fromLTRB(cx * 20.0, cy * 20.0, cx * 20.0 + 20, cy * 20.0 + 20));
+        }
+      }
+      final world = footWorld(bounds, blocked);
+
+      // 输入在允许区左侧之外：裁剪后的 start 是 (0,50)。
+      const p = Offset(-50, 50);
+      final found = world.nearestWalkable(p);
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue);
+
+      // 相对 p：A 口袋的 (0,80) 约 58.3，B 口袋的 (20,50) 是 70；
+      // 相对 start=(0,50) 则 B(20) 比 A(30) 更近——两者会分歧。
+      expect(found.dy, greaterThanOrEqualTo(80), reason: '必须按原始输入 p 选更近的 A 口袋: $found');
+      expect(found.dx, lessThanOrEqualTo(20));
+    });
+
     test('有合法点时必须能把落在禁区里的角色移出去', () {
       final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(0, 0, 50, 100)]);
       final moved = world.nearestWalkable(const Offset(25, 50));

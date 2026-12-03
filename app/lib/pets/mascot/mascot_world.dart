@@ -294,7 +294,11 @@ class MascotWorld {
     var bestDistance = double.infinity;
     void consider(Offset candidate) {
       if (!legal(candidate)) return;
-      final d = (candidate - start).distance;
+      // Distance is measured from the ORIGINAL input, not from the clamped
+      // `start` (review P2-1 round 4): when p lies outside the allowed area the
+      // two metrics can rank two legal pockets differently, and the contract is
+      // "closest to p".
+      final d = (candidate - p).distance;
       if (d < bestDistance - 1e-9) {
         bestDistance = d;
         best = candidate;

@@ -162,7 +162,8 @@ void main() {
       runtime.start();
       runtime.applyWork(const MascotWorkState(phase: MascotWorkPhase.thinking, sequence: 2));
       runtime.bindViewport(null);
-      expect(runtime.world.usesFootPointSemantics, isFalse);
+      // 解绑只清限制，不切换世界语义：脚点语义保留，禁入区清空（复审 P1-1 第四轮）。
+      expect(runtime.world.usesFootPointSemantics, isTrue);
       expect(runtime.world.footBlocked, isEmpty);
       expect(runtime.lastSnapshot!.work.phase, MascotWorkPhase.thinking, reason: '表面变化不得重置业务状态');
       runtime.dispose();
@@ -424,6 +425,85 @@ void main() {
       );
       runtime.start();
       expect(runtime.lastSnapshot!.interaction, isNull, reason: '窄屏（脚点区宽 44 < 58）放不下两人');
+      runtime.dispose();
+    });
+  });
+  group('复审 P1-1（第四轮）：解绑不得改变坐标/移动/互动', () {
+    MascotViewport surface() => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+      physicalBounds: const Rect.fromLTRB(0, 0, 1600, 400),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    test('解绑保持脚点语义且不重定位角色', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      final viewport = surface();
+      runtime.bindViewport(viewport);
+      runtime.start();
+      // 逻辑 (0,0) 在脚点语义下合法，但落到 obstacle 语义会被推成 (28,36)。
+      runtime.handleDragEnd(MascotActorId.a, viewport.toSurface(const Offset(0, 0)));
+      final before = runtime.director.actor(MascotActorId.a);
+      expect(before.position, const Offset(0, 0));
+
+      runtime.bindViewport(null);
+      expect(runtime.world.usesFootPointSemantics, isTrue, reason: '解绑只清限制，不切换语义');
+      final after = runtime.director.actor(MascotActorId.a);
+      expect(after.position, before.position, reason: '解绑不得重定位角色');
+      expect(after.movement, before.movement);
+      expect(after.targetPosition, before.targetPosition);
+      runtime.dispose();
+    });
+
+    test('解绑不重建进行中的移动，也不提前解析位置', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(
+        h,
+        planner: (ctx) => const MascotBehaviorPlan(
+          decisions: [
+            MascotDecision(
+              actor: MascotActorId.b,
+              targetPosition: Offset(1400, 400),
+              action: MascotActions.moveWalk,
+              state: MascotActorState.moving,
+            ),
+          ],
+          nextCheckMs: null,
+        ),
+      );
+      runtime.bindViewport(surface());
+      runtime.start();
+      final before = runtime.director.actor(MascotActorId.b);
+      final spec = before.movement;
+      expect(spec, isNotNull);
+
+      runtime.bindViewport(null);
+      final after = runtime.director.actor(MascotActorId.b);
+      expect(after.movement, spec, reason: 'MovementSpec 不得被清空或重建');
+      expect(after.position, before.position, reason: '解绑不得提前 resolve 位置');
+      runtime.dispose();
+    });
+
+    test('解绑不改变角色坐标且互动继续', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      runtime.start();
+      final session = runtime.director.coordinator.begin(
+        initiator: runtime.director.actor(MascotActorId.b),
+        receiver: runtime.director.actor(MascotActorId.a),
+        actionId: MascotActions.pairGreeting,
+        world: runtime.world,
+        nowMs: h.now,
+      );
+      expect(session, isNotNull);
+      final aBefore = runtime.director.actor(MascotActorId.a).position;
+      final bBefore = runtime.director.actor(MascotActorId.b).position;
+
+      runtime.bindViewport(null);
+      expect(runtime.director.coordinator.active, isTrue, reason: '解绑不得中断互动');
+      expect(runtime.director.actor(MascotActorId.a).position, aBefore);
+      expect(runtime.director.actor(MascotActorId.b).position, bBefore);
       runtime.dispose();
     });
   });
