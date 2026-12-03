@@ -3,6 +3,12 @@
 // bounds and forbidden zones (input row, keyboard, system bars, notch), but
 // both speak the same world coordinates, so behavior logic never knows which
 // surface it is on.
+//
+// M2-1 §5.5: `bounds` is fixed for the life of a world (the logical frame a
+// Director works in), while the forbidden set is the *only* geometric input
+// that changes when a surface is re-bound (rotation, keyboard, new perch).
+// All updates go through [applySurfaceRestrictions] — never through a second
+// setter — so there is exactly one way the walkable area can change.
 
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect, Size;
@@ -12,7 +18,8 @@ import 'mascot_actor.dart' show MascotFacing;
 /// The area two mascots live in. All coordinates are world units — a surface
 /// adapter maps them onto its own canvas before drawing.
 class MascotWorld {
-  const MascotWorld({required this.bounds, this.forbidden = const [], this.extent = defaultExtent});
+  MascotWorld({required this.bounds, List<Rect> forbidden = const [], this.extent = defaultExtent})
+    : _forbidden = List<Rect>.unmodifiable(forbidden);
 
   /// Default on-screen footprint of one actor in world units. Placeholder
   /// until per-character art defines real bounds; pair spacing is derived
@@ -20,14 +27,29 @@ class MascotWorld {
   static const Size defaultExtent = Size(56, 72);
 
   /// Smallest walkable gap kept between the two actors while co-located.
-  static const double pairSpacing = 48;
+  ///
+  /// M2-1 §5.1: raised 48 → 64 (= extent.width + 8). The old 48 was narrower
+  /// than one actor's 56-wide footprint, so two actors standing "one spacing
+  /// apart" necessarily overlapped by 8 units. This constant is the
+  /// **logic-side behaviour margin** only; the authoritative no-overlap check
+  /// happens in screen space on the real draw boxes (MascotViewport / §5.4).
+  static const double pairSpacing = 64;
 
   /// Where actors may stand. Nothing is placed outside it, ever.
+  ///
+  /// Fixed for the world's lifetime: an immutable logical frame. Surface
+  /// re-binding changes forbidden zones, not the logical bounds.
   final Rect bounds;
 
   /// Rectangles actors never enter (input row, send button, jump-to-bottom
   /// key, system bars). Positions inside them are rejected, not clamped.
-  final List<Rect> forbidden;
+  ///
+  /// Backed by a mutable list and exposed read-only; the only mutator is
+  /// [applySurfaceRestrictions].
+  List<Rect> _forbidden;
+
+  /// Read-only view of the forbidden zones.
+  List<Rect> get forbidden => _forbidden;
 
   /// On-screen footprint of one actor in world units.
   final Size extent;
@@ -57,12 +79,33 @@ class MascotWorld {
     return MascotWorld(bounds: bounds, forbidden: s.forbidden);
   }
 
+  /// Replace the forbidden set after a surface geometry change.
+  ///
+  /// M2-1 §5.5: the single entry point for updating the walkable area. It
+  /// deliberately does **not** touch [bounds] — the logical frame never moves
+  /// when a surface is re-bound, so actor identity, positions and behaviour
+  /// sequences survive rotation / keyboard / perch changes untouched.
+  ///
+  /// [forbiddenLogical] rects are in this world's logical units. The list is
+  /// copied, so the caller may reuse or mutate its own list afterwards.
+  void applySurfaceRestrictions(List<Rect> forbiddenLogical) {
+    _forbidden = List<Rect>.unmodifiable(forbiddenLogical);
+  }
+
+  /// The actor's real footprint rectangle at [position], centre-anchored,
+  /// built from this world's placeholder [extent].
+  ///
+  /// Logic-side helper. Screen-space truth (real draw box, foot anchoring,
+  /// forbidden expansion) lives in `MascotViewport`; this exists so pure
+  /// logic tests — and the pair-spacing regression test — stay viewport-free.
+  Rect footprintAt(Offset position) => Rect.fromCenter(center: position, width: extent.width, height: extent.height);
+
   /// True when the actor's whole footprint at [position] fits inside the
   /// bounds and out of every forbidden rect.
   bool accepts(Offset position) {
-    final foot = Rect.fromCenter(center: position, width: extent.width, height: extent.height);
+    final foot = footprintAt(position);
     if (!bounds.contains(foot.topLeft) || !bounds.contains(foot.bottomRight)) return false;
-    for (final f in forbidden) {
+    for (final f in _forbidden) {
       if (foot.overlaps(f)) return false;
     }
     return true;
@@ -101,6 +144,11 @@ class MascotWorld {
   /// Where two actors stand to interact: symmetric spots around the midpoint,
   /// spaced [pairSpacing] apart, both clamped walkable. Returns null when the
   /// clamped spots would collide (surface too small for a pair action).
+  ///
+  /// This is the **logic-side** meeting proposal; it guarantees the behaviour
+  /// margin [pairSpacing] but cannot know the real on-screen draw box. The
+  /// viewport must re-validate the resulting spots against the real actor
+  /// rectangles (§5.4) before an interaction is allowed to proceed.
   ({Offset a, Offset b, MascotFacing facingA, MascotFacing facingB})? meetingSpots(Offset pa, Offset pb) {
     final mid = Offset((pa.dx + pb.dx) / 2, (pa.dy + pb.dy) / 2);
     final half = pairSpacing / 2;

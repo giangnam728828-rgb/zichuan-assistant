@@ -96,4 +96,56 @@ void main() {
     final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 100, 100));
     expect(world.distance(const Offset(0, 0), const Offset(3, 4)), closeTo(5, 1e-9));
   });
+
+  group('M2-1 §5.1/§5.5：pairSpacing 与禁区唯一更新入口', () {
+    test('pairSpacing 已从 48 提升到 64（= 外接框宽 56 + 8）', () {
+      expect(MascotWorld.pairSpacing, 64.0);
+      expect(MascotWorld.pairSpacing, greaterThan(MascotWorld.defaultExtent.width));
+    });
+
+    test('旧参数反例：56×72 外接框、间距 48 必判重叠；间距 64 不重叠', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
+      final a = world.footprintAt(const Offset(100, 150));
+      expect(
+        a.overlaps(world.footprintAt(const Offset(148, 150))),
+        isTrue,
+        reason: '间距 48 < 宽 56，两框必然重叠 8 单位——这是被否决的旧参数',
+      );
+      expect(a.overlaps(world.footprintAt(const Offset(164, 150))), isFalse, reason: '间距 64 ≥ 宽 56，两框应分离');
+    });
+
+    test('applySurfaceRestrictions 是禁区更新的唯一入口，且立刻生效', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
+      const spot = Offset(200, 150);
+      expect(world.accepts(spot), isTrue, reason: '初始无禁区');
+
+      world.applySurfaceRestrictions(const [Rect.fromLTRB(150, 100, 250, 200)]);
+      expect(world.forbidden, hasLength(1));
+      expect(world.accepts(spot), isFalse, reason: '新禁区覆盖该点后应拒绝');
+
+      world.applySurfaceRestrictions(const []);
+      expect(world.forbidden, isEmpty);
+      expect(world.accepts(spot), isTrue, reason: '清空禁区后恢复可用');
+    });
+
+    test('applySurfaceRestrictions 会复制入参，外部改动不影响内部', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
+      final external = <Rect>[const Rect.fromLTRB(0, 0, 10, 10)];
+      world.applySurfaceRestrictions(external);
+      external.add(const Rect.fromLTRB(100, 100, 200, 200));
+      expect(world.forbidden, hasLength(1), reason: '内部不应受到外部列表后续修改的影响');
+    });
+
+    test('forbidden 只读视图不可被外部直接改写', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
+      expect(() => world.forbidden.add(const Rect.fromLTRB(0, 0, 1, 1)), throwsUnsupportedError);
+    });
+
+    test('禁区更新不改变 bounds（逻辑界固定）', () {
+      final world = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300));
+      final before = world.bounds;
+      world.applySurfaceRestrictions(const [Rect.fromLTRB(10, 10, 20, 20)]);
+      expect(world.bounds, before);
+    });
+  });
 }
