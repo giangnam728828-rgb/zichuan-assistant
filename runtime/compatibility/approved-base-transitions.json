@@ -12,6 +12,17 @@
       },
       "python3Sha256": "de526a2604e34a8011b7a90f149ffd9e59034c3846e954212aafc6f45aee3a1b",
       "review": "2.3.0 (preview-46284376026) -> 2.4.0 (preview-46368952112). Both APKs carry the same Ubuntu 24.04.5 base and the same /opt/python/bin/python3 (23,235,696 bytes, SHA-256 de526a26...), verified by extracting the published artifacts. Only the arm64 deb lock revision set changed (14 packages, all security revisions), so the engine can be replaced in place without touching /usr, /var/lib/dpkg or /opt/python."
+    },
+    {
+      "abi": "arm64-v8a",
+      "fromBaseId": "836cacc51ab7a8f0137caf6a72f524c4d1847f95573da492928f6b6cb6c253d5",
+      "toBaseId": "affb2aed9595ed84ddc40bb2bf24372fdb227fbb0d55567006d1c9efe691c0f0",
+      "osRelease": {
+        "ID": "ubuntu",
+        "VERSION_ID": "24.04"
+      },
+      "python3Sha256": "de526a2604e34a8011b7a90f149ffd9e59034c3846e954212aafc6f45aee3a1b",
+      "review": "Re-resolution of the same arm64 deb lock after the TUNA ubuntu-ports mirror dropped superseded revisions (CI run 47159895864 failed the compatibility gate because the refreshed lock produced this new baseId). Same Ubuntu 24.04.5 base, same pinned python-build-standalone 3.12.15 (/opt/python/bin/python3 unchanged, SHA-256 de526a26...). The 25 changed packages are noble-updates/noble-security revisions (python3.12 .17->.18, jq .2->.3, git .4->.5, openssl .16->.18, ca-certificates, ...), resolved from gpgv-verified InRelease indexes whose Packages.xz hashes were verified against InRelease, and every resulting URL was probe-verified live on the mirror. Same in-place replacement semantics as the previous record: /usr, /var/lib/dpkg and /opt/python are upgraded through the runtime's normal dpkg flow, no data paths move."
     }
   ]
 }
