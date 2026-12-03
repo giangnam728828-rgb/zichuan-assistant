@@ -27,6 +27,7 @@
 // logic layer keep blocking positions the character had already legally left.
 
 import 'dart:math' as math;
+import 'dart:typed_data' show ByteData;
 import 'dart:ui' show Offset, Rect, Size;
 
 import 'mascot_actor.dart' show MascotFacing;
@@ -231,6 +232,16 @@ class MascotWorld {
   ///
   /// Hence a non-null result always satisfies [accepts], and null means the
   /// feasible set is genuinely empty (not "sampling missed it").
+  ///
+  /// Half-open edges (review round 4, P2): [Rect.contains] treats right/bottom
+  /// as exclusive, so a legal region can be *open* along an edge — the closest
+  /// legal point to `p` may then sit one representable double away from an
+  /// edge that is itself illegal (e.g. a block's `left` edge is blocked while
+  /// `left - ulp` is legal). Candidate coordinates therefore include the
+  /// adjacent representable values of every edge, and the result is the
+  /// closest **representable** legal point: when the continuous infimum is not
+  /// attainable, "close enough to the limit" is the honest contract, not
+  /// "the mathematical minimum".
   Offset? nearestWalkable(Offset p) {
     final halfW = extent.width / 2;
     final halfH = extent.height / 2;
@@ -276,6 +287,10 @@ class MascotWorld {
     // Coordinates to sweep. Midpoints matter: with inclusive containment
     // (foot rects) a legal pocket can be an OPEN interval whose own boundary
     // coordinates are all blocked, so edge-only candidates would miss it.
+    // The ULP neighbours matter for the same reason in the other direction: on
+    // a half-open edge the legal point can be *arbitrarily* close to a blocked
+    // coordinate, so sampling only edges/midpoints can return a point hundreds
+    // of units away when one ULP would do (review round 4, P2).
     List<double> axes(Set<double> raw, double lo, double hi) {
       final base = raw.where((v) => v >= lo - _eps && v <= hi + _eps).toList()..sort();
       final withMids = <double>[...base];
@@ -283,8 +298,15 @@ class MascotWorld {
         final gap = base[i + 1] - base[i];
         if (gap > _eps) withMids.add(base[i] + gap / 2);
       }
-      withMids.sort();
-      return withMids;
+      final expanded = <double>[];
+      for (final v in withMids) {
+        expanded
+          ..add(_nextDown(v))
+          ..add(v)
+          ..add(_nextUp(v));
+      }
+      expanded.sort();
+      return expanded;
     }
 
     final xsIn = axes(xs, allowed.left, allowed.right);
@@ -367,4 +389,29 @@ class EdgeInsetsStage {
   final double right;
   final double bottom;
   final List<Rect> forbidden;
+}
+
+/// The adjacent representable double strictly below [v] (one ULP down).
+///
+/// [nearestWalkable] needs it because `dart:ui`'s `Rect.contains` excludes the
+/// right/bottom edges: the nearest legal point to a blocked coordinate can be
+/// the immediately preceding double, and no finite set of "nice" samples can
+/// express that.
+double _nextDown(double v) {
+  if (v.isNaN || v == double.negativeInfinity) return v;
+  if (v == 0.0) return -double.minPositive;
+  final data = ByteData(8)..setFloat64(0, v);
+  final bits = data.getUint64(0);
+  data.setUint64(0, v > 0 ? bits - 1 : bits + 1);
+  return data.getFloat64(0);
+}
+
+/// The adjacent representable double strictly above [v] (one ULP up).
+double _nextUp(double v) {
+  if (v.isNaN || v == double.infinity) return v;
+  if (v == 0.0) return double.minPositive;
+  final data = ByteData(8)..setFloat64(0, v);
+  final bits = data.getUint64(0);
+  data.setUint64(0, v > 0 ? bits + 1 : bits - 1);
+  return data.getFloat64(0);
 }

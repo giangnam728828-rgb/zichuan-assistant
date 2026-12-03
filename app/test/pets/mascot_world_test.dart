@@ -213,7 +213,55 @@ void main() {
       expect(world.nearestWalkable(const Offset(50, 50)), isNull);
     });
 
-    test('随机禁区 vs 0.5px 网格参考：不得漏解，且返回点必须合法', () {
+    test('半开边界：禁区左边界上的输入必须返回紧邻左侧的合法点，而不是区间中点', () {
+      // 复审第四轮 P2 反例：1000×1000，右半整条被禁，p 恰在禁区左边界上。
+      // 左边界是「含」的（contains），所以 p 非法；但 x 略小于 900 立刻合法，
+      // 正确结果应紧贴 900 左侧一个 ULP，而不是区间中点 (450,500)。
+      final world = footWorld(const Rect.fromLTRB(0, 0, 1000, 1000), const [Rect.fromLTRB(900, 0, 1000, 1000)]);
+      const p = Offset(900, 500);
+      expect(world.accepts(p), isFalse, reason: '左边界属于禁区');
+      final found = world.nearestWalkable(p);
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue);
+      expect(found.dy, 500);
+      expect(found.dx, lessThan(900));
+      expect(900.0 - found.dx, lessThan(1e-6), reason: '应紧贴 900 左侧，而不是区间中点: $found');
+      expect((found - p).distance, lessThan(1e-6));
+    });
+
+    test('半开边界：禁区上边界与 bounds 右/下边界同理', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 1000, 1000), const [Rect.fromLTRB(0, 900, 1000, 1000)]);
+      final found = world.nearestWalkable(const Offset(500, 900));
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue);
+      expect(found.dx, 500);
+      expect(900.0 - found.dy, lessThan(1e-6), reason: '上边界含 → 应取紧邻上方: $found');
+
+      // bounds 的右/下边界是排他的：p 恰在外沿时，最近合法点在边界内侧一个 ULP。
+      final open = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 100, 100))
+        ..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(const []));
+      expect(open.accepts(const Offset(100, 50)), isFalse);
+      final edge = open.nearestWalkable(const Offset(100, 50));
+      expect(edge, isNotNull);
+      expect(open.accepts(edge!), isTrue);
+      expect(100.0 - edge.dx, lessThan(1e-9), reason: '外沿不可用，必须退到一个 ULP 内侧: $edge');
+    });
+
+    test('随机半开边界：输入恰在禁区边缘时必须紧贴合法侧', () {
+      final random = math.Random(20261205);
+      for (var i = 0; i < 25; i++) {
+        final edgeX = 30 + random.nextDouble() * 60; // 30..90
+        final y = random.nextDouble() * 100;
+        final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), [Rect.fromLTRB(edgeX, 0, 100, 100)]);
+        final found = world.nearestWalkable(Offset(edgeX, y));
+        expect(found, isNotNull, reason: '第 $i 组 edgeX=$edgeX y=$y');
+        expect(world.accepts(found!), isTrue, reason: '第 $i 组返回了非法点 $found');
+        expect(edgeX - found.dx, lessThan(1e-6), reason: '第 $i 组应紧贴 $edgeX 左侧: $found');
+        expect((found - Offset(edgeX, y)).distance, lessThan(1e-6), reason: '第 $i 组距离应≈0: $found');
+      }
+    });
+
+    test('随机禁区 vs 0.5px 网格参考：不得漏解，且返回点必须合法且不比网格更远', () {
       final random = math.Random(20261204);
       for (var i = 0; i < 40; i++) {
         final rects = <Rect>[];
@@ -228,23 +276,35 @@ void main() {
         final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), rects);
         final start = Offset(random.nextDouble() * 100, random.nextDouble() * 100);
 
+        // 网格参考取「最近的合法网格点」，不只做存在性判断：只证明有解不足以
+        // 发现「返回中点而旁边就有一个紧贴边界的合法点」这类次优解。
         Offset? reference;
-        for (var x = 0.0; x <= 100 && reference == null; x += 0.5) {
+        var referenceDistance = double.infinity;
+        for (var x = 0.0; x <= 100; x += 0.5) {
           for (var y = 0.0; y <= 100; y += 0.5) {
             final candidate = Offset(x, y);
-            if (world.accepts(candidate)) {
+            if (!world.accepts(candidate)) continue;
+            final d = (candidate - start).distance;
+            if (d < referenceDistance) {
+              referenceDistance = d;
               reference = candidate;
-              break;
             }
           }
         }
 
         final found = world.nearestWalkable(start);
         if (reference != null) {
-          expect(found, isNotNull, reason: '第 $i 组：网格找到 ${reference}，求解器不得漏解 rects=$rects');
+          expect(found, isNotNull, reason: '第 $i 组：网格找到 $reference，求解器不得漏解 rects=$rects');
         }
         if (found != null) {
           expect(world.accepts(found), isTrue, reason: '第 $i 组返回了非法点 $found');
+          if (reference != null) {
+            expect(
+              (found - start).distance,
+              lessThanOrEqualTo(referenceDistance + 1e-6),
+              reason: '第 $i 组：求解器 $found 比网格参考 $reference 还远 rects=$rects',
+            );
+          }
         }
       }
     });
