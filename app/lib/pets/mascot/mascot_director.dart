@@ -11,7 +11,7 @@
 // and renderers interpolate between ticks without asking for frames.
 
 import 'dart:math' as math;
-import 'dart:ui' show Offset;
+import 'dart:ui' show Offset, Rect;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 

@@ -343,6 +343,9 @@ void main() {
     });
   });
   group('P3-2 下边界回归：bounds 右/下边界排他对称', () {
+    MascotWorld footWorld(Rect bounds, List<Rect> blocked) =>
+        MascotWorld(bounds: bounds)..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(blocked));
+
     test('p=(50,100) 恰在 bounds 下边界：必须紧贴上方合法侧，不得回中点', () {
       // bounds 下边界排他（Rect.contains: dy < bottom），y==100 非法；
       // 最近合法点必须紧贴下边界内侧，与右边界情形对称。
@@ -367,6 +370,9 @@ void main() {
   });
 
   group('acceptsSegment 连续路径判定（v24.22 §3，禁止采样）', () {
+    MascotWorld footWorld(Rect bounds, List<Rect> blocked) =>
+        MascotWorld(bounds: bounds)..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(blocked));
+
     test('两端合法且路径不穿禁区 → true', () {
       final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(40, 40, 60, 60)]);
       expect(world.acceptsSegment(const Offset(10, 10), const Offset(90, 10)), isTrue);

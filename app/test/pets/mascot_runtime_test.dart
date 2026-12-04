@@ -170,7 +170,7 @@ void main() {
       // v24.22 §6：Runtime 不再暴露 world。foot-point 语义与禁区注入改由受控面
       // 证明——绑定后的 viewport 确实带禁区（obstacle 语义下逻辑 (0,0) 会被推成
       // (28,36)，foot-point 语义下则合法，由下方解绑用例的位置断言覆盖）。
-      expect(vp.forbiddenLogical(), isNotEmpty);
+      expect(vp!.forbiddenLogical(), isNotEmpty);
       runtime.dispose();
     });
 
