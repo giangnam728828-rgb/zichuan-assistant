@@ -27,7 +27,7 @@ final mascotLogicalWorldProvider = Provider<MascotWorld>(
 
 /// The one and only runtime for the app.
 final mascotRuntimeProvider = Provider<MascotRuntime>((ref) {
-  final runtime = MascotRuntime(world: ref.watch(mascotLogicalWorldProvider));
+  final runtime = MascotRuntime(config: MascotWorldConfig(bounds: ref.watch(mascotLogicalWorldProvider).bounds));
   ref.onDispose(runtime.dispose);
   return runtime;
 });

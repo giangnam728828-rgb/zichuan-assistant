@@ -28,7 +28,7 @@ MascotBehaviorContext _ctx({
   required int nowMs,
   int seed = 7,
 }) => MascotBehaviorContext(
-  world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
+  world: MascotWorldView(MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300))),
   actors: actors ?? {MascotActorId.a: _actor(MascotActorId.a), MascotActorId.b: _actor(MascotActorId.b)},
   work: work,
   prefs: prefs,

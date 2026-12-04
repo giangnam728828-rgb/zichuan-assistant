@@ -342,4 +342,78 @@ void main() {
       expect(moved.dx, greaterThanOrEqualTo(50), reason: '不得留在新禁区内');
     });
   });
+  group('P3-2 下边界回归：bounds 右/下边界排他对称', () {
+    test('p=(50,100) 恰在 bounds 下边界：必须紧贴上方合法侧，不得回中点', () {
+      // bounds 下边界排他（Rect.contains: dy < bottom），y==100 非法；
+      // 最近合法点必须紧贴下边界内侧，与右边界情形对称。
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const []);
+      final found = world.nearestWalkable(const Offset(50, 100));
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue, reason: '返回点必须合法');
+      expect(found.dy, lessThan(100), reason: '下边界排他：不得返回 y==100');
+      expect(found.dy, greaterThan(100 - 1e-6), reason: '必须紧贴下边界内侧，而不是回到中点');
+      expect(found.dx, closeTo(50, 1e-9), reason: '水平方向无禁区，x 应保持不变');
+    });
+
+    test('p=(100,50) 恰在 bounds 右边界：必须紧贴左侧合法侧（与下边界对称）', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const []);
+      final found = world.nearestWalkable(const Offset(100, 50));
+      expect(found, isNotNull);
+      expect(world.accepts(found!), isTrue);
+      expect(found.dx, lessThan(100), reason: '右边界排他：不得返回 x==100');
+      expect(found.dx, greaterThan(100 - 1e-6), reason: '必须紧贴右边界内侧');
+      expect(found.dy, closeTo(50, 1e-9));
+    });
+  });
+
+  group('acceptsSegment 连续路径判定（v24.22 §3，禁止采样）', () {
+    test('两端合法且路径不穿禁区 → true', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(40, 40, 60, 60)]);
+      expect(world.acceptsSegment(const Offset(10, 10), const Offset(90, 10)), isTrue);
+    });
+
+    test('穿过 1px 窄禁区 → false（固定步长采样会整段漏掉）', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(50, 0, 51, 100)]);
+      expect(
+        world.acceptsSegment(const Offset(10, 50), const Offset(90, 50)),
+        isFalse,
+        reason: '连续判定必须抓到 1px 窄禁区，采样无法证明',
+      );
+    });
+
+    test('沿禁区下边界（排他侧）恰好通过 → true', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(40, 40, 60, 60)]);
+      expect(world.acceptsSegment(const Offset(10, 60), const Offset(90, 60)), isTrue, reason: '下边界排他：接触但未进入，合法');
+    });
+
+    test('沿禁区上边界（包含侧）通过 → false', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(40, 40, 60, 60)]);
+      expect(world.acceptsSegment(const Offset(10, 40), const Offset(90, 40)), isFalse, reason: '上边界包含：y==top 属于禁区内部');
+    });
+
+    test('端点越出 bounds → false', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const []);
+      expect(world.acceptsSegment(const Offset(10, 10), const Offset(150, 10)), isFalse);
+    });
+
+    test('obstacle 语义：完整角色占地扫掠穿障碍 → false', () {
+      final world = MascotWorld(
+        bounds: const Rect.fromLTRB(0, 0, 200, 200),
+        forbidden: const [Rect.fromLTRB(80, 80, 120, 120)],
+      );
+      expect(
+        world.acceptsSegment(const Offset(40, 100), const Offset(160, 100)),
+        isFalse,
+        reason: '56×72 占地沿线段扫掠必然压到障碍',
+      );
+    });
+
+    test('obstacle 语义：远离障碍的路径 → true', () {
+      final world = MascotWorld(
+        bounds: const Rect.fromLTRB(0, 0, 200, 200),
+        forbidden: const [Rect.fromLTRB(80, 80, 120, 120)],
+      );
+      expect(world.acceptsSegment(const Offset(40, 50), const Offset(160, 50)), isTrue);
+    });
+  });
 }

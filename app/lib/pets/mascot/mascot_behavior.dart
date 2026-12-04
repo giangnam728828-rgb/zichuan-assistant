@@ -136,7 +136,9 @@ class MascotBehaviorContext {
     required this.random,
   });
 
-  final MascotWorld world;
+  /// Read-only view of the world (v24.22 §6, v24.5 P2-2): the planner can ask
+  /// for geometry and proposals but has no way to mutate the runtime's world.
+  final MascotWorldView world;
   final Map<MascotActorId, MascotActor> actors;
   final MascotWorkState work;
   final MascotAutonomyPrefs prefs;

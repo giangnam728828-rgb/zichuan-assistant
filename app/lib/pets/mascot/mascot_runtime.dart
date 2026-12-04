@@ -11,6 +11,10 @@
 //     lifetime at once.
 //   * Every state change that depends on "where is the actor right now"
 //     resolves the landing point FIRST (§4.3).
+//   * The runtime owns its collaborators. A production caller hands over an
+//     immutable [MascotWorldConfig] and autonomy preferences — never a mutable
+//     world, adapter, clock or publisher — so nothing outside can reach in and
+//     change runtime state behind the controlled API's back (v24.22 §6).
 //
 // Nothing here renders and nothing here knows about Flutter widgets: the
 // in-app stage and the Android overlay are later sub-stages that merely
@@ -20,11 +24,12 @@ import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import 'package:dsh_app/pets/pet_state.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'mascot_actor.dart' show MascotMovementSpec;
 import 'mascot_behavior.dart';
 import 'mascot_director.dart';
 import 'mascot_ids.dart';
-import 'mascot_interaction.dart';
 import 'mascot_runtime_clock.dart';
 import 'mascot_snapshot.dart';
 import 'mascot_snapshot_publisher.dart';
@@ -32,42 +37,196 @@ import 'mascot_viewport.dart';
 import 'mascot_work_state_adapter.dart';
 import 'mascot_world.dart';
 
+/// Opaque handle for one drag transaction (v24.22 §4.4).
+///
+/// Created and validated by the runtime only: the constructor is library
+/// private, so a stage can hold a token and pass it back but can never mint
+/// one. `runtimeEpoch` isolates lifetimes (a token from a disposed runtime is
+/// dead on arrival); `generation` isolates gestures inside one lifetime (a late
+/// callback from a finished drag cannot touch the next one).
+class DragToken {
+  const DragToken._({required this.runtimeEpoch, required this.generation});
+
+  /// Lifetime this token belongs to.
+  final int runtimeEpoch;
+
+  /// Gesture generation inside that lifetime.
+  final int generation;
+}
+
+/// Result of asking for a drag transaction (v24.22 §4.4). Six explicit states
+/// rather than a nullable token, so a stage can tell the rejection reasons
+/// apart.
+sealed class DragStartResult {
+  const DragStartResult();
+}
+
+final class DragStarted extends DragStartResult {
+  const DragStarted(this.token);
+
+  final DragToken token;
+}
+
+final class DragRejectedRuntimeStopped extends DragStartResult {
+  const DragRejectedRuntimeStopped();
+}
+
+final class DragRejectedDisposed extends DragStartResult {
+  const DragRejectedDisposed();
+}
+
+final class DragRejectedViewportUnbound extends DragStartResult {
+  const DragRejectedViewportUnbound();
+}
+
+final class DragRejectedAlreadyDragging extends DragStartResult {
+  const DragRejectedAlreadyDragging();
+}
+
+final class DragRejectedPaused extends DragStartResult {
+  const DragRejectedPaused();
+}
+
+/// Result of a manual interaction offer (v24.22 §6, v24.18 P2-3).
+///
+/// A sealed class with ten final subtypes and ten named factories, so consumers
+/// switch exhaustively on the type. The ten factories split as: started 1 +
+/// runtime lifecycle rejections 2 + director domain rejections 3 + preparation
+/// rejections 3 + commit data-integrity rejection 1. (The director's own
+/// rejection mapping has seven entries — do not confuse the two counts.)
+sealed class InteractionOfferResult {
+  const InteractionOfferResult();
+
+  factory InteractionOfferResult.started() = Started;
+  factory InteractionOfferResult.rejectedRuntimeStopped() = RejectedRuntimeStopped;
+  factory InteractionOfferResult.rejectedDisposed() = RejectedDisposed;
+  factory InteractionOfferResult.rejectedViewportUnbound() = RejectedViewportUnbound;
+  factory InteractionOfferResult.rejectedDragInProgress() = RejectedDragInProgress;
+  factory InteractionOfferResult.rejectedPaused() = RejectedPaused;
+  factory InteractionOfferResult.rejectedPreparationFailed() = RejectedPreparationFailed;
+  factory InteractionOfferResult.rejectedTargetFailed() = RejectedTargetFailed;
+  factory InteractionOfferResult.rejectedPreparedInconsistent() = RejectedPreparedInconsistent;
+  factory InteractionOfferResult.rejectedPreparedInvalid() = RejectedPreparedInvalid;
+}
+
+final class Started extends InteractionOfferResult {
+  const Started();
+}
+
+final class RejectedRuntimeStopped extends InteractionOfferResult {
+  const RejectedRuntimeStopped();
+}
+
+final class RejectedDisposed extends InteractionOfferResult {
+  const RejectedDisposed();
+}
+
+final class RejectedViewportUnbound extends InteractionOfferResult {
+  const RejectedViewportUnbound();
+}
+
+final class RejectedDragInProgress extends InteractionOfferResult {
+  const RejectedDragInProgress();
+}
+
+final class RejectedPaused extends InteractionOfferResult {
+  const RejectedPaused();
+}
+
+/// Preparation could not generate a proposal.
+final class RejectedPreparationFailed extends InteractionOfferResult {
+  const RejectedPreparationFailed();
+}
+
+/// Preparation could not compute a legal receiver / target.
+final class RejectedTargetFailed extends InteractionOfferResult {
+  const RejectedTargetFailed();
+}
+
+/// Preparation's own self-check found the prepared data inconsistent.
+final class RejectedPreparedInconsistent extends InteractionOfferResult {
+  const RejectedPreparedInconsistent();
+}
+
+/// The commit-time integrity check rejected the prepared data.
+final class RejectedPreparedInvalid extends InteractionOfferResult {
+  const RejectedPreparedInvalid();
+}
+
 class MascotRuntime {
-  MascotRuntime({
-    required this.world,
+  /// Production constructor (v24.22 §6, v24.5 P2-4).
+  ///
+  /// Takes only an immutable [MascotWorldConfig] and autonomy preferences. The
+  /// world, adapter, clock, publisher, time source, random source and epoch are
+  /// all built here, so no caller keeps a reference it could mutate the runtime
+  /// through. There is deliberately no `planner` parameter: production always
+  /// uses [planMascotBehavior].
+  MascotRuntime({required MascotWorldConfig config, MascotAutonomyPrefs prefs = const MascotAutonomyPrefs()})
+    : this._(
+        config: config,
+        prefs: prefs,
+        clock: null,
+        publisher: null,
+        planner: planMascotBehavior,
+        nowMs: null,
+        random: null,
+        runtimeEpoch: null,
+      );
+
+  /// Test-only constructor (v24.22 §6, v24.5 P2-4): the only place a fake
+  /// clock / publisher, a custom planner, a time source, a random source or an
+  /// explicit epoch can be injected.
+  ///
+  /// `@visibleForTesting` is a static-analysis convention, not a runtime access
+  /// control — production code must have no call site here.
+  @visibleForTesting
+  MascotRuntime.forTest({
+    required MascotWorldConfig config,
+    MascotAutonomyPrefs prefs = const MascotAutonomyPrefs(),
     MascotRuntimeClock? clock,
     MascotSnapshotPublisher? publisher,
-    MascotWorkStateAdapter? adapter,
-    MascotAutonomyPrefs prefs = const MascotAutonomyPrefs(),
     MascotPlanner? planner,
     MascotNowMs? nowMs,
     math.Random? random,
     int? runtimeEpoch,
+  }) : this._(
+         config: config,
+         prefs: prefs,
+         clock: clock,
+         publisher: publisher,
+         planner: planner ?? planMascotBehavior,
+         nowMs: nowMs,
+         random: random,
+         runtimeEpoch: runtimeEpoch,
+       );
+
+  MascotRuntime._({
+    required MascotWorldConfig config,
+    required MascotAutonomyPrefs prefs,
+    required MascotRuntimeClock? clock,
+    required MascotSnapshotPublisher? publisher,
+    required MascotPlanner planner,
+    required MascotNowMs? nowMs,
+    required math.Random? random,
+    required int? runtimeEpoch,
   }) : _now = nowMs ?? mascotWallClockMs,
-       _epoch = runtimeEpoch ?? _newEpoch(),
-       adapter = adapter ?? MascotWorkStateAdapter() {
+       _epoch = runtimeEpoch ?? _newEpoch() {
+    // The runtime owns every collaborator: the world is rebuilt from the
+    // immutable config, the adapter is created here, and the clock/publisher
+    // are either injected by a test or created here.
+    _world = config.buildWorld();
+    _adapter = MascotWorkStateAdapter();
     _clock = clock ?? MascotRuntimeClock(nowMs: _now);
     _publisher = publisher ?? MascotSnapshotPublisher(runtimeEpoch: _epoch);
-    _director = MascotDirector(
-      world: world,
-      prefs: prefs,
-      random: random,
-      planner: planner ?? planMascotBehavior,
-      runtimeEpoch: _epoch,
-    );
+    _director = MascotDirector(world: _world, prefs: prefs, random: random, planner: planner, runtimeEpoch: _epoch);
     _clock.onDue = _onClockDue;
   }
-
-  /// Logical world the director works in. Its `bounds` never change; surface
-  /// geometry arrives as restrictions via [bindViewport].
-  final MascotWorld world;
-
-  /// Business-state adapter (workSeq owner).
-  final MascotWorkStateAdapter adapter;
 
   final MascotNowMs _now;
   final int _epoch;
 
+  late final MascotWorld _world;
+  late final MascotWorkStateAdapter _adapter;
   late final MascotRuntimeClock _clock;
   late final MascotSnapshotPublisher _publisher;
   late final MascotDirector _director;
@@ -81,44 +240,88 @@ class MascotRuntime {
 
   bool _running = false;
 
+  /// Irreversible lifetime flag. Once true nothing schedules, publishes or
+  /// changes director state again.
+  bool _disposed = false;
+
   /// Latest real (non-transient) work state, re-applied after a reaction.
   MascotWorkState? _realWork;
 
   /// Deadline of the transient reaction currently showing, if any.
   int? _signalUntilMs;
 
-  int get runtimeEpoch => _epoch;
-  MascotRuntimeClock get clock => _clock;
-  MascotSnapshotPublisher get publisher => _publisher;
-  MascotDirector get director => _director;
+  /// Strictly monotonic drag generation counter. A candidate generation is
+  /// consumed the moment it is produced — a failed commit does NOT roll it back
+  /// — so a late callback from an old gesture can never match a new transaction.
+  int _nextDragGeneration = 0;
+
+  // -- read-only queries (no mutable internals are exposed) -----------------
+
   MascotViewport? get viewport => _viewport;
   bool get isRunning => _running;
-  MascotBusinessContext get businessContext => adapter.context;
+  MascotBusinessContext get businessContext => _adapter.context;
   MascotSnapshot? get lastSnapshot => _publisher.last;
+
+  /// Controlled query: is a pair interaction running?
+  bool get hasActiveInteraction => _director.hasActiveInteraction;
+
+  /// Controlled query: the actor's current logical position.
+  Offset actorLogicalPosition(MascotActorId id) => _director.actor(id).position;
+
+  /// Controlled query: the actor's in-flight move, if any.
+  MascotMovementSpec? actorMovement(MascotActorId id) => _director.actor(id).movement;
 
   // -- lifecycle ------------------------------------------------------------
 
   /// Arms the clock and publishes the first snapshot.
   void start() {
-    if (_running) return;
+    // A disposed runtime never starts again: the lifetime is over for good.
+    if (_disposed || _running) return;
     _running = true;
     tickNow();
   }
 
   /// Stops scheduling but keeps state (surface hidden, app backgrounded).
+  /// Restartable — unlike [dispose].
   void stop() {
+    if (_disposed || !_running) return;
+    // An active drag transaction must not survive a stop, otherwise a later
+    // start would be refused by the stale transaction and the old token would
+    // still look valid. Rolls back to the start position, sets no gate.
+    _director.terminateDragForLifecycle(reason: DragTerminationReason.stop);
     _running = false;
-    _clock.scheduleAt(null);
+    _armClockAt(null);
   }
 
+  /// Irreversible teardown. Idempotent: a second call is a no-op.
   void dispose() {
-    stop();
+    if (_disposed) return;
+    _disposed = true;
+    _director.terminateDragForLifecycle(reason: DragTerminationReason.dispose);
+    // Done here rather than through the public stop(), which is a no-op once
+    // disposed — otherwise a running runtime would report isRunning == true
+    // after disposal.
+    _running = false;
     _clock.dispose();
+    _publisher.clearListeners();
   }
 
-  void addListener(void Function(MascotSnapshot) fn) => _publisher.addListener(fn);
+  void addListener(void Function(MascotSnapshot) fn) {
+    if (_disposed) return;
+    _publisher.addListener(fn);
+  }
 
-  void removeListener(void Function(MascotSnapshot) fn) => _publisher.removeListener(fn);
+  void removeListener(void Function(MascotSnapshot) fn) {
+    if (_disposed) return;
+    _publisher.removeListener(fn);
+  }
+
+  /// The single throat for every clock operation (v24.22 §6, v24.1 P2-1).
+  /// The disposal guard sits first so no path can re-arm a dead runtime.
+  void _armClockAt(int? dueMs) {
+    if (_disposed) return;
+    _clock.scheduleAt(dueMs);
+  }
 
   // -- surface binding ------------------------------------------------------
 
@@ -130,6 +333,7 @@ class MascotRuntime {
   /// ordinary obstacles — that would expand the actor twice), then let the
   /// director clamp/resolve everyone without resetting identity or behaviour.
   void bindViewport(MascotViewport? next) {
+    if (_disposed) return;
     // Unbind: the surface goes away — display-only, and *nothing else*.
     //
     // Review P1-1 (round 4): the previous version also switched the world back
@@ -143,7 +347,22 @@ class MascotRuntime {
     if (next == null) {
       _viewport = null;
       _director.setViewport(null);
-      world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(const []));
+      _world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(const []));
+      // Read the flag BEFORE terminating: the transaction is gone afterwards.
+      final terminatedDrag = _director.dragSessionActive;
+      if (terminatedDrag) {
+        _director.terminateDragForLifecycle(reason: DragTerminationReason.lease);
+      }
+      // Three-way scheduling (v24.22 §4.3): `scheduleAt` cancels first, so a
+      // running runtime with no active drag must not touch the clock at all —
+      // that would cancel a live ETA timer.
+      if (!_running || _director.prefs.paused) {
+        _armClockAt(null);
+      } else if (terminatedDrag) {
+        // Releasing the drag lock needs one wake-up, otherwise nothing would
+        // ever schedule planning again.
+        _armClockAt(_now());
+      }
       return;
     }
 
@@ -157,13 +376,20 @@ class MascotRuntime {
     _director.setViewport(next);
 
     // Always (re)apply restrictions: an unbind cleared them.
-    world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(next.forbiddenLogical()));
+    _world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(next.forbiddenLogical()));
+
+    // A genuine geometry change invalidates the drag transaction first — its
+    // last accepted position belongs to the old mapping.
+    final geometryChanged = !firstBind && !sameGeometry;
+    if (geometryChanged) {
+      _director.terminateDragForLifecycle(reason: DragTerminationReason.lease);
+    }
 
     // Interrupt only on a genuine geometry change:
     //   first bind                → no
     //   identical geometry rebind → no
     //   different geometry (even after an unbind, or direct swap) → yes
-    _director.applySurfaceChange(_now(), interruptInteraction: !firstBind && !sameGeometry);
+    _director.applySurfaceChange(_now(), interruptInteraction: geometryChanged);
     _requestTick();
   }
 
@@ -171,8 +397,11 @@ class MascotRuntime {
 
   /// Feeds a fresh [PetState]; no-op when nothing semantic changed.
   void applyPetState(PetState next) {
-    final adapted = adapter.adapt(next);
+    final adapted = _adapter.adapt(next);
     if (adapted == null) return;
+    // After disposal the adapter cache update above is the ONLY write that
+    // still happens: no tick, no publish, no reschedule.
+    if (_disposed) return;
     _realWork = adapted;
     // A busy phase must win immediately; otherwise keep a running reaction
     // until its deadline and re-apply this state afterwards.
@@ -194,6 +423,7 @@ class MascotRuntime {
 
   /// Applies a work state directly (tests, overlay actions, manual probes).
   bool applyWork(MascotWorkState next) {
+    if (_disposed) return false;
     final accepted = _director.applyWork(next, nowMs: _now());
     if (!accepted) return false;
     _realWork = next;
@@ -208,64 +438,176 @@ class MascotRuntime {
   /// adapter): done/failed/stopped/approval-waiting. Touch/drag are handled by
   /// the gesture methods directly.
   void applySignal(MascotSignal signal) {
+    if (_disposed) return;
     final phase = _phaseForSignal(signal.kind);
     if (phase == null) return;
     if (!_director.applyWork(
       MascotWorkState(phase: phase, sequence: _nextSeq()),
       nowMs: _now(),
-    ))
+    )) {
       return;
+    }
     _signalUntilMs = _now() + _durationForSignal(signal.kind);
     _requestTick();
   }
 
   void setPaused(bool paused) {
+    if (_disposed) return;
     _director.setPaused(paused, nowMs: _now());
     if (paused) {
-      _clock.scheduleAt(null);
+      _armClockAt(null);
     } else {
       _requestTick();
     }
   }
 
+  // -- interaction offer ----------------------------------------------------
+
+  /// The one production entry for starting a pair interaction by hand
+  /// (v24.22 §6).
+  ///
+  /// Rejection order is fixed: disposed → stopped → viewport → drag in
+  /// progress → paused. The last three are director domain state, read through
+  /// [MascotDirector.validateInteractionOffer] — the runtime never reads the
+  /// director's private fields.
+  InteractionOfferResult offerPairInteraction({required MascotActorId initiatorId, required String actionId}) {
+    if (_disposed) return InteractionOfferResult.rejectedDisposed();
+    if (!_running) return InteractionOfferResult.rejectedRuntimeStopped();
+    final domain = _director.validateInteractionOffer();
+    if (domain != null) return _mapOfferDomain(domain);
+
+    // Manual path: capture the time once, and hand the same value to
+    // preparation so it shares this tick's time base.
+    final now = _now();
+    final preparation = _director.prepareOffer(initiatorId: initiatorId, actionId: actionId, nowMs: now);
+    if (preparation is DirectorOfferPreparationRejected) {
+      // Preparation failed: map it and return immediately — no commit, no
+      // state change of any kind.
+      return switch (preparation.reason) {
+        DirectorOfferPreparationRejection.proposalGenerationFailed =>
+          InteractionOfferResult.rejectedPreparationFailed(),
+        DirectorOfferPreparationRejection.targetComputationFailed => InteractionOfferResult.rejectedTargetFailed(),
+        DirectorOfferPreparationRejection.preparedDataInconsistent =>
+          InteractionOfferResult.rejectedPreparedInconsistent(),
+      };
+    }
+    final prepared = (preparation as DirectorOfferPrepared).prepared;
+    final committed = _director.commitInteractionOffer(prepared: prepared);
+    return switch (committed) {
+      // Success: one synchronous tick registers zero-distance arrivals, then
+      // publishes and re-arms.
+      DirectorOfferCommitted() => _afterManualCommit(),
+      DirectorOfferCommitRejected(:final rejection) => switch (rejection) {
+        DirectorOfferDomainRejected(:final reason) => _mapOfferDomain(reason),
+        DirectorOfferPreparedDataInvalid() => InteractionOfferResult.rejectedPreparedInvalid(),
+      },
+    };
+  }
+
+  InteractionOfferResult _afterManualCommit() {
+    tickNow();
+    return InteractionOfferResult.started();
+  }
+
+  InteractionOfferResult _mapOfferDomain(DirectorOfferRejection reason) => switch (reason) {
+    DirectorOfferRejection.viewportUnbound => InteractionOfferResult.rejectedViewportUnbound(),
+    DirectorOfferRejection.dragInProgress => InteractionOfferResult.rejectedDragInProgress(),
+    DirectorOfferRejection.paused => InteractionOfferResult.rejectedPaused(),
+  };
+
+  /// Stops a running interaction (v24.22 §6).
+  ///
+  /// May publish the final snapshot straight through the publisher — it must
+  /// NOT go through [tickNow], which would run a director tick and could
+  /// restart the clock.
+  bool stopInteraction() {
+    if (_disposed) return false;
+    if (!_director.stopInteraction(_now())) return false;
+    _publisher.publish(_director.snapshot(_now()), force: true);
+    _schedule();
+    return true;
+  }
+
   // -- gestures (surface px in, logical state out) --------------------------
 
   void handleTap(MascotActorId id) {
+    if (_disposed) return;
     final now = _now();
     _director.resolveTo(now);
     _director.stampAction(id, now);
     _requestTick();
   }
 
-  void handleDragStart(MascotActorId id) {
-    final now = _now();
-    _director.resolveTo(now);
-    _director.stopActor(id, _director.actor(id).position);
-    _requestTick();
+  /// Starts a drag transaction (v24.22 §4.4).
+  ///
+  /// Order: disposed → stopped → director domain pre-check → candidate
+  /// generation (consumed immediately, no token yet) → commit → only then a
+  /// real token. A failed commit therefore leaves no token and no transaction,
+  /// and the generation counter does not roll back.
+  DragStartResult handleDragStart(MascotActorId id) {
+    if (_disposed) return const DragRejectedDisposed();
+    if (!_running) return const DragRejectedRuntimeStopped();
+    final domain = _director.validateDragStart();
+    if (domain != null) return _mapDragDomain(domain);
+
+    final candidate = ++_nextDragGeneration;
+    final committed = _director.commitDragStart(generation: candidate, actorId: id, nowMs: _now());
+    return switch (committed) {
+      DirectorDragStartCommitted(:final generation) => DragStarted(
+        DragToken._(runtimeEpoch: _epoch, generation: generation),
+      ),
+      // A refused second commit keeps the first transaction intact.
+      DirectorDragStartCommitRejected(:final reason) => _mapDragDomain(reason),
+    };
   }
 
-  void handleDragUpdate(MascotActorId id, Offset surfacePx) {
+  DragStartResult _mapDragDomain(DirectorDragStartRejection reason) => switch (reason) {
+    DirectorDragStartRejection.viewportUnbound => const DragRejectedViewportUnbound(),
+    DirectorDragStartRejection.alreadyDragging => const DragRejectedAlreadyDragging(),
+    DirectorDragStartRejection.paused => const DragRejectedPaused(),
+  };
+
+  void handleDragUpdate(DragToken token, Offset surfacePx) {
+    if (_disposed || token.runtimeEpoch != _epoch) return;
     final vp = _viewport;
     if (vp == null) return;
-    _director.stopActor(id, vp.toLogical(surfacePx));
-    _requestTick();
+    if (!_director.dragUpdate(generation: token.generation, logical: vp.toLogical(surfacePx))) return;
+    _publishDragSnapshot();
   }
 
-  void handleDragEnd(MascotActorId id, Offset surfacePx) {
+  void handleDragEnd(DragToken token, Offset surfacePx) {
+    if (_disposed || token.runtimeEpoch != _epoch) return;
     final vp = _viewport;
-    final now = _now();
-    if (vp != null) {
-      _director.stopActor(id, vp.toLogical(surfacePx));
-    }
-    _director.stampAction(id, now);
-    _requestTick();
+    if (vp == null) return;
+    _director.dragEnd(generation: token.generation, logical: vp.toLogical(surfacePx), nowMs: _now());
+    _publishDragSnapshot();
+  }
+
+  void handleDragCancel(DragToken token) {
+    if (_disposed || token.runtimeEpoch != _epoch) return;
+    _director.dragCancel(generation: token.generation, nowMs: _now());
+    _publishDragSnapshot();
+  }
+
+  /// Drag positions must reach the stage (v24.22 §4.2, v24.5 P1-2): during a
+  /// drag only `position` changes, and position is deliberately NOT part of the
+  /// publisher's content key (so walking does not publish every frame). Without
+  /// forcing, every drag update would be de-duplicated away and the stage would
+  /// never move.
+  void _publishDragSnapshot() {
+    _publisher.publish(_director.snapshot(_now()), force: true);
+    _schedule();
   }
 
   // -- ticking --------------------------------------------------------------
 
   /// Runs one full tick now, publishes if the decision content changed, and
   /// re-arms the single timer.
-  MascotSnapshot tickNow() {
+  ///
+  /// After disposal this returns the last published snapshot without advancing
+  /// anything; null when nothing was ever published.
+  MascotSnapshot? tickNow() {
+    if (_disposed) return _publisher.last;
     final now = _now();
     _expireTransient(now);
     final raw = _director.tick(now);
@@ -273,6 +615,10 @@ class MascotRuntime {
     _schedule();
     return out;
   }
+
+  /// Test-only manual tick (v24.22 §6): production has no caller.
+  @visibleForTesting
+  void manualTickForTest() => tickNow();
 
   void _onClockDue() {
     if (!_running) return;
@@ -294,33 +640,48 @@ class MascotRuntime {
     );
   }
 
-  /// Earliest instant worth waking for: next behaviour check, nearest ETA,
-  /// end of a performing pair action, or a reaction deadline.
+  /// Earliest instant worth waking for: nearest ETA, end of a performing pair
+  /// action, a reaction deadline, or the next behaviour check.
+  ///
+  /// Business events are never suppressed by the recovery gate (v24.22 §4.6).
+  /// A zero-distance spec (`etaMs == nowMs`) is a real executable event and is
+  /// deliberately NOT filtered out by an `etaMs <= now` test — dropping it would
+  /// leave the session stuck in `approaching` forever.
   int? nextDueMs() {
+    if (_disposed) return null;
     int? due;
     void add(int? t) {
       if (t == null) return;
       if (due == null || t < due!) due = t;
     }
 
-    add(_director.nextCheckMs);
+    // Business events.
     for (final id in MascotActorId.values) {
       add(_director.actor(id).movement?.etaMs);
     }
-    final session = _director.coordinator.session;
-    if (session != null && session.phase == MascotInteractionPhase.performing) {
-      add(session.startedMs + (MascotActions.pairDurationMs[session.actionId] ?? 3200));
-    }
+    add(_director.interactionDeadlineMs());
     add(_signalUntilMs);
+
+    // Autonomous planning: while the gate is valid the deadline governs — the
+    // pre-drag `nextCheckMs` may already be in the past and must not be allowed
+    // to turn into a zero-delay wake-up.
+    final deadline = _director.plannerRecoveryDeadlineMs;
+    final now = _now();
+    if (deadline != null && now < deadline) {
+      add(deadline);
+    } else {
+      add(_director.nextCheckMs);
+    }
     return due;
   }
 
   void _schedule() {
+    if (_disposed) return;
     if (!_running || _director.prefs.paused) {
-      _clock.scheduleAt(null);
+      _armClockAt(null);
       return;
     }
-    _clock.scheduleAt(nextDueMs());
+    _armClockAt(nextDueMs());
   }
 
   // -- signal helpers -------------------------------------------------------
@@ -342,7 +703,7 @@ class MascotRuntime {
   };
 
   /// A business version strictly larger than anything the director has seen.
-  int _nextSeq() => math.max(adapter.nextWorkSeq(), _director.sequence + 1);
+  int _nextSeq() => math.max(_adapter.nextWorkSeq(), _director.sequence + 1);
 
   /// Random positive 62-bit lifetime id (process restart always differs).
   static int _newEpoch() {

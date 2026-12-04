@@ -158,22 +158,67 @@ class MascotInteractionCoordinator {
       left = proposed.a;
       right = proposed.b;
     }
-    final direct = (initiator.position - left).distance + (receiver.position - right).distance;
-    final swapped = (initiator.position - right).distance + (receiver.position - left).distance;
-    final initiatorTarget = direct <= swapped ? left : right;
-    final receiverTarget = direct <= swapped ? right : left;
+    final assigned = assignTargets(
+      initiatorPosition: initiator.position,
+      receiverPosition: receiver.position,
+      spotA: left,
+      spotB: right,
+    );
 
     _session = MascotInteractionSession(
       initiator: initiator.id,
       receiver: receiver.id,
       actionId: actionId,
-      initiatorTarget: initiatorTarget,
-      receiverTarget: receiverTarget,
-      initiatorFacing: MascotFacing.towards(initiatorTarget, receiverTarget),
-      receiverFacing: MascotFacing.towards(receiverTarget, initiatorTarget),
+      initiatorTarget: assigned.initiatorTarget,
+      receiverTarget: assigned.receiverTarget,
+      initiatorFacing: MascotFacing.towards(assigned.initiatorTarget, assigned.receiverTarget),
+      receiverFacing: MascotFacing.towards(assigned.receiverTarget, assigned.initiatorTarget),
       startedMs: nowMs,
       phase: MascotInteractionPhase.approaching,
     );
+    return _session;
+  }
+
+  /// Pure target assignment (v24.22 §2): decides which candidate spot belongs to
+  /// the initiator and which to the receiver, from the two candidate spots and
+  /// the two **already resolved** positions.
+  ///
+  /// Writes nothing and reads no actor state — the caller passes positions in,
+  /// so the preparation stage can use `resolvedPosition(id, nowMs)` instead of
+  /// the actor's stored `position` (which is stale while a move is in flight).
+  /// [begin] and the director's preparation stage share this one implementation,
+  /// so a proposal and a committed session can never disagree about who walks
+  /// where.
+  static ({Offset initiatorTarget, Offset receiverTarget}) assignTargets({
+    required Offset initiatorPosition,
+    required Offset receiverPosition,
+    required Offset spotA,
+    required Offset spotB,
+  }) {
+    final direct = (initiatorPosition - spotA).distance + (receiverPosition - spotB).distance;
+    final swapped = (initiatorPosition - spotB).distance + (receiverPosition - spotA).distance;
+    return direct <= swapped
+        ? (initiatorTarget: spotA, receiverTarget: spotB)
+        : (initiatorTarget: spotB, receiverTarget: spotA);
+  }
+
+  /// Commits a session the director has already prepared and validated
+  /// (v24.22 §2 / §6 G5) — the commit half of the offer pipeline.
+  ///
+  /// This is deliberately NOT a setter: it only ever installs a brand-new
+  /// `approaching` session while none is running, so no caller can swap out or
+  /// rewrite an active interaction through it. It also does **not** re-run the
+  /// target assignment — the prepared session's targets are the single source of
+  /// truth and must arrive already decided, otherwise preparation and commit
+  /// could compute two different answers.
+  ///
+  /// Returns the installed session, or null when the session is not installable.
+  MascotInteractionSession? commitPreparedSession(MascotInteractionSession prepared) {
+    if (prepared.initiator == prepared.receiver) return null;
+    if (!MascotActions.isPair(prepared.actionId)) return null;
+    if (prepared.phase != MascotInteractionPhase.approaching) return null;
+    if (active) return null;
+    _session = prepared;
     return _session;
   }
 

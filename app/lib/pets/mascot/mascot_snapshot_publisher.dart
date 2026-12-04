@@ -24,7 +24,22 @@ class MascotSnapshotPublisher {
   final List<void Function(MascotSnapshot)> _listeners = [];
 
   /// Optional sink for the overlay channel (wired in a later sub-stage).
-  void Function(MascotSnapshot snapshot)? overlayPush;
+  ///
+  /// Private since v24.22 §6 (v24.4 P2-1): registration goes through the
+  /// controlled setter below so a disposed publisher cannot be re-armed.
+  void Function(MascotSnapshot snapshot)? _overlayPush;
+
+  /// Controlled registration of the overlay sink. Writing after disposal is
+  /// refused — a disposed publisher must not be able to retain a new callback.
+  set overlayPush(void Function(MascotSnapshot snapshot)? fn) {
+    if (_disposed) return;
+    _overlayPush = fn;
+  }
+
+  /// This publisher's own lifetime flag (v24.22 §6, v24.3 P2-1). It is NOT the
+  /// runtime's `_disposed`: the publisher cannot read a runtime private field,
+  /// so it has to own the state itself.
+  bool _disposed = false;
 
   int _seq = 0;
   MascotSnapshot? _last;
@@ -36,26 +51,54 @@ class MascotSnapshotPublisher {
   /// The last published snapshot (with its stamped sequence), or null.
   MascotSnapshot? get last => _last;
 
-  void addListener(void Function(MascotSnapshot) fn) => _listeners.add(fn);
+  void addListener(void Function(MascotSnapshot) fn) {
+    if (_disposed) return;
+    _listeners.add(fn);
+  }
 
-  void removeListener(void Function(MascotSnapshot) fn) => _listeners.remove(fn);
+  void removeListener(void Function(MascotSnapshot) fn) {
+    if (_disposed) return;
+    _listeners.remove(fn);
+  }
+
+  /// Disposes this publisher: drops every listener AND the overlay sink, then
+  /// refuses any further registration or publish. Idempotent.
+  ///
+  /// v24.22 §6 (v24.5 P2-1): the sink is cleared by writing the private field
+  /// directly — going through the setter would return early (it checks
+  /// `_disposed`, which is already true here) and leave the callback retained.
+  void clearListeners() {
+    if (_disposed) return;
+    _disposed = true;
+    _listeners.clear();
+    _overlayPush = null;
+  }
 
   /// Publishes [raw] if it differs from the previous one, otherwise returns
   /// the previous snapshot untouched (no counter bump, no fan-out).
   ///
   /// [force] publishes even when the content key is unchanged (used for the
-  /// very first snapshot of a lifetime).
-  MascotSnapshot publish(MascotSnapshot raw, {bool force = false}) {
+  /// very first snapshot of a lifetime, and for drag position updates —
+  /// v24.22 §4.2: position is deliberately not part of [contentKey], so a drag
+  /// that only moves an actor must force the publish to reach the stage).
+  ///
+  /// Returns null once disposed. A listener that disposes the publisher
+  /// mid-fan-out stops the remaining callbacks immediately.
+  MascotSnapshot? publish(MascotSnapshot raw, {bool force = false}) {
+    if (_disposed) return null;
     final key = contentKey(raw);
-    if (!force && _lastKey == key && _last != null) return _last!;
+    if (!force && _lastKey == key && _last != null) return _last;
     _seq += 1;
     final stamped = raw.withVersion(snapshotSeq: _seq, runtimeEpoch: runtimeEpoch);
     _last = stamped;
     _lastKey = key;
     for (final listener in List<void Function(MascotSnapshot)>.of(_listeners)) {
+      // Re-check per callback: a listener may dispose this publisher, and the
+      // already-copied list must not keep delivering after that.
+      if (_disposed) break;
       listener(stamped);
     }
-    overlayPush?.call(stamped);
+    if (!_disposed) _overlayPush?.call(stamped);
     return stamped;
   }
 

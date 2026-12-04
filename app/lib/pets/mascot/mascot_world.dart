@@ -59,6 +59,37 @@ class MascotSurfaceRestrictions {
   final bool usesFootPointSemantics;
 }
 
+/// Immutable geometric configuration a production runtime builds its own
+/// [MascotWorld] from (v24.22 §6; v24.4/v24.5 single-config route).
+///
+/// This is deliberately NOT a world: a production runtime must never receive a
+/// mutable world instance from outside, so the caller hands over a value and the
+/// runtime owns the world it builds. The obstacle list is defensively copied
+/// here, so mutating the caller's original list afterwards can reach neither
+/// this config nor any world built from it.
+class MascotWorldConfig {
+  MascotWorldConfig({required this.bounds, List<Rect> forbidden = const [], this.extent = MascotWorld.defaultExtent})
+    : _forbidden = List<Rect>.unmodifiable(forbidden);
+
+  /// Logical frame of the world. Fixed for the config's lifetime.
+  final Rect bounds;
+
+  /// Initial solid obstacles (legacy MASCOT-01 semantics).
+  final List<Rect> _forbidden;
+
+  /// Unmodifiable view of the initial solid obstacles.
+  List<Rect> get forbidden => _forbidden;
+
+  /// On-screen footprint of one actor in world units.
+  final Size extent;
+
+  /// Builds a fresh world that this config shares no mutable state with.
+  ///
+  /// [MascotWorld] copies the obstacle list again, so two worlds built from the
+  /// same config are independent of each other and of the config.
+  MascotWorld buildWorld() => MascotWorld(bounds: bounds, forbidden: _forbidden, extent: extent);
+}
+
 /// The area two mascots live in. All coordinates are world units — a surface
 /// adapter maps them onto its own canvas before drawing.
 class MascotWorld {
@@ -180,6 +211,98 @@ class MascotWorld {
     if (!bounds.contains(foot.topLeft) || !bounds.contains(foot.bottomRight)) return false;
     for (final f in _obstacles) {
       if (foot.overlaps(f)) return false;
+    }
+    return true;
+  }
+
+  /// True when the **whole segment** [from] → [to] is on legal ground
+  /// (v24.22 §3).
+  ///
+  /// This is a continuous test, never a sampler: a fixed-step sampler can walk
+  /// straight through a thin forbidden strip between two samples, and a missed
+  /// collision is not a "close enough" result — it is a wrong one.
+  ///
+  /// The boundary semantics follow [accepts] exactly, and they differ per mode:
+  ///   * foot-point mode tests the position token with [Rect.contains], so the
+  ///     right/bottom edges are **exclusive**;
+  ///   * legacy obstacle mode tests the footprint with [Rect.overlaps], which is
+  ///     a strict intersection, so **all four** edges are exclusive.
+  ///
+  /// Touching an edge exactly is therefore legal in both modes, and crossing it
+  /// is not.
+  bool acceptsSegment(Offset from, Offset to) {
+    if (_footPointSemantics) {
+      // The position token must stay inside bounds and out of every
+      // pre-expanded foot-blocked rect for the entire segment.
+      if (!bounds.contains(from) || !bounds.contains(to)) return false;
+      for (final b in _footBlocked) {
+        if (_segmentHits(from, to, b, strictAllEdges: false)) return false;
+      }
+      return true;
+    }
+    // Legacy mode: the actor's whole footprint travels along the segment, which
+    // is the same test as sweeping the obstacles outwards by half the footprint
+    // and testing the centre path against them.
+    final halfW = extent.width / 2;
+    final halfH = extent.height / 2;
+    final allowed = Rect.fromLTRB(bounds.left + halfW, bounds.top + halfH, bounds.right - halfW, bounds.bottom - halfH);
+    if (!allowed.contains(from) || !allowed.contains(to)) return false;
+    for (final f in _obstacles) {
+      final expanded = Rect.fromLTRB(f.left - halfW, f.top - halfH, f.right + halfW, f.bottom + halfH);
+      // Footprint-vs-obstacle overlap is a strict intersection, so all four
+      // edges of the expanded rect are exclusive here.
+      if (_segmentHits(from, to, expanded, strictAllEdges: true)) return false;
+    }
+    return true;
+  }
+
+  /// Continuous segment-vs-rect intersection test (no sampling).
+  ///
+  /// With [strictAllEdges] the rect behaves as the open set
+  /// `(left, right) × (top, bottom)` (matching [Rect.overlaps]); otherwise it
+  /// behaves as `[left, right) × [top, bottom)` (matching [Rect.contains]).
+  bool _segmentHits(Offset from, Offset to, Rect r, {required bool strictAllEdges}) {
+    final dx = to.dx - from.dx;
+    final dy = to.dy - from.dy;
+
+    // Liang–Barsky against the CLOSED rect first: this narrows the parameter
+    // range to the part of the segment that can possibly be inside.
+    var tMin = 0.0;
+    var tMax = 1.0;
+    bool clip(double p, double q) {
+      if (p == 0) return q >= 0; // parallel to this edge and outside it
+      final t = q / p;
+      if (p < 0) {
+        if (t > tMax) return false;
+        if (t > tMin) tMin = t;
+      } else {
+        if (t < tMin) return false;
+        if (t < tMax) tMax = t;
+      }
+      return true;
+    }
+
+    if (!clip(-dx, from.dx - r.left)) return false;
+    if (!clip(dx, r.right - from.dx)) return false;
+    if (!clip(-dy, from.dy - r.top)) return false;
+    if (!clip(dy, r.bottom - from.dy)) return false;
+    if (tMin > tMax) return false;
+
+    // Degenerate overlap (the segment only touches the closed rect at one
+    // point): ask the rect itself, with the semantics of the current mode.
+    if (tMin == tMax) {
+      final p = Offset(from.dx + dx * tMin, from.dy + dy * tMin);
+      return strictAllEdges ? p.dx > r.left && p.dx < r.right && p.dy > r.top && p.dy < r.bottom : r.contains(p);
+    }
+
+    // A non-degenerate stretch of the segment lies inside the closed rect. It
+    // misses the exclusive edges only when the whole stretch sits exactly on
+    // one of them, which requires the segment to be parallel to that edge.
+    if (dx == 0) {
+      if (strictAllEdges ? (from.dx <= r.left || from.dx >= r.right) : from.dx >= r.right) return false;
+    }
+    if (dy == 0) {
+      if (strictAllEdges ? (from.dy <= r.top || from.dy >= r.bottom) : from.dy >= r.bottom) return false;
     }
     return true;
   }
@@ -374,6 +497,49 @@ class MascotWorld {
       facingB: MascotFacing.towards(spotB, spotA),
     );
   }
+}
+
+/// Read-only window onto a [MascotWorld] for the behaviour planner
+/// (v24.22 §6; v24.5 P2-2).
+///
+/// The planner may query geometry and ask for proposals, but it cannot mutate
+/// the world: [MascotWorld.applySurfaceRestrictions] and every other mutator
+/// are simply not reachable through this type. The wrapped world is private and
+/// this type is not a [MascotWorld], so a cast cannot recover the real world
+/// either — "read-only view" is enforced by the type, not by convention.
+class MascotWorldView {
+  const MascotWorldView(this._world);
+
+  final MascotWorld _world;
+
+  /// Where actors may stand.
+  Rect get bounds => _world.bounds;
+
+  /// On-screen footprint of one actor in world units.
+  Size get extent => _world.extent;
+
+  /// The single legality authority (see [MascotWorld.accepts]).
+  bool accepts(Offset position) => _world.accepts(position);
+
+  /// The actor's footprint rectangle at [position].
+  Rect footprintAt(Offset position) => _world.footprintAt(position);
+
+  /// Pulls [position] back inside the bounds.
+  Offset clamp(Offset position) => _world.clamp(position);
+
+  /// Closest legal position to [p], or null when none exists.
+  Offset? nearestWalkable(Offset p) => _world.nearestWalkable(p);
+
+  /// A random walkable target, or null when the world admits none.
+  Offset? proposeTarget(math.Random random, {Offset? near, double radius = 160}) =>
+      _world.proposeTarget(random, near: near, radius: radius);
+
+  /// Distance between two actors (center to center).
+  double distance(Offset a, Offset b) => _world.distance(a, b);
+
+  /// Logic-side meeting proposal for two actors.
+  ({Offset a, Offset b, MascotFacing facingA, MascotFacing facingB})? meetingSpots(Offset pa, Offset pb) =>
+      _world.meetingSpots(pa, pb);
 }
 
 /// Insets + forbidden rects of a surface, kept as plain values so the pure

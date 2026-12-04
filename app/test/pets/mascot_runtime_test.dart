@@ -6,6 +6,7 @@ import 'package:dsh_app/pets/mascot/mascot_behavior.dart';
 import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_clock.dart';
+import 'package:dsh_app/pets/mascot/mascot_snapshot_publisher.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
 import 'package:dsh_app/pets/mascot/mascot_world.dart';
@@ -24,6 +25,12 @@ class _FakeTimer implements MascotTimer {
 class _ClockHarness {
   int now = 1000;
   final List<_FakeTimer> timers = [];
+
+  /// 测试自持的 Fake Clock / Fake Publisher 引用（v24.22 §6：Runtime 不再
+  /// 暴露 clock / publisher Getter，调度与发布计数由测试自己持有）。
+  late MascotRuntimeClock clock;
+  late MascotSnapshotPublisher publisher;
+
   MascotTimer call(Duration delay, void Function() fire) {
     final t = _FakeTimer(delay, fire);
     timers.add(t);
@@ -36,13 +43,20 @@ class _ClockHarness {
 /// 测试默认不产生自主决策，避免随机行为干扰断言。
 MascotBehaviorPlan _noPlan(MascotBehaviorContext ctx) => const MascotBehaviorPlan(decisions: [], nextCheckMs: null);
 
+/// 每个测试 Runtime 用一个互不相同的显式 epoch：注入的 Fake Publisher 必须
+/// 与 Runtime 内部 epoch 一致，而"两个实例 epoch 不同"的断言也需要可区分的值。
+int _testEpochSeed = 1000;
+
 MascotRuntime _runtime(_ClockHarness harness, {int? epoch, MascotPlanner? planner}) {
-  final clock = MascotRuntimeClock(nowMs: () => harness.now, timerFactory: harness.call);
-  return MascotRuntime(
-    world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
-    clock: clock,
+  final effectiveEpoch = epoch ?? ++_testEpochSeed;
+  harness.clock = MascotRuntimeClock(nowMs: () => harness.now, timerFactory: harness.call);
+  harness.publisher = MascotSnapshotPublisher(runtimeEpoch: effectiveEpoch);
+  return MascotRuntime.forTest(
+    config: MascotWorldConfig(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
+    clock: harness.clock,
+    publisher: harness.publisher,
     nowMs: () => harness.now,
-    runtimeEpoch: epoch,
+    runtimeEpoch: effectiveEpoch,
     planner: planner ?? _noPlan,
   );
 }
@@ -66,10 +80,10 @@ void main() {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      final first = runtime.publisher.snapshotSeq;
+      final first = h.publisher.snapshotSeq;
       runtime.tickNow();
       runtime.tickNow();
-      expect(runtime.publisher.snapshotSeq, first, reason: '没有决策变化就不该有新快照');
+      expect(h.publisher.snapshotSeq, first, reason: '没有决策变化就不该有新快照');
       runtime.dispose();
     });
 
@@ -77,9 +91,9 @@ void main() {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      final before = runtime.publisher.snapshotSeq;
+      final before = h.publisher.snapshotSeq;
       expect(runtime.applyWork(const MascotWorkState(phase: MascotWorkPhase.working, sequence: 1)), isTrue);
-      expect(runtime.publisher.snapshotSeq, greaterThan(before));
+      expect(h.publisher.snapshotSeq, greaterThan(before));
       expect(runtime.lastSnapshot!.workSeq, 1);
       runtime.dispose();
     });
@@ -97,7 +111,9 @@ void main() {
     test('两个 Runtime 的 epoch 不同（生命周期可区分）', () {
       final a = _runtime(_ClockHarness());
       final b = _runtime(_ClockHarness());
-      expect(a.runtimeEpoch, isNot(b.runtimeEpoch));
+      a.start();
+      b.start();
+      expect(a.lastSnapshot!.runtimeEpoch, isNot(b.lastSnapshot!.runtimeEpoch));
       a.dispose();
       b.dispose();
     });
@@ -109,7 +125,7 @@ void main() {
       final runtime = _runtime(h);
       runtime.start();
       runtime.setPaused(true);
-      expect(runtime.clock.isArmed, isFalse, reason: '暂停后必须完全静止');
+      expect(h.clock.isArmed, isFalse, reason: '暂停后必须完全静止');
       runtime.dispose();
     });
 
@@ -129,7 +145,7 @@ void main() {
       final runtime = _runtime(h);
       runtime.start();
       runtime.stop();
-      expect(runtime.clock.isArmed, isFalse);
+      expect(h.clock.isArmed, isFalse);
       runtime.start();
       expect(runtime.isRunning, isTrue);
       runtime.dispose();
@@ -151,8 +167,10 @@ void main() {
       expect(vp, isNotNull);
       runtime.bindViewport(vp);
       expect(runtime.viewport, same(vp));
-      expect(runtime.world.usesFootPointSemantics, isTrue);
-      expect(runtime.world.footBlocked, isNotEmpty);
+      // v24.22 §6：Runtime 不再暴露 world。foot-point 语义与禁区注入改由受控面
+      // 证明——绑定后的 viewport 确实带禁区（obstacle 语义下逻辑 (0,0) 会被推成
+      // (28,36)，foot-point 语义下则合法，由下方解绑用例的位置断言覆盖）。
+      expect(vp.forbiddenLogical(), isNotEmpty);
       runtime.dispose();
     });
 
@@ -162,9 +180,9 @@ void main() {
       runtime.start();
       runtime.applyWork(const MascotWorkState(phase: MascotWorkPhase.thinking, sequence: 2));
       runtime.bindViewport(null);
-      // 解绑只清限制，不切换世界语义：脚点语义保留，禁入区清空（复审 P1-1 第四轮）。
-      expect(runtime.world.usesFootPointSemantics, isTrue);
-      expect(runtime.world.footBlocked, isEmpty);
+      // 解绑只清限制、不切换世界语义（复审 P1-1 第四轮）：无表面可查，业务状态
+      // 与角色坐标都不得被改动。
+      expect(runtime.viewport, isNull);
       expect(runtime.lastSnapshot!.work.phase, MascotWorkPhase.thinking, reason: '表面变化不得重置业务状态');
       runtime.dispose();
     });
@@ -177,7 +195,7 @@ void main() {
       final a = container.read(mascotRuntimeProvider);
       final b = container.read(mascotRuntimeProvider);
       expect(identical(a, b), isTrue);
-      expect(identical(a.director, b.director), isTrue, reason: '页面重建不得新建行为脑');
+      expect(identical(a, b), isTrue, reason: '页面重建不得新建行为脑');
     });
 
     test('双角色开关默认关闭（D1）', () {
@@ -188,18 +206,22 @@ void main() {
   });
 
   group('复审 P1-1：解绑与重复绑定不得打断互动', () {
+    MascotViewport surface() => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+      physicalBounds: const Rect.fromLTRB(0, 0, 1600, 400),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    // v24.22 §6：未绑定 viewport 时 offer 必须拒绝，因此 Runtime 集成测试改为
+    // 先绑合法表面再走正常 offer 入口（"绑定前建会话"语义迁到 director 纯逻辑测试）。
     MascotRuntime runtimeWithSession(_ClockHarness h) {
       final runtime = _runtime(h);
+      runtime.bindViewport(surface());
       runtime.start();
-      final session = runtime.director.coordinator.begin(
-        initiator: runtime.director.actor(MascotActorId.b),
-        receiver: runtime.director.actor(MascotActorId.a),
-        actionId: MascotActions.pairGreeting,
-        world: runtime.world,
-        nowMs: h.now,
-      );
-      expect(session, isNotNull);
-      expect(runtime.director.coordinator.active, isTrue);
+      final result = runtime.offerPairInteraction(initiatorId: MascotActorId.b, actionId: MascotActions.pairGreeting);
+      expect(result, isA<Started>(), reason: '已绑定合法表面时手动 offer 必须成功');
+      expect(runtime.hasActiveInteraction, isTrue);
       return runtime;
     }
 
@@ -208,7 +230,7 @@ void main() {
       final runtime = runtimeWithSession(h);
       runtime.bindViewport(null);
       expect(runtime.viewport, isNull);
-      expect(runtime.director.coordinator.active, isTrue, reason: '解绑不得中断互动');
+      expect(runtime.hasActiveInteraction, isTrue, reason: '解绑不得中断互动');
       runtime.dispose();
     });
 
@@ -225,20 +247,10 @@ void main() {
       final viewport = make();
       runtime.bindViewport(viewport);
       // 用该表面的合法会面点开会话，确保后续断言只考察"重复绑定"本身。
-      final session = runtime.director.coordinator.begin(
-        initiator: runtime.director.actor(MascotActorId.b),
-        receiver: runtime.director.actor(MascotActorId.a),
-        actionId: MascotActions.pairGreeting,
-        world: runtime.world,
-        nowMs: h.now,
-        spots: viewport.meetingSpotsFor(
-          runtime.director.actor(MascotActorId.a).position,
-          runtime.director.actor(MascotActorId.b).position,
-        ),
-      );
-      expect(session, isNotNull);
+      final result = runtime.offerPairInteraction(initiatorId: MascotActorId.b, actionId: MascotActions.pairGreeting);
+      expect(result, isA<Started>());
       runtime.bindViewport(make());
-      expect(runtime.director.coordinator.active, isTrue, reason: '等价几何重复绑定不得中断');
+      expect(runtime.hasActiveInteraction, isTrue, reason: '等价几何重复绑定不得中断');
       runtime.dispose();
     });
   });
@@ -247,8 +259,8 @@ void main() {
     test('忙碌中断时位置等于事件时刻的解析位置，而非上次采样', () {
       final h = _ClockHarness();
       var move = true;
-      final runtime = MascotRuntime(
-        world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
+      final runtime = MascotRuntime.forTest(
+        config: MascotWorldConfig(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
         clock: MascotRuntimeClock(nowMs: () => h.now, timerFactory: h.call),
         nowMs: () => h.now,
         runtimeEpoch: 11,
@@ -267,14 +279,14 @@ void main() {
             : const MascotBehaviorPlan(decisions: [], nextCheckMs: null),
       );
       runtime.start();
-      final spec = runtime.director.actor(MascotActorId.b).movement;
+      final spec = runtime.actorMovement(MascotActorId.b);
       expect(spec, isNotNull);
       move = false;
       // 走到一半时收到忙碌事件。
       h.now = spec!.departMs + (spec.etaMs - spec.departMs) ~/ 2;
       final expected = spec.positionAt(h.now);
       expect(runtime.applyWork(const MascotWorkState(phase: MascotWorkPhase.working, sequence: 3)), isTrue);
-      expect(runtime.director.actor(MascotActorId.b).position, expected, reason: '必须先解析真实落点再中断');
+      expect(runtime.actorLogicalPosition(MascotActorId.b), expected, reason: '必须先解析真实落点再中断');
       runtime.dispose();
     });
   });
@@ -293,44 +305,37 @@ void main() {
       drawHeightPx: 72,
     )!;
 
-    void startLogicSession(MascotRuntime runtime, _ClockHarness h) {
-      final session = runtime.director.coordinator.begin(
-        initiator: runtime.director.actor(MascotActorId.b),
-        receiver: runtime.director.actor(MascotActorId.a),
-        actionId: MascotActions.pairGreeting,
-        world: runtime.world,
-        nowMs: h.now,
-      );
-      expect(session, isNotNull);
-      expect(runtime.director.coordinator.active, isTrue);
+    /// 先绑合法表面、再走正常 offer 入口建会话（v24.22 §6 契约）。
+    void startSessionOn(MascotRuntime runtime, MascotViewport vp) {
+      runtime.bindViewport(vp);
+      final result = runtime.offerPairInteraction(initiatorId: MascotActorId.b, actionId: MascotActions.pairGreeting);
+      expect(result, isA<Started>());
+      expect(runtime.hasActiveInteraction, isTrue);
     }
 
-    test('无 viewport 时的互动：首次绑定合法表面后保留且目标通过 pairFits', () {
+    test('已绑定表面后建会话：目标必须通过当前 Viewport 的 pairFits', () {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      startLogicSession(runtime, h);
-
       final viewport = wide();
-      runtime.bindViewport(viewport);
-      expect(runtime.director.coordinator.active, isTrue, reason: '首次绑定不因几何变化中断');
-      final session = runtime.director.coordinator.session!;
+      startSessionOn(runtime, viewport);
+      final session = runtime.lastSnapshot!.interaction!;
       expect(
         viewport.pairFits(session.initiatorTarget, session.receiverTarget),
         isTrue,
-        reason: '继续运行的互动目标必须通过新 Viewport 的 pairFits',
+        reason: '继续运行的互动目标必须通过当前 Viewport 的 pairFits',
       );
       runtime.dispose();
     });
 
-    test('无 viewport 时的互动：首次绑定不合法表面必须中断', () {
+    test('已绑定表面后建会话：重绑不合法表面必须中断', () {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      startLogicSession(runtime, h);
+      startSessionOn(runtime, wide());
 
       runtime.bindViewport(narrow());
-      expect(runtime.director.coordinator.active, isFalse, reason: '旧目标在新表面上放不下，不得继续');
+      expect(runtime.hasActiveInteraction, isFalse, reason: '旧目标在新表面上放不下，不得继续');
       runtime.dispose();
     });
 
@@ -338,14 +343,12 @@ void main() {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      startLogicSession(runtime, h);
+      startSessionOn(runtime, wide());
 
-      runtime.bindViewport(wide());
-      expect(runtime.director.coordinator.active, isTrue);
       runtime.bindViewport(null);
-      expect(runtime.director.coordinator.active, isTrue, reason: '解绑本身不中断');
+      expect(runtime.hasActiveInteraction, isTrue, reason: '解绑本身不中断');
       runtime.bindViewport(narrow());
-      expect(runtime.director.coordinator.active, isFalse, reason: '不同几何的重绑必须中断');
+      expect(runtime.hasActiveInteraction, isFalse, reason: '不同几何的重绑必须中断');
       runtime.dispose();
     });
 
@@ -353,16 +356,34 @@ void main() {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      startLogicSession(runtime, h);
+      startSessionOn(runtime, wide());
 
-      final first = wide();
-      runtime.bindViewport(first);
       runtime.bindViewport(null);
       final again = wide();
       runtime.bindViewport(again);
-      expect(runtime.director.coordinator.active, isTrue, reason: '完全相同的几何不得误中断');
-      final session = runtime.director.coordinator.session!;
+      expect(runtime.hasActiveInteraction, isTrue, reason: '完全相同的几何不得误中断');
+      final session = runtime.lastSnapshot!.interaction!;
       expect(again.pairFits(session.initiatorTarget, session.receiverTarget), isTrue);
+      runtime.dispose();
+    });
+
+    // M18 Runtime 层（拆分后）：firstBind 分支在【无活动会话】时的行为。
+    // 原始 M18 要求的"未绑 viewport 但已有会话 → 首次绑定不中断"在 v24.22 契约下
+    // 不可达（offer 在 viewport 为 null 时必须拒绝，而 firstBind 又要求此前从未绑定）。
+    // 该语义由 mascot_director_test 的 Director 层等价覆盖承担。
+    test('首次绑定 viewport（无活动会话）：firstBind 分支不发生不必要中断', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      runtime.start();
+      final beforeA = runtime.actorLogicalPosition(MascotActorId.a);
+      final beforeB = runtime.actorLogicalPosition(MascotActorId.b);
+      expect(runtime.hasActiveInteraction, isFalse);
+
+      runtime.bindViewport(wide());
+      expect(runtime.viewport, isNotNull, reason: '首次绑定必须生效');
+      expect(runtime.hasActiveInteraction, isFalse, reason: '无会话时首次绑定不产生中断');
+      expect(runtime.actorLogicalPosition(MascotActorId.a), beforeA, reason: '首次绑定不得重定位角色');
+      expect(runtime.actorLogicalPosition(MascotActorId.b), beforeB);
       runtime.dispose();
     });
   });
@@ -379,7 +400,8 @@ void main() {
       );
       runtime.start();
       expect(runtime.lastSnapshot!.interaction, isNull);
-      expect(runtime.director.allowPairWithoutViewport, isFalse);
+      // v24.22 §6：allowPairWithoutViewport 不再经 Runtime 暴露，其生产默认 false
+      // 由 mascot_director_test 的纯逻辑用例验证。
       runtime.dispose();
     });
 
@@ -443,16 +465,20 @@ void main() {
       runtime.bindViewport(viewport);
       runtime.start();
       // 逻辑 (0,0) 在脚点语义下合法，但落到 obstacle 语义会被推成 (28,36)。
-      runtime.handleDragEnd(MascotActorId.a, viewport.toSurface(const Offset(0, 0)));
-      final before = runtime.director.actor(MascotActorId.a);
-      expect(before.position, const Offset(0, 0));
+      // v24.22 §4.4：Token 只能由 Runtime 签发，Stage 不得自造。
+      final start = runtime.handleDragStart(MascotActorId.a);
+      expect(start, isA<DragStarted>());
+      runtime.handleDragEnd((start as DragStarted).token, viewport.toSurface(const Offset(0, 0)));
+      final beforePosition = runtime.actorLogicalPosition(MascotActorId.a);
+      final beforeMovement = runtime.actorMovement(MascotActorId.a);
+      final beforeTarget = runtime.lastSnapshot!.actors[MascotActorId.a]!.targetPosition;
+      expect(beforePosition, const Offset(0, 0));
 
       runtime.bindViewport(null);
-      expect(runtime.world.usesFootPointSemantics, isTrue, reason: '解绑只清限制，不切换语义');
-      final after = runtime.director.actor(MascotActorId.a);
-      expect(after.position, before.position, reason: '解绑不得重定位角色');
-      expect(after.movement, before.movement);
-      expect(after.targetPosition, before.targetPosition);
+      expect(runtime.viewport, isNull, reason: '解绑只清限制，不切换语义');
+      expect(runtime.actorLogicalPosition(MascotActorId.a), beforePosition, reason: '解绑不得重定位角色');
+      expect(runtime.actorMovement(MascotActorId.a), beforeMovement);
+      expect(runtime.lastSnapshot!.actors[MascotActorId.a]!.targetPosition, beforeTarget);
       runtime.dispose();
     });
 
@@ -474,14 +500,13 @@ void main() {
       );
       runtime.bindViewport(surface());
       runtime.start();
-      final before = runtime.director.actor(MascotActorId.b);
-      final spec = before.movement;
+      final spec = runtime.actorMovement(MascotActorId.b);
+      final beforePosition = runtime.actorLogicalPosition(MascotActorId.b);
       expect(spec, isNotNull);
 
       runtime.bindViewport(null);
-      final after = runtime.director.actor(MascotActorId.b);
-      expect(after.movement, spec, reason: 'MovementSpec 不得被清空或重建');
-      expect(after.position, before.position, reason: '解绑不得提前 resolve 位置');
+      expect(runtime.actorMovement(MascotActorId.b), spec, reason: 'MovementSpec 不得被清空或重建');
+      expect(runtime.actorLogicalPosition(MascotActorId.b), beforePosition, reason: '解绑不得提前 resolve 位置');
       runtime.dispose();
     });
 
@@ -489,21 +514,15 @@ void main() {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
-      final session = runtime.director.coordinator.begin(
-        initiator: runtime.director.actor(MascotActorId.b),
-        receiver: runtime.director.actor(MascotActorId.a),
-        actionId: MascotActions.pairGreeting,
-        world: runtime.world,
-        nowMs: h.now,
-      );
-      expect(session, isNotNull);
-      final aBefore = runtime.director.actor(MascotActorId.a).position;
-      final bBefore = runtime.director.actor(MascotActorId.b).position;
+      final result = runtime.offerPairInteraction(initiatorId: MascotActorId.b, actionId: MascotActions.pairGreeting);
+      expect(result, isA<Started>());
+      final aBefore = runtime.actorLogicalPosition(MascotActorId.a);
+      final bBefore = runtime.actorLogicalPosition(MascotActorId.b);
 
       runtime.bindViewport(null);
-      expect(runtime.director.coordinator.active, isTrue, reason: '解绑不得中断互动');
-      expect(runtime.director.actor(MascotActorId.a).position, aBefore);
-      expect(runtime.director.actor(MascotActorId.b).position, bBefore);
+      expect(runtime.hasActiveInteraction, isTrue, reason: '解绑不得中断互动');
+      expect(runtime.actorLogicalPosition(MascotActorId.a), aBefore);
+      expect(runtime.actorLogicalPosition(MascotActorId.b), bBefore);
       runtime.dispose();
     });
   });

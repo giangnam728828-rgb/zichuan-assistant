@@ -22,15 +22,18 @@ import 'mascot_interaction.dart';
 ///   * [runtimeEpoch] — random per runtime lifetime; a different epoch makes
 ///     every older snapshot/预告 void at once.
 class MascotSnapshot {
-  const MascotSnapshot({
+  /// Not `const` any more (v24.22 §6, v24.3 P2-2 / v24.4 P2-2): the actor map
+  /// is defensively copied and wrapped unmodifiable at the construction
+  /// boundary, and `Map.unmodifiable` is not a const expression.
+  MascotSnapshot({
     required this.sequence,
     required this.work,
-    required this.actors,
+    required Map<MascotActorId, MascotActor> actors,
     this.interaction,
     required this.capturedMs,
     this.snapshotSeq = 0,
     this.runtimeEpoch = 0,
-  });
+  }) : actors = Map<MascotActorId, MascotActor>.unmodifiable(actors);
 
   /// Latest accepted work-state sequence (business version).
   ///
@@ -38,6 +41,10 @@ class MascotSnapshot {
   /// byte-compatible; [workSeq] is the explicit alias new code should read.
   final int sequence;
   final MascotWorkState work;
+
+  /// Per-actor state. Always an unmodifiable copy: a consumer cannot mutate a
+  /// published snapshot through `lastSnapshot.actors`, and mutating the map the
+  /// producer passed in afterwards cannot reach this snapshot either.
   final Map<MascotActorId, MascotActor> actors;
 
   /// The interaction in progress, if any (approaching/performing only).

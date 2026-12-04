@@ -498,7 +498,177 @@ void main() {
       )!;
       director.setViewport(narrow);
       director.applySurfaceChange(1200);
-      expect(director.coordinator.active, isFalse, reason: '新表面放不下旧目标时必须中断');
+      expect(director.hasActiveInteraction, isFalse, reason: '新表面放不下旧目标时必须中断');
+    });
+  });
+  group('M18 Director 层：活动会话首次几何绑定（拆分覆盖）', () {
+    // M18 原语义"未绑 viewport 但已有会话 → 首次绑定不中断"在 Runtime 公共 API 下
+    // 不可达（offer 在 viewport 为 null 时必须拒绝）。Director 拥有该职责的等价语义：
+    // 几何初始化（interruptInteraction=false）不得错误中断活动会话，且目标须过 pairFits。
+    test('测试专用路径建会话 → 首次 setViewport 不中断且 pairFits 正确', () {
+      final director = _director();
+      director.tick(0);
+      final preparation = director.prepareOffer(
+        initiatorId: MascotActorId.b,
+        actionId: MascotActions.pairGreeting,
+        nowMs: 0,
+      );
+      expect(preparation, isA<DirectorOfferPrepared>(), reason: '测试专用路径允许无 viewport 准备');
+      final committed = director.commitInteractionOffer(prepared: (preparation as DirectorOfferPrepared).prepared);
+      expect(committed, isA<DirectorOfferCommitted>());
+      expect(director.hasActiveInteraction, isTrue);
+
+      final vp = MascotViewport.tryCreateFromRects(
+        logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+        physicalBounds: const Rect.fromLTRB(0, 0, 400, 200),
+        drawWidthPx: 56,
+        drawHeightPx: 72,
+      )!;
+      director.setViewport(vp);
+      director.applySurfaceChange(0, interruptInteraction: false);
+
+      expect(director.hasActiveInteraction, isTrue, reason: '首次几何绑定不得中断活动会话');
+      final session = director.snapshot(0).interaction!;
+      expect(vp.pairFits(session.initiatorTarget, session.receiverTarget), isTrue);
+    });
+  });
+
+  group('静态表现六相映射（v24.22 §4.1，拖拽锁期间）', () {
+    MascotDirector dragLocked() {
+      final director = _director();
+      director.setViewport(
+        MascotViewport.tryCreateFromRects(
+          logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+          physicalBounds: const Rect.fromLTRB(0, 0, 400, 200),
+          drawWidthPx: 56,
+          drawHeightPx: 72,
+        )!,
+      );
+      director.tick(0);
+      final started = director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0);
+      expect(started, isA<DirectorDragStartCommitted>());
+      expect(director.dragSessionActive, isTrue);
+      return director;
+    }
+
+    void expectStatic(
+      MascotWorkPhase phase, {
+      required MascotActorState state,
+      required String actionA,
+      required String actionB,
+    }) {
+      final director = dragLocked();
+      final beforeA = director.actor(MascotActorId.a).position;
+      final beforeB = director.actor(MascotActorId.b).position;
+      expect(director.applyWork(MascotWorkState(phase: phase, sequence: 1), nowMs: 0), isTrue);
+      final snap = director.snapshot(0);
+      for (final id in MascotActorId.values) {
+        final a = snap.actor(id);
+        expect(a.state, state, reason: '${phase.wire} 的 ActorState');
+        expect(a.currentAction, id == MascotActorId.a ? actionA : actionB, reason: '${phase.wire} 的动作');
+        expect(a.targetPosition, isNull, reason: '静态同步必须清 target');
+        expect(a.movement, isNull, reason: '静态同步必须清 movement');
+      }
+      // 关键约束：静态同步不得移动角色，也不得产生 MovementSpec。
+      expect(snap.actor(MascotActorId.a).position, beforeA, reason: '静态同步不得改变 position');
+      expect(snap.actor(MascotActorId.b).position, beforeB);
+    }
+
+    test('thinking → working 表现（A focusAction / B activeAction）', () {
+      final d = dragLocked();
+      expectStatic(
+        MascotWorkPhase.thinking,
+        state: MascotActorState.working,
+        actionA: d.actor(MascotActorId.a).personality.focusAction,
+        actionB: d.actor(MascotActorId.b).personality.activeAction,
+      );
+    });
+
+    test('working → working 表现（A focusAction / B activeAction）', () {
+      final d = dragLocked();
+      expectStatic(
+        MascotWorkPhase.working,
+        state: MascotActorState.working,
+        actionA: d.actor(MascotActorId.a).personality.focusAction,
+        actionB: d.actor(MascotActorId.b).personality.activeAction,
+      );
+    });
+
+    test('notification → reacting + workWait（双方同）', () {
+      expectStatic(
+        MascotWorkPhase.notification,
+        state: MascotActorState.reacting,
+        actionA: MascotActions.workWait,
+        actionB: MascotActions.workWait,
+      );
+    });
+
+    test('error → reacting + reactError（双方同）', () {
+      expectStatic(
+        MascotWorkPhase.error,
+        state: MascotActorState.reacting,
+        actionA: MascotActions.reactError,
+        actionB: MascotActions.reactError,
+      );
+    });
+
+    test('celebrating → reacting + reactSuccess（双方同）', () {
+      expectStatic(
+        MascotWorkPhase.celebrating,
+        state: MascotActorState.reacting,
+        actionA: MascotActions.reactSuccess,
+        actionB: MascotActions.reactSuccess,
+      );
+    });
+
+    test('sleeping → sleeping + idleSit（双方同）', () {
+      expectStatic(
+        MascotWorkPhase.sleeping,
+        state: MascotActorState.sleeping,
+        actionA: MascotActions.idleSit,
+        actionB: MascotActions.idleSit,
+      );
+    });
+
+    test('idle → 安静待机（A idleSit / B idleLookAround）', () {
+      expectStatic(
+        MascotWorkPhase.idle,
+        state: MascotActorState.idle,
+        actionA: MascotActions.idleSit,
+        actionB: MascotActions.idleLookAround,
+      );
+    });
+
+    test('静态同步期间不调用 Planner、不产生 MovementSpec', () {
+      final planner = ScriptedPlanner();
+      planner.enqueue([
+        const MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: Offset(320, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      final director = _director(planner: planner.asPlanner);
+      director.setViewport(
+        MascotViewport.tryCreateFromRects(
+          logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+          physicalBounds: const Rect.fromLTRB(0, 0, 400, 200),
+          drawWidthPx: 56,
+          drawHeightPx: 72,
+        )!,
+      );
+      director.tick(0);
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
+        isA<DirectorDragStartCommitted>(),
+      );
+      expect(director.applyWork(const MascotWorkState(phase: MascotWorkPhase.error, sequence: 1), nowMs: 0), isTrue);
+      // 拖拽锁期间 tick 直接返回，不执行 _planAndApply：脚本决策未被消费。
+      director.tick(100);
+      final snap = director.snapshot(100);
+      expect(snap.actor(MascotActorId.b).movement, isNull, reason: '拖拽锁期间不得产生 MovementSpec');
+      expect(snap.actor(MascotActorId.b).state, MascotActorState.reacting);
     });
   });
 }
