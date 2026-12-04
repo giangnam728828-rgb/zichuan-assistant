@@ -513,6 +513,8 @@ void main() {
     test('解绑不改变角色坐标且互动继续', () {
       final h = _ClockHarness();
       final runtime = _runtime(h);
+      // v24.22 §6：未绑 viewport 时 offer 必须拒绝，因此先绑合法表面。
+      runtime.bindViewport(surface());
       runtime.start();
       final result = runtime.offerPairInteraction(initiatorId: MascotActorId.b, actionId: MascotActions.pairGreeting);
       expect(result, isA<Started>());

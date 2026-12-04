@@ -419,7 +419,9 @@ void main() {
         bounds: const Rect.fromLTRB(0, 0, 200, 200),
         forbidden: const [Rect.fromLTRB(80, 80, 120, 120)],
       );
-      expect(world.acceptsSegment(const Offset(40, 50), const Offset(160, 50)), isTrue);
+      // 障碍 (80,80,120,120) 按 28/36 半框扩张后为 (52,44,148,156)；
+      // y=50 会压到扩张区（本就非法），y=40 才真正远离。
+      expect(world.acceptsSegment(const Offset(40, 40), const Offset(160, 40)), isTrue);
     });
   });
 }

@@ -518,9 +518,11 @@ void main() {
       expect(committed, isA<DirectorOfferCommitted>());
       expect(director.hasActiveInteraction, isTrue);
 
+      // 物理宽度必须足够：逻辑 pairSpacing 64 映射到物理后要 >= 2×28+2=58px，
+      // 否则 pairFits 必然 false、applySurfaceChange 会按契约中断会话。
       final vp = MascotViewport.tryCreateFromRects(
         logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
-        physicalBounds: const Rect.fromLTRB(0, 0, 400, 200),
+        physicalBounds: const Rect.fromLTRB(0, 0, 800, 200),
         drawWidthPx: 56,
         drawHeightPx: 72,
       )!;
