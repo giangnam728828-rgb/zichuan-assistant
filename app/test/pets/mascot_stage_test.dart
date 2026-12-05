@@ -2,14 +2,65 @@
 //
 // 覆盖提交 B 的 Stage 契约：三态判定、无效 viewport 必须清旧绑定、
 // 双角色渲染与独立命中、以及离开树时释放租约（stop）。
+import 'dart:ui' show Rect, Size;
+
+import 'package:dsh_app/pets/mascot/mascot_actor.dart';
+import 'package:dsh_app/pets/mascot/mascot_behavior.dart';
 import 'package:dsh_app/pets/mascot/mascot_ids.dart';
+import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
+import 'package:dsh_app/pets/mascot/mascot_world.dart';
+import 'package:dsh_app/pets/pet_mood.dart' show PetScope;
+import 'package:dsh_app/pets/pet_pack.dart';
+import 'package:dsh_app/pets/pet_state.dart';
+import 'package:dsh_app/pets/pet_prefs.dart';
+import 'package:dsh_app/pets/pet_signals.dart';
+import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/ui/pets/mascot_stage.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Minimal pack: the duo draws placeholders, but the page contracts still follow
+/// the old visibility rule "a pack must be available".
+const _idle = PetAnimation(
+  name: 'idle',
+  sheet: 'fixture.png',
+  frameWidth: 1,
+  frameHeight: 1,
+  cols: 3,
+  box: Rect.fromLTWH(0, 0, 1, 1),
+  frames: [PetFrame(0, 60000), PetFrame(1, 60000), PetFrame(2, 60000)],
+);
+const _stubPack = PetPack(
+  id: 'stage-test',
+  name: 'Stage test',
+  canvas: Size(1, 1),
+  anchorX: 0.5,
+  baseline: 1,
+  contentBox: Rect.fromLTWH(0, 0, 1, 1),
+  animations: {'idle': _idle},
+  states: {
+    'idle': ['idle'],
+  },
+);
+
+class _LoadedPrefs extends PetPrefsController {
+  @override
+  PetPrefs build() => const PetPrefs(loaded: true);
+}
+
+class _DisabledPrefs extends PetPrefsController {
+  @override
+  PetPrefs build() => const PetPrefs(packId: noPetId, loaded: true);
+}
+
+class _LoadedMode extends UiModeController {
+  @override
+  UiModeState build() => const UiModeState(loaded: true);
+}
 
 /// 让 post-frame 几何采样落地（build → post-frame → rebuild）。
 Future<void> _settle(WidgetTester tester) async {
@@ -52,7 +103,14 @@ Widget _host(
 }
 
 ProviderContainer _container() {
-  final container = ProviderContainer(overrides: [mascotDuoEnabledProvider.overrideWithValue(true)]);
+  final container = ProviderContainer(
+    overrides: [
+      mascotDuoEnabledProvider.overrideWithValue(true),
+      currentPetPackProvider.overrideWithValue(_stubPack),
+      petPrefsProvider.overrideWith(_LoadedPrefs.new),
+      uiModeProvider.overrideWith(_LoadedMode.new),
+    ],
+  );
   addTearDown(container.dispose);
   return container;
 }
@@ -240,6 +298,272 @@ void main() {
       await _settle(tester);
       expect(find.byType(MascotStage), findsNothing);
       expect(find.byType(PetLayer), findsOneWidget, reason: '关闭时必须回退旧单宠路径');
+    });
+  });
+  group('B2：页面契约（Avoid / Cover / 发布 / 可见性）', () {
+    testWidgets('四项契约：occupied / leading / layerShown / headroom 按双角色几何发布', (tester) async {
+      final container = _container();
+      await tester.pumpWidget(_host(container, stageHeight: 600, perchHeight: 80));
+      await _settle(tester);
+      final stage = tester.widget<MascotStage>(find.byType(MascotStage));
+      final registry = stage.controller.registry;
+      final vp = stage.controller.viewport!;
+      expect(registry.occupied.value, PerchKind.composer, reason: '双角色站在 composer 上，活动条必须知道');
+      expect(registry.leading.value, isTrue);
+      expect(container.read(petLayerShownProvider), isTrue);
+      expect(
+        container.read(petHeadroomProvider),
+        closeTo(vp.drawHeightPx, 0.01),
+        reason: 'headroom 必须来自双角色绘制几何（画框高），不是写死值',
+      );
+    });
+
+    testWidgets('Cover 生效：隐藏双角色、解除绑定、契约归零', (tester) async {
+      final container = _container();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 400,
+                height: 600,
+                child: PetStage(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            const SizedBox.expand(),
+                            // 盖住活动带的遮罩（面板打开）。
+                            Positioned.fill(child: PetCover(active: true, child: const SizedBox.expand())),
+                          ],
+                        ),
+                      ),
+                      PetPerch(
+                        kind: PerchKind.composer,
+                        child: const SizedBox(height: 80, width: double.infinity),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      final stage = tester.widget<MascotStage>(find.byType(MascotStage));
+      final runtime = container.read(mascotRuntimeProvider);
+      expect(stage.controller.covered, isTrue);
+      expect(stage.controller.presentable, isFalse);
+      expect(runtime.viewport, isNull, reason: 'Cover 必须解除旧绑定，不能留下陈旧几何');
+      expect(find.byKey(const ValueKey<String>('mascot-a')), findsNothing);
+      expect(stage.controller.registry.occupied.value, isNull);
+      expect(container.read(petLayerShownProvider), isFalse);
+      expect(container.read(petHeadroomProvider), 0);
+    });
+
+    testWidgets('Avoid 生效：页面避让区成为 Viewport 物理禁区', (tester) async {
+      final container = _container();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 400,
+                height: 600,
+                child: PetStage(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            const SizedBox.expand(),
+                            Positioned(
+                              left: 40,
+                              top: 40,
+                              child: PetAvoid(active: true, child: const SizedBox(width: 120, height: 60)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PetPerch(
+                        kind: PerchKind.composer,
+                        child: const SizedBox(height: 80, width: double.infinity),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      final stage = tester.widget<MascotStage>(find.byType(MascotStage));
+      final vp = stage.controller.viewport!;
+      expect(stage.controller.avoidRects, isNotEmpty, reason: 'registry.avoids 必须被采样');
+      expect(vp.physicalForbidden, isNotEmpty, reason: 'Avoid 必须进入 Viewport 物理禁区');
+      expect(vp.forbiddenLogical(), isNotEmpty, reason: '禁区要能反向映射回逻辑世界');
+    });
+
+    testWidgets('偏好关闭（不显示）：隐藏并清空契约，不残留 headroom', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          mascotDuoEnabledProvider.overrideWithValue(true),
+          currentPetPackProvider.overrideWithValue(_stubPack),
+          petPrefsProvider.overrideWith(_DisabledPrefs.new),
+          uiModeProvider.overrideWith(_LoadedMode.new),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(_host(container, stageHeight: 600, perchHeight: 80));
+      await _settle(tester);
+      final stage = tester.widget<MascotStage>(find.byType(MascotStage));
+      expect(stage.controller.mode, MascotStageMode.duoReady, reason: '几何本身可用');
+      expect(container.read(mascotRuntimeProvider).viewport, isNull, reason: '不显示时不得保留绑定');
+      expect(find.byKey(const ValueKey<String>('mascot-a')), findsNothing);
+      expect(container.read(petHeadroomProvider), 0);
+      expect(stage.controller.registry.occupied.value, isNull);
+    });
+
+    testWidgets('离开树：契约归零，不残留 headroom / occupied', (tester) async {
+      final container = _container();
+      await tester.pumpWidget(_host(container, stageHeight: 600, perchHeight: 80));
+      await _settle(tester);
+      expect(container.read(petHeadroomProvider), greaterThan(0));
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: Scaffold(body: SizedBox())),
+        ),
+      );
+      await tester.pump();
+      expect(container.read(petHeadroomProvider), 0);
+      expect(container.read(petLayerShownProvider), isFalse);
+    });
+  });
+
+  group('B2：PetState Scope 单选（strip= focus，其余= global）', () {
+    ProviderContainer scopeContainer() {
+      final container = ProviderContainer(
+        overrides: [
+          mascotDuoEnabledProvider.overrideWithValue(true),
+          currentPetPackProvider.overrideWithValue(_stubPack),
+          petPrefsProvider.overrideWith(_LoadedPrefs.new),
+          uiModeProvider.overrideWith(_LoadedMode.new),
+          petScopedStateProvider.overrideWith(
+            (ref, scope) => PetState(state: scope == PetScope.focus ? PetStateName.sleeping : PetStateName.thinking),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    testWidgets('composer perch → 只有 global 生效（focus 不得覆盖）', (tester) async {
+      final container = scopeContainer();
+      await tester.pumpWidget(_host(container, stageHeight: 600, perchHeight: 80));
+      await _settle(tester);
+      final phase = container.read(mascotRuntimeProvider).lastSnapshot!.work.phase;
+      expect(phase, MascotWorkPhase.thinking, reason: 'composer 上必须读 global');
+    });
+
+    testWidgets('strip perch → 只有 focus 生效', (tester) async {
+      final container = scopeContainer();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 400,
+                height: 600,
+                child: PetStage(
+                  child: Column(
+                    children: [
+                      PetPerch(
+                        kind: PerchKind.strip,
+                        child: const SizedBox(height: 40, width: double.infinity),
+                      ),
+                      const Expanded(child: SizedBox()),
+                      PetPerch(
+                        kind: PerchKind.composer,
+                        child: const SizedBox(height: 80, width: double.infinity),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      final phase = container.read(mascotRuntimeProvider).lastSnapshot!.work.phase;
+      expect(phase, MascotWorkPhase.sleeping, reason: 'strip 上必须读 focus');
+    });
+  });
+
+  group('B2：渲染插值（两次 Tick 之间连续移动）', () {
+    testWidgets('movement 期间逐帧前进，超过 ETA 精确停在终点', (tester) async {
+      var now = 1000;
+      var planned = false;
+      const target = Offset(1000, 400);
+      final runtime = MascotRuntime.forTest(
+        config: MascotWorldConfig(bounds: const Rect.fromLTRB(0, 0, 1600, 800)),
+        nowMs: () => now,
+        planner: (ctx) {
+          if (planned) return const MascotBehaviorPlan(decisions: [], nextCheckMs: null);
+          planned = true;
+          return const MascotBehaviorPlan(
+            decisions: [
+              MascotDecision(
+                actor: MascotActorId.a,
+                targetPosition: target,
+                action: MascotActions.moveWalk,
+                state: MascotActorState.moving,
+              ),
+            ],
+            nextCheckMs: null,
+          );
+        },
+      );
+      addTearDown(runtime.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          mascotDuoEnabledProvider.overrideWithValue(true),
+          currentPetPackProvider.overrideWithValue(_stubPack),
+          petPrefsProvider.overrideWith(_LoadedPrefs.new),
+          uiModeProvider.overrideWith(_LoadedMode.new),
+          mascotRuntimeProvider.overrideWithValue(runtime),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_host(container, stageWidth: 800, stageHeight: 600, perchHeight: 80));
+      await _settle(tester);
+      final movement = runtime.lastSnapshot!.actor(MascotActorId.a).movement;
+      expect(movement, isNotNull, reason: '脚本决策必须产生 MovementSpec');
+      final start = tester.getTopLeft(find.byKey(const ValueKey<String>('mascot-a')));
+      final end = runtime.viewport!.actorRectAt(movement!.to).topLeft;
+
+      // 走到一半：位置必须在起终点之间（连续移动，而不是停在起点等 ETA）。
+      final halfMs = ((movement.etaMs - movement.departMs) * 0.5).round();
+      await tester.pump(Duration(milliseconds: halfMs));
+      final mid = tester.getTopLeft(find.byKey(const ValueKey<String>('mascot-a')));
+      expect(mid, isNot(start), reason: '两次 Tick 之间必须移动');
+      expect(mid.dx, greaterThan(start.dx), reason: '朝目标方向前进');
+      expect(mid.dx, lessThan(end.dx), reason: '尚未到达，必须还在途中');
+
+      // 越过 ETA：解析插值精确停在终点。
+      now = movement.etaMs + 1000;
+      await tester.pump(Duration(milliseconds: movement.etaMs - movement.departMs + 500));
+      final done = tester.getTopLeft(find.byKey(const ValueKey<String>('mascot-a')));
+      expect((done - end).distance, lessThan(0.5), reason: '到达后必须精确停在终点');
     });
   });
 }

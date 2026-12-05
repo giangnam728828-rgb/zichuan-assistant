@@ -123,6 +123,7 @@ class _PetStageState extends ConsumerState<PetStage> {
       registry: _registry,
       stageBox: _stageBox,
       logicalBounds: ref.read(mascotLogicalWorldProvider).bounds,
+      avoidGap: PetMetrics.avoidGap,
     )..attach();
     _controller.setAside(widget.aside);
   }
@@ -208,16 +209,6 @@ class _PetStageState extends ConsumerState<PetStage> {
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
     // D1: off by default, and a release build can never turn it on.
     final duo = ref.watch(mascotDuoEnabledProvider);
-    // A stage resize must re-sample: the perch rects move with it and the
-    // registry does not notify about that. Size is only readable post-frame, and
-    // the check is a no-op unless the size actually changed (no extra frames).
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = context.findRenderObject();
-      if (box is RenderBox && box.hasSize && box.size != _controller.stageSize) {
-        _controller.scheduleSample();
-      }
-    });
     return PetPerchScope(
       registry: _registry,
       child: Listener(
