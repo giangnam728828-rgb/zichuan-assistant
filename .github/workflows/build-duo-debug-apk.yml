@@ -12,6 +12,10 @@ name: Build duo debug APK
 # 但 checkout 用完整 SHA，构建内容与验收提交逐字节一致。
 
 on:
+  # workflow_dispatch 只对默认分支上存在的 workflow 生效；本文件在临时分支上，
+  # 因此用 push 触发（push 事件读取被推送 ref 上的 workflow 定义）。
+  push:
+    branches: [ ci/apk-aa2da45 ]
   workflow_dispatch:
 
 permissions:
