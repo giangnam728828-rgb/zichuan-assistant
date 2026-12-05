@@ -27,7 +27,6 @@ import '../../pets/pet_prefs.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_signals.dart';
 import '../../pets/pet_state.dart';
-import '../../pets/mascot/mascot_runtime_provider.dart' show mascotDuoEnabledProvider, mascotLogicalWorldProvider;
 import '../../state/chat_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/sessions_state.dart';
@@ -40,7 +39,6 @@ import 'pet_bubble.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
 import 'pet_sprite.dart';
-import 'mascot_stage.dart' show MascotStage, PetStageController;
 
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
@@ -106,36 +104,8 @@ class _PetStageState extends ConsumerState<PetStage> {
   final _content = GlobalKey();
   final _scrolling = ValueNotifier<bool>(false);
 
-  /// Geometry + branch decision, deliberately owned HERE rather than by either
-  /// renderer: swapping the renderer subtree (duo ⇄ single pet) must not lose
-  /// the surface answer.
-  late final PetStageController _controller;
-
-  RenderBox? _stageBox() {
-    final box = context.findRenderObject();
-    return box is RenderBox ? box : null;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = PetStageController(
-      registry: _registry,
-      stageBox: _stageBox,
-      logicalBounds: ref.read(mascotLogicalWorldProvider).bounds,
-    )..attach();
-    _controller.setAside(widget.aside);
-  }
-
-  @override
-  void didUpdateWidget(PetStage old) {
-    super.didUpdateWidget(old);
-    if (old.aside != widget.aside) _controller.setAside(widget.aside);
-  }
-
   @override
   void dispose() {
-    _controller.dispose();
     _registry.dispose();
     _scrolling.dispose();
     super.dispose();
@@ -206,18 +176,6 @@ class _PetStageState extends ConsumerState<PetStage> {
   Widget build(BuildContext context) {
     // The overlay outside the app hears every state while the chat lives.
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
-    // D1: off by default, and a release build can never turn it on.
-    final duo = ref.watch(mascotDuoEnabledProvider);
-    // A stage resize must re-sample: the perch rects move with it and the
-    // registry does not notify about that. Size is only readable post-frame, and
-    // the check is a no-op unless the size actually changed (no extra frames).
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = context.findRenderObject();
-      if (box is RenderBox && box.hasSize && box.size != _controller.stageSize) {
-        _controller.scheduleSample();
-      }
-    });
     return PetPerchScope(
       registry: _registry,
       child: Listener(
@@ -237,11 +195,7 @@ class _PetStageState extends ConsumerState<PetStage> {
                 child: KeyedSubtree(key: _content, child: widget.child),
               ),
               Positioned.fill(
-                // The two renderers are mutually exclusive: the duo branch does
-                // NOT mount PetLayer, and the single-pet branch is untouched.
-                child: duo
-                    ? MascotStage(controller: _controller)
-                    : PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
+                child: PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
               ),
             ],
           ),

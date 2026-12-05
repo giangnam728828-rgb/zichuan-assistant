@@ -20,14 +20,6 @@
     "w": 426,
     "h": 329
   },
-  "hitBoxes": {
-    "wide": {
-      "x": 46,
-      "y": 12,
-      "w": 426,
-      "h": 329
-    }
-  },
   "animations": {
     "idle": {
       "sheet": "src-04.png",
@@ -179,25 +171,6 @@
       "box": {
         "x": 0,
         "y": 0,
-        "w": 512,
-        "h": 341
-      },
-      "frames": [
-        {
-          "i": 3,
-          "ms": 480
-        }
-      ],
-      "loop": true
-    },
-    "react-drag": {
-      "sheet": "src-01.png",
-      "frameW": 512,
-      "frameH": 341,
-      "cols": 3,
-      "box": {
-        "x": 0,
-        "y": -120,
         "w": 512,
         "h": 341
       },
@@ -471,7 +444,7 @@
     "tapLeft": "greet",
     "tapRight": "cheer",
     "tickle": "pair-kiss",
-    "drag": "react-drag"
+    "drag": "walk"
   },
   "sleep": {
     "afterMs": 90000
