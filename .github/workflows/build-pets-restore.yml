@@ -1,0 +1,198 @@
+name: Build pets-restore release APK
+
+# 从 e6b8349（84b91c7 + 只恢复两个桌宠文件到 dce089a）构建 Release APK。
+#
+# 与正式发布链路一致：
+#   1. runtime/build-runtime.sh arm64-v8a —— 重新组装，绝不复用旧的 runtime/out。
+#   2. build-apk.sh（仓库根目录正式入口）—— 正式 keystore + release + arm64 + --no-companion。
+#
+# 兼容性硬门槛（不修改 RuntimeUpgradeCompatibility.kt、不加白名单）：
+#   成品 APK 的 assets/runtime/manifest.json 里 upgrade.baseId 必须等于
+#   affb2aed…c0f0（手机现有 Linux 环境的 baseId），否则构建失败——保证装上去
+#   走 same-base 分支，不会出现 runtime_upgrade_blocked:base。
+
+on:
+  push:
+    branches: [ ci/pets-restore-dce089a ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout restore commit
+        uses: actions/checkout@v4
+        with:
+          ref: e6b834995adc67a72432d4b58ad15f8e85c5dded
+
+      - name: Record source revision
+        run: |
+          echo "source HEAD: $(git rev-parse HEAD)"
+          echo "source subject: $(git log -1 --format=%s)"
+          test "$(git rev-parse HEAD)" = "e6b834995adc67a72432d4b58ad15f8e85c5dded"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          java: false
+          large-packages: true
+          docker-images: true
+          node: true
+          php: true
+          python: true
+          rust: true
+          ruby: true
+          scala: true
+          swap-storage: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install host build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd xz-utils curl ninja-build
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          echo "sdkmanager: $SDKMGR"
+          echo "$SDKMGR" | grep -q . || { echo "sdkmanager not found"; exit 1; }
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Assemble arm64 runtime
+        # 从当前锁文件重新组装，不使用任何预置 runtime/out。
+        timeout-minutes: 45
+        run: |
+          rm -rf runtime/out
+          bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Verify runtime bundle and baseId
+        # 两道硬门槛：rootfs 必须真的存在；baseId 必须与手机现有的相同。
+        run: |
+          D=runtime/out/arm64-v8a/assets/runtime
+          ls -lh "$D" | head -10
+          du -sh "$D"
+          test -f "$D/manifest.json"
+          size=$(du -sm "$D" | cut -f1)
+          echo "runtime bundle: ${size} MB"
+          [ "$size" -ge 300 ] || { echo "::error::runtime bundle too small (${size}MB); rootfs missing"; exit 1; }
+
+          python3 - <<'PY'
+          import json
+          m = json.load(open('runtime/out/arm64-v8a/assets/runtime/manifest.json'))
+          b = m['upgrade']['baseId']
+          print('runtime baseId:', b)
+          print('runtimeVersion:', m.get('runtimeVersion'))
+          want = 'affb2aed9595ed84ddc40bb2bf24372fdb227fbb0d55567006d1c9efe691c0f0'
+          if b != want:
+              raise SystemExit(f'::error::baseId mismatch: {b} != {want} (phone would reject the upgrade)')
+          print('baseId OK: same as phone')
+          PY
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$KEYSTORE_BASE64" ] || { echo "缺少 KEYSTORE_BASE64 secret" >&2; exit 1; }
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore/zichuan-release.jks
+          test -s keystore/zichuan-release.jks || { echo "keystore 还原失败" >&2; exit 1; }
+          echo "keystore restored: $(wc -c < keystore/zichuan-release.jks) bytes"
+
+      - name: Build release APK
+        timeout-minutes: 70
+        env:
+          DSH_MAVEN_MIRRORS: '0'
+          KEYSTORE: ${{ github.workspace }}/keystore/zichuan-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+          export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          bash build-apk.sh 2>&1 | tee /tmp/build.log
+          ls -lh dist/
+
+      - name: Verify APK (package, version, signature, baseId)
+        run: |
+          APK=$(ls dist/zichuan-assistant-*.apk | head -1)
+          test -f "$APK" || { echo "::error::no APK in dist/"; exit 1; }
+          SZ=$(stat -c%s "$APK"); echo "APK: $APK ($SZ bytes)"
+          [ "$SZ" -ge 524288000 ] || { echo "::error::APK too small ($SZ); runtime missing"; exit 1; }
+
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$AAPT" dump badging "$APK" | grep -E "^package:|native-code" | head -5
+          "$AAPT" dump badging "$APK" | grep -q "package: name='app.zichuan.assistant'" || { echo "::error::package mismatch"; exit 1; }
+          "$AAPT" dump badging "$APK" | grep -q "versionName='2.6.0'" || { echo "::error::versionName mismatch"; exit 1; }
+
+          AS="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$AS" verify --verbose --min-sdk-version 21 --print-certs "$APK" > /tmp/verify.txt
+          grep 'SHA-256' /tmp/verify.txt
+          grep -q '05d1265d870c5b72e53c8a745dbe8fe12edb791ea17f7bdaf40234904c4d5057' /tmp/verify.txt || { echo "::error::signature fingerprint mismatch"; exit 1; }
+          grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/verify.txt
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/verify.txt
+          if grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' /tmp/verify.txt; then
+            echo "::error::v3 signature present (vivo rejects it)"; exit 1
+          fi
+          echo "OK: package/version/signature verified (v1+v2, no v3)"
+
+          # 成品 APK 里的 runtime baseId 再验一次（与手机现有环境一致才允许发布）。
+          unzip -p "$APK" assets/runtime/manifest.json > /tmp/apk-manifest.json
+          python3 - <<'PY'
+          import json
+          m = json.load(open('/tmp/apk-manifest.json'))
+          b = m['upgrade']['baseId']
+          print('APK baseId:', b)
+          want = 'affb2aed9595ed84ddc40bb2bf24372fdb227fbb0d55567006d1c9efe691c0f0'
+          if b != want:
+              raise SystemExit(f'::error::APK baseId mismatch: {b} != {want}')
+          print('APK baseId OK: same as phone')
+          PY
+
+          sha256sum "$APK" | tee dist/SHA256SUMS.txt
+
+      - name: Publish preview APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview-${{ github.run_id }}
+          name: pets-restore v2.6.0 release #${{ github.run_id }}
+          prerelease: true
+          files: |
+            dist/zichuan-assistant-*.apk
+            dist/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: zichuan-assistant-pets-restore
+          path: |
+            dist/zichuan-assistant-*.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
