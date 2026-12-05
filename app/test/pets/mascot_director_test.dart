@@ -673,6 +673,56 @@ void main() {
       expect(snap.actor(MascotActorId.b).state, MascotActorState.reacting);
     });
   });
+  group('C：首次初始站位（原子安装）', () {
+    MascotViewport surface() => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+      physicalBounds: const Rect.fromLTRB(0, 0, 800, 520),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    test('合法一对：两个一起装，只改位置', () {
+      final director = _director(world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)));
+      director.setViewport(surface());
+      final beforeB = director.actor(MascotActorId.b);
+      const a = Offset(150, 700);
+      const b = Offset(450, 700);
+
+      expect(director.installInitialStandSpots(a: a, b: b), isTrue);
+      expect(director.actor(MascotActorId.a).position, a);
+      expect(director.actor(MascotActorId.b).position, b);
+      expect(director.actor(MascotActorId.b).personality, same(beforeB.personality), reason: '身份/性格不得被重置');
+      expect(director.actor(MascotActorId.b).targetPosition, isNull);
+      expect(director.actor(MascotActorId.b).movement, isNull);
+    });
+
+    test('非法一对（重叠）：一个也不动（原子）', () {
+      final director = _director(world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)));
+      director.setViewport(surface());
+      final beforeA = director.actor(MascotActorId.a).position;
+      final beforeB = director.actor(MascotActorId.b).position;
+
+      expect(director.installInitialStandSpots(a: const Offset(150, 700), b: const Offset(180, 700)), isFalse);
+      expect(director.actor(MascotActorId.a).position, beforeA, reason: '失败时 A 不得先动');
+      expect(director.actor(MascotActorId.b).position, beforeB);
+    });
+
+    test('无 viewport 或拖拽进行中：拒绝安装', () {
+      final director = _director(world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 1600, 800)));
+      expect(director.installInitialStandSpots(a: const Offset(150, 700), b: const Offset(450, 700)), isFalse);
+
+      director.setViewport(surface());
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
+        isA<DirectorDragStartCommitted>(),
+      );
+      expect(
+        director.installInitialStandSpots(a: const Offset(150, 700), b: const Offset(450, 700)),
+        isFalse,
+        reason: '拖拽事务拥有角色时不得搬动它们',
+      );
+    });
+  });
 }
 
 class _RecordingAdapter implements MascotSurfaceAdapter {

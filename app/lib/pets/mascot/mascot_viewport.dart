@@ -249,6 +249,9 @@ class MascotViewport {
       drawHeightPx: drawHeightPx,
       physicalForbidden: physicalForbidden,
       minGapPx: minPairGapPx,
+      // The duo's opening positions stand on the perch line; every other
+      // caller keeps the untouched default (top-first) behaviour.
+      preferBottom: true,
     );
     if (px == null) return null;
     return (a: toLogical(px.a), b: toLogical(px.b));

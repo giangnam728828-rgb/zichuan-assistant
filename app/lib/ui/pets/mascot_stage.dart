@@ -192,9 +192,14 @@ class PetStageController extends ChangeNotifier {
       drawHeightPx: kMascotDrawHeight,
       physicalForbidden: avoid,
     );
+    // Fail closed: a surface that cannot hold BOTH actors is not a duo surface.
+    // Showing them overlapped would make `pairFits` false forever, so drag and
+    // interactions could never work (v24.22 §5.4).
+    final pair = vp?.initialPairPlacement();
+    final ready = vp != null && pair != null;
     _publish(
-      vp == null ? MascotStageMode.viewportUnavailable : MascotStageMode.duoReady,
-      vp,
+      ready ? MascotStageMode.duoReady : MascotStageMode.viewportUnavailable,
+      ready ? vp : null,
       spot,
       box.size,
       avoid,
