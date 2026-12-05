@@ -3,7 +3,6 @@
 // 覆盖提交 B 的 Stage 契约：三态判定、无效 viewport 必须清旧绑定、
 // 双角色渲染与独立命中、以及离开树时释放租约（stop）。
 import 'package:dsh_app/pets/mascot/mascot_ids.dart';
-import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/ui/pets/mascot_stage.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
