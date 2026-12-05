@@ -18,13 +18,21 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
 }
 
-Widget _host(ProviderContainer container, {required double stageHeight, required double perchHeight}) {
+Widget _host(
+  ProviderContainer container, {
+  required double stageHeight,
+  required double perchHeight,
+  // 舞台宽度决定逻辑世界（1600）到物理像素的压缩比。默认 400 时，两个角色
+  // 相距 128 逻辑只映射成约 27px，而画框宽 56px —— 两者视觉上重叠，拖拽路径
+  // 校验（与另一角色保持间隙）因此必然拒绝任何移动。需要真正拖动时用宽舞台。
+  double stageWidth = 400,
+}) {
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
       home: Scaffold(
         body: SizedBox(
-          width: 400,
+          width: stageWidth,
           height: stageHeight,
           child: PetStage(
             child: Column(
@@ -190,7 +198,8 @@ void main() {
 
     testWidgets('拖拽角色转发到 runtime：位置改变且结束不报错', (tester) async {
       final container = _container();
-      await tester.pumpWidget(_host(container, stageHeight: 600, perchHeight: 80));
+      // 800 宽：角色间距映射为 59.5px（>= 2px 间隙），拖拽路径合法。
+      await tester.pumpWidget(_host(container, stageWidth: 800, stageHeight: 600, perchHeight: 80));
       await _settle(tester);
       final runtime = container.read(mascotRuntimeProvider);
       final before = runtime.actorLogicalPosition(MascotActorId.a);
