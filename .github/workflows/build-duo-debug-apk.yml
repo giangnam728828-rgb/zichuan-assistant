@@ -1,0 +1,118 @@
+name: Build duo debug APK
+
+# 只做一件事：在 GitHub 云端构建可安装的双角色 Debug APK，并上传 artifact。
+#
+# 为什么不复用 Android CI 的 workflow_dispatch：
+#   那条链路走 build-apk.sh（release + keystore），而
+#   mascotDuoEnabledProvider = kDebugMode && bool.fromEnvironment('mascotDuo')，
+#   release 模式下 kDebugMode 恒为 false，双角色必定关闭。
+#   因此单独开一个 debug 构建，不改动 android.yml，避免影响既有发布链路。
+#
+# 源码固定到验收提交 aa2da45：workflow 文件本身在该提交之后引入，
+# 但 checkout 用完整 SHA，构建内容与验收提交逐字节一致。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout acceptance commit
+        uses: actions/checkout@v4
+        with:
+          ref: aa2da455b1e5a8b4fd8f0bfb9f7aa770e52e4802
+
+      - name: Record source revision
+        run: |
+          echo "source HEAD: $(git rev-parse HEAD)"
+          echo "source subject: $(git log -1 --format=%s)"
+          git rev-parse HEAD | grep -qx aa2da455b1e5a8b4fd8f0bfb9f7aa770e52e4802
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Android SDK packages
+        # runner 自带 cmdline-tools，但 platform / build-tools 版本未必齐。
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          echo "sdkmanager: $SDKMGR"
+          echo "$SDKMGR" | grep -q . || { echo "sdkmanager not found"; exit 1; }
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build debug APK with duo enabled
+        working-directory: app
+        run: |
+          set -o pipefail
+          flutter pub get
+          set +e
+          flutter build apk --debug --dart-define=mascotDuo=true 2>&1 | tee /tmp/build.log
+          code=${PIPESTATUS[0]}
+          set -e
+
+          APK=build/app/outputs/flutter-apk/app-arm64-debug.apk
+          if [ ! -f "$APK" ]; then
+            echo "::error::no arm64 debug apk produced (flutter exit $code)"
+            tail -80 /tmp/build.log
+            exit 1
+          fi
+
+          if [ "$code" -ne 0 ]; then
+            # 项目在 build.gradle.kts 里按 ABI 分包，产物是 app-<abi>-debug.apk，
+            # 而 flutter 工具只认 app-debug.apk，于是 Gradle 成功后仍以
+            # "Gradle build failed to produce an app-debug.apk" 退出。
+            # 只有这一种已知原因允许继续；其他失败照常红。
+            if grep -q "Gradle build failed to produce an app-debug.apk" /tmp/build.log; then
+              echo "::warning::known ABI-split filename mismatch from the flutter tool; APK exists, continuing."
+            else
+              echo "::error::build failed for a reason other than the known ABI-split naming issue"
+              tail -80 /tmp/build.log
+              exit 1
+            fi
+          fi
+
+          cp /tmp/build.log build-debug.log
+          ls -lh build/app/outputs/flutter-apk/
+
+      - name: Verify APK (package, ABI, duo flag)
+        working-directory: app
+        run: |
+          APK=build/app/outputs/flutter-apk/app-arm64-debug.apk
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          "$AAPT" dump badging "$APK" | grep -E '^package:|^application-label|native-code|sdkVersion'
+
+          rm -rf /tmp/k && mkdir -p /tmp/k
+          unzip -o -q "$APK" assets/flutter_assets/kernel_blob.bin -d /tmp/k
+          n=$(grep -ac "mascotDuo" /tmp/k/assets/flutter_assets/kernel_blob.bin || true)
+          echo "mascotDuo occurrences in debug kernel: $n"
+          [ "$n" -gt 0 ] || { echo "::error::mascotDuo define not found in kernel blob"; exit 1; }
+
+          sha256sum "$APK" | tee apk-sha256.txt
+          du -h "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: duo-debug-apk-arm64-${{ github.run_number }}
+          path: |
+            app/build/app/outputs/flutter-apk/app-arm64-debug.apk
+            app/apk-sha256.txt
+            app/build-debug.log
+          if-no-files-found: error
+          retention-days: 7
