@@ -2,14 +2,21 @@ name: Build duo debug APK
 
 # 只做一件事：在 GitHub 云端构建可安装的双角色 Debug APK，并上传 artifact。
 #
-# 为什么不复用 Android CI 的 workflow_dispatch：
+# 与正式发布链路（android.yml + build-apk.sh）保持一致的关键两步：
+#   1. runtime/build-runtime.sh arm64-v8a —— 产出 runtime/out/<abi>/assets，
+#      由 app/android/app/build.gradle.kts 作为 assets.srcDir 打进 APK。
+#      缺这一步的包只有 ~160MB，正式包是 ~600MB（差的就是 Ubuntu rootfs）。
+#   2. tooling/build-apk.sh --debug -f arm64 —— 项目自己的构建入口：
+#      计算 versionCode、构建 tawcroot、按 flavor 出 app-arm64-debug.apk。
+#
+# 为什么不复用 android.yml 的 workflow_dispatch：
 #   那条链路走 build-apk.sh（release + keystore），而
 #   mascotDuoEnabledProvider = kDebugMode && bool.fromEnvironment('mascotDuo')，
 #   release 模式下 kDebugMode 恒为 false，双角色必定关闭。
 #   因此单独开一个 debug 构建，不改动 android.yml，避免影响既有发布链路。
 #
 # 源码固定到验收提交 aa2da45：workflow 文件本身在该提交之后引入，
-# 但 checkout 用完整 SHA，构建内容与验收提交逐字节一致。
+# 但 checkout 用完整 SHA，构建内容与验收提交一致。
 
 on:
   # workflow_dispatch 只对默认分支上存在的 workflow 生效；本文件在临时分支上，
@@ -24,7 +31,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout acceptance commit
         uses: actions/checkout@v4
@@ -39,7 +46,7 @@ jobs:
           echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Free disk space
-        # Runner ~14GB；Flutter + NDK + Gradle 缓存 + 160MB APK 需要余量。
+        # Runner ~14GB；Flutter + NDK + rootfs(解压/压缩) + 600MB APK 需要余量。
         # 与 android.yml 同一套配置：保留 Android / JDK / Flutter。
         uses: jlumbroso/free-disk-space@main
         with:
@@ -65,83 +72,71 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subposito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.50.1'
           cache: true
 
+      - name: Install host build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd xz-utils curl ninja-build
+
       - name: Install Android SDK packages
-        # runner 自带 cmdline-tools，但 platform / build-tools 版本未必齐。
+        # 与 android.yml 同版本：compileSdk 36 + NDK 28.2（tawcroot 需要）。
         run: |
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
           echo "sdkmanager: $SDKMGR"
           echo "$SDKMGR" | grep -q . || { echo "sdkmanager not found"; exit 1; }
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
-      - name: Build debug APK with duo enabled
-        working-directory: app
+      - name: Assemble arm64 runtime
+        # 这一步就是正式包 ~600MB 的来源：Ubuntu rootfs + proot，打进 assets。
+        timeout-minutes: 45
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Verify runtime bundle
+        # 硬门槛：bundle 小于 300MB 说明 rootfs 没生成，不许继续出包。
+        run: |
+          D=runtime/out/arm64-v8a/assets/runtime
+          ls -lh "$D" | head -10
+          du -sh "$D"
+          test -f "$D/manifest.json"
+          size=$(du -sm "$D" | cut -f1)
+          echo "runtime bundle: ${size} MB"
+          [ "$size" -ge 300 ] || { echo "::error::runtime bundle too small (${size}MB); rootfs missing"; exit 1; }
+
+      - name: Build debug APK (project script, duo enabled)
         run: |
           set -o pipefail
-          flutter pub get
-          set +e
-          flutter build apk --debug --dart-define=mascotDuo=true 2>&1 | tee /tmp/build.log
-          code=${PIPESTATUS[0]}
-          set -e
+          bash tooling/build-apk.sh --debug -f arm64 -- --dart-define=mascotDuo=true 2>&1 | tee /tmp/build.log
+          cp /tmp/build.log ci-build.log
+          ls -lh app/build/app/outputs/flutter-apk/
 
-          OUT_DIR=build/app/outputs/flutter-apk
-          APK="$OUT_DIR/app-arm64-debug.apk"
-          mkdir -p "$OUT_DIR"
-
-          if [ ! -f "$APK" ]; then
-            # Flutter 工具负责把 Gradle 的产物复制到 flutter-apk；它按
-            # app-debug.apk 这个名字找，本项目按 ABI 拆 flavor 后找不到，
-            # 于是复制不会发生（Gradle 本身是成功的）。这里直接从 AGP 的
-            # 确定输出取：build/app/outputs/apk/<flavor>/debug/app-<flavor>-debug.apk
-            SRC=build/app/outputs/apk/arm64/debug/app-arm64-debug.apk
-            if [ -f "$SRC" ]; then
-              echo "::warning::flutter tool did not copy the split APK; using the Gradle output at $SRC"
-              cp "$SRC" "$APK"
-            fi
-          fi
-
-          echo "--- apk files under build/app/outputs ---"
-          find build/app/outputs -name "*.apk" -printf "%s %p\n" 2>/dev/null || true
-
-          if [ ! -f "$APK" ]; then
-            echo "::error::no arm64 debug apk produced (flutter exit $code)"
-            tail -80 /tmp/build.log
-            exit 1
-          fi
-
-          if [ "$code" -ne 0 ]; then
-            # 只有「产物确实存在，且 flutter 只是没找到拆分后的文件名」这一种
-            # 已知情况允许继续；其他失败照常红。
-            if grep -q "Gradle build failed to produce an .apk file" /tmp/build.log; then
-              echo "::warning::known ABI-split naming mismatch from the flutter tool; APK exists, continuing."
-            else
-              echo "::error::build failed for a reason other than the known ABI-split naming issue"
-              tail -80 /tmp/build.log
-              exit 1
-            fi
-          fi
-
-          cp /tmp/build.log build-debug.log
-          ls -lh build/app/outputs/flutter-apk/
-
-      - name: Verify APK (package, ABI, duo flag)
-        working-directory: app
+      - name: Verify APK (size, package, ABI, duo flag)
         run: |
-          APK=build/app/outputs/flutter-apk/app-arm64-debug.apk
+          APK=app/build/app/outputs/flutter-apk/app-arm64-debug.apk
+          test -f "$APK" || { echo "::error::no APK at $APK"; exit 1; }
+
+          SZ=$(stat -c%s "$APK")
+          echo "APK bytes: $SZ"
+          # 正式包 607.8MB；debug 只会更大。低于 500MB 说明 runtime 没打进去。
+          [ "$SZ" -ge 500000000 ] || { echo "::error::APK is ${SZ} bytes (<500MB); runtime bundle missing"; exit 1; }
+
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt2"
-          "$AAPT" dump badging "$APK" | grep -E '^package:|^application-label|native-code|sdkVersion'
+          "$AAPT" dump badging "$APK" | grep -E '^package:|^application-label:|native-code|sdkVersion'
 
           rm -rf /tmp/k && mkdir -p /tmp/k
           unzip -o -q "$APK" assets/flutter_assets/kernel_blob.bin -d /tmp/k
           n=$(grep -ac "mascotDuo" /tmp/k/assets/flutter_assets/kernel_blob.bin || true)
           echo "mascotDuo occurrences in debug kernel: $n"
           [ "$n" -gt 0 ] || { echo "::error::mascotDuo define not found in kernel blob"; exit 1; }
+
+          # rootfs 必须在包里（与 600MB 的来源对齐）
+          unzip -l "$APK" | grep -E "assets/runtime/rootfs-arm64.tar.xz" || { echo "::error::runtime rootfs not in APK"; exit 1; }
 
           sha256sum "$APK" | tee apk-sha256.txt
           du -h "$APK"
@@ -152,7 +147,7 @@ jobs:
           name: duo-debug-apk-arm64-${{ github.run_number }}
           path: |
             app/build/app/outputs/flutter-apk/app-arm64-debug.apk
-            app/apk-sha256.txt
-            app/build-debug.log
+            apk-sha256.txt
+            ci-build.log
           if-no-files-found: error
           retention-days: 7
