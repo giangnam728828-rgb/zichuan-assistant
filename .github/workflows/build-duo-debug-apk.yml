@@ -15,14 +15,14 @@ name: Build duo debug APK
 #   release 模式下 kDebugMode 恒为 false，双角色必定关闭。
 #   因此单独开一个 debug 构建，不改动 android.yml，避免影响既有发布链路。
 #
-# 源码固定到验收提交 aa2da45：workflow 文件本身在该提交之后引入，
+# 源码固定到验收提交 84b91c7：workflow 文件本身在该提交之后引入，
 # 但 checkout 用完整 SHA，构建内容与验收提交一致。
 
 on:
   # workflow_dispatch 只对默认分支上存在的 workflow 生效；本文件在临时分支上，
   # 因此用 push 触发（push 事件读取被推送 ref 上的 workflow 定义）。
   push:
-    branches: [ ci/apk-aa2da45 ]
+    branches: [ ci/apk-84b91c7 ]
   workflow_dispatch:
 
 permissions:
@@ -36,13 +36,13 @@ jobs:
       - name: Checkout acceptance commit
         uses: actions/checkout@v4
         with:
-          ref: aa2da455b1e5a8b4fd8f0bfb9f7aa770e52e4802
+          ref: 84b91c7e08e98c013ed7351ad367d3602ab2164e
 
       - name: Record source revision
         run: |
           echo "source HEAD: $(git rev-parse HEAD)"
           echo "source subject: $(git log -1 --format=%s)"
-          git rev-parse HEAD | grep -qx aa2da455b1e5a8b4fd8f0bfb9f7aa770e52e4802
+          git rev-parse HEAD | grep -qx 84b91c7e08e98c013ed7351ad367d3602ab2164e
           echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Free disk space
