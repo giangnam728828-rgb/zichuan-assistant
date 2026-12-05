@@ -38,6 +38,26 @@ jobs:
           git rev-parse HEAD | grep -qx aa2da455b1e5a8b4fd8f0bfb9f7aa770e52e4802
           echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
+      - name: Free disk space
+        # Runner ~14GB；Flutter + NDK + Gradle 缓存 + 160MB APK 需要余量。
+        # 与 android.yml 同一套配置：保留 Android / JDK / Flutter。
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          java: false
+          large-packages: true
+          docker-images: true
+          node: true
+          php: true
+          python: true
+          rust: true
+          ruby: true
+          scala: true
+          swap-storage: false
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -70,7 +90,25 @@ jobs:
           code=${PIPESTATUS[0]}
           set -e
 
-          APK=build/app/outputs/flutter-apk/app-arm64-debug.apk
+          OUT_DIR=build/app/outputs/flutter-apk
+          APK="$OUT_DIR/app-arm64-debug.apk"
+          mkdir -p "$OUT_DIR"
+
+          if [ ! -f "$APK" ]; then
+            # Flutter 工具负责把 Gradle 的产物复制到 flutter-apk；它按
+            # app-debug.apk 这个名字找，本项目按 ABI 拆 flavor 后找不到，
+            # 于是复制不会发生（Gradle 本身是成功的）。这里直接从 AGP 的
+            # 确定输出取：build/app/outputs/apk/<flavor>/debug/app-<flavor>-debug.apk
+            SRC=build/app/outputs/apk/arm64/debug/app-arm64-debug.apk
+            if [ -f "$SRC" ]; then
+              echo "::warning::flutter tool did not copy the split APK; using the Gradle output at $SRC"
+              cp "$SRC" "$APK"
+            fi
+          fi
+
+          echo "--- apk files under build/app/outputs ---"
+          find build/app/outputs -name "*.apk" -printf "%s %p\n" 2>/dev/null || true
+
           if [ ! -f "$APK" ]; then
             echo "::error::no arm64 debug apk produced (flutter exit $code)"
             tail -80 /tmp/build.log
@@ -78,12 +116,10 @@ jobs:
           fi
 
           if [ "$code" -ne 0 ]; then
-            # 项目在 build.gradle.kts 里按 ABI 分包，产物是 app-<abi>-debug.apk，
-            # 而 flutter 工具只认 app-debug.apk，于是 Gradle 成功后仍以
-            # "Gradle build failed to produce an app-debug.apk" 退出。
-            # 只有这一种已知原因允许继续；其他失败照常红。
-            if grep -q "Gradle build failed to produce an app-debug.apk" /tmp/build.log; then
-              echo "::warning::known ABI-split filename mismatch from the flutter tool; APK exists, continuing."
+            # 只有「产物确实存在，且 flutter 只是没找到拆分后的文件名」这一种
+            # 已知情况允许继续；其他失败照常红。
+            if grep -q "Gradle build failed to produce an .apk file" /tmp/build.log; then
+              echo "::warning::known ABI-split naming mismatch from the flutter tool; APK exists, continuing."
             else
               echo "::error::build failed for a reason other than the known ABI-split naming issue"
               tail -80 /tmp/build.log
