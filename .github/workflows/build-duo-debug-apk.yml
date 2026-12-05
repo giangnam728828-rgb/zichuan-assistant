@@ -135,8 +135,10 @@ jobs:
           echo "mascotDuo occurrences in debug kernel: $n"
           [ "$n" -gt 0 ] || { echo "::error::mascotDuo define not found in kernel blob"; exit 1; }
 
-          # rootfs 必须在包里（与 600MB 的来源对齐）
-          unzip -l "$APK" | grep -E "assets/runtime/rootfs-arm64.tar.xz" || { echo "::error::runtime rootfs not in APK"; exit 1; }
+          # rootfs 必须在包里（与 600MB 的来源对齐）。实际文件名带 ABI：
+          # rootfs-arm64-v8a.tar.xz（COMPRESS 可切换为 gz）。
+          unzip -l "$APK" | grep -E "assets/runtime/rootfs-arm64-v8a\.tar\.(xz|gz|zst)" || { echo "::error::runtime rootfs not in APK"; exit 1; }
+          unzip -l "$APK" | grep -q "assets/runtime/manifest.json" || { echo "::error::runtime manifest not in APK"; exit 1; }
 
           sha256sum "$APK" | tee apk-sha256.txt
           du -h "$APK"
