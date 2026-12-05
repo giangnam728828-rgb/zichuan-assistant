@@ -72,7 +72,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Flutter
-        uses: subposito/flutter-action@v2
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.50.1'
