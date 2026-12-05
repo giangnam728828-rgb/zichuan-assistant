@@ -1,0 +1,178 @@
+name: Build v2.6.0 release APK
+
+# 从 v2.6.0 源码（01b3176）构建可覆盖安装的 Release APK。
+#
+# 与正式发布链路完全一致：
+#   1. runtime/build-runtime.sh arm64-v8a —— 产出 runtime/out/<abi>/assets，
+#      由 app/android/app/build.gradle.kts 作为 assets.srcDir 打进 APK。
+#      缺这一步的包只有 ~160MB，正式包是 ~600MB（差的就是 Ubuntu rootfs）。
+#   2. build-apk.sh（仓库根目录的正式入口）—— 注入正式 keystore，
+#      调用 tooling/build-apk.sh（release · arm64 · --no-companion），
+#      产物 dist/zichuan-assistant-2.6.0.apk，并硬校验签名指纹 05d1265d…d5057。
+#
+# 不修改任何业务源码：checkout 固定到 v2.6.0 tag 的提交。
+
+on:
+  push:
+    branches: [ ci/release-v2.6.0 ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout v2.6.0
+        uses: actions/checkout@v4
+        with:
+          ref: 01b3176813641bb9b72eec51eda7da8d9264ac2f
+
+      - name: Record source revision
+        run: |
+          echo "source HEAD: $(git rev-parse HEAD)"
+          echo "source subject: $(git log -1 --format=%s)"
+          test "$(git rev-parse HEAD)" = "01b3176813641bb9b72eec51eda7da8d9264ac2f"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Free disk space
+        # Runner ~14GB；Flutter + NDK + 530MB runtime + 600MB APK 需要余量。
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          java: false
+          large-packages: true
+          docker-images: true
+          node: true
+          php: true
+          python: true
+          rust: true
+          ruby: true
+          scala: true
+          swap-storage: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install host build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd xz-utils curl ninja-build
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          echo "sdkmanager: $SDKMGR"
+          echo "$SDKMGR" | grep -q . || { echo "sdkmanager not found"; exit 1; }
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Assemble arm64 runtime
+        # 正式包 ~600MB 的来源：Ubuntu rootfs + proot，打进 assets。
+        timeout-minutes: 45
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Verify runtime bundle
+        # 硬门槛：bundle 小于 300MB 说明 rootfs 没生成，不许继续出包。
+        run: |
+          D=runtime/out/arm64-v8a/assets/runtime
+          ls -lh "$D" | head -10
+          du -sh "$D"
+          test -f "$D/manifest.json"
+          size=$(du -sm "$D" | cut -f1)
+          echo "runtime bundle: ${size} MB"
+          [ "$size" -ge 300 ] || { echo "::error::runtime bundle too small (${size}MB); rootfs missing"; exit 1; }
+
+      - name: Restore signing key
+        # 与 android.yml 同源：正式 keystore 只在 Secrets 里，构建结束随 runner 销毁。
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$KEYSTORE_BASE64" ] || { echo "缺少 KEYSTORE_BASE64 secret" >&2; exit 1; }
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore/zichuan-release.jks
+          test -s keystore/zichuan-release.jks || { echo "keystore 还原失败" >&2; exit 1; }
+          echo "keystore restored: $(wc -c < keystore/zichuan-release.jks) bytes"
+
+      - name: Build release APK
+        # 根目录 build-apk.sh 是正式发布入口：release · arm64 · --no-companion，
+        # 并在最后硬校验签名指纹；签名参数只走环境变量，不落盘、不进日志。
+        # DSH_MAVEN_MIRRORS=0: GitHub runners reach google()/mavenCentral() fast.
+        timeout-minutes: 70
+        env:
+          DSH_MAVEN_MIRRORS: '0'
+          KEYSTORE: ${{ github.workspace }}/keystore/zichuan-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+          export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          bash build-apk.sh 2>&1 | tee /tmp/build.log
+          ls -lh dist/
+
+      - name: Verify APK (package, version, signature)
+        run: |
+          APK=$(ls dist/zichuan-assistant-*.apk | head -1)
+          test -f "$APK" || { echo "::error::no APK in dist/"; exit 1; }
+          SZ=$(stat -c%s "$APK"); echo "APK: $APK ($SZ bytes)"
+          [ "$SZ" -ge 524288000 ] || { echo "::error::APK too small ($SZ); runtime missing"; exit 1; }
+
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$AAPT" dump badging "$APK" | grep -E "^package:|native-code" | head -5
+          "$AAPT" dump badging "$APK" | grep -q "package: name='app.zichuan.assistant'" || { echo "::error::package mismatch"; exit 1; }
+          "$AAPT" dump badging "$APK" | grep -q "versionName='2.6.0'" || { echo "::error::versionName mismatch"; exit 1; }
+
+          AS="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$AS" verify --verbose --min-sdk-version 21 --print-certs "$APK" > /tmp/verify.txt
+          grep 'SHA-256' /tmp/verify.txt
+          grep -q '05d1265d870c5b72e53c8a745dbe8fe12edb791ea17f7bdaf40234904c4d5057' /tmp/verify.txt || { echo "::error::signature fingerprint mismatch"; exit 1; }
+          grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/verify.txt
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/verify.txt
+          if grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' /tmp/verify.txt; then
+            echo "::error::v3 signature present (vivo rejects it)"; exit 1
+          fi
+          echo "OK: package/version/signature verified (v1+v2, no v3)"
+
+          sha256sum "$APK" | tee dist/SHA256SUMS.txt
+
+      - name: Publish preview APK
+        # 挂到 prerelease，给一个稳定的 APK 直链。
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview-${{ github.run_id }}
+          name: v2.6.0 release build #${{ github.run_id }}
+          prerelease: true
+          files: |
+            dist/zichuan-assistant-*.apk
+            dist/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: zichuan-assistant-v2.6.0-release
+          path: |
+            dist/zichuan-assistant-*.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
