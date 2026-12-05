@@ -19,7 +19,6 @@
 // published again. Rendering interpolates [MascotMovementSpec] between ticks so
 // the actors glide instead of jumping at their ETA.
 
-import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -36,18 +35,10 @@ import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
 import 'package:dsh_app/pets/pet_mood.dart' show PetScope;
 import 'package:dsh_app/pets/pet_prefs.dart' show petPrefsProvider;
 import 'package:dsh_app/pets/pet_signals.dart'
-    show
-        currentPetPackProvider,
-        petClockProvider,
-        petHeadroomProvider,
-        petLayerShownProvider,
-        petMoodProvider,
-        petScopedStateProvider;
-import 'package:dsh_app/pets/pet_state.dart' show PetBubble, PetBubbleKind, PetState, PetTarget;
+    show currentPetPackProvider, petClockProvider, petHeadroomProvider, petLayerShownProvider, petScopedStateProvider;
+import 'package:dsh_app/pets/pet_state.dart' show PetState;
 import 'package:dsh_app/state/ui_mode_state.dart' show uiModeProvider;
 
-import 'pet_bubble.dart' show PetBubbleSwitcher, PetBubbleView;
-import 'pet_menu.dart' show showPetMenu;
 import 'pet_perch.dart' show PerchKind, PerchRegistry, PerchSpot;
 
 /// Declared draw size of one actor in Flutter logical pixels (v24.22 §8).
@@ -269,12 +260,9 @@ class PetStageController extends ChangeNotifier {
 }
 
 class MascotStage extends ConsumerStatefulWidget {
-  const MascotStage({super.key, required this.controller, this.onReveal});
+  const MascotStage({super.key, required this.controller});
 
   final PetStageController controller;
-
-  /// Go and look at a bubble's target (the page's existing reveal action).
-  final void Function(PetTarget target, PetBubbleKind kind)? onReveal;
 
   @override
   ConsumerState<MascotStage> createState() => MascotStageState();
@@ -325,9 +313,6 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
   /// Whether the duo is currently presented (tests).
   @visibleForTesting
   bool get shown => _shown;
-
-  /// A drag in flight: the bubble steps aside so it cannot be grabbed through.
-  bool get _dragging => _tokens.isNotEmpty;
 
   @override
   void initState() {
@@ -569,57 +554,6 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
     return box.globalToLocal(globalPosition);
   }
 
-  // ── bubble / menu (reuse the existing views, do not re-implement) ─────────
-
-  /// Bubble dismissal goes through the mood controller of the scope currently
-  /// feeding the runtime (strip → focus, otherwise global).
-  void _dismissBubble(String id) {
-    ref.read(petMoodProvider(_scope ?? PetScope.global).notifier).dismissBubble(id);
-  }
-
-  /// Long press on either actor opens the ONE existing menu (it performs the
-  /// swap / hide / settings actions itself).
-  Future<void> _openMenu() async {
-    final pack = ref.read(currentPetPackProvider);
-    if (pack == null || !mounted) return;
-    await showPetMenu(context, pack: pack);
-  }
-
-  /// The bubble floats above the duo as a whole: horizontally centred on the
-  /// pair's bounding box and kept inside the stage.
-  Widget _bubbleLayer(PetBubble bubble, MascotViewport vp, MascotSnapshot snap) {
-    const room = 160.0;
-    const margin = 8.0;
-    final rects = [for (final id in MascotActorId.values) vp.actorRectAt(_drawPosition(snap.actor(id)))];
-    final left = rects.map((r) => r.left).reduce(math.min);
-    final right = rects.map((r) => r.right).reduce(math.max);
-    final top = rects.map((r) => r.top).reduce(math.min);
-    final stage = widget.controller.stageSize;
-    final width = math.max(0.0, stage.width - 2 * margin);
-    final centre = (left + right) / 2;
-    final x = (centre - width / 2).clamp(margin, math.max(margin, stage.width - margin - width)).toDouble();
-    final y = math.max(0.0, top - room - 6);
-    return Positioned.fromRect(
-      rect: Rect.fromLTWH(x, y, width, room),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: PetBubbleSwitcher(
-          child: _BubbleSwipe(
-            key: ValueKey<String>(bubble.id),
-            onSwipeUp: () => _dismissBubble(bubble.id),
-            child: PetBubbleView(
-              bubble: bubble,
-              onTap: () {
-                _dismissBubble(bubble.id);
-                widget.onReveal?.call(bubble.target, bubble.kind);
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // Legal place to read the frame stamp (see `_frameNow`).
@@ -640,14 +574,9 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
     if (!_shown || vp == null || snap == null) {
       return const SizedBox.shrink();
     }
-    final scoped = ref.watch(petScopedStateProvider(_scope ?? PetScope.global));
-    final bubble = _dragging ? null : scoped.bubble;
     return Stack(
       fit: StackFit.expand,
-      children: [
-        for (final id in MascotActorId.values) _actor(id, vp, snap.actor(id)),
-        if (bubble != null) _bubbleLayer(bubble, vp, snap),
-      ],
+      children: [for (final id in MascotActorId.values) _actor(id, vp, snap.actor(id))],
     );
   }
 
@@ -661,7 +590,6 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
       child: GestureDetector(
         key: ValueKey<String>('mascot-${id.name}'),
         behavior: HitTestBehavior.opaque,
-        onLongPress: _openMenu,
         onPanStart: (_) => _startDrag(id),
         onPanUpdate: (d) => _updateDrag(id, d.globalPosition),
         onPanEnd: (_) => _endDrag(id),
@@ -672,24 +600,6 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
       ),
     );
   }
-}
-
-/// An upward flick sends the bubble away without opening anything (same
-/// threshold as the single-pet layer; the widget itself is private there, so it
-/// is mirrored here rather than copied wholesale).
-class _BubbleSwipe extends StatelessWidget {
-  const _BubbleSwipe({super.key, required this.onSwipeUp, required this.child});
-
-  final VoidCallback onSwipeUp;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onVerticalDragEnd: (d) {
-      if ((d.primaryVelocity ?? 0) < -150) onSwipeUp();
-    },
-    child: child,
-  );
 }
 
 /// Placeholder art (M3 brings the real pack): a rounded body plus a letter, so

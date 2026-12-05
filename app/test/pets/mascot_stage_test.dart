@@ -10,11 +10,9 @@ import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/pets/mascot/mascot_world.dart';
-import 'package:dsh_app/pets/pet_mood.dart' show PetMood, PetScope;
+import 'package:dsh_app/pets/pet_mood.dart' show PetScope;
 import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_state.dart';
-import 'package:dsh_app/state/hosts_state.dart' show HostRef;
-import 'package:dsh_app/ui/pets/pet_bubble.dart' show PetBubbleView;
 import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
@@ -23,10 +21,7 @@ import 'package:dsh_app/ui/pets/pet_perch.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-
-import 'support.dart' show testApp;
 
 /// Minimal pack: the duo draws placeholders, but the page contracts still follow
 /// the old visibility rule "a pack must be available".
@@ -55,25 +50,6 @@ const _stubPack = PetPack(
 class _LoadedPrefs extends PetPrefsController {
   @override
   PetPrefs build() => const PetPrefs(loaded: true);
-}
-
-final _bubble = PetBubble(
-  id: 'b1',
-  kind: PetBubbleKind.done,
-  target: PetTarget(HostRef.local, 's1'),
-  until: DateTime(2030),
-  title: '会话',
-);
-
-/// A mood that already carries a bubble; dismissing it goes through the REAL
-/// controller, so the widget must disappear exactly as in production.
-class _BubbleMood extends PetMoodController {
-  _BubbleMood(this._bubble) : super(PetScope.global);
-
-  final PetBubble _bubble;
-
-  @override
-  PetMood build() => PetMood(shown: PetStateName.idle, since: DateTime(2026), bubble: _bubble);
 }
 
 class _DisabledPrefs extends PetPrefsController {
@@ -588,99 +564,6 @@ void main() {
       await tester.pump(Duration(milliseconds: movement.etaMs - movement.departMs + 500));
       final done = tester.getTopLeft(find.byKey(const ValueKey<String>('mascot-a')));
       expect((done - end).distance, lessThan(0.5), reason: '到达后必须精确停在终点');
-    });
-  });
-  group('B3：Bubble / Menu 复用', () {
-    List<Override> overrides({bool withBubble = false}) => [
-      mascotDuoEnabledProvider.overrideWithValue(true),
-      currentPetPackProvider.overrideWithValue(_stubPack),
-      petPrefsProvider.overrideWith(_LoadedPrefs.new),
-      uiModeProvider.overrideWith(_LoadedMode.new),
-      if (withBubble) petMoodProvider.overrideWith(() => _BubbleMood(_bubble)),
-    ];
-
-    Future<ProviderContainer> mountApp(WidgetTester tester, {bool withBubble = true}) async {
-      await tester.pumpWidget(
-        testApp(
-          Scaffold(
-            body: SizedBox(
-              width: 800,
-              height: 600,
-              child: PetStage(
-                child: Column(
-                  children: [
-                    const Expanded(child: SizedBox()),
-                    PetPerch(
-                      kind: PerchKind.composer,
-                      child: const SizedBox(height: 80, width: double.infinity),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          overrides: overrides(withBubble: withBubble),
-        ),
-      );
-      for (var i = 0; i < 4; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      return ProviderScope.containerOf(tester.element(find.byType(PetStage)));
-    }
-
-    testWidgets('气泡显示在双角色上方，且不超出舞台', (tester) async {
-      final container = await mountApp(tester);
-      final bubble = find.byType(PetBubbleView);
-      expect(bubble, findsOneWidget, reason: 'mood 里的气泡必须被渲染');
-
-      final vp = tester.widget<MascotStage>(find.byType(MascotStage)).controller.viewport!;
-      final snap = container.read(mascotRuntimeProvider).lastSnapshot!;
-      final tops = [for (final id in MascotActorId.values) vp.actorRectAt(snap.actor(id).position).top];
-      final bubbleRect = tester.getRect(bubble);
-      expect(bubbleRect.bottom, lessThanOrEqualTo(tops.reduce((a, b) => a < b ? a : b)), reason: '气泡必须在双角色头顶之上');
-      expect(bubbleRect.left, greaterThanOrEqualTo(0));
-      expect(bubbleRect.right, lessThanOrEqualTo(800));
-    });
-
-    testWidgets('点击气泡：关闭并触发 reveal', (tester) async {
-      final container = await mountApp(tester);
-      expect(find.byType(PetBubbleView), findsOneWidget);
-      await tester.tap(find.byType(PetBubbleView));
-      for (var i = 0; i < 4; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      expect(find.byType(PetBubbleView), findsNothing, reason: '点击后气泡必须关闭');
-      expect(container.read(petMoodProvider(PetScope.global)).bubble, isNull);
-    });
-
-    testWidgets('上滑气泡：关闭且不打开任何东西', (tester) async {
-      await mountApp(tester);
-      expect(find.byType(PetBubbleView), findsOneWidget);
-      await tester.fling(find.byType(PetBubbleView), const Offset(0, -80), 900);
-      for (var i = 0; i < 4; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      expect(find.byType(PetBubbleView), findsNothing, reason: '上滑必须关闭气泡');
-    });
-
-    testWidgets('长按 A 与 B 都打开同一个菜单', (tester) async {
-      await mountApp(tester, withBubble: false);
-      Future<void> openMenu(String key) async {
-        await tester.longPress(find.byKey(ValueKey<String>(key)));
-        for (var i = 0; i < 6; i++) {
-          await tester.pump(const Duration(milliseconds: 80));
-        }
-        expect(find.text('换宠物'), findsOneWidget, reason: '长按 $key 必须打开菜单');
-        expect(find.text('藏起来 1 小时'), findsOneWidget);
-        // 关掉表单，回到舞台。
-        await tester.tapAt(const Offset(10, 10));
-        for (var i = 0; i < 6; i++) {
-          await tester.pump(const Duration(milliseconds: 80));
-        }
-      }
-
-      await openMenu('mascot-a');
-      await openMenu('mascot-b');
     });
   });
 }
