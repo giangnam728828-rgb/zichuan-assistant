@@ -22,7 +22,7 @@ on:
   # workflow_dispatch 只对默认分支上存在的 workflow 生效；本文件在临时分支上，
   # 因此用 push 触发（push 事件读取被推送 ref 上的 workflow 定义）。
   push:
-    branches: [ ci/apk-84b91c7 ]
+    branches: [ ci/apk-aa2da45 ]
   workflow_dispatch:
 
 permissions:
