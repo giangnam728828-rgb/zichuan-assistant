@@ -315,7 +315,9 @@ class MascotStageState extends ConsumerState<MascotStage> {
   @override
   Widget build(BuildContext context) {
     final vp = widget.controller.viewport;
-    final snap = _snapshot;
+    // The listener may not have fired yet on the very first frame after `start`;
+    // falling back to the runtime's last snapshot keeps the actors visible.
+    final snap = _snapshot ?? _runtime.lastSnapshot;
     if (widget.controller.mode != MascotStageMode.duoReady || vp == null || snap == null) {
       return const SizedBox.shrink();
     }
