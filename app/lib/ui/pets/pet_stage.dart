@@ -231,7 +231,7 @@ class _PetStageState extends ConsumerState<PetStage> {
                 // The two renderers are mutually exclusive: the duo branch does
                 // NOT mount PetLayer, and the single-pet branch is untouched.
                 child: duo
-                    ? MascotStage(controller: _controller)
+                    ? MascotStage(controller: _controller, onReveal: _reveal)
                     : PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
               ),
             ],
