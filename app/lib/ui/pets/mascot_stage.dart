@@ -1,4 +1,4 @@
-// The in-app duo stage (M2-1 step 3).
+// The in-app duo stage (M2-1 step 3, submission B).
 //
 // Two pieces live here, deliberately separated:
 //   * [PetStageController] — geometry sampling and the branch decision. It is
@@ -11,17 +11,9 @@
 //
 // While the duo is disabled this widget is never mounted (the old single-pet
 // `PetLayer` stays authoritative and its code is untouched).
-//
-// B2 restores the page contracts the old layer used to publish: Avoid rects
-// become physical forbidden zones, Cover hides the duo and drops the binding,
-// the work state comes from ONE PetScope (strip → focus, everything else →
-// global), and `leading` / `occupied` / `petLayerShown` / `petHeadroom` are
-// published again. Rendering interpolates [MascotMovementSpec] between ticks so
-// the actors glide instead of jumping at their ETA.
 
 import 'dart:ui' show Offset, Rect, Size;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,11 +25,8 @@ import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/pets/mascot/mascot_snapshot.dart';
 import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
 import 'package:dsh_app/pets/pet_mood.dart' show PetScope;
-import 'package:dsh_app/pets/pet_prefs.dart' show petPrefsProvider;
-import 'package:dsh_app/pets/pet_signals.dart'
-    show currentPetPackProvider, petClockProvider, petHeadroomProvider, petLayerShownProvider, petScopedStateProvider;
+import 'package:dsh_app/pets/pet_signals.dart' show petScopedStateProvider;
 import 'package:dsh_app/pets/pet_state.dart' show PetState;
-import 'package:dsh_app/state/ui_mode_state.dart' show uiModeProvider;
 
 import 'pet_perch.dart' show PerchKind, PerchRegistry, PerchSpot;
 
@@ -47,11 +36,6 @@ import 'pet_perch.dart' show PerchKind, PerchRegistry, PerchSpot;
 /// pair artwork split belongs to M3, and step 3 draws placeholders only.
 const double kMascotDrawWidth = 56;
 const double kMascotDrawHeight = 72;
-
-/// Which stage instance last published the page contracts. Teardown cleanup is
-/// deferred to a microtask (Riverpod forbids writes during a build) and must not
-/// wipe values a freshly mounted stage already published.
-Object? _lastPublisher;
 
 /// The three states the stage can be in (submission B contract).
 enum MascotStageMode {
@@ -71,12 +55,7 @@ enum MascotStageMode {
 /// must not disappear when the renderer subtree is swapped, and the viewport it
 /// produces is exactly what the runtime binds.
 class PetStageController extends ChangeNotifier {
-  PetStageController({
-    required this.registry,
-    required this.stageBox,
-    required this.logicalBounds,
-    this.avoidGap = 8.0,
-  });
+  PetStageController({required this.registry, required this.stageBox, required this.logicalBounds});
 
   final PerchRegistry registry;
 
@@ -86,20 +65,12 @@ class PetStageController extends ChangeNotifier {
   /// Logical frame the runtime's world uses (the config's bounds).
   final Rect logicalBounds;
 
-  /// Padding added around every Avoid rect, mirroring `PetMetrics.avoidGap`.
-  /// Passed in by the stage owner so this file never imports `pet_stage.dart`
-  /// back (that would be an import cycle).
-  final double avoidGap;
-
   PerchSpot? _spot;
   Size _stageSize = Size.zero;
   MascotViewport? _viewport;
   MascotStageMode _mode = MascotStageMode.noSurface;
   bool _aside = false;
-  bool _covered = false;
-  List<Rect> _avoid = const [];
-  bool _attached = false;
-  bool _polling = false;
+  bool _sampling = false;
   bool _disposed = false;
 
   PerchSpot? get spot => _spot;
@@ -107,71 +78,40 @@ class PetStageController extends ChangeNotifier {
   MascotViewport? get viewport => _viewport;
   MascotStageMode get mode => _mode;
 
-  /// The page says something covers the pet area (sheet, dialog…): the duo must
-  /// disappear instead of floating over it.
-  bool get covered => _covered;
-
-  /// Physical Avoid rects currently reported by the page (already inflated).
-  List<Rect> get avoidRects => _avoid;
-
   /// Constant false without a usable binding (contract).
   bool get duoViewportUsable => _mode == MascotStageMode.duoReady && _viewport?.isUsable == true;
 
-  /// A real surface exists and nothing covers it. Visibility preferences are
-  /// applied by the widget, which owns the Riverpod reads.
-  bool get presentable => duoViewportUsable && !_covered;
-
-  /// Samples every frame while mounted: perches move with the keyboard and with
-  /// strips rising, neither of which changes the stage size. Sampling is cheap
-  /// and [notifyListeners] only fires on a real geometry change.
   void attach() {
-    if (_attached) return;
-    _attached = true;
-    registry.addListener(_wake);
-    _wake();
+    registry.addListener(scheduleSample);
+    scheduleSample();
   }
 
   void setAside(bool aside) {
     if (_aside == aside) return;
     _aside = aside;
-    _wake();
+    scheduleSample();
   }
 
-  /// Something may have moved: sample after the next frame, and make sure a
-  /// frame actually happens.
-  void _wake() {
-    if (_disposed) return;
-    if (!_polling) {
-      _polling = true;
-      SchedulerBinding.instance.addPostFrameCallback(_sample);
-    }
+  /// Samples after the next frame: layout (and therefore the perch rects) must
+  /// exist first, and doing it inside build would read a stale RenderObject.
+  void scheduleSample() {
+    if (_sampling || _disposed) return;
+    _sampling = true;
+    SchedulerBinding.instance.addPostFrameCallback(_sample);
     SchedulerBinding.instance.ensureVisualUpdate();
   }
 
-  /// The recurring half of the poll rides on frames the app already produces
-  /// (layout, keyboard, animations) and must NOT ask for one: requesting a
-  /// frame here would make `pumpAndSettle` — and any idle app — never settle.
-  void _requestSample() {
-    if (_polling || _disposed) return;
-    _polling = true;
-    SchedulerBinding.instance.addPostFrameCallback(_sample);
-  }
-
   void _sample(Duration _) {
-    _polling = false;
+    _sampling = false;
     if (_disposed) return;
-    // Keep watching while mounted: perch rects move without a size change.
-    _requestSample();
     final box = stageBox();
     if (box == null || !box.hasSize || !box.attached) {
-      _publish(MascotStageMode.noSurface, null, null, Size.zero, const [], false);
+      _publish(MascotStageMode.noSurface, null, null, Size.zero);
       return;
     }
-    final avoid = <Rect>[for (final r in registry.avoids(box)) r.inflate(avoidGap)];
-    final covered = registry.covered;
     final spot = _topmost(registry.spots(box));
     if (spot == null) {
-      _publish(MascotStageMode.noSurface, null, null, box.size, avoid, covered);
+      _publish(MascotStageMode.noSurface, null, null, box.size);
       return;
     }
     // A null viewport is a real state ("this surface cannot hold one actor"),
@@ -181,16 +121,8 @@ class PetStageController extends ChangeNotifier {
       physicalBounds: _physicalBoundsFor(spot, box.size),
       drawWidthPx: kMascotDrawWidth,
       drawHeightPx: kMascotDrawHeight,
-      physicalForbidden: avoid,
     );
-    _publish(
-      vp == null ? MascotStageMode.viewportUnavailable : MascotStageMode.duoReady,
-      vp,
-      spot,
-      box.size,
-      avoid,
-      covered,
-    );
+    _publish(vp == null ? MascotStageMode.viewportUnavailable : MascotStageMode.duoReady, vp, spot, box.size);
   }
 
   /// The activity band above the perch's top edge, in stage coordinates.
@@ -217,44 +149,20 @@ class PetStageController extends ChangeNotifier {
     return top;
   }
 
-  void _publish(MascotStageMode mode, MascotViewport? vp, PerchSpot? spot, Size stage, List<Rect> avoid, bool covered) {
+  void _publish(MascotStageMode mode, MascotViewport? vp, PerchSpot? spot, Size stage) {
     if (_disposed) return;
-    final changed =
-        mode != _mode ||
-        !_sameViewport(vp, _viewport) ||
-        spot?.perch != _spot?.perch ||
-        stage != _stageSize ||
-        covered != _covered ||
-        !_sameRects(avoid, _avoid);
+    final changed = mode != _mode || vp != _viewport || spot?.perch != _spot?.perch || stage != _stageSize;
     _mode = mode;
     _viewport = vp;
     _spot = spot;
     _stageSize = stage;
-    _covered = covered;
-    _avoid = avoid;
     if (changed) notifyListeners();
-  }
-
-  /// Geometry equality, not identity: a fresh viewport object describing the
-  /// same surface must NOT be republished, otherwise every frame would rebind
-  /// the runtime and re-tick it.
-  static bool _sameViewport(MascotViewport? a, MascotViewport? b) {
-    if (a == null || b == null) return a == b;
-    return a.sameGeometryAs(b);
-  }
-
-  static bool _sameRects(List<Rect> a, List<Rect> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if ((a[i].topLeft - b[i].topLeft).distance > 0.25 || a[i].size != b[i].size) return false;
-    }
-    return true;
   }
 
   @override
   void dispose() {
     _disposed = true;
-    if (_attached) registry.removeListener(_wake);
+    registry.removeListener(scheduleSample);
     super.dispose();
   }
 }
@@ -268,35 +176,15 @@ class MascotStage extends ConsumerStatefulWidget {
   ConsumerState<MascotStage> createState() => MascotStageState();
 }
 
-class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProviderStateMixin {
+class MascotStageState extends ConsumerState<MascotStage> {
   late final MascotRuntime _runtime;
-  late final Ticker _ticker;
-  late final PerchRegistry _registry = widget.controller.registry;
 
   MascotSnapshot? _snapshot;
   final Map<MascotActorId, DragToken> _tokens = {};
   final Map<MascotActorId, Offset> _lastDragSurface = {};
 
-  ProviderSubscription<PetState>? _stateSub;
-  PetScope? _scope;
-
-  /// Runtime clock stamp of the newest snapshot, plus the frame stamp it was
-  /// rebased on. Interpolation time = snapshot time + frame delta since then.
-  int _snapAtMs = 0;
-  Duration _snapFrame = Duration.zero;
-
-  /// Frame stamp of the frame being built. `currentFrameTimeStamp` asserts when
-  /// read outside a frame (e.g. inside a gesture callback), so it is sampled
-  /// only where it is legal and reused elsewhere.
-  Duration _frameNow = Duration.zero;
-  bool _rebase = false;
-
-  /// What the page currently sees. Drives lease, UI contracts and rendering.
-  bool _shown = false;
-
-  // Write handles captured at init so `dispose` never touches `ref`.
-  void Function(double)? _setHeadroom;
-  void Function(bool)? _setLayerShown;
+  ProviderSubscription<PetState>? _globalSub;
+  ProviderSubscription<PetState>? _focusSub;
 
   /// Current mode (tests).
   @visibleForTesting
@@ -310,32 +198,33 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
   @visibleForTesting
   MascotSnapshot? get snapshot => _snapshot;
 
-  /// Whether the duo is currently presented (tests).
-  @visibleForTesting
-  bool get shown => _shown;
-
   @override
   void initState() {
     super.initState();
     _runtime = ref.read(mascotRuntimeProvider);
-    _setHeadroom = ref.read(petHeadroomProvider.notifier).set;
-    _setLayerShown = ref.read(petLayerShownProvider.notifier).set;
-    _ticker = createTicker(_onFrame);
-    // Subscribe BEFORE feeding the first PetState: `fireImmediately` can tick
-    // and publish synchronously, and a listener attached afterwards would miss
-    // that snapshot — the publisher de-duplicates by content, so a missed frame
-    // would leave the stage rendering stale positions forever.
+
+    // 1) Feed PetState FIRST (both scopes, fireImmediately): the runtime must
+    // know the work phase before its first tick, otherwise the first snapshot
+    // shows an idle pair over a running turn.
+    _globalSub = ref.listenManual<PetState>(
+      petScopedStateProvider(PetScope.global),
+      (_, next) => _runtime.applyPetState(next),
+      fireImmediately: true,
+    );
+    _focusSub = ref.listenManual<PetState>(
+      petScopedStateProvider(PetScope.focus),
+      (_, next) => _runtime.applyPetState(next),
+      fireImmediately: true,
+    );
+
     _runtime.addListener(_onSnapshot);
-    // Start on the default scope; `_sync` switches as soon as the perch is
-    // known (a strip perch means the focused conversation's pet).
-    _listenScope(PetScope.global);
     widget.controller.addListener(_onController);
-    widget.controller.attach();
-    // First binding lands post-frame: calling into the runtime from initState
-    // could tick synchronously and setState during the very first build.
+    // 2) First binding lands post-frame: calling into the runtime from initState
+    //    could tick synchronously and setState during the very first build.
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _sync();
+      if (mounted) _onController();
     });
+    widget.controller.scheduleSample();
   }
 
   @override
@@ -344,7 +233,7 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
     if (old.controller != widget.controller) {
       old.controller.removeListener(_onController);
       widget.controller.addListener(_onController);
-      _sync();
+      _onController();
     }
   }
 
@@ -352,164 +241,33 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
   void dispose() {
     widget.controller.removeListener(_onController);
     _runtime.removeListener(_onSnapshot);
-    _stateSub?.close();
-    _ticker.dispose();
+    _globalSub?.close();
+    _focusSub?.close();
+    // Leaving the tree releases the lease: the runtime stops and any drag
+    // transaction is terminated (rolled back) by the runtime itself.
     if (_runtime.isRunning) _runtime.stop();
-    // Leaving the tree releases every page contract it owned: a stale headroom
-    // or `occupied` would keep the chat padded for a pet that is no longer
-    // there. Deferred because Riverpod forbids provider writes during a build,
-    // and skipped when a newer stage already published its own values.
-    final me = this;
-    Future<void>.microtask(() {
-      if (_lastPublisher != me) return;
-      _publish(shown: false, kind: null, headroom: 0, leading: false);
-      _lastPublisher = null;
-    });
     super.dispose();
   }
 
-  // ── scope ──────────────────────────────────────────────────────────────────
-
-  /// Exactly one scope feeds the runtime (old rule: strip → focus, else
-  /// global). Two subscriptions would overwrite each other's work phase.
-  void _listenScope(PetScope scope) {
-    if (_scope == scope) return;
-    _scope = scope;
-    _stateSub?.close();
-    _stateSub = ref.listenManual<PetState>(
-      petScopedStateProvider(scope),
-      (_, next) => _runtime.applyPetState(next),
-      fireImmediately: true,
-    );
-  }
-
-  PetScope get _scopeForSpot => widget.controller.spot?.kind == PerchKind.strip ? PetScope.focus : PetScope.global;
-
-  // ── runtime ↔ page ─────────────────────────────────────────────────────────
-
   void _onSnapshot(MascotSnapshot s) {
     if (!mounted) return;
-    // A new snapshot re-bases the interpolation clock: positions inside it were
-    // resolved at `capturedMs`, which is the runtime's own clock. Publishing can
-    // happen between frames (drag callbacks), so the frame stamp is taken in the
-    // next build instead of here.
-    _snapAtMs = s.capturedMs;
-    _rebase = true;
     setState(() => _snapshot = s);
-    _syncTicker();
   }
 
-  void _onController() => _sync();
-
-  /// The ONE place the renderer touches the runtime's lifecycle and the page
-  /// contracts. Idempotent: called from the controller, the snapshot listener
-  /// and once per frame after build.
-  void _sync() {
-    if (!mounted) return;
-    _listenScope(_scopeForSpot);
-    final prefs = ref.read(petPrefsProvider);
-    final pack = ref.read(currentPetPackProvider);
-    final web = ref.read(uiModeProvider).web;
-    final now = ref.read(petClockProvider)();
-    final visible =
-        pack != null &&
-        prefs.loaded &&
-        prefs.enabled &&
-        !prefs.hiddenAt(now) &&
-        !web &&
-        widget.controller.spot != null &&
-        !widget.controller.covered;
-    final shown = widget.controller.presentable && visible;
-
-    final vp = shown ? widget.controller.viewport : null;
-    // Rebind only on a real geometry change: `bindViewport` re-applies surface
-    // restrictions and requests a tick, so calling it every frame would tick
-    // the runtime at 60 Hz for nothing.
-    final current = _runtime.viewport;
-    final same = (current == null && vp == null) || (current != null && vp != null && current.sameGeometryAs(vp));
-    if (!same) _runtime.bindViewport(vp);
-    if (vp != null) {
-      if (!_runtime.isRunning) _runtime.start();
-    } else if (_runtime.isRunning) {
-      _runtime.stop();
-    }
-    _publish(
-      shown: shown,
-      kind: widget.controller.spot?.kind,
-      headroom: shown ? (vp?.drawHeightPx ?? 0) : 0,
-      leading: pack != null && widget.controller.spot != null,
-    );
-    final changed = shown != _shown;
-    _shown = shown;
-    _syncTicker();
-    if (changed) setState(() {});
-  }
-
-  /// Publishes the four page contracts the old `PetLayerState` used to own.
+  /// The ONE place the renderer touches the runtime's lifecycle.
   ///
-  /// Best effort by design: during widget-tree teardown the provider container
-  /// may already be gone, in which case there is nobody left to read these
-  /// values — the reset must not turn into an exception.
-  void _publish({required bool shown, required PerchKind? kind, required double headroom, required bool leading}) {
-    _lastPublisher = this;
-    // The registry's notifiers die with the parent stage, which unmounts *after*
-    // its children — so on teardown these writes can be too late. Providers are
-    // reset independently so a dead registry cannot skip the headroom cleanup.
-    try {
-      final registry = _registry;
-      if (registry.leading.value != leading) registry.leading.value = leading;
-      final occupied = shown ? kind : null;
-      if (registry.occupied.value != occupied) registry.occupied.value = occupied;
-    } catch (_) {
-      // Registry already disposed (teardown).
+  /// Binding happens on every controller update — including a null viewport,
+  /// which must CLEAR a stale binding. The lease moves with the mode: leaving
+  /// `duoReady` stops the runtime, entering it starts it.
+  void _onController() {
+    final vp = widget.controller.viewport;
+    _runtime.bindViewport(vp);
+    if (widget.controller.mode != MascotStageMode.duoReady) {
+      if (_runtime.isRunning) _runtime.stop();
+    } else if (!_runtime.isRunning) {
+      _runtime.start();
     }
-    try {
-      _setLayerShown?.call(shown);
-      _setHeadroom?.call(headroom);
-    } catch (_) {
-      // Provider container already disposed (app/test teardown).
-    }
-  }
-
-  // ── interpolation ──────────────────────────────────────────────────────────
-
-  /// Runs only while somebody is actually travelling: no idle frames.
-  void _syncTicker() {
-    final snap = _snapshot;
-    final needs =
-        _shown &&
-        snap != null &&
-        snap.actors.values.any((a) {
-          final m = a.movement;
-          return m != null && !m.isInstant;
-        });
-    if (needs && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!needs && _ticker.isActive) {
-      _ticker.stop();
-    }
-  }
-
-  void _onFrame(Duration _) {
-    if (!mounted || !_shown) return;
-    _frameNow = SchedulerBinding.instance.currentFrameTimeStamp;
-    if (_rebase) {
-      _snapFrame = _frameNow;
-      _rebase = false;
-    }
-    setState(() {});
-  }
-
-  /// Runtime-clock time this frame represents.
-  int get _interpolatedMs => _snapAtMs + (_frameNow - _snapFrame).inMilliseconds;
-
-  /// Where an actor is drawn right now: its movement spec evaluated
-  /// analytically (方案 §4.2 — walking is interpolated, not published per
-  /// frame).
-  Offset _drawPosition(MascotActor actor) {
-    final m = actor.movement;
-    if (m == null || m.isInstant) return actor.position;
-    return m.positionAt(_interpolatedMs);
+    if (mounted) setState(() {});
   }
 
   // ── gestures (stage coordinates in, controlled runtime calls out) ──────────
@@ -556,22 +314,11 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
 
   @override
   Widget build(BuildContext context) {
-    // Legal place to read the frame stamp (see `_frameNow`).
-    _frameNow = SchedulerBinding.instance.currentFrameTimeStamp;
-    if (_rebase) {
-      _snapFrame = _frameNow;
-      _rebase = false;
-    }
-    // Page contracts must follow preference/cover changes even when no snapshot
-    // and no controller event arrives (hiding the pet is one such change).
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _sync();
-    });
     final vp = widget.controller.viewport;
     // The listener may not have fired yet on the very first frame after `start`;
     // falling back to the runtime's last snapshot keeps the actors visible.
     final snap = _snapshot ?? _runtime.lastSnapshot;
-    if (!_shown || vp == null || snap == null) {
+    if (widget.controller.mode != MascotStageMode.duoReady || vp == null || snap == null) {
       return const SizedBox.shrink();
     }
     return Stack(
@@ -584,7 +331,7 @@ class MascotStageState extends ConsumerState<MascotStage> with SingleTickerProvi
   /// and the grab area can never disagree (方案 §7). Hit testing is confined to
   /// that rect, so taps on the composer underneath still pass through.
   Widget _actor(MascotActorId id, MascotViewport vp, MascotActor actor) {
-    final rect = vp.actorRectAt(_drawPosition(actor));
+    final rect = vp.actorRectAt(actor.position);
     return Positioned.fromRect(
       rect: rect,
       child: GestureDetector(
