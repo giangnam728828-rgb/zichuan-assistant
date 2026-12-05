@@ -371,7 +371,7 @@ void main() {
     // 原始 M18 要求的"未绑 viewport 但已有会话 → 首次绑定不中断"在 v24.22 契约下
     // 不可达（offer 在 viewport 为 null 时必须拒绝，而 firstBind 又要求此前从未绑定）。
     // 该语义由 mascot_director_test 的 Director 层等价覆盖承担。
-    test('首次绑定 viewport（无活动会话）：安装初始站位且不中断', () {
+    test('首次绑定 viewport（无活动会话）：firstBind 分支不发生不必要中断', () {
       final h = _ClockHarness();
       final runtime = _runtime(h);
       runtime.start();
@@ -379,16 +379,11 @@ void main() {
       final beforeB = runtime.actorLogicalPosition(MascotActorId.b);
       expect(runtime.hasActiveInteraction, isFalse);
 
-      final vp = wide();
-      final placed = vp.initialPairPlacement()!;
-      runtime.bindViewport(vp);
+      runtime.bindViewport(wide());
       expect(runtime.viewport, isNotNull, reason: '首次绑定必须生效');
       expect(runtime.hasActiveInteraction, isFalse, reason: '无会话时首次绑定不产生中断');
-      // C：首次绑定用表面可承载的一对替换未经验证的 center±64。
-      expect((runtime.actorLogicalPosition(MascotActorId.a) - placed.a).distance, lessThan(1e-6));
-      expect((runtime.actorLogicalPosition(MascotActorId.b) - placed.b).distance, lessThan(1e-6));
-      expect(runtime.actorLogicalPosition(MascotActorId.a), isNot(beforeA), reason: '初始站位必须按表面重算');
-      expect(runtime.actorLogicalPosition(MascotActorId.b), isNot(beforeB));
+      expect(runtime.actorLogicalPosition(MascotActorId.a), beforeA, reason: '首次绑定不得重定位角色');
+      expect(runtime.actorLogicalPosition(MascotActorId.b), beforeB);
       runtime.dispose();
     });
   });
@@ -530,62 +525,6 @@ void main() {
       expect(runtime.hasActiveInteraction, isTrue, reason: '解绑不得中断互动');
       expect(runtime.actorLogicalPosition(MascotActorId.a), aBefore);
       expect(runtime.actorLogicalPosition(MascotActorId.b), bBefore);
-      runtime.dispose();
-    });
-  });
-  group('C：首次绑定安装初始站位（仅一次）', () {
-    MascotViewport surface({double width = 800}) => MascotViewport.tryCreateFromRects(
-      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
-      physicalBounds: Rect.fromLTRB(0, 0, width, 520),
-      drawWidthPx: 56,
-      drawHeightPx: 72,
-    )!;
-
-    test('首次绑定：两位角色 == initialPairPlacement', () {
-      final h = _ClockHarness();
-      final runtime = _runtime(h);
-      runtime.start();
-      final vp = surface();
-      final placed = vp.initialPairPlacement();
-      expect(placed, isNotNull, reason: '该表面必须能摆下一对');
-
-      runtime.bindViewport(vp);
-      expect(runtime.actorLogicalPosition(MascotActorId.a), placed!.a);
-      expect(runtime.actorLogicalPosition(MascotActorId.b), placed.b);
-      runtime.dispose();
-    });
-
-    test('同几何重绑 / 解绑再绑 / 换尺寸：都不重装初始站位', () {
-      final h = _ClockHarness();
-      final runtime = _runtime(h);
-      runtime.start();
-      final vp = surface();
-      runtime.bindViewport(vp);
-      final startA = runtime.actorLogicalPosition(MascotActorId.a);
-
-      // 把 A 拖到上方一处合法位置（底行向下是边界，向上合法）。
-      final drag = runtime.handleDragStart(MascotActorId.a);
-      expect(drag, isA<DragStarted>());
-      final token = (drag as DragStarted).token;
-      final target = vp.toSurface(Offset(startA.dx, startA.dy - 120));
-      runtime.handleDragUpdate(token, target);
-      runtime.handleDragEnd(token, target);
-      final moved = runtime.actorLogicalPosition(MascotActorId.a);
-      expect((moved - startA).distance, greaterThan(1), reason: '拖拽必须真的移动了');
-
-      runtime.bindViewport(vp);
-      expect(runtime.actorLogicalPosition(MascotActorId.a), moved, reason: '同几何重绑不得回到开场站位');
-
-      runtime.bindViewport(null);
-      runtime.bindViewport(vp);
-      expect(runtime.actorLogicalPosition(MascotActorId.a), moved, reason: '解绑再绑不得重装');
-
-      runtime.bindViewport(surface(width: 600));
-      expect(
-        (runtime.actorLogicalPosition(MascotActorId.a) - moved).distance,
-        lessThan(1),
-        reason: '尺寸变化走 applySurfaceChange，不得传回开场站位',
-      );
       runtime.dispose();
     });
   });

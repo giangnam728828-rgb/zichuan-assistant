@@ -28,25 +28,10 @@ class MascotPairPlacement {
   /// Smallest clear gap kept between the two draw boxes (surface px).
   static const double defaultMinGapPx = 2.0;
 
-  /// How far inside the band's bottom edge a "bottom first" pair starts.
-  ///
-  /// The band's bottom edge maps onto the logical world's bottom edge, and both
-  /// `Rect.contains` checks (world legality, drag sweep) treat that edge as
-  /// EXCLUSIVE — a foot point exactly on it is legal to *stand* on but makes
-  /// every drag rejected. One surface pixel of inset keeps the pair legal for
-  /// both without touching any boundary rule.
-  static const double _bottomInsetPx = 1.0;
-
   /// Finds two foot points (surface px) where both actors fit legally and
   /// their real draw boxes keep [minGapPx] apart.
   ///
   /// Returns null **only** when no such pair exists on this surface.
-  /// [preferBottom] asks for a pair as close to the band's bottom edge as the
-  /// constraints allow (and horizontally centred on the band when that stays
-  /// legal). It only changes the ORDER candidates are tried in and never
-  /// relaxes a constraint: every returned pair still passes the same
-  /// `accepts` / clarity checks. Defaults to false so all other callers keep
-  /// their previous behaviour.
   static ({Offset a, Offset b})? solve({
     required Rect legalFootBounds,
     required Rect physicalBounds,
@@ -54,7 +39,6 @@ class MascotPairPlacement {
     required double drawHeightPx,
     List<Rect> physicalForbidden = const [],
     double minGapPx = defaultMinGapPx,
-    bool preferBottom = false,
   }) {
     if (!(drawWidthPx > 0) || !(drawHeightPx > 0)) return null;
     final foot = legalFootBounds;
@@ -63,18 +47,12 @@ class MascotPairPlacement {
     bool accepts(Offset f) => _accepts(f, physicalBounds, drawWidthPx, drawHeightPx, physicalForbidden);
 
     final ys = _criticalYs(foot, physicalForbidden, drawHeightPx);
-    // Bottom first: the actors stand on the perch line, not against the top
-    // edge (where a bubble would have nowhere to go). The bottom-most candidate
-    // keeps [_bottomInsetPx] of clearance so the half-open edge stays usable.
-    final rows = preferBottom
-        ? <double>[foot.bottom - _bottomInsetPx, ...ys.reversed.where((y) => y < foot.bottom - _bottomInsetPx - _eps)]
-        : ys;
     final xs = _criticalXs(foot, physicalForbidden, drawWidthPx);
 
     // Free intervals are recomputed per candidate row/column; the sets are small
     // (O(#forbidden)) and this keeps the search obviously correct.
     final xFreeAt = <double, List<(double, double)>>{
-      for (final y in {...ys, ...rows}) y: _freeXIntervals(y, foot, physicalForbidden, drawWidthPx, drawHeightPx),
+      for (final y in ys) y: _freeXIntervals(y, foot, physicalForbidden, drawWidthPx, drawHeightPx),
     };
     final yFreeAt = <double, List<(double, double)>>{
       for (final x in xs) x: _freeYIntervals(x, foot, physicalForbidden, drawWidthPx, drawHeightPx),
@@ -86,14 +64,14 @@ class MascotPairPlacement {
     // Horizontal separation with **independent rows**: a diagonal layout where
     // |dx| >= needX is legal even when the two actors sit on different rows.
     // (The old same-row-only scan missed exactly this; review P1-3.)
-    for (final y1 in rows) {
-      for (final y2 in rows) {
+    for (final y1 in ys) {
+      for (final y2 in ys) {
         final pick = _pickPair(xFreeAt[y1]!, xFreeAt[y2]!, needX);
         if (pick == null) continue;
         final a = Offset(pick.$1, y1);
         final b = Offset(pick.$2, y2);
         if (accepts(a) && accepts(b) && _clear(a, b, drawWidthPx, drawHeightPx, minGapPx)) {
-          return preferBottom ? _centredOr(a, b, foot, accepts, drawWidthPx, drawHeightPx, minGapPx) : (a: a, b: b);
+          return (a: a, b: b);
         }
       }
     }
@@ -111,27 +89,6 @@ class MascotPairPlacement {
       }
     }
     return null;
-  }
-
-  /// Shifts a legal pair horizontally towards the band's centre, keeping it
-  /// only when the shifted pair is still legal. Never fabricates clearance.
-  static ({Offset a, Offset b}) _centredOr(
-    Offset a,
-    Offset b,
-    Rect foot,
-    bool Function(Offset) accepts,
-    double drawW,
-    double drawH,
-    double gap,
-  ) {
-    final mid = (a.dx + b.dx) / 2;
-    final shift = foot.center.dx - mid;
-    if (shift.abs() < _eps) return (a: a, b: b);
-    final moved = (a: a.translate(shift, 0), b: b.translate(shift, 0));
-    if (accepts(moved.a) && accepts(moved.b) && _clear(moved.a, moved.b, drawW, drawH, gap)) {
-      return moved;
-    }
-    return (a: a, b: b);
   }
 
   /// Picks one value from each interval list that are at least [need] apart.

@@ -238,12 +238,6 @@ class MascotRuntime {
   /// geometry change (review P1-1.1).
   MascotViewport? _lastViewport;
 
-  /// The initial duo spots are installed exactly once per lifetime — on the
-  /// first *usable* bind. Rebinding the same geometry, unbinding and binding
-  /// again, later resizes and geometry recovery must never teleport the pair
-  /// back to its opening positions (v24.22 §5.4 forward fix).
-  bool _initialSpotsInstalled = false;
-
   bool _running = false;
 
   /// Irreversible lifetime flag. Once true nothing schedules, publishes or
@@ -383,28 +377,6 @@ class MascotRuntime {
 
     // Always (re)apply restrictions: an unbind cleared them.
     _world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(next.forbiddenLogical()));
-
-    // First usable surface: replace the unvalidated logical `center ± spacing`
-    // with the pair the surface can actually hold. A surface that cannot hold
-    // both actors keeps the duo OFF (the stage refuses it too) instead of
-    // showing them overlapped.
-    if (firstBind && !_initialSpotsInstalled) {
-      final placed = next.initialPairPlacement();
-      // The surface band's bottom edge maps onto the logical world's bottom
-      // edge, and `accepts` treats that edge as EXCLUSIVE. Pull the solved pair
-      // back onto legal ground through the single authority (nearestWalkable
-      // handles the half-open edge by ULP); the director re-validates after.
-      final a = placed == null ? null : (_world.nearestWalkable(placed.a) ?? placed.a);
-      final b = placed == null ? null : (_world.nearestWalkable(placed.b) ?? placed.b);
-      if (a != null && b != null && _director.installInitialStandSpots(a: a, b: b)) {
-        _initialSpotsInstalled = true;
-        // The publisher's content key deliberately ignores `position` (walking
-        // is not published per frame), so a position-only install must be
-        // FORCED out — otherwise the stage keeps rendering the old spots and
-        // every drag would be validated against a position the user cannot see.
-        _publisher.publish(_director.snapshot(_now()), force: true);
-      }
-    }
 
     // A genuine geometry change invalidates the drag transaction first — its
     // last accepted position belongs to the old mapping.

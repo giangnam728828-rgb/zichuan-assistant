@@ -582,46 +582,6 @@ class MascotDirector {
     return DirectorDragStartCommitted(generation);
   }
 
-  /// Installs the duo's **initial** stand spots on the first usable surface
-  /// (v24.22 §5.4 carry-over; a forward fix on top of submission A).
-  ///
-  /// Atomic by construction: the pair is validated first (viewport-aware
-  /// `pairFits` + world legality) and only then written, so the stage can never
-  /// observe A moved and B still at the old spot. Only positions change; the
-  /// identity, personality, work phase and timers are untouched — the stale
-  /// target/movement of the old spot is dropped because walking back to it
-  /// would immediately undo the placement.
-  ///
-  /// Returns false when the pair is not legal on the current surface (the
-  /// caller must then treat the surface as unable to host the duo) or when a
-  /// drag/interaction owns the actors right now.
-  bool installInitialStandSpots({required Offset a, required Offset b}) {
-    final vp = _viewport;
-    if (vp == null) return false;
-    if (_dragSession != null || coordinator.active) return false;
-    if (!world.accepts(a) || !world.accepts(b)) return false;
-    if (!vp.pairFits(a, b)) return false;
-    _actors[MascotActorId.a] = _placeAt(_actors[MascotActorId.a]!, a);
-    _actors[MascotActorId.b] = _placeAt(_actors[MascotActorId.b]!, b);
-    _nextCheckMs = null;
-    return true;
-  }
-
-  /// Position-only placement: drops the now-meaningless move of the old spot
-  /// and puts a formerly walking actor back to its quiet pose.
-  MascotActor _placeAt(MascotActor actor, Offset position) {
-    final moved = (actor.position - position).distance > 1e-6;
-    final still = actor.state == MascotActorState.moving;
-    return actor.copyWith(
-      position: position,
-      targetPosition: null,
-      movement: null,
-      state: still ? MascotActorState.idle : actor.state,
-      currentAction: still ? _quietActionFor(actor) : actor.currentAction,
-      lastActionMs: moved && still ? _lastNowMs : actor.lastActionMs,
-    );
-  }
-
   /// Terminates the active drag transaction for a lifecycle event
   /// (v24.22 §6, v24.5 P1-1): rolls both actors back to the captured start
   /// positions, clears targets/movement, restores the static work pose and
