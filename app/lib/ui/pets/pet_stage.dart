@@ -20,6 +20,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../pets/expression/expression_providers.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
 import '../../pets/pet_pack.dart';
@@ -39,6 +40,7 @@ import '../theme/theme.dart';
 import 'pet_bubble.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
+import 'pet_expression_stage.dart';
 import 'pet_sprite.dart';
 import 'mascot_stage.dart' show MascotStage, PetStageController;
 
@@ -208,6 +210,9 @@ class _PetStageState extends ConsumerState<PetStage> {
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
     // D1: off by default, and a release build can never turn it on.
     final duo = ref.watch(mascotDuoEnabledProvider);
+    // 第一批双角色表情预览：编译期开关 + 清单加载成功才接管；否则旧 PetLayer。
+    final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
+    final manifest = previewOn ? ref.watch(expressionManifestProvider).value : null;
     // A stage resize must re-sample: the perch rects move with it and the
     // registry does not notify about that. Size is only readable post-frame, and
     // the check is a no-op unless the size actually changed (no extra frames).
@@ -241,6 +246,8 @@ class _PetStageState extends ConsumerState<PetStage> {
                 // NOT mount PetLayer, and the single-pet branch is untouched.
                 child: duo
                     ? MascotStage(controller: _controller)
+                    : manifest != null
+                    ? PetExpressionDuoPreview(manifest: manifest, controller: _controller, registry: _registry)
                     : PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
               ),
             ],

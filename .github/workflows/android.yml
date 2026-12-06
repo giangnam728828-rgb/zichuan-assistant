@@ -10,6 +10,11 @@ on:
     branches: [ main, ui-chuan-shui ]
     tags: [ 'v*' ]
   workflow_dispatch:
+    inputs:
+      pet_duo_preview:
+        description: '编入双角色表情预览（内部体验包，默认关闭）'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -186,7 +191,11 @@ jobs:
       run: |
         echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
         export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-        bash build-apk.sh
+        if [ "${{ inputs.pet_duo_preview }}" = "true" ]; then
+          bash build-apk.sh -- --dart-define=petDuoPreview=true
+        else
+          bash build-apk.sh
+        fi
 
     - name: Runtime upgrade JVM tests
       # 兼容判定、迁移放行/拒绝、事务恢复、首装：全部是 JVM 单测，不需要设备。
