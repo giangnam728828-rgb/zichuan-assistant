@@ -50,7 +50,7 @@ class LaunchThemesTest {
             val icon = theme["android:windowSplashScreenAnimatedIcon"]
             assertEquals(variant, "@drawable/launch_icon_none", icon)
             // Never one of the launcher entries' own icons.
-            assertFalse(variant, icon in icons)
+            assertFalse(variant, icon != null && icon in icons)
         }
     }
 
