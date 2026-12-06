@@ -271,12 +271,10 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
         final pack = ref.read(currentPetPackProvider);
         final anim = pack?.animations[pair.scene.anim];
         if (pack == null || anim == null) return const SizedBox.shrink();
-        final scale = petScale(
-          pack,
-          prefs.size,
-          MediaQuery.devicePixelRatioOf(context),
-          customHeight: prefs.customHeight,
-        );
+        // 双人同框是一整幅全身图：按「和两张胸像差不多的视觉重量」放大，
+        // 而不是沿用旧桌宠 30dp 的全身高度——否则场景一出现就像突然拉远。
+        final pairHeight = _heightOf(widget.manifest.actor(ExpressionActorId.a).expressions.first, prefs) * 1.15;
+        final scale = pairHeight / pack.canvas.height;
         final size = Size(pack.canvas.width * scale, pack.canvas.height * scale);
         return CompositedTransformFollower(
           link: spot.link,
