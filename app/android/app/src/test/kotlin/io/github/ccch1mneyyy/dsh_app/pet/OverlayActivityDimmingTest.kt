@@ -6,10 +6,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Refs #426. Exercises the production policy with supplied time; no sleeping or Android stubs. */
+/**
+ * Refs #426, PET-DESKTOP-1: the out-of-app pet no longer dims or freezes on ordinary idle — the
+ * duplex pack keeps its colour and its 45–150 s idle pool. Only an explicit 用户暂停 dims/freezes.
+ * Exercises the production policy with supplied time; no sleeping or Android stubs.
+ */
 class OverlayActivityDimmingTest {
     private val t0 = 1_000_000L
-    private val dim = OverlayMachine.DIM_AFTER_MS
+    private val tenSeconds = 10_000L
 
     private fun push(active: Boolean, state: String = if (active) "working" else "idle") =
         PetPush("whale-girl", state, 1, null, "s1", null, active, "medium")
@@ -29,7 +33,7 @@ class OverlayActivityDimmingTest {
                 val machine = ready(always)
                 machine.onPush(push(true, state), t0)
                 machine.decide(t0)
-                for (elapsed in listOf(dim, 90_000L, OverlayMachine.IDLE_COLLAPSE_MS + 1)) {
+                for (elapsed in listOf(tenSeconds, 90_000L, OverlayMachine.IDLE_COLLAPSE_MS + 1)) {
                     val decision = machine.decide(t0 + elapsed)
                     assertEquals("$always/$state/$elapsed", Visibility.SHOWN, decision.visibility)
                     assertFalse("$always/$state/$elapsed", decision.dimmed)
@@ -39,38 +43,47 @@ class OverlayActivityDimmingTest {
         }
     }
 
-    @Test fun activeWorkWakesAnAlreadyDimmedIdlePet() {
-        val machine = ready(always = true)
+    @Test fun idleStaysLitPastTenSecondsAndSchedulesNoDimDeadline() {
+        val machine = ready()
+        machine.onPush(push("attention", active = true), t0)
         machine.decide(t0)
-        assertTrue(machine.decide(t0 + dim).dimmed)
-        machine.onPush(push(true), t0 + dim + 1)
-        val decision = machine.decide(t0 + dim + 1)
-        assertEquals(Visibility.SHOWN, decision.visibility)
-        assertFalse(decision.dimmed)
+        machine.onPush(push(false), t0 + 1)
+        for (elapsed in listOf(1L, tenSeconds, 30_000L, 120_000L)) {
+            val decision = machine.decide(t0 + 1 + elapsed)
+            assertEquals("$elapsed", Visibility.SHOWN, decision.visibility)
+            assertFalse("idle must not dim at $elapsed", decision.dimmed)
+            // No ten-second dim wake-up: only the five-minute collapse remains.
+            assertEquals("$elapsed", t0 + OverlayMachine.IDLE_COLLAPSE_MS, decision.wakeAt)
+        }
     }
 
-    @Test fun becomingInactiveStartsTenIdleSecondsAndRepeatedIdlePushesDoNotExtendThem() {
-        val machine = ready(always = true)
+    @Test fun activityEndingDoesNotStartADimButTheCollapseStillRuns() {
+        val machine = ready()
         machine.onPush(push(true), t0)
         machine.decide(t0)
         val endedAt = t0 + 90_000
         machine.onPush(push(false), endedAt)
-        assertFalse(machine.decide(endedAt).dimmed)
-        assertEquals(endedAt + dim, machine.decide(endedAt).wakeAt)
-        machine.onPush(push(false), endedAt + dim - 1)
-        assertFalse(machine.decide(endedAt + dim - 1).dimmed)
-        assertTrue(machine.decide(endedAt + dim).dimmed)
+        for (elapsed in listOf(1L, tenSeconds, 60_000L)) {
+            val decision = machine.decide(endedAt + elapsed)
+            assertEquals("$elapsed", Visibility.SHOWN, decision.visibility)
+            assertFalse("$elapsed", decision.dimmed)
+        }
+        assertEquals(Visibility.SHOWN, machine.decide(t0 + OverlayMachine.IDLE_COLLAPSE_MS - 1).visibility)
+        assertEquals(Visibility.HIDDEN, machine.decide(t0 + OverlayMachine.IDLE_COLLAPSE_MS).visibility)
     }
 
-    @Test fun idleStillDimsAndTouchStillRestartsItsDeadline() {
+    @Test fun onlyUserPauseDimsAndFreezes() {
         val machine = ready(always = true)
-        machine.decide(t0)
-        assertFalse(machine.decide(t0 + dim - 1).dimmed)
-        assertTrue(machine.decide(t0 + dim).dimmed)
-        machine.onTouch(t0 + dim + 1)
-        assertFalse(machine.decide(t0 + 2 * dim).dimmed)
-        assertTrue(machine.decide(t0 + 2 * dim + 1).dimmed)
+        for (elapsed in listOf(0L, tenSeconds, 120_000L)) {
+            assertFalse("$elapsed", machine.decide(t0 + elapsed).dimmed)
+        }
+        machine.userPaused = true
+        val paused = machine.decide(t0 + 120_001)
+        assertTrue(paused.dimmed)
+        assertEquals(Visibility.SHOWN, paused.visibility)
         assertEquals(0.6f, OverlayMachine.DIM_ALPHA, 0f)
+        machine.userPaused = false
+        assertFalse(machine.decide(t0 + 120_002).dimmed)
     }
 
     @Test fun holdingKeepsAnInactivePetLitWithoutOverridingScreenOff() {

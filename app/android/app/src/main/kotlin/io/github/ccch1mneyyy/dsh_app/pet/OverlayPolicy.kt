@@ -317,8 +317,9 @@ internal class PetTaps(private val timeoutMs: Long, private val slop: Float) {
  *   and for the rest of the day after 「今天不再显示」;
  * - pauses with the screen off or locked;
  * - collapses [IDLE_COLLAPSE_MS] after the last thing going on (not with 「一直显示」);
- * - stays lit while active; after activity ends, dims after [DIM_AFTER_MS] idle unless a touch
- *   or a new call for attention restarts the wait: whole where it docks, at [DIM_ALPHA], animation paused;
+ * - stays lit while idle: ordinary inactivity neither dims it nor freezes its frames, so the
+ *   pack's own sparse idle actions (45–150 s) keep playing in full colour; only an explicit
+ *   用户暂停 ([userPaused]) dims to [DIM_ALPHA] and freezes;
  * - neither collapses nor dims while 问一句 is open ([holding]);
  * - keeps the process up with its own foreground service only when it is out and DshService is
  *   not running (remote hosts only).
@@ -355,7 +356,7 @@ class OverlayMachine {
     var lastActiveAt = 0L
         private set
 
-    /** Idle starts when activity ends; touches and calls for attention restart the dim wait. */
+    /** Last time something was going on or the person touched it; kept for the overlay's bookkeeping. */
     var lastCallAt = 0L
         private set
 
@@ -408,16 +409,15 @@ class OverlayMachine {
         val shown = d.visibility != Visibility.HIDDEN
         if (shown && !wasShown) lastCallAt = now
         wasShown = shown
-        return if (shown && d.visibility == Visibility.SHOWN) withDim(d, now) else d
+        return if (shown && d.visibility == Visibility.SHOWN) withDim(d) else d
     }
 
-    private fun withDim(d: Decision, now: Long): Decision {
+    private fun withDim(d: Decision): Decision {
         // 用户暂停优先于一切：即使有任务在跑也停帧（方案 §4.3 / §7.5）。
         if (userPaused) return d.copy(dimmed = true)
-        if (last?.active == true || d.bubble != null || holding) return d
-        val dimAt = lastCallAt + DIM_AFTER_MS
-        if (now >= dimAt) return d.copy(dimmed = true)
-        return d.copy(wakeAt = listOfNotNull(d.wakeAt, dimAt).minOrNull())
+        // 普通闲置不再自动变暗或停帧：双人桌宠的 idlePool 需要保持原色，并按 45–150 秒的
+        // 稀疏调度继续播放；只有用户主动暂停和系统的息屏/减动效路径才 dim/freeze。
+        return d
     }
 
     private fun rule(now: Long): Decision {
@@ -447,9 +447,8 @@ class OverlayMachine {
 
     companion object {
         const val IDLE_COLLAPSE_MS = 5 * 60_000L
-        const val DIM_AFTER_MS = 10_000L
 
-        /** The pet's opacity while dimmed. */
+        /** The pet's opacity while 用户暂停 freezes it. */
         const val DIM_ALPHA = 0.6f
     }
 }

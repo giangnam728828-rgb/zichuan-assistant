@@ -9,7 +9,7 @@ import org.junit.Test
 class OverlayMachineTest {
     private val t0 = 1_000_000L
     private val collapse = OverlayMachine.IDLE_COLLAPSE_MS
-    private val dim = OverlayMachine.DIM_AFTER_MS
+    private val tenSeconds = 10_000L
 
     private fun push(state: String, active: Boolean = state != "idle" && state != "sleeping", bubble: PetBubble? = null, pack: String? = "whale-girl") =
         PetPush(pack, state, if (state == "working") 1 else 0, bubble, "s1", null, active, "medium")
@@ -65,12 +65,10 @@ class OverlayMachineTest {
         val m = ready()
         m.onPush(push("attention", active = true), t0)
         m.onPush(push("idle"), t0 + 1)
-        // First the dim, ten seconds after it came out…
-        assertEquals(t0 + 2 + dim, m.decide(t0 + 2).wakeAt)
-        // …then, dimmed, the collapse five minutes after the last activity.
-        val d = m.decide(t0 + 2 + dim)
-        assertTrue(d.dimmed)
-        assertEquals(t0 + collapse, d.wakeAt)
+        // No ten-second dim any more: the only timer left is the five-minute collapse.
+        assertEquals(t0 + collapse, m.decide(t0 + 2).wakeAt)
+        assertFalse(m.decide(t0 + 2).dimmed)
+        assertEquals(Visibility.HIDDEN, m.decide(t0 + collapse).visibility)
     }
 
     @Test fun alwaysShowNeverCollapses() {
@@ -141,27 +139,19 @@ class OverlayMachineTest {
         }
     }
 
-    @Test fun idleDimsTenSecondsAfterTheLastTouchOrCall() {
+    @Test fun idleStaysLitAndOnlyUserPauseDims() {
         val m = ready().apply { alwaysShow = true }
-        assertFalse(m.decide(t0).dimmed)
-        assertFalse(m.decide(t0 + dim - 1).dimmed)
-        // Idle and dimmed, it is still out, whole where it docks at 60 %.
-        val d = m.decide(t0 + dim)
-        assertTrue(d.dimmed)
-        assertEquals(Visibility.SHOWN, d.visibility)
+        for (elapsed in listOf(0L, tenSeconds, 30_000L, 120_000L)) {
+            val d = m.decide(t0 + elapsed)
+            assertEquals("$elapsed", Visibility.SHOWN, d.visibility)
+            assertFalse("$elapsed", d.dimmed)
+        }
+        m.userPaused = true
+        val paused = m.decide(t0 + 120_001)
+        assertTrue(paused.dimmed)
         assertEquals(0.6f, OverlayMachine.DIM_ALPHA, 0f)
-        m.onTouch(t0 + dim + 100)
-        assertFalse(m.decide(t0 + dim + 200).dimmed)
-        // Repeating idle does not extend the deadline; a new call for attention does.
-        assertTrue(m.decide(t0 + 3 * dim).dimmed)
-        m.onPush(push("idle"), t0 + 3 * dim)
-        assertTrue(m.decide(t0 + 3 * dim + 1).dimmed)
-        m.onPush(push("attention", active = false), t0 + 3 * dim + 2)
-        assertFalse(m.decide(t0 + 3 * dim + 3).dimmed)
-        // So does a new bubble.
-        assertTrue(m.decide(t0 + 5 * dim).dimmed)
-        m.onPush(push("idle", bubble = bubble("b2", t0 + 5 * dim + 4_000)), t0 + 5 * dim)
-        assertFalse(m.decide(t0 + 5 * dim + 1).dimmed)
+        m.userPaused = false
+        assertFalse(m.decide(t0 + 120_002).dimmed)
     }
 
     @Test fun aBubbleKeepsItOutAndLit() {
@@ -207,14 +197,14 @@ class OverlayMachineTest {
         assertEquals(Visibility.HIDDEN, m.decide(t0 + 3_001).visibility)
     }
 
-    @Test fun reappearingStartsLit() {
+    @Test fun reappearingStartsLitAndStaysLit() {
         val m = ready().apply { alwaysShow = true }
-        m.decide(t0)
-        assertTrue(m.decide(t0 + dim).dimmed)
-        m.onForeground(true, t0 + dim + 1)
-        m.decide(t0 + dim + 2)
-        m.onForeground(false, t0 + dim + 3)
-        assertFalse(m.decide(t0 + dim + 4).dimmed)
+        assertFalse(m.decide(t0 + tenSeconds).dimmed)
+        m.onForeground(true, t0 + tenSeconds + 1)
+        m.decide(t0 + tenSeconds + 2)
+        m.onForeground(false, t0 + tenSeconds + 3)
+        assertFalse(m.decide(t0 + tenSeconds + 4).dimmed)
+        assertFalse(m.decide(t0 + 3 * tenSeconds).dimmed)
     }
 
     @Test fun userPauseFreezesFramesEvenWhileActive() {
