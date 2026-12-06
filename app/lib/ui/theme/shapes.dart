@@ -94,7 +94,10 @@ abstract final class AppSpace {
   static const inTurn = 8.0;
 
   /// 换轮(上一轮回答 → 下一条用户消息)的竖向间距。
-  static const betweenTurns = 24.0;
+  ///
+  /// CHAT-SPACING-1: 24 → 16。24 在「过程行 → 正文 → 下一条用户消息」的序列里
+  /// 会和过程行自带的留白叠成一块明显的空白；16 与同轮 8 的节奏更连贯。
+  static const betweenTurns = 16.0;
 
   /// 正文最大阅读宽度(平板 / 横屏 / 折叠屏展开时居中)。与 DSH 官方
   /// `--dsh-chat-content-width: 748px` 同档。

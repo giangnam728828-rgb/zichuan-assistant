@@ -1071,10 +1071,10 @@ class _ChatListState extends ConsumerState<ChatList>
     _ => false,
   };
 
-  /// 换轮 24、同一轮 8、相邻过程行 0、卡片 12、脚注 4(全是 4 的倍数)。
+  /// 换轮 16、同一轮 8、相邻过程行 0、卡片 12、脚注 4(全是 4 的倍数)。
   static double _gapBefore(ChatRow row, ChatRow? previous) {
     if (previous == null) return 0;
-    if (_isUser(row)) return _isUser(previous) ? AppSpace.sm : AppSpace.xxl;
+    if (_isUser(row)) return _isUser(previous) ? AppSpace.sm : AppSpace.betweenTurns;
     if (_isProcess(row) && _isProcess(previous)) return 0;
     if (row is ApprovalRow ||
         row is QuestionRow ||
