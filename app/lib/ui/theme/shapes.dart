@@ -76,7 +76,7 @@ abstract final class AppShape {
 
 /// 间距阶梯(4 的倍数为主,2/6 用于紧凑行内)。
 ///
-/// 页面左右留白 16(手机),消息之间同一轮 8、换轮 24;卡片内边距 14–16。
+/// 页面左右留白 16(手机),消息之间同一轮 8、换轮 16;卡片内边距 14–16。
 abstract final class AppSpace {
   static const xxs = 2.0;
   static const xs = 4.0;

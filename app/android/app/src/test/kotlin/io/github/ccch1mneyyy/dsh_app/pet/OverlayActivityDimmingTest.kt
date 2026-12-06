@@ -45,7 +45,7 @@ class OverlayActivityDimmingTest {
 
     @Test fun idleStaysLitPastTenSecondsAndSchedulesNoDimDeadline() {
         val machine = ready()
-        machine.onPush(push("attention", active = true), t0)
+        machine.onPush(push(active = true, state = "attention"), t0)
         machine.decide(t0)
         machine.onPush(push(false), t0 + 1)
         for (elapsed in listOf(1L, tenSeconds, 30_000L, 120_000L)) {
