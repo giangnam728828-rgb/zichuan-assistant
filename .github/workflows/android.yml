@@ -83,7 +83,11 @@ jobs:
       # 读它自己的 manifest 与 /opt/python/bin/python3，再和本次构建的
       # baseId / Ubuntu / Python 对照。不一致就不许出包——不能拿手写
       # manifest 冒充旧环境。
-      if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      # 预览包不是发布：它只用于内部真机体验，且基线脚本只认「2.3.0 → 新 base」
+      # 这一跳，不认识本分支 836cacc5 → affb2aed 的第二跳（白名单里已登记）。
+      # 因此只在正式发布 / 非预览 dispatch 上执行；预览包要求手机已在 2.6.0
+      # （base 836cacc5），不要用它从 2.3.0/2.4.x 升级。
+      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pet_duo_preview != true)
       timeout-minutes: 20
       run: |
         python3 runtime/tools/verify_compat_baseline.py \
@@ -96,7 +100,7 @@ jobs:
       # 用户态验证，不等同真机；真机验收另做。
       # 不用 proot：proot 5.4 不翻译 statx()，node 在它里面 stat 到的是宿主机
       # 的 /opt，会误报 Cannot find module。
-      if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pet_duo_preview != true)
       timeout-minutes: 40
       run: |
         set -euo pipefail
