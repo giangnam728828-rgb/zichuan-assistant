@@ -1,0 +1,374 @@
+{
+  "schema": 1,
+  "note": "初步裁切框。emotion 必须按实际图像人工核对后再运行管线；null 不会进入运行时清单。",
+  "sheets": [
+    {
+      "id": "expression-sheet-01",
+      "file": "artwork/pets/zichuan-duo/source/expression-sheet-01.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "grid": {
+        "cols": 3,
+        "rows": 4
+      },
+      "alreadyCut": false,
+      "cells": [
+        {
+          "index": 0,
+          "actorId": "a",
+          "row": 0,
+          "col": 0,
+          "rect": [
+            0,
+            0,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 1,
+          "actorId": "a",
+          "row": 0,
+          "col": 1,
+          "rect": [
+            341,
+            0,
+            342,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 2,
+          "actorId": "a",
+          "row": 0,
+          "col": 2,
+          "rect": [
+            683,
+            0,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 3,
+          "actorId": "a",
+          "row": 1,
+          "col": 0,
+          "rect": [
+            0,
+            384,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 4,
+          "actorId": "a",
+          "row": 1,
+          "col": 1,
+          "rect": [
+            341,
+            384,
+            342,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 5,
+          "actorId": "a",
+          "row": 1,
+          "col": 2,
+          "rect": [
+            683,
+            384,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 6,
+          "actorId": "b",
+          "row": 0,
+          "col": 0,
+          "rect": [
+            0,
+            0,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 7,
+          "actorId": "b",
+          "row": 0,
+          "col": 1,
+          "rect": [
+            341,
+            0,
+            342,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 8,
+          "actorId": "b",
+          "row": 0,
+          "col": 2,
+          "rect": [
+            683,
+            0,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 9,
+          "actorId": "b",
+          "row": 1,
+          "col": 0,
+          "rect": [
+            0,
+            384,
+            341,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 10,
+          "actorId": "b",
+          "row": 1,
+          "col": 1,
+          "rect": [
+            341,
+            384,
+            342,
+            384
+          ],
+          "emotion": null
+        },
+        {
+          "index": 11,
+          "actorId": "b",
+          "row": 1,
+          "col": 2,
+          "rect": [
+            683,
+            384,
+            341,
+            384
+          ],
+          "emotion": null
+        }
+      ]
+    },
+    {
+      "id": "expression-sheet-02",
+      "file": "artwork/pets/zichuan-duo/source/expression-sheet-02.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "grid": {
+        "cols": 7,
+        "rows": 2
+      },
+      "alreadyCut": true,
+      "cells": [
+        {
+          "index": 0,
+          "actorId": "a",
+          "row": 0,
+          "col": 0,
+          "rect": [
+            0,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 1,
+          "actorId": "a",
+          "row": 0,
+          "col": 1,
+          "rect": [
+            219,
+            0,
+            220,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 2,
+          "actorId": "a",
+          "row": 0,
+          "col": 2,
+          "rect": [
+            439,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 3,
+          "actorId": "a",
+          "row": 0,
+          "col": 3,
+          "rect": [
+            658,
+            0,
+            220,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 4,
+          "actorId": "a",
+          "row": 0,
+          "col": 4,
+          "rect": [
+            878,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 5,
+          "actorId": "a",
+          "row": 0,
+          "col": 5,
+          "rect": [
+            1097,
+            0,
+            220,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 6,
+          "actorId": "a",
+          "row": 0,
+          "col": 6,
+          "rect": [
+            1317,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 7,
+          "actorId": "b",
+          "row": 0,
+          "col": 0,
+          "rect": [
+            0,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 8,
+          "actorId": "b",
+          "row": 0,
+          "col": 1,
+          "rect": [
+            219,
+            0,
+            220,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 9,
+          "actorId": "b",
+          "row": 0,
+          "col": 2,
+          "rect": [
+            439,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 10,
+          "actorId": "b",
+          "row": 0,
+          "col": 3,
+          "rect": [
+            658,
+            0,
+            220,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 11,
+          "actorId": "b",
+          "row": 0,
+          "col": 4,
+          "rect": [
+            878,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 12,
+          "actorId": "b",
+          "row": 0,
+          "col": 5,
+          "rect": [
+            1097,
+            0,
+            220,
+            512
+          ],
+          "emotion": null
+        },
+        {
+          "index": 13,
+          "actorId": "b",
+          "row": 0,
+          "col": 6,
+          "rect": [
+            1317,
+            0,
+            219,
+            512
+          ],
+          "emotion": null
+        }
+      ]
+    }
+  ]
+}
