@@ -1,0 +1,21 @@
+{
+  "task": "PET-SLEEP-ART-1",
+  "sheet": "app/assets/pets/zichuan-duo/src-04.png",
+  "frame": 8,
+  "cropRect": [
+    1024,
+    682,
+    512,
+    341
+  ],
+  "clearedBBoxInCell": [
+    238,
+    0,
+    369,
+    5
+  ],
+  "clearedPixels": 497,
+  "sheetSha256Before": "13846c0c085cbf94cb30ec1f0c96481feb497f04fdc6768b31e268a5bf068f3d",
+  "sheetSha256After": "a93005306f3b19bee4f000e0cbfd51af1d60595c6d4a60e34086644339b26ef6",
+  "note": "Only the detached cell-above hand sliver in rows 0-5 was cleared; all other pixels, including frames 0-7, are byte-identical."
+}
