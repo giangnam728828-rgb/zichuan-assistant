@@ -37,24 +37,29 @@ class LaunchThemesTest {
             (if (name.startsWith(".")) ns + name else name) to it.getAttribute("android:icon")
         }
 
-    @Test fun eachIconsSplashThemeShowsTheIconItsLauncherEntryShows() {
+    /**
+     * The splash of every launch shows the page colour alone: no theme names an icon, so a switch
+     * of 桌面图标 can never leave another icon's art behind in the launch window.
+     */
+    @Test fun noSplashThemeDrawsAnIcon() {
         val styles = styles()
-        val icons = aliasIcons()
-        for (alias in LauncherIcons.aliases) {
-            val theme = styles[LaunchThemes.forIcon(alias.variant)] ?: error("no theme for ${alias.variant}")
-            val entryIcon = icons.getValue(alias.className)
-            assertEquals(alias.toString(), entryIcon, theme["android:windowSplashScreenAnimatedIcon"])
-            // The same resource the launch screen draws in its first frames.
-            assertEquals(alias.toString(), "@mipmap/" + LauncherIcons.mipmapOf(alias.variant), entryIcon)
+        val icons = aliasIcons().values.toSet()
+        assertEquals("@drawable/launch_icon_none", styles.getValue(LaunchThemes.BLANK)["android:windowSplashScreenAnimatedIcon"])
+        for (variant in LauncherIcons.variants) {
+            val theme = styles[LaunchThemes.forIcon(variant)] ?: error("no theme for $variant")
+            val icon = theme["android:windowSplashScreenAnimatedIcon"]
+            assertEquals(variant, "@drawable/launch_icon_none", icon)
+            // Never one of the launcher entries' own icons.
+            assertFalse(variant, icon in icons)
         }
     }
 
     /**
-     * AOSP (SplashscreenContentDrawer) draws a windowSplashScreenAnimatedIcon 1.2x larger, 192dp
-     * instead of the 160dp square the app's first frame takes over from, when the theme's
-     * windowSplashScreenIconBackgroundColor is transparent or the splash colour itself.
+     * 开屏方块: the splash has no icon, but Android still paints the icon backdrop. It must be the
+     * page colour exactly, or it shows as a pale rounded square in the middle of the launch window
+     * (the bug SPLASH-1 fixes). Light, dark, white and black alike.
      */
-    @Test fun eachIconsSplashKeepsTheIconInThe160dpSquare() {
+    @Test fun noSplashThemePaintsAVisibleIconBackdrop() {
         fun colours(dir: String) = xml(File(main, "res/$dir/colors.xml")).children("color")
             .associate { it.getAttribute("name") to it.textContent.trim().uppercase() }
         for ((styleDir, colourDir) in listOf("values-v31" to "values", "values-night-v31" to "values-night")) {
@@ -65,14 +70,25 @@ class LaunchThemesTest {
                 .children("item").associate { it.getAttribute("name") to it.textContent.trim() }
             val ground = resolve(launch["android:windowSplashScreenIconBackgroundColor"])
             val page = resolve(launch["android:windowSplashScreenBackground"])
-            assertTrue(styleDir, ground != page)
-            assertFalse(styleDir, ground.startsWith("#00"))
+            // Identical: the backdrop cannot be seen.
+            assertEquals(styleDir, page, ground)
+            assertTrue(styleDir, ground.startsWith("#FF"))
+            // And that page colour is exactly the one the first Flutter frame is given.
+            val expected = "#%08X".format(if (colourDir == "values") LaunchThemes.PAGE_LIGHT else LaunchThemes.PAGE_DARK)
+            assertEquals(styleDir, expected, page)
         }
         // The icon themes inherit both from LaunchTheme (light or dark) and set only their icon.
         val styles = styles()
         for (variant in LauncherIcons.variants) {
             val theme = styles.getValue(LaunchThemes.forIcon(variant))
             assertEquals(variant, setOf("android:windowSplashScreenAnimatedIcon"), theme.keys)
+        }
+        // A custom launch screen on white or black: both the page and the icon backdrop are that
+        // colour, so no square appears on those either.
+        for ((name, colour) in listOf(LaunchThemes.WHITE to "@android:color/white", LaunchThemes.BLACK to "@android:color/black")) {
+            val theme = styles.getValue(name)
+            assertEquals(name, colour, theme["android:windowSplashScreenBackground"])
+            assertEquals(name, colour, theme["android:windowSplashScreenIconBackgroundColor"])
         }
     }
 

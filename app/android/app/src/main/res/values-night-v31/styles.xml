@@ -14,9 +14,8 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/launch_background_top</item>
-        <!-- Not the splash colour itself: the icon themes below (windowSplashScreenAnimatedIcon)
-             would then be drawn 1.2x larger (192dp) than the 160dp square the app's first frame
-             uses (launch/LaunchGeometry.kt). Not drawn behind an adaptive icon (colors.xml). -->
+        <!-- The same colour as the page: the transparent icon would otherwise leave the system's
+             icon backdrop visible as a rounded square in the middle of the launch window. -->
         <item name="android:windowSplashScreenIconBackgroundColor">@color/launch_icon_ground</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_icon_none</item>
     </style>

@@ -82,9 +82,12 @@ internal object LaunchThemes {
         return dr * dr + dg * dg + db * db
     }
 
-    /** res/values{,-night}/colors.xml launch_background_top (LaunchGeometryTest keeps them equal). */
-    const val PAGE_LIGHT = 0xFFEBF1FE.toInt()
-    const val PAGE_DARK = 0xFF1D222C.toInt()
+    /**
+     * res/values{,-night}/colors.xml `launch_background_top`, the one colour the system splash,
+     * this hand-over and Flutter's first frame all use (LaunchThemesTest keeps them equal).
+     */
+    const val PAGE_LIGHT = 0xFFF4F7F6.toInt()
+    const val PAGE_DARK = 0xFF0E1413.toInt()
 }
 
 /**

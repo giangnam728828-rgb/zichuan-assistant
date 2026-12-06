@@ -202,6 +202,7 @@ jobs:
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeInstallerRecoveryTest' \
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ActiveWorkLedgerTest' \
           --tests 'io.github.ccch1mneyyy.dsh_app.pet.*' \
+          --tests 'io.github.ccch1mneyyy.dsh_app.launch.*' \
           --console=plain
 
     - name: Flutter analyze

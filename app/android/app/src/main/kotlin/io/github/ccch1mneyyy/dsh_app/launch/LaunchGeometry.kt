@@ -21,14 +21,11 @@ internal object LaunchEngine {
  * Where the system draws the launch icon, so the app's first frame (app/lib/launch/) can put the
  * same pixels in the same place. Pure, unit-tested on the JVM; [LaunchScreen] uses it.
  *
- * - Android 13+, once the chosen icon's own splash theme is in place (LaunchThemes): the system
- *   splash (Shell's SplashscreenContentDrawer) draws that adaptive icon
- *   (windowSplashScreenAnimatedIcon), cut to the device's icon mask, in an [ICON_DP] square centred
- *   in the window. That takes a `windowSplashScreenIconBackgroundColor` other than the splash
- *   colour (launch_icon_ground): transparent or equal, the icon is drawn 1.2x larger. Vendors may
- *   move it: the splash view handed to the app is measured ([relative]) and the app follows it.
- * - Otherwise (Android 8–12, a first launch, a custom launch screen) the system shows the page
- *   alone, and the app's first frame brings the icon in at this same square.
+ * - The system splash draws no icon at all (LaunchThemes: every theme's animated icon is
+ *   launch_icon_none, and its backdrop is the page colour). The app's own first frame brings the
+ *   chosen 桌面图标 in inside an [ICON_DP] square centred in the window, so the launch still leads
+ *   into the same picture. Vendors may move it: the splash view handed to the app is measured
+ *   ([relative]) and the app follows it.
  */
 internal object LaunchGeometry {
     /** Shell's `starting_surface_icon_size`: the splash icon's square, and the app's on every Android. */

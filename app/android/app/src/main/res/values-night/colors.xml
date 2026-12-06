@@ -2,5 +2,6 @@
 <resources>
     <color name="launch_background_top">#FF0E1413</color>
     <color name="launch_background_bottom">#FF0E1413</color>
-    <color name="launch_icon_ground">#FF15111C</color>
+    <!-- Equal to launch_background_top: the icon backdrop must never show as a square. -->
+    <color name="launch_icon_ground">#FF0E1413</color>
 </resources>
