@@ -101,6 +101,9 @@ class DuoExpressionController {
   /// 用户交互的代号：状态一变、或又一次点击，旧的恢复回调立刻作废。
   final Map<ExpressionActorId, int> _tokens = {ExpressionActorId.a: 0, ExpressionActorId.b: 0};
 
+  /// 当前脸是不是用户交互的临时表情（后台 / 减动效时要收回到真实状态）。
+  final Set<ExpressionActorId> _temporary = {};
+
   ExpressionTimer? _pairTimer;
   ExpressionTimer? _pairIdleTimer;
   PetStateName _state = PetStateName.idle;
@@ -200,10 +203,12 @@ class DuoExpressionController {
     _timers[id]?.cancel();
     final choices = actor.reactionsFor('tap');
     final picked = _pick(actor, choices) ?? _stateExpression(id);
+    _temporary.add(id);
     _setFace(id, picked);
     final hold = id == ExpressionActorId.a ? 1800 : 2200;
     _timers[id] = _timer(Duration(milliseconds: hold), () {
       if (_disposed || token != _tokens[id]) return; // 过期回调：不许覆盖新表情
+      _temporary.remove(id);
       _setFace(id, _stateExpression(id));
       _scheduleIdle(id);
     });
@@ -342,9 +347,20 @@ class DuoExpressionController {
     if (_disposed || _active == active) return;
     _active = active;
     if (!active) {
+      _settleFaces();
       _cancelAllTimers();
     } else {
       _scheduleAll();
+    }
+  }
+
+  /// 回到「真实状态该有的样子」：收起一次性双人场景、撤回临时表情。
+  /// 后台、减动效、页面离开时用；否则一个被打断的计时器会让画面停在
+  /// 临时表情或半场双人动作上。
+  void _settleFaces() {
+    if (pairScene.value != null && pairScene.value!.scene.forState == null) _endPair();
+    for (final id in ExpressionActorId.values) {
+      if (_temporary.remove(id)) _setFace(id, _stateExpression(id), hidden: _pairHidesActors);
     }
   }
 
@@ -352,6 +368,7 @@ class DuoExpressionController {
     if (_disposed || _reduced == reduced) return;
     _reduced = reduced;
     if (reduced) {
+      _settleFaces();
       _cancelAllTimers();
     } else if (_active) {
       _scheduleAll();
@@ -381,6 +398,7 @@ class DuoExpressionController {
   }
 
   void _cancelAllInteractionTimers() {
+    _temporary.clear();
     for (final id in ExpressionActorId.values) {
       _tokens[id] = (_tokens[id] ?? 0) + 1;
       _timers[id]?.cancel();

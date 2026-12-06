@@ -194,6 +194,29 @@ void main() {
     expect(s.pending, isEmpty);
   });
 
+  test('后台 / 减动效：临时表情与一次性双人场景都收回到真实状态', () {
+    final s = _Scheduler();
+    final c = _controller(scheduler: s);
+    c.start(PetStateName.idle);
+    c.tap(ExpressionActorId.a);
+    expect(c.face(ExpressionActorId.a).expression.id, 'happy_01');
+    c.setActive(false);
+    expect(c.face(ExpressionActorId.a).expression.id, 'neutral_01', reason: '后台不能停在临时表情');
+    expect(s.pending, isEmpty);
+
+    c.setActive(true);
+    c.playPairScene('chat');
+    expect(c.pairScene.value?.scene.key, 'chat');
+    c.setActive(false);
+    expect(c.pairScene.value, isNull, reason: '后台不能停在半场双人动作');
+    expect(c.face(ExpressionActorId.b).hidden, isFalse);
+
+    c.playPairScene('chat');
+    c.setReducedMotion(true);
+    expect(c.pairScene.value, isNull, reason: '减动效时不播一次性场景');
+    c.dispose();
+  });
+
   test('性格沿用 gentle / lively', () {
     final c = _controller();
     expect(c.personalityOf(ExpressionActorId.a).name, 'gentle');
