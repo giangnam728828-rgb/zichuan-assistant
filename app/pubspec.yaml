@@ -172,6 +172,12 @@ flutter:
     # 知川双子内置桌宠包（用户确认形象 v1.1）。只打包运行时图集；
     # assets/mascot/ 的参考图与源 GIF 是溯源素材，不进 APK。
     - assets/pets/zichuan-duo/
+    # 第一批双角色表情（PET-ASSET-1）。Flutter 的目录条目只收该目录下的
+    # 直接文件，不递归子目录：a/ 与 b/ 必须各自声明，否则预览在真机上
+    # 找不到图、只能回退。
+    - assets/pets/zichuan-duo/expressions/
+    - assets/pets/zichuan-duo/expressions/a/
+    - assets/pets/zichuan-duo/expressions/b/
     # 模型厂商的真实品牌标记（OpenAI / DeepSeek / Gemini / 通义 / 星火…）。
     - assets/brands/
     # Engine-side auth bridge (ChatGPT / Claude sign-in), copied into the guest at

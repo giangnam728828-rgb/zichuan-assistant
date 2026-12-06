@@ -45,6 +45,17 @@ void main() {
     }
   });
 
+  test('pubspec 声明了表情目录（Flutter 的目录条目不递归子目录）', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    for (final dir in [
+      'assets/pets/zichuan-duo/expressions/',
+      'assets/pets/zichuan-duo/expressions/a/',
+      'assets/pets/zichuan-duo/expressions/b/',
+    ]) {
+      expect(pubspec.contains('- $dir'), isTrue, reason: '缺 $dir，图不会进 APK');
+    }
+  });
+
   test('两张原图仍是最初的尺寸（没有被覆盖或重压缩）', () {
     final s1 = File('../artwork/pets/zichuan-duo/source/A_B_expression_sheet_01_1024x1536.png');
     final s2 = File('../artwork/pets/zichuan-duo/source/A_B_expression_sheet_02_1536x1024.png');
