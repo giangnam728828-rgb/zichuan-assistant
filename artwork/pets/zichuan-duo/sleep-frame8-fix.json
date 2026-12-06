@@ -16,6 +16,6 @@
   ],
   "clearedPixels": 497,
   "sheetSha256Before": "13846c0c085cbf94cb30ec1f0c96481feb497f04fdc6768b31e268a5bf068f3d",
-  "sheetSha256After": "a93005306f3b19bee4f000e0cbfd51af1d60595c6d4a60e34086644339b26ef6",
-  "note": "Only the detached cell-above hand sliver in rows 0-5 was cleared; all other pixels, including frames 0-7, are byte-identical."
+  "sheetSha256After": "7b2302ab42e413d24bce059d76189cd513b9fd27579c9a7c2c0b6ddee905df2a",
+  "note": "Only the detached cell-above hand sliver in rows 0-5 was cleared; all other pixels, including frames 0-7, are identical. The sheet keeps its original filter-0 encoding (file 669,225 bytes, no full re-compression)."
 }
