@@ -1,0 +1,581 @@
+{
+  "package": "Zichuan pet first batch source package",
+  "status": "source material only; not runtime-ready",
+  "characters": {
+    "a": {
+      "gender": "female",
+      "visualIdentity": "long dark-brown hair, violet/pink eyes, pink flower hair ornament, white top, burgundy bow"
+    },
+    "b": {
+      "gender": "female",
+      "visualIdentity": "short silver-blue hair, blue eyes, blue star hair ornament, navy hoodie with light-blue accents"
+    }
+  },
+  "rules": [
+    "Keep both existing female identities unchanged.",
+    "Do not include the discarded male-character sheet.",
+    "Keep source sheets immutable.",
+    "Crop each cell to a separate PNG, then trim and clean the actual silhouette manually.",
+    "Do not play this contact sheet as an animation or loop.",
+    "All provisional labels require visual review.",
+    "Preserve alpha and remove any background residue without erasing hair strands, clothing edges, hands, or ornaments."
+  ],
+  "contactSheets": [
+    {
+      "path": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "grid": "3x4",
+      "actorLayout": "rows 0-1 = A; rows 2-3 = B",
+      "cellCount": 12,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "notes": "RGBA but contains a large near-opaque tinted backdrop; sampled background pixel (512,20) alpha=252. Not runtime-transparent. Per-character segmentation and matte cleanup required."
+    },
+    {
+      "path": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "grid": "7x2",
+      "actorLayout": "row 0 = A; row 1 = B",
+      "cellCount": 14,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "notes": "RGBA with fully transparent gaps in sampled areas; still inspect each crop for residual halo and edge contamination before runtime use."
+    }
+  ],
+  "cropCandidates": [
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "a_01",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 0,
+      "cropRect": [
+        0,
+        0,
+        341,
+        384
+      ],
+      "provisionalLabel": "neutral",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "a_02",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 1,
+      "cropRect": [
+        341,
+        0,
+        342,
+        384
+      ],
+      "provisionalLabel": "happy",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "a_03",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 2,
+      "cropRect": [
+        683,
+        0,
+        341,
+        384
+      ],
+      "provisionalLabel": "surprised",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "a_04",
+      "actorId": "a",
+      "gridRow": 1,
+      "gridColumn": 0,
+      "cropRect": [
+        0,
+        384,
+        341,
+        384
+      ],
+      "provisionalLabel": "thinking",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "a_05",
+      "actorId": "a",
+      "gridRow": 1,
+      "gridColumn": 1,
+      "cropRect": [
+        341,
+        384,
+        342,
+        384
+      ],
+      "provisionalLabel": "excited",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "a_06",
+      "actorId": "a",
+      "gridRow": 1,
+      "gridColumn": 2,
+      "cropRect": [
+        683,
+        384,
+        341,
+        384
+      ],
+      "provisionalLabel": "worried",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "b_01",
+      "actorId": "b",
+      "gridRow": 2,
+      "gridColumn": 0,
+      "cropRect": [
+        0,
+        768,
+        341,
+        384
+      ],
+      "provisionalLabel": "neutral",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "b_02",
+      "actorId": "b",
+      "gridRow": 2,
+      "gridColumn": 1,
+      "cropRect": [
+        341,
+        768,
+        342,
+        384
+      ],
+      "provisionalLabel": "happy",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "b_03",
+      "actorId": "b",
+      "gridRow": 2,
+      "gridColumn": 2,
+      "cropRect": [
+        683,
+        768,
+        341,
+        384
+      ],
+      "provisionalLabel": "surprised",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "b_04",
+      "actorId": "b",
+      "gridRow": 3,
+      "gridColumn": 0,
+      "cropRect": [
+        0,
+        1152,
+        341,
+        384
+      ],
+      "provisionalLabel": "thinking",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "b_05",
+      "actorId": "b",
+      "gridRow": 3,
+      "gridColumn": 1,
+      "cropRect": [
+        341,
+        1152,
+        342,
+        384
+      ],
+      "provisionalLabel": "excited",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_01_1024x1536.png",
+      "cell": "b_06",
+      "actorId": "b",
+      "gridRow": 3,
+      "gridColumn": 2,
+      "cropRect": [
+        683,
+        1152,
+        341,
+        384
+      ],
+      "provisionalLabel": "worried",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_01",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 0,
+      "cropRect": [
+        0,
+        0,
+        219,
+        512
+      ],
+      "provisionalLabel": "neutral",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_02",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 1,
+      "cropRect": [
+        219,
+        0,
+        220,
+        512
+      ],
+      "provisionalLabel": "happy",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_03",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 2,
+      "cropRect": [
+        439,
+        0,
+        219,
+        512
+      ],
+      "provisionalLabel": "curious",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_04",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 3,
+      "cropRect": [
+        658,
+        0,
+        220,
+        512
+      ],
+      "provisionalLabel": "serious",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_05",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 4,
+      "cropRect": [
+        878,
+        0,
+        219,
+        512
+      ],
+      "provisionalLabel": "surprised",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_06",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 5,
+      "cropRect": [
+        1097,
+        0,
+        220,
+        512
+      ],
+      "provisionalLabel": "shy",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "a_07",
+      "actorId": "a",
+      "gridRow": 0,
+      "gridColumn": 6,
+      "cropRect": [
+        1317,
+        0,
+        219,
+        512
+      ],
+      "provisionalLabel": "worried",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_01",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 0,
+      "cropRect": [
+        0,
+        512,
+        219,
+        512
+      ],
+      "provisionalLabel": "neutral",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_02",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 1,
+      "cropRect": [
+        219,
+        512,
+        220,
+        512
+      ],
+      "provisionalLabel": "happy",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_03",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 2,
+      "cropRect": [
+        439,
+        512,
+        219,
+        512
+      ],
+      "provisionalLabel": "curious",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_04",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 3,
+      "cropRect": [
+        658,
+        512,
+        220,
+        512
+      ],
+      "provisionalLabel": "serious",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_05",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 4,
+      "cropRect": [
+        878,
+        512,
+        219,
+        512
+      ],
+      "provisionalLabel": "surprised",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_06",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 5,
+      "cropRect": [
+        1097,
+        512,
+        220,
+        512
+      ],
+      "provisionalLabel": "shy",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    },
+    {
+      "sheet": "source_sheets/A_B_expression_sheet_02_1536x1024.png",
+      "cell": "b_07",
+      "actorId": "b",
+      "gridRow": 1,
+      "gridColumn": 6,
+      "cropRect": [
+        1317,
+        512,
+        219,
+        512
+      ],
+      "provisionalLabel": "worried",
+      "labelStatus": "needs_visual_review",
+      "alphaCleanup": "required",
+      "use": "expression_candidate"
+    }
+  ],
+  "originalRepoDualAtlases": [
+    {
+      "path": "app/assets/pets/zichuan-duo/src-01.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-04.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-05.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-06.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-07.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-08.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-09.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    },
+    {
+      "path": "app/assets/pets/zichuan-duo/src-10.png",
+      "use": "existing two-person scene / pose atlas; preserve pack.json mapping",
+      "status": "already tracked in repository"
+    }
+  ],
+  "qualityGate": {
+    "sheet01_background_sample": {
+      "xy": [
+        512,
+        20
+      ],
+      "rgba": [
+        81,
+        57,
+        66,
+        252
+      ],
+      "interpretation": "near-opaque background, not transparent"
+    },
+    "sheet01_corner_sample": {
+      "xy": [
+        10,
+        10
+      ],
+      "rgba": [
+        115,
+        82,
+        89,
+        0
+      ],
+      "interpretation": "transparent corner does not prove interior background is transparent"
+    },
+    "sheet02_gap_sample": {
+      "xy": [
+        768,
+        512
+      ],
+      "rgba": [
+        143,
+        138,
+        160,
+        0
+      ],
+      "interpretation": "transparent gap sample; crop-specific inspection still required"
+    },
+    "runtimeReady": false
+  }
+}

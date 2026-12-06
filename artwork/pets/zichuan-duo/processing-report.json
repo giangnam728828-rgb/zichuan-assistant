@@ -1,0 +1,1271 @@
+{
+  "schema": 1,
+  "generatedBy": "tooling/pets/expression_pipeline.py",
+  "inputs": {
+    "expression-sheet-01": {
+      "file": "artwork/pets/zichuan-duo/source/A_B_expression_sheet_01_1024x1536.png",
+      "sha256": "6ef04eab7b81fd3c3afcdf72f9fbd9760acb22d97ed03daa28ccb5d472b67bce",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    "expression-sheet-02": {
+      "file": "artwork/pets/zichuan-duo/source/A_B_expression_sheet_02_1536x1024.png",
+      "sha256": "253588b1565ce34904b1e806cbfd80f6d2aa21e8cb0f4ebbbf8773fa580432f9",
+      "size": [
+        1536,
+        1024
+      ]
+    }
+  },
+  "method": {
+    "segmentation": "透明底：保留原 alpha，边缘 RGB 由内向外扩散 3px 去深色残留；近不透明底：边缘洪泛（确定背景→弱背景）+ 软边 + 去背景色溢出",
+    "normalization": "alpha 包围盒统一到 560px 高，画布 640x720，水平居中、底边对齐",
+    "backgroundsChecked": [
+      "white",
+      "black",
+      "checker"
+    ]
+  },
+  "cells": [
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 0,
+      "actorId": "a",
+      "row": 0,
+      "col": 0,
+      "cropRect": [
+        0,
+        0,
+        341,
+        384
+      ],
+      "emotion": "neutral",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "backgroundAlpha": 0,
+        "foregroundRatio": 0.6799,
+        "edgeAlphaMean": 0.9046,
+        "removedIslands": 5,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "neutral_01",
+      "file": "a/neutral_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        71,
+        152,
+        498,
+        560
+      ],
+      "sha256": "70c8a5074b5705968e5a8a77fe79a4eb5b218df48d6a6df1d674988f4c249652",
+      "bytes": 394900
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 1,
+      "actorId": "a",
+      "row": 0,
+      "col": 1,
+      "cropRect": [
+        341,
+        0,
+        342,
+        384
+      ],
+      "emotion": "happy",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "backgroundAlpha": 0,
+        "foregroundRatio": 0.681,
+        "edgeAlphaMean": 0.9115,
+        "removedIslands": 4,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "happy_01",
+      "file": "a/happy_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        70,
+        152,
+        500,
+        560
+      ],
+      "sha256": "e55999b471e96ca71b8a0c1f82d393f8750b0efc3357503b08ff69beaa1e1d31",
+      "bytes": 394097
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 2,
+      "actorId": "a",
+      "row": 0,
+      "col": 2,
+      "cropRect": [
+        683,
+        0,
+        341,
+        384
+      ],
+      "emotion": "surprised",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          85,
+          66,
+          78
+        ],
+        "backgroundAlpha": 12,
+        "foregroundRatio": 0.6773,
+        "edgeAlphaMean": 0.9075,
+        "removedIslands": 4,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "surprised_01",
+      "file": "a/surprised_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        70,
+        152,
+        499,
+        560
+      ],
+      "sha256": "5075623bf777e4e75dfac5b2157c39596eae886968b8dcd339321c31be2a19c3",
+      "bytes": 398861
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 3,
+      "actorId": "a",
+      "row": 1,
+      "col": 0,
+      "cropRect": [
+        0,
+        384,
+        341,
+        384
+      ],
+      "emotion": "thinking",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          150,
+          145,
+          167
+        ],
+        "backgroundAlpha": 16,
+        "foregroundRatio": 0.6759,
+        "edgeAlphaMean": 0.9058,
+        "removedIslands": 9,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "thinking_01",
+      "file": "a/thinking_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        69,
+        152,
+        501,
+        560
+      ],
+      "sha256": "52a1f90fcb592f5e046834b979efa151488fd956b0138f548519bc0e0dc6fd61",
+      "bytes": 396356
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 4,
+      "actorId": "a",
+      "row": 1,
+      "col": 1,
+      "cropRect": [
+        341,
+        384,
+        342,
+        384
+      ],
+      "emotion": "excited",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "backgroundAlpha": 0,
+        "foregroundRatio": 0.6727,
+        "edgeAlphaMean": 0.9118,
+        "removedIslands": 3,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "excited_01",
+      "file": "a/excited_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        68,
+        152,
+        504,
+        560
+      ],
+      "sha256": "b7663af94c16e1d180f4c33750658e7ffd679ceb7270f023c1b5fd35eea343f9",
+      "bytes": 401270
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 5,
+      "actorId": "a",
+      "row": 1,
+      "col": 2,
+      "cropRect": [
+        683,
+        384,
+        341,
+        384
+      ],
+      "emotion": "worried",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          115,
+          110,
+          134
+        ],
+        "backgroundAlpha": 10,
+        "foregroundRatio": 0.6763,
+        "edgeAlphaMean": 0.8991,
+        "removedIslands": 1,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "worried_01",
+      "file": "a/worried_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        71,
+        152,
+        498,
+        560
+      ],
+      "sha256": "f29724caac2f39ca3a8746003fc20f62d291aad29a13f71c263290994559d7f3",
+      "bytes": 396605
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 6,
+      "actorId": "b",
+      "row": 2,
+      "col": 0,
+      "cropRect": [
+        0,
+        768,
+        341,
+        384
+      ],
+      "emotion": "neutral",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          145,
+          146,
+          178
+        ],
+        "backgroundAlpha": 11,
+        "foregroundRatio": 0.6285,
+        "edgeAlphaMean": 0.8992,
+        "removedIslands": 12,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "warn",
+      "reasons": [
+        "人物贴到格子边缘，裁切框可能不对"
+      ],
+      "expressionId": "neutral_01",
+      "file": "b/neutral_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        76,
+        152,
+        488,
+        560
+      ],
+      "sha256": "bbfc99b24f8ce55e3d2629807bc536a8dbb7ee58472f370d78e0e6b5c2a2d8c0",
+      "bytes": 360724
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 7,
+      "actorId": "b",
+      "row": 2,
+      "col": 1,
+      "cropRect": [
+        341,
+        768,
+        342,
+        384
+      ],
+      "emotion": "happy",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          174,
+          176,
+          206
+        ],
+        "backgroundAlpha": 9,
+        "foregroundRatio": 0.6172,
+        "edgeAlphaMean": 0.8952,
+        "removedIslands": 12,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "happy_01",
+      "file": "b/happy_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        75,
+        152,
+        489,
+        560
+      ],
+      "sha256": "153d2814bc60673a5d2fb4175ea2e9bea81da09e29d8c978b6b82083be96bc86",
+      "bytes": 357124
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 8,
+      "actorId": "b",
+      "row": 2,
+      "col": 2,
+      "cropRect": [
+        683,
+        768,
+        341,
+        384
+      ],
+      "emotion": "surprised",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          119,
+          117,
+          142
+        ],
+        "backgroundAlpha": 12,
+        "foregroundRatio": 0.6077,
+        "edgeAlphaMean": 0.9027,
+        "removedIslands": 21,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "surprised_01",
+      "file": "b/surprised_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        80,
+        152,
+        480,
+        560
+      ],
+      "sha256": "898ef79904a1da6d8f2ea2547e4f1c88f9eaf831b734a476dd1fcea4adb0ff8b",
+      "bytes": 358208
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 9,
+      "actorId": "b",
+      "row": 3,
+      "col": 0,
+      "cropRect": [
+        0,
+        1152,
+        341,
+        384
+      ],
+      "emotion": "thinking",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          144,
+          164,
+          205
+        ],
+        "backgroundAlpha": 10,
+        "foregroundRatio": 0.6191,
+        "edgeAlphaMean": 0.8952,
+        "removedIslands": 18,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "thinking_01",
+      "file": "b/thinking_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        73,
+        152,
+        493,
+        560
+      ],
+      "sha256": "40ae89c852483557c2f55fbdac6e6eca254151d89824ffe9e34010e4ee9c1369",
+      "bytes": 374172
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 10,
+      "actorId": "b",
+      "row": 3,
+      "col": 1,
+      "cropRect": [
+        341,
+        1152,
+        342,
+        384
+      ],
+      "emotion": "excited",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          125,
+          151,
+          197
+        ],
+        "backgroundAlpha": 10,
+        "foregroundRatio": 0.6204,
+        "edgeAlphaMean": 0.8955,
+        "removedIslands": 16,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "excited_01",
+      "file": "b/excited_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        72,
+        152,
+        496,
+        560
+      ],
+      "sha256": "f7adc92eff28cce6c2d2eaba40dab06447126b3b4f6c78e9cbd644d4651ea752",
+      "bytes": 378263
+    },
+    {
+      "sourceSheet": "expression-sheet-01",
+      "index": 11,
+      "actorId": "b",
+      "row": 3,
+      "col": 2,
+      "cropRect": [
+        683,
+        1152,
+        341,
+        384
+      ],
+      "emotion": "worried",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "backgroundAlpha": 0,
+        "foregroundRatio": 0.612,
+        "edgeAlphaMean": 0.8904,
+        "removedIslands": 11,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "worried_01",
+      "file": "b/worried_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        78,
+        152,
+        484,
+        560
+      ],
+      "sha256": "e982878cf46ca3966453a84bb6ebebd6fb9206aa9f837d56fde88f325db04b64",
+      "bytes": 369099
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 0,
+      "actorId": "a",
+      "row": 0,
+      "col": 0,
+      "cropRect": [
+        0,
+        0,
+        219,
+        512
+      ],
+      "emotion": "neutral",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          100,
+          69,
+          81
+        ],
+        "backgroundAlpha": 170,
+        "foregroundRatio": 0.5423,
+        "edgeAlphaMean": 0.8919,
+        "removedIslands": 3,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "neutral_02",
+      "file": "a/neutral_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        125,
+        152,
+        389,
+        560
+      ],
+      "sha256": "e4bfd7871650408e5547ff82e647ee97f71ce9712d4bf19c5b551a1077604ece",
+      "bytes": 367153
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 1,
+      "actorId": "a",
+      "row": 0,
+      "col": 1,
+      "cropRect": [
+        219,
+        0,
+        220,
+        512
+      ],
+      "emotion": "happy",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          242,
+          233,
+          239
+        ],
+        "backgroundAlpha": 252,
+        "foregroundRatio": 0.5431,
+        "edgeAlphaMean": 0.8842,
+        "removedIslands": 15,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "happy_02",
+      "file": "a/happy_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        111,
+        152,
+        418,
+        560
+      ],
+      "sha256": "4e9dcf2892445daeb6a89d03e76f58cf20da566e45892864649f1998f44f716f",
+      "bytes": 373050
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 2,
+      "actorId": "a",
+      "row": 0,
+      "col": 2,
+      "cropRect": [
+        439,
+        0,
+        219,
+        512
+      ],
+      "emotion": "curious",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          100,
+          72,
+          84
+        ],
+        "backgroundAlpha": 235,
+        "foregroundRatio": 0.5775,
+        "edgeAlphaMean": 0.8951,
+        "removedIslands": 23,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "curious_01",
+      "file": "a/curious_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        123,
+        152,
+        393,
+        560
+      ],
+      "sha256": "f859f8cc0ca8bb02c809d80fc141dbe94eb9490ee2a04f4b49570bc02db7ccd6",
+      "bytes": 362732
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 3,
+      "actorId": "a",
+      "row": 0,
+      "col": 3,
+      "cropRect": [
+        658,
+        0,
+        220,
+        512
+      ],
+      "emotion": "serious",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          74,
+          55,
+          66
+        ],
+        "backgroundAlpha": 252,
+        "foregroundRatio": 0.6049,
+        "edgeAlphaMean": 0.8918,
+        "removedIslands": 10,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "serious_01",
+      "file": "a/serious_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        126,
+        152,
+        388,
+        560
+      ],
+      "sha256": "a74d49d3e2b9f3bea1409e41edde2eb3a120e582351487738420cff1e968ddbf",
+      "bytes": 366773
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 4,
+      "actorId": "a",
+      "row": 0,
+      "col": 4,
+      "cropRect": [
+        878,
+        0,
+        219,
+        512
+      ],
+      "emotion": "surprised",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          98,
+          73,
+          91
+        ],
+        "backgroundAlpha": 239,
+        "foregroundRatio": 0.6067,
+        "edgeAlphaMean": 0.8854,
+        "removedIslands": 17,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "surprised_02",
+      "file": "a/surprised_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        135,
+        152,
+        369,
+        560
+      ],
+      "sha256": "26a10df4029d39033b68bdbc43d8a6943ca1ebcb695a43c4279051411b5624b0",
+      "bytes": 347295
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 5,
+      "actorId": "a",
+      "row": 0,
+      "col": 5,
+      "cropRect": [
+        1097,
+        0,
+        220,
+        512
+      ],
+      "emotion": "shy",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          227,
+          208,
+          221
+        ],
+        "backgroundAlpha": 252,
+        "foregroundRatio": 0.647,
+        "edgeAlphaMean": 0.8939,
+        "removedIslands": 7,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "shy_01",
+      "file": "a/shy_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        131,
+        152,
+        377,
+        560
+      ],
+      "sha256": "e631fae58ea2e7a3f38b0f50becfc1c3f435defedc02decd6b747cf491e6b9fa",
+      "bytes": 366902
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 6,
+      "actorId": "a",
+      "row": 0,
+      "col": 6,
+      "cropRect": [
+        1317,
+        0,
+        219,
+        512
+      ],
+      "emotion": "worried",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          127,
+          107,
+          120
+        ],
+        "backgroundAlpha": 15,
+        "foregroundRatio": 0.6052,
+        "edgeAlphaMean": 0.8768,
+        "removedIslands": 10,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "worried_02",
+      "file": "a/worried_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        132,
+        152,
+        376,
+        560
+      ],
+      "sha256": "8d2a20436b21e37bd7ce67425f05322f351b661bb6d3ba268cc91b4a0c4b1b24",
+      "bytes": 363990
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 7,
+      "actorId": "b",
+      "row": 1,
+      "col": 0,
+      "cropRect": [
+        0,
+        512,
+        219,
+        512
+      ],
+      "emotion": "neutral",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          164,
+          173,
+          213
+        ],
+        "backgroundAlpha": 107,
+        "foregroundRatio": 0.5164,
+        "edgeAlphaMean": 0.8793,
+        "removedIslands": 17,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "neutral_02",
+      "file": "b/neutral_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        112,
+        152,
+        416,
+        560
+      ],
+      "sha256": "2656ad741a6bb4563cf9fba642a165f30a8a61c46f86f54619095f3e5761ba08",
+      "bytes": 365229
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 8,
+      "actorId": "b",
+      "row": 1,
+      "col": 1,
+      "cropRect": [
+        219,
+        512,
+        220,
+        512
+      ],
+      "emotion": "happy",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          39,
+          44,
+          87
+        ],
+        "backgroundAlpha": 238,
+        "foregroundRatio": 0.4987,
+        "edgeAlphaMean": 0.882,
+        "removedIslands": 39,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "happy_02",
+      "file": "b/happy_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        103,
+        152,
+        433,
+        560
+      ],
+      "sha256": "31feb2509c6e11a63467a24f850b72b4cec816d32e4973c5464fdffba14c1f32",
+      "bytes": 357274
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 9,
+      "actorId": "b",
+      "row": 1,
+      "col": 2,
+      "cropRect": [
+        439,
+        512,
+        219,
+        512
+      ],
+      "emotion": "curious",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          54,
+          66,
+          108
+        ],
+        "backgroundAlpha": 22,
+        "foregroundRatio": 0.4938,
+        "edgeAlphaMean": 0.8887,
+        "removedIslands": 23,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "curious_01",
+      "file": "b/curious_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        122,
+        152,
+        396,
+        560
+      ],
+      "sha256": "46daa6306a641453b5a2c9a97d517b3aecca2088e4e2a372f474b5b30586835e",
+      "bytes": 363676
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 10,
+      "actorId": "b",
+      "row": 1,
+      "col": 3,
+      "cropRect": [
+        658,
+        512,
+        220,
+        512
+      ],
+      "emotion": "serious",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          24,
+          26,
+          49
+        ],
+        "backgroundAlpha": 135,
+        "foregroundRatio": 0.4789,
+        "edgeAlphaMean": 0.8677,
+        "removedIslands": 35,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "serious_01",
+      "file": "b/serious_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        123,
+        152,
+        393,
+        560
+      ],
+      "sha256": "cc77b2249879bbb4d3372c55c2d42f6a784efd71d476dc6b3e106dda913efb7a",
+      "bytes": 353585
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 11,
+      "actorId": "b",
+      "row": 1,
+      "col": 4,
+      "cropRect": [
+        878,
+        512,
+        219,
+        512
+      ],
+      "emotion": "surprised",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          39,
+          43,
+          76
+        ],
+        "backgroundAlpha": 64,
+        "foregroundRatio": 0.4768,
+        "edgeAlphaMean": 0.8815,
+        "removedIslands": 8,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "surprised_02",
+      "file": "b/surprised_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        134,
+        152,
+        372,
+        560
+      ],
+      "sha256": "7fb317aeea7e3bb1c43320be075369ce50608301dc0919b03232d6a963ad4abb",
+      "bytes": 341924
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 12,
+      "actorId": "b",
+      "row": 1,
+      "col": 5,
+      "cropRect": [
+        1097,
+        512,
+        220,
+        512
+      ],
+      "emotion": "shy",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          29,
+          37,
+          62
+        ],
+        "backgroundAlpha": 160,
+        "foregroundRatio": 0.5184,
+        "edgeAlphaMean": 0.8814,
+        "removedIslands": 17,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "shy_01",
+      "file": "b/shy_01.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        124,
+        152,
+        392,
+        560
+      ],
+      "sha256": "66f04f90d78cbb55909769728e6ef793d53d85901854a4cb4a638389c01c46fc",
+      "bytes": 353678
+    },
+    {
+      "sourceSheet": "expression-sheet-02",
+      "index": 13,
+      "actorId": "b",
+      "row": 1,
+      "col": 6,
+      "cropRect": [
+        1317,
+        512,
+        219,
+        512
+      ],
+      "emotion": "worried",
+      "matte": {
+        "method": "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留",
+        "background": [
+          157,
+          167,
+          210
+        ],
+        "backgroundAlpha": 21,
+        "foregroundRatio": 0.5275,
+        "edgeAlphaMean": 0.8756,
+        "removedIslands": 25,
+        "note": "背景已经是透明；未做颜色分割"
+      },
+      "status": "ok",
+      "reasons": [],
+      "expressionId": "worried_02",
+      "file": "b/worried_02.png",
+      "outputSize": [
+        640,
+        720
+      ],
+      "alphaBounds": [
+        130,
+        152,
+        379,
+        560
+      ],
+      "sha256": "cf85b84d48369053ab8bc82abd5135d58f56288e95977653edbab601419b3035",
+      "bytes": 352131
+    }
+  ],
+  "unusable": [],
+  "outputs": {
+    "manifest": {
+      "file": "app/assets/pets/zichuan-duo/expressions/manifest.json",
+      "sha256": "6ff96d62e5678b2d504235c0ef43130151eacccff5086943c51d866c070b1683"
+    },
+    "expressions": {
+      "a/neutral_01.png": {
+        "sha256": "70c8a5074b5705968e5a8a77fe79a4eb5b218df48d6a6df1d674988f4c249652",
+        "bytes": 394900
+      },
+      "a/happy_01.png": {
+        "sha256": "e55999b471e96ca71b8a0c1f82d393f8750b0efc3357503b08ff69beaa1e1d31",
+        "bytes": 394097
+      },
+      "a/surprised_01.png": {
+        "sha256": "5075623bf777e4e75dfac5b2157c39596eae886968b8dcd339321c31be2a19c3",
+        "bytes": 398861
+      },
+      "a/thinking_01.png": {
+        "sha256": "52a1f90fcb592f5e046834b979efa151488fd956b0138f548519bc0e0dc6fd61",
+        "bytes": 396356
+      },
+      "a/excited_01.png": {
+        "sha256": "b7663af94c16e1d180f4c33750658e7ffd679ceb7270f023c1b5fd35eea343f9",
+        "bytes": 401270
+      },
+      "a/worried_01.png": {
+        "sha256": "f29724caac2f39ca3a8746003fc20f62d291aad29a13f71c263290994559d7f3",
+        "bytes": 396605
+      },
+      "b/neutral_01.png": {
+        "sha256": "bbfc99b24f8ce55e3d2629807bc536a8dbb7ee58472f370d78e0e6b5c2a2d8c0",
+        "bytes": 360724
+      },
+      "b/happy_01.png": {
+        "sha256": "153d2814bc60673a5d2fb4175ea2e9bea81da09e29d8c978b6b82083be96bc86",
+        "bytes": 357124
+      },
+      "b/surprised_01.png": {
+        "sha256": "898ef79904a1da6d8f2ea2547e4f1c88f9eaf831b734a476dd1fcea4adb0ff8b",
+        "bytes": 358208
+      },
+      "b/thinking_01.png": {
+        "sha256": "40ae89c852483557c2f55fbdac6e6eca254151d89824ffe9e34010e4ee9c1369",
+        "bytes": 374172
+      },
+      "b/excited_01.png": {
+        "sha256": "f7adc92eff28cce6c2d2eaba40dab06447126b3b4f6c78e9cbd644d4651ea752",
+        "bytes": 378263
+      },
+      "b/worried_01.png": {
+        "sha256": "e982878cf46ca3966453a84bb6ebebd6fb9206aa9f837d56fde88f325db04b64",
+        "bytes": 369099
+      },
+      "a/neutral_02.png": {
+        "sha256": "e4bfd7871650408e5547ff82e647ee97f71ce9712d4bf19c5b551a1077604ece",
+        "bytes": 367153
+      },
+      "a/happy_02.png": {
+        "sha256": "4e9dcf2892445daeb6a89d03e76f58cf20da566e45892864649f1998f44f716f",
+        "bytes": 373050
+      },
+      "a/curious_01.png": {
+        "sha256": "f859f8cc0ca8bb02c809d80fc141dbe94eb9490ee2a04f4b49570bc02db7ccd6",
+        "bytes": 362732
+      },
+      "a/serious_01.png": {
+        "sha256": "a74d49d3e2b9f3bea1409e41edde2eb3a120e582351487738420cff1e968ddbf",
+        "bytes": 366773
+      },
+      "a/surprised_02.png": {
+        "sha256": "26a10df4029d39033b68bdbc43d8a6943ca1ebcb695a43c4279051411b5624b0",
+        "bytes": 347295
+      },
+      "a/shy_01.png": {
+        "sha256": "e631fae58ea2e7a3f38b0f50becfc1c3f435defedc02decd6b747cf491e6b9fa",
+        "bytes": 366902
+      },
+      "a/worried_02.png": {
+        "sha256": "8d2a20436b21e37bd7ce67425f05322f351b661bb6d3ba268cc91b4a0c4b1b24",
+        "bytes": 363990
+      },
+      "b/neutral_02.png": {
+        "sha256": "2656ad741a6bb4563cf9fba642a165f30a8a61c46f86f54619095f3e5761ba08",
+        "bytes": 365229
+      },
+      "b/happy_02.png": {
+        "sha256": "31feb2509c6e11a63467a24f850b72b4cec816d32e4973c5464fdffba14c1f32",
+        "bytes": 357274
+      },
+      "b/curious_01.png": {
+        "sha256": "46daa6306a641453b5a2c9a97d517b3aecca2088e4e2a372f474b5b30586835e",
+        "bytes": 363676
+      },
+      "b/serious_01.png": {
+        "sha256": "cc77b2249879bbb4d3372c55c2d42f6a784efd71d476dc6b3e106dda913efb7a",
+        "bytes": 353585
+      },
+      "b/surprised_02.png": {
+        "sha256": "7fb317aeea7e3bb1c43320be075369ce50608301dc0919b03232d6a963ad4abb",
+        "bytes": 341924
+      },
+      "b/shy_01.png": {
+        "sha256": "66f04f90d78cbb55909769728e6ef793d53d85901854a4cb4a638389c01c46fc",
+        "bytes": 353678
+      },
+      "b/worried_02.png": {
+        "sha256": "cf85b84d48369053ab8bc82abd5135d58f56288e95977653edbab601419b3035",
+        "bytes": 352131
+      }
+    }
+  },
+  "summary": {
+    "candidates": 26,
+    "usable": 26,
+    "unusable": 0
+  }
+}

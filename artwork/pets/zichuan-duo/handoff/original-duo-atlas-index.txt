@@ -1,0 +1,11 @@
+仓库现有双人图集索引（请直接使用当前分支文件，不要从旧 APK 提取或覆盖）：
+app/assets/pets/zichuan-duo/src-01.png
+app/assets/pets/zichuan-duo/src-04.png
+app/assets/pets/zichuan-duo/src-05.png
+app/assets/pets/zichuan-duo/src-06.png
+app/assets/pets/zichuan-duo/src-07.png
+app/assets/pets/zichuan-duo/src-08.png
+app/assets/pets/zichuan-duo/src-09.png
+app/assets/pets/zichuan-duo/src-10.png
+
+以 app/assets/pets/zichuan-duo/pack.json 当前版本为唯一帧映射来源。

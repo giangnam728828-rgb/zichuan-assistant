@@ -27,9 +27,10 @@ a/{neutral_01,happy_01,…}.png
 b/{neutral_01,happy_01,…}.png
 ```
 
-清单由 `tooling/pets/expression_pipeline.py` 从两张原始联系表生成；**没有
-原图就不会有清单，预览保持关闭**。处理规则与验收见
-`artwork/pets/zichuan-duo/README.md`。
+清单由 `tooling/pets/expression_pipeline.py` 从两张原始联系表生成；本批已
+产出 **26 张（每位 13 个候选）**，逐格标签已按实际图核对。处理规则与验收
+记录见 `artwork/pets/zichuan-duo/README.md` 与 `processing-report.json`。
+清单缺失或损坏时预览自动回退，不影响旧桌宠。
 
 ## 行为
 

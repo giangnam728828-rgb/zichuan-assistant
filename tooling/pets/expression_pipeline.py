@@ -157,6 +157,47 @@ def _components(mask: np.ndarray) -> list[np.ndarray]:
     return out
 
 
+def _median1d(values: np.ndarray, window: int = 31) -> np.ndarray:
+    pad = window // 2
+    padded = np.pad(values, (pad, pad), mode="edge")
+    win = np.lib.stride_tricks.sliding_window_view(padded, window)
+    return np.median(win, axis=1).astype(np.int32)
+
+
+def seam_path(alpha: np.ndarray, nominal: int, half: int = 90) -> np.ndarray:
+    """逐行找两位角色之间 alpha 最小的那条缝。
+
+    整列一个硬切会在肩膀处切到人物；每一行各找一次再平滑，缝会跟着两人之间
+    真实的空隙走。nominal 只是搜索中心，不是必须命中的位置。
+    """
+    w = alpha.shape[1]
+    lo, hi = max(0, nominal - half), min(w, nominal + half)
+    if hi - lo < 3:
+        return np.full(alpha.shape[0], min(max(nominal, 0), w - 1), dtype=np.int32)
+    sub = alpha[:, lo:hi].astype(np.int64)
+    penalty = ((np.arange(hi - lo) - (nominal - lo)) ** 2) // 20
+    x = lo + np.argmin(sub + penalty, axis=1)
+    return _median1d(x)
+
+
+def crop_with_seams(image: Image.Image, cell: Cell, half: int = 90) -> Image.Image:
+    """按格子左右两条缝切出一位角色，去掉邻座伸进来的头发/袖子。"""
+    x, y, w, h = cell.rect
+    arr = np.asarray(image)
+    band = arr[y : y + h, :, 3]
+    left = seam_path(band, x, half)
+    right = seam_path(band, x + w, half)
+    x0 = max(0, int(min(left.min(), x - 8)))
+    x1 = min(image.width, int(max(right.max(), x + w + 8)))
+    xs = np.arange(x0, x1)
+    mask = (xs[None, :] >= left[:, None]) & (xs[None, :] <= right[:, None])
+    out = arr[y : y + h, x0:x1].copy()
+    out[:, :, 3] = (out[:, :, 3].astype(np.float32) * mask).astype(np.uint8)
+    cropped = Image.fromarray(out, "RGBA")
+    box = cropped.getbbox()
+    return cropped.crop(box) if box else cropped
+
+
 # ── 去背 ──────────────────────────────────────────────────────────────────────
 
 
@@ -165,26 +206,31 @@ class MatteStats:
     method: str
     background: list[int]
     background_alpha: int
+    background_coverage: float
     foreground_ratio: float
     edge_alpha_mean: float
     removed_islands: int
     note: str = ""
 
 
-def estimate_background(im: Image.Image) -> tuple[np.ndarray, int]:
-    """从四边取不透明像素的中位色，作为背景色估计。"""
+def estimate_background(im: Image.Image) -> tuple[np.ndarray, int, float]:
+    """四边的背景估计：中位色、中位 alpha、以及「不透明像素占边框的比例」。
+
+    只看中位 alpha 会被一根贴边的发丝骗到：边框上 5% 的头发 alpha=250，中位
+    数仍是 250，于是一张透明底图被当成近不透明背景去洪泛。coverage 才是
+    「这张图有没有背景」的判据。
+    """
     a = np.asarray(im)
-    alpha = a[:, :, 3]
-    h, w = alpha.shape
     ring = 2
-    samples = []
-    for band in (a[:ring, :, :], a[-ring:, :, :], a[:, :ring, :], a[:, -ring:, :]):
-        flat = band.reshape(-1, 4)
-        samples.append(flat[flat[:, 3] > 8])
-    px = np.concatenate(samples, axis=0) if samples else np.zeros((0, 4), dtype=np.uint8)
+    bands = [a[:ring, :, :], a[-ring:, :, :], a[:, :ring, :], a[:, -ring:, :]]
+    flat_all = np.concatenate([b.reshape(-1, 4) for b in bands], axis=0)
+    if len(flat_all) == 0:
+        return np.array([255.0, 255.0, 255.0]), 0, 0.0
+    coverage = float((flat_all[:, 3] > 8).mean())
+    px = flat_all[flat_all[:, 3] > 8]
     if len(px) < 16:
-        return np.array([255.0, 255.0, 255.0]), 0
-    return np.median(px[:, :3], axis=0).astype(float), int(np.median(px[:, 3]))
+        return np.array([255.0, 255.0, 255.0]), 0, coverage
+    return np.median(px[:, :3], axis=0).astype(float), int(np.median(px[:, 3])), coverage
 
 
 def clean_matte(cell: Image.Image, *, already_cut: bool) -> tuple[Image.Image, MatteStats]:
@@ -193,13 +239,14 @@ def clean_matte(cell: Image.Image, *, already_cut: bool) -> tuple[Image.Image, M
     rgb = a[:, :, :3]
     alpha = a[:, :, 3]
     h, w = alpha.shape
-    bg, bg_alpha = estimate_background(cell)
+    bg, bg_alpha, coverage = estimate_background(cell)
 
-    if bg_alpha < 8:
+    transparent_bg = coverage < 0.35
+    if transparent_bg:
         # 已经是干净的 alpha 图：只清掉一圈半透明残留，不重做分割。
         matte = alpha.copy()
-        method = "已有 alpha 通道：仅清理边缘半透明像素"
-        note = "格间区域已是透明；未做颜色分割"
+        method = "已有 alpha：保留轮廓，边缘 RGB 由内向外扩散，清掉深色底残留"
+        note = "背景已经是透明；未做颜色分割"
     else:
         dist = np.sqrt(((rgb - (bg / 255.0)) ** 2).sum(axis=2))
         strong_bg = (dist < T_BG) & (alpha > 8.0 / 255.0)
@@ -223,11 +270,18 @@ def clean_matte(cell: Image.Image, *, already_cut: bool) -> tuple[Image.Image, M
         note = ""
 
     # 去背景色溢出：半透明边缘反解 C = (C - (1-a)·bg) / a
-    if not already_cut or bg_alpha >= 8:
+    # （只在确实有「近不透明背景」时做；透明底的图这里除 alpha 会把浅色撑爆）
+    if not transparent_bg:
         safe_a = np.maximum(matte, 0.12)[..., None]
         out_rgb = (rgb - (1.0 - matte[..., None]) * (bg / 255.0)) / safe_a
         out_rgb = np.clip(out_rgb, 0.0, 1.0)
         rgb = np.where(matte[..., None] > 0.02, out_rgb, rgb)
+
+    transparent_bg = coverage < 0.35
+    if transparent_bg:
+        # 透明底导出常在 RGB 里留着深色背景：半透明边缘缩放后会变黑边。
+        # 用不透明区域的颜色向外扩散 3px 覆盖边缘 RGB，alpha 不动。
+        rgb = _bleed_colour(rgb, matte, rounds=3)
 
     # 去掉远离主体的碎块（背景残留的小点）。
     fg = matte > 0.5
@@ -254,12 +308,35 @@ def clean_matte(cell: Image.Image, *, already_cut: bool) -> tuple[Image.Image, M
         method=method,
         background=[int(v) for v in bg],
         background_alpha=bg_alpha,
+        background_coverage=round(coverage, 3),
         foreground_ratio=float((out_a > 128).mean()),
         edge_alpha_mean=float(out_a[edge].mean() / 255.0) if edge.any() else 0.0,
         removed_islands=removed,
         note=note,
     )
     return result, stats
+
+
+def _bleed_colour(rgb: np.ndarray, matte: np.ndarray, rounds: int = 3) -> np.ndarray:
+    """把不透明像素的颜色向外扩散到半透明/透明边缘，避免缩放时拉出深色毛边。"""
+    known = matte >= 0.98
+    out = rgb.copy()
+    for _ in range(rounds):
+        if known.all():
+            break
+        k = known.astype(np.float32)
+        src = out * k[..., None]
+        acc = np.zeros_like(out)
+        weight = np.zeros_like(k)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            acc += np.roll(src, (dy, dx), axis=(0, 1))
+            weight += np.roll(k, (dy, dx), axis=(0, 1))
+        fill = (~known) & (weight > 0) & (matte > 0.01)
+        if not fill.any():
+            break
+        out[fill] = acc[fill] / weight[fill][..., None]
+        known |= fill
+    return np.clip(out, 0.0, 1.0)
 
 
 # ── 统一尺度 ──────────────────────────────────────────────────────────────────
@@ -311,6 +388,7 @@ class Sheet:
     rows: int
     cells: list[Cell]
     already_cut: bool
+    crop_mode: str = "cell"
 
 
 def load_crop_map(path: Path | None = None) -> list[Sheet]:
@@ -339,12 +417,13 @@ def load_crop_map(path: Path | None = None) -> list[Sheet]:
                 rows=int(raw["grid"]["rows"]),
                 cells=cells,
                 already_cut=bool(raw.get("alreadyCut", False)),
+                crop_mode=str(raw.get("cropMode", "cell")),
             )
         )
     return sheets
 
 
-def qc(cell: Image.Image, stats: MatteStats) -> tuple[str, list[str]]:
+def qc(cell: Image.Image, stats: MatteStats, *, check_edges: bool = True) -> tuple[str, list[str]]:
     reasons: list[str] = []
     if stats.foreground_ratio < 0.12:
         reasons.append(f"前景只占 {stats.foreground_ratio:.1%}，可能被抠掉太多")
@@ -355,40 +434,57 @@ def qc(cell: Image.Image, stats: MatteStats) -> tuple[str, list[str]]:
     if box is None:
         return "fail", ["没有可见像素"]
     x, y, w, h = box
-    if x <= 1 or y <= 1 or x + w >= alpha.shape[1] - 1 or y + h >= alpha.shape[0] - 1:
+    if check_edges and (x <= 1 or y <= 1 or x + w >= alpha.shape[1] - 1 or y + h >= alpha.shape[0] - 1):
         reasons.append("人物贴到格子边缘，裁切框可能不对")
-    # 边缘残留：包围盒外一圈仍有明显不透明像素 → 背景块没清掉。
-    ring = alpha.copy()
-    ring[y : y + h, x : x + w] = 0
-    if (ring > 32).mean() > 0.01:
-        reasons.append("格子边缘仍有背景残留")
+    if check_edges:
+        # 边缘残留：包围盒外一圈仍有明显不透明像素 → 背景块没清掉。
+        ring = alpha.copy()
+        ring[y : y + h, x : x + w] = 0
+        if (ring > 32).mean() > 0.01:
+            reasons.append("格子边缘仍有背景残留")
     status = "ok" if not reasons else ("fail" if len(reasons) >= 2 else "warn")
     return status, reasons
 
 
 # ── manifest / 预览 ───────────────────────────────────────────────────────────
 
-# 每个状态的首选情绪顺序；缺哪个就用后面能找到的，最后兜底 neutral。
+# 每个状态的首选情绪顺序（按角色）。缺哪个就用后面能找到的，最后兜底 neutral。
+# 与任务书 §3.8 的表一致：A 安静专注，B 活泼好奇。
 STATE_PREF = {
-    "idle": ["neutral", "calm", "thinking", "happy"],
-    "thinking": ["thinking", "curious", "focus", "neutral"],
-    "working": ["focus", "focused", "determined", "neutral"],
-    "juggling": ["focus", "surprised", "excited", "neutral"],
-    "sweeping": ["focus", "determined", "curious", "neutral"],
-    "notification": ["curious", "surprised", "happy", "neutral"],
-    "attention": ["happy", "excited", "shy", "neutral"],
-    "error": ["worried", "confused", "sad", "neutral"],
-    "carrying": ["focus", "determined", "happy", "neutral"],
-    "sleeping": ["sleepy", "neutral"],
-    "waking": ["neutral", "calm", "curious"],
+    "a": {
+        "idle": ["neutral", "thinking", "curious"],
+        "thinking": ["thinking", "curious", "serious"],
+        "working": ["serious", "thinking", "neutral"],
+        "juggling": ["serious", "surprised", "neutral"],
+        "sweeping": ["serious", "thinking", "neutral"],
+        "notification": ["curious", "surprised", "neutral"],
+        "attention": ["happy", "shy", "neutral"],
+        "error": ["worried", "surprised", "neutral"],
+        "carrying": ["serious", "neutral"],
+        "sleeping": ["neutral"],
+        "waking": ["neutral", "curious"],
+    },
+    "b": {
+        "idle": ["neutral", "happy", "curious"],
+        "thinking": ["curious", "thinking", "neutral"],
+        "working": ["serious", "thinking", "neutral"],
+        "juggling": ["excited", "surprised", "happy"],
+        "sweeping": ["curious", "serious", "neutral"],
+        "notification": ["surprised", "curious", "neutral"],
+        "attention": ["excited", "happy", "neutral"],
+        "error": ["worried", "surprised", "neutral"],
+        "carrying": ["happy", "serious", "neutral"],
+        "sleeping": ["neutral"],
+        "waking": ["curious", "neutral"],
+    },
 }
 IDLE_POOL = {
-    "a": ["neutral", "calm", "thinking", "happy"],
-    "b": ["neutral", "happy", "curious", "excited"],
+    "a": ["neutral", "thinking", "curious"],
+    "b": ["neutral", "happy", "curious"],
 }
 TAP_POOL = {
-    "a": ["happy", "shy", "surprised", "neutral"],
-    "b": ["happy", "excited", "surprised", "curious"],
+    "a": ["happy", "shy", "curious"],
+    "b": ["happy", "excited", "shy"],
 }
 PERSONALITY = {"a": "gentle", "b": "lively"}
 
@@ -450,16 +546,17 @@ def build_manifest(records: list[dict]) -> dict:
             ids = by_emotion.get(name or "", [])
             return ids[:1] if ids else by_emotion["neutral"][:1]
 
-        states = {state: pick(prefs) for state, prefs in STATE_PREF.items()}
+        states = {state: pick(prefs) for state, prefs in STATE_PREF[actor_id].items()}
         # idle 可以有多张候选，供稀疏自主变化使用。
         idle_pool: list[str] = []
         for name in IDLE_POOL[actor_id]:
-            for expression_id in by_emotion.get(name, []):
+            # 每个情绪只取首选，避免两张几乎一样的 neutral 在闲置里来回闪。
+            for expression_id in by_emotion.get(name, [])[:1]:
                 if expression_id not in idle_pool:
                     idle_pool.append(expression_id)
         if idle_pool:
             states["idle"] = idle_pool[:4]
-        reactions = {"tap": [i for name in TAP_POOL[actor_id] for i in by_emotion.get(name, [])][:4]}
+        reactions = {"tap": [i for name in TAP_POOL[actor_id] for i in by_emotion.get(name, [])[:1]][:4]}
         if not reactions["tap"]:
             reactions["tap"] = by_emotion["neutral"][:1]
         actors.append(
@@ -585,7 +682,7 @@ def run(sheets: list[Sheet]) -> int:
         "generatedBy": "tooling/pets/expression_pipeline.py",
         "inputs": {},
         "method": {
-            "segmentation": "边缘洪泛（确定背景→弱背景）+ 颜色距离软边 + 半透明边缘去背景色",
+            "segmentation": "透明底：保留原 alpha，边缘 RGB 由内向外扩散 3px 去深色残留；近不透明底：边缘洪泛（确定背景→弱背景）+ 软边 + 去背景色溢出",
             "normalization": f"alpha 包围盒统一到 {TARGET_BBOX_H}px 高，画布 {CANVAS[0]}x{CANVAS[1]}，水平居中、底边对齐",
             "backgroundsChecked": ["white", "black", "checker"],
         },
@@ -601,9 +698,12 @@ def run(sheets: list[Sheet]) -> int:
         }
         image = load_rgba(sheet.file)
         for cell in sorted(sheet.cells, key=lambda c: c.index):
-            crop = image.crop(
-                (cell.rect[0], cell.rect[1], cell.rect[0] + cell.rect[2], cell.rect[1] + cell.rect[3])
-            )
+            if sheet.crop_mode == "seam":
+                crop = crop_with_seams(image, cell)
+            else:
+                crop = image.crop(
+                    (cell.rect[0], cell.rect[1], cell.rect[0] + cell.rect[2], cell.rect[1] + cell.rect[3])
+                )
             entry = {
                 "sourceSheet": sheet.id,
                 "index": cell.index,
@@ -620,7 +720,7 @@ def run(sheets: list[Sheet]) -> int:
                 continue
             try:
                 cleaned, stats = clean_matte(crop, already_cut=sheet.already_cut)
-                status, reasons = qc(cleaned, stats)
+                status, reasons = qc(cleaned, stats, check_edges=sheet.crop_mode != "seam")
                 entry["matte"] = {
                     "method": stats.method,
                     "background": stats.background,

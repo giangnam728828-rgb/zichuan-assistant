@@ -1,0 +1,923 @@
+{
+  "schema": 1,
+  "id": "zichuan-duo-expressions",
+  "version": "0.1.0",
+  "assetRoot": "assets/pets/zichuan-duo/expressions",
+  "actors": [
+    {
+      "actorId": "a",
+      "displayName": "知川·A",
+      "personality": "gentle",
+      "expressions": [
+        {
+          "expressionId": "neutral_01",
+          "file": "a/neutral_01.png",
+          "emotion": "neutral",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            0,
+            0,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            71,
+            152,
+            498,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "happy_01",
+          "file": "a/happy_01.png",
+          "emotion": "happy",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            341,
+            0,
+            342,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            70,
+            152,
+            500,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "surprised_01",
+          "file": "a/surprised_01.png",
+          "emotion": "surprised",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            683,
+            0,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            70,
+            152,
+            499,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "thinking_01",
+          "file": "a/thinking_01.png",
+          "emotion": "thinking",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            0,
+            384,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            69,
+            152,
+            501,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "excited_01",
+          "file": "a/excited_01.png",
+          "emotion": "excited",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            341,
+            384,
+            342,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            68,
+            152,
+            504,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "worried_01",
+          "file": "a/worried_01.png",
+          "emotion": "worried",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            683,
+            384,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            71,
+            152,
+            498,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "neutral_02",
+          "file": "a/neutral_02.png",
+          "emotion": "neutral",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            0,
+            0,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            125,
+            152,
+            389,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        },
+        {
+          "expressionId": "happy_02",
+          "file": "a/happy_02.png",
+          "emotion": "happy",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            219,
+            0,
+            220,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            111,
+            152,
+            418,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        },
+        {
+          "expressionId": "curious_01",
+          "file": "a/curious_01.png",
+          "emotion": "curious",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            439,
+            0,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            123,
+            152,
+            393,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "serious_01",
+          "file": "a/serious_01.png",
+          "emotion": "serious",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            658,
+            0,
+            220,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            126,
+            152,
+            388,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "surprised_02",
+          "file": "a/surprised_02.png",
+          "emotion": "surprised",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            878,
+            0,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            135,
+            152,
+            369,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        },
+        {
+          "expressionId": "shy_01",
+          "file": "a/shy_01.png",
+          "emotion": "shy",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            1097,
+            0,
+            220,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            131,
+            152,
+            377,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "worried_02",
+          "file": "a/worried_02.png",
+          "emotion": "worried",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            1317,
+            0,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            132,
+            152,
+            376,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        }
+      ],
+      "states": {
+        "idle": [
+          "neutral_01",
+          "thinking_01",
+          "curious_01"
+        ],
+        "thinking": [
+          "thinking_01"
+        ],
+        "working": [
+          "serious_01"
+        ],
+        "juggling": [
+          "serious_01"
+        ],
+        "sweeping": [
+          "serious_01"
+        ],
+        "notification": [
+          "curious_01"
+        ],
+        "attention": [
+          "happy_01"
+        ],
+        "error": [
+          "worried_01"
+        ],
+        "carrying": [
+          "serious_01"
+        ],
+        "sleeping": [
+          "neutral_01"
+        ],
+        "waking": [
+          "neutral_01"
+        ]
+      },
+      "reactions": {
+        "tap": [
+          "happy_01",
+          "shy_01",
+          "curious_01"
+        ]
+      }
+    },
+    {
+      "actorId": "b",
+      "displayName": "知川·B",
+      "personality": "lively",
+      "expressions": [
+        {
+          "expressionId": "neutral_01",
+          "file": "b/neutral_01.png",
+          "emotion": "neutral",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            0,
+            768,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            76,
+            152,
+            488,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "happy_01",
+          "file": "b/happy_01.png",
+          "emotion": "happy",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            341,
+            768,
+            342,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            75,
+            152,
+            489,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "surprised_01",
+          "file": "b/surprised_01.png",
+          "emotion": "surprised",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            683,
+            768,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            80,
+            152,
+            480,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "thinking_01",
+          "file": "b/thinking_01.png",
+          "emotion": "thinking",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            0,
+            1152,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            73,
+            152,
+            493,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "excited_01",
+          "file": "b/excited_01.png",
+          "emotion": "excited",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            341,
+            1152,
+            342,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            72,
+            152,
+            496,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "worried_01",
+          "file": "b/worried_01.png",
+          "emotion": "worried",
+          "sourceSheet": "expression-sheet-01",
+          "cropRect": [
+            683,
+            1152,
+            341,
+            384
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            78,
+            152,
+            484,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "neutral_02",
+          "file": "b/neutral_02.png",
+          "emotion": "neutral",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            0,
+            512,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            112,
+            152,
+            416,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        },
+        {
+          "expressionId": "happy_02",
+          "file": "b/happy_02.png",
+          "emotion": "happy",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            219,
+            512,
+            220,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            103,
+            152,
+            433,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        },
+        {
+          "expressionId": "curious_01",
+          "file": "b/curious_01.png",
+          "emotion": "curious",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            439,
+            512,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            122,
+            152,
+            396,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "serious_01",
+          "file": "b/serious_01.png",
+          "emotion": "serious",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            658,
+            512,
+            220,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            123,
+            152,
+            393,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "surprised_02",
+          "file": "b/surprised_02.png",
+          "emotion": "surprised",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            878,
+            512,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            134,
+            152,
+            372,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        },
+        {
+          "expressionId": "shy_01",
+          "file": "b/shy_01.png",
+          "emotion": "shy",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            1097,
+            512,
+            220,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            124,
+            152,
+            392,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "primary",
+          "enabled": true
+        },
+        {
+          "expressionId": "worried_02",
+          "file": "b/worried_02.png",
+          "emotion": "worried",
+          "sourceSheet": "expression-sheet-02",
+          "cropRect": [
+            1317,
+            512,
+            219,
+            512
+          ],
+          "outputSize": [
+            640,
+            720
+          ],
+          "alphaBounds": [
+            130,
+            152,
+            379,
+            560
+          ],
+          "anchor": {
+            "x": 0.5,
+            "bottom": 1.0
+          },
+          "displayHeight": 72.0,
+          "role": "alternate",
+          "enabled": true
+        }
+      ],
+      "states": {
+        "idle": [
+          "neutral_01",
+          "happy_01",
+          "curious_01"
+        ],
+        "thinking": [
+          "curious_01"
+        ],
+        "working": [
+          "serious_01"
+        ],
+        "juggling": [
+          "excited_01"
+        ],
+        "sweeping": [
+          "curious_01"
+        ],
+        "notification": [
+          "surprised_01"
+        ],
+        "attention": [
+          "excited_01"
+        ],
+        "error": [
+          "worried_01"
+        ],
+        "carrying": [
+          "happy_01"
+        ],
+        "sleeping": [
+          "neutral_01"
+        ],
+        "waking": [
+          "curious_01"
+        ]
+      },
+      "reactions": {
+        "tap": [
+          "happy_01",
+          "excited_01",
+          "shy_01"
+        ]
+      }
+    }
+  ],
+  "pairScenes": [
+    {
+      "key": "chat",
+      "anim": "pair-chat",
+      "durationMs": 5200,
+      "idle": true,
+      "intimate": false
+    },
+    {
+      "key": "hug",
+      "anim": "pair-hug",
+      "durationMs": 5200,
+      "idle": true,
+      "intimate": true
+    },
+    {
+      "key": "kiss",
+      "anim": "pair-kiss",
+      "durationMs": 4600,
+      "idle": true,
+      "intimate": true
+    },
+    {
+      "key": "stretch",
+      "anim": "stretch",
+      "durationMs": 4400,
+      "idle": true,
+      "intimate": false
+    },
+    {
+      "key": "think",
+      "anim": "think",
+      "durationMs": 4200,
+      "idle": false,
+      "intimate": false
+    },
+    {
+      "key": "sleep",
+      "anim": "sleep",
+      "durationMs": 3600,
+      "idle": false,
+      "intimate": false,
+      "forState": "sleeping"
+    },
+    {
+      "key": "work",
+      "anim": "work",
+      "durationMs": 3000,
+      "idle": false,
+      "intimate": false
+    },
+    {
+      "key": "ask",
+      "anim": "ask",
+      "durationMs": 2600,
+      "idle": false,
+      "intimate": false
+    }
+  ]
+}
