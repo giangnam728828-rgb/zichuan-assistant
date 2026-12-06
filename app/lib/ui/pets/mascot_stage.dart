@@ -135,15 +135,31 @@ class PetStageController extends ChangeNotifier {
     return Rect.fromLTRB(0, 0, stage.width, top);
   }
 
+  /// The perch the duo stands on.
+  ///
+  /// PET-ANCHOR-1: the chat page has many capsules above the composer, and
+  /// "highest visible rectangle" let a banner or an opened plugin row lift the
+  /// pet off the input box. The order is now explicit:
+  ///   1. an ActivityStrip that is actually showing content;
+  ///   2. a Todo/Goal dock that is actually showing content;
+  ///   3. the composer (the default);
+  /// A banner or plugin row never wins merely by sitting higher. In aside
+  /// (landscape typing) only the composer is a surface at all.
   PerchSpot? _topmost(List<PerchSpot> spots) {
-    final candidates = _aside
-        ? [
-            for (final s in spots)
-              if (s.kind == PerchKind.composer) s,
-          ]
-        : spots;
+    if (_aside) return _best(spots, const {PerchKind.composer});
+    return _best(spots, const {PerchKind.strip}) ??
+        _best(spots, const {PerchKind.dock}) ??
+        _best(spots, const {PerchKind.composer}) ??
+        // No composer in this layout (not the chat page): keep the old rule
+        // rather than report no surface at all.
+        _best(spots, null);
+  }
+
+  /// The highest spot whose kind is in [kinds]; null kinds accepts any.
+  PerchSpot? _best(List<PerchSpot> spots, Set<PerchKind>? kinds) {
     PerchSpot? top;
-    for (final s in candidates) {
+    for (final s in spots) {
+      if (kinds != null && !kinds.contains(s.kind)) continue;
       if (top == null || s.rect.top < top.rect.top - 0.5) top = s;
     }
     return top;

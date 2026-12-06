@@ -103,7 +103,7 @@ class PetStage extends ConsumerStatefulWidget {
   ConsumerState<PetStage> createState() => _PetStageState();
 }
 
-class _PetStageState extends ConsumerState<PetStage> {
+class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver {
   final _registry = PerchRegistry();
   final _content = GlobalKey();
   final _scrolling = ValueNotifier<bool>(false);
@@ -121,6 +121,7 @@ class _PetStageState extends ConsumerState<PetStage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = PetStageController(
       registry: _registry,
       stageBox: _stageBox,
@@ -128,6 +129,12 @@ class _PetStageState extends ConsumerState<PetStage> {
     )..attach();
     _controller.setAside(widget.aside);
   }
+
+  /// Keyboard insets, rotation and window resizes move the composer's top edge
+  /// without adding or removing a perch. Resample once per actual metrics
+  /// change (post-frame), never on a polling timer.
+  @override
+  void didChangeMetrics() => _controller.scheduleSample();
 
   @override
   void didUpdateWidget(PetStage old) {
@@ -137,6 +144,7 @@ class _PetStageState extends ConsumerState<PetStage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     _registry.dispose();
     _scrolling.dispose();

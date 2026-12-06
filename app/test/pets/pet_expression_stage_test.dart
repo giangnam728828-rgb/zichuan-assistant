@@ -22,7 +22,11 @@ late TestClock clock;
 late ProviderContainer container;
 final duo = diskPack('zichuan-duo');
 
-Future<void> pumpPreview(WidgetTester tester, {ExpressionManifest? manifest}) async {
+Future<void> pumpPreview(
+  WidgetTester tester, {
+  ExpressionManifest? manifest,
+  HarnessConfig config = const HarnessConfig(),
+}) async {
   usePhoneView(tester);
   final m = manifest ?? testManifest();
   PetSheets.enabled = true;
@@ -41,6 +45,7 @@ Future<void> pumpPreview(WidgetTester tester, {ExpressionManifest? manifest}) as
         ...petOverrides(pack: duo, clock: clock),
         petExpressionPreviewEnabledProvider.overrideWithValue(true),
         expressionManifestProvider.overrideWith((ref) async => m),
+        harnessConfigProvider.overrideWith(() => HarnessConfigController(config)),
       ],
     ),
   );
@@ -78,6 +83,32 @@ void main() {
     expect(a.bottom, closeTo(composer.top, 1.5), reason: '站在输入框上沿');
     expect(assetOf(tester, 'a'), contains('a/neutral_01.png'));
     expect(assetOf(tester, 'b'), contains('b/neutral_01.png'));
+  });
+
+  testWidgets('有活动条时站在活动条上沿，不再站在输入框上', (tester) async {
+    await pumpPreview(tester, config: const HarnessConfig(strip: true));
+    final a = tester.getRect(find.byKey(const ValueKey('pet-expression-a')));
+    final b = tester.getRect(find.byKey(const ValueKey('pet-expression-b')));
+    final strip = tester.getRect(find.byKey(const ValueKey('strip')));
+    expect(a.bottom, closeTo(b.bottom, 0.5), reason: '统一基线');
+    expect(a.bottom, closeTo(strip.top, 1.5), reason: 'PET-ANCHOR-1：站在活动条上沿');
+    expect(a.bottom, lessThan(tester.getRect(find.byType(Composer)).top - 1),
+        reason: '不再贴在输入框上');
+  });
+
+  testWidgets('只有 Dock 时站在 Dock 上沿', (tester) async {
+    await pumpPreview(tester, config: const HarnessConfig(dock: true));
+    final a = tester.getRect(find.byKey(const ValueKey('pet-expression-a')));
+    final dock = tester.getRect(find.byKey(const ValueKey('dock')));
+    expect(a.bottom, closeTo(dock.top, 1.5), reason: 'PET-ANCHOR-1：站在 Dock 上沿');
+    expect(a.bottom, lessThan(tester.getRect(find.byType(Composer)).top - 1));
+  });
+
+  testWidgets('aside 模式：即使有活动条也只站输入框', (tester) async {
+    await pumpPreview(tester, config: const HarnessConfig(strip: true, dock: true, aside: true));
+    final a = tester.getRect(find.byKey(const ValueKey('pet-expression-a')));
+    final composer = tester.getRect(find.byType(Composer));
+    expect(a.bottom, closeTo(composer.top, 1.5), reason: '横屏打字只认 Composer');
   });
 
   testWidgets('点击 A 只改 A，点击 B 只改 B', (tester) async {
