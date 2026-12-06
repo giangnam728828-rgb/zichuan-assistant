@@ -98,10 +98,11 @@ class LaunchGeometryTest {
             // A window background can't follow the chosen 桌面图标: no icon at all.
             assertTrue(dir, items.none { it.hasAttribute("android:drawable") })
             assertEquals(dir, 1, items.size)
-            // The page gradient, from the colours the app reads back in `begin`.
-            val gradient = items.single().children("gradient").single()
-            assertEquals("@color/launch_background_top", gradient.getAttribute("android:startColor"))
-            assertEquals("@color/launch_background_bottom", gradient.getAttribute("android:endColor"))
+            // The page colour, flat: exactly what the system splash and Flutter's first
+            // frame use. A zero-delta gradient would look the same but drift from that
+            // single source the moment one of the two colours changes.
+            val solid = items.single().children("shape").single().children("solid").single()
+            assertEquals(dir, "@color/launch_background_top", solid.getAttribute("android:color"))
         }
     }
 
@@ -110,7 +111,8 @@ class LaunchGeometryTest {
             val launch = xml("$dir/styles.xml").children("style").single { it.getAttribute("name") == "LaunchTheme" }
             val items = launch.children("item").associate { it.getAttribute("name") to it.textContent.trim() }
             assertEquals(dir, "@color/launch_background_top", items["android:windowSplashScreenBackground"])
-            // Never the splash colour (LaunchThemesTest: the icon themes' 160dp square).
+            // The page colour itself: with the transparent icon, any other value would
+            // show as a square in the middle of the launch window (SPLASH-1).
             assertEquals(dir, "@color/launch_icon_ground", items["android:windowSplashScreenIconBackgroundColor"])
             assertEquals(dir, "@drawable/launch_icon_none", items["android:windowSplashScreenAnimatedIcon"])
         }
