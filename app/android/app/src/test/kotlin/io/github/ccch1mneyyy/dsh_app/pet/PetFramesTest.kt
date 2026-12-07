@@ -123,13 +123,20 @@ class PetFramesTest {
         return PetPack.parse(File(dir, "pack.json").readText())
     }
 
-    /** Every bundled pack: each directory under assets/pets with a pack.json. */
+    /**
+     * Every bundled pack that the out-of-app window can host. The Q walk batch
+     * (zichuan-q-a / -b) is P2 runtime art only: it has walk_left / walk_right and no
+     * idle or drag reaction yet, so it is not overlay-bound until P5 wires the duo.
+     * PetPackTest still parses and size-checks those packs.
+     */
     private val packs: List<String> by lazy {
         val root = packDir("deepy-whale")?.parentFile
         assertNotNull("bundled packs", root)
-        root!!.listFiles().orEmpty().filter { File(it, "pack.json").isFile }.map { it.name }.sorted().also {
-            assertTrue("both bundled pets at least: $it", it.containsAll(listOf("deepy-whale", "whale-girl")))
-        }
+        root!!.listFiles().orEmpty().filter { File(it, "pack.json").isFile }.map { it.name }
+            .filterNot { it.startsWith("zichuan-q") }
+            .sorted().also {
+                assertTrue("both bundled pets at least: $it", it.containsAll(listOf("deepy-whale", "whale-girl")))
+            }
     }
 
     private fun frames(p: PetPack, size: String = "medium", density: Float = 2.75f) =
