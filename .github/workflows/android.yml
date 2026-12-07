@@ -249,7 +249,9 @@ jobs:
         sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart')
+        # q_walk_preview_test loads the 640x720 Q frames through Image.asset;
+        # run it alone below so one asset-heavy isolate cannot starve the batch.
+        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart' | grep -v 'q_walk_preview_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
     - name: Q action pipeline self-test
@@ -259,6 +261,18 @@ jobs:
       run: |
         python3 -m pip install --quiet --break-system-packages pillow numpy
         python3 tooling/pets/q_action_pipeline.py --self-test
+
+    - name: Q walk preview widget test
+      # Separate from the 690-test batch: Image.asset pulls the 32 imported
+      # frames in, and one asset-heavy isolate next to 50 others timed the
+      # batch out at 25 minutes.
+      timeout-minutes: 10
+      working-directory: app
+      run: |
+        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
+        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test test/pets/q_walk_preview_test.dart --reporter expanded
 
     - name: Flutter engine widget tests
       # 这些是 UI/文案层的回归，test/flutter_test_config.dart 会强制加载真实
