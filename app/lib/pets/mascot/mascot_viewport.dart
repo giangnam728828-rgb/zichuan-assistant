@@ -254,6 +254,124 @@ class MascotViewport {
     return (a: toLogical(px.a), b: toLogical(px.b));
   }
 
+  /// The chat page's pair placement: A left, B right, on the **lowest legal
+  /// row** (the floor), stepping up only when a real control blocks the body.
+  ///
+  /// [initialPairPlacement] deliberately searches the whole legal foot region
+  /// and returns the first fit from the top — correct for an arbitrary surface,
+  /// wrong for a chat: the busts must stand on the composer / plugin row, not
+  /// float at the top of the screen. This method keeps the same deterministic
+  /// interval search but walks rows from the floor upwards and tries the
+  /// familiar 30 % / 70 % split first, then slides each actor within the free
+  /// intervals of that row.
+  ///
+  /// Returns **surface** foot points (bottom-centre), or null when no legal
+  /// pair exists on this surface.
+  ({Offset a, Offset b})? chatPairPlacement({double leftShare = 0.30, double rightShare = 0.70}) {
+    if (!isUsable) return null;
+    final foot = legalFootBounds;
+    if (foot.width < drawWidthPx * 2 + minPairGapPx) return null;
+
+    // A foot row is free for a given x when the actor box [y-h, y] does not
+    // overlap any forbidden rect. The set of legal rows only changes at these
+    // boundaries, so they are the complete candidate set (plus the floor).
+    final rows = <double>{foot.bottom};
+    for (final f in physicalForbidden) {
+      rows.add(f.top);
+      rows.add(f.bottom + drawHeightPx);
+    }
+    final candidates = [
+      for (final y in rows)
+        if (y >= foot.top - _eps && y <= foot.bottom + _eps) y.clamp(foot.top, foot.bottom).toDouble(),
+    ]..sort((a, b) => b.compareTo(a));
+
+    for (final y in candidates) {
+      final pair = _pairAtRow(y, foot, leftShare, rightShare);
+      if (pair != null) return pair;
+    }
+    return null;
+  }
+
+  /// Best legal A/B feet on the horizontal line [y]: the requested shares
+  /// first, then the nearest legal positions in the free x intervals.
+  ({Offset a, Offset b})? _pairAtRow(double y, Rect foot, double leftShare, double rightShare) {
+    final halfW = drawWidthPx / 2;
+    final need = drawWidthPx + minPairGapPx;
+
+    // Free x intervals for the actor box at this row.
+    var intervals = <(double, double)>[(foot.left, foot.right)];
+    for (final f in physicalForbidden) {
+      final bodyTop = y - drawHeightPx;
+      final overlaps = y > f.top + _eps && bodyTop < f.bottom - _eps;
+      if (!overlaps) continue;
+      final a = f.left - halfW;
+      final b = f.right + halfW;
+      final next = <(double, double)>[];
+      for (final iv in intervals) {
+        if (b <= iv.$1 + _eps || a >= iv.$2 - _eps) {
+          next.add(iv);
+          continue;
+        }
+        if (a > iv.$1 + _eps) next.add((iv.$1, math.min(a, iv.$2)));
+        if (b < iv.$2 - _eps) next.add((math.max(b, iv.$1), iv.$2));
+      }
+      intervals = next;
+      if (intervals.isEmpty) return null;
+    }
+
+    final desiredA = (physicalBounds.left + physicalBounds.width * leftShare).clamp(foot.left, foot.right).toDouble();
+    final desiredB = (physicalBounds.left + physicalBounds.width * rightShare).clamp(foot.left, foot.right).toDouble();
+
+    (double, double)? best;
+    var bestCost = double.infinity;
+    void consider(double xa, double xb) {
+      if (xb - xa < need - _eps) return;
+      if (xa < foot.left - _eps || xb > foot.right + _eps) return;
+      final cost = (xa - desiredA).abs() + (xb - desiredB).abs();
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = (xa, xb);
+      }
+    }
+
+    // The shares themselves, when both land in free intervals.
+    final clampedA = _nearestInIntervals(desiredA, intervals);
+    final clampedB = _nearestInIntervals(desiredB, intervals);
+    if (clampedA != null && clampedB != null) consider(clampedA, clampedB);
+
+    // Then the interval edges (a control in the middle leaves free pockets on
+    // either side; the pair may have to move into them).
+    for (final iv in intervals) {
+      for (final other in intervals) {
+        consider(iv.$1, other.$2);
+        consider(iv.$1, other.$1);
+        consider(iv.$2, other.$2);
+      }
+    }
+    final picked = best;
+    if (picked == null) return null;
+    return (a: Offset(picked.$1, y), b: Offset(picked.$2, y));
+  }
+
+  static double? _nearestInIntervals(double x, List<(double, double)> intervals) {
+    for (final iv in intervals) {
+      if (x >= iv.$1 - _eps && x <= iv.$2 + _eps) return x.clamp(iv.$1, iv.$2).toDouble();
+    }
+    // Not inside any free pocket: snap to the closest edge.
+    double? best;
+    var bestDistance = double.infinity;
+    for (final iv in intervals) {
+      for (final v in [iv.$1, iv.$2]) {
+        final d = (v - x).abs();
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = v;
+        }
+      }
+    }
+    return best;
+  }
+
   /// Screen-space-validated interaction meeting spots around the midpoint of
   /// the two logical positions. Returns null when the real draw boxes cannot be
   /// placed without overlap (surface too small, or forbidden in the way).

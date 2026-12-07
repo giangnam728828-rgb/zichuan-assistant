@@ -8,16 +8,30 @@
 //   * 其余情况（正式包、清单缺失、素材损坏）继续走旧 PetLayer，本文件不接管；
 //   * 可见性、隐藏、Cover、网页模式等规则沿用同一套 PetPrefs / PerchRegistry。
 //
+// PET-CHAT-UX-1：位置不再由本文件猜 30% / 70%。正式预览绑定唯一的
+// MascotRuntime，A/B 的脚点来自 Runtime Snapshot（真实 viewport、真实控件
+// 禁区、真实角色尺寸）；本文件只负责把逻辑坐标映射成两张图的绘制矩形、
+// 抓取偏移、alpha 命中区和消息列表的可见 headroom。
+//
 // 性能：没有常驻 Ticker；表情是静态图片，只在状态变化 / 用户点击 / 稀疏的
 // 自主变化时换一张；两位角色各自 RepaintBoundary，A 变化不重绘 B。
 
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../pets/expression/expression_engine.dart';
 import '../../pets/expression/expression_manifest.dart';
+import '../../pets/mascot/mascot_ids.dart';
+import '../../pets/mascot/mascot_runtime.dart';
+import '../../pets/mascot/mascot_runtime_provider.dart';
+import '../../pets/mascot/mascot_snapshot.dart';
+import '../../pets/mascot/mascot_viewport.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_pack.dart';
 import '../../pets/pet_prefs.dart';
@@ -25,7 +39,7 @@ import '../../pets/pet_signals.dart';
 import '../../pets/pet_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../theme/theme.dart';
-import 'mascot_stage.dart' show PetStageController;
+import 'mascot_stage.dart' show MascotStageMode, PetStageController;
 import 'pet_menu.dart';
 import 'pet_perch.dart';
 import 'pet_sprite.dart';
@@ -33,8 +47,32 @@ import 'pet_sprite.dart';
 /// 舞台左右两侧的落点（占可站立宽度的比例）。
 const _leftShare = 0.30;
 const _rightShare = 0.70;
-const _edgeInset = 16.0;
-const _minGap = 12.0;
+
+/// 消息底边与角色 alpha 可见顶部之间的目标空隙（设备预览参数）。
+const _messageGap = 10.0;
+
+/// 当前素材下一位角色的绘制高度（逻辑像素）。
+///
+/// 与本文件的渲染同一个公式：清单的 [PetExpression.displayHeight] 乘以
+/// 宠物设置里的身高比例。舞台控制器用它建立真实 footprint，不能再用
+/// 56×72 的占位尺寸。
+double expressionDisplayHeight(PetExpression expression, PetPrefs prefs) {
+  final scale = (prefs.bodyHeight / 30).clamp(0.5, 2.0);
+  return expression.displayHeight * scale;
+}
+
+/// 双人预览的绘制尺寸（取两人中较大的一个）。
+Size expressionDuoSize(ExpressionManifest manifest, PetPrefs prefs) {
+  var width = 0.0;
+  var height = 0.0;
+  for (final id in ExpressionActorId.values) {
+    final expression = manifest.actor(id).expressions.first;
+    final h = expressionDisplayHeight(expression, prefs);
+    width = math.max(width, h * expression.aspect);
+    height = math.max(height, h);
+  }
+  return Size(width, height);
+}
 
 class PetExpressionDuoPreview extends ConsumerStatefulWidget {
   const PetExpressionDuoPreview({
@@ -54,13 +92,23 @@ class PetExpressionDuoPreview extends ConsumerStatefulWidget {
 
 class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview> with WidgetsBindingObserver {
   late DuoExpressionController _engine;
+  late final MascotRuntime _runtime;
+  MascotSnapshot? _snapshot;
+
+  /// Geometry this renderer last bound into the runtime. A new viewport means a
+  /// new surface (keyboard, rotation, plugin row): rebind and let the runtime
+  /// clamp/terminate any transaction safely.
+  MascotViewport? _boundViewport;
+
   PetStateName? _applied;
   bool _appVisible = true;
   bool _ticking = true;
+  bool _disposed = false;
   bool _publishScheduled = false;
+  bool _registryRebuildScheduled = false;
   ({bool shown, PerchKind? kind, double headroom})? _pendingPublish;
 
-  /// 当前表情（测试）：`a:neutral_01`。
+  /// Current表情（测试）：`a:neutral_01`。
   @visibleForTesting
   String faceOf(ExpressionActorId id) => '${id.wire}:${_engine.face(id).expression.id}';
 
@@ -70,15 +118,61 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
   @visibleForTesting
   DuoExpressionController get engine => _engine;
 
+  @visibleForTesting
+  MascotRuntime get runtime => _runtime;
+
+  @visibleForTesting
+  MascotViewport? get viewport => widget.controller.viewport;
+
+  @visibleForTesting
+  PerchSpot? get perchSpot => widget.controller.spot;
+
+  /// 当前 A/B 的绘制矩形（舞台坐标，测试/真机核对用）。
+  @visibleForTesting
+  Rect? actorRectOf(ExpressionActorId id) {
+    final vp = widget.controller.viewport;
+    final foot = _feet[id];
+    if (vp == null || foot == null) return null;
+    final expression = widget.manifest.actor(id).expressions.first;
+    final h = expressionDisplayHeight(expression, ref.read(petPrefsProvider));
+    final w = h * expression.aspect;
+    return Rect.fromLTWH(foot.dx - expression.anchorX * w, foot.dy - expression.anchorY * h, w, h);
+  }
+
+  /// 当前 A/B 的 alpha 可见矩形（舞台坐标）。
+  @visibleForTesting
+  Rect? visibleRectOf(ExpressionActorId id) {
+    final rect = actorRectOf(id);
+    if (rect == null) return null;
+    final e = widget.manifest.actor(id).expressions.first;
+    return _alphaRect(rect, e);
+  }
+
+  /// 当前 A/B 的触控命中矩形（舞台坐标；与可见身体一致）。
+  @visibleForTesting
+  Rect? hitRectOf(ExpressionActorId id) => visibleRectOf(id);
+
+  final Map<ExpressionActorId, Offset?> _feet = {};
+  double _lastHeadroom = 0;
+
+  @visibleForTesting
+  double get lastHeadroom => _lastHeadroom;
+
   @override
   void initState() {
     super.initState();
     _engine = DuoExpressionController(manifest: widget.manifest);
+    _runtime = ref.read(mascotRuntimeProvider);
+    _runtime.addListener(_onSnapshot);
+    widget.controller.addListener(_onController);
     WidgetsBinding.instance.addObserver(this);
     widget.registry.addListener(_onRegistry);
     final initial = ref.read(petScopedStateProvider(PetScope.global)).state;
     _applied = initial;
     _engine.start(initial);
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _onController();
+    });
   }
 
   @override
@@ -95,9 +189,18 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
       oldWidget.registry.removeListener(_onRegistry);
       widget.registry.addListener(_onRegistry);
     }
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onController);
+      widget.controller.addListener(_onController);
+      _boundViewport = null;
+      _onController();
+    }
     if (!identical(oldWidget.manifest, widget.manifest)) {
       _engine.dispose();
       _engine = DuoExpressionController(manifest: widget.manifest)..start(_applied ?? PetStateName.idle);
+      // A different asset set can have a different draw size; the stage
+      // controller is told from PetStage.build via expressionDuoSize.
+      widget.controller.scheduleSample();
     }
   }
 
@@ -107,16 +210,82 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     _syncActive();
   }
 
-  void _syncActive() => _engine.setActive(mounted && _appVisible && _ticking);
+  void _syncActive() {
+    if (_disposed) return;
+    final active = mounted && _appVisible && _ticking;
+    _engine.setActive(active);
+    if (!active) {
+      if (_runtime.isRunning) _runtime.stop();
+    } else {
+      _onController();
+    }
+  }
 
   void _onRegistry() {
+    if (_disposed || !mounted) return;
+    widget.controller.scheduleSample();
+    // A PetAvoid can flip active while its parent is building (the jump key
+    // appearing). Marking this widget dirty right now would be a build-phase
+    // setState; coalesce to one post-frame rebuild instead.
+    if (_registryRebuildScheduled) return;
+    _registryRebuildScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _registryRebuildScheduled = false;
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _onSnapshot(MascotSnapshot snapshot) {
+    if (_disposed || !mounted) return;
+    setState(() {
+      _snapshot = snapshot;
+      // Positions now come from the runtime; the fallback is only for the
+      // first frame(s) before the first publish.
+    });
+  }
+
+  /// The ONE place this renderer touches the runtime lifecycle: bind the real
+  /// viewport (or clear it), seed the first stand pair from the viewport's
+  /// legal floor, then start/stop with the page's active state.
+  void _onController() {
+    if (_disposed || !mounted) return;
+    final vp = widget.controller.viewport;
+    if (vp == null || widget.controller.mode != MascotStageMode.duoReady) {
+      _runtime.bindViewport(null);
+      if (_runtime.isRunning) _runtime.stop();
+      _boundViewport = null;
+      _feet.clear();
+      if (mounted) setState(() {});
+      return;
+    }
+    if (!identical(vp, _boundViewport)) {
+      final placement = vp.chatPairPlacement(leftShare: _leftShare, rightShare: _rightShare);
+      final fallback = placement ?? vp.initialPairPlacement();
+      if (_runtime.lastSnapshot == null && fallback != null) {
+        _runtime.seedInitialPair(
+          viewport: vp,
+          a: vp.toLogical(fallback.a),
+          b: vp.toLogical(fallback.b),
+        );
+      }
+      _runtime.bindViewport(vp);
+      _boundViewport = vp;
+    }
+    if (mounted && _appVisible && _ticking && !_runtime.isRunning) _runtime.start();
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    // Detach first: cancelling a drag publishes a snapshot, and a listener on
+    // a state that is being disposed must not call setState.
+    widget.controller.removeListener(_onController);
+    _runtime.removeListener(_onSnapshot);
     widget.registry.removeListener(_onRegistry);
     WidgetsBinding.instance.removeObserver(this);
+    if (_runtime.isRunning) _runtime.stop();
+    _runtime.bindViewport(null);
     // The stage's shared state must not outlive the renderer: perches stop
     // leading, the run strip gets its tail back, the empty state its whale.
     widget.registry.leading.value = false;
@@ -172,7 +341,9 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
       animation: widget.controller,
       builder: (context, _) {
         final spot = widget.controller.spot;
-        if (spot == null) {
+        final vp = widget.controller.viewport;
+        if (spot == null || vp == null) {
+          _feet.clear();
           _publish(shown: false, headroom: 0);
           return const SizedBox.shrink();
         }
@@ -189,8 +360,24 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
         }
         final now = ref.read(petClockProvider)();
         final shown = prefs.loaded && prefs.enabled && !prefs.hiddenAt(now) && !web && !widget.registry.covered;
-        final headroom = _heightOf(widget.manifest.actor(ExpressionActorId.a).expressions.first, prefs);
+
+        final snap = _snapshot ?? _runtime.lastSnapshot;
+        final floor = vp.chatPairPlacement(leftShare: _leftShare, rightShare: _rightShare) ?? vp.initialPairPlacement();
+        if (floor == null && snap == null) {
+          // The surface genuinely cannot hold a legal pair. Do not stack them
+          // on a button: stay hidden and release the headroom.
+          _feet.clear();
+          _publish(shown: false, headroom: 0);
+          return const SizedBox.shrink();
+        }
+        for (final id in ExpressionActorId.values) {
+          final logical = snap?.actors[_idOf(id)]?.position;
+          _feet[id] = logical == null ? (floor == null ? null : _footFor(id, floor)) : vp.toSurface(logical);
+        }
+        final headroom = shown && floor != null ? _headroomFor(spot, floor, prefs) : 0.0;
+        _lastHeadroom = headroom;
         _publish(shown: shown, kind: spot.kind, headroom: headroom);
+
         final fade = AppMotion.of(context, AppMotion.standard);
         return AnimatedOpacity(
           opacity: shown ? 1 : 0,
@@ -201,7 +388,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                for (final id in ExpressionActorId.values) _actor(id, spot, prefs, context),
+                for (final id in ExpressionActorId.values) _actor(id, spot, prefs, context, shown),
                 _pairScene(spot, prefs, context),
               ],
             ),
@@ -211,54 +398,109 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     );
   }
 
-  Widget _actor(ExpressionActorId id, PerchSpot spot, PetPrefs prefs, BuildContext context) {
+  Offset _footFor(ExpressionActorId id, ({Offset a, Offset b}) placement) =>
+      id == ExpressionActorId.a ? placement.a : placement.b;
+
+  MascotActorId _idOf(ExpressionActorId id) => id == ExpressionActorId.a ? MascotActorId.a : MascotActorId.b;
+
+  /// The list's bottom padding: message bottom → the higher of the two actors'
+  /// **visible** tops, plus [_messageGap]. Measured from the composer top (the
+  /// list viewport's bottom), not from the perch: when the busts step up above
+  /// a plugin row, that lift is part of the reserved room.
+  double _headroomFor(PerchSpot spot, ({Offset a, Offset b}) floor, PetPrefs prefs) {
+    final composerTop = _composerTop(spot);
+    var visibleTop = double.infinity;
+    for (final id in ExpressionActorId.values) {
+      final e = widget.manifest.actor(id).expressions.first;
+      final foot = _footFor(id, floor);
+      final h = expressionDisplayHeight(e, prefs);
+      final top = foot.dy - e.anchorY * h + e.alphaBounds[1] / e.outputSize[1] * h;
+      visibleTop = math.min(visibleTop, top);
+    }
+    if (!visibleTop.isFinite) return 0;
+    return math.max(0, composerTop - visibleTop + _messageGap);
+  }
+
+  double _composerTop(PerchSpot fallback) {
+    final stage = context.findRenderObject();
+    if (stage is RenderBox && stage.attached && stage.hasSize) {
+      PerchSpot? best;
+      for (final s in widget.registry.spots(stage)) {
+        if (s.kind != PerchKind.composer) continue;
+        if (best == null || s.rect.top > best.rect.top) best = s;
+      }
+      if (best != null) return best.rect.top;
+    }
+    return fallback.rect.top;
+  }
+
+  Widget _actor(ExpressionActorId id, PerchSpot spot, PetPrefs prefs, BuildContext context, bool shown) {
     return ValueListenableBuilder<ActorFace>(
       valueListenable: _engine.faceOf(id),
       builder: (context, face, _) {
         if (face.hidden) return const SizedBox.shrink();
-        final height = _heightOf(face.expression, prefs);
-        final width = height * face.expression.aspect;
-        final box = _boxes(spot, prefs);
-        final left = id == ExpressionActorId.a ? box.a : box.b;
+        final foot = _feet[id];
+        if (foot == null) return const SizedBox.shrink();
+        final expression = face.expression;
+        final height = expressionDisplayHeight(expression, prefs);
+        final width = height * expression.aspect;
+        final left = foot.dx - expression.anchorX * width;
+        final top = foot.dy - expression.anchorY * height;
+        final hit = _alphaRect(Rect.fromLTWH(left, top, width, height), expression);
+        final localHit = hit.shift(-Offset(left, top));
         return CompositedTransformFollower(
           link: spot.link,
           showWhenUnlinked: false,
-          offset: Offset(left - spot.rect.left, -height),
+          offset: Offset(left - spot.rect.left, top - spot.rect.top),
           child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              _engine.tap(id);
-            },
-            onLongPress: _menu,
-            child: RepaintBoundary(
-              child: SizedBox(
-                width: width,
-                height: height,
-                child: Image(
-                  key: ValueKey('pet-expression-${id.wire}'),
-                  // Decode at the size it is drawn: the 640×720 masters are
-                  // never held at full size for a 72dp bust.
-                  image: ResizeImage(
-                    AssetImage(
-                      widget.manifest.fileOf(face.expression),
-                      bundle: DefaultAssetBundle.of(context),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _engine.tap(id);
+              },
+              onLongPress: _menu,
+              child: _HitRect(
+                rect: localHit,
+                child: RepaintBoundary(
+                  child: SizedBox(
+                    width: width,
+                    height: height,
+                    child: Image(
+                      key: ValueKey('pet-expression-${id.wire}'),
+                      // Decode at the size it is drawn: the 640×720 masters are
+                      // never held at full size for a 72dp bust.
+                      image: ResizeImage(
+                        AssetImage(
+                          widget.manifest.fileOf(expression),
+                          bundle: DefaultAssetBundle.of(context),
+                        ),
+                        height: (height * MediaQuery.devicePixelRatioOf(context)).round(),
+                        allowUpscaling: false,
+                      ),
+                      width: width,
+                      height: height,
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.medium,
+                      gaplessPlayback: true,
+                      excludeFromSemantics: true,
                     ),
-                    height: (height * MediaQuery.devicePixelRatioOf(context)).round(),
-                    allowUpscaling: false,
                   ),
-                  width: width,
-                  height: height,
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.medium,
-                  gaplessPlayback: true,
-                  excludeFromSemantics: true,
                 ),
               ),
-            ),
           ),
         );
       },
+    );
+  }
+
+  /// The opaque part of the canvas, in the same coordinate space as [rect].
+  Rect _alphaRect(Rect rect, PetExpression expression) {
+    final ow = expression.outputSize[0].toDouble();
+    final oh = expression.outputSize[1].toDouble();
+    return Rect.fromLTWH(
+      rect.left + expression.alphaBounds[0] / ow * rect.width,
+      rect.top + expression.alphaBounds[1] / oh * rect.height,
+      expression.alphaBounds[2] / ow * rect.width,
+      expression.alphaBounds[3] / oh * rect.height,
     );
   }
 
@@ -273,7 +515,11 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
         if (pack == null || anim == null) return const SizedBox.shrink();
         // 双人同框是一整幅全身图：按「和两张胸像差不多的视觉重量」放大，
         // 而不是沿用旧桌宠 30dp 的全身高度——否则场景一出现就像突然拉远。
-        final pairHeight = _heightOf(widget.manifest.actor(ExpressionActorId.a).expressions.first, prefs) * 1.15;
+        final pairHeight = expressionDisplayHeight(
+              widget.manifest.actor(ExpressionActorId.a).expressions.first,
+              prefs,
+            ) *
+            1.15;
         final scale = pairHeight / pack.canvas.height;
         final size = Size(pack.canvas.width * scale, pack.canvas.height * scale);
         return CompositedTransformFollower(
@@ -295,45 +541,6 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     );
   }
 
-  double _heightOf(PetExpression expression, PetPrefs prefs) {
-    // 宠物设置里的「大小」同样作用于表情图：以 30dp 身高为 1.0。
-    final scale = (prefs.bodyHeight / 30).clamp(0.5, 2.0);
-    return expression.displayHeight * scale;
-  }
-
-  /// A、B 的左边位置（底边中点对齐）。两人等宽时保持 30% / 70%，被夹住时
-  /// 再把两人一起挪回舞台内，保证不重叠、不越界。
-  ({double a, double b}) _boxes(PerchSpot spot, PetPrefs prefs) {
-    final actorA = widget.manifest.actor(ExpressionActorId.a);
-    final actorB = widget.manifest.actor(ExpressionActorId.b);
-    final ha = _heightOf(actorA.expressions.first, prefs);
-    final hb = _heightOf(actorB.expressions.first, prefs);
-    final wa = ha * actorA.expressions.first.aspect;
-    final wb = hb * actorB.expressions.first.aspect;
-
-    final left = spot.rect.left + _edgeInset;
-    final right = spot.rect.right - _edgeInset;
-    double ca = spot.rect.left + spot.rect.width * _leftShare;
-    double cb = spot.rect.left + spot.rect.width * _rightShare;
-    ca = ca.clamp(left + wa / 2, right - wa / 2);
-    cb = cb.clamp(left + wb / 2, right - wb / 2);
-    final minCentre = (wa + wb) / 2 + _minGap;
-    if (cb - ca < minCentre) {
-      final mid = (ca + cb) / 2;
-      ca = mid - minCentre / 2;
-      cb = mid + minCentre / 2;
-      if (ca - wa / 2 < left) {
-        ca = left + wa / 2;
-        cb = ca + minCentre;
-      }
-      if (cb + wb / 2 > right) {
-        cb = right - wb / 2;
-        ca = cb - minCentre;
-      }
-    }
-    return (a: ca - wa / 2, b: cb - wb / 2);
-  }
-
   static PetAnimation _oneShot(PetAnimation anim) => PetAnimation(
     name: anim.name,
     sheet: anim.sheet,
@@ -344,4 +551,34 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     frames: anim.frames,
     loop: false,
   );
+}
+
+/// Takes touches only inside [rect] (the opaque body), so the transparent
+/// canvas never steals a tap from the composer or a plugin control.
+class _HitRect extends SingleChildRenderObjectWidget {
+  const _HitRect({required this.rect, super.child});
+
+  final Rect rect;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHitRect(rect);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHitRect renderObject) => renderObject.rect = rect;
+}
+
+class _RenderHitRect extends RenderProxyBox {
+  _RenderHitRect(this.rect);
+
+  Rect rect;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position) || !rect.contains(position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    // Let the picture / semantics inside the opaque body participate too, so
+    // `find.byKey(image)` hit tests the way a user's finger does.
+    hitTestChildren(result, position: position);
+    return true;
+  }
 }

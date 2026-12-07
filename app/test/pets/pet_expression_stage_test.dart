@@ -4,6 +4,7 @@
 import 'package:dsh_app/pets/expression/expression_manifest.dart';
 import 'package:dsh_app/pets/expression/expression_providers.dart';
 import 'package:dsh_app/pets/pet_mood.dart';
+import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_sheets.dart';
 import 'package:dsh_app/pets/pet_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
@@ -185,5 +186,60 @@ void main() {
     }
     expect(find.byType(PetExpressionDuoPreview), findsNothing);
     expect(find.byType(PetLayer), findsOne);
+  });
+
+  test('小 / 中 / 大 / 自定义尺寸都按同一条 alphaBounds 公式', () {
+    final m = testManifest();
+    final expression = m.actor(ExpressionActorId.a).expressions.first;
+    for (final (size, custom, expectedHeight) in [
+      (PetSize.small, 30.0, 52.8),
+      (PetSize.medium, 30.0, 72.0),
+      (PetSize.large, 30.0, 96.0),
+      (PetSize.custom, 48.0, 115.2),
+    ]) {
+      final prefs = PetPrefs(packId: duo.id, size: size, customHeight: custom, loaded: true);
+      final h = expressionDisplayHeight(expression, prefs);
+      expect(h, closeTo(expectedHeight, 0.01), reason: '$size');
+      final duoSize = expressionDuoSize(m, prefs);
+      expect(duoSize.height, closeTo(expectedHeight, 0.01), reason: '$size 的舞台 footprint');
+      expect(duoSize.width, closeTo(expectedHeight * expression.aspect, 0.01));
+    }
+  });
+
+  testWidgets('A/B alphaBounds 不同：headroom 取可见顶部更高的一人', (tester) async {
+    final json = expressionJson();
+    final actors = json['actors']! as List<Object?>;
+    final b = actors[1]! as Map<String, Object?>;
+    for (final e in b['expressions']! as List<Object?>) {
+      (e! as Map<String, Object?>)['alphaBounds'] = [20, 8, 600, 700];
+    }
+    final m = testManifest(json);
+    await pumpPreview(tester, manifest: m);
+    final state = preview(tester);
+    final bRect = state.actorRectOf(ExpressionActorId.b)!;
+    final bVisibleTop = bRect.top + 8 / 720 * bRect.height;
+    final composerTop = tester.getRect(find.byType(Composer)).top;
+    expect(state.lastHeadroom, closeTo(composerTop - bVisibleTop + 10, 0.6));
+    // A's own visible top is lower; the higher one (B) is the constraint.
+    final aRect = state.actorRectOf(ExpressionActorId.a)!;
+    final aVisibleTop = aRect.top + 20 / 720 * aRect.height;
+    expect(bVisibleTop, lessThan(aVisibleTop));
+  });
+
+  testWidgets('App 退到后台：runtime 停止；回来：重新启动', (tester) async {
+    await pumpPreview(tester);
+    final runtime = preview(tester).runtime;
+    expect(runtime.isRunning, isTrue);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(runtime.isRunning, isFalse, reason: '后台不再调度');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(runtime.isRunning, isTrue, reason: '回来恢复同一个 runtime');
   });
 }

@@ -173,11 +173,16 @@ abstract final class ConversationViewportMetrics {
   /// 「回到底部」键的触控直径（三种模式同一颗键）。
   static const jumpSize = 44.0;
 
-  /// 底部留白：呼吸 + 宠物抬头空间（没有宠物时为 0）。
+  /// 底部留白：呼吸、回到底部键、宠物抬头空间三者取**最大值**。
   ///
   /// V5.0.3 · P0 · 6.2：至少要让出整颗回到底部键——它的底边、直径，再加
   /// 与正文之间的一段视觉间隔。以前只有 14dp，按钮顶边在 62dp 处，等于压在
   /// 最后约 48dp 的正文上；三种模式现在都从这一个公式取数。
+  ///
+  /// PET-CHAT-UX-1：这里不再是「基础 + 宠物空间」的相加。相加会让宠物即使
+  /// 只露出一小截，也额外叠上 14dp 的呼吸位；而 [headroom] 是「消息底边到
+  /// 角色 alpha 可见顶部」的真实距离（已含目标空隙），它本身就能覆盖呼吸位。
+  /// 取最大值后：没有宠物时与旧布局完全一致；有宠物时不会多留一段。
   static double bottomPad({
     double breathingRoom = breathing,
     double headroom = 0,
@@ -187,12 +192,20 @@ abstract final class ConversationViewportMetrics {
     headroom: headroom,
   );
 
-  /// 给定基础呼吸和按钮离底距离，算出不会被按钮压住的最小底部留白。
+  /// 给定基础呼吸、按钮离底距离，算出不会被按钮压住的最小底部留白。
+  ///
+  /// [jumpVisible] false（按钮确实隐藏）时不再为它预留 44dp；按钮可见时
+  /// 仍按它真实的底距 + 直径 + 尾巴保护。没有宠物时调用方保持 true，
+  /// 旧几何不回归。
   static double bottomPadFor({
     required double base,
     required double jumpBottom,
+    bool jumpVisible = true,
     double headroom = 0,
-  }) => math.max(base, jumpBottom + jumpSize + tail) + headroom;
+  }) {
+    final jump = jumpVisible ? jumpBottom + jumpSize + tail : 0.0;
+    return math.max(math.max(base, jump), headroom);
+  }
 
   /// 锚点比例：锚点像素 = 视口高度 − 底部留白。
   static double anchorFor({

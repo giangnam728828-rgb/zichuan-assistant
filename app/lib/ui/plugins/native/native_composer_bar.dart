@@ -156,7 +156,9 @@ class _Row extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (leading != null) ...[
-                leading,
+                // PET-CHAT-UX-1：左侧插件入口的真实点击面登记为禁区，
+                // 角色不得站在它上面（只登记按钮本身，不扩到整行）。
+                PetAvoid(child: leading),
                 if (items.isNotEmpty || strip != null) const SizedBox(width: PluginBarMetrics.gap),
               ],
               // The band reaches 12 past its own edge (a capsule slides out
@@ -164,17 +166,24 @@ class _Row extends StatelessWidget {
               // before the status chip is wider than that reach, so even a
               // half-scrolled capsule ends inside the fade and never under the
               // chip's glass.
-              if (items.isNotEmpty) Expanded(child: ComposerCapsuleRow(items: items)),
+              if (items.isNotEmpty)
+                Expanded(
+                  // 可横向滚动的胶囊带：整条都是真实点击/拖拽面，不能只量
+                  // 可见文字。角色必须让开这一条。
+                  child: PetAvoid(child: ComposerCapsuleRow(items: items)),
+                ),
               if (strip != null) ...[
                 if (items.isNotEmpty) const SizedBox(width: CapsuleMetrics.gap + 8),
-                ConstrainedBox(
-                  // A hard share of the row: the chip's text changes on its
-                  // own clock, the capsules' place must not. Alone in the row
-                  // it may use all of it.
-                  constraints: BoxConstraints(
-                    maxWidth: items.isEmpty ? constraints.maxWidth : constraints.maxWidth * PluginBarMetrics.stripShare,
+                PetAvoid(
+                  child: ConstrainedBox(
+                    // A hard share of the row: the chip's text changes on its
+                    // own clock, the capsules' place must not. Alone in the row
+                    // it may use all of it.
+                    constraints: BoxConstraints(
+                      maxWidth: items.isEmpty ? constraints.maxWidth : constraints.maxWidth * PluginBarMetrics.stripShare,
+                    ),
+                    child: strip,
                   ),
-                  child: strip,
                 ),
               ],
             ],

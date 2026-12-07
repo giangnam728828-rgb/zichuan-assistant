@@ -75,6 +75,56 @@ void main() {
       expect(tall, 400);
     });
 
+    test('PET-CHAT-UX-1：按钮隐藏时不再预留 44dp；宠物 headroom 只取最大值', () {
+      // 没有宠物时调用方仍传 jumpVisible: true，旧几何不变。
+      expect(
+        ConversationViewportMetrics.bottomPadFor(
+          base: 14,
+          jumpBottom: 18,
+          jumpVisible: true,
+        ),
+        70,
+      );
+      // 有宠物且按钮隐藏：只留呼吸位。
+      expect(
+        ConversationViewportMetrics.bottomPadFor(
+          base: 14,
+          jumpBottom: 18,
+          jumpVisible: false,
+        ),
+        14,
+      );
+      // 宠物可见高度大于呼吸位时取宠物 headroom，不再相加。
+      expect(
+        ConversationViewportMetrics.bottomPadFor(
+          base: 14,
+          jumpBottom: 18,
+          jumpVisible: false,
+          headroom: 66.8,
+        ),
+        66.8,
+      );
+      // 按钮可见时保护它；宠物更高时才由宠物决定。
+      expect(
+        ConversationViewportMetrics.bottomPadFor(
+          base: 14,
+          jumpBottom: 18,
+          jumpVisible: true,
+          headroom: 66.8,
+        ),
+        70,
+      );
+      expect(
+        ConversationViewportMetrics.bottomPadFor(
+          base: 14,
+          jumpBottom: 18,
+          jumpVisible: true,
+          headroom: 120,
+        ),
+        120,
+      );
+    });
+
     test('锚点 = 视口减去留白', () {
       expect(
         ConversationViewportMetrics.anchorFor(viewport: 600, bottomPad: 14),

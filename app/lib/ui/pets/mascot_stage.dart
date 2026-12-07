@@ -14,6 +14,7 @@
 
 import 'dart:ui' show Offset, Rect, Size;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,13 +74,31 @@ class PetStageController extends ChangeNotifier {
   bool _sampling = false;
   bool _disposed = false;
 
+  /// Real actor draw size for the renderer that is mounted now.
+  ///
+  /// The duo placeholder draws 56×72, but the expression preview draws the
+  /// manifest's busts. The controller owns the ONE viewport, so it must be
+  /// told which footprint the current renderer really paints: a viewport built
+  /// for 56×72 would let a 96dp-tall bust overlap controls that the collision
+  /// math believed were clear.
+  Size _actorSize = const Size(kMascotDrawWidth, kMascotDrawHeight);
+
   PerchSpot? get spot => _spot;
   Size get stageSize => _stageSize;
   MascotViewport? get viewport => _viewport;
   MascotStageMode get mode => _mode;
+  Size get actorSize => _actorSize;
 
   /// Constant false without a usable binding (contract).
   bool get duoViewportUsable => _mode == MascotStageMode.duoReady && _viewport?.isUsable == true;
+
+  /// Which renderer is drawing (and therefore how large one actor really is).
+  void setActorSize(Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+    if ((size.width - _actorSize.width).abs() < 0.01 && (size.height - _actorSize.height).abs() < 0.01) return;
+    _actorSize = size;
+    scheduleSample();
+  }
 
   void attach() {
     registry.addListener(scheduleSample);
@@ -116,11 +135,17 @@ class PetStageController extends ChangeNotifier {
     }
     // A null viewport is a real state ("this surface cannot hold one actor"),
     // and consumers must clear any previous binding rather than keep it.
+    //
+    // PET-CHAT-UX-1：真实控件矩形从这里进入唯一 viewport。以前 Director
+    // 的禁区检查存在，但 physicalForbidden 一直是空的，所以角色会压在
+    // 插件入口 / 状态胶囊上。这里只传 registry 里 active 的精确 Rect，
+    // 坐标同为舞台坐标，不做第二套变换、不重复乘 DPR。
     final vp = MascotViewport.tryCreateFromRects(
       logicalBounds: logicalBounds,
       physicalBounds: _physicalBoundsFor(spot, box.size),
-      drawWidthPx: kMascotDrawWidth,
-      drawHeightPx: kMascotDrawHeight,
+      drawWidthPx: _actorSize.width,
+      drawHeightPx: _actorSize.height,
+      physicalForbidden: registry.avoids(box),
     );
     _publish(vp == null ? MascotStageMode.viewportUnavailable : MascotStageMode.duoReady, vp, spot, box.size);
   }
@@ -198,6 +223,7 @@ class MascotStageState extends ConsumerState<MascotStage> {
   MascotSnapshot? _snapshot;
   final Map<MascotActorId, DragToken> _tokens = {};
   final Map<MascotActorId, Offset> _lastDragSurface = {};
+  final Map<MascotActorId, Offset> _grabOffsets = {};
 
   ProviderSubscription<PetState>? _globalSub;
   ProviderSubscription<PetState>? _focusSub;
@@ -217,6 +243,10 @@ class MascotStageState extends ConsumerState<MascotStage> {
   @override
   void initState() {
     super.initState();
+    // This renderer draws the 56×72 placeholder; the controller's viewport
+    // must be built for that footprint (the expression preview overrides it
+    // with its manifest size while it is the mounted renderer).
+    widget.controller.setActorSize(const Size(kMascotDrawWidth, kMascotDrawHeight));
     _runtime = ref.read(mascotRuntimeProvider);
 
     // 1) Feed PetState FIRST (both scopes, fireImmediately): the runtime must
@@ -288,9 +318,18 @@ class MascotStageState extends ConsumerState<MascotStage> {
 
   // ── gestures (stage coordinates in, controlled runtime calls out) ──────────
 
-  void _startDrag(MascotActorId id) {
+  void _startDrag(MascotActorId id, DragStartDetails details) {
     final result = _runtime.handleDragStart(id);
     if (result case DragStarted(:final token)) {
+      final vp = widget.controller.viewport;
+      final snap = _snapshot ?? _runtime.lastSnapshot;
+      final p = _toStage(details.globalPosition);
+      if (vp != null && snap != null && p != null) {
+        final foot = vp.toSurface(snap.actor(id).position);
+        _grabOffsets[id] = p - foot;
+      } else {
+        _grabOffsets.remove(id);
+      }
       _tokens[id] = token;
       _lastDragSurface.remove(id);
     }
@@ -301,13 +340,16 @@ class MascotStageState extends ConsumerState<MascotStage> {
     if (token == null) return;
     final surface = _toStage(globalPosition);
     if (surface == null) return;
-    _lastDragSurface[id] = surface;
-    _runtime.handleDragUpdate(token, surface);
+    final grab = _grabOffsets[id];
+    final desired = grab == null ? surface : surface - grab;
+    _lastDragSurface[id] = desired;
+    _runtime.handleDragUpdate(token, desired);
   }
 
   void _endDrag(MascotActorId id) {
     final token = _tokens.remove(id);
     final surface = _lastDragSurface.remove(id);
+    _grabOffsets.remove(id);
     if (token == null) return;
     if (surface == null) {
       _runtime.handleDragCancel(token);
@@ -319,6 +361,7 @@ class MascotStageState extends ConsumerState<MascotStage> {
   void _cancelDrag(MascotActorId id) {
     final token = _tokens.remove(id);
     _lastDragSurface.remove(id);
+    _grabOffsets.remove(id);
     if (token != null) _runtime.handleDragCancel(token);
   }
 
@@ -353,7 +396,8 @@ class MascotStageState extends ConsumerState<MascotStage> {
       child: GestureDetector(
         key: ValueKey<String>('mascot-${id.name}'),
         behavior: HitTestBehavior.opaque,
-        onPanStart: (_) => _startDrag(id),
+        dragStartBehavior: DragStartBehavior.down,
+        onPanStart: (d) => _startDrag(id, d),
         onPanUpdate: (d) => _updateDrag(id, d.globalPosition),
         onPanEnd: (_) => _endDrag(id),
         onPanCancel: () => _cancelDrag(id),

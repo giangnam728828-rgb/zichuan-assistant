@@ -325,6 +325,26 @@ class MascotRuntime {
 
   // -- surface binding ------------------------------------------------------
 
+  /// Seeds the first stand positions from the real surface before [start].
+  ///
+  /// The chat stage knows the floor (composer / plugin row) and the viewport's
+  /// legal pair placement; the director's default is the logical centre. The
+  /// viewport's restrictions are applied **before** the seed: the world must
+  /// already use foot-point semantics, otherwise the legacy footprint clamp
+  /// pulls a floor position up by half an actor height.
+  ///
+  /// A no-op once the runtime has published anything or is already running, so
+  /// a page re-entering the shared runtime never teleports the pets.
+  void seedInitialPair({
+    required MascotViewport viewport,
+    required Offset a,
+    required Offset b,
+  }) {
+    if (_disposed || _running || _publisher.snapshotSeq > 0) return;
+    _world.applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(viewport.forbiddenLogical()));
+    _director.seedInitialPositions(a: a, b: b);
+  }
+
   /// Binds (or unbinds) the surface geometry. Null means "no surface": the
   /// restrictions are cleared and the duo keeps its logical state untouched.
   ///

@@ -673,6 +673,163 @@ void main() {
       expect(snap.actor(MascotActorId.b).state, MascotActorState.reacting);
     });
   });
+
+  group('PET-CHAT-UX-1：拖拽只锁被拖角色', () {
+    MascotViewport vp() => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+      physicalBounds: const Rect.fromLTRB(0, 0, 400, 200),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    test('commitDragStart 不再把 B 切成静态工作姿态，也不清 B 的移动', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner)..setViewport(vp());
+      director.tick(0);
+      planner.enqueue([
+        const MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: Offset(320, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      director.tick(100);
+      final bBefore = director.actor(MascotActorId.b);
+      expect(bBefore.movement, isNotNull);
+
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 150),
+        isA<DirectorDragStartCommitted>(),
+      );
+      final bAfter = director.actor(MascotActorId.b);
+      expect(bAfter.currentAction, bBefore.currentAction, reason: '动作不被 A 的拖拽重置');
+      expect(bAfter.state, bBefore.state, reason: '状态不被 A 的拖拽重置');
+      expect(bAfter.facing, bBefore.facing);
+      expect(bAfter.targetPosition, bBefore.targetPosition);
+      expect(bAfter.movement, bBefore.movement, reason: '移动计划保留');
+      expect(bAfter.lastActionMs, bBefore.lastActionMs);
+      // 解算到同一时刻是允许的（位置向前推进），但不得被拉回起点。
+      expect(bAfter.position, bBefore.movement!.positionAt(150));
+      expect(bAfter.position, isNot(bBefore.position));
+
+      // 拖拽锁期间 B 仍在走：位置按绝对时间继续推进。
+      final at300 = director.tick(300).actor(MascotActorId.b);
+      expect(at300.position, bBefore.movement!.positionAt(300));
+      expect(at300.movement, isNotNull);
+    });
+
+    test('dragEnd 的冷却按 actor 记：A 冷却中 B 仍能接受新计划', () {
+      final planner = ScriptedPlanner();
+      final director = _director(planner: planner.asPlanner)..setViewport(vp());
+      director.tick(0);
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
+        isA<DirectorDragStartCommitted>(),
+      );
+      final foot = vp().toSurface(director.actor(MascotActorId.a).position);
+      expect(director.dragEnd(generation: 1, logical: vp().toLogical(foot), nowMs: 0), isTrue);
+      expect(director.plannerRecoveryDeadlineMs, 800);
+
+      planner.enqueue([
+        const MascotDecision(
+          actor: MascotActorId.a,
+          targetPosition: Offset(80, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+        const MascotDecision(
+          actor: MascotActorId.b,
+          targetPosition: Offset(320, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      final aBefore = director.actor(MascotActorId.a);
+      final snapshot = director.tick(100);
+      expect(snapshot.actor(MascotActorId.b).movement, isNotNull, reason: 'B 不受 A 的冷却影响');
+      expect(snapshot.actor(MascotActorId.b).state, MascotActorState.moving);
+      expect(snapshot.actor(MascotActorId.a).movement, aBefore.movement, reason: 'A 在冷却中不接收新计划');
+      expect(snapshot.actor(MascotActorId.a).targetPosition, aBefore.targetPosition);
+
+      // 冷却过期后 A 恢复自主规划。
+      planner.enqueue([
+        const MascotDecision(
+          actor: MascotActorId.a,
+          targetPosition: Offset(80, 150),
+          action: MascotActions.moveWalk,
+          state: MascotActorState.moving,
+        ),
+      ]);
+      expect(director.tick(900).actor(MascotActorId.a).movement, isNotNull);
+    });
+  });
+
+  group('PET-CHAT-UX-1：拖拽路径与落点', () {
+    MascotDirector dragDirector({List<Rect> forbidden = const []}) {
+      final director = MascotDirector(
+        world: MascotWorld(bounds: const Rect.fromLTRB(0, 0, 400, 300)),
+        planner: _noPlan,
+        positionA: const Offset(80, 240),
+        positionB: const Offset(320, 240),
+        allowPairWithoutViewport: true,
+      );
+      director.setViewport(
+        MascotViewport.tryCreateFromRects(
+          logicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+          physicalBounds: const Rect.fromLTRB(0, 0, 400, 300),
+          drawWidthPx: 56,
+          drawHeightPx: 72,
+          physicalForbidden: forbidden,
+        )!,
+      );
+      director.tick(0);
+      return director;
+    }
+
+    test('扫过禁区被拒绝，保持最后合法点；dragEnd 只提交最后合法点', () {
+      const wall = Rect.fromLTRB(180, 60, 220, 300);
+      final director = dragDirector(forbidden: const [wall]);
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
+        isA<DirectorDragStartCommitted>(),
+      );
+      // 150 is clear of the wall (body right edge 178 < 180).
+      expect(director.dragUpdate(generation: 1, logical: const Offset(130, 240)), isTrue);
+      // Endpoints would be legal, the swept box crosses the wall: rejected.
+      expect(director.dragUpdate(generation: 1, logical: const Offset(270, 240)), isFalse);
+      expect(director.actor(MascotActorId.a).position, const Offset(130, 240));
+
+      // End at the illegal point: keeps the last accepted position.
+      expect(director.dragEnd(generation: 1, logical: const Offset(270, 240), nowMs: 100), isTrue);
+      expect(director.actor(MascotActorId.a).position, const Offset(130, 240));
+    });
+
+    test('与另一角色重叠/越界都拒绝', () {
+      final director = dragDirector();
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
+        isA<DirectorDragStartCommitted>(),
+      );
+      // B stands at 320; A's box would overlap.
+      expect(director.dragUpdate(generation: 1, logical: const Offset(300, 240)), isFalse);
+      expect(director.dragUpdate(generation: 1, logical: const Offset(500, 240)), isFalse);
+      expect(director.actor(MascotActorId.a).position, const Offset(80, 240));
+    });
+
+    test('dragCancel 回到事务起点；松手后 A 的冷却不影响 B', () {
+      final director = dragDirector();
+      final start = director.actor(MascotActorId.a).position;
+      expect(
+        director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
+        isA<DirectorDragStartCommitted>(),
+      );
+      expect(director.dragUpdate(generation: 1, logical: const Offset(110, 240)), isTrue);
+      expect(director.dragCancel(generation: 1, nowMs: 50), isTrue);
+      expect(director.actor(MascotActorId.a).position, start);
+      expect(director.dragSessionActive, isFalse);
+    });
+  });
 }
 
 class _RecordingAdapter implements MascotSurfaceAdapter {

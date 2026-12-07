@@ -227,11 +227,14 @@ class MascotDirector {
   int _lastNowMs = -1;
   int? _nextCheckMs;
 
-  /// Recovery gate (v24.22 §4.1): autonomous planning stays off until this
-  /// instant. **Only [tick] clears it** — [applyWork] must never clear it, and
-  /// the comparison is strict (`resolvedAt < deadline`), so an expired-but-not-
-  /// yet-cleared value is treated as expired.
-  int? _plannerNotBeforeMs;
+  /// Recovery gate (v24.22 §4.1): autonomous planning stays off for **that
+  /// actor** until this instant. **Only [tick] clears it**; the comparison is
+  /// strict (`resolvedAt < deadline`), so an expired-but-not-yet-cleared value
+  /// is treated as expired.
+  ///
+  /// PET-CHAT-UX-1: the gate is per actor. Dragging A must not freeze B's
+  /// independent planning for 800 ms; only A's own recovery is gated.
+  final Map<MascotActorId, int> _plannerNotBeforeMs = {};
 
   /// Gate delay after a drag transaction ends normally (dragEnd / cancel).
   /// Bounded, positive, and identical for both — stop / dispose / lease set no
@@ -250,7 +253,13 @@ class MascotDirector {
 
   /// Read-only view of the recovery gate for the runtime's scheduler
   /// (v24.22 §4.1 P2-2): the runtime times it but never changes it.
-  int? get plannerRecoveryDeadlineMs => _plannerNotBeforeMs;
+  int? get plannerRecoveryDeadlineMs {
+    int? due;
+    for (final t in _plannerNotBeforeMs.values) {
+      if (due == null || t < due) due = t;
+    }
+    return due;
+  }
 
   /// Whether a drag transaction currently holds the planning lock.
   bool get dragSessionActive => _dragSession != null;
@@ -544,6 +553,32 @@ class MascotDirector {
 
   // -- drag transaction (v24.22 §4.1 / §4.3 / §4.5) -----------------------
 
+  /// Places both actors before the first tick (the chat stage knows the real
+  /// floor, the director's default is the logical centre).
+  ///
+  /// Only legal before the first tick and while no drag/interaction is active:
+  /// afterwards it is a no-op, so a page re-entering an already-running runtime
+  /// can never teleport the pets. Positions are clamped to legal ground.
+  void seedInitialPositions({required Offset a, required Offset b}) {
+    if (_lastNowMs >= 0 || _dragSession != null || coordinator.active) return;
+    final pa = world.nearestWalkable(a) ?? _actors[MascotActorId.a]!.position;
+    final pb = world.nearestWalkable(b) ?? _actors[MascotActorId.b]!.position;
+    _actors[MascotActorId.a] = _actors[MascotActorId.a]!.copyWith(
+      position: pa,
+      targetPosition: null,
+      movement: null,
+      state: MascotActorState.idle,
+      facing: MascotFacing.towards(pa, pb),
+    );
+    _actors[MascotActorId.b] = _actors[MascotActorId.b]!.copyWith(
+      position: pb,
+      targetPosition: null,
+      movement: null,
+      state: MascotActorState.idle,
+      facing: MascotFacing.towards(pb, pa),
+    );
+  }
+
   /// The single entry that creates a drag transaction (v24.22 §4.1, v24.10
   /// P2-2): re-checks the domain rules, then performs the six steps atomically.
   ///
@@ -562,12 +597,12 @@ class MascotDirector {
     resolveTo(nowMs);
     // 2. Interrupt a running interaction.
     if (coordinator.active) _releaseInterrupted(coordinator.interrupt());
-    // 3+4. BOTH actors drop target/movement and settle into a legal static
-    // pose — not just the dragged one: a leftover ETA on the other actor would
-    // spin the clock at zero delay and freeze its state.
-    for (final id in MascotActorId.values) {
-      _actors[id] = _applyStaticWorkPose(_actors[id]!);
-    }
+    // 3+4. ONLY the dragged actor drops its target/movement and settles into a
+    // static pose. PET-CHAT-UX-1: resetting the other actor too froze B's
+    // action/state/movement whenever A was grabbed. B keeps its independent
+    // pose and any in-flight move (tick still resolves it while the drag lock
+    // holds the planner).
+    _actors[actorId] = _applyStaticWorkPose(_actors[actorId]!);
     // 5. Start coordinates captured right after resolveTo; the clean-up above
     // must never modify this snapshot, it is the rollback source.
     // 6. Establish the transaction (planning lock now held).
@@ -627,7 +662,7 @@ class MascotDirector {
       s.lastAcceptedPosition = placed;
     }
     _dragSession = null;
-    _plannerNotBeforeMs = nowMs + plannerRecoveryDelayMs;
+    _plannerNotBeforeMs[s.actorId] = nowMs + plannerRecoveryDelayMs;
     return true;
   }
 
@@ -640,7 +675,7 @@ class MascotDirector {
     final start = s.actorId == MascotActorId.a ? s.startPositionA : s.startPositionB;
     _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: start);
     _dragSession = null;
-    _plannerNotBeforeMs = nowMs + plannerRecoveryDelayMs;
+    _plannerNotBeforeMs[s.actorId] = nowMs + plannerRecoveryDelayMs;
     return true;
   }
 
@@ -734,7 +769,8 @@ class MascotDirector {
     // `!= null` test — an expired gate that no tick has cleared yet must not
     // keep the static branch alive. `resolvedAt == null` means there is no time
     // base at all, so neither branch can be evaluated.
-    final recoveryGateActive = resolvedAt != null && _plannerNotBeforeMs != null && resolvedAt < _plannerNotBeforeMs!;
+    final recoveryGateActive =
+        resolvedAt != null && _plannerNotBeforeMs.values.any((t) => resolvedAt < t);
     final useStaticSync = resolvedAt != null && (_dragSession != null || recoveryGateActive);
 
     if (useStaticSync) {
@@ -794,6 +830,7 @@ class MascotDirector {
       // planning lock held forever. Coordinates keep the last accepted position
       // (原地停止), no old movement/session is restored, and NO gate is set.
       _dragSession = null;
+      _plannerNotBeforeMs.clear();
       for (final id in MascotActorId.values) {
         _actors[id] = _stopInPlace(_actors[id]!);
       }
@@ -901,8 +938,12 @@ class MascotDirector {
       _resolveMovingPositions(nowMs);
       return snapshot(nowMs);
     }
-    // 2. Drag lock: both actors are frozen and nothing is planned.
+    // 2. Drag lock: the dragged actor is frozen and nothing is planned. The
+    // other actor is NOT reset: its in-flight move and arrival still advance
+    // (PET-CHAT-UX-1 — dragging A must not freeze B's life).
     if (_dragSession != null) {
+      _resolveArrivals(nowMs);
+      _resolveMovingPositions(nowMs);
       _nextCheckMs = null;
       return snapshot(nowMs);
     }
@@ -910,14 +951,16 @@ class MascotDirector {
     _resolveArrivals(nowMs);
     _resolveMovingPositions(nowMs);
     _progressInteraction(nowMs);
-    // 4. The gate only holds back autonomous planning.
-    if (_plannerNotBeforeMs != null && nowMs < _plannerNotBeforeMs!) {
+    // 4. The gate only holds back autonomous planning for the actor it was
+    // set for. Expiry is cleared here and nowhere else.
+    _plannerNotBeforeMs.removeWhere((_, deadline) => nowMs >= deadline);
+    final gated = _plannerNotBeforeMs.keys.toSet();
+    if (gated.length == MascotActorId.values.length) {
+      _nextCheckMs = null;
       return snapshot(nowMs);
     }
-    // Expiry is cleared here and nowhere else.
-    _plannerNotBeforeMs = null;
     // 5. Autonomous planning last.
-    _planAndApply(nowMs);
+    _planAndApply(nowMs, skip: gated);
     return snapshot(nowMs);
   }
 
@@ -985,7 +1028,12 @@ class MascotDirector {
   }
 
   /// Behavior pass. Actors inside an active session are left to the session.
-  void _planAndApply(int nowMs) {
+  ///
+  /// [skip] contains actors whose own drag-recovery gate is still valid: their
+  /// decisions are ignored, while the other actor keeps planning. Pair
+  /// proposals are held back while anyone is gated, so a proposal can never
+  /// drag the recovering actor into a session.
+  void _planAndApply(int nowMs, {Set<MascotActorId> skip = const {}}) {
     final plan = planner(
       MascotBehaviorContext(
         world: MascotWorldView(world),
@@ -1000,6 +1048,8 @@ class MascotDirector {
     final inSession = coordinator.active;
     for (final d in plan.decisions) {
       if (inSession) break; // session drives both actors this tick
+      if (skip.contains(d.actor)) continue;
+      if (skip.isNotEmpty && d.initiatePair != null) continue;
       final a = _actors[d.actor]!;
 
       // Pair initiation is a proposal — the director prepares, validates and

@@ -42,7 +42,7 @@ import 'pet_menu.dart';
 import 'pet_perch.dart';
 import 'pet_expression_stage.dart';
 import 'pet_sprite.dart';
-import 'mascot_stage.dart' show MascotStage, PetStageController;
+import 'mascot_stage.dart' show MascotStage, PetStageController, kMascotDrawHeight, kMascotDrawWidth;
 
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
@@ -108,12 +108,22 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
   final _content = GlobalKey();
   final _scrolling = ValueNotifier<bool>(false);
 
+  /// Last measured stage/perch/avoid geometry. A control can change size
+  /// (a status line grows, a capsule scrolls) without telling the registry,
+  /// so after every frame that happens we compare the real rects and resample
+  /// only on a genuine change.
+  Size _lastStageSize = Size.zero;
+  List<(PerchKind, Rect)> _lastSpots = const [];
+  List<Rect> _lastAvoids = const [];
+  bool _active = true;
+
   /// Geometry + branch decision, deliberately owned HERE rather than by either
   /// renderer: swapping the renderer subtree (duo ⇄ single pet) must not lose
   /// the surface answer.
   late final PetStageController _controller;
 
   RenderBox? _stageBox() {
+    if (!mounted || !_active) return null;
     final box = context.findRenderObject();
     return box is RenderBox ? box : null;
   }
@@ -128,6 +138,47 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
       logicalBounds: ref.read(mascotLogicalWorldProvider).bounds,
     )..attach();
     _controller.setAside(widget.aside);
+    SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
+  }
+
+  /// After each frame that actually happens, notice real geometry changes the
+  /// registry cannot see (text length, capsule scroll, a row folding). Does
+  /// NOT request frames itself: no geometry change, no work.
+  void _watchGeometry(Duration _) {
+    if (!mounted) return;
+    if (!_active) {
+      SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
+      return;
+    }
+    final box = _stageBox();
+    if (box != null && box.hasSize && box.attached) {
+      final spots = [for (final s in _registry.spots(box)) (s.kind, s.rect)];
+      final avoids = _registry.avoids(box);
+      var changed = box.size != _lastStageSize || spots.length != _lastSpots.length || avoids.length != _lastAvoids.length;
+      if (!changed) {
+        for (var i = 0; i < spots.length; i++) {
+          if (spots[i].$1 != _lastSpots[i].$1 || spots[i].$2 != _lastSpots[i].$2) {
+            changed = true;
+            break;
+          }
+        }
+      }
+      if (!changed) {
+        for (var i = 0; i < avoids.length; i++) {
+          if (avoids[i] != _lastAvoids[i]) {
+            changed = true;
+            break;
+          }
+        }
+      }
+      if (changed) {
+        _lastStageSize = box.size;
+        _lastSpots = spots;
+        _lastAvoids = avoids;
+        _controller.scheduleSample();
+      }
+    }
+    SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
   }
 
   /// Keyboard insets, rotation and window resizes move the composer's top edge
@@ -135,6 +186,19 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
   /// change (post-frame), never on a polling timer.
   @override
   void didChangeMetrics() => _controller.scheduleSample();
+
+  @override
+  void deactivate() {
+    _active = false;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+    _controller.scheduleSample();
+  }
 
   @override
   void didUpdateWidget(PetStage old) {
@@ -221,6 +285,14 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
     // 第一批双角色表情预览：编译期开关 + 清单加载成功才接管；否则旧 PetLayer。
     final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
     final manifest = previewOn ? ref.watch(expressionManifestProvider).value : null;
+    // 渲染器用多大的角色：viewpoint 的 footprint 必须与真实绘制一致。
+    // Debug 占位舞台画 56×72；正式表情预览用清单尺寸，二者互斥。
+    final prefs = ref.watch(petPrefsProvider);
+    if (duo) {
+      _controller.setActorSize(const Size(kMascotDrawWidth, kMascotDrawHeight));
+    } else if (manifest != null) {
+      _controller.setActorSize(expressionDuoSize(manifest, prefs));
+    }
     // A stage resize must re-sample: the perch rects move with it and the
     // registry does not notify about that. Size is only readable post-frame, and
     // the check is a no-op unless the size actually changed (no extra frames).

@@ -876,7 +876,7 @@ class _ChatListState extends ConsumerState<ChatList>
     ref.listen(chatRevealProvider, (_, reveal) {
       if (reveal?.sessionId == widget.sessionId) jumpToBottom();
     });
-    Widget buildList() => MarkdownImageScope(
+    Widget buildList(bool jumpShown) => MarkdownImageScope(
       sessionId: widget.sessionId,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -889,11 +889,16 @@ class _ChatListState extends ConsumerState<ChatList>
           final jumpBottom = widget.bottomExtent != null
               ? composerHeight + 12
               : widget.bottomInset + 12;
+          // PET-CHAT-UX-1：按钮的 44dp 只在它真的显示时占用；隐藏后把空间
+          // 让给正文（否则底部会多出一段看不见的按钮区）。有没有宠物都
+          // 一样——隐藏的按钮不需要保护区。
+          final jumpReserved = jumpShown;
           final bottomPad = ConversationViewportMetrics.bottomPadFor(
             base: widget.bottomExtent != null
                 ? composerHeight + ConversationScrollEngine.fadeTail
                 : widget.bottomInset + AppSpace.sm,
             jumpBottom: jumpBottom,
+            jumpVisible: jumpReserved,
             headroom: headroom,
           );
           final anchor = ConversationViewportMetrics.anchorFor(
@@ -989,11 +994,19 @@ class _ChatListState extends ConsumerState<ChatList>
     );
 
     // 输入栏高度变化时重建列表几何:bottomPad / anchor 跟着走,贴底则跟随。
+    // 「回到底部」键的显示/隐藏同样是几何输入：它隐藏时不再占 44dp。
     final bottomExtent = widget.bottomExtent;
-    if (bottomExtent == null) return buildList();
-    return ValueListenableBuilder<double>(
-      valueListenable: bottomExtent,
-      builder: (context, _, _) => buildList(),
+    Widget withJump(bool jumpShown) {
+      if (bottomExtent == null) return buildList(jumpShown);
+      return ValueListenableBuilder<double>(
+        valueListenable: bottomExtent,
+        builder: (context, _, _) => buildList(jumpShown),
+      );
+    }
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: _engine.jumpVisible,
+      builder: (context, jumpShown, _) => withJump(jumpShown),
     );
   }
 

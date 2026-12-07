@@ -528,4 +528,68 @@ void main() {
       runtime.dispose();
     });
   });
+
+  group('PET-CHAT-UX-1：拖拽事务与运行时生命周期', () {
+    MascotViewport vp({double height = 600}) => MascotViewport.tryCreateFromRects(
+      logicalBounds: const Rect.fromLTRB(0, 0, 1600, 800),
+      physicalBounds: Rect.fromLTRB(0, 0, 800, height),
+      drawWidthPx: 56,
+      drawHeightPx: 72,
+    )!;
+
+    test('stop 回滚事务起点；旧 token 再更新不再生效', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      final view = vp();
+      runtime.bindViewport(view);
+      runtime.start();
+      final start = runtime.actorLogicalPosition(MascotActorId.a);
+      final started = runtime.handleDragStart(MascotActorId.a);
+      expect(started, isA<DragStarted>());
+      final token = (started as DragStarted).token;
+      final moved = view.toSurface(start) + const Offset(-30, 0);
+      runtime.handleDragUpdate(token, moved);
+      expect(runtime.actorLogicalPosition(MascotActorId.a), isNot(start));
+
+      runtime.stop();
+      expect(runtime.isRunning, isFalse);
+      expect(runtime.actorLogicalPosition(MascotActorId.a), start, reason: '生命周期终止必须回滚');
+
+      final afterStop = runtime.actorLogicalPosition(MascotActorId.a);
+      runtime.handleDragUpdate(token, moved + const Offset(-30, 0));
+      expect(runtime.actorLogicalPosition(MascotActorId.a), afterStop, reason: '旧 token 已经死了');
+      runtime.dispose();
+    });
+
+    test('拖拽中绑定新几何：事务安全终止并回滚，不跨越新表面', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      final first = vp();
+      runtime.bindViewport(first);
+      runtime.start();
+      final start = runtime.actorLogicalPosition(MascotActorId.a);
+      final token = (runtime.handleDragStart(MascotActorId.a) as DragStarted).token;
+      runtime.handleDragUpdate(token, first.toSurface(start) + const Offset(-30, 0));
+
+      final second = vp(height: 500);
+      runtime.bindViewport(second);
+      expect(runtime.viewport, same(second));
+      expect(runtime.actorLogicalPosition(MascotActorId.a), start, reason: '几何变化先终止拖拽事务');
+      runtime.dispose();
+    });
+
+    test('拖拽中 dispose：不抛异常，token 失效', () {
+      final h = _ClockHarness();
+      final runtime = _runtime(h);
+      final view = vp();
+      runtime.bindViewport(view);
+      runtime.start();
+      final token = (runtime.handleDragStart(MascotActorId.a) as DragStarted).token;
+      runtime.handleDragUpdate(token, view.toSurface(runtime.actorLogicalPosition(MascotActorId.a)) + const Offset(10, 0));
+      runtime.dispose();
+      expect(runtime.isRunning, isFalse);
+      expect(() => runtime.handleDragUpdate(token, const Offset(10, 10)), returnsNormally);
+      expect(() => runtime.handleDragEnd(token, const Offset(10, 10)), returnsNormally);
+    });
+  });
 }

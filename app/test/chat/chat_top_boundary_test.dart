@@ -273,7 +273,7 @@ void main() {
     _expectBottom(tester);
     final tail = find.byKey(const ValueKey('a40'));
     double gap() => tester.getBottomLeft(find.byType(ChatList)).dy - tester.getBottomLeft(tail).dy;
-    expect(gap(), closeTo(6 + AppSpace.sm + 80, 0.5));
+    expect(gap(), closeTo(80, 0.5));
     container.read(petHeadroomProvider.notifier).set(0);
     await pumpFrames(tester, 10);
     _expectBottom(tester);
