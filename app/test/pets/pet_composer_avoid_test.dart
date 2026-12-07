@@ -111,6 +111,23 @@ void main() {
     for (final id in MascotActorId.values) {
       expect(vp.acceptsLogical(snap.actor(id).position), isTrue, reason: '$id 逻辑位置在 viewport 中合法');
     }
+
+    // Keyboard / rotation: the real perch moves, the ONE viewport is rebuilt.
+    addTearDown(tester.view.resetViewInsets);
+    addTearDown(tester.view.resetPhysicalSize);
+    final topBefore = preview.perchSpot!.rect.top;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(preview.perchSpot!.rect.top, lessThan(topBefore), reason: '键盘弹起，Composer 上移');
+    expect(preview.viewport!.physicalBounds.bottom, closeTo(preview.perchSpot!.rect.top, 0.6));
+    tester.view.viewInsets = const FakeViewPadding();
+    tester.view.physicalSize = const Size(844, 390) * tester.view.devicePixelRatio;
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(preview.viewport!.physicalBounds.width, closeTo(844, 0.6), reason: '横屏后按新舞台宽度重建');
   });
 }
 
