@@ -16,7 +16,10 @@ enum class OverlayPermission(val wire: String) {
     ACCESSIBILITY("accessibility"),
     GRANTED("granted"),
     BLOCKED("blocked"),
-    DENIED("denied"),
+    DENIED("denied");
+
+    /** A window can be hosted with this one: no further grant is needed. */
+    val usable: Boolean get() = this == ACCESSIBILITY || this == GRANTED
 }
 
 /**
