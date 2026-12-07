@@ -135,6 +135,14 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
   @visibleForTesting
   PerchSpot? get perchSpot => widget.controller.spot;
 
+  /// The live drag transaction (tests): token + the grab offset captured at
+  /// pan start. Null when no transaction is active.
+  @visibleForTesting
+  DragToken? get dragToken => _dragToken;
+
+  @visibleForTesting
+  Offset? get grabOffset => _grabOffset;
+
   /// 当前 A/B 的绘制矩形（舞台坐标，测试/真机核对用）。
   @visibleForTesting
   Rect? actorRectOf(ExpressionActorId id) {
