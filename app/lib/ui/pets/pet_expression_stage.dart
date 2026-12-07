@@ -226,13 +226,18 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     _syncActive();
   }
 
+  /// True while this renderer is the one whose viewport the runtime holds.
+  /// A newer page may bind before this one disposes; the old renderer must
+  /// then leave the runtime alone instead of unbinding the new surface.
+  bool get _ownsBinding => _boundViewport != null && identical(_runtime.viewport, _boundViewport);
+
   void _syncActive() {
     if (_disposed) return;
     final active = mounted && _appVisible && _ticking;
     _engine.setActive(active);
     if (!active) {
       _clearDrag(cancel: true);
-      if (_runtime.isRunning) _runtime.stop();
+      if (_ownsBinding && _runtime.isRunning) _runtime.stop();
     } else {
       _onController();
     }
@@ -269,8 +274,11 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     final vp = widget.controller.viewport;
     if (vp == null || widget.controller.mode != MascotStageMode.duoReady) {
       _clearDrag(cancel: true);
-      _runtime.bindViewport(null);
-      if (_runtime.isRunning) _runtime.stop();
+      // Do not clear a surface another (newer) page already owns.
+      if (_boundViewport == null || _ownsBinding) {
+        _runtime.bindViewport(null);
+        if (_runtime.isRunning) _runtime.stop();
+      }
       _boundViewport = null;
       _feet.clear();
       if (mounted) setState(() {});
@@ -303,8 +311,10 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     _clearDrag(cancel: true);
     widget.registry.removeListener(_onRegistry);
     WidgetsBinding.instance.removeObserver(this);
-    if (_runtime.isRunning) _runtime.stop();
-    _runtime.bindViewport(null);
+    if (_ownsBinding) {
+      if (_runtime.isRunning) _runtime.stop();
+      _runtime.bindViewport(null);
+    }
     // The stage's shared state must not outlive the renderer: perches stop
     // leading, the run strip gets its tail back, the empty state its whale.
     widget.registry.leading.value = false;
