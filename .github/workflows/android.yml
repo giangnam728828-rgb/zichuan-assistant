@@ -240,6 +240,14 @@ jobs:
         files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
+    - name: Q action pipeline self-test
+      # P2 工具链：用合成图跑裁切、去背、640×720 归一化、manifest/pack 生成。
+      # 不读取也不产出任何角色素材；真实素材需要人工 reviewed=true 才会构建。
+      timeout-minutes: 10
+      run: |
+        python3 -m pip install --quiet --break-system-packages pillow numpy
+        python3 tooling/pets/q_action_pipeline.py --self-test
+
     - name: Flutter engine widget tests
       # 这些是 UI/文案层的回归，test/flutter_test_config.dart 会强制加载真实
       # CJK 字体（NotoSansCJK-*.ttc）。runner 默认没有，装不上就跳过；即便跑出
