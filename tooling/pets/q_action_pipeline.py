@@ -663,9 +663,11 @@ def import_walk(src: Path, out_assets: Path, out_previews: Path, report_path: Pa
                     "ms": e["ms"],
                     "alphaBounds": e["alphaBounds"],
                 })
-            sheet.save(dst / "sheet.png", optimize=True)
+            # native PetPack 只接受同级文件名：sheet 不能带子目录。
+            sheet_name = f"walk_{direction}.png"
+            sheet.save(actor_dir / sheet_name, optimize=True)
             animations[f"walk_{direction}"] = {
-                "sheet": f"walk_{direction}/sheet.png",
+                "sheet": sheet_name,
                 "frameW": CANVAS[0], "frameH": CANVAS[1], "cols": len(g["entries"]),
                 "box": {"x": 0, "y": 0, "w": CANVAS[0], "h": CANVAS[1]},
                 "frames": [{"i": i, "ms": e["ms"]} for i, e in enumerate(sorted(g["entries"], key=lambda v: v["order"]))],

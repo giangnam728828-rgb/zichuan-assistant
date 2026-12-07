@@ -30,7 +30,7 @@
   },
   "animations": {
     "walk_left": {
-      "sheet": "walk_left/sheet.png",
+      "sheet": "walk_left.png",
       "frameW": 640,
       "frameH": 720,
       "cols": 8,
@@ -77,7 +77,7 @@
       "loop": true
     },
     "walk_right": {
-      "sheet": "walk_right/sheet.png",
+      "sheet": "walk_right.png",
       "frameW": 640,
       "frameH": 720,
       "cols": 8,
