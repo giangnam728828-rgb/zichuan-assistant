@@ -116,6 +116,7 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
   List<(PerchKind, Rect)> _lastSpots = const [];
   List<Rect> _lastAvoids = const [];
   bool _active = true;
+  bool _controllerInUse = false;
 
   /// Geometry + branch decision, deliberately owned HERE rather than by either
   /// renderer: swapping the renderer subtree (duo ⇄ single pet) must not lose
@@ -146,7 +147,7 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
   /// NOT request frames itself: no geometry change, no work.
   void _watchGeometry(Duration _) {
     if (!mounted) return;
-    if (!_active) {
+    if (!_active || !_controllerInUse) {
       SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
       return;
     }
@@ -285,6 +286,7 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
     // 第一批双角色表情预览：编译期开关 + 清单加载成功才接管；否则旧 PetLayer。
     final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
     final manifest = previewOn ? ref.watch(expressionManifestProvider).value : null;
+    _controllerInUse = duo || manifest != null;
     // 渲染器用多大的角色：viewpoint 的 footprint 必须与真实绘制一致。
     // Debug 占位舞台画 56×72；正式表情预览用清单尺寸，二者互斥。
     final prefs = ref.watch(petPrefsProvider);

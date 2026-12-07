@@ -149,7 +149,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     final vp = widget.controller.viewport;
     final foot = _feet[id];
     if (vp == null || foot == null) return null;
-    final expression = widget.manifest.actor(id).expressions.first;
+    final expression = _engine.face(id).expression;
     final h = expressionDisplayHeight(expression, ref.read(petPrefsProvider));
     final w = h * expression.aspect;
     return Rect.fromLTWH(foot.dx - expression.anchorX * w, foot.dy - expression.anchorY * h, w, h);
@@ -160,7 +160,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
   Rect? visibleRectOf(ExpressionActorId id) {
     final rect = actorRectOf(id);
     if (rect == null) return null;
-    final e = widget.manifest.actor(id).expressions.first;
+    final e = _engine.face(id).expression;
     return _alphaRect(rect, e);
   }
 
@@ -480,10 +480,14 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
               // The pet follows the finger from where it went down.
               dragStartBehavior: DragStartBehavior.down,
               onTap: () {
+                if (_dragToken != null) return;
                 HapticFeedback.selectionClick();
                 _engine.tap(id);
               },
-              onLongPress: _menu,
+              onLongPress: () {
+                if (_dragToken != null) return;
+                _menu();
+              },
               onPanStart: (d) => _startDrag(id, d),
               onPanUpdate: (d) => _updateDrag(id, d),
               onPanEnd: (_) => _endDrag(id),

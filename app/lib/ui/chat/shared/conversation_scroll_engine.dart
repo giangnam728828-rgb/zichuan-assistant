@@ -182,7 +182,8 @@ abstract final class ConversationViewportMetrics {
   /// PET-CHAT-UX-1：这里不再是「基础 + 宠物空间」的相加。相加会让宠物即使
   /// 只露出一小截，也额外叠上 14dp 的呼吸位；而 [headroom] 是「消息底边到
   /// 角色 alpha 可见顶部」的真实距离（已含目标空隙），它本身就能覆盖呼吸位。
-  /// 取最大值后：没有宠物时与旧布局完全一致；有宠物时不会多留一段。
+  /// 取最大值后：按键可见时与旧布局一致；按键隐藏时把 44dp 还给正文；
+  /// 有宠物时不会多留一段。
   static double bottomPad({
     double breathingRoom = breathing,
     double headroom = 0,
@@ -195,8 +196,7 @@ abstract final class ConversationViewportMetrics {
   /// 给定基础呼吸、按钮离底距离，算出不会被按钮压住的最小底部留白。
   ///
   /// [jumpVisible] false（按钮确实隐藏）时不再为它预留 44dp；按钮可见时
-  /// 仍按它真实的底距 + 直径 + 尾巴保护。没有宠物时调用方保持 true，
-  /// 旧几何不回归。
+  /// 仍按它真实的底距 + 直径 + 尾巴保护。议会/团队仍按常驻键传 true。
   static double bottomPadFor({
     required double base,
     required double jumpBottom,
