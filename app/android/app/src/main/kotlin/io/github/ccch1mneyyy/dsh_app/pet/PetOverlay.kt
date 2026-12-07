@@ -388,6 +388,7 @@ internal object PetOverlay {
         val error = when {
             !initialized -> "engine_detached"
             !machine.enabled -> "disabled"
+            machine.last == null -> "no_push"
             machine.last?.packId == null -> "no_pet_selected"
             loadStage == "failed" -> lastLoadError ?: "pack_unreadable"
             !machine.canHost -> if (lastAdd == AddResult.FAILED) "window_rejected" else "no_permission"
