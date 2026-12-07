@@ -89,6 +89,30 @@ void main() {
       expect(PetOverlayPermission.fromName('nonsense'), PetOverlayPermission.denied);
     });
 
+    test('reads the diagnostic fields that explain a hidden pet', () {
+      final s = PetOverlayStatus.fromMap({
+        'enabled': true,
+        'alwaysShow': true,
+        'permission': 'granted',
+        'showing': false,
+        'why': 'pack not loaded',
+        'errorCode': 'pack_unreadable',
+        'usable': true,
+        'pack': 'zichuan-duo@medium',
+        'loadStage': 'failed',
+        'host': 'none',
+        'windowAttached': false,
+      });
+      expect(s.why, 'pack not loaded');
+      expect(s.errorCode, 'pack_unreadable');
+      expect(s.usable, isTrue);
+      expect(s.packKey, 'zichuan-duo@medium');
+      expect(s.loadStage, 'failed');
+      expect(s.host, 'none');
+      expect(s.windowAttached, isFalse);
+      expect(s.working, isTrue, reason: 'the switch is on; the gate is the pack');
+    });
+
     test('companion setup and clear require a native acknowledgement', () async {
       final native = FakeOverlayNative(permission: 'granted')..install();
       final channel = PetOverlayChannel();

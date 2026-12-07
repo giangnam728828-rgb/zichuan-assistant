@@ -60,6 +60,11 @@ class PetOverlayStatus {
     this.companionRendering = false,
     this.companionFallback = false,
     this.companionProblem,
+    this.why,
+    this.packKey,
+    this.loadStage,
+    this.host,
+    this.windowAttached = false,
   });
 
   /// No native side: nothing to switch on.
@@ -85,6 +90,11 @@ class PetOverlayStatus {
     companionRendering: m['companionRendering'] == true,
     companionFallback: m['companionFallback'] == true,
     companionProblem: m['companionProblem'] is String ? m['companionProblem'] as String : null,
+    why: m['why'] is String ? m['why']! as String : null,
+    packKey: m['pack'] is String ? m['pack']! as String : null,
+    loadStage: m['loadStage'] is String ? m['loadStage']! as String : null,
+    host: m['host'] is String ? m['host']! as String : null,
+    windowAttached: m['windowAttached'] == true,
   );
 
   final bool native;
@@ -141,6 +151,23 @@ class PetOverlayStatus {
   /// Why it stopped (`overlay_...`), or null.
   final String? errorCode;
 
+  /// The exact gate the native `evaluate()` stopped at (`off`, `no pet`, `pack not loaded`,
+  /// `no window permission`, `app on screen`, `nothing going on`, …). Shown in the settings'
+  /// diagnostic line so a missing pet is not a silent state.
+  final String? why;
+
+  /// The pack the overlay currently holds (`zichuan-duo@medium`), or null before one loads.
+  final String? packKey;
+
+  /// `none` / `loading` / `loaded` / `failed`.
+  final String? loadStage;
+
+  /// `application` / `accessibility` / `none`.
+  final String? host;
+
+  /// A window is attached to the window manager right now.
+  final bool windowAttached;
+
   PetOverlayStatus copyWith({bool? refused}) => PetOverlayStatus(
     native: native,
     enabled: enabled,
@@ -163,6 +190,11 @@ class PetOverlayStatus {
     companionRendering: companionRendering,
     companionFallback: companionFallback,
     companionProblem: companionProblem,
+    why: why,
+    packKey: packKey,
+    loadStage: loadStage,
+    host: host,
+    windowAttached: windowAttached,
   );
 
   /// On and able to show.
@@ -191,7 +223,12 @@ class PetOverlayStatus {
       other.errorCode == errorCode &&
       other.companionRendering == companionRendering &&
       other.companionFallback == companionFallback &&
-      other.companionProblem == companionProblem;
+      other.companionProblem == companionProblem &&
+      other.why == why &&
+      other.packKey == packKey &&
+      other.loadStage == loadStage &&
+      other.host == host &&
+      other.windowAttached == windowAttached;
 
   @override
   int get hashCode => Object.hashAll([
@@ -216,6 +253,11 @@ class PetOverlayStatus {
     companionRendering,
     companionFallback,
     companionProblem,
+    why,
+    packKey,
+    loadStage,
+    host,
+    windowAttached,
   ]);
 
   @override

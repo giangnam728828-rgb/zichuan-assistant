@@ -99,6 +99,9 @@ internal object PetOverlay {
     private const val K_Y = "dockY"
     private const val EDGE_DP = 8f
     private const val POLL_MS = 2_000L
+
+    /** A pack read that failed is tried again after this long, not remembered for the process. */
+    private const val PACK_RETRY_MS = 30_000L
     private const val OPEN_CHECK_MS = 1_500L
     private const val MENU_MS = 8_000L
     private const val TARGET_DP = 56f
@@ -144,7 +147,15 @@ internal object PetOverlay {
     private var loadedKey: String? = null
     private var loadingKey: String? = null
     private var loadRequest = 0L
-    private val failedIds = HashSet<String>()
+
+    /**
+     * Packs whose last read failed, and when. A retry is allowed after [PACK_RETRY_MS]: one broken
+     * read (an engine still starting, a transient asset miss) must not hide the pet for the whole
+     * process lifetime. [loadStage]/[lastLoadError] say where the current attempt stopped.
+     */
+    private val failedIds = HashMap<String, Long>()
+    private var loadStage = "none"
+    private var lastLoadError: String? = null
 
     // ---- windows ----
     private val windows = OverlayWindowOwner()
@@ -280,7 +291,7 @@ internal object PetOverlay {
      */
     fun reloadPack(id: String) {
         if (!initialized) return
-        failedIds -= id
+        failedIds.remove(id)
         val out = machine.last?.takeIf { it.packId == id }
         if (out != null) return ensurePack(id, out.size, reload = true)
         if (loadingKey?.startsWith("$id@") == true) {
@@ -317,6 +328,7 @@ internal object PetOverlay {
         prefs.edit().putBoolean(K_ENABLED, on).apply()
         if (on) {
             failedIds.clear()
+            lastLoadError = null
             machine.last?.let { p -> p.packId?.let { ensurePack(it, p.size) } }
         }
         evaluate()
@@ -369,17 +381,39 @@ internal object PetOverlay {
     fun status(): Map<String, Any?> {
         val canDraw = canDraw()
         val a11y = a11yConnected()
+        val permission = OverlayAccess.permission(a11y, canDraw, lastAdd)
+        val usable = machine.enabled && permission.usable
+        // `why` is the exact gate the last evaluate() stopped at; `errorCode` turns the same fact
+        // into a stable code the app can show next to the switch instead of guessing.
+        val error = when {
+            !initialized -> "engine_detached"
+            !machine.enabled -> "disabled"
+            machine.last?.packId == null -> "no_pet_selected"
+            loadStage == "failed" -> lastLoadError ?: "pack_unreadable"
+            !machine.canHost -> if (lastAdd == AddResult.FAILED) "window_rejected" else "no_permission"
+            machine.snoozed(now()) -> "snoozed"
+            else -> null
+        }
         return mapOf(
             "enabled" to machine.enabled,
             "alwaysShow" to machine.alwaysShow,
-            "permission" to OverlayAccess.permission(a11y, canDraw, lastAdd).wire,
+            "permission" to permission.wire,
             "canDraw" to canDraw,
             "accessibility" to a11y,
             "snoozed" to machine.snoozed(now()),
             // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
             "userPaused" to machine.userPaused,
             "positionLocked" to machine.positionLocked,
-            "showing" to (petView?.isAttachedToWindow == true && !capture.inFlight),
+            "showing" to (lastVisibility == Visibility.SHOWN && petView?.isAttachedToWindow == true && !capture.inFlight),
+            "windowAttached" to (petView?.isAttachedToWindow == true),
+            "why" to lastWhy,
+            "errorCode" to error,
+            "usable" to usable,
+            "pack" to loadedKey,
+            "loadStage" to loadStage,
+            "host" to host.name.lowercase(),
+            "addResult" to lastAdd?.name?.lowercase(),
+            "service" to PetOverlayService.running,
             "sdk" to Build.VERSION.SDK_INT,
             "manufacturer" to Build.MANUFACTURER,
         ) + if (companionEndpoint == null) emptyMap() else mapOf(
@@ -647,11 +681,15 @@ internal object PetOverlay {
 
     private fun packKey(p: PetPush?): String? = p?.packId?.let { "$it@${p.size}" }
 
-    /** Loads [id] at [size] unless it is loaded, loading or broken; [reload]: from disk again regardless. */
+    /** Loads [id] at [size] unless it is loaded or loading; a failed read is retried after [PACK_RETRY_MS]. */
     private fun ensurePack(id: String, size: String, reload: Boolean = false) {
         val key = "$id@$size"
-        if (!reload && (key == loadedKey || key == loadingKey || id in failedIds)) return
+        val failedAt = failedIds[id]
+        val coolingDown = failedAt != null && now() - failedAt < PACK_RETRY_MS
+        if (!reload && (key == loadedKey || key == loadingKey || coolingDown)) return
+        if (reload || failedAt != null) failedIds.remove(id)
         loadingKey = key
+        loadStage = "loading"
         val request = ++loadRequest
         val density = app.resources.displayMetrics.density
         worker.execute {
@@ -665,8 +703,10 @@ internal object PetOverlay {
                 }
                 loadingKey = null
                 if (l == null) {
-                    Log.w(TAG, "pet pack $id not found")
-                    failedIds += id
+                    Log.w(TAG, "pet pack $id unreadable")
+                    failedIds[id] = now()
+                    loadStage = "failed"
+                    lastLoadError = "pack_unreadable"
                     // Read again (reloadPack) and gone or broken now: the old picture doesn't stay.
                     if (loadedKey == key) {
                         loaded?.release()
@@ -679,6 +719,8 @@ internal object PetOverlay {
                     loaded?.release()
                     loaded = l
                     loadedKey = key
+                    loadStage = "loaded"
+                    lastLoadError = null
                     stateKey = null
                     if (petView != null) removeWindows()
                 }
@@ -2196,6 +2238,8 @@ internal object PetOverlay {
         "service" to PetOverlayService.running,
         "scale" to loaded?.screenScale,
         "pack" to loadedKey,
+        "loadStage" to loadStage,
+        "loadError" to lastLoadError,
         "speaksForResults" to speaksForResults,
         "windowGeneration" to windows.generation,
         "registeredWindows" to windows.registeredWindows,
