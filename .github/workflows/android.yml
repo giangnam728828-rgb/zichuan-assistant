@@ -15,6 +15,10 @@ on:
         description: '编入双角色表情预览（内部体验包，默认关闭）'
         type: boolean
         default: false
+      q_walk_preview:
+        description: '编入 Q 版走路试播页（内部体验包，默认关闭）'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -195,8 +199,15 @@ jobs:
       run: |
         echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
         export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+        DEFINES=""
         if [ "${{ inputs.pet_duo_preview }}" = "true" ]; then
-          bash build-apk.sh -- --dart-define=petDuoPreview=true
+          DEFINES="$DEFINES --dart-define=petDuoPreview=true"
+        fi
+        if [ "${{ inputs.q_walk_preview }}" = "true" ]; then
+          DEFINES="$DEFINES --dart-define=qWalkPreview=true"
+        fi
+        if [ -n "$DEFINES" ]; then
+          bash build-apk.sh -- $DEFINES
         else
           bash build-apk.sh
         fi

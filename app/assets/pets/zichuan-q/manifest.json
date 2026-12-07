@@ -1,0 +1,423 @@
+{
+  "schema": 1,
+  "packId": "zichuan-q",
+  "canvas": {
+    "w": 640,
+    "h": 720
+  },
+  "anchor": {
+    "x": 320,
+    "baseline": 712
+  },
+  "hitBoundsPolicy": "per-actor union of all imported walk frames, inset 6% horizontally / 2% top; not per-frame",
+  "actors": {
+    "a": {
+      "name": "棕发花朵少女（P1 walk 批次）",
+      "hitBounds": {
+        "x": 135,
+        "y": 163,
+        "w": 372,
+        "h": 549
+      },
+      "actions": {
+        "walk": {
+          "loop": true,
+          "directions": {
+            "left": {
+              "frameMs": [
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110
+              ],
+              "frames": [
+                {
+                  "file": "zichuan-q-a/walk_left/frame_000.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    158,
+                    152,
+                    324,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_001.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    161,
+                    152,
+                    319,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_002.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    157,
+                    152,
+                    326,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_003.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    157,
+                    152,
+                    326,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_004.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    160,
+                    152,
+                    321,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_005.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    162,
+                    152,
+                    317,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_006.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    159,
+                    152,
+                    323,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_left/frame_007.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    156,
+                    152,
+                    328,
+                    560
+                  ]
+                }
+              ]
+            },
+            "right": {
+              "frameMs": [
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110
+              ],
+              "frames": [
+                {
+                  "file": "zichuan-q-a/walk_right/frame_000.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    137,
+                    152,
+                    368,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_001.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    128,
+                    152,
+                    384,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_002.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    124,
+                    152,
+                    392,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_003.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    124,
+                    152,
+                    392,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_004.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    124,
+                    152,
+                    393,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_005.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    143,
+                    152,
+                    355,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_006.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    120,
+                    152,
+                    401,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-a/walk_right/frame_007.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    110,
+                    152,
+                    422,
+                    560
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "b": {
+      "name": "银蓝星星少女（P1 walk 批次）",
+      "hitBounds": {
+        "x": 169,
+        "y": 163,
+        "w": 302,
+        "h": 549
+      },
+      "actions": {
+        "walk": {
+          "loop": true,
+          "directions": {
+            "left": {
+              "frameMs": [
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110
+              ],
+              "frames": [
+                {
+                  "file": "zichuan-q-b/walk_left/frame_000.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    185,
+                    152,
+                    271,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_001.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    172,
+                    152,
+                    296,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_002.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    168,
+                    152,
+                    304,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_003.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    151,
+                    152,
+                    339,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_004.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    148,
+                    152,
+                    344,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_005.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    159,
+                    152,
+                    323,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_006.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    186,
+                    152,
+                    269,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_left/frame_007.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    176,
+                    152,
+                    289,
+                    560
+                  ]
+                }
+              ]
+            },
+            "right": {
+              "frameMs": [
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110,
+                110
+              ],
+              "frames": [
+                {
+                  "file": "zichuan-q-b/walk_right/frame_000.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    179,
+                    152,
+                    283,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_001.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    173,
+                    152,
+                    295,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_002.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    178,
+                    152,
+                    285,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_003.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    162,
+                    152,
+                    317,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_004.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    187,
+                    152,
+                    266,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_005.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    189,
+                    152,
+                    262,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_006.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    189,
+                    152,
+                    262,
+                    560
+                  ]
+                },
+                {
+                  "file": "zichuan-q-b/walk_right/frame_007.png",
+                  "ms": 110,
+                  "alphaBounds": [
+                    174,
+                    152,
+                    292,
+                    560
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

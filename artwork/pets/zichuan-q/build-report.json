@@ -1,0 +1,511 @@
+{
+  "mode": "import",
+  "frames": [
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 0,
+      "file": "zichuan-q-a/walk_left/frame_000.png",
+      "alphaBounds": [
+        158,
+        152,
+        324,
+        560
+      ],
+      "ms": 110,
+      "sha256": "c911e36fc7da3ee2643ec98f4978abcb238c05dbdd15466d17e84432b3440e87"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 1,
+      "file": "zichuan-q-a/walk_left/frame_001.png",
+      "alphaBounds": [
+        161,
+        152,
+        319,
+        560
+      ],
+      "ms": 110,
+      "sha256": "8710b33be8ce835a4b560eedd3385303e3a9edda9eeadd24ca0a02d0975f38b1"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 2,
+      "file": "zichuan-q-a/walk_left/frame_002.png",
+      "alphaBounds": [
+        157,
+        152,
+        326,
+        560
+      ],
+      "ms": 110,
+      "sha256": "9d483d2236b6e7b654da3f97ddecd70ebd2a0f7d75f4d8ab3fd31d917b9bceb3"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 3,
+      "file": "zichuan-q-a/walk_left/frame_003.png",
+      "alphaBounds": [
+        157,
+        152,
+        326,
+        560
+      ],
+      "ms": 110,
+      "sha256": "6928637263d227ab5cf0e60b2e8e28ae213ea42cb93e60bb9d81fac334719c0a"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 4,
+      "file": "zichuan-q-a/walk_left/frame_004.png",
+      "alphaBounds": [
+        160,
+        152,
+        321,
+        560
+      ],
+      "ms": 110,
+      "sha256": "5110473f309c6e201d3dfa074dd23504f7458f08d0a3fe7c692a7c6e1d4980f0"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 5,
+      "file": "zichuan-q-a/walk_left/frame_005.png",
+      "alphaBounds": [
+        162,
+        152,
+        317,
+        560
+      ],
+      "ms": 110,
+      "sha256": "0ca20a743a24e686555969879fc6415a6a67e67ffacc8e6bfd5e78de93408819"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 6,
+      "file": "zichuan-q-a/walk_left/frame_006.png",
+      "alphaBounds": [
+        159,
+        152,
+        323,
+        560
+      ],
+      "ms": 110,
+      "sha256": "041267fdaa456a1b9d251d72956f9bb23e4f1d5fc30f517f29bfcccd370c9776"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "left",
+      "order": 7,
+      "file": "zichuan-q-a/walk_left/frame_007.png",
+      "alphaBounds": [
+        156,
+        152,
+        328,
+        560
+      ],
+      "ms": 110,
+      "sha256": "585907358d242bbe86fed775f281cc03360c70479742711f94e00edce33ed97f"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 0,
+      "file": "zichuan-q-a/walk_right/frame_000.png",
+      "alphaBounds": [
+        137,
+        152,
+        368,
+        560
+      ],
+      "ms": 110,
+      "sha256": "2714a4596a2533948403b7c5f0c710f65c6f42aeb100634c53c2679f2c907cdd"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 1,
+      "file": "zichuan-q-a/walk_right/frame_001.png",
+      "alphaBounds": [
+        128,
+        152,
+        384,
+        560
+      ],
+      "ms": 110,
+      "sha256": "59310313e55713652e6211b770997246bf9c86b76d5db28239eebc6e81fb7a79"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 2,
+      "file": "zichuan-q-a/walk_right/frame_002.png",
+      "alphaBounds": [
+        124,
+        152,
+        392,
+        560
+      ],
+      "ms": 110,
+      "sha256": "a7b1e6f77ae40c1a5efd52dd4b6e9beffd15ba09125754157d54845a3743acc9"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 3,
+      "file": "zichuan-q-a/walk_right/frame_003.png",
+      "alphaBounds": [
+        124,
+        152,
+        392,
+        560
+      ],
+      "ms": 110,
+      "sha256": "2abddeab86861096a82d719a4604e5357b23cad77a037458924e0f67e0401ceb"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 4,
+      "file": "zichuan-q-a/walk_right/frame_004.png",
+      "alphaBounds": [
+        124,
+        152,
+        393,
+        560
+      ],
+      "ms": 110,
+      "sha256": "d899c54f177ea0966ac94dfaefea5d8417d46411bc013da49479b02bcafdca50"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 5,
+      "file": "zichuan-q-a/walk_right/frame_005.png",
+      "alphaBounds": [
+        143,
+        152,
+        355,
+        560
+      ],
+      "ms": 110,
+      "sha256": "38f5f6e0de7d02c36fec2bb3e50e498440b68c99f71dabf82b050b831716105f"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 6,
+      "file": "zichuan-q-a/walk_right/frame_006.png",
+      "alphaBounds": [
+        120,
+        152,
+        401,
+        560
+      ],
+      "ms": 110,
+      "sha256": "a69032ace9dbffca3e44ce9f23dd421a1d1ef3d5076df591bd2879b0fdfbab31"
+    },
+    {
+      "actor": "a",
+      "action": "walk",
+      "direction": "right",
+      "order": 7,
+      "file": "zichuan-q-a/walk_right/frame_007.png",
+      "alphaBounds": [
+        110,
+        152,
+        422,
+        560
+      ],
+      "ms": 110,
+      "sha256": "f912064e6eeae11595350123572bbafe99840e5fe58e0328fda18b60dcc1bae3"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 0,
+      "file": "zichuan-q-b/walk_left/frame_000.png",
+      "alphaBounds": [
+        185,
+        152,
+        271,
+        560
+      ],
+      "ms": 110,
+      "sha256": "90d66028e8c32402a2d8952037b51c8c02426aa7fe34b1e467e5cba9f27365f8"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 1,
+      "file": "zichuan-q-b/walk_left/frame_001.png",
+      "alphaBounds": [
+        172,
+        152,
+        296,
+        560
+      ],
+      "ms": 110,
+      "sha256": "f0b5eb6d498cbac9bc6f4d5addc597784d28631b0e2b2cbd4ba76aeec3a394da"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 2,
+      "file": "zichuan-q-b/walk_left/frame_002.png",
+      "alphaBounds": [
+        168,
+        152,
+        304,
+        560
+      ],
+      "ms": 110,
+      "sha256": "e8be5be864e5d191c91e5c1dba5c4cdf5d52294d80c651426eeff6d868a45850"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 3,
+      "file": "zichuan-q-b/walk_left/frame_003.png",
+      "alphaBounds": [
+        151,
+        152,
+        339,
+        560
+      ],
+      "ms": 110,
+      "sha256": "66b1b7c30511cdcd18b2bf73c622032327d002a83707c38e8d769a4f0df0b204"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 4,
+      "file": "zichuan-q-b/walk_left/frame_004.png",
+      "alphaBounds": [
+        148,
+        152,
+        344,
+        560
+      ],
+      "ms": 110,
+      "sha256": "a42bb25f1119cc88d9cef1a268a72c031c7edb592798b614c2505b07ba5edc54"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 5,
+      "file": "zichuan-q-b/walk_left/frame_005.png",
+      "alphaBounds": [
+        159,
+        152,
+        323,
+        560
+      ],
+      "ms": 110,
+      "sha256": "2f0f6410459cf653d4e84af594e2472e37715670290d8147ad373078a7dfe882"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 6,
+      "file": "zichuan-q-b/walk_left/frame_006.png",
+      "alphaBounds": [
+        186,
+        152,
+        269,
+        560
+      ],
+      "ms": 110,
+      "sha256": "ed460945ef83ad12a40aa8acb03dd1430bc00b4ab87e41f34532eb5faac02a59"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "left",
+      "order": 7,
+      "file": "zichuan-q-b/walk_left/frame_007.png",
+      "alphaBounds": [
+        176,
+        152,
+        289,
+        560
+      ],
+      "ms": 110,
+      "sha256": "7cc5c098befcb43eeadee2d232da886c7ec091432b752eb90ff1287fcf5db6be"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 0,
+      "file": "zichuan-q-b/walk_right/frame_000.png",
+      "alphaBounds": [
+        179,
+        152,
+        283,
+        560
+      ],
+      "ms": 110,
+      "sha256": "391e881d8e8cfc3da44bd92ef8871eab9d7f788f2bd683fd93512e3ce4cbe1ea"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 1,
+      "file": "zichuan-q-b/walk_right/frame_001.png",
+      "alphaBounds": [
+        173,
+        152,
+        295,
+        560
+      ],
+      "ms": 110,
+      "sha256": "39e34489905e11c4c3a452c765b1ba2bcc39da26691755e5f70f54c0b0c9cb34"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 2,
+      "file": "zichuan-q-b/walk_right/frame_002.png",
+      "alphaBounds": [
+        178,
+        152,
+        285,
+        560
+      ],
+      "ms": 110,
+      "sha256": "061c4b1eec0c4b4a849a33db12318304cac6732cede51fd3123c20f12d7b0f65"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 3,
+      "file": "zichuan-q-b/walk_right/frame_003.png",
+      "alphaBounds": [
+        162,
+        152,
+        317,
+        560
+      ],
+      "ms": 110,
+      "sha256": "2bf49651af311c15ebe2fc03474f32332c66743b19b72d5ee34cc63417d440cc"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 4,
+      "file": "zichuan-q-b/walk_right/frame_004.png",
+      "alphaBounds": [
+        187,
+        152,
+        266,
+        560
+      ],
+      "ms": 110,
+      "sha256": "b3c687c3c7b029bc4c8620f86175709b1fc8b6fae7a1f2a39f43dbcaa6df8f11"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 5,
+      "file": "zichuan-q-b/walk_right/frame_005.png",
+      "alphaBounds": [
+        189,
+        152,
+        262,
+        560
+      ],
+      "ms": 110,
+      "sha256": "8427bcf5dc24bf2f51383e65f3c045acfb2efbaa95907c1dc2d68e0a37283bda"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 6,
+      "file": "zichuan-q-b/walk_right/frame_006.png",
+      "alphaBounds": [
+        189,
+        152,
+        262,
+        560
+      ],
+      "ms": 110,
+      "sha256": "63eaac2383dc46c8a6bb369688f0d5fadf747484790cfd69a566cd7eace7639c"
+    },
+    {
+      "actor": "b",
+      "action": "walk",
+      "direction": "right",
+      "order": 7,
+      "file": "zichuan-q-b/walk_right/frame_007.png",
+      "alphaBounds": [
+        174,
+        152,
+        292,
+        560
+      ],
+      "ms": 110,
+      "sha256": "52fccf17453e5d314f11345bc362b8609ef4cbb42517b74db82b1116f90b5304"
+    }
+  ],
+  "packs": {
+    "a": "app/assets/pets/zichuan-q-a/pack.json",
+    "b": "app/assets/pets/zichuan-q-b/pack.json"
+  },
+  "previews": {
+    "a": [
+      "artwork/pets/zichuan-q/previews/walk-a-left.gif",
+      "artwork/pets/zichuan-q/previews/walk-a-right.gif"
+    ],
+    "b": [
+      "artwork/pets/zichuan-q/previews/walk-b-left.gif",
+      "artwork/pets/zichuan-q/previews/walk-b-right.gif"
+    ]
+  },
+  "warnings": [],
+  "manifest": "app/assets/pets/zichuan-q/manifest.json",
+  "source": {
+    "dir": "artwork/pets/zichuan-q/source/walk-v2/pet_q_assets",
+    "frames": 32
+  },
+  "counts": {
+    "frames": 32,
+    "actors": 2,
+    "errors": 0,
+    "warnings": 0
+  }
+}

@@ -39,10 +39,12 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -473,6 +475,262 @@ def run(map_path: Path = MAP, out_assets: Path = ASSETS, out_previews: Path = PR
     return 0 if not failed else 1
 
 
+# ── 直接导入：已复核的逐帧 PNG（不再裁切 / 不再去背） ────────────────────────
+
+ALPHA_THRESHOLD = 10
+
+
+def alpha_bounds_of(alpha: np.ndarray) -> list[int] | None:
+    ys, xs = np.where(alpha > ALPHA_THRESHOLD)
+    if xs.size == 0:
+        return None
+    return [int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)]
+
+
+def union_of(boxes: list[list[int]]) -> list[int]:
+    """[x, y, w, h] 形式的并集。"""
+    x1 = min(b[0] for b in boxes)
+    y1 = min(b[1] for b in boxes)
+    x2 = max(b[0] + b[2] for b in boxes)
+    y2 = max(b[1] + b[3] for b in boxes)
+    return [x1, y1, x2 - x1, y2 - y1]
+
+
+def stable_hit(union: list[int]) -> dict:
+    """角色级固定命中框：所有帧并集再内缩。发梢摆动不改变触摸区。"""
+    x, y, w, h = union
+    ix = max(1, round(w * 0.06))
+    iy = max(1, round(h * 0.02))
+    return {"x": x + ix, "y": y + iy, "w": w - 2 * ix, "h": h - iy}
+
+
+def checker(size: tuple[int, int], step: int = 12) -> Image.Image:
+    im = Image.new("RGB", size, (236, 236, 236))
+    d = ImageDraw.Draw(im)
+    for y in range(0, size[1], step):
+        for x in range(0, size[0], step):
+            if (x // step + y // step) % 2 == 0:
+                d.rectangle((x, y, x + step - 1, y + step - 1), fill=(214, 214, 214))
+    return im
+
+
+def gif_preview(frames: list[Image.Image], path: Path, ms: int) -> None:
+    """构建后预览：帧像素不动，只铺一层棋盘底说明透明区。"""
+    pal = []
+    for im in frames:
+        bg = checker(im.size)
+        bg.paste(im, (0, 0), im)
+        pal.append(bg.quantize(colors=255, method=Image.Quantize.MEDIANCUT))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pal[0].save(path, save_all=True, append_images=pal[1:], duration=ms, loop=0, disposal=2)
+
+
+def import_walk(src: Path, out_assets: Path, out_previews: Path, report_path: Path) -> int:
+    """把已复核的 walk_left / walk_right 逐帧 PNG 直接接入，不做任何像素变换。"""
+    errors: list[str] = []
+    warnings: list[str] = []
+    groups: dict[tuple[str, str], dict] = {}
+
+    for actor_dir in sorted(p for p in src.glob("character_*") if p.is_dir()):
+        name = actor_dir.name
+        actor = "a" if name.endswith("_a") else ("b" if name.endswith("_b") else None)
+        if actor is None:
+            warnings.append(f"跳过未知目录 {name}")
+            continue
+        for action_dir in sorted(p for p in actor_dir.iterdir() if p.is_dir() and p.name.startswith("walk_")):
+            meta_path = action_dir / "frames.json"
+            where = f"{name}/{action_dir.name}"
+            if not meta_path.is_file():
+                errors.append(f"{where}: 缺 frames.json")
+                continue
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as e:
+                errors.append(f"{where}: frames.json 非法：{e}")
+                continue
+            direction = meta.get("direction")
+            if direction not in ("left", "right"):
+                errors.append(f"{where}: direction 必须是 left/right")
+                continue
+            if action_dir.name != f"walk_{direction}":
+                errors.append(f"{where}: 目录名与 direction={direction} 不一致")
+            if meta.get("action") != action_dir.name:
+                errors.append(f"{where}: action 字段 {meta.get('action')!r} 与目录不符")
+            if meta.get("canvas") != [CANVAS[0], CANVAS[1]]:
+                errors.append(f"{where}: canvas {meta.get('canvas')} != {list(CANVAS)}")
+            anchor = meta.get("anchor") or {}
+            if int(anchor.get("x", -1)) != ANCHOR["x"] or int(anchor.get("baseline_y", -1)) != ANCHOR["baseline"]:
+                errors.append(f"{where}: anchor {anchor} != {ANCHOR}")
+            frame_ms = meta.get("frame_ms")
+            if not isinstance(frame_ms, int) or frame_ms <= 0:
+                errors.append(f"{where}: frame_ms 非法")
+                continue
+
+            frames = meta.get("frames") or []
+            if len(frames) != 8:
+                errors.append(f"{where}: 期望 8 帧，实际 {len(frames)}")
+            entries = []
+            hashes = set()
+            for expect, f in enumerate(frames):
+                if f.get("order") != expect:
+                    errors.append(f"{where}: order 必须 0..7，位置 {expect} 是 {f.get('order')}")
+                p = action_dir / str(f.get("file"))
+                if not p.is_file():
+                    errors.append(f"{where}: 缺文件 {f.get('file')}")
+                    continue
+                if f.get("ms") != frame_ms:
+                    errors.append(f"{where}/{p.name}: ms {f.get('ms')} != frame_ms {frame_ms}")
+                digest = sha256(p)
+                if digest in hashes:
+                    errors.append(f"{where}/{p.name}: 与同组其他帧重复")
+                hashes.add(digest)
+                with Image.open(p) as im:
+                    if im.size != CANVAS or im.mode != "RGBA":
+                        errors.append(f"{where}/{p.name}: {im.size} {im.mode}，要求 {CANVAS} RGBA")
+                    arr = np.array(im.convert("RGBA"))
+                a = arr[:, :, 3]
+                corners = [int(a[0, 0]), int(a[0, -1]), int(a[-1, 0]), int(a[-1, -1])]
+                if any(corners):
+                    errors.append(f"{where}/{p.name}: 四角 Alpha {corners} 不为 0")
+                real = alpha_bounds_of(a)
+                declared = f.get("alphaBounds")
+                if real is None:
+                    errors.append(f"{where}/{p.name}: 全透明")
+                    continue
+                if list(declared or []) != real:
+                    errors.append(f"{where}/{p.name}: alphaBounds {declared} != 实测 {real}")
+                last = int(np.where(a > ALPHA_THRESHOLD)[0].max())
+                if last != ANCHOR["baseline"] - 1:
+                    errors.append(f"{where}/{p.name}: 最后不透明行 {last} != {ANCHOR['baseline'] - 1}")
+                entries.append({
+                    "order": expect, "path": p, "ms": frame_ms,
+                    "alphaBounds": real, "sha256": digest,
+                })
+            if len(entries) == len(frames) and entries:
+                groups[(actor, direction)] = {
+                    "meta": meta, "entries": entries, "dir": action_dir, "where": where,
+                }
+
+    if errors:
+        for e in errors:
+            print(f"ERROR {e}", file=sys.stderr)
+        print(f"校验失败：{len(errors)} 项；未写入任何 assets。", file=sys.stderr)
+        return 2
+
+    # 每人一份 pack：walk_left / walk_right 两个动画；hitBounds 用全部帧并集内缩。
+    manifest: dict = {
+        "schema": 1, "packId": PACK_ID,
+        "canvas": {"w": CANVAS[0], "h": CANVAS[1]},
+        "anchor": dict(ANCHOR),
+        "hitBoundsPolicy": "per-actor union of all imported walk frames, inset 6% horizontally / 2% top; not per-frame",
+        "actors": {},
+    }
+    report: dict = {"mode": "import", "frames": [], "packs": {}, "previews": {}, "warnings": warnings}
+
+    for actor in ("a", "b"):
+        mine = {d: groups[(actor, d)] for d in ("left", "right") if (actor, d) in groups}
+        if not mine:
+            warnings.append(f"{actor}: 没有 walk 数据，跳过")
+            continue
+        actor_id = f"{PACK_ID}-{actor}"
+        actor_dir = out_assets / actor_id
+        if actor_dir.exists():
+            shutil.rmtree(actor_dir)
+        actor_dir.mkdir(parents=True)
+
+        all_boxes = [e["alphaBounds"] for g in mine.values() for e in g["entries"]]
+        union = union_of(all_boxes)
+        hit = stable_hit(union)
+        animations: dict = {}
+        actions_out: dict = {}
+        previews = []
+
+        for direction, g in mine.items():
+            dst = actor_dir / f"walk_{direction}"
+            dst.mkdir(parents=True)
+            sheet = Image.new("RGBA", (CANVAS[0] * len(g["entries"]), CANVAS[1]), (0, 0, 0, 0))
+            frame_entries = []
+            frames_for_gif = []
+            for i, e in enumerate(sorted(g["entries"], key=lambda v: v["order"])):
+                name = f"frame_{i:03d}.png"
+                shutil.copy2(e["path"], dst / name)
+                with Image.open(e["path"]) as im:
+                    frame = im.convert("RGBA")
+                sheet.alpha_composite(frame, (i * CANVAS[0], 0))
+                frames_for_gif.append(frame)
+                frame_entries.append({
+                    "file": f"{actor_id}/walk_{direction}/{name}",
+                    "ms": e["ms"],
+                    "alphaBounds": e["alphaBounds"],
+                })
+            sheet.save(dst / "sheet.png", optimize=True)
+            animations[f"walk_{direction}"] = {
+                "sheet": f"walk_{direction}/sheet.png",
+                "frameW": CANVAS[0], "frameH": CANVAS[1], "cols": len(g["entries"]),
+                "box": {"x": 0, "y": 0, "w": CANVAS[0], "h": CANVAS[1]},
+                "frames": [{"i": i, "ms": e["ms"]} for i, e in enumerate(sorted(g["entries"], key=lambda v: v["order"]))],
+                "loop": True,
+            }
+            actions_out.setdefault("walk", {"loop": True, "directions": {}})["directions"][direction] = {
+                "frameMs": [e["ms"] for e in sorted(g["entries"], key=lambda v: v["order"])],
+                "frames": frame_entries,
+            }
+            gif = out_previews / f"walk-{actor}-{direction}.gif"
+            gif_preview(frames_for_gif, gif, g["entries"][0]["ms"])
+            previews.append(rel(gif))
+            report["frames"].extend({
+                "actor": actor, "action": "walk", "direction": direction,
+                "order": e["order"], "file": f"{actor_id}/walk_{direction}/frame_{e['order']:03d}.png",
+                "alphaBounds": e["alphaBounds"], "ms": e["ms"], "sha256": e["sha256"],
+            } for e in sorted(g["entries"], key=lambda v: v["order"]))
+
+        pack = {
+            "schema": 1, "id": actor_id,
+            "name": f"{'棕发花朵少女' if actor == 'a' else '银蓝星星少女'}（P1 walk 批次）",
+            "author": "知川助手（素材由用户/ChatGPT 提供）",
+            "license": "Proprietary", "pixelArt": False, "scale": 1,
+            "canvas": {"w": CANVAS[0], "h": CANVAS[1]},
+            "anchor": dict(ANCHOR),
+            "contentBox": {"x": union[0], "y": union[1], "w": union[2], "h": union[3]},
+            "hitBoxes": {"wide": hit},
+            "animations": animations,
+            "states": {"walk": ["walk_left"]},
+        }
+        (actor_dir / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        manifest["actors"][actor] = {
+            "name": pack["name"],
+            "hitBounds": hit,
+            "actions": actions_out,
+        }
+        report["packs"][actor] = rel(actor_dir / "pack.json")
+        report["previews"][actor] = previews
+
+    manifest_path = out_assets / PACK_ID / "manifest.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report["manifest"] = rel(manifest_path)
+    report["source"] = {"dir": str(src), "frames": sum(len(g["entries"]) for g in groups.values())}
+    report["counts"] = {
+        "frames": sum(len(g["entries"]) for g in groups.values()),
+        "actors": len(manifest["actors"]),
+        "errors": 0,
+        "warnings": len(warnings),
+    }
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    for actor, data in manifest["actors"].items():
+        hb = data["hitBounds"]
+        print(f"{actor}: hitBounds=({hb['x']},{hb['y']},{hb['w']}x{hb['h']}) "
+              f"actions={list(data['actions'])}")
+    print(f"frames: {report['counts']['frames']}  actors: {report['counts']['actors']}  "
+          f"warnings: {len(warnings)}")
+    for w in warnings:
+        print(f"WARN {w}")
+    print(f"manifest: {manifest_path}")
+    return 0
+
+
 def self_test() -> int:
     import tempfile
 
@@ -524,6 +782,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="只检查 action-map 与原图")
     parser.add_argument("--init-map", action="store_true", help="按原图生成等分候选框")
     parser.add_argument("--self-test", action="store_true", help="合成图自检")
+    parser.add_argument("--import-dir", type=Path, help="直接导入已复核的逐帧 PNG（不再裁切/去背）")
     parser.add_argument("--source", type=Path, help="--init-map 的原图路径")
     parser.add_argument("--cols", type=int, default=4)
     parser.add_argument("--rows", type=int, default=4)
@@ -533,6 +792,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.self_test:
         return self_test()
+    if args.import_dir:
+        return import_walk(args.import_dir, args.out or ASSETS, args.previews or PREVIEWS, REPORT)
     if args.init_map:
         return init_map(args.source or (SOURCE_DIR / "pose-reference.png"), args.cols, args.rows)
     if args.check:

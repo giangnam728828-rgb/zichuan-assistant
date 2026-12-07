@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "zichuan-q-a",
+  "name": "棕发花朵少女（P1 walk 批次）",
+  "author": "知川助手（素材由用户/ChatGPT 提供）",
+  "license": "Proprietary",
+  "pixelArt": false,
+  "scale": 1,
+  "canvas": {
+    "w": 640,
+    "h": 720
+  },
+  "anchor": {
+    "x": 320,
+    "baseline": 712
+  },
+  "contentBox": {
+    "x": 110,
+    "y": 152,
+    "w": 422,
+    "h": 560
+  },
+  "hitBoxes": {
+    "wide": {
+      "x": 135,
+      "y": 163,
+      "w": 372,
+      "h": 549
+    }
+  },
+  "animations": {
+    "walk_left": {
+      "sheet": "walk_left/sheet.png",
+      "frameW": 640,
+      "frameH": 720,
+      "cols": 8,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 720
+      },
+      "frames": [
+        {
+          "i": 0,
+          "ms": 110
+        },
+        {
+          "i": 1,
+          "ms": 110
+        },
+        {
+          "i": 2,
+          "ms": 110
+        },
+        {
+          "i": 3,
+          "ms": 110
+        },
+        {
+          "i": 4,
+          "ms": 110
+        },
+        {
+          "i": 5,
+          "ms": 110
+        },
+        {
+          "i": 6,
+          "ms": 110
+        },
+        {
+          "i": 7,
+          "ms": 110
+        }
+      ],
+      "loop": true
+    },
+    "walk_right": {
+      "sheet": "walk_right/sheet.png",
+      "frameW": 640,
+      "frameH": 720,
+      "cols": 8,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 720
+      },
+      "frames": [
+        {
+          "i": 0,
+          "ms": 110
+        },
+        {
+          "i": 1,
+          "ms": 110
+        },
+        {
+          "i": 2,
+          "ms": 110
+        },
+        {
+          "i": 3,
+          "ms": 110
+        },
+        {
+          "i": 4,
+          "ms": 110
+        },
+        {
+          "i": 5,
+          "ms": 110
+        },
+        {
+          "i": 6,
+          "ms": 110
+        },
+        {
+          "i": 7,
+          "ms": 110
+        }
+      ],
+      "loop": true
+    }
+  },
+  "states": {
+    "walk": [
+      "walk_left"
+    ]
+  }
+}

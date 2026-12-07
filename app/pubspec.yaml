@@ -178,6 +178,13 @@ flutter:
     - assets/pets/zichuan-duo/expressions/
     - assets/pets/zichuan-duo/expressions/a/
     - assets/pets/zichuan-duo/expressions/b/
+    # P1 walk 批次（PET-Q-ASSET-BUILD-1）：A/B 各自左右 8 帧 + native sheet。
+    # 目录条目只收直接文件，walk_left / walk_right 必须分别声明。
+    - assets/pets/zichuan-q/
+    - assets/pets/zichuan-q-a/walk_left/
+    - assets/pets/zichuan-q-a/walk_right/
+    - assets/pets/zichuan-q-b/walk_left/
+    - assets/pets/zichuan-q-b/walk_right/
     # 模型厂商的真实品牌标记（OpenAI / DeepSeek / Gemini / 通义 / 星火…）。
     - assets/brands/
     # Engine-side auth bridge (ChatGPT / Claude sign-in), copied into the guest at

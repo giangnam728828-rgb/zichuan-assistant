@@ -27,6 +27,7 @@ import '../workshop/workshop_screen.dart';
 import 'overlay_settings_tile.dart';
 import 'pet_custom_size.dart';
 import 'pet_picker.dart';
+import 'q_walk_preview_page.dart';
 
 /// 设置 › 宠物: the chosen pet (or 不显示) on the right; opens
 /// [PetSettingsPage].
@@ -171,6 +172,21 @@ class PetSettingsPage extends ConsumerWidget {
               ),
               // App 外显示 (the overlay).
               if (hasOutsideOverlay) const PetOverlaySettingsSection(),
+              // 内部试播：只在 --dart-define=qWalkPreview=true 的包里出现。
+              if (qWalkPreviewEnabled)
+                SettingsSection(
+                  children: [
+                    SettingsTile(
+                      icon: Icons.directions_walk,
+                      title: 'Q 版走路试播（内部）',
+                      subtitle: 'P1 walk 批次：A/B 各左右 8 帧，只验证循环与尺寸',
+                      value: const Text('8 帧 · 110ms'),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const QWalkPreviewPage()),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

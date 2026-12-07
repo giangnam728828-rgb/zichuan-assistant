@@ -1,0 +1,153 @@
+{
+  "character": "character_b",
+  "action": "walk_left",
+  "direction": "left",
+  "loop": true,
+  "frame_ms": 110,
+  "canvas": [
+    640,
+    720
+  ],
+  "anchor": {
+    "x": 320,
+    "baseline_y": 712
+  },
+  "frames": [
+    {
+      "order": 0,
+      "file": "000.png",
+      "ms": 110,
+      "alphaBounds": [
+        185,
+        152,
+        271,
+        560
+      ],
+      "hitBounds": [
+        185,
+        152,
+        271,
+        560
+      ]
+    },
+    {
+      "order": 1,
+      "file": "001.png",
+      "ms": 110,
+      "alphaBounds": [
+        172,
+        152,
+        296,
+        560
+      ],
+      "hitBounds": [
+        172,
+        152,
+        296,
+        560
+      ]
+    },
+    {
+      "order": 2,
+      "file": "002.png",
+      "ms": 110,
+      "alphaBounds": [
+        168,
+        152,
+        304,
+        560
+      ],
+      "hitBounds": [
+        168,
+        152,
+        304,
+        560
+      ]
+    },
+    {
+      "order": 3,
+      "file": "003.png",
+      "ms": 110,
+      "alphaBounds": [
+        151,
+        152,
+        339,
+        560
+      ],
+      "hitBounds": [
+        151,
+        152,
+        339,
+        560
+      ]
+    },
+    {
+      "order": 4,
+      "file": "004.png",
+      "ms": 110,
+      "alphaBounds": [
+        148,
+        152,
+        344,
+        560
+      ],
+      "hitBounds": [
+        148,
+        152,
+        344,
+        560
+      ]
+    },
+    {
+      "order": 5,
+      "file": "005.png",
+      "ms": 110,
+      "alphaBounds": [
+        159,
+        152,
+        323,
+        560
+      ],
+      "hitBounds": [
+        159,
+        152,
+        323,
+        560
+      ]
+    },
+    {
+      "order": 6,
+      "file": "006.png",
+      "ms": 110,
+      "alphaBounds": [
+        186,
+        152,
+        269,
+        560
+      ],
+      "hitBounds": [
+        186,
+        152,
+        269,
+        560
+      ]
+    },
+    {
+      "order": 7,
+      "file": "007.png",
+      "ms": 110,
+      "alphaBounds": [
+        176,
+        152,
+        289,
+        560
+      ],
+      "hitBounds": [
+        176,
+        152,
+        289,
+        560
+      ]
+    }
+  ]
+}
