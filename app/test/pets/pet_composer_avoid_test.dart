@@ -128,6 +128,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 30));
     }
     expect(preview.viewport!.physicalBounds.width, closeTo(844, 0.6), reason: '横屏后按新舞台宽度重建');
+
+    // The row folds away while a reply generates: its keep-outs go with it.
+    final harness = tester.state<_PluginRowHarnessState>(find.byType(_PluginRowHarness));
+    harness.setVisible(false);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(registry.avoids(stageBox), isEmpty, reason: '插件行收起后不再留禁区');
+    harness.setVisible(true);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(registry.avoids(stageBox).length, greaterThanOrEqualTo(3), reason: '展开后重新登记');
   });
 }
 
@@ -146,6 +159,9 @@ class _PluginRowHarness extends StatefulWidget {
 
 class _PluginRowHarnessState extends State<_PluginRowHarness> {
   var taps = 0;
+  var visible = true;
+
+  void setVisible(bool value) => setState(() => visible = value);
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +177,7 @@ class _PluginRowHarnessState extends State<_PluginRowHarness> {
                 children: [
                   NativeComposerBar(
                     sessionId: 's1',
-                    visible: true,
+                    visible: visible,
                     leading: GestureDetector(
                       key: const ValueKey('avoid-leading'),
                       behavior: HitTestBehavior.opaque,

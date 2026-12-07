@@ -128,7 +128,7 @@ class _NativeComposerBarState extends ConsumerState<NativeComposerBar> {
                 // capsules (never on them); not while the row sinks.
                 kind: PerchKind.plugin,
                 active: open,
-                child: _Row(leading: _lastLeading, items: _last, strip: strip),
+                child: _Row(open: open, leading: _lastLeading, items: _last, strip: strip),
               ),
       ),
     );
@@ -137,8 +137,11 @@ class _NativeComposerBarState extends ConsumerState<NativeComposerBar> {
 
 /// The row itself: pills, the scrolling capsules, the status chip.
 class _Row extends StatelessWidget {
-  const _Row({required this.leading, required this.items, required this.strip});
+  const _Row({required this.open, required this.leading, required this.items, required this.strip});
 
+  /// False while the row sinks (a reply is generating): its controls are not
+  /// on screen and must not keep blocking the pet.
+  final bool open;
   final Widget? leading;
   final List<CapsuleItem> items;
   final Widget? strip;
@@ -158,7 +161,7 @@ class _Row extends StatelessWidget {
               if (leading != null) ...[
                 // PET-CHAT-UX-1：左侧插件入口的真实点击面登记为禁区，
                 // 角色不得站在它上面（只登记按钮本身，不扩到整行）。
-                PetAvoid(child: leading),
+                PetAvoid(active: open, child: leading),
                 if (items.isNotEmpty || strip != null) const SizedBox(width: PluginBarMetrics.gap),
               ],
               // The band reaches 12 past its own edge (a capsule slides out
@@ -170,11 +173,12 @@ class _Row extends StatelessWidget {
                 Expanded(
                   // 可横向滚动的胶囊带：整条都是真实点击/拖拽面，不能只量
                   // 可见文字。角色必须让开这一条。
-                  child: PetAvoid(child: ComposerCapsuleRow(items: items)),
+                  child: PetAvoid(active: open, child: ComposerCapsuleRow(items: items)),
                 ),
               if (strip != null) ...[
                 if (items.isNotEmpty) const SizedBox(width: CapsuleMetrics.gap + 8),
                 PetAvoid(
+                  active: open,
                   child: ConstrainedBox(
                     // A hard share of the row: the chip's text changes on its
                     // own clock, the capsules' place must not. Alone in the row
