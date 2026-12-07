@@ -96,7 +96,7 @@ void main() {
     final minVisibleTop = [
       for (final id in ExpressionActorId.values) preview.visibleRectOf(id)!.top,
     ].reduce((a, b) => a < b ? a : b);
-    expect(preview.lastHeadroom, closeTo(composer.top - minVisibleTop + 10, 0.6));
+    expect(preview.lastHeadroom, closeTo(leading.top - minVisibleTop + 10, 0.6));
     expect(preview.lastHeadroom, greaterThan(70), reason: '抬到插件行上方后，列表要为整段高度让位');
 
     // The left plugin entry is reachable: the pet's transparent canvas is not

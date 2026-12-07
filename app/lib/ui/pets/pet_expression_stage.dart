@@ -437,7 +437,11 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
   /// list viewport's bottom), not from the perch: when the busts step up above
   /// a plugin row, that lift is part of the reserved room.
   double _headroomFor(PerchSpot spot, ({Offset a, Offset b}) floor, PetPrefs prefs) {
-    final composerTop = _composerTop(spot);
+    // The message viewport ends at the TOP of the whole bottom chrome, not at
+    // the composer card: an open plugin row lifts that edge by its own height.
+    // Using the composer's top here would reserve an extra 36dp of blank under
+    // every reply whenever plugins are present.
+    final listBottom = _listBottom(spot);
     var visibleTop = double.infinity;
     for (final id in ExpressionActorId.values) {
       final e = widget.manifest.actor(id).expressions.first;
@@ -447,18 +451,19 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
       visibleTop = math.min(visibleTop, top);
     }
     if (!visibleTop.isFinite) return 0;
-    return math.max(0, composerTop - visibleTop + _messageGap);
+    return math.max(0, listBottom - visibleTop + _messageGap);
   }
 
-  double _composerTop(PerchSpot fallback) {
+  /// Top edge of the bottom chrome stack in stage coordinates (composer, an
+  /// open plugin row, the activity strip, the dock, a banner).
+  double _listBottom(PerchSpot fallback) {
     final stage = context.findRenderObject();
     if (stage is RenderBox && stage.attached && stage.hasSize) {
-      PerchSpot? best;
+      double? top;
       for (final s in widget.registry.spots(stage)) {
-        if (s.kind != PerchKind.composer) continue;
-        if (best == null || s.rect.top > best.rect.top) best = s;
+        if (top == null || s.rect.top < top) top = s.rect.top;
       }
-      if (best != null) return best.rect.top;
+      if (top != null) return top;
     }
     return fallback.rect.top;
   }
