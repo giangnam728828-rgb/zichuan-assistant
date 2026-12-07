@@ -19,6 +19,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -107,6 +108,13 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
   bool _publishScheduled = false;
   bool _registryRebuildScheduled = false;
   ({bool shown, PerchKind? kind, double headroom})? _pendingPublish;
+
+  // ONE transaction at a time. A second pointer's start is refused by the
+  // runtime (`DragRejectedAlreadyDragging`) and never touches these fields.
+  DragToken? _dragToken;
+  ExpressionActorId? _dragActor;
+  Offset? _grabOffset;
+  Offset? _lastDragSurface;
 
   /// Current表情（测试）：`a:neutral_01`。
   @visibleForTesting
@@ -215,6 +223,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     final active = mounted && _appVisible && _ticking;
     _engine.setActive(active);
     if (!active) {
+      _clearDrag(cancel: true);
       if (_runtime.isRunning) _runtime.stop();
     } else {
       _onController();
@@ -251,6 +260,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     if (_disposed || !mounted) return;
     final vp = widget.controller.viewport;
     if (vp == null || widget.controller.mode != MascotStageMode.duoReady) {
+      _clearDrag(cancel: true);
       _runtime.bindViewport(null);
       if (_runtime.isRunning) _runtime.stop();
       _boundViewport = null;
@@ -282,6 +292,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
     // a state that is being disposed must not call setState.
     widget.controller.removeListener(_onController);
     _runtime.removeListener(_onSnapshot);
+    _clearDrag(cancel: true);
     widget.registry.removeListener(_onRegistry);
     WidgetsBinding.instance.removeObserver(this);
     if (_runtime.isRunning) _runtime.stop();
@@ -452,12 +463,23 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
           link: spot.link,
           showWhenUnlinked: false,
           offset: Offset(left - spot.rect.left, top - spot.rect.top),
-          child: GestureDetector(
+          child: MediaQuery(
+            // A drag starts after 6dp (the default slop is far more).
+            data: MediaQuery.of(context).copyWith(
+              gestureSettings: const DeviceGestureSettings(touchSlop: 3),
+            ),
+            child: GestureDetector(
+              // The pet follows the finger from where it went down.
+              dragStartBehavior: DragStartBehavior.down,
               onTap: () {
                 HapticFeedback.selectionClick();
                 _engine.tap(id);
               },
               onLongPress: _menu,
+              onPanStart: (d) => _startDrag(id, d),
+              onPanUpdate: (d) => _updateDrag(id, d),
+              onPanEnd: (_) => _endDrag(id),
+              onPanCancel: () => _cancelDrag(id),
               child: _HitRect(
                 rect: localHit,
                 child: RepaintBoundary(
@@ -486,6 +508,7 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
                   ),
                 ),
               ),
+            ),
           ),
         );
       },
@@ -502,6 +525,69 @@ class PetExpressionDuoPreviewState extends ConsumerState<PetExpressionDuoPreview
       expression.alphaBounds[2] / ow * rect.width,
       expression.alphaBounds[3] / oh * rect.height,
     );
+  }
+
+  // ── drag (surface px in; grab offset preserved) ────────────────────────────
+
+  Offset? _stagePoint(Offset global) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached) return null;
+    return box.globalToLocal(global);
+  }
+
+  void _startDrag(ExpressionActorId id, DragStartDetails details) {
+    if (_dragToken != null) return; // one transaction only
+    final foot = _feet[id];
+    final p = _stagePoint(details.globalPosition);
+    if (foot == null || p == null) return;
+    final result = _runtime.handleDragStart(_idOf(id));
+    if (result is! DragStarted) return;
+    _dragToken = result.token;
+    _dragActor = id;
+    // Grab offset, never the raw pointer: a finger on the hair/shoulder must
+    // keep that exact point under it, and the first update must not teleport.
+    _grabOffset = p - foot;
+    _lastDragSurface = foot;
+    widget.controller.scheduleSample();
+  }
+
+  void _updateDrag(ExpressionActorId id, DragUpdateDetails details) {
+    final token = _dragToken;
+    if (token == null || _dragActor != id) return;
+    final p = _stagePoint(details.globalPosition);
+    final grab = _grabOffset;
+    if (p == null || grab == null) return;
+    final desired = p - grab;
+    _lastDragSurface = desired;
+    _runtime.handleDragUpdate(token, desired);
+  }
+
+  void _endDrag(ExpressionActorId id) {
+    final token = _dragToken;
+    if (token == null || _dragActor != id) return;
+    final surface = _lastDragSurface;
+    _clearDrag();
+    if (surface != null) {
+      _runtime.handleDragEnd(token, surface);
+    } else {
+      _runtime.handleDragCancel(token);
+    }
+  }
+
+  void _cancelDrag(ExpressionActorId id) {
+    if (_dragActor != id) return;
+    _clearDrag(cancel: true);
+  }
+
+  /// Drops the transaction. With [cancel], the runtime rolls it back; without,
+  /// the caller is about to call `handleDragEnd` with the saved point.
+  void _clearDrag({bool cancel = false}) {
+    final token = _dragToken;
+    _dragToken = null;
+    _dragActor = null;
+    _grabOffset = null;
+    _lastDragSurface = null;
+    if (cancel && token != null) _runtime.handleDragCancel(token);
   }
 
   /// 双人场景：一次性播放，或 sleeping 的持续睡姿。
