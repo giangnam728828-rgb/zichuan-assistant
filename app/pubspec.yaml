@@ -181,6 +181,9 @@ flutter:
     # P1 walk 批次（PET-Q-ASSET-BUILD-1）：A/B 各自左右 8 帧 + native sheet。
     # 目录条目只收直接文件，walk_left / walk_right 必须分别声明。
     - assets/pets/zichuan-q/
+    # pack.json 与 native sheet（walk_left.png / walk_right.png）在包根。
+    - assets/pets/zichuan-q-a/
+    - assets/pets/zichuan-q-b/
     - assets/pets/zichuan-q-a/walk_left/
     - assets/pets/zichuan-q-a/walk_right/
     - assets/pets/zichuan-q-b/walk_left/
