@@ -262,6 +262,24 @@ jobs:
         python3 -m pip install --quiet --break-system-packages pillow numpy
         python3 tooling/pets/q_action_pipeline.py --self-test
 
+    - name: Q P2 asset verification and tests
+      # 167 帧正式资源是硬门槛：manifest 结构、XYWH alphaBounds、PNG 尺寸/RGBA/
+      # 透明边界、idle_blink 非循环、turn 方向、hitBounds、walk-v2 冻结哈希、
+      # walk-v3 与 walk-v2 关系、pubspec 目录声明。失败就是失败，不 continue-on-error。
+      timeout-minutes: 15
+      run: |
+        python3 -m pip install --quiet --break-system-packages pillow numpy
+        python3 tooling/pets/q_action_pipeline.py --verify-p2
+        python3 -m unittest tooling/pets/test_q_p2_assets.py -v
+
+    - name: Q P2 manifest and controller tests
+      # 独立跑一次，避免依赖 test/pets/*_test.dart 的批量 glob；同样不进
+      # continue-on-error。manifest 只读，不需要渲染字体。
+      timeout-minutes: 15
+      working-directory: app
+      run: |
+        flutter test test/pets/q_p2_asset_test.dart test/pets/q_sequence_animation_test.dart --reporter expanded
+
     - name: Q walk preview widget test
       # Separate from the 690-test batch: Image.asset pulls the 32 imported
       # frames in, and one asset-heavy isolate next to 50 others timed the

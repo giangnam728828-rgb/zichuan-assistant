@@ -1,0 +1,417 @@
+{
+  "schema": 1,
+  "mode": "import-p2",
+  "version": "p2-2026-12-09-final-cleanup-1",
+  "source": "zhichuan_AB_Q_assets_joint_handoff_2026-12-08/2026-12-09_P2补齐与收尾/pet_q_assets",
+  "sourcePackage": {
+    "name": "01 主交接包（zhichuan_AB_Q_assets_joint_handoff_2026-12-08）",
+    "role": "正式动画 PNG、frames.json、验收报告",
+    "imported": true
+  },
+  "referencePackages": [
+    {
+      "name": "02 高保真细节参考包",
+      "role": "外观/服饰/发饰/鞋子细节核对",
+      "imported": false
+    },
+    {
+      "name": "03 精选参考包",
+      "role": "姿势与视觉效果参考",
+      "imported": false
+    }
+  ],
+  "counts": {
+    "frames": 167,
+    "actors": 2,
+    "actionGroups": 34
+  },
+  "actors": {
+    "a": {
+      "sourceDir": "character_a",
+      "frames": 84,
+      "actions": {
+        "drag_land": {
+          "front": {
+            "frames": 3,
+            "ms": 150,
+            "loop": false,
+            "sourceDir": "character_a/drag_land"
+          }
+        },
+        "drag_lift": {
+          "front": {
+            "frames": 3,
+            "ms": 150,
+            "loop": false,
+            "sourceDir": "character_a/drag_lift"
+          }
+        },
+        "idle_blink": {
+          "front": {
+            "frames": 3,
+            "ms": 100,
+            "loop": false,
+            "sourceDir": "character_a/idle_blink"
+          }
+        },
+        "idle_breathe": {
+          "front": {
+            "frames": 4,
+            "ms": 200,
+            "loop": true,
+            "sourceDir": "character_a/idle_breathe"
+          }
+        },
+        "start_walk": {
+          "left": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_a/start_walk/left"
+          },
+          "right": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_a/start_walk/right"
+          }
+        },
+        "stop_walk": {
+          "left": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_a/stop_walk/left"
+          },
+          "right": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_a/stop_walk/right"
+          }
+        },
+        "tap": {
+          "front": {
+            "frames": 3,
+            "ms": 130,
+            "loop": false,
+            "sourceDir": "character_a/tap"
+          }
+        },
+        "touch": {
+          "front": {
+            "frames": 3,
+            "ms": 130,
+            "loop": false,
+            "sourceDir": "character_a/touch"
+          }
+        },
+        "turn": {
+          "front_left": {
+            "frames": 6,
+            "ms": 120,
+            "loop": false,
+            "sourceDir": "character_a/turn/front_left"
+          },
+          "front_right": {
+            "frames": 6,
+            "ms": 120,
+            "loop": false,
+            "sourceDir": "character_a/turn/front_right"
+          }
+        },
+        "walk": {
+          "left": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_a/walk_left"
+          },
+          "right": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_a/walk_right"
+          }
+        },
+        "walk_v3": {
+          "left": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_a/walk_v3/left"
+          },
+          "right": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_a/walk_v3/right"
+          }
+        },
+        "wave": {
+          "front": {
+            "frames": 5,
+            "ms": 150,
+            "loop": false,
+            "sourceDir": "character_a/wave"
+          }
+        }
+      }
+    },
+    "b": {
+      "sourceDir": "character_b",
+      "frames": 83,
+      "actions": {
+        "drag_land": {
+          "front": {
+            "frames": 3,
+            "ms": 150,
+            "loop": false,
+            "sourceDir": "character_b/drag_land"
+          }
+        },
+        "drag_lift": {
+          "front": {
+            "frames": 3,
+            "ms": 150,
+            "loop": false,
+            "sourceDir": "character_b/drag_lift"
+          }
+        },
+        "idle_blink": {
+          "front": {
+            "frames": 3,
+            "ms": 100,
+            "loop": false,
+            "sourceDir": "character_b/idle_blink"
+          }
+        },
+        "idle_breathe": {
+          "front": {
+            "frames": 4,
+            "ms": 200,
+            "loop": true,
+            "sourceDir": "character_b/idle_breathe"
+          }
+        },
+        "start_walk": {
+          "left": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_b/start_walk/left"
+          },
+          "right": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_b/start_walk/right"
+          }
+        },
+        "stop_walk": {
+          "left": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_b/stop_walk/left"
+          },
+          "right": {
+            "frames": 4,
+            "ms": 110,
+            "loop": false,
+            "sourceDir": "character_b/stop_walk/right"
+          }
+        },
+        "tap": {
+          "front": {
+            "frames": 3,
+            "ms": 130,
+            "loop": false,
+            "sourceDir": "character_b/tap"
+          }
+        },
+        "touch": {
+          "front": {
+            "frames": 3,
+            "ms": 130,
+            "loop": false,
+            "sourceDir": "character_b/touch"
+          }
+        },
+        "turn": {
+          "front_left": {
+            "frames": 6,
+            "ms": 120,
+            "loop": false,
+            "sourceDir": "character_b/turn/front_left"
+          },
+          "front_right": {
+            "frames": 6,
+            "ms": 120,
+            "loop": false,
+            "sourceDir": "character_b/turn/front_right"
+          }
+        },
+        "walk": {
+          "left": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_b/walk_left"
+          },
+          "right": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_b/walk_right"
+          }
+        },
+        "walk_v3": {
+          "left": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_b/walk_v3/left"
+          },
+          "right": {
+            "frames": 8,
+            "ms": 110,
+            "loop": true,
+            "sourceDir": "character_b/walk_v3/right"
+          }
+        },
+        "wave": {
+          "front": {
+            "frames": 4,
+            "ms": 150,
+            "loop": false,
+            "sourceDir": "character_b/wave"
+          }
+        }
+      }
+    }
+  },
+  "alphaBounds": {
+    "convention": "XYWH [x, y, w, h]; measured from alpha > 0; LTRB inputs converted, never mixed",
+    "declaredMismatches": [
+      {
+        "actor": "a",
+        "action": "walk",
+        "direction": "right",
+        "order": 0,
+        "file": "000.png",
+        "declared": [
+          137,
+          152,
+          368,
+          560
+        ],
+        "measured": [
+          136,
+          152,
+          369,
+          560
+        ],
+        "declaredFormat": "xywh",
+        "note": "冻结 walk-v2 的 frames.json 按更严阈值计算，声明比实测窄 1–2px；原始 PNG 未改动"
+      },
+      {
+        "actor": "a",
+        "action": "walk",
+        "direction": "right",
+        "order": 5,
+        "file": "005.png",
+        "declared": [
+          143,
+          152,
+          355,
+          560
+        ],
+        "measured": [
+          142,
+          152,
+          356,
+          560
+        ],
+        "declaredFormat": "xywh",
+        "note": "冻结 walk-v2 的 frames.json 按更严阈值计算，声明比实测窄 1–2px；原始 PNG 未改动"
+      },
+      {
+        "actor": "a",
+        "action": "walk",
+        "direction": "right",
+        "order": 6,
+        "file": "006.png",
+        "declared": [
+          120,
+          152,
+          401,
+          560
+        ],
+        "measured": [
+          119,
+          152,
+          402,
+          560
+        ],
+        "declaredFormat": "xywh",
+        "note": "冻结 walk-v2 的 frames.json 按更严阈值计算，声明比实测窄 1–2px；原始 PNG 未改动"
+      },
+      {
+        "actor": "a",
+        "action": "walk",
+        "direction": "right",
+        "order": 7,
+        "file": "007.png",
+        "declared": [
+          110,
+          152,
+          422,
+          560
+        ],
+        "measured": [
+          108,
+          152,
+          424,
+          560
+        ],
+        "declaredFormat": "xywh",
+        "note": "冻结 walk-v2 的 frames.json 按更严阈值计算，声明比实测窄 1–2px；原始 PNG 未改动"
+      }
+    ]
+  },
+  "walkV2": {
+    "frames": 32,
+    "note": "repo walk_left/walk_right verified against source SHA256; never overwritten"
+  },
+  "walkV3": {
+    "identityToWalkV2": {
+      "a": [
+        {
+          "direction": "left",
+          "identical": 0,
+          "total": 8
+        },
+        {
+          "direction": "right",
+          "identical": 0,
+          "total": 8
+        }
+      ],
+      "b": [
+        {
+          "direction": "left",
+          "identical": 8,
+          "total": 8
+        },
+        {
+          "direction": "right",
+          "identical": 8,
+          "total": 8
+        }
+      ]
+    },
+    "note": "A changed boots (0/16 identical); B is byte-identical to walk-v2 (16/16)"
+  },
+  "warnings": []
+}

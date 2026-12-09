@@ -37,8 +37,9 @@ void main() {
         expect(clip.frames.first.asset, startsWith('assets/pets/zichuan-q-${actor.name}/walk_${facing.name}/frame_000'));
       }
     }
-    expect(library.hitBoundsOf(MascotActorId.a), [135, 163, 372, 549]);
-    expect(library.hitBoundsOf(MascotActorId.b), [169, 163, 302, 549]);
+    // P2：hitBounds 改为按正式 idle 帧并集计算，不再用 walk 帧并集。
+    expect(library.hitBoundsOf(MascotActorId.a), [174, 151, 293, 561]);
+    expect(library.hitBoundsOf(MascotActorId.b), [221, 151, 198, 561]);
     expect(library.canvas, (w: 640, h: 720));
     expect(library.anchor, (x: 320, baseline: 712));
   });

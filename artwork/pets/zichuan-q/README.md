@@ -35,6 +35,14 @@ python3 tooling/pets/q_action_pipeline.py
 
 # 合成图自检（CI 用，不产出角色素材）
 python3 tooling/pets/q_action_pipeline.py --self-test
+
+# P2 正式动作包：导入 167 帧 / 34 个动作组（walk-v2 只校验，不重写）
+python3 tooling/pets/q_action_pipeline.py --import-p2 \
+    <交接包>/2026-12-09_P2补齐与收尾/pet_q_assets
+
+# 校验已提交的 P2 资源（manifest / 像素 / 冻结哈希 / pubspec）
+python3 tooling/pets/q_action_pipeline.py --verify-p2
+python3 -m unittest tooling/pets/test_q_p2_assets.py -v
 ```
 
 ## action-map.json

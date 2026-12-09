@@ -188,6 +188,38 @@ flutter:
     - assets/pets/zichuan-q-a/walk_right/
     - assets/pets/zichuan-q-b/walk_left/
     - assets/pets/zichuan-q-b/walk_right/
+    # P2 正式动作包（2026-12-09 FINAL-CLEANUP-1）：全部动作/方向的逐帧 PNG。
+    # Flutter 目录条目不递归，下面每个 action/<direction>/ 都必须单独声明。
+    - assets/pets/zichuan-q-a/drag_land/front/
+    - assets/pets/zichuan-q-a/drag_lift/front/
+    - assets/pets/zichuan-q-a/idle_blink/front/
+    - assets/pets/zichuan-q-a/idle_breathe/front/
+    - assets/pets/zichuan-q-a/start_walk/left/
+    - assets/pets/zichuan-q-a/start_walk/right/
+    - assets/pets/zichuan-q-a/stop_walk/left/
+    - assets/pets/zichuan-q-a/stop_walk/right/
+    - assets/pets/zichuan-q-a/tap/front/
+    - assets/pets/zichuan-q-a/touch/front/
+    - assets/pets/zichuan-q-a/turn/front_left/
+    - assets/pets/zichuan-q-a/turn/front_right/
+    - assets/pets/zichuan-q-a/walk_v3/left/
+    - assets/pets/zichuan-q-a/walk_v3/right/
+    - assets/pets/zichuan-q-a/wave/front/
+    - assets/pets/zichuan-q-b/drag_land/front/
+    - assets/pets/zichuan-q-b/drag_lift/front/
+    - assets/pets/zichuan-q-b/idle_blink/front/
+    - assets/pets/zichuan-q-b/idle_breathe/front/
+    - assets/pets/zichuan-q-b/start_walk/left/
+    - assets/pets/zichuan-q-b/start_walk/right/
+    - assets/pets/zichuan-q-b/stop_walk/left/
+    - assets/pets/zichuan-q-b/stop_walk/right/
+    - assets/pets/zichuan-q-b/tap/front/
+    - assets/pets/zichuan-q-b/touch/front/
+    - assets/pets/zichuan-q-b/turn/front_left/
+    - assets/pets/zichuan-q-b/turn/front_right/
+    - assets/pets/zichuan-q-b/walk_v3/left/
+    - assets/pets/zichuan-q-b/walk_v3/right/
+    - assets/pets/zichuan-q-b/wave/front/
     # 模型厂商的真实品牌标记（OpenAI / DeepSeek / Gemini / 通义 / 星火…）。
     - assets/brands/
     # Engine-side auth bridge (ChatGPT / Claude sign-in), copied into the guest at

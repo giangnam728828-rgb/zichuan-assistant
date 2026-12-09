@@ -114,3 +114,71 @@ app/assets/pets/zichuan-q-b/pack.json        # native PetPack，B 的角色
 `pack.json` 的 `animations` 以动作名为 key；`states` 先映射 `idle / walk / greet / react-drag`，其余在 P4 动画控制器里接。
 
 构建命令与 `action-map.json` 格式见 `artwork/pets/zichuan-q/README.md`。
+
+---
+
+## 8. P2 正式动作包（2026-12-09 FINAL-CLEANUP-1）
+
+P2 接入以主交接包 `2026-12-09_P2补齐与收尾/pet_q_assets/` 为准，**原 PNG 逐字节复制**，
+不裁切、不去背、不缩放、不镜像。`--import-p2` 只写新动作目录；冻结的 walk-v2 只校验
+SHA256，目录和文件都不重写。
+
+### 8.1 导入与校验
+
+```bash
+# 导入全部角色/动作/方向（167 帧，34 个动作组）
+python3 tooling/pets/q_action_pipeline.py --import-p2 \
+    <交接包>/2026-12-09_P2补齐与收尾/pet_q_assets
+
+# 已提交资源的结构 + 像素 + 冻结哈希 + pubspec 声明校验（CI 用，不需要源包）
+python3 tooling/pets/q_action_pipeline.py --verify-p2
+python3 -m unittest tooling/pets/test_q_p2_assets.py -v
+```
+
+导入产物：
+
+| 路径 | 内容 |
+| --- | --- |
+| `app/assets/pets/zichuan-q/manifest.json` | schema 2，A/B 全部动作/方向/帧 |
+| `app/assets/pets/zichuan-q-a/<action>/<direction>/frame_*.png` | A 的新动作逐帧 |
+| `app/assets/pets/zichuan-q-b/<action>/<direction>/frame_*.png` | B 的新动作逐帧 |
+| `app/assets/pets/zichuan-q-a/walk_left|right/` | 冻结 walk-v2，未改动 |
+| `artwork/pets/zichuan-q/p2-import-report.json` | 导入证据、walk-v3 关系、alphaBounds 口径差异 |
+| `tooling/pets/fixtures/p2_asset_baseline.json` | 167 帧官方 SHA256 基线 |
+
+### 8.2 Manifest 约定
+
+- `schema: 2`，`version: p2-2026-12-09-final-cleanup-1`；
+- `alphaBounds` 统一为 **`[x, y, w, h]`（XYWH，像素，原点左上）**。交接包里新动作的
+  `alphaBounds` 是 LTRB、另有 `alphaBounds_xywh`；冻结 walk-v2 只有 `alphaBounds` 且本身
+  就是 XYWH。导入工具按实测包围盒判定唯一解释，最终 manifest 不混用两种格式。
+- `alphaBounds` 按 `alpha > 0` 实测；4 帧冻结 walk-v2 的 frames.json 声明比实测窄 1–2px，
+  属历史阈值口径差异，已在报告 `alphaBounds.declaredMismatches` 记录，PNG 未改。
+- 每帧记录 `order / file / ms / alphaBounds / sha256`；动作记录 `loop` 与 `directions`。
+- `hitBounds` 按 **idle_breathe + idle_blink 的 front 帧并集**内缩（横向 6%、顶部 2%），
+  不再使用 walk 帧并集。A = `{174,151,293,561}`，B = `{221,151,198,561}`。
+
+### 8.3 动作组与方向
+
+| action | 方向 | 帧数 | ms | 循环 |
+| --- | --- | ---: | ---: | --- |
+| `idle_breathe` | front | 4 | 200 | 是 |
+| `idle_blink` | front | 3 | 100 | **否（oneShot）** |
+| `start_walk` | left / right | 4 / 4 | 110 | 否 |
+| `stop_walk` | left / right | 4 / 4 | 110 | 否 |
+| `walk`（冻结 walk-v2） | left / right | 8 / 8 | 110 | 是 |
+| `walk_v3`（运行时候选） | left / right | 8 / 8 | 110 | 是 |
+| `turn` | front_left / front_right | 6 / 6 | 120 | 否 |
+| `tap` | front | 3 | 130 | 否 |
+| `wave` | front | A 5 / B 4 | 150 | 否 |
+| `touch` | front | 3 | 130 | 否 |
+| `drag_lift` | front | 3 | 150 | 否 |
+| `drag_land` | front | 3 | 150 | 否 |
+
+`walk_v3` 关系：A 的靴子已更新，与 walk-v2 0/16 字节相同；B 与 walk-v2 16/16 逐字节一致
+（仅补齐规格元数据）。`walk` 保留指向冻结 v2；`walk_v3` 标记 `runtimeCandidate: true`、
+`replaces: "walk"`，P4 接入时再切换，不在本轮改控制器映射。
+
+`turn` 的方向是 `front_left` / `front_right`，当前 `MascotFacing` 只有 `left/right`，
+无法表达“正面 → 左/右”的过渡方向。Manifest 保留准确方向，运行时接入前必须补方向映射，
+**不得**把 front_left 硬塞成 left 或丢弃方向字段。
