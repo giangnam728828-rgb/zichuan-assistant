@@ -21,7 +21,54 @@ on:
         default: false
 
 jobs:
+  # P2 资源门禁与 Android 构建解耦：这些检查只需要 Python + Flutter，
+  # 不依赖 runtime/NDK/APK。放在独立 job 里，避免被 runtime 下载镜像的
+  # 外部故障拖住；build 以它为前置门禁。
+  p2-assets:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: '3.50.1'
+        cache: true
+
+    - name: Q action pipeline self-test
+      # P2 工具链：用合成图跑裁切、去背、640×720 归一化、manifest/pack 生成。
+      # 不读取也不产出任何角色素材；真实素材需要人工 reviewed=true 才会构建。
+      timeout-minutes: 10
+      run: |
+        python3 -m pip install --quiet --break-system-packages pillow numpy
+        python3 tooling/pets/q_action_pipeline.py --self-test
+
+    - name: Q P2 asset verification and tests
+      # 167 帧正式资源是硬门槛：manifest 结构、XYWH alphaBounds、PNG 尺寸/RGBA/
+      # 透明边界、idle_blink 非循环、turn 方向、hitBounds、walk-v2 冻结哈希、
+      # walk-v3 与 walk-v2 关系、pubspec 目录声明。失败就是失败，不 continue-on-error。
+      timeout-minutes: 15
+      run: |
+        python3 -m pip install --quiet --break-system-packages pillow numpy
+        python3 tooling/pets/q_action_pipeline.py --verify-p2
+        python3 -m unittest tooling/pets/test_q_p2_assets.py -v
+
+    - name: Q P2 manifest and controller tests
+      # test/flutter_test_config.dart 对每个测试文件都强制加载 NotoSansCJK-Light，
+      # 所以这里和 build job 的宠物测试一样先装字体。
+      timeout-minutes: 15
+      working-directory: app
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
+        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test \
+          test/pets/q_p2_asset_test.dart test/pets/q_sequence_animation_test.dart --reporter expanded
+
   build:
+    needs: p2-assets
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -253,37 +300,6 @@ jobs:
         # run it alone below so one asset-heavy isolate cannot starve the batch.
         files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart' | grep -v 'q_walk_preview_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
-
-    - name: Q action pipeline self-test
-      # P2 工具链：用合成图跑裁切、去背、640×720 归一化、manifest/pack 生成。
-      # 不读取也不产出任何角色素材；真实素材需要人工 reviewed=true 才会构建。
-      timeout-minutes: 10
-      run: |
-        python3 -m pip install --quiet --break-system-packages pillow numpy
-        python3 tooling/pets/q_action_pipeline.py --self-test
-
-    - name: Q P2 asset verification and tests
-      # 167 帧正式资源是硬门槛：manifest 结构、XYWH alphaBounds、PNG 尺寸/RGBA/
-      # 透明边界、idle_blink 非循环、turn 方向、hitBounds、walk-v2 冻结哈希、
-      # walk-v3 与 walk-v2 关系、pubspec 目录声明。失败就是失败，不 continue-on-error。
-      timeout-minutes: 15
-      run: |
-        python3 -m pip install --quiet --break-system-packages pillow numpy
-        python3 tooling/pets/q_action_pipeline.py --verify-p2
-        python3 -m unittest tooling/pets/test_q_p2_assets.py -v
-
-    - name: Q P2 manifest and controller tests
-      # 独立跑一次，避免依赖 test/pets/*_test.dart 的批量 glob；同样不进
-      # continue-on-error。test/flutter_test_config.dart 对每个测试文件都强制
-      # 加载 NotoSansCJK-Light，所以这里和批量步骤一样先装字体。
-      timeout-minutes: 15
-      working-directory: app
-      run: |
-        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
-        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
-        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test \
-          test/pets/q_p2_asset_test.dart test/pets/q_sequence_animation_test.dart --reporter expanded
 
     - name: Q walk preview widget test
       # Separate from the 690-test batch: Image.asset pulls the 32 imported
