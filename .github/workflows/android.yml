@@ -274,11 +274,16 @@ jobs:
 
     - name: Q P2 manifest and controller tests
       # 独立跑一次，避免依赖 test/pets/*_test.dart 的批量 glob；同样不进
-      # continue-on-error。manifest 只读，不需要渲染字体。
+      # continue-on-error。test/flutter_test_config.dart 对每个测试文件都强制
+      # 加载 NotoSansCJK-Light，所以这里和批量步骤一样先装字体。
       timeout-minutes: 15
       working-directory: app
       run: |
-        flutter test test/pets/q_p2_asset_test.dart test/pets/q_sequence_animation_test.dart --reporter expanded
+        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
+        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test \
+          test/pets/q_p2_asset_test.dart test/pets/q_sequence_animation_test.dart --reporter expanded
 
     - name: Q walk preview widget test
       # Separate from the 690-test batch: Image.asset pulls the 32 imported
