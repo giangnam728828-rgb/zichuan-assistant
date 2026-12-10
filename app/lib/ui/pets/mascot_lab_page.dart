@@ -28,11 +28,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' show Timeline;
 import 'dart:io' show File, Platform, ProcessInfo;
-import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart' show GestureBinding;
+import 'package:flutter/gestures.dart'
+    show
+        GestureBinding,
+        PointerDownEvent,
+        PointerEvent,
+        PointerMoveEvent,
+        PointerUpEvent,
+        kPrimaryButton;
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart' show FrameTiming, SchedulerBinding;
+import 'package:flutter/scheduler.dart' show FrameTiming, SchedulerBinding, Ticker;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart' show getTemporaryDirectory;
@@ -41,14 +47,14 @@ import 'package:share_plus/share_plus.dart' show Share, XFile;
 import '../../pets/mascot/mascot_actor.dart' show MascotFacing, MascotMovementSpec;
 import '../../pets/mascot/mascot_animation.dart' show MascotPlayCommand;
 import '../../pets/mascot/mascot_ids.dart' show MascotActorId;
-import '../../pets/mascot/mascot_runtime_provider.dart' show mascotLabActiveProvider, mascotRuntimeProvider;
+import '../../pets/mascot/mascot_runtime_provider.dart' show mascotRuntimeProvider;
 import '../../pets/mascot/mascot_snapshot.dart' show MascotSnapshot;
 import '../../pets/mascot/mascot_trace.dart'
     show MascotFrameTimings, MascotTrace, MascotTraceEvent, MascotTraceExport, mascotPercentile, summarizeDragEnds;
 import '../../pets/mascot/mascot_viewport.dart' show MascotViewport;
 import '../../pets/mascot/mascot_visual_position.dart' show mascotVisualPosition;
 import '../../pets/mascot/q_sequence_animation.dart'
-    show QAnimationClip, QAnimationLibrary, QFrameSnapshot, QSequenceAnimationController;
+    show QAnimationClip, QAnimationLibrary, QSequenceAnimationController;
 import '../../usage/usage_ledger.dart' show UsageDevice;
 import '../../usage/usage_net.dart' show UsageDeviceChannel;
 import 'mascot_stage.dart' show MascotStage, PetStageController;
@@ -59,10 +65,6 @@ import 'q_mascot_actor_renderer.dart' show QMascotActorRenderer, QMascotLayout, 
 /// the define was not passed (a local debug build).
 const String _labGitSha = String.fromEnvironment('MASCOT_LAB_GIT_SHA', defaultValue: 'unknown');
 const String _labAppVersion = String.fromEnvironment('DSH_APP_VERSION', defaultValue: 'unknown');
-
-/// Actions the projector can cue but the Manifest has no clip for. Shown as
-/// missing, never filled with a stand-in frame.
-const List<String> _knownMissingActions = ['drag_hold', 'tap_prepare', 'tap_recover'];
 
 enum _LabMode { aOnly, bOnly, both }
 
@@ -105,6 +107,11 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   // Recording.
   bool _recording = false;
   bool _timingsOnly = false;
+  // Whether the frame-timings callback is currently registered: it is only
+  // added in _startRecording, so the stops must not remove it when a page
+  // was closed without ever recording (removeTimingsCallback asserts the
+  // callback is registered).
+  bool _timingsCallbackAdded = false;
   final MascotFrameTimings _timings = MascotFrameTimings();
   // RSS sampling is bounded, like the trace ring and the frame timings:
   // at 250 ms this cap is ~17 minutes; a scenario never reaches it, and
@@ -138,8 +145,6 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
           logicalBounds: const Rect.fromLTWH(0, 0, 1600, 800),
         )..attach();
     _controller.setActorSize(const Size(kQMascotCanvasWidth, kQMascotCanvasHeight));
-    // The chat stage unmounts its MascotStage while the Lab owns the runtime.
-    ref.read(mascotLabActiveProvider.notifier).state = true;
     _loadManifest();
     _loadDevice();
     _diagTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -153,7 +158,6 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   void dispose() {
     _stopRecordingQuietly();
     _diagTimer?.cancel();
-    ref.read(mascotLabActiveProvider.notifier).state = false;
     _controller.dispose();
     _registry.dispose();
     _overlayTick.dispose();
@@ -162,7 +166,15 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
 
   Future<void> _loadManifest() async {
     try {
-      final raw = await rootBundle.loadString('assets/pets/zichuan-q/manifest.json');
+      // cache: false: the manifest is > 50 KB, so the cached loadString goes
+      // through a compute isolate, and the cached Future created under one
+      // widget test's fake clock never completes in a later test of the same
+      // file (the stage then never mounts). A fresh read is reliable, and
+      // the Lab is opened rarely enough that re-reading is free.
+      final raw = await rootBundle.loadString(
+        'assets/pets/zichuan-q/manifest.json',
+        cache: false,
+      );
       final json = jsonDecode(raw);
       if (json is! Map<String, dynamic>) throw const FormatException('manifest is not an object');
       final library = QAnimationLibrary.fromManifest(json);
@@ -200,6 +212,7 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     _timings.clear();
     if (!timingsOnly) MascotTrace.instance.startSession();
     SchedulerBinding.instance.addTimingsCallback(_onFrameTiming);
+    _timingsCallbackAdded = true;
     _rssTimer?.cancel();
     _rssStart = ProcessInfo.currentRss;
     _rssSamples.add(_rssStart!);
@@ -223,7 +236,10 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   }
 
   void _stopRecordingQuietly() {
-    SchedulerBinding.instance.removeTimingsCallback(_onFrameTiming);
+    if (_timingsCallbackAdded) {
+      SchedulerBinding.instance.removeTimingsCallback(_onFrameTiming);
+      _timingsCallbackAdded = false;
+    }
     _rssTimer?.cancel();
     _rssTimer = null;
     if (_recording && !_timingsOnly) MascotTrace.instance.stop();
@@ -233,7 +249,10 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   /// Stops the recording and builds the summary shown in the UI and in the
   /// export. Returns the summary.
   Map<String, Object?> _stopRecording() {
-    SchedulerBinding.instance.removeTimingsCallback(_onFrameTiming);
+    if (_timingsCallbackAdded) {
+      SchedulerBinding.instance.removeTimingsCallback(_onFrameTiming);
+      _timingsCallbackAdded = false;
+    }
     _rssTimer?.cancel();
     _rssTimer = null;
     if (!_timingsOnly) MascotTrace.instance.stop();
@@ -406,7 +425,7 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     return Rect.fromPoints(vp.toSurface(b.topLeft), vp.toSurface(b.bottomRight));
   }
 
-  void _inject(ui.PointerEvent event) {
+  void _inject(PointerEvent event) {
     GestureBinding.instance.handlePointerEvent(event);
   }
 
@@ -463,10 +482,10 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
       final baseUs = Timeline.now;
       var clockUs = 0;
       _inject(
-        ui.PointerDownEvent(
+        PointerDownEvent(
           pointer: pointer,
           position: toGlobal(points.first),
-          buttons: ui.kPrimaryButton,
+          buttons: kPrimaryButton,
           timeStamp: _pointerTs(baseUs, clockUs),
         ),
       );
@@ -476,10 +495,10 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
         final pos = _pathAt(points, t);
         clockUs += 16000;
         _inject(
-          ui.PointerMoveEvent(
+          PointerMoveEvent(
             pointer: pointer,
             position: toGlobal(pos),
-            buttons: ui.kPrimaryButton,
+            buttons: kPrimaryButton,
             timeStamp: _pointerTs(baseUs, clockUs),
           ),
         );
@@ -491,18 +510,18 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
         // must still exist when _endDrag runs — the H1 condition.
         clockUs += 16000;
         _inject(
-          ui.PointerMoveEvent(
+          PointerMoveEvent(
             pointer: pointer,
             position: last,
-            buttons: ui.kPrimaryButton,
+            buttons: kPrimaryButton,
             timeStamp: _pointerTs(baseUs, clockUs),
           ),
         );
-        _inject(ui.PointerUpEvent(pointer: pointer, position: last, timeStamp: _pointerTs(baseUs, clockUs)));
+        _inject(PointerUpEvent(pointer: pointer, position: last, timeStamp: _pointerTs(baseUs, clockUs)));
       } else {
         await Future<void>.delayed(const Duration(milliseconds: 16));
         clockUs += 16000;
-        _inject(ui.PointerUpEvent(pointer: pointer, position: last, timeStamp: _pointerTs(baseUs, clockUs)));
+        _inject(PointerUpEvent(pointer: pointer, position: last, timeStamp: _pointerTs(baseUs, clockUs)));
       }
       // Stay still 1 s after release (the task's protocol).
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -775,13 +794,20 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
                       ),
                     if (_overlays && vp != null && snap != null && library != null)
                       Positioned.fill(
-                        child: CustomPaint(
-                          painter: _LabOverlayPainter(
-                            viewport: vp,
-                            snapshot: snap,
-                            library: library,
-                            nowMs: _nowMs(),
-                            tick: _overlayTick,
+                        // The overlay is only lines drawn on top of the
+                        // stage. It must never take part in hit testing: a
+                        // bare CustomPaint claims every hit inside its
+                        // bounds, which would swallow all taps and drags
+                        // meant for the actors underneath.
+                        child: IgnorePointer(
+                          child: CustomPaint(
+                            painter: _LabOverlayPainter(
+                              viewport: vp,
+                              snapshot: snap,
+                              library: library,
+                              nowMs: _nowMs(),
+                              tick: _overlayTick,
+                            ),
                           ),
                         ),
                       ),
@@ -1039,10 +1065,16 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
             Text('录制：${_recording ? '进行中（${_scenario}）' : '未在录制'} · 事件 ${MascotTrace.instance.length} 条'),
             if (frames != null)
               Text(
-                '帧：${frames['frames']} 帧 · 超预算 ${frames['overBudget']}（${frames['overBudgetPct']}%）· '
-                'build P50/P95 ${_us((frames['buildUs'] as Map)['p50'])}/${_us((frames['buildUs'] as Map)['p95'])} · '
-                'raster P50/P95 ${_us((frames['rasterUs'] as Map)['p50'])}/${_us((frames['rasterUs'] as Map)['p95'])} · '
-                'total P50/P95 ${_us((frames['totalUs'] as Map)['p50'])}/${_us((frames['totalUs'] as Map)['p95'])}',
+                // summarize() returns only {'frames': 0} when no frame
+                // timings were collected (e.g. a recording stopped before
+                // any frame arrived) — the percentile maps are absent then,
+                // so don't cast them.
+                frames['buildUs'] == null
+                    ? '帧：${frames['frames']} 帧 · 暂无帧时间记录'
+                    : '帧：${frames['frames']} 帧 · 超预算 ${frames['overBudget']}（${frames['overBudgetPct']}%）· '
+                        'build P50/P95 ${_us((frames['buildUs'] as Map)['p50'])}/${_us((frames['buildUs'] as Map)['p95'])} · '
+                        'raster P50/P95 ${_us((frames['rasterUs'] as Map)['p50'])}/${_us((frames['rasterUs'] as Map)['p95'])} · '
+                        'total P50/P95 ${_us((frames['totalUs'] as Map)['p50'])}/${_us((frames['totalUs'] as Map)['p95'])}',
               ),
             if (trace != null)
               Text(

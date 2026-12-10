@@ -59,6 +59,21 @@ final mascotRuntimeProvider = Provider<MascotRuntime>((ref) {
 ///
 /// The chat stage watches this and unmounts its own `MascotStage` while the
 /// Lab owns the runtime, so the two stages never fight over one runtime.
-/// The Lab is the only writer; the chat stage only reads. Defaults to false,
-/// so a normal build never sees it.
-final mascotLabActiveProvider = StateProvider<bool>((ref) => false);
+/// Defaults to false, so a normal build never sees it.
+///
+/// The writer is the settings tile that opens the Lab (set on open, clear
+/// when the route pops) — NOT the Lab page itself: Riverpod forbids modifying
+/// a provider inside a widget lifecycle (initState/dispose), and the Lab page
+/// used to do exactly that. The chat stage only reads. The Lab page never
+/// touches this flag.
+class MascotLabActiveNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// The only writer is the Lab page (on open / dispose). `Notifier.state`
+  /// is protected in Riverpod 3.x, so writing goes through this method.
+  void setActive(bool value) => state = value;
+}
+
+final mascotLabActiveProvider =
+    NotifierProvider<MascotLabActiveNotifier, bool>(MascotLabActiveNotifier.new);

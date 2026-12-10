@@ -10,9 +10,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:dsh_app/pets/mascot/mascot_actor.dart';
 import 'package:dsh_app/pets/mascot/mascot_behavior.dart';
-import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_clock.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
@@ -48,6 +46,14 @@ MascotRuntime quietRuntime() {
 }
 
 Future<void> pumpLab(WidgetTester tester, MascotRuntime runtime) async {
+  // A tall surface: the stage card is pinned at the top and the ListView
+  // below it is only ~90 px tall at the default 800x600 size, so the
+  // inspector / scenario buttons end up off-screen and untappable. 1800 px
+  // keeps the scenario buttons on screen too.
+  tester.view.physicalSize = const Size(800, 1800);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   final container = ProviderContainer(overrides: [mascotRuntimeProvider.overrideWithValue(runtime)]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
@@ -56,10 +62,19 @@ Future<void> pumpLab(WidgetTester tester, MascotRuntime runtime) async {
       child: const MaterialApp(home: MascotLabPage()),
     ),
   );
+  // The page loads the manifest through the real asset channel, and that
+  // response only arrives on real async — the test's fake clock never
+  // delivers it, so flush real time first or the stage never mounts.
+  // 500 ms leaves room for the fresh (uncached) read plus its UTF-8 decode.
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  });
   // Let the stage lay out, the perch register, and the runtime seed the pair.
   await tester.pump(const Duration(milliseconds: 16));
   await tester.pump(const Duration(milliseconds: 16));
   await tester.pump(const Duration(milliseconds: 100));
+  // One more frame so the first snapshot's setState renders the actors.
+  await tester.pump(const Duration(milliseconds: 16));
 }
 
 void main() {
@@ -89,6 +104,9 @@ void main() {
   testWidgets('A-only mode hides B and B-only hides A', (tester) async {
     await pumpLab(tester, quietRuntime());
     await tester.tap(find.text('A 单独'));
+    // The mode switch rebuilds the stage; give it a few frames to settle.
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.byKey(const ValueKey<String>('mascot-a')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('mascot-b')), findsNothing);
@@ -99,12 +117,16 @@ void main() {
 
     await tester.tap(find.text('B 单独'));
     await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(find.byKey(const ValueKey<String>('mascot-a')), findsNothing);
     expect(find.byKey(const ValueKey<String>('mascot-b')), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('A ·'), 200);
     expect(find.textContaining('A ·'), findsWidgets);
 
     await tester.tap(find.text('A+B 同时'));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.byKey(const ValueKey<String>('mascot-a')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('mascot-b')), findsOneWidget);
@@ -117,7 +139,10 @@ void main() {
 
   testWidgets('the inspector steps one frame at a time while paused', (tester) async {
     await pumpLab(tester, quietRuntime());
-    // The A inspector defaults to idle_breathe and starts playing.
+    // The A inspector defaults to idle_breathe and starts playing. (The
+    // tall surface in pumpLab keeps the inspector on screen, so no scroll
+    // is needed — and scrollUntilVisible cannot be used here anyway, since
+    // 'idle_breathe' matches several widgets: two dropdowns, two clip lines.)
     expect(find.textContaining('idle_breathe'), findsWidgets);
     await tester.scrollUntilVisible(find.text('暂停').first, 200);
     // Pause first so the ticker cannot advance the frame on its own.

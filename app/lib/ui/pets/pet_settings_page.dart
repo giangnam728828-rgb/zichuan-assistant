@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../pets/mascot/mascot_runtime_provider.dart' show mascotDuoEnabledProvider;
+import '../../pets/mascot/mascot_runtime_provider.dart'
+    show mascotDuoEnabledProvider, mascotLabActiveProvider;
 import '../../pets/pet_library.dart';
 import '../../pets/pet_pack.dart';
 import '../../pets/pet_prefs.dart';
@@ -199,9 +200,19 @@ class PetSettingsPage extends ConsumerWidget {
                       title: 'Mascot Lab（内部）',
                       subtitle: 'M3.2-A 实机基线与动作测试台：拖动/停靠 Trace、帧时间、导出',
                       value: const Text('只测量 · 不修体验'),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const MascotLabPage()),
-                      ),
+                      // The Lab page itself must not write this flag in
+                      // initState/dispose: Riverpod forbids modifying a
+                      // provider during a widget lifecycle (debug guard).
+                      // The opener owns the flag instead — set on open,
+                      // clear when the route pops. onTap is an event
+                      // handler, the approved place to modify a provider.
+                      onTap: () async {
+                        ref.read(mascotLabActiveProvider.notifier).setActive(true);
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const MascotLabPage()),
+                        );
+                        ref.read(mascotLabActiveProvider.notifier).setActive(false);
+                      },
                     ),
                   ],
                 ),
