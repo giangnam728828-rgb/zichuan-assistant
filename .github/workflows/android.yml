@@ -23,6 +23,10 @@ on:
         description: '编入双角色 Q 版舞台（内部体验包，默认关闭）'
         type: boolean
         default: false
+      publish_preview:
+        description: '发布预览 Release（需明确授权；默认只上传 artifact）'
+        type: boolean
+        default: false
 
 jobs:
   # P2 资源门禁与 Android 构建解耦：这些检查只需要 Python + Flutter，
@@ -73,6 +77,8 @@ jobs:
           test/pets/q_sequence_animation_test.dart \
           test/pets/q_action_projection_test.dart \
           test/pets/q_mascot_actor_renderer_test.dart \
+          test/pets/mascot_visual_position_test.dart \
+          test/pets/mascot_stage_motion_test.dart \
           test/pets/mascot_stage_test.dart \
           test/pets/mascot_stage_q_test.dart --reporter expanded
 
@@ -318,6 +324,8 @@ jobs:
           | grep -v 'q_sequence_animation_test.dart' \
           | grep -v 'q_action_projection_test.dart' \
           | grep -v 'q_mascot_actor_renderer_test.dart' \
+          | grep -v 'mascot_visual_position_test.dart' \
+          | grep -v 'mascot_stage_motion_test.dart' \
           | grep -v 'mascot_stage_q_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
@@ -397,7 +405,8 @@ jobs:
     # 手动 dispatch 出一版预览包：挂到 prerelease，不占 artifact 配额
     # （600MB 的单包很容易把免费额度撑满）。测试完删 release/tag 即可。
     - name: Publish preview APK
-      if: github.event_name == 'workflow_dispatch'
+      # 内部预览默认只上传 artifact；创建 prerelease 必须显式勾选 publish_preview。
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
       uses: softprops/action-gh-release@v2
       with:
         # run_id 全局唯一：run_number 会撞已有 release（如重跑时 preview-40

@@ -25,13 +25,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:dsh_app/pets/mascot/mascot_actor.dart' show MascotActor;
 import 'package:dsh_app/pets/mascot/mascot_animation.dart';
 import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/pets/mascot/mascot_snapshot.dart';
 import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
+import 'package:dsh_app/pets/mascot/mascot_visual_position.dart';
 import 'package:dsh_app/pets/mascot/q_action_projection.dart';
 import 'package:dsh_app/pets/mascot/q_sequence_animation.dart';
 import 'package:dsh_app/pets/pet_mood.dart' show PetScope;
@@ -232,7 +232,7 @@ class MascotStage extends ConsumerStatefulWidget {
   /// When null the stage loads `assets/pets/zichuan-q/manifest.json` once.
   final QAnimationLibrary? library;
 
-  /// Testable time source; production uses the wall clock.
+  /// Testable monotonic time source; production uses the wall clock.
   final int Function()? clock;
 
   /// Pre-decode incoming clips (disable in tests that do not draw real PNGs).
@@ -240,6 +240,25 @@ class MascotStage extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<MascotStage> createState() => MascotStageState();
+}
+
+/// Immutable visual state of one actor at one instant.
+///
+/// `frame` is compared by identity on purpose: the animation controller creates
+/// a new snapshot only when the frame index/action really changed, so an
+/// identical frame must not repaint.
+class _QMascotVisual {
+  const _QMascotVisual({required this.position, required this.frame});
+
+  final Offset position;
+  final QFrameSnapshot? frame;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _QMascotVisual && other.position == position && identical(other.frame, frame);
+
+  @override
+  int get hashCode => Object.hash(position, identityHashCode(frame));
 }
 
 class MascotStageState extends ConsumerState<MascotStage>
@@ -251,10 +270,17 @@ class MascotStageState extends ConsumerState<MascotStage>
   MascotSnapshot? _snapshot;
   final Map<MascotActorId, DragToken> _tokens = {};
   final Map<MascotActorId, Offset> _lastDragSurface = {};
+
+  /// Latest pointer position per actor, consumed at most once per vsync.
+  final Map<MascotActorId, Offset> _pendingDragSurface = {};
   final Map<MascotActorId, Offset> _grabOffsets = {};
 
-  /// Latest frame per actor; only changed entries trigger a rebuild.
+  /// Latest frame per actor (animation clock, independent of the move clock).
   final Map<MascotActorId, QFrameSnapshot?> _frames = {};
+
+  /// Per-actor visual notifier: only the actor that moved or changed frame
+  /// rebuilds, never the other actor and never the chat page.
+  late final Map<MascotActorId, ValueNotifier<_QMascotVisual>> _visuals;
 
   QAnimationLibrary? _library;
   QSequenceAnimationController? _anim;
@@ -290,10 +316,22 @@ class MascotStageState extends ConsumerState<MascotStage>
   @visibleForTesting
   QFrameSnapshot? frameOf(MascotActorId id) => _frames[id];
 
+  /// The position the renderer currently places the actor's feet at (tests).
+  @visibleForTesting
+  Offset visualPositionOf(MascotActorId id) => _visuals[id]!.value.position;
+
+  /// Pointer samples waiting for the next vsync (tests: must stay 0..1).
+  @visibleForTesting
+  int get pendingDragUpdates => _pendingDragSurface.length;
+
   @override
   void initState() {
     super.initState();
     _clock = widget.clock ?? _wallClockMs;
+    _visuals = {
+      for (final id in MascotActorId.values)
+        id: ValueNotifier<_QMascotVisual>(const _QMascotVisual(position: Offset.zero, frame: null)),
+    };
     // The Q canvas is 640×720; the viewport must reserve exactly that box.
     widget.controller.setActorSize(const Size(kQMascotCanvasWidth, kQMascotCanvasHeight));
     _runtime = ref.read(mascotRuntimeProvider);
@@ -302,9 +340,6 @@ class MascotStageState extends ConsumerState<MascotStage>
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _lifecycleResumed = lifecycle == null || lifecycle == AppLifecycleState.resumed;
 
-    // 1) Feed PetState FIRST (both scopes, fireImmediately): the runtime must
-    // know the work phase before its first tick, otherwise the first snapshot
-    // shows an idle pair over a running turn.
     // Subscriptions start without a fireImmediately tick: the first work state
     // is injected inside [_onController], AFTER the pair is seeded on the real
     // surface. Otherwise the init tick would publish snapshot #1 at the logical
@@ -323,8 +358,8 @@ class MascotStageState extends ConsumerState<MascotStage>
 
     unawaited(_loadLibrary());
 
-    // 2) First binding lands post-frame: calling into the runtime from initState
-    //    could tick synchronously and setState during the very first build.
+    // First binding lands post-frame: calling into the runtime from initState
+    // could tick synchronously and setState during the very first build.
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (mounted) _onController();
     });
@@ -368,6 +403,9 @@ class MascotStageState extends ConsumerState<MascotStage>
     _globalSub?.close();
     _focusSub?.close();
     _ticker.dispose();
+    for (final visual in _visuals.values) {
+      visual.dispose();
+    }
     _anim?.dispose();
     _projector?.reset();
     // Leaving the tree releases the lease: the runtime stops and any drag
@@ -376,7 +414,7 @@ class MascotStageState extends ConsumerState<MascotStage>
     super.dispose();
   }
 
-  // -- Q library / animation clock -------------------------------------------
+  // -- Q library / clocks ----------------------------------------------------
 
   Future<void> _loadLibrary() async {
     if (_libraryLoadStarted) return;
@@ -406,27 +444,28 @@ class MascotStageState extends ConsumerState<MascotStage>
       ..addEntries([for (final id in MascotActorId.values) MapEntry(id, null)]);
     setState(() {});
     _syncAnimationClock();
-    _pumpFrames();
+    _pumpStageFrame();
   }
 
   /// Single place that starts/stops the Ticker and freezes/resumes the
-  /// animation timelines. Called from every state that can make the stage
-  /// invisible: mode, runtime lease, app lifecycle, TickerMode.
+  /// animation timelines.
+  ///
+  /// The Ticker also runs before the library has loaded: positions must
+  /// interpolate even while the placeholder is on screen.
   void _syncAnimationClock() {
     if (_disposed) return;
     final active =
-        _library != null &&
-        _anim != null &&
         widget.controller.mode == MascotStageMode.duoReady &&
         _runtime.isRunning &&
         _timerModeOn &&
         _lifecycleResumed;
     final now = _clock();
-    if (!active && !_animPaused) {
+    final animActive = active && _anim != null;
+    if (!animActive && !_animPaused) {
       _anim?.pause(now);
       _projector?.pause(now);
       _animPaused = true;
-    } else if (active && _animPaused) {
+    } else if (animActive && _animPaused) {
       _anim?.resume(now);
       _projector?.resume(now);
       _animPaused = false;
@@ -438,17 +477,23 @@ class MascotStageState extends ConsumerState<MascotStage>
     }
   }
 
-  /// One frame of the animation clock. The ticker is the only driver; the
-  /// controller itself never creates a Timer.
+  /// One frame: consume at most one drag sample, advance the animation, then
+  /// publish the interpolated position and frame to each actor's own notifier.
   void _onTick(Duration _) {
     if (!mounted || _disposed) return;
-    final changed = _applyAnimationFrame(_snapshot ?? _runtime.lastSnapshot, _clock());
-    // 任务书 §5.1: rebuild only when an actor's frame index really changed.
-    if (changed) setState(() {});
+    final now = _clock();
+    // 1) At most one pointer sample per vsync; older samples are dropped, never
+    //    replayed (M3.1 §1.2).
+    _flushDrag();
+    final snap = _snapshot ?? _runtime.lastSnapshot;
+    if (snap == null) return;
+    // 2) The PNG clock and the move clock are independent but share `now`.
+    _applyAnimationFrame(snap, now);
+    _publishVisuals(snap, now);
   }
 
   /// Plays pending projection commands, advances the controller and stores any
-  /// frame that changed. Returns true when at least one actor needs a repaint.
+  /// frame that changed. Returns true when at least one frame changed.
   bool _applyAnimationFrame(MascotSnapshot? snap, int nowMs) {
     final anim = _anim;
     final projector = _projector;
@@ -476,33 +521,48 @@ class MascotStageState extends ConsumerState<MascotStage>
     return changed;
   }
 
+  /// Interpolated position + current frame, pushed per actor.
+  void _publishVisuals(MascotSnapshot snap, int nowMs) {
+    for (final id in MascotActorId.values) {
+      final next = _QMascotVisual(
+        position: mascotVisualPosition(snap.actor(id), nowMs),
+        frame: _frames[id],
+      );
+      final notifier = _visuals[id]!;
+      if (notifier.value != next) notifier.value = next;
+    }
+  }
+
   static bool _sameFrame(QFrameSnapshot? a, QFrameSnapshot? b) {
     if (identical(a, b)) return true;
     if (a == null || b == null) return false;
     return identical(a.clip, b.clip) && a.index == b.index && a.finished == b.finished;
   }
 
-  /// Immediate frame pump for input/snapshot paths that cannot wait a tick.
-  void _pumpFrames() {
+  /// Immediate position/frame pump for input and snapshot paths.
+  void _pumpStageFrame() {
     if (!mounted || _disposed) return;
-    final changed = _applyAnimationFrame(_snapshot ?? _runtime.lastSnapshot, _clock());
-    if (changed) setState(() {});
+    final snap = _snapshot ?? _runtime.lastSnapshot;
+    if (snap == null) return;
+    final now = _clock();
+    _applyAnimationFrame(snap, now);
+    _publishVisuals(snap, now);
   }
 
   void _onSnapshot(MascotSnapshot s) {
     if (!mounted || _disposed) return;
-    // Compute frames before the single setState so a snapshot and a frame step
-    // never cause two builds in the same turn.
-    _applyAnimationFrame(s, _clock());
-    setState(() => _snapshot = s);
+    final first = _snapshot == null;
+    _snapshot = s;
+    final now = _clock();
+    _applyAnimationFrame(s, now);
+    _publishVisuals(s, now);
     _syncAnimationClock();
+    // The stage only rebuilds when the Stack itself must appear; per-actor
+    // updates go through the notifiers.
+    if (first) setState(() {});
   }
 
   /// The ONE place the renderer touches the runtime's lifecycle.
-  ///
-  /// Binding happens on every controller update — including a null viewport,
-  /// which must CLEAR a stale binding. The lease moves with the mode: leaving
-  /// `duoReady` stops the runtime, entering it starts it.
   void _onController() {
     if (!mounted || _disposed) return;
     final vp = widget.controller.viewport;
@@ -512,10 +572,8 @@ class MascotStageState extends ConsumerState<MascotStage>
       final placement = vp.chatPairPlacement();
       if (placement != null) {
         // Keep the whole draw box strictly inside the surface: the bottom of
-        // legalFootBounds maps onto the logical world's open edge (`Rect.contains`
-        // excludes right/bottom), and a foot exactly on that edge would make the
-        // runtime's path validator refuse every drag. One surface pixel up is
-        // invisible and keeps the anchor legal.
+        // legalFootBounds maps onto the logical world's open edge, and a foot
+        // exactly on that edge would make the path validator refuse drags.
         const lift = Offset(0, -1);
         _runtime.seedInitialPair(
           viewport: vp,
@@ -526,8 +584,7 @@ class MascotStageState extends ConsumerState<MascotStage>
     }
     if (!_stateSeeded) {
       _stateSeeded = true;
-      // 1) Feed PetState FIRST (both scopes): the runtime must know the work
-      // phase before its first published snapshot.
+      // Feed PetState before the first published snapshot.
       _runtime.applyPetState(ref.read(petScopedStateProvider(PetScope.global)));
       _runtime.applyPetState(ref.read(petScopedStateProvider(PetScope.focus)));
     }
@@ -538,80 +595,103 @@ class MascotStageState extends ConsumerState<MascotStage>
       _runtime.start();
     }
     _syncAnimationClock();
+    _pumpStageFrame();
     if (mounted) setState(() {});
   }
 
-  // -- gestures (stage coordinates in, controlled runtime calls out) ----------
+  // -- gestures --------------------------------------------------------------
 
   void _startDrag(MascotActorId id, DragStartDetails details) {
+    final now = _clock();
     final result = _runtime.handleDragStart(id);
     if (result case DragStarted(:final token)) {
       final vp = widget.controller.viewport;
       final snap = _snapshot ?? _runtime.lastSnapshot;
       final p = _toStage(details.globalPosition);
       if (vp != null && snap != null && p != null) {
-        final foot = vp.toSurface(snap.actor(id).position);
+        // The grab offset must be measured against what the user actually sees
+        // (the interpolated foot), not the last director sample.
+        final foot = vp.toSurface(mascotVisualPosition(snap.actor(id), now));
         _grabOffsets[id] = p - foot;
       } else {
         _grabOffsets.remove(id);
       }
       _tokens[id] = token;
       _lastDragSurface.remove(id);
-      // A real drag start is the only source of drag_lift (任务书 §6.2).
+      _pendingDragSurface.remove(id);
+      // A real drag start is the only source of drag_lift.
       _projector?.cueDragStart(id);
-      _pumpFrames();
+      _pumpStageFrame();
     }
   }
 
+  /// Records the newest pointer position only. The runtime is updated once per
+  /// vsync in [_flushDrag], so a burst of pointer events cannot queue up.
   void _updateDrag(MascotActorId id, Offset globalPosition) {
-    final token = _tokens[id];
-    if (token == null) return;
+    if (_tokens[id] == null) return;
     final surface = _toStage(globalPosition);
     if (surface == null) return;
     final grab = _grabOffsets[id];
     final desired = grab == null ? surface : surface - grab;
     _lastDragSurface[id] = desired;
-    _runtime.handleDragUpdate(token, desired);
+    _pendingDragSurface[id] = desired;
+  }
+
+  /// Consumes at most one pending sample per actor. Called from the Ticker and
+  /// once more before a drag ends.
+  void _flushDrag() {
+    if (_pendingDragSurface.isEmpty) return;
+    final entries = _pendingDragSurface.entries.toList(growable: false);
+    for (final entry in entries) {
+      _pendingDragSurface.remove(entry.key);
+      final token = _tokens[entry.key];
+      if (token == null) continue;
+      _runtime.handleDragUpdate(token, entry.value);
+    }
   }
 
   void _endDrag(MascotActorId id) {
+    // The last valid position must land before the transaction closes.
+    _flushDrag();
     final token = _tokens.remove(id);
     final surface = _lastDragSurface.remove(id);
     _grabOffsets.remove(id);
+    _pendingDragSurface.remove(id);
     if (token == null) return;
     if (surface == null) {
       _runtime.handleDragCancel(token);
       _projector?.cueDragCancel(id);
-      _pumpFrames();
+      _pumpStageFrame();
       return;
     }
     _runtime.handleDragEnd(token, surface);
     _projector?.cueDragEnd(id);
-    _pumpFrames();
+    _pumpStageFrame();
   }
 
   void _cancelDrag(MascotActorId id) {
     final token = _tokens.remove(id);
     _lastDragSurface.remove(id);
     _grabOffsets.remove(id);
+    _pendingDragSurface.remove(id);
     if (token != null) {
       _runtime.handleDragCancel(token);
       // Cancelled on purpose: safe recovery, never a landing pose.
       _projector?.cueDragCancel(id);
-      _pumpFrames();
+      _pumpStageFrame();
     }
   }
 
   void _tapActor(MascotActorId id) {
     _runtime.handleTap(id);
     _projector?.cueTap(id);
-    _pumpFrames();
+    _pumpStageFrame();
   }
 
   void _touchActor(MascotActorId id) {
     // 长按 = 摸一下：有真实手势来源，不产生随机触摸。
     _projector?.cueTouch(id);
-    _pumpFrames();
+    _pumpStageFrame();
   }
 
   Offset? _toStage(Offset globalPosition) {
@@ -623,46 +703,92 @@ class MascotStageState extends ConsumerState<MascotStage>
   @override
   Widget build(BuildContext context) {
     final vp = widget.controller.viewport;
-    // The listener may not have fired yet on the very first frame after `start`;
-    // falling back to the runtime's last snapshot keeps the actors visible.
     final snap = _snapshot ?? _runtime.lastSnapshot;
     if (widget.controller.mode != MascotStageMode.duoReady || vp == null || snap == null) {
       return const SizedBox.shrink();
     }
     return Stack(
       fit: StackFit.expand,
-      children: [for (final id in MascotActorId.values) _actor(id, vp, snap.actor(id))],
+      children: [
+        for (final id in MascotActorId.values)
+          _QActorLayer(
+            id: id,
+            visual: _visuals[id]!,
+            viewport: vp,
+            library: _library,
+            warmup: widget.warmup,
+            onTap: () => _tapActor(id),
+            onLongPress: () => _touchActor(id),
+            onPanStart: (d) => _startDrag(id, d),
+            onPanUpdate: (d) => _updateDrag(id, d.globalPosition),
+            onPanEnd: (_) => _endDrag(id),
+            onPanCancel: () => _cancelDrag(id),
+          ),
+      ],
     );
   }
+}
 
-  /// One actor. Position comes from the runtime through the viewport; the canvas
-  /// is anchored by the manifest's (320, 712) foot line, and the touch area is
-  /// the manifest hitBounds — not the whole canvas rectangle.
-  Widget _actor(MascotActorId id, MascotViewport vp, MascotActor actor) {
-    final foot = vp.toSurface(actor.position);
-    final library = _library;
-    final layout = QMascotLayout.atFoot(
-      foot: foot,
-      canvas: library?.canvas ?? kQDefaultCanvas,
-      anchor: library?.anchor ?? kQDefaultAnchor,
-      height: kQMascotCanvasHeight,
-    );
-    return Positioned.fromRect(
-      rect: layout.rect,
-      child: QMascotActorRenderer(
-        key: ValueKey<String>('mascot-${id.name}'),
-        actor: id,
-        layout: layout,
-        frame: _frames[id],
-        hitBounds: library?.hitBoundsOf(id),
-        warmup: widget.warmup,
-        onTap: () => _tapActor(id),
-        onLongPress: () => _touchActor(id),
-        onPanStart: (d) => _startDrag(id, d),
-        onPanUpdate: (d) => _updateDrag(id, d.globalPosition),
-        onPanEnd: (_) => _endDrag(id),
-        onPanCancel: () => _cancelDrag(id),
-      ),
-    );
-  }
+/// One actor's independently rebuilt layer.
+///
+/// Lives as a Stack child so `Positioned` still belongs to the Stack; the
+/// `ValueListenableBuilder` rebuilds only this actor when its position or frame
+/// changes.
+class _QActorLayer extends StatelessWidget {
+  const _QActorLayer({
+    required this.id,
+    required this.visual,
+    required this.viewport,
+    required this.library,
+    required this.warmup,
+    required this.onTap,
+    required this.onLongPress,
+    required this.onPanStart,
+    required this.onPanUpdate,
+    required this.onPanEnd,
+    required this.onPanCancel,
+  });
+
+  final MascotActorId id;
+  final ValueNotifier<_QMascotVisual> visual;
+  final MascotViewport viewport;
+  final QAnimationLibrary? library;
+  final bool warmup;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final GestureDragStartCallback onPanStart;
+  final GestureDragUpdateCallback onPanUpdate;
+  final GestureDragEndCallback onPanEnd;
+  final VoidCallback onPanCancel;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<_QMascotVisual>(
+    valueListenable: visual,
+    builder: (context, value, _) {
+      // Same geometry for picture, foot point and hitBounds: one layout object.
+      final layout = QMascotLayout.atFoot(
+        foot: viewport.toSurface(value.position),
+        canvas: library?.canvas ?? kQDefaultCanvas,
+        anchor: library?.anchor ?? kQDefaultAnchor,
+        height: kQMascotCanvasHeight,
+      );
+      return Positioned.fromRect(
+        rect: layout.rect,
+        child: QMascotActorRenderer(
+          key: ValueKey<String>('mascot-${id.name}'),
+          actor: id,
+          layout: layout,
+          frame: value.frame,
+          hitBounds: library?.hitBoundsOf(id),
+          warmup: warmup,
+          onTap: onTap,
+          onLongPress: onLongPress,
+          onPanStart: onPanStart,
+          onPanUpdate: onPanUpdate,
+          onPanEnd: onPanEnd,
+          onPanCancel: onPanCancel,
+        ),
+      );
+    },
+  );
 }
