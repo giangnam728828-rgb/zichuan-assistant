@@ -17,16 +17,27 @@ import 'mascot_world.dart';
 /// Compile-time opt-in for the duo (`--dart-define=mascotDuo=true`).
 const bool _mascotDuoBuildFlag = bool.fromEnvironment('mascotDuo', defaultValue: false);
 
-/// D1: the duo is OFF unless a debug build explicitly opts in.
+/// Explicit opt-in for an **internal preview APK** built from a release branch
+/// (`--dart-define=mascotDuoPreview=true`).
 ///
-/// Two independent gates, both required (v24.22 §6, Stage sub-stage):
-///   * [kDebugMode] — a release build is **always** false, no matter what the
-///     define says;
+/// This is the only path that may turn the duo on in a release build. It exists
+/// so a signed, installable preview can show the real A/B stage on a phone.
+/// The normal release pipeline never passes it, so a production build stays
+/// off by default; `mascotDuo` keeps its debug-only meaning below.
+const bool _mascotDuoPreviewFlag = bool.fromEnvironment('mascotDuoPreview', defaultValue: false);
+
+/// D1: the duo is OFF unless a build explicitly opts in.
+///
+/// Two independent gates, both required for a normal debug build:
+///   * [kDebugMode] — a release build is false for `mascotDuo`;
 ///   * [_mascotDuoBuildFlag] — even a debug build keeps the old single-pet path
 ///     unless someone asked for the duo on the command line.
 ///
-/// So the placeholder duo renderer can never be on in production by default.
-final mascotDuoEnabledProvider = Provider<bool>((ref) => kDebugMode && _mascotDuoBuildFlag);
+/// [_mascotDuoPreviewFlag] is a separate, explicit preview-only override for
+/// internal release packages; it is never set by the release pipeline.
+final mascotDuoEnabledProvider = Provider<bool>(
+  (ref) => _mascotDuoPreviewFlag || (kDebugMode && _mascotDuoBuildFlag),
+);
 
 /// The fixed logical world every surface maps from (audit §5.1: 1600×800).
 ///

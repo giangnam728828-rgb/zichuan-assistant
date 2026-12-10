@@ -19,6 +19,10 @@ on:
         description: '编入 Q 版走路试播页（内部体验包，默认关闭）'
         type: boolean
         default: false
+      mascot_duo_preview:
+        description: '编入双角色 Q 版舞台（内部体验包，默认关闭）'
+        type: boolean
+        default: false
 
 jobs:
   # P2 资源门禁与 Android 构建解耦：这些检查只需要 Python + Flutter，
@@ -144,7 +148,7 @@ jobs:
       # 因此只在正式发布 / 非预览 dispatch 上执行；任一内部预览开关（pet_duo_preview /
       # q_walk_preview）都跳过它。预览包要求手机已在 2.6.0
       # （base 836cacc5），不要用它从 2.3.0/2.4.x 升级。
-      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pet_duo_preview != true && inputs.q_walk_preview != true)
+      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pet_duo_preview != true && inputs.q_walk_preview != true && inputs.mascot_duo_preview != true)
       timeout-minutes: 20
       run: |
         python3 runtime/tools/verify_compat_baseline.py \
@@ -157,7 +161,7 @@ jobs:
       # 用户态验证，不等同真机；真机验收另做。
       # 不用 proot：proot 5.4 不翻译 statx()，node 在它里面 stat 到的是宿主机
       # 的 /opt，会误报 Cannot find module。
-      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pet_duo_preview != true && inputs.q_walk_preview != true)
+      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pet_duo_preview != true && inputs.q_walk_preview != true && inputs.mascot_duo_preview != true)
       timeout-minutes: 40
       run: |
         set -euo pipefail
@@ -258,6 +262,9 @@ jobs:
         fi
         if [ "${{ inputs.q_walk_preview }}" = "true" ]; then
           DEFINES="$DEFINES --dart-define=qWalkPreview=true"
+        fi
+        if [ "${{ inputs.mascot_duo_preview }}" = "true" ]; then
+          DEFINES="$DEFINES --dart-define=mascotDuoPreview=true"
         fi
         if [ -n "$DEFINES" ]; then
           bash build-apk.sh -- $DEFINES
