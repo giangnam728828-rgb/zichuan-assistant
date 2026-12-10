@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../pets/mascot/mascot_runtime_provider.dart' show mascotDuoEnabledProvider;
 import '../../pets/pet_library.dart';
 import '../../pets/pet_pack.dart';
 import '../../pets/pet_prefs.dart';
@@ -27,6 +28,7 @@ import '../workshop/workshop_screen.dart';
 import 'overlay_settings_tile.dart';
 import 'pet_custom_size.dart';
 import 'pet_picker.dart';
+import 'mascot_lab_page.dart';
 import 'q_walk_preview_page.dart';
 
 /// 设置 › 宠物: the chosen pet (or 不显示) on the right; opens
@@ -183,6 +185,22 @@ class PetSettingsPage extends ConsumerWidget {
                       value: const Text('8 帧 · 110ms'),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const QWalkPreviewPage()),
+                      ),
+                    ),
+                  ],
+                ),
+              // M3.2-A Mascot Lab：只在双角色内部预览开启的包里出现（与 Q 走路
+              // 试播同一道门）。正式 Release 默认关闭，无设置入口。
+              if (ref.watch(mascotDuoEnabledProvider))
+                SettingsSection(
+                  children: [
+                    SettingsTile(
+                      icon: Icons.science,
+                      title: 'Mascot Lab（内部）',
+                      subtitle: 'M3.2-A 实机基线与动作测试台：拖动/停靠 Trace、帧时间、导出',
+                      value: const Text('只测量 · 不修体验'),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const MascotLabPage()),
                       ),
                     ),
                   ],

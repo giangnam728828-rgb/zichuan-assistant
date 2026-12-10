@@ -19,11 +19,14 @@
 // The draw box is the whole canvas, so `anchor.x` is exactly its centre and the
 // 8 px bottom band stays transparent below the feet.
 
+import 'dart:developer' show Timeline;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../pets/mascot/mascot_ids.dart';
+import '../../pets/mascot/mascot_trace.dart';
 import '../../pets/mascot/q_sequence_animation.dart';
 
 /// Height of the Q canvas in logical pixels on the stage.
@@ -154,7 +157,28 @@ class _QMascotActorRendererState extends State<QMascotActorRenderer> {
   @override
   void didUpdateWidget(QMascotActorRenderer old) {
     super.didUpdateWidget(old);
-    if (!identical(old.frame?.clip, widget.frame?.clip)) _warmIncoming();
+    if (!identical(old.frame?.clip, widget.frame?.clip)) {
+      _warmIncoming();
+      // M3.2-A: the new clip's first frame is requested now; the post-frame
+      // callback below records when a frame carrying it was actually
+      // scheduled — the honest proxy for "first frame drawn" without a
+      // per-pixel hook.
+      final frame = widget.frame;
+      if (frame != null) {
+        MascotTrace.instance.instant(
+          'clip.firstFrame.request',
+          actor: frame.actor.wire,
+          data: {'action': frame.clip.action, 'index': frame.index},
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          MascotTrace.instance.instant(
+            'clip.firstFrame.presented',
+            actor: frame.actor.wire,
+            data: {'action': frame.clip.action, 'index': frame.index},
+          );
+        });
+      }
+    }
   }
 
   void _warmIncoming() {
@@ -162,12 +186,37 @@ class _QMascotActorRendererState extends State<QMascotActorRenderer> {
     if (!widget.warmup || clip == null || identical(clip, _warmed)) return;
     _warmed = clip;
     final assets = [for (final f in clip.frames) f.asset];
+    // M3.2-A: count cache hits before precaching — the H3 question is
+    // whether A pays a first-frame decode that B does not.
+    final cache = PaintingBinding.instance.imageCache;
+    var hits = 0;
+    for (final asset in assets) {
+      if (cache.containsKey(AssetImage(asset))) hits++;
+    }
+    final requestedAt = Timeline.now;
+    final actor = widget.frame?.actor.wire;
+    MascotTrace.instance.instant(
+      'clip.warmup.request',
+      actor: actor,
+      data: {'action': clip.action, 'frames': assets.length, 'cacheHits': hits},
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      var remaining = assets.length;
+      void done() {
+        if (--remaining == 0) {
+          MascotTrace.instance.instant(
+            'clip.warmup.complete',
+            actor: actor,
+            data: {'action': clip.action, 'frames': assets.length, 'durUs': Timeline.now - requestedAt},
+          );
+        }
+      }
+
       for (final asset in assets) {
         // ImageCache is shared with Image.asset, so a warmed frame is a hit
         // when the controller actually reaches it.
-        precacheImage(AssetImage(asset), context, onError: (_, _) {});
+        precacheImage(AssetImage(asset), context, onError: (_, _) {}).then((_) => done(), onError: (_) => done());
       }
     });
   }

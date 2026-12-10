@@ -20,6 +20,7 @@ import 'mascot_behavior.dart';
 import 'mascot_ids.dart';
 import 'mascot_interaction.dart';
 import 'mascot_snapshot.dart';
+import 'mascot_trace.dart';
 import 'mascot_viewport.dart';
 import 'mascot_world.dart';
 
@@ -643,8 +644,22 @@ class MascotDirector {
   /// `lastAcceptedPosition` untouched.
   bool dragUpdate({required int generation, required Offset logical}) {
     final s = _dragSession;
-    if (s == null || s.generation != generation) return false;
-    final placed = _validateDragPath(s, logical);
+    if (s == null || s.generation != generation) {
+      MascotTrace.instance.instant(
+        'drag.update.rejected',
+        generation: generation,
+        data: {'reason': s == null ? 'noSession' : 'generationMismatch'},
+      );
+      return false;
+    }
+    final span = MascotTrace.instance.begin(
+      'drag.validate',
+      actor: s.actorId.wire,
+      generation: generation,
+      data: {'phase': 'update'},
+    );
+    final placed = _validateDragPath(s, logical, phase: 'update');
+    span.end(data: {'accepted': placed != null});
     if (placed == null) return false;
     _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: placed);
     s.lastAcceptedPosition = placed;
@@ -655,8 +670,22 @@ class MascotDirector {
   /// recovery gate (v24.22 §4.3).
   bool dragEnd({required int generation, required Offset logical, required int nowMs}) {
     final s = _dragSession;
-    if (s == null || s.generation != generation) return false;
-    final placed = _validateDragPath(s, logical);
+    if (s == null || s.generation != generation) {
+      MascotTrace.instance.instant(
+        'drag.end.rejected',
+        generation: generation,
+        data: {'reason': s == null ? 'noSession' : 'generationMismatch'},
+      );
+      return false;
+    }
+    final span = MascotTrace.instance.begin(
+      'drag.validate',
+      actor: s.actorId.wire,
+      generation: generation,
+      data: {'phase': 'end'},
+    );
+    final placed = _validateDragPath(s, logical, phase: 'end');
+    span.end(data: {'accepted': placed != null});
     if (placed != null) {
       _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: placed);
       s.lastAcceptedPosition = placed;
@@ -682,21 +711,45 @@ class MascotDirector {
   /// The shared drag path validator (v24.22 §4.2): swept box inside the
   /// physical bounds, clear of the physical forbidden rects, legal for the
   /// world's continuous segment test, and clear of the other actor's box.
-  Offset? _validateDragPath(_DragSession s, Offset placed) {
+  Offset? _validateDragPath(_DragSession s, Offset placed, {required String phase}) {
     final vp = _viewport;
-    if (vp == null) return null;
+    if (vp == null) {
+      _traceValidateRejected(s, phase, 'noViewport');
+      return null;
+    }
     final from = s.lastAcceptedPosition;
     final swept = _sweptActorRect(vp, from, placed);
     if (!vp.physicalBounds.contains(swept.topLeft) || !vp.physicalBounds.contains(swept.bottomRight)) {
+      _traceValidateRejected(s, phase, 'bounds');
       return null;
     }
     for (final f in vp.physicalForbidden) {
-      if (swept.overlaps(f)) return null;
+      if (swept.overlaps(f)) {
+        _traceValidateRejected(s, phase, 'forbidden');
+        return null;
+      }
     }
-    if (!world.acceptsSegment(from, placed)) return null;
+    if (!world.acceptsSegment(from, placed)) {
+      _traceValidateRejected(s, phase, 'segment');
+      return null;
+    }
     final other = _actors[s.actorId.opposite]!;
-    if (!MascotViewport.rectsClear(swept, vp.actorRectAt(other.position))) return null;
+    if (!MascotViewport.rectsClear(swept, vp.actorRectAt(other.position))) {
+      _traceValidateRejected(s, phase, 'otherActor');
+      return null;
+    }
     return placed;
+  }
+
+  /// Diagnostic only (M3.2-A): records which check refused a drag position.
+  /// No behaviour change — the return value is untouched.
+  void _traceValidateRejected(_DragSession s, String phase, String reason) {
+    MascotTrace.instance.instant(
+      'drag.validate.rejected',
+      actor: s.actorId.wire,
+      generation: s.generation,
+      data: {'phase': phase, 'reason': reason},
+    );
   }
 
   /// Bounding box of the actor's draw rect while it travels [from] → [to].
@@ -990,6 +1043,13 @@ class MascotDirector {
       if (m == null || nowMs < m.etaMs) continue;
       _actors[id] = a.copyWith(position: m.to, targetPosition: null, movement: null, state: MascotActorState.idle);
       arrived.add(id);
+      // M3.2-A: the dock instant — the ETA boundary the 500 ms window is
+      // measured around. Diagnostic only.
+      MascotTrace.instance.instant(
+        'move.arrived',
+        actor: id.wire,
+        data: {'etaMs': m.etaMs, 'fromDx': m.from.dx, 'fromDy': m.from.dy, 'toDx': m.to.dx, 'toDy': m.to.dy},
+      );
     }
     if (arrived.isEmpty) return;
     for (final id in arrived) {

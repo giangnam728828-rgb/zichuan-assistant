@@ -23,6 +23,10 @@ on:
         description: '编入双角色 Q 版舞台（内部体验包，默认关闭）'
         type: boolean
         default: false
+      mascot_lab_profile:
+        description: '另建 Mascot Lab Profile 包（M3.2-A 实机基线测试台；只上传 artifact，不发布）'
+        type: boolean
+        default: false
       publish_preview:
         description: '发布预览 Release（需明确授权；默认只上传 artifact）'
         type: boolean
@@ -79,6 +83,8 @@ jobs:
           test/pets/q_mascot_actor_renderer_test.dart \
           test/pets/mascot_visual_position_test.dart \
           test/pets/mascot_stage_motion_test.dart \
+          test/pets/mascot_trace_test.dart \
+          test/pets/mascot_lab_test.dart \
           test/pets/mascot_stage_test.dart \
           test/pets/mascot_stage_q_test.dart --reporter expanded
 
@@ -326,6 +332,8 @@ jobs:
           | grep -v 'q_mascot_actor_renderer_test.dart' \
           | grep -v 'mascot_visual_position_test.dart' \
           | grep -v 'mascot_stage_motion_test.dart' \
+          | grep -v 'mascot_trace_test.dart' \
+          | grep -v 'mascot_lab_test.dart' \
           | grep -v 'mascot_stage_q_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
@@ -400,6 +408,53 @@ jobs:
           dist/zichuan-assistant-*.apk
           dist/zichuan-assistant-*.zip
           dist/SHA256SUMS.txt
+        if-no-files-found: error
+
+    # M3.2-A：内部 Profile 测试包（Mascot Lab）。只在手动 dispatch 勾选
+    # mascot_lab_profile 时建；只上传 artifact，不创建 prerelease/Release。
+    # Profile 构建测性能用（不以 Debug 的 FPS 作结论）；签名指纹必须与正式
+    # 签名一致，否则不可覆盖安装，步骤直接失败。
+    - name: Build Mascot Lab profile APK
+      if: github.event_name == 'workflow_dispatch' && inputs.mascot_lab_profile == true
+      timeout-minutes: 70
+      env:
+        DSH_MAVEN_MIRRORS: '0'
+        KEYSTORE: ${{ github.workspace }}/keystore/zichuan-release.jks
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      run: |
+        set -euo pipefail
+        export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+        bash tooling/build-apk.sh --profile --no-companion -f arm64 -- \
+          --dart-define=mascotDuoPreview=true \
+          --dart-define=MASCOT_LAB_GIT_SHA=${{ github.sha }}
+        APK=app/build/app/outputs/flutter-apk/app-arm64-profile.apk
+        test -s "$APK" || { echo "profile APK 未生成" >&2; exit 1; }
+        "$APKSIGNER" verify --verbose --min-sdk-version 21 --print-certs "$APK" > /tmp/verify-lab.txt
+        grep 'SHA-256' /tmp/verify-lab.txt
+        grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/verify-lab.txt
+        grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/verify-lab.txt
+        if grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' /tmp/verify-lab.txt; then
+          echo "v3 signature present: vivo rejects it (套件似乎无效)" >&2
+          exit 1
+        fi
+        # 与正式签名同一把钥匙才能覆盖安装 2.6.0；指纹不符就停，不要发一个装不上的包。
+        grep -q '05d1265d870c5b72e53c8a745dbe8fe12edb791ea17f7bdaf40234904c4d5057' /tmp/verify-lab.txt || { echo "profile APK 签名指纹与正式签名不一致" >&2; exit 1; }
+        mkdir -p dist-lab
+        cp "$APK" dist-lab/zichuan-assistant-lab-profile.apk
+        (cd dist-lab && sha256sum ./*.apk > SHA256SUMS.txt)
+        cat dist-lab/SHA256SUMS.txt
+        echo "OK: profile APK v1 + v2, no v3, fingerprint matches release signer"
+
+    - name: Upload Mascot Lab profile APK
+      if: github.event_name == 'workflow_dispatch' && inputs.mascot_lab_profile == true
+      uses: actions/upload-artifact@v4
+      with:
+        name: zichuan-assistant-mascot-lab-profile
+        path: |
+          dist-lab/zichuan-assistant-lab-profile.apk
+          dist-lab/SHA256SUMS.txt
         if-no-files-found: error
 
     # 手动 dispatch 出一版预览包：挂到 prerelease，不占 artifact 配额

@@ -28,7 +28,8 @@ import '../../pets/pet_prefs.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_signals.dart';
 import '../../pets/pet_state.dart';
-import '../../pets/mascot/mascot_runtime_provider.dart' show mascotDuoEnabledProvider, mascotLogicalWorldProvider;
+import '../../pets/mascot/mascot_runtime_provider.dart'
+    show mascotDuoEnabledProvider, mascotLabActiveProvider, mascotLogicalWorldProvider;
 import '../../state/chat_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/sessions_state.dart';
@@ -285,6 +286,10 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
     // D1: off by default; only an explicit internal-preview define
     // (mascotDuoPreview) can turn it on in a release demo build.
     final duo = ref.watch(mascotDuoEnabledProvider);
+    // M3.2-A: while the Mascot Lab page is open, it owns the runtime. The
+    // chat stage must not mount its own MascotStage at the same time, or the
+    // two stages would fight over one runtime (start/stop + viewport).
+    final labActive = ref.watch(mascotLabActiveProvider);
     // 第一批双角色表情预览：编译期开关 + 清单加载成功才接管；否则旧 PetLayer。
     final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
     final manifest = previewOn ? ref.watch(expressionManifestProvider).value : null;
@@ -329,7 +334,11 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
               Positioned.fill(
                 // The two renderers are mutually exclusive: the duo branch does
                 // NOT mount PetLayer, and the single-pet branch is untouched.
-                child: duo
+                // While the Lab is open, nothing mounts here at all — the Lab
+                // owns the runtime (M3.2-A).
+                child: labActive
+                    ? const SizedBox.shrink()
+                    : duo
                     ? MascotStage(controller: _controller)
                     : manifest != null
                     ? PetExpressionDuoPreview(manifest: manifest, controller: _controller, registry: _registry)

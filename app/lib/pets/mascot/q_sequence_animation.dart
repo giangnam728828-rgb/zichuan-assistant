@@ -20,6 +20,7 @@ import 'dart:convert';
 import 'mascot_actor.dart';
 import 'mascot_ids.dart';
 import 'mascot_animation.dart';
+import 'mascot_trace.dart';
 
 /// One imported frame: where it is, how long it shows, and its visible box.
 class QAnimationFrame {
@@ -325,6 +326,11 @@ class QSequenceAnimationController implements MascotAnimationController {
     final qAction = mascotActionToQAction[command.actionId] ?? command.actionId;
     final clip = library.clip(command.actor, qAction, command.facing);
     if (clip == null) {
+      MascotTrace.instance.instant(
+        'clip.play.missing',
+        actor: command.actor.wire,
+        data: {'action': qAction, 'facing': command.facing.name},
+      );
       _playing.remove(command.actor);
       _shown.remove(command.actor);
       fallback?.play(command);
@@ -343,6 +349,13 @@ class QSequenceAnimationController implements MascotAnimationController {
     }
     fallback?.stop(command.actor);
     _playing[command.actor] = _Playback(command: command, clip: clip, startedAt: _clock());
+    // M3.2-A: the clip-switch instant — the moment the new clip's first
+    // frame is requested. The renderer records when it is actually drawn.
+    MascotTrace.instance.instant(
+      'clip.play',
+      actor: command.actor.wire,
+      data: {'action': qAction, 'facing': command.facing.name, 'loop': clip.loop, 'frames': clip.frames.length},
+    );
     _shown[command.actor] = QFrameSnapshot(
       actor: command.actor,
       actionId: command.actionId,
@@ -409,6 +422,18 @@ class QSequenceAnimationController implements MascotAnimationController {
         finished: finished,
         requestedFacing: p.command.facing,
         direction: qDirectionFor(p.clip.action, p.command.facing),
+      );
+      // M3.2-A: frame-index changes (and clip switches) — recorded only when
+      // the shown frame actually changes, so a steady frame costs nothing.
+      MascotTrace.instance.instant(
+        'clip.frame',
+        actor: actor.wire,
+        data: {
+          'action': p.clip.action,
+          'index': index,
+          'frameMs': p.clip.frames[index].ms,
+          'finished': finished,
+        },
       );
     }
     if (finished && !p.doneFired) {

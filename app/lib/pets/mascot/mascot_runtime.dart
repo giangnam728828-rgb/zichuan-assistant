@@ -33,6 +33,7 @@ import 'mascot_ids.dart';
 import 'mascot_runtime_clock.dart';
 import 'mascot_snapshot.dart';
 import 'mascot_snapshot_publisher.dart';
+import 'mascot_trace.dart';
 import 'mascot_viewport.dart';
 import 'mascot_work_state_adapter.dart';
 import 'mascot_world.dart';
@@ -591,7 +592,10 @@ class MascotRuntime {
     if (_disposed || token.runtimeEpoch != _epoch) return;
     final vp = _viewport;
     if (vp == null) return;
-    if (!_director.dragUpdate(generation: token.generation, logical: vp.toLogical(surfacePx))) return;
+    final span = MascotTrace.instance.begin('drag.update', generation: token.generation);
+    final accepted = _director.dragUpdate(generation: token.generation, logical: vp.toLogical(surfacePx));
+    span.end(data: {'accepted': accepted});
+    if (!accepted) return;
     _publishDragSnapshot();
   }
 
@@ -599,12 +603,15 @@ class MascotRuntime {
     if (_disposed || token.runtimeEpoch != _epoch) return;
     final vp = _viewport;
     if (vp == null) return;
-    _director.dragEnd(generation: token.generation, logical: vp.toLogical(surfacePx), nowMs: _now());
+    final span = MascotTrace.instance.begin('drag.end', generation: token.generation);
+    final ok = _director.dragEnd(generation: token.generation, logical: vp.toLogical(surfacePx), nowMs: _now());
+    span.end(data: {'sessionMatched': ok});
     _publishDragSnapshot();
   }
 
   void handleDragCancel(DragToken token) {
     if (_disposed || token.runtimeEpoch != _epoch) return;
+    MascotTrace.instance.instant('drag.cancel', generation: token.generation);
     _director.dragCancel(generation: token.generation, nowMs: _now());
     _publishDragSnapshot();
   }
@@ -615,7 +622,14 @@ class MascotRuntime {
   /// forcing, every drag update would be de-duplicated away and the stage would
   /// never move.
   void _publishDragSnapshot() {
+    // M3.2-A: the force publish is synchronous fan-out — the stage's
+    // _onSnapshot (projector + advance + visuals) runs inside this call.
+    // The span measures exactly that cost; the seq delta proves whether a
+    // real publish happened.
+    final before = _publisher.snapshotSeq;
+    final span = MascotTrace.instance.begin('snapshot.publish', data: {'force': true});
     _publisher.publish(_director.snapshot(_now()), force: true);
+    span.end(data: {'seqBefore': before, 'seqAfter': _publisher.snapshotSeq});
     _schedule();
   }
 
@@ -628,10 +642,13 @@ class MascotRuntime {
   /// anything; null when nothing was ever published.
   MascotSnapshot? tickNow() {
     if (_disposed) return _publisher.last;
+    final span = MascotTrace.instance.begin('runtime.tick');
     final now = _now();
     _expireTransient(now);
     final raw = _director.tick(now);
+    final before = _publisher.snapshotSeq;
     final out = _publisher.publish(raw, force: _publisher.snapshotSeq == 0);
+    span.end(data: {'published': _publisher.snapshotSeq != before});
     _schedule();
     return out;
   }

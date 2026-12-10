@@ -54,3 +54,11 @@ final mascotRuntimeProvider = Provider<MascotRuntime>((ref) {
   ref.onDispose(runtime.dispose);
   return runtime;
 });
+
+/// True while the internal Mascot Lab page is open (M3.2-A).
+///
+/// The chat stage watches this and unmounts its own `MascotStage` while the
+/// Lab owns the runtime, so the two stages never fight over one runtime.
+/// The Lab is the only writer; the chat stage only reads. Defaults to false,
+/// so a normal build never sees it.
+final mascotLabActiveProvider = StateProvider<bool>((ref) => false);

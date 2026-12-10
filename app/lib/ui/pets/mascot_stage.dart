@@ -30,6 +30,7 @@ import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/pets/mascot/mascot_snapshot.dart';
+import 'package:dsh_app/pets/mascot/mascot_trace.dart';
 import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
 import 'package:dsh_app/pets/mascot/mascot_visual_position.dart';
 import 'package:dsh_app/pets/mascot/q_action_projection.dart';
@@ -224,6 +225,7 @@ class MascotStage extends ConsumerStatefulWidget {
     this.library,
     this.clock,
     this.warmup = true,
+    this.visibleActors,
   });
 
   final PetStageController controller;
@@ -237,6 +239,12 @@ class MascotStage extends ConsumerStatefulWidget {
 
   /// Pre-decode incoming clips (disable in tests that do not draw real PNGs).
   final bool warmup;
+
+  /// Actors to render. Null (the default) renders both. The Mascot Lab
+  /// passes a single actor for the A-only / B-only control groups: the
+  /// hidden actor keeps running in the runtime (so behaviour is unchanged)
+  /// but is never built, so no image decode or raster work is spent on it.
+  final Set<MascotActorId>? visibleActors;
 
   @override
   ConsumerState<MascotStage> createState() => MascotStageState();
@@ -481,15 +489,20 @@ class MascotStageState extends ConsumerState<MascotStage>
   /// publish the interpolated position and frame to each actor's own notifier.
   void _onTick(Duration _) {
     if (!mounted || _disposed) return;
+    final span = MascotTrace.instance.begin('stage.tick');
     final now = _clock();
     // 1) At most one pointer sample per vsync; older samples are dropped, never
     //    replayed (M3.1 §1.2).
     _flushDrag();
     final snap = _snapshot ?? _runtime.lastSnapshot;
-    if (snap == null) return;
+    if (snap == null) {
+      span.end();
+      return;
+    }
     // 2) The PNG clock and the move clock are independent but share `now`.
     _applyAnimationFrame(snap, now);
     _publishVisuals(snap, now);
+    span.end();
   }
 
   /// Plays pending projection commands, advances the controller and stores any
@@ -498,7 +511,10 @@ class MascotStageState extends ConsumerState<MascotStage>
     final anim = _anim;
     final projector = _projector;
     if (snap == null || anim == null || projector == null) return false;
+    final span = MascotTrace.instance.begin('stage.animation');
+    var commands = 0;
     for (final command in projector.update(snap, nowMs)) {
+      commands++;
       anim.play(
         MascotPlayCommand(
           actor: command.actor,
@@ -518,19 +534,29 @@ class MascotStageState extends ConsumerState<MascotStage>
         changed = true;
       }
     }
+    span.end(data: {'commands': commands, 'framesChanged': changed});
     return changed;
   }
 
   /// Interpolated position + current frame, pushed per actor.
-  void _publishVisuals(MascotSnapshot snap, int nowMs) {
+  /// Returns how many actors' notifiers actually changed (0 means the
+  /// snapshot arrived but nothing visible moved — the M3.2-A double-publish
+  /// question).
+  int _publishVisuals(MascotSnapshot snap, int nowMs) {
+    var changed = 0;
     for (final id in MascotActorId.values) {
       final next = _QMascotVisual(
         position: mascotVisualPosition(snap.actor(id), nowMs),
         frame: _frames[id],
       );
       final notifier = _visuals[id]!;
-      if (notifier.value != next) notifier.value = next;
+      if (notifier.value != next) {
+        notifier.value = next;
+        changed++;
+      }
     }
+    MascotTrace.instance.instant('stage.visuals', data: {'changedActors': changed});
+    return changed;
   }
 
   static bool _sameFrame(QFrameSnapshot? a, QFrameSnapshot? b) {
@@ -542,21 +568,28 @@ class MascotStageState extends ConsumerState<MascotStage>
   /// Immediate position/frame pump for input and snapshot paths.
   void _pumpStageFrame() {
     if (!mounted || _disposed) return;
+    final span = MascotTrace.instance.begin('stage.pump');
     final snap = _snapshot ?? _runtime.lastSnapshot;
-    if (snap == null) return;
+    if (snap == null) {
+      span.end();
+      return;
+    }
     final now = _clock();
     _applyAnimationFrame(snap, now);
     _publishVisuals(snap, now);
+    span.end();
   }
 
   void _onSnapshot(MascotSnapshot s) {
     if (!mounted || _disposed) return;
+    final span = MascotTrace.instance.begin('stage.snapshot', data: {'seq': s.snapshotSeq});
     final first = _snapshot == null;
     _snapshot = s;
     final now = _clock();
     _applyAnimationFrame(s, now);
     _publishVisuals(s, now);
     _syncAnimationClock();
+    span.end();
     // The stage only rebuilds when the Stack itself must appear; per-actor
     // updates go through the notifiers.
     if (first) setState(() {});
@@ -604,6 +637,12 @@ class MascotStageState extends ConsumerState<MascotStage>
   void _startDrag(MascotActorId id, DragStartDetails details) {
     final now = _clock();
     final result = _runtime.handleDragStart(id);
+    MascotTrace.instance.instant(
+      'drag.start',
+      actor: id.wire,
+      generation: result is DragStarted ? result.token.generation : null,
+      data: {'result': result.runtimeType.toString()},
+    );
     if (result case DragStarted(:final token)) {
       final vp = widget.controller.viewport;
       final snap = _snapshot ?? _runtime.lastSnapshot;
@@ -635,12 +674,19 @@ class MascotStageState extends ConsumerState<MascotStage>
     final desired = grab == null ? surface : surface - grab;
     _lastDragSurface[id] = desired;
     _pendingDragSurface[id] = desired;
+    MascotTrace.instance.instant(
+      'pointer.sample',
+      actor: id.wire,
+      generation: _tokens[id]?.generation,
+      data: {'pendingActors': _pendingDragSurface.length},
+    );
   }
 
   /// Consumes at most one pending sample per actor. Called from the Ticker and
   /// once more before a drag ends.
   void _flushDrag() {
     if (_pendingDragSurface.isEmpty) return;
+    final span = MascotTrace.instance.begin('drag.flush', data: {'samples': _pendingDragSurface.length});
     final entries = _pendingDragSurface.entries.toList(growable: false);
     for (final entry in entries) {
       _pendingDragSurface.remove(entry.key);
@@ -648,25 +694,41 @@ class MascotStageState extends ConsumerState<MascotStage>
       if (token == null) continue;
       _runtime.handleDragUpdate(token, entry.value);
     }
+    span.end();
   }
 
   void _endDrag(MascotActorId id) {
+    // M3.2-A: whether a pending sample exists at release decides if the last
+    // coordinate is validated twice (flush → dragUpdate, then dragEnd).
+    // Capture it BEFORE the flush consumes it.
+    final pendingExisted = _pendingDragSurface.containsKey(id);
+    final span = MascotTrace.instance.begin(
+      'drag.end',
+      actor: id.wire,
+      generation: _tokens[id]?.generation,
+      data: {'pendingExisted': pendingExisted},
+    );
     // The last valid position must land before the transaction closes.
     _flushDrag();
     final token = _tokens.remove(id);
     final surface = _lastDragSurface.remove(id);
     _grabOffsets.remove(id);
     _pendingDragSurface.remove(id);
-    if (token == null) return;
+    if (token == null) {
+      span.end(data: {'outcome': 'noToken'});
+      return;
+    }
     if (surface == null) {
       _runtime.handleDragCancel(token);
       _projector?.cueDragCancel(id);
       _pumpStageFrame();
+      span.end(data: {'outcome': 'cancelled'});
       return;
     }
     _runtime.handleDragEnd(token, surface);
     _projector?.cueDragEnd(id);
     _pumpStageFrame();
+    span.end(data: {'outcome': 'ended'});
   }
 
   void _cancelDrag(MascotActorId id) {
@@ -675,6 +737,7 @@ class MascotStageState extends ConsumerState<MascotStage>
     _grabOffsets.remove(id);
     _pendingDragSurface.remove(id);
     if (token != null) {
+      MascotTrace.instance.instant('drag.cancel', actor: id.wire, generation: token.generation);
       _runtime.handleDragCancel(token);
       // Cancelled on purpose: safe recovery, never a landing pose.
       _projector?.cueDragCancel(id);
@@ -707,10 +770,12 @@ class MascotStageState extends ConsumerState<MascotStage>
     if (widget.controller.mode != MascotStageMode.duoReady || vp == null || snap == null) {
       return const SizedBox.shrink();
     }
+    final visible = widget.visibleActors;
     return Stack(
       fit: StackFit.expand,
       children: [
         for (final id in MascotActorId.values)
+          if (visible == null || visible.contains(id))
           _QActorLayer(
             id: id,
             visual: _visuals[id]!,
