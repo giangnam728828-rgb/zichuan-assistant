@@ -65,7 +65,12 @@ jobs:
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test \
-          test/pets/q_p2_asset_test.dart test/pets/q_sequence_animation_test.dart --reporter expanded
+          test/pets/q_p2_asset_test.dart \
+          test/pets/q_sequence_animation_test.dart \
+          test/pets/q_action_projection_test.dart \
+          test/pets/q_mascot_actor_renderer_test.dart \
+          test/pets/mascot_stage_test.dart \
+          test/pets/mascot_stage_q_test.dart --reporter expanded
 
   build:
     needs: p2-assets
@@ -298,7 +303,15 @@ jobs:
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
         # q_walk_preview_test loads the 640x720 Q frames through Image.asset;
         # run it alone below so one asset-heavy isolate cannot starve the batch.
-        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart | grep -v 'pet_golden_test.dart' | grep -v 'q_walk_preview_test.dart')
+        # Q 接入的控制器/投影/Renderer/舞台测试已在 p2-assets 门禁里单独跑过；
+        # 这里排除它们，避免同一个 640×720 资源 isolate 把 700+ 测试的批量拖超时。
+        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart \
+          | grep -v 'pet_golden_test.dart' \
+          | grep -v 'q_walk_preview_test.dart' \
+          | grep -v 'q_sequence_animation_test.dart' \
+          | grep -v 'q_action_projection_test.dart' \
+          | grep -v 'q_mascot_actor_renderer_test.dart' \
+          | grep -v 'mascot_stage_q_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
 
     - name: Q walk preview widget test

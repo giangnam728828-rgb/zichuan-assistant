@@ -42,7 +42,8 @@ import 'pet_menu.dart';
 import 'pet_perch.dart';
 import 'pet_expression_stage.dart';
 import 'pet_sprite.dart';
-import 'mascot_stage.dart' show MascotStage, PetStageController, kMascotDrawHeight, kMascotDrawWidth;
+import 'mascot_stage.dart' show MascotStage, PetStageController;
+import 'q_mascot_actor_renderer.dart' show kQMascotCanvasHeight, kQMascotCanvasWidth;
 
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
@@ -287,11 +288,12 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
     final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
     final manifest = previewOn ? ref.watch(expressionManifestProvider).value : null;
     _controllerInUse = duo || manifest != null;
-    // 渲染器用多大的角色：viewpoint 的 footprint 必须与真实绘制一致。
-    // Debug 占位舞台画 56×72；正式表情预览用清单尺寸，二者互斥。
+    // 渲染器用多大的角色：viewport 的 footprint 必须与真实绘制一致。
+    // 正式 Q 舞台画 64×72（640:720）；表情预览用清单尺寸，二者互斥。
     final prefs = ref.watch(petPrefsProvider);
     if (duo) {
-      _controller.setActorSize(const Size(kMascotDrawWidth, kMascotDrawHeight));
+      // 正式 Q 角色按 640×720 画布等比缩放绘制；viewport 必须预留同一个框。
+      _controller.setActorSize(const Size(kQMascotCanvasWidth, kQMascotCanvasHeight));
     } else if (manifest != null) {
       _controller.setActorSize(expressionDuoSize(manifest, prefs));
     }

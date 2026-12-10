@@ -33,6 +33,9 @@ class _QWalkPreviewPageState extends State<QWalkPreviewPage> {
   int _set = 0;
   int _frame = 0;
   bool _playing = true;
+  /// 内部对比：false = 冻结 walk-v2（默认），true = 候选 walk-v3。
+  /// 这里只是预览入口，正式映射仍由 QActionProjector 固定为 walk-v2。
+  bool _v3 = false;
   Timer? _timer;
   Map<String, dynamic>? _manifest;
 
@@ -78,7 +81,12 @@ class _QWalkPreviewPageState extends State<QWalkPreviewPage> {
     super.dispose();
   }
 
-  String get _asset => 'assets/pets/zichuan-q-${_sets[_set].actor}/walk_${_sets[_set].direction}/frame_${_frame.toString().padLeft(3, '0')}.png';
+  String get _asset {
+    final actor = _sets[_set].actor;
+    final direction = _sets[_set].direction;
+    final folder = _v3 ? 'walk_v3/$direction' : 'walk_$direction';
+    return 'assets/pets/zichuan-q-$actor/$folder/frame_${_frame.toString().padLeft(3, '0')}.png';
+  }
 
   Rect? get _hitBounds {
     final actors = _manifest?['actors'];
@@ -123,6 +131,28 @@ class _QWalkPreviewPageState extends State<QWalkPreviewPage> {
                       _frame = 0;
                     }),
                   ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('walk-v2（正式默认）'),
+                  selected: !_v3,
+                  onSelected: (_) => setState(() {
+                    _v3 = false;
+                    _frame = 0;
+                  }),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('walk-v3（候选对比）'),
+                  selected: _v3,
+                  onSelected: (_) => setState(() {
+                    _v3 = true;
+                    _frame = 0;
+                  }),
+                ),
               ],
             ),
             const SizedBox(height: 16),

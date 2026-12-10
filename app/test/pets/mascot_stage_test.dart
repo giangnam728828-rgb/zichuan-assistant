@@ -6,6 +6,7 @@ import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
 import 'package:dsh_app/ui/pets/mascot_stage.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
+import 'package:dsh_app/ui/pets/q_mascot_actor_renderer.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,7 +134,7 @@ void main() {
   });
 
   group('双角色渲染与命中', () {
-    testWidgets('duoReady 时两个角色各自成层，矩形=actorRectAt', (tester) async {
+    testWidgets('duoReady 时两个角色各自成层，画布按 anchor/baseline 落在脚点', (tester) async {
       final container = _container();
       await tester.pumpWidget(_host(container, stageHeight: 600, perchHeight: 80));
       await _settle(tester);
@@ -143,7 +144,12 @@ void main() {
       final vp = tester.widget<MascotStage>(find.byType(MascotStage)).controller.viewport!;
       final snap = container.read(mascotRuntimeProvider).lastSnapshot!;
       final rectA = tester.getRect(find.byKey(const ValueKey<String>('mascot-a')));
-      expect(rectA, vp.actorRectAt(snap.actor(MascotActorId.a).position), reason: '绘制矩形必须等于 actorRectAt');
+      final foot = vp.toSurface(snap.actor(MascotActorId.a).position);
+      final layout = QMascotLayout.atFoot(foot: foot, canvas: kQDefaultCanvas, anchor: kQDefaultAnchor);
+      expect(rectA, layout.rect, reason: '绘制矩形必须等于 Q 画布布局');
+      expect(layout.footPoint.dx, closeTo(foot.dx, 1e-6));
+      expect(layout.footPoint.dy, closeTo(foot.dy, 1e-6), reason: 'baseline 712 必须落在脚点');
+      expect(rectA.width / rectA.height, closeTo(640 / 720, 1e-9), reason: '画布不得被拉伸');
     });
 
     testWidgets('角色矩形之外不拦截命中（下方内容可点）', (tester) async {
