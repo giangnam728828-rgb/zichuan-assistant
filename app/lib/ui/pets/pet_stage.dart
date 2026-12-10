@@ -282,7 +282,8 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     // The overlay outside the app hears every state while the chat lives.
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
-    // D1: off by default, and a release build can never turn it on.
+    // D1: off by default; only an explicit internal-preview define
+    // (mascotDuoPreview) can turn it on in a release demo build.
     final duo = ref.watch(mascotDuoEnabledProvider);
     // 第一批双角色表情预览：编译期开关 + 清单加载成功才接管；否则旧 PetLayer。
     final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
