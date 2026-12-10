@@ -44,7 +44,7 @@ import '../../pets/mascot/mascot_ids.dart' show MascotActorId;
 import '../../pets/mascot/mascot_runtime_provider.dart' show mascotLabActiveProvider, mascotRuntimeProvider;
 import '../../pets/mascot/mascot_snapshot.dart' show MascotSnapshot;
 import '../../pets/mascot/mascot_trace.dart'
-    show MascotFrameTimings, MascotTrace, MascotTraceEvent, MascotTraceExport, mascotPercentile;
+    show MascotFrameTimings, MascotTrace, MascotTraceEvent, MascotTraceExport, mascotPercentile, summarizeDragEnds;
 import '../../pets/mascot/mascot_viewport.dart' show MascotViewport;
 import '../../pets/mascot/mascot_visual_position.dart' show mascotVisualPosition;
 import '../../pets/mascot/q_sequence_animation.dart'
@@ -106,7 +106,13 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   bool _recording = false;
   bool _timingsOnly = false;
   final MascotFrameTimings _timings = MascotFrameTimings();
+  // RSS sampling is bounded, like the trace ring and the frame timings:
+  // at 250 ms this cap is ~17 minutes; a scenario never reaches it, and
+  // any drop is counted in [_rssDropped] instead of growing the list.
+  static const int _maxRssSamples = 4096;
   final List<int> _rssSamples = [];
+  int _rssDropped = 0;
+  int? _rssStart;
   Timer? _rssTimer;
   Timer? _diagTimer;
   String _scenario = '';
@@ -189,12 +195,19 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     _timingsOnly = timingsOnly;
     _scenario = scenario;
     _rssSamples.clear();
+    _rssDropped = 0;
+    _rssStart = null;
     _timings.clear();
     if (!timingsOnly) MascotTrace.instance.startSession();
     SchedulerBinding.instance.addTimingsCallback(_onFrameTiming);
     _rssTimer?.cancel();
-    _rssSamples.add(ProcessInfo.currentRss);
+    _rssStart = ProcessInfo.currentRss;
+    _rssSamples.add(_rssStart!);
     _rssTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (_rssSamples.length >= _maxRssSamples) {
+        _rssSamples.removeAt(0);
+        _rssDropped++;
+      }
       _rssSamples.add(ProcessInfo.currentRss);
     });
     setState(() {
@@ -239,12 +252,18 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     final out = <String, Object?>{
       'scenario': _scenario,
       'mode': _mode.label,
+      // Review fix: A-only / B-only only hide the other actor's RENDER
+      // layer. The hidden actor still runs in the Runtime and the Q
+      // controller — this is a render-only comparison, never a claim of
+      // full per-actor cost isolation.
+      'comparison': 'render-only',
       'timingsOnly': _timingsOnly,
       'frames': frames,
       'rssBytes': {
-        'start': _rssSamples.isEmpty ? 0 : _rssSamples.first,
+        'start': _rssStart ?? 0,
         'end': _rssSamples.isEmpty ? 0 : _rssSamples.last,
         'peak': rss.isEmpty ? 0 : rss.last,
+        'droppedSamples': _rssDropped,
       },
     };
     if (_timingsOnly) return out;
@@ -272,11 +291,17 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
         .toList();
     out['trace'] = {
       'events': events.length,
+      // Review fix: the ring counters state explicitly whether the earliest
+      // events survived — a recording that overflowed says so here.
+      'buffer': MascotTrace.instance.bufferStats,
       'pointerSamples': count('pointer.sample'),
       'dragFlush': spanStats('drag.flush'),
       'dragUpdate': spanStats('drag.update'),
       'dragValidate': spanStats('drag.validate'),
-      'dragEnd': spanStats('drag.end'),
+      // Review fix: Stage total and Runtime internal time are counted
+      // separately (Stage-only = Stage span minus the nested Runtime span)
+      // and never added together. See summarizeDragEnds.
+      'dragEnd': summarizeDragEnds(events),
       'snapshotPublish': spanStats('snapshot.publish'),
       'stageTick': spanStats('stage.tick'),
       'stagePump': spanStats('stage.pump'),
@@ -308,6 +333,10 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     'osVersion': Platform.operatingSystemVersion,
     'refreshRateHz': _refreshRateHz(),
     'mode': _mode.label,
+    // Render-only comparison: A-only / B-only hide only the other actor's
+    // render layer; the hidden actor still runs. Never read this export as
+    // a full per-actor cost isolation.
+    'comparison': 'render-only',
     'scenario': _scenario,
     'date': DateTime.now().toIso8601String(),
   };
@@ -325,6 +354,19 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
             frameSummary: frameSummary,
             metadata: _metadata(),
             summary: _lastSummary,
+            // Timings-only runs record no trace: the buffer is empty by
+            // construction, not "unknown". Otherwise the live ring counters.
+            buffer: _timingsOnly
+                ? const {
+                    'capacity': MascotTrace.defaultCapacity,
+                    'totalEvents': 0,
+                    'retainedEvents': 0,
+                    'droppedEvents': 0,
+                    'firstRetainedSeq': null,
+                    'lastRetainedSeq': null,
+                    'overflow': false,
+                  }
+                : MascotTrace.instance.bufferStats,
           );
     final file = File('${dir.path}/mascot-lab-$stamp.${csv ? 'csv' : 'json'}');
     await file.writeAsString(content);
@@ -700,6 +742,11 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
               ],
             ),
             const SizedBox(height: 8),
+            const Text(
+              '仅渲染层对照：A 单独 / B 单独只隐藏另一方的渲染层，隐藏角色仍在 Runtime 与 Q 控制器里推进——不是完整角色运行成本的隔离。',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 8),
             PetPerchScope(
               registry: _registry,
               child: SizedBox(
@@ -941,6 +988,10 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     final summary = _lastSummary;
     final frames = summary['frames'] as Map<String, Object?>?;
     final trace = summary['trace'] as Map<String, Object?>?;
+    final dragEnd = trace?['dragEnd'] as Map<String, Object?>?;
+    final dragStage = dragEnd?['stageUs'] as Map<String, Object?>?;
+    final dragRuntime = dragEnd?['runtimeUs'] as Map<String, Object?>?;
+    final dragWall = dragEnd?['wallUs'] as Map<String, Object?>?;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -999,6 +1050,15 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
                 '重复验证松手 ${(trace['doubleValidatedReleases'])} 次 · '
                 '无变化发布 ${(trace['noChangeVisualPublishes'])} 次 · '
                 '拒绝 ${((trace['validateRejected'] as List).join(', '))}',
+              ),
+            if (dragEnd != null && dragStage != null && dragRuntime != null && dragWall != null)
+              Text(
+                // Stage 自身耗时已扣掉嵌套的 Runtime 内部耗时，两者分别统计、
+                // 不相加；墙钟是 Stage span 的总时长（含 Runtime 调用）。
+                '松手：Stage 自身 P50/P95 ${_us(dragStage['p50us'])}/${_us(dragStage['p95us'])} · '
+                'Runtime 内部 P50/P95 ${_us(dragRuntime['p50us'])}/${_us(dragRuntime['p95us'])} · '
+                '墙钟 P50 ${_us(dragWall['p50us'])} · '
+                '嵌套 ${dragEnd['nestedRuntime']}/${dragEnd['count']} 次',
               ),
           ],
         ),

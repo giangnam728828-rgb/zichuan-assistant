@@ -92,11 +92,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.byKey(const ValueKey<String>('mascot-a')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('mascot-b')), findsNothing);
+    // Render-only comparison: B's render layer is hidden, but B still runs
+    // in the Runtime — its diagnostics row is still there.
+    await tester.scrollUntilVisible(find.textContaining('B ·'), 200);
+    expect(find.textContaining('B ·'), findsWidgets);
 
     await tester.tap(find.text('B 单独'));
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.byKey(const ValueKey<String>('mascot-a')), findsNothing);
     expect(find.byKey(const ValueKey<String>('mascot-b')), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('A ·'), 200);
+    expect(find.textContaining('A ·'), findsWidgets);
 
     await tester.tap(find.text('A+B 同时'));
     await tester.pump(const Duration(milliseconds: 16));
@@ -148,9 +154,20 @@ void main() {
     // The drag really happened: pointer samples, a flush, a drag end with a
     // pending sample at release (the H1 condition), and frame timings.
     expect(events.where((e) => e.name == 'pointer.sample').length, greaterThan(10));
+    // Review fix (item 1): Stage and Runtime end events are separate names,
+    // exactly one each, with their own fields.
     expect(events.where((e) => e.name == 'drag.end').length, 1);
+    expect(events.where((e) => e.name == 'drag.end.runtime').length, 1);
     final end = events.firstWhere((e) => e.name == 'drag.end');
     expect(end.data['pendingExisted'], isTrue);
+    final runtimeEnd = events.firstWhere((e) => e.name == 'drag.end.runtime');
+    expect(runtimeEnd.data['sessionMatched'], isTrue);
+    // The Runtime internal time must not be mixed into the Stage total:
+    // Stage-only = Stage span minus the nested Runtime span.
+    final dragEnds = summarizeDragEnds(events);
+    expect(dragEnds['nestedRuntime'], 1);
+    expect((dragEnds['stageUs'] as Map)['maxUs'], end.durUs! - runtimeEnd.durUs!);
+    expect((dragEnds['runtimeUs'] as Map)['maxUs'], runtimeEnd.durUs!);
     expect(events.where((e) => e.name == 'drag.validate').length, greaterThanOrEqualTo(1));
   });
 }

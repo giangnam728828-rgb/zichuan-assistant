@@ -648,7 +648,7 @@ class MascotDirector {
       MascotTrace.instance.instant(
         'drag.update.rejected',
         generation: generation,
-        data: {'reason': s == null ? 'noSession' : 'generationMismatch'},
+        data: () => {'reason': s == null ? 'noSession' : 'generationMismatch'},
       );
       return false;
     }
@@ -656,10 +656,10 @@ class MascotDirector {
       'drag.validate',
       actor: s.actorId.wire,
       generation: generation,
-      data: {'phase': 'update'},
+      data: () => {'phase': 'update'},
     );
     final placed = _validateDragPath(s, logical, phase: 'update');
-    span.end(data: {'accepted': placed != null});
+    span.end(data: () => {'accepted': placed != null});
     if (placed == null) return false;
     _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: placed);
     s.lastAcceptedPosition = placed;
@@ -674,7 +674,7 @@ class MascotDirector {
       MascotTrace.instance.instant(
         'drag.end.rejected',
         generation: generation,
-        data: {'reason': s == null ? 'noSession' : 'generationMismatch'},
+        data: () => {'reason': s == null ? 'noSession' : 'generationMismatch'},
       );
       return false;
     }
@@ -682,10 +682,10 @@ class MascotDirector {
       'drag.validate',
       actor: s.actorId.wire,
       generation: generation,
-      data: {'phase': 'end'},
+      data: () => {'phase': 'end'},
     );
     final placed = _validateDragPath(s, logical, phase: 'end');
-    span.end(data: {'accepted': placed != null});
+    span.end(data: () => {'accepted': placed != null});
     if (placed != null) {
       _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: placed);
       s.lastAcceptedPosition = placed;
@@ -748,7 +748,7 @@ class MascotDirector {
       'drag.validate.rejected',
       actor: s.actorId.wire,
       generation: s.generation,
-      data: {'phase': phase, 'reason': reason},
+      data: () => {'phase': phase, 'reason': reason},
     );
   }
 
@@ -1048,7 +1048,7 @@ class MascotDirector {
       MascotTrace.instance.instant(
         'move.arrived',
         actor: id.wire,
-        data: {'etaMs': m.etaMs, 'fromDx': m.from.dx, 'fromDy': m.from.dy, 'toDx': m.to.dx, 'toDy': m.to.dy},
+        data: () => {'etaMs': m.etaMs, 'fromDx': m.from.dx, 'fromDy': m.from.dy, 'toDx': m.to.dx, 'toDy': m.to.dy},
       );
     }
     if (arrived.isEmpty) return;

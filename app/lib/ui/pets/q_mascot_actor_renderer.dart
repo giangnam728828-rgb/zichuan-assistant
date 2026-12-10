@@ -168,13 +168,13 @@ class _QMascotActorRendererState extends State<QMascotActorRenderer> {
         MascotTrace.instance.instant(
           'clip.firstFrame.request',
           actor: frame.actor.wire,
-          data: {'action': frame.clip.action, 'index': frame.index},
+          data: () => {'action': frame.clip.action, 'index': frame.index},
         );
         WidgetsBinding.instance.addPostFrameCallback((_) {
           MascotTrace.instance.instant(
             'clip.firstFrame.presented',
             actor: frame.actor.wire,
-            data: {'action': frame.clip.action, 'index': frame.index},
+            data: () => {'action': frame.clip.action, 'index': frame.index},
           );
         });
       }
@@ -198,7 +198,7 @@ class _QMascotActorRendererState extends State<QMascotActorRenderer> {
     MascotTrace.instance.instant(
       'clip.warmup.request',
       actor: actor,
-      data: {'action': clip.action, 'frames': assets.length, 'cacheHits': hits},
+      data: () => {'action': clip.action, 'frames': assets.length, 'cacheHits': hits},
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -208,7 +208,7 @@ class _QMascotActorRendererState extends State<QMascotActorRenderer> {
           MascotTrace.instance.instant(
             'clip.warmup.complete',
             actor: actor,
-            data: {'action': clip.action, 'frames': assets.length, 'durUs': Timeline.now - requestedAt},
+            data: () => {'action': clip.action, 'frames': assets.length, 'durUs': Timeline.now - requestedAt},
           );
         }
       }

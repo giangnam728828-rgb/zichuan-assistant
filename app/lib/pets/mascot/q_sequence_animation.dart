@@ -329,7 +329,7 @@ class QSequenceAnimationController implements MascotAnimationController {
       MascotTrace.instance.instant(
         'clip.play.missing',
         actor: command.actor.wire,
-        data: {'action': qAction, 'facing': command.facing.name},
+        data: () => {'action': qAction, 'facing': command.facing.name},
       );
       _playing.remove(command.actor);
       _shown.remove(command.actor);
@@ -354,7 +354,7 @@ class QSequenceAnimationController implements MascotAnimationController {
     MascotTrace.instance.instant(
       'clip.play',
       actor: command.actor.wire,
-      data: {'action': qAction, 'facing': command.facing.name, 'loop': clip.loop, 'frames': clip.frames.length},
+      data: () => {'action': qAction, 'facing': command.facing.name, 'loop': clip.loop, 'frames': clip.frames.length},
     );
     _shown[command.actor] = QFrameSnapshot(
       actor: command.actor,
@@ -428,7 +428,7 @@ class QSequenceAnimationController implements MascotAnimationController {
       MascotTrace.instance.instant(
         'clip.frame',
         actor: actor.wire,
-        data: {
+        data: () => {
           'action': p.clip.action,
           'index': index,
           'frameMs': p.clip.frames[index].ms,

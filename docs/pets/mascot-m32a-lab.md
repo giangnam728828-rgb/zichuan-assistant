@@ -20,8 +20,8 @@ M3.2-B/C 的改动建议，都必须等用户审阅本轮的基线报告后才�
 
 | 问题 | 证据来源 |
 | --- | --- |
-| 松手/停靠那一瞬间为什么卡 | Trace：`drag.end`（含 `pendingExisted`）+ 500 ms 窗口内全部事件 + 帧时间 P50/P95/P99 |
-| 为什么 A 比 B 更卡 | A-only / B-only / A+B 三组对照：帧时间、warmup 请求/完成、缓存命中、RSS |
+| 松手/停靠那一瞬间为什么卡 | Trace：`drag.end`（Stage，总结束，含 `pendingExisted`）+ `drag.end.runtime`（Runtime 内部）分开统计，Stage 自身耗时 = Stage span − 嵌套的 Runtime span，两者不相加；+ 500 ms 窗口内全部事件 + 帧时间 P50/P95/P99 |
+| 为什么 A 比 B 更卡 | A-only / B-only / A+B 三组对照：帧时间、warmup 请求/完成、缓存命中、RSS。**仅渲染层对照**：A-only / B-only 只隐藏另一方的渲染层，隐藏角色仍在 Runtime 与 Q 控制器里推进，不是完整角色运行成本的隔离（见下） |
 | 卡顿来自输入、校验、发布、渲染、解码还是动作切换 | 分段耗时：`pointer.sample` → `drag.flush` → `drag.update` → `drag.validate` → `snapshot.publish` → `stage.animation` → `clip.firstFrame.presented` |
 | M3.1 的逐帧插值与 vsync 合并是否按预期工作 | `pointer.sample` 数量 vs `drag.flush` 数量（应 ≤1/帧）、`pendingDragUpdates` 不堆积、视觉位置与逻辑位置的差 |
 
@@ -29,7 +29,9 @@ M3.2-B/C 的改动建议，都必须等用户审阅本轮的基线报告后才�
 
 - `pointer.sample`：指针事件到达并写入 pending（actor、generation、pendingActors）。
 - `drag.flush`：一次 vsync 消费的样本数。
-- `drag.update` / `drag.end`：runtime 层耗时 + 是否接受。
+- `drag.update`：runtime 层拖动更新耗时 + 是否接受（`accepted`）。
+- `drag.end`：**Stage 层**总结束耗时（actor、generation、`pendingExisted`、`outcome` = ended / cancelled / noToken）。Stage span 包住整个结束流程，包括同步调用的 Runtime 结束；Lab 摘要里 Stage 自身耗时 = 该 span 时长 − 嵌套的 `drag.end.runtime` 时长，两者分别统计、不相加，墙钟时长另列。
+- `drag.end.runtime`：**Runtime 层**内部结束耗时（generation、`sessionMatched`）。与 Stage 的 `drag.end` 同名冲突已在复核后改名；两者 generation 相同、时间上 Runtime span 嵌套在 Stage span 内。
 - `drag.validate`：Director 层校验耗时（phase=update/end）+ 是否接受；
   `drag.validate.rejected`：拒绝类别（bounds / forbidden / segment / otherActor / noViewport）。
 - `snapshot.publish`：force 发布耗时 + 发布前后 snapshotSeq（证明是否真的发布了）。
@@ -43,6 +45,29 @@ M3.2-B/C 的改动建议，都必须等用户审阅本轮的基线报告后才�
 每条事件带 session ID、actor、generation（DragToken 的代数，不含敏感内容）、
 单调时间戳、帧时间戳、序号。环形缓冲固定 8192 条，默认关闭；不记录聊天正文、
 文件名、密钥、账号信息。
+
+### 环形缓冲区的丢失可观测性（复核后补）
+
+容量 8192，满了会覆盖最早事件——但丢失不再是沉默的。每次录制都记：
+
+- `totalEvents`：本次录制共写入的事件数（含已被覆盖的）
+- `retainedEvents`：环里当前保留的事件数
+- `droppedEvents`：被覆盖丢掉的事件数（0 = 本次录制完整，无丢失）
+- `firstRetainedSeq` / `lastRetainedSeq`：保留下来的最早 / 最新事件序号
+- `bufferOverflow`：是否发生过覆盖（`droppedEvents > 0`）
+
+导出 JSON 的顶层 `buffer` 字段原样带这组计数，`overflow` 明确写 true/false。
+读导出文件时先看 `buffer.overflow`：true 说明最早的事件已被覆盖，500 ms
+窗口的起点可能不完整。容量是上限，不是目标——**不通过无限扩容解决丢历史**，
+丢了就计数、就明说。
+
+### 事件字典（复核后补）
+
+- `drag.start`：**触发**：Stage 的手势检测收到拖动开始（每次 `onPanStart` 都记一次，无论成功与否）。**字段**：actor（角色 wire id）、generation（成功时是 DragToken 代数，被拒时为 null）、data.`result`（`DragStartResult` 的类型名：`DragStarted` / `DragRejectedRuntimeStopped` / `DragRejectedDisposed` / `DragRejectedViewportUnbound` / `DragRejectedAlreadyDragging` / `DragRejectedPaused`）。
+- `drag.cancel`：**触发**：两处。一是 Stage `_cancelDrag`（用户主动取消手势）；二是 Runtime `handleDragCancel`（Stage 在 `_endDrag` 里发现没有有效落点表面时调用）。**字段**：Stage 的那条带 actor + generation；Runtime 的那条只带 generation（runtime 层没有 actor 概念）。同名不同源，读的时候以有没有 actor 区分。
+- `drag.update.rejected`：**触发**：Director `dragUpdate` 收到更新时没有拖动会话，或 generation 与当前会话不符。**字段**：generation、data.`reason`（`noSession` / `generationMismatch`）。注意：此时 Runtime 的 `drag.update` span 仍会记录（`accepted=false`），只是不 force 发布；`drag.update.rejected` 是 Director 层额外记的拒绝原因。
+- `drag.end.rejected`：**触发**：Director `dragEnd` 收到结束时没有拖动会话，或 generation 与当前会话不符。**字段**：generation、data.`reason`（`noSession` / `generationMismatch`）。此时 Runtime 的 `drag.end.runtime` span 仍会记录（`sessionMatched=false`），Runtime 仍会 force 发布一次；Director 返回 false 并保留最后接受位置。
+- `runtime.tick`：**触发**：Runtime 每次 `tickNow`（定时器驱动，运行中按帧节律跑）。**字段**：结束时 data.`published`（bool，本次 tick 是否让 snapshotSeq 变了，即决策内容是否真的变了）。
 
 ## 场景（全部用合成指针事件走真实手势路径，16 ms 间隔）
 
@@ -59,10 +84,21 @@ M3.2-B/C 的改动建议，都必须等用户审阅本轮的基线报告后才�
 - 录制期间注册 `SchedulerBinding.addTimingsCallback`，收 `FrameTiming`
   （build / raster / total），按设备实际刷新率（`Display.refreshRate`，现场读，
   不从型号假定）算预算，输出 P50/P95/P99 与超预算帧数/占比。
+- **容量上限（复核后补）**：帧时间列表是定长环形缓冲，上限 16384 帧
+  （120 Hz 下约 2.3 分钟；一个 5 秒场景约 600 帧，正常录制到不了上限）。
+  满了会丢最老帧并计数（`droppedFrames`），**不通过扩容解决**；摘要里
+  `capacity` / `droppedFrames` 两个字段说明窗口是否完整。
 - 内存用 `ProcessInfo.currentRss` 每 250 ms 采样，输出开始/结束/峰值（进程 RSS
-  代理值，非 DevTools 精确值）。
+  代理值，非 DevTools 精确值）。采样列表上限 4096 条（约 17 分钟），满了丢最老
+  并计数（`rssBytes.droppedSamples`）；开始值单独记，不因丢最老而变。
 - 对照：开关“对照：关闭 trace 事件，只记帧时间”，同一场景跑两次，对比埋点
   本身的开销。诊断面板本身 10 Hz 刷新（setState + 叠加线重绘），也在对照里。
+- **关闭 Trace 时的成本（复核后更正）**：每个埋点调用点是一次布尔判断；
+  `begin` 返回共享的 no-op Span（不分配 Span 对象）；埋点数据以闭包形式传入
+  （`data: () => {...}`），Map 只在录制时才构造。但闭包本身仍是一次小对象分配，
+  所以“关闭后绝对只有一次布尔判断”是错的——准确说法是：关闭时 trace 机制本身
+  是一次布尔判断 + 一个闭包分配，不写事件、不建 Map、不碰 ring。热路径的真实
+  开销以“对照”两次运行的帧时间为准，不要凭这段描述下结论。
 
 ## 导出
 
@@ -70,6 +106,13 @@ M3.2-B/C 的改动建议，都必须等用户审阅本轮的基线报告后才�
   maker/model/SDK/ROM（`dsh/usage` 原生桥读 `Build.MODEL`，非插件）、
   `Platform.operatingSystemVersion`、现场刷新率、模式、场景、日期、帧统计、
   摘要与全部事件。
+- JSON 顶层 `buffer` 字段：环形缓冲区的计数（capacity / totalEvents /
+  retainedEvents / droppedEvents / firstRetainedSeq / lastRetainedSeq /
+  overflow），先看 `overflow` 再读事件。
+- 模式与对照：导出里 `mode` 是 A 单独 / B 单独 / A+B，`comparison` 一律是
+  `render-only`——**A-only / B-only 只隐藏另一方的渲染层**，隐藏角色仍在
+  Runtime、Q 控制器推进与状态计算里。读这份导出时，不得把 A-only / B-only
+  当成“完整角色运行成本已隔离”的对照；它只隔离了渲染层（解码、光栅、重建）。
 
 ## 已知限制（进报告，不粉饰）
 
@@ -80,3 +123,11 @@ M3.2-B/C 的改动建议，都必须等用户审阅本轮的基线报告后才�
 - 自动移动场景依赖自主规划器：30 秒内无移动即报告“未观察到”，不伪造。
 - B 的 walk_v3 字节数与 walk 完全相同（3,576,898），疑似同一批文件，待核对。
 - Profile APK 的签名：CI 里核对指纹与正式签名一致；若指纹不符，步骤直接失败。
+- **A-only / B-only 不是完整隔离**：只隐藏另一方的渲染层，隐藏角色仍在
+  Runtime、Q 控制器推进与状态计算里。A/B 对照结论只能说渲染层成本，不能说
+  “A 角色本身比 B 贵/便宜”——后者需要把隐藏角色彻底停掉才能测，本轮不做。
+- **Trace 关闭成本**：见“帧时间与内存”一节的准确描述——一次布尔判断 + 一个
+  闭包分配，不写事件、不建 Map。不要再写“关闭后只有一次布尔判断”。
+- **录制容量**：Trace 环 8192 条、帧时间 16384 帧、RSS 4096 条，都是硬上限；
+  超了会丢最老的并计数（`droppedEvents` / `droppedFrames` /
+  `rssBytes.droppedSamples`），读导出时先看这三个数。

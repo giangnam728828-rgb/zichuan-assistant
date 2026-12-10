@@ -534,7 +534,7 @@ class MascotStageState extends ConsumerState<MascotStage>
         changed = true;
       }
     }
-    span.end(data: {'commands': commands, 'framesChanged': changed});
+    span.end(data: () => {'commands': commands, 'framesChanged': changed});
     return changed;
   }
 
@@ -555,7 +555,7 @@ class MascotStageState extends ConsumerState<MascotStage>
         changed++;
       }
     }
-    MascotTrace.instance.instant('stage.visuals', data: {'changedActors': changed});
+    MascotTrace.instance.instant('stage.visuals', data: () => {'changedActors': changed});
     return changed;
   }
 
@@ -582,7 +582,7 @@ class MascotStageState extends ConsumerState<MascotStage>
 
   void _onSnapshot(MascotSnapshot s) {
     if (!mounted || _disposed) return;
-    final span = MascotTrace.instance.begin('stage.snapshot', data: {'seq': s.snapshotSeq});
+    final span = MascotTrace.instance.begin('stage.snapshot', data: () => {'seq': s.snapshotSeq});
     final first = _snapshot == null;
     _snapshot = s;
     final now = _clock();
@@ -641,7 +641,7 @@ class MascotStageState extends ConsumerState<MascotStage>
       'drag.start',
       actor: id.wire,
       generation: result is DragStarted ? result.token.generation : null,
-      data: {'result': result.runtimeType.toString()},
+      data: () => {'result': result.runtimeType.toString()},
     );
     if (result case DragStarted(:final token)) {
       final vp = widget.controller.viewport;
@@ -678,7 +678,7 @@ class MascotStageState extends ConsumerState<MascotStage>
       'pointer.sample',
       actor: id.wire,
       generation: _tokens[id]?.generation,
-      data: {'pendingActors': _pendingDragSurface.length},
+      data: () => {'pendingActors': _pendingDragSurface.length},
     );
   }
 
@@ -686,7 +686,7 @@ class MascotStageState extends ConsumerState<MascotStage>
   /// once more before a drag ends.
   void _flushDrag() {
     if (_pendingDragSurface.isEmpty) return;
-    final span = MascotTrace.instance.begin('drag.flush', data: {'samples': _pendingDragSurface.length});
+    final span = MascotTrace.instance.begin('drag.flush', data: () => {'samples': _pendingDragSurface.length});
     final entries = _pendingDragSurface.entries.toList(growable: false);
     for (final entry in entries) {
       _pendingDragSurface.remove(entry.key);
@@ -706,7 +706,7 @@ class MascotStageState extends ConsumerState<MascotStage>
       'drag.end',
       actor: id.wire,
       generation: _tokens[id]?.generation,
-      data: {'pendingExisted': pendingExisted},
+      data: () => {'pendingExisted': pendingExisted},
     );
     // The last valid position must land before the transaction closes.
     _flushDrag();
@@ -715,20 +715,20 @@ class MascotStageState extends ConsumerState<MascotStage>
     _grabOffsets.remove(id);
     _pendingDragSurface.remove(id);
     if (token == null) {
-      span.end(data: {'outcome': 'noToken'});
+      span.end(data: () => {'outcome': 'noToken'});
       return;
     }
     if (surface == null) {
       _runtime.handleDragCancel(token);
       _projector?.cueDragCancel(id);
       _pumpStageFrame();
-      span.end(data: {'outcome': 'cancelled'});
+      span.end(data: () => {'outcome': 'cancelled'});
       return;
     }
     _runtime.handleDragEnd(token, surface);
     _projector?.cueDragEnd(id);
     _pumpStageFrame();
-    span.end(data: {'outcome': 'ended'});
+    span.end(data: () => {'outcome': 'ended'});
   }
 
   void _cancelDrag(MascotActorId id) {

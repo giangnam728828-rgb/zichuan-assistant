@@ -594,7 +594,7 @@ class MascotRuntime {
     if (vp == null) return;
     final span = MascotTrace.instance.begin('drag.update', generation: token.generation);
     final accepted = _director.dragUpdate(generation: token.generation, logical: vp.toLogical(surfacePx));
-    span.end(data: {'accepted': accepted});
+    span.end(data: () => {'accepted': accepted});
     if (!accepted) return;
     _publishDragSnapshot();
   }
@@ -603,9 +603,12 @@ class MascotRuntime {
     if (_disposed || token.runtimeEpoch != _epoch) return;
     final vp = _viewport;
     if (vp == null) return;
-    final span = MascotTrace.instance.begin('drag.end', generation: token.generation);
+    // M3.2-A review fix: the Runtime end event is "drag.end.runtime" — the
+    // Stage owns "drag.end". Same span, same generation, different name, so
+    // the Lab can count the two layers separately and never mix them.
+    final span = MascotTrace.instance.begin('drag.end.runtime', generation: token.generation);
     final ok = _director.dragEnd(generation: token.generation, logical: vp.toLogical(surfacePx), nowMs: _now());
-    span.end(data: {'sessionMatched': ok});
+    span.end(data: () => {'sessionMatched': ok});
     _publishDragSnapshot();
   }
 
@@ -627,9 +630,9 @@ class MascotRuntime {
     // The span measures exactly that cost; the seq delta proves whether a
     // real publish happened.
     final before = _publisher.snapshotSeq;
-    final span = MascotTrace.instance.begin('snapshot.publish', data: {'force': true});
+    final span = MascotTrace.instance.begin('snapshot.publish', data: () => {'force': true});
     _publisher.publish(_director.snapshot(_now()), force: true);
-    span.end(data: {'seqBefore': before, 'seqAfter': _publisher.snapshotSeq});
+    span.end(data: () => {'seqBefore': before, 'seqAfter': _publisher.snapshotSeq});
     _schedule();
   }
 
@@ -648,7 +651,7 @@ class MascotRuntime {
     final raw = _director.tick(now);
     final before = _publisher.snapshotSeq;
     final out = _publisher.publish(raw, force: _publisher.snapshotSeq == 0);
-    span.end(data: {'published': _publisher.snapshotSeq != before});
+    span.end(data: () => {'published': _publisher.snapshotSeq != before});
     _schedule();
     return out;
   }
