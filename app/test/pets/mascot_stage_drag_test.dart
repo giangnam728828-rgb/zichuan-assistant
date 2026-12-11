@@ -274,30 +274,16 @@ void main() {
       await tester.pumpWidget(harness(c, clock: () => now));
       await settle(tester);
 
-      // 慢放：位移小、速度低于阈值 → 立即落地。
-      var gesture = await tester.startGesture(grabGlobal(tester, MascotActorId.a));
-      await gesture.moveBy(const Offset(20, 0));
-      await tester.pump(const Duration(milliseconds: 16));
-      for (var i = 0; i < 3; i++) {
-        await gesture.moveBy(const Offset(2, 0));
-        now += 120;
-        await tester.pump(const Duration(milliseconds: 120));
-      }
-      await gesture.up();
+      // 慢放：位移小、速度远低于阈值 → 立即落地（没有惯性移动）。
+      await tester.timedDragFrom(grabGlobal(tester, MascotActorId.a), const Offset(30, 0), const Duration(milliseconds: 600));
+      await tester.pump();
       expect(runtime.actorMovement(MascotActorId.a), isNull, reason: '普通松手没有惯性');
-
-      // 快甩：大步长 + 短帧时 → 速度超过阈值。
       now += 1000;
       await tester.pump(const Duration(milliseconds: 16));
-      gesture = await tester.startGesture(grabGlobal(tester, MascotActorId.a));
-      await gesture.moveBy(const Offset(20, 0));
-      await tester.pump(const Duration(milliseconds: 16));
-      for (var i = 0; i < 4; i++) {
-        await gesture.moveBy(const Offset(60, 0));
-        now += 8;
-        await tester.pump(const Duration(milliseconds: 8));
-      }
-      await gesture.up();
+
+      // 快甩：向左甩到开阔区，速度超过阈值 → runtime 拥有一段惯性移动。
+      final before = stageOf(tester).visualPositionOf(MascotActorId.a);
+      await tester.flingFrom(grabGlobal(tester, MascotActorId.a), const Offset(-180, 0), 2400);
       final fling = runtime.actorMovement(MascotActorId.a);
       expect(fling, isNotNull, reason: '快速甩动必须交给 runtime 一段惯性移动');
 
@@ -305,7 +291,10 @@ void main() {
       now = fling!.etaMs + 1;
       await tester.pump(const Duration(milliseconds: 16));
       expect(runtime.actorMovement(MascotActorId.a), isNull);
-      expect(stageOf(tester).viewport!.acceptsLogical(runtime.actorLogicalPosition(MascotActorId.a)), isTrue);
+      final vp = stageOf(tester).viewport!;
+      final landed = runtime.actorLogicalPosition(MascotActorId.a);
+      expect(vp.acceptsLogical(landed), isTrue, reason: '甩动终点必须合法');
+      expect((landed - before).distance, greaterThan(0.5), reason: '甩动确实产生了位移');
       runtime.dispose();
     });
   });

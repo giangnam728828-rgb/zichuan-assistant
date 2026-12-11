@@ -642,7 +642,12 @@ class MascotRuntime {
       flingVelocityPxPerSec: velocityPxPerSec,
     );
     _publishDragSnapshot();
-    span.end(data: () => {'outcome': outcome.name});
+    // `sessionMatched` is kept verbatim: the Mascot Lab (and its tests) read
+    // this key to prove the release really owned the transaction. `outcome`
+    // adds the P0-2 release behaviour on top.
+    span.end(
+      data: () => {'sessionMatched': outcome != MascotDragEndOutcome.stale, 'outcome': outcome.name},
+    );
     return outcome;
   }
 
