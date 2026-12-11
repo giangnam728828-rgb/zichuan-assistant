@@ -435,6 +435,12 @@ jobs:
           --dart-define=MASCOT_LAB_GIT_SHA=${{ github.sha }}
         APK=app/build/app/outputs/flutter-apk/app-arm64-profile.apk
         test -s "$APK" || { echo "profile APK 未生成" >&2; exit 1; }
+        # The profile build type has no signingConfig in build.gradle.kts (AGP 9
+        # Kotlin DSL has no `profile` accessor; a `profile { }` block breaks the
+        # whole script), so `flutter build apk --profile` leaves the APK unsigned.
+        # Sign it here with the release key so it can install over 2.6.0. Passwords
+        # are read from the environment, never placed on the command line.
+        "$APKSIGNER" sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --ks-key-alias "$KEYSTORE_ALIAS" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false "$APK"
         "$APKSIGNER" verify --verbose --min-sdk-version 21 --print-certs "$APK" > /tmp/verify-lab.txt
         grep 'SHA-256' /tmp/verify-lab.txt
         grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/verify-lab.txt
