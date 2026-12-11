@@ -5462,18 +5462,6 @@ abstract class L10n {
   /// **'宠物设置'**
   String get botsPetSettings;
 
-  /// No description provided for @botsPetDeepy.
-  ///
-  /// In zh, this message translates to:
-  /// **'Deepy 小鲸鱼'**
-  String get botsPetDeepy;
-
-  /// No description provided for @botsPetWhaleGirl.
-  ///
-  /// In zh, this message translates to:
-  /// **'鲸娘'**
-  String get botsPetWhaleGirl;
-
   /// No description provided for @botsPetNone.
   ///
   /// In zh, this message translates to:

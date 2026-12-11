@@ -8,7 +8,6 @@ import 'dart:io';
 import 'package:dsh_app/ui_config/ui_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 import 'support.dart';
 
 void main() {
@@ -17,13 +16,16 @@ void main() {
   test('bundle: converter scripts sit under scripts/, SKILL.md last and managed', () async {
     final bundle = await loadUiSkillBundle(readAssetFromDisk, petThemeSkillName);
     expect(bundle.name, petThemeSkillName);
-    expect(bundle.files.keys, containsAll([
-      'SKILL.md',
-      ['scripts', 'pet_theme_convert.py'].join('/'),
-      ['scripts', 'pet_svg_frames.py'].join('/'),
-      ['scripts', 'make_pet_pack.py'].join('/'),
-      ['scripts', 'pet_pack_check.py'].join('/'),
-    ]));
+    expect(
+      bundle.files.keys,
+      containsAll([
+        'SKILL.md',
+        ['scripts', 'pet_theme_convert.py'].join('/'),
+        ['scripts', 'pet_svg_frames.py'].join('/'),
+        ['scripts', 'pet_pack_lib.py'].join('/'),
+        ['scripts', 'pet_pack_check.py'].join('/'),
+      ]),
+    );
     expect(bundle.writeOrder.last.key, 'SKILL.md');
     expect(isManagedUiSkill(bundle.skillMd), isTrue);
     expect(bundle.skillMd, contains('name: pet-theme'));
@@ -32,7 +34,7 @@ void main() {
 
   test('the shipped scripts are the app/tool originals, not forks', () async {
     final bundle = await loadUiSkillBundle(readAssetFromDisk, petThemeSkillName);
-    for (final name in ['pet_theme_convert.py', 'pet_svg_frames.py', 'make_pet_pack.py']) {
+    for (final name in ['pet_theme_convert.py', 'pet_svg_frames.py', 'pet_pack_lib.py']) {
       expect(
         bundle.files[['scripts', name].join('/')],
         File(['tool', name].join('/')).readAsStringSync(),

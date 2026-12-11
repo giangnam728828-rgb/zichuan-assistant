@@ -8,23 +8,28 @@
 - **位置**：`app/assets/whale/` 目录包含生成的 river-mark 精灵图（one still frame + three loops）
 - **来源**：非上游 DSH Go 的鲸鱼/桌宠素材，为独立创作
 
-## 知川双子桌宠（用户确认形象 v1.1）
+## 知川角色美术（源素材，不随 APK 发行）
 
-- **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材，随 APK 发行。
-- **运行时包**：`app/assets/pets/zichuan-duo/`（pack.json + 8 张平铺 PNG 图集），
-  由 `app/tool/make_zichuan_duo_pack.py` 从源 GIF 按动作选帧生成。
-- **溯源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览），不随 APK 发行；
-  其中 02、03 两个 GIF 无透明像素，仅作动作参考。
+- **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材。
+- **源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览）与 `artwork/pets/`
+  （裁切记录、处理报告、前后对照）。均不随 APK 发行，留给后续轻量桌宠重新接入。
+- **打包工具**：`app/tool/make_zichuan_duo_pack.py`、`tooling/pets/` 保留，待重新设计
+  桌宠后使用；当前运行时不再引用它们。
+- **已下线运行时包**：`app/assets/pets/zichuan-duo|zichuan-q|zichuan-q-a|zichuan-q-b`
+  已随 Q 版双子桌宠回退一并删除（约 210 个文件 / 63 MB），不再打包。
 
-## 排除的上游受限美术
+## 已删除的上游受限美术
 
-以下上游 DSH Go 的美术资源**不随本 fork 发行**：
+以下上游 DSH Go 的美术资源不随本 fork 发行，且已从仓库删除：
 
 - `assets/pets/deepy-whale/` - 上游鲸鱼桌宠
-- `assets/pets/whale-girl/` - 上游女孩桌宠  
+- `assets/pets/whale-girl/` - 上游女孩桌宠
 - `assets/star/star_whale.webp` - 上游星星鲸鱼素材
+- `app/tool/pet_src/`、`app/tool/make_pet_pack.py` - 上述素材的源文件与构建管线
 
-本仓库已删除上述路径，改用自有 river mark。
+桌宠改为只支持用户导入的宠物包；品牌改用自有 river mark。
+上游 pack 清单（纯 JSON，无美术）仅作为测试 fixture 保留在 `app/test/fixtures/pets/`，
+Android overlay 测试由运行时合成的纯色图集驱动。
 
 ## 第三方许可
 

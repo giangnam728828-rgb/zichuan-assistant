@@ -123,7 +123,7 @@ class PetPack {
   /// Nearest-neighbour, whole-pixel scaling ([FilterQuality.none]).
   final bool pixelArt;
 
-  /// Sheet pixels per art pixel (Deepy keeps its 5× export).
+  /// Sheet pixels per art pixel (a large export keeps its own scale).
   final int scale;
 
   /// The art's canvas, in art pixels.

@@ -3,9 +3,6 @@
 // harness: a page with a list stand-in, the run strip, the composer and the
 // pet stage over them, as on the chat page.
 
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:dsh_app/pets/pet_mood.dart';
 import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_prefs.dart';
@@ -26,6 +23,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fixture_packs.dart';
+
 export '../chat/support/harness.dart' show testApp, usePhoneView, testTheme;
 
 /// A fixture pack read from disk. 知川助手 ships no built-in mascots (the
@@ -33,10 +32,10 @@ export '../chat/support/harness.dart' show testApp, usePhoneView, testTheme;
 /// pubspec and cannot load through the asset bundle.  Give the parsed pack a
 /// `dir` so sheets are read as files — exactly how an imported (brought) pet
 /// is loaded in the app (PetLibrary.load → PetSheets.load).
-PetPack diskPack(String id) {
-  final dir = 'assets/pets/$id';
-  return PetPack.parse(jsonDecode(File('$dir/pack.json').readAsStringSync()) as Map<String, Object?>, dir: dir);
-}
+///
+/// The legacy whale art itself is gone; [deepy] and [girl] below are built
+/// from their saved manifests plus synthetic sheets (fixture_packs.dart).
+PetPack diskPack(String id) => syntheticPack(id);
 
 /// The fixture packs above stand in for pets the person imported. The product
 /// has no built-in pets (`builtInPets` is empty), so the picker lists only

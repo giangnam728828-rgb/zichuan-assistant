@@ -13,8 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
+/// 旧上游素材已删；清单留在 test/fixtures/pets（只有结构，没有美术）。
 Map<String, Object?> _json(String id) =>
-    jsonDecode(File('assets/pets/$id/pack.json').readAsStringSync()) as Map<String, Object?>;
+    jsonDecode(File('test/fixtures/pets/$id.json').readAsStringSync()) as Map<String, Object?>;
 
 /// A [math.Random] whose draw is fixed, so a pick can be checked.
 class _Pick implements math.Random {
@@ -191,17 +192,18 @@ void main() {
     });
 
     test('every name in an array must be an animation', () {
-      expect(() => withReactions({'tickle': ['tickle', 'nope']}), throwsFormatException);
+      expect(
+        () => withReactions({
+          'tickle': ['tickle', 'nope'],
+        }),
+        throwsFormatException,
+      );
       expect(() => withReactions({'tickle': 42}), throwsFormatException, reason: 'neither a name nor an array');
       expect(() => withReactions({'tickle': 'tickle', 'tickle2': 'nope'}), throwsFormatException);
     });
 
     test('numbered keys merge into the plain one, whatever their order', () {
-      final pack = withReactions({
-        'tickle2': 'poke-left',
-        'tickle': 'tickle',
-        'tickle3': 'drag',
-      });
+      final pack = withReactions({'tickle2': 'poke-left', 'tickle': 'tickle', 'tickle3': 'drag'});
       // The base name stays first: it is the one older apps play.
       expect(pack.reactions['tickle'], ['tickle', 'poke-left', 'drag']);
       expect(pack.reactions.keys, ['tickle']);
@@ -210,7 +212,10 @@ void main() {
     });
 
     test('a numbered key without its plain one is a reaction of its own', () {
-      final pack = withReactions({'tickle2': 'poke-left', 'tickle3': ['drag', 'tickle']});
+      final pack = withReactions({
+        'tickle2': 'poke-left',
+        'tickle3': ['drag', 'tickle'],
+      });
       expect(pack.reactions['tickle2'], ['poke-left']);
       expect(pack.reactions['tickle3'], ['drag', 'tickle']);
       expect(pack.reactions.containsKey('tickle'), isFalse);
@@ -264,7 +269,11 @@ void main() {
       'canvas': {'w': 16, 'h': 16},
       'contentBox': {'x': 0, 'y': 0, 'w': 16, 'h': 16},
       'animations': animations ?? {'idle': animation('idle.png')},
-      'states': states ?? {'idle': ['idle']},
+      'states':
+          states ??
+          {
+            'idle': ['idle'],
+          },
     };
 
     test('states and tiers it does not name play idle', () {

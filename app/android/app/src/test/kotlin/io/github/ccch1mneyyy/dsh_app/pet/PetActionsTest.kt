@@ -44,7 +44,7 @@ class PetActionsTest {
     }
 
     @Test fun menuOnlyOffersApplicableShortcuts() {
-        val base = PetPush.fromMap(mapOf("packId" to "deepy-whale"), 100)
+        val base = PetPush.fromMap(mapOf("packId" to "test-pet-a"), 100)
         assertEquals(listOf(PetMenuItem.ASK, PetMenuItem.NEW_CHAT, PetMenuItem.SCREENSHOT, PetMenuItem.PAUSE, PetMenuItem.LOCK, PetMenuItem.SNOOZE, PetMenuItem.SETTINGS), PetMenuItem.of(base, screenshots = true))
         assertEquals(listOf(PetMenuItem.ASK, PetMenuItem.NEW_CHAT, PetMenuItem.PAUSE, PetMenuItem.LOCK, PetMenuItem.SNOOZE, PetMenuItem.SETTINGS), PetMenuItem.of(base, screenshots = false))
         val busy = base.copy(canStop = true, hosts = listOf(PetHost("a", "A", true), PetHost("b", "B", false)))
@@ -56,7 +56,7 @@ class PetActionsTest {
         val machine = OverlayMachine().apply {
             enabled = true; canHost = true; hasPet = true
             onForeground(false, 1)
-            onPush(PetPush.fromMap(mapOf("packId" to "deepy-whale", "active" to false), 1), 1)
+            onPush(PetPush.fromMap(mapOf("packId" to "test-pet-a", "active" to false), 1), 1)
             holding = true
         }
         assertEquals(Visibility.SHOWN, machine.decide(600_000).visibility)

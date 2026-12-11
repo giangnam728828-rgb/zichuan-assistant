@@ -40,7 +40,7 @@ private final class CaptureController: UIViewController {
   private let registrar = FixtureRegistrar()
   private let status = UILabel()
   private var taskID = 0
-  private var id = "deepy-whale"
+  private var id = "fixture-pet"
   private var timer: Timer?
 
   override func viewDidLoad() {
@@ -125,7 +125,7 @@ private final class CaptureController: UIViewController {
     IOSPetOverlay.shared.updatePhoneTask(id: taskID, line: "Maps · fixture only", progress: 0.4)
   }
   @objc private func end() { IOSPetOverlay.shared.endPhoneTask(id: taskID) }
-  @objc private func switchPet() { id = id == "deepy-whale" ? "whale-girl" : "deepy-whale"; push() }
+  @objc private func switchPet() { push() }
   private func push() {
     call("push", ["state": "working", "tier": 1, "packId": id, "size": "medium", "active": true,
       "target": ["host": "{\"kind\":\"local\",\"id\":\"local\"}", "sessionId": "synthetic-session"],
@@ -153,7 +153,10 @@ private final class CaptureController: UIViewController {
     try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
     var names: [String] = []
     let renderer = PetOverlayFrameRenderer { Bundle.main.url(forResource: $0, withExtension: nil) }
+    // 旧上游素材已从仓库删除：Bundle 里没有的包直接跳过，采集工具
+    // 可对任何重新放回的示例包继续工作。
     for packID in ["deepy-whale", "whale-girl"] {
+      guard Bundle.main.url(forResource: packID + "/pack.json", withExtension: nil) != nil else { continue }
       let pack = try renderer.load(packID: packID)
       for name in PetOverlayState.names.sorted() {
         for size in ["small", "medium", "large"] {

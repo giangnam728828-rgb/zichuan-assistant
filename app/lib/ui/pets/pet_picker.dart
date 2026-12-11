@@ -27,11 +27,8 @@ import '../theme/theme.dart';
 import 'pet_sprite.dart';
 
 /// Names for the picker before a pack has loaded (and for 不显示).
-Map<String, String> get petNames => {
-  'deepy-whale': appL10n.botsPetDeepy,
-  'whale-girl': appL10n.botsPetWhaleGirl,
-  noPetId: appL10n.botsPetNone,
-};
+/// There are no built-in pets: imported packs show their own `name`.
+Map<String, String> get petNames => {noPetId: appL10n.botsPetNone};
 
 /// Picks a pack zip: a file the importer can read. Null when cancelled.
 final petPackPickerProvider = Provider<Future<File?> Function()>(
@@ -63,15 +60,8 @@ String petImportProblemText(L10n l10n, PetImportException error) => switch (erro
   PetImportProblem.storage => l10n.botsPetImportStorage,
 };
 
-/// Three previews in a row, the chosen one ringed in the accent:
-///
-/// ```
-/// ╭────────╮  ╭────────╮  ╭────────╮
-/// │  🐋    │  │  👧    │  │        │   the pet standing on a little capsule
-/// │ ▔▔▔▔▔▔ │  │ ▔▔▔▔▔▔ │  │ ▔▔▔▔▔▔ │
-/// ╰────────╯  ╰────────╯  ╰────────╯
-///  Deepy 小鲸鱼   鲸娘       不显示
-/// ```
+/// A row of previews — imported packs plus 不显示 — the chosen one ringed in
+/// the accent; each stands on a little capsule.
 class PetPicker extends ConsumerStatefulWidget {
   const PetPicker({super.key, this.padding = const EdgeInsets.all(16), this.onPicked, this.importable = false});
 

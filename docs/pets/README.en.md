@@ -281,7 +281,7 @@ There is currently **no** standalone author-facing validator CLI; importing in t
 |---|---|
 | `app/tool/pet-pack.rules.json` | Rule set (revision 3): limits, required fields, defaults, and the local/market differences in authoritative prose |
 | `app/test/pets/fixtures/pet-pack-local-v1.json` | Valid/invalid pack test vectors, each tagged `parserValid` / `appImportValid` / `marketValid` |
-| `app/tool/make_pet_pack.py` | Build pipeline for the two bundled pets (Clawd theme / whale-girl strips → sheets + pack.json); needs Pillow + numpy; it is not a general validator |
+| `app/tool/pet_pack_lib.py` | Shared packing/preview helpers (PNG/APNG/GIF frame reading, body measuring, hit boxes, sheet writing) used by `pet_theme_convert.py` and the pet-theme skill; needs Pillow + numpy |
 | `app/lib/pets/` | The actual validation, import, Codex conversion and rendering code |
 
 **After importing, test item by item**

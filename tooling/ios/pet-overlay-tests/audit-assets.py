@@ -26,6 +26,10 @@ def main():
     for pack_id in ['deepy-whale', 'whale-girl']:
         directory = root / 'app/assets/pets' / pack_id
         pack_path = directory / 'pack.json'
+        # 旧上游素材已从仓库删除（PET-UPSTREAM 清理）：没有素材就跳过这一包，
+        # 工具仍可对任何重新放入 assets/pets 的包做同样的审计。
+        if not pack_path.is_file():
+            continue
         pack = json.loads(pack_path.read_text())
         assert pack['schema'] == 1 and pack['id'] == pack_id
         records.append({'path': str(pack_path.relative_to(root)), 'sha256': sha(pack_path)})

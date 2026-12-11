@@ -4,7 +4,7 @@
     "SKILL.md": "SKILL.md",
     "pet_theme_convert.py": "scripts/pet_theme_convert.py",
     "pet_svg_frames.py": "scripts/pet_svg_frames.py",
-    "make_pet_pack.py": "scripts/make_pet_pack.py",
-    "pet_pack_check.py": "scripts/pet_pack_check.py"
+    "pet_pack_check.py": "scripts/pet_pack_check.py",
+    "pet_pack_lib.py": "scripts/pet_pack_lib.py"
   }
 }

@@ -18,7 +18,7 @@ class PetPackTest {
     }
 
     private val json = """
-        {"schema": 1, "id": "whale-girl", "name": "鲸娘", "pixelArt": true, "scale": 1,
+        {"schema": 1, "id": "test-pet-b", "name": "鲸娘", "pixelArt": true, "scale": 1,
          "canvas": {"w": 69, "h": 66}, "anchor": {"x": 35.5, "baseline": 60},
          "contentBox": {"x": 12, "y": 12, "w": 52, "h": 49},
          "animations": {${listOf(
@@ -38,7 +38,7 @@ class PetPackTest {
 
     @Test fun parsesTheRuntimeFormat() {
         val p = PetPack.parse(json)
-        assertEquals("whale-girl", p.id)
+        assertEquals("test-pet-b", p.id)
         assertEquals("鲸娘", p.name)
         assertTrue(p.pixelArt)
         assertTrue(p.crisp)
@@ -190,7 +190,7 @@ class PetPackTest {
         }
         // A high-ratio pack is still pixel art: always whole.
         val hiRes = PetPack.parse(
-            """{"schema": 1, "id": "deepy-whale", "pixelArt": true, "scale": 5, "canvas": {"w": 52, "h": 52},
+            """{"schema": 1, "id": "test-pet-a", "pixelArt": true, "scale": 5, "canvas": {"w": 52, "h": 52},
                 "contentBox": {"x": 12, "y": 26, "w": 36, "h": 22},
                 "animations": {"idle": {"sheet": "idle.png", "frameW": 180, "frameH": 120, "cols": 21,
                   "box": {"x": 12, "y": 26, "w": 36, "h": 24}, "frames": [{"i": 0, "ms": 50}]}}}""",
@@ -213,14 +213,14 @@ class PetPackTest {
     @Test fun screenScaleMatchesTheAppForTheShippedPacks() {
         val packs = shipped()
         val expected = mapOf(
-            "whale-girl" to mapOf(
+            "test-pet-b" to mapOf(
                 2.0f to listOf(1, 2, 3),
                 2.625f to listOf(1, 2, 3),
                 2.75f to listOf(1, 2, 3),
                 3.0f to listOf(1, 2, 3),
                 3.5f to listOf(2, 3, 4),
             ),
-            "deepy-whale" to mapOf(
+            "test-pet-a" to mapOf(
                 2.0f to listOf(2, 3, 4),
                 2.625f to listOf(3, 4, 5),
                 2.75f to listOf(3, 4, 5),
@@ -339,7 +339,7 @@ class PetPackTest {
             "[]",
             json.replace("\"schema\": 1", "\"schema\": 2"),
             json.replace("\"scale\": 1,", ""),
-            json.replace("\"id\": \"whale-girl\",", ""),
+            json.replace("\"id\": \"test-pet-b\",", ""),
             // A state naming a missing animation.
             json.replace("\"waking\": [\"waking\"]", "\"waking\": [\"yawn\"]"),
             json.replace("\"tapLeft\": \"poke-left\"", "\"tapLeft\": \"poke\""),
@@ -362,7 +362,8 @@ class PetPackTest {
 
     /** The bundled packs, by id, with their folder. */
     private fun shippedDirs(): Map<String, Pair<File, PetPack>> {
-        val root = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "app/assets/pets") }.firstOrNull { it.isDirectory }
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "app/android/app/src/test/resources/pets") }.firstOrNull { it.isDirectory }
+            ?: generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "app/assets/pets") }.firstOrNull { it.isDirectory }
             ?: generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "assets/pets") }.firstOrNull { it.isDirectory }
             ?: return emptyMap()
         return root.listFiles { f -> File(f, "pack.json").isFile }.orEmpty().associate { dir ->

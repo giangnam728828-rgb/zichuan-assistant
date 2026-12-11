@@ -30,7 +30,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import make_pet_pack as T              # noqa: E402
+import pet_pack_lib as T              # noqa: E402
 from pet_svg_frames import rasterise    # noqa: E402
 
 CANVAS = 144                            # canvas and sheet pixels for smooth art

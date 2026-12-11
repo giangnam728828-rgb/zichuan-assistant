@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
+import 'fixture_packs.dart';
 
 late TestClock clock;
 late ProviderContainer container;
@@ -98,13 +99,13 @@ Rect hitBox(WidgetTester tester, PetPack pack, [String anim = 'idle']) {
   );
 }
 
-/// The shipped Deepy pack with parts of its pack.json replaced (reactions, bonus).
-/// [dir] keeps sheets readable from disk: the legacy whale art is not bundled
-/// (assets/pets/ is not declared in pubspec), so rootBundle cannot serve it.
+/// The Deepy-shaped fixture pack with parts of its manifest replaced (reactions,
+/// bonus). The old whale art is gone; sheets come from the synthetic fixture
+/// directory (fixture_packs.dart), so only the manifest changes.
 PetPack deepyWith(Map<String, Object?> changes) => PetPack.parse({
-  ...jsonDecode(File('assets/pets/deepy-whale/pack.json').readAsStringSync()) as Map<String, Object?>,
+  ...jsonDecode(File('test/fixtures/pets/deepy-whale.json').readAsStringSync()) as Map<String, Object?>,
   ...changes,
-}, dir: 'assets/pets/deepy-whale');
+}, dir: syntheticPack('deepy-whale').dir);
 
 /// A [math.Random] that always draws zero: any chance is hit and index 0 picked.
 class _ZeroRandom implements math.Random {

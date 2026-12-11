@@ -58,8 +58,11 @@ struct PetOverlayContract {
     check(oneShot.frameIndex(at: 10000) == 2 && oneShot.nextChange(after: 190) == nil,
       "one-shot holds final frame with no timer")
 
+    // 旧上游素材已从仓库删除：没有的包跳过，契约仍对任何放回的示例包生效。
     for id in ["deepy-whale", "whale-girl"] {
-      let bytes = try Data(contentsOf: assets.appendingPathComponent(id + "/pack.json"))
+      let packURL = assets.appendingPathComponent(id + "/pack.json")
+      guard FileManager.default.fileExists(atPath: packURL.path) else { continue }
+      let bytes = try Data(contentsOf: packURL)
       let pack = try PetOverlayPack(data: bytes, expectedID: id)
       check(pack.primary(state: "working", tier: 1).name == "typing", id + " working tier one")
       check(pack.primary(state: "working", tier: 3).name == "building", id + " working tier three")
