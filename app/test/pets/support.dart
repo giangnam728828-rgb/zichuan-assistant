@@ -28,19 +28,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 export '../chat/support/harness.dart' show testApp, usePhoneView, testTheme;
 
-/// A fixture pack read from disk. The shipped 知川双子 pack loads through the
-/// asset bundle in the app; the legacy whale folders stay on disk as test
-/// fixtures only (not declared in pubspec). Give the parsed pack a `dir` so
-/// sheets are read as files — exactly how an imported (brought) pet is loaded
-/// in the app (PetLibrary.load → PetSheets.load).
+/// A fixture pack read from disk. 知川助手 ships no built-in mascots (the
+/// upstream whale art is excluded), so `assets/pets/` is not declared in
+/// pubspec and cannot load through the asset bundle.  Give the parsed pack a
+/// `dir` so sheets are read as files — exactly how an imported (brought) pet
+/// is loaded in the app (PetLibrary.load → PetSheets.load).
 PetPack diskPack(String id) {
   final dir = 'assets/pets/$id';
   return PetPack.parse(jsonDecode(File('$dir/pack.json').readAsStringSync()) as Map<String, Object?>, dir: dir);
 }
 
-/// The fixture packs above stand in for pets the person imported. The picker
-/// also lists the built-in 知川双子; feed these in as brought so the legacy
-/// fixtures stay testable.
+/// The fixture packs above stand in for pets the person imported. The product
+/// has no built-in pets (`builtInPets` is empty), so the picker lists only
+/// brought pets — feed these in as brought so the fixtures stay testable.
 class FixturePets extends UserPetsController {
   FixturePets(this.packs);
 
@@ -153,18 +153,6 @@ class FixedPetPrefs extends PetPrefsController {
 
   @override
   Future<void> setQuiet(bool v) async => state = state.copyWith(quiet: v);
-
-  @override
-  Future<void> setWander(bool v) async => state = state.copyWith(wander: v);
-
-  @override
-  Future<void> setPlayful(bool v) async => state = state.copyWith(playful: v);
-
-  @override
-  Future<void> setAffection(bool v) async => state = state.copyWith(affection: v);
-
-  @override
-  Future<void> setIdlePace(PetIdlePace v) async => state = state.copyWith(idlePace: v);
 
   @override
   Future<void> setPosition(double v) async => state = state.copyWith(position: v.clamp(0.0, 1.0));
@@ -358,12 +346,8 @@ PetLayerState petLayer(WidgetTester tester) => tester.state<PetLayerState>(find.
 Rect petCanvas(WidgetTester tester) => tester.getRect(find.byKey(const ValueKey('pet-body')));
 
 /// Logical px per art px at [size] on the test view.
-double petScaleOn(WidgetTester tester, PetPack pack, [PetSize size = PetSize.medium, double customHeight = 30]) {
+double petScaleOn(WidgetTester tester, PetPack pack, [PetSize size = PetSize.medium]) {
   final dpr = tester.view.devicePixelRatio;
-  // Non-pixel art (知川双子): smooth scale to the target body height, as petScale does.
-  if (!pack.pixelArt) {
-    return (size == PetSize.custom ? customHeight : size.bodyHeight) / pack.contentBox.height;
-  }
   int k(PetSize s) => (s.bodyHeight * dpr / pack.contentBox.height).round().clamp(1, 1 << 20);
   final small = k(PetSize.small);
   final medium = [small + 1, k(PetSize.medium)].reduce((a, b) => a > b ? a : b);

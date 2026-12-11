@@ -11,85 +11,13 @@ on:
     tags: [ 'v*' ]
   workflow_dispatch:
     inputs:
-      pet_duo_preview:
-        description: '编入双角色表情预览（内部体验包，默认关闭）'
-        type: boolean
-        default: false
-      q_walk_preview:
-        description: '编入 Q 版走路试播页（内部体验包，默认关闭）'
-        type: boolean
-        default: false
-      mascot_duo_preview:
-        description: '编入双角色 Q 版舞台（内部体验包，默认关闭）'
-        type: boolean
-        default: false
-      mascot_lab_profile:
-        description: '另建 Mascot Lab Profile 包（M3.2-A 实机基线测试台；只上传 artifact，不发布）'
-        type: boolean
-        default: false
       publish_preview:
         description: '发布预览 Release（需明确授权；默认只上传 artifact）'
         type: boolean
         default: false
 
 jobs:
-  # P2 资源门禁与 Android 构建解耦：这些检查只需要 Python + Flutter，
-  # 不依赖 runtime/NDK/APK。放在独立 job 里，避免被 runtime 下载镜像的
-  # 外部故障拖住；build 以它为前置门禁。
-  p2-assets:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Set up Flutter
-      uses: subosito/flutter-action@v2
-      with:
-        channel: stable
-        flutter-version: '3.50.1'
-        cache: true
-
-    - name: Q action pipeline self-test
-      # P2 工具链：用合成图跑裁切、去背、640×720 归一化、manifest/pack 生成。
-      # 不读取也不产出任何角色素材；真实素材需要人工 reviewed=true 才会构建。
-      timeout-minutes: 10
-      run: |
-        python3 -m pip install --quiet --break-system-packages pillow numpy
-        python3 tooling/pets/q_action_pipeline.py --self-test
-
-    - name: Q P2 asset verification and tests
-      # 167 帧正式资源是硬门槛：manifest 结构、XYWH alphaBounds、PNG 尺寸/RGBA/
-      # 透明边界、idle_blink 非循环、turn 方向、hitBounds、walk-v2 冻结哈希、
-      # walk-v3 与 walk-v2 关系、pubspec 目录声明。失败就是失败，不 continue-on-error。
-      timeout-minutes: 15
-      run: |
-        python3 -m pip install --quiet --break-system-packages pillow numpy
-        python3 tooling/pets/q_action_pipeline.py --verify-p2
-        python3 -m unittest tooling/pets/test_q_p2_assets.py -v
-
-    - name: Q P2 manifest and controller tests
-      # test/flutter_test_config.dart 对每个测试文件都强制加载 NotoSansCJK-Light，
-      # 所以这里和 build job 的宠物测试一样先装字体。
-      timeout-minutes: 15
-      working-directory: app
-      run: |
-        sudo apt-get update -qq
-        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
-        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
-        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test \
-          test/pets/q_p2_asset_test.dart \
-          test/pets/q_sequence_animation_test.dart \
-          test/pets/q_action_projection_test.dart \
-          test/pets/q_mascot_actor_renderer_test.dart \
-          test/pets/mascot_visual_position_test.dart \
-          test/pets/mascot_stage_motion_test.dart \
-          test/pets/mascot_trace_test.dart \
-          test/pets/mascot_lab_test.dart \
-          test/pets/mascot_stage_test.dart \
-          test/pets/mascot_stage_q_test.dart --reporter expanded
-
   build:
-    needs: p2-assets
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -155,14 +83,7 @@ jobs:
       # 读它自己的 manifest 与 /opt/python/bin/python3，再和本次构建的
       # baseId / Ubuntu / Python 对照。不一致就不许出包——不能拿手写
       # manifest 冒充旧环境。
-      # 预览包不是发布：它只用于内部真机体验，且基线脚本只认「2.3.0 → 新 base」
-      # 这一跳，不认识本分支 836cacc5 → affb2aed 的第二跳（白名单里已登记）。
-      # 因此只在正式发布 / 非预览 dispatch 上执行；任一内部预览开关（pet_duo_preview /
-      # q_walk_preview / mascot_duo_preview / mascot_lab_profile）都跳过它——Profile 包
-      # 也是内部测试用的 artifact，不发布。publish_preview=true 时强制执行：发布必须过
-      # 门禁，哪怕同时开了某个预览开关，也不能靠预览开关绕过它。预览包要求手机已在 2.6.0
-      # （base 836cacc5），不要用它从 2.3.0/2.4.x 升级。
-      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.publish_preview == true || (inputs.pet_duo_preview != true && inputs.q_walk_preview != true && inputs.mascot_duo_preview != true && inputs.mascot_lab_profile != true)))
+      if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
       timeout-minutes: 20
       run: |
         python3 runtime/tools/verify_compat_baseline.py \
@@ -175,9 +96,7 @@ jobs:
       # 用户态验证，不等同真机；真机验收另做。
       # 不用 proot：proot 5.4 不翻译 statx()，node 在它里面 stat 到的是宿主机
       # 的 /opt，会误报 Cannot find module。
-      # 执行条件与上一步相同：正式 tag 一定跑；dispatch 时任一内部预览开关
-      # （含 mascot_lab_profile）跳过，但 publish_preview=true 时强制跑。
-      if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.publish_preview == true || (inputs.pet_duo_preview != true && inputs.q_walk_preview != true && inputs.mascot_duo_preview != true && inputs.mascot_lab_profile != true)))
+      if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
       timeout-minutes: 40
       run: |
         set -euo pipefail
@@ -272,21 +191,7 @@ jobs:
       run: |
         echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
         export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-        DEFINES=""
-        if [ "${{ inputs.pet_duo_preview }}" = "true" ]; then
-          DEFINES="$DEFINES --dart-define=petDuoPreview=true"
-        fi
-        if [ "${{ inputs.q_walk_preview }}" = "true" ]; then
-          DEFINES="$DEFINES --dart-define=qWalkPreview=true"
-        fi
-        if [ "${{ inputs.mascot_duo_preview }}" = "true" ]; then
-          DEFINES="$DEFINES --dart-define=mascotDuoPreview=true"
-        fi
-        if [ -n "$DEFINES" ]; then
-          bash build-apk.sh -- $DEFINES
-        else
-          bash build-apk.sh
-        fi
+        bash build-apk.sh
 
     - name: Runtime upgrade JVM tests
       # 兼容判定、迁移放行/拒绝、事务恢复、首装：全部是 JVM 单测，不需要设备。
@@ -314,7 +219,7 @@ jobs:
       run: flutter analyze --no-fatal-infos lib/ui/engine lib/state/app_info.dart
 
     - name: Pet module analyze and tests
-      # 桌宠模块（知川双子内置包 + 状态机 + 舞台）是硬门槛：
+      # 桌宠模块（通用宠物包 + 状态机 + 舞台）是硬门槛：
       # analyze 只挡 error；golden 对比对平台敏感，不进这个门。
       timeout-minutes: 25
       working-directory: app
@@ -324,34 +229,9 @@ jobs:
         sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        # q_walk_preview_test loads the 640x720 Q frames through Image.asset;
-        # run it alone below so one asset-heavy isolate cannot starve the batch.
-        # Q 接入的控制器/投影/Renderer/舞台测试已在 p2-assets 门禁里单独跑过；
-        # 这里排除它们，避免同一个 640×720 资源 isolate 把 700+ 测试的批量拖超时。
         files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart \
-          | grep -v 'pet_golden_test.dart' \
-          | grep -v 'q_walk_preview_test.dart' \
-          | grep -v 'q_sequence_animation_test.dart' \
-          | grep -v 'q_action_projection_test.dart' \
-          | grep -v 'q_mascot_actor_renderer_test.dart' \
-          | grep -v 'mascot_visual_position_test.dart' \
-          | grep -v 'mascot_stage_motion_test.dart' \
-          | grep -v 'mascot_trace_test.dart' \
-          | grep -v 'mascot_lab_test.dart' \
-          | grep -v 'mascot_stage_q_test.dart')
+          | grep -v 'pet_golden_test.dart')
         DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
-
-    - name: Q walk preview widget test
-      # Separate from the 690-test batch: Image.asset pulls the 32 imported
-      # frames in, and one asset-heavy isolate next to 50 others timed the
-      # batch out at 25 minutes.
-      timeout-minutes: 10
-      working-directory: app
-      run: |
-        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
-        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
-        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test test/pets/q_walk_preview_test.dart --reporter expanded
 
     - name: Flutter engine widget tests
       # 这些是 UI/文案层的回归，test/flutter_test_config.dart 会强制加载真实
@@ -412,59 +292,6 @@ jobs:
           dist/zichuan-assistant-*.apk
           dist/zichuan-assistant-*.zip
           dist/SHA256SUMS.txt
-        if-no-files-found: error
-
-    # M3.2-A：内部 Profile 测试包（Mascot Lab）。只在手动 dispatch 勾选
-    # mascot_lab_profile 时建；只上传 artifact，不创建 prerelease/Release。
-    # Profile 构建测性能用（不以 Debug 的 FPS 作结论）；签名指纹必须与正式
-    # 签名一致，否则不可覆盖安装，步骤直接失败。
-    - name: Build Mascot Lab profile APK
-      if: github.event_name == 'workflow_dispatch' && inputs.mascot_lab_profile == true
-      timeout-minutes: 70
-      env:
-        DSH_MAVEN_MIRRORS: '0'
-        KEYSTORE: ${{ github.workspace }}/keystore/zichuan-release.jks
-        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
-        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      run: |
-        set -euo pipefail
-        export APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-        bash tooling/build-apk.sh --profile --no-companion -f arm64 -- \
-          --dart-define=mascotDuoPreview=true \
-          --dart-define=MASCOT_LAB_GIT_SHA=${{ github.sha }}
-        APK=app/build/app/outputs/flutter-apk/app-arm64-profile.apk
-        test -s "$APK" || { echo "profile APK 未生成" >&2; exit 1; }
-        # The profile build type has no signingConfig in build.gradle.kts (AGP 9
-        # Kotlin DSL has no `profile` accessor; a `profile { }` block breaks the
-        # whole script), so `flutter build apk --profile` leaves the APK unsigned.
-        # Sign it here with the release key so it can install over 2.6.0. Passwords
-        # are read from the environment, never placed on the command line.
-        "$APKSIGNER" sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --ks-key-alias "$KEYSTORE_ALIAS" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false "$APK"
-        "$APKSIGNER" verify --verbose --min-sdk-version 21 --print-certs "$APK" > /tmp/verify-lab.txt
-        grep 'SHA-256' /tmp/verify-lab.txt
-        grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/verify-lab.txt
-        grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/verify-lab.txt
-        if grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' /tmp/verify-lab.txt; then
-          echo "v3 signature present: vivo rejects it (套件似乎无效)" >&2
-          exit 1
-        fi
-        # 与正式签名同一把钥匙才能覆盖安装 2.6.0；指纹不符就停，不要发一个装不上的包。
-        grep -q '05d1265d870c5b72e53c8a745dbe8fe12edb791ea17f7bdaf40234904c4d5057' /tmp/verify-lab.txt || { echo "profile APK 签名指纹与正式签名不一致" >&2; exit 1; }
-        mkdir -p dist-lab
-        cp "$APK" dist-lab/zichuan-assistant-lab-profile.apk
-        (cd dist-lab && sha256sum ./*.apk > SHA256SUMS.txt)
-        cat dist-lab/SHA256SUMS.txt
-        echo "OK: profile APK v1 + v2, no v3, fingerprint matches release signer"
-
-    - name: Upload Mascot Lab profile APK
-      if: github.event_name == 'workflow_dispatch' && inputs.mascot_lab_profile == true
-      uses: actions/upload-artifact@v4
-      with:
-        name: zichuan-assistant-mascot-lab-profile
-        path: |
-          dist-lab/zichuan-assistant-lab-profile.apk
-          dist-lab/SHA256SUMS.txt
         if-no-files-found: error
 
     # 手动 dispatch 出一版预览包：挂到 prerelease，不占 artifact 配额

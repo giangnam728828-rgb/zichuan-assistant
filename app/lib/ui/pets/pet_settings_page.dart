@@ -8,8 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../pets/mascot/mascot_runtime_provider.dart'
-    show mascotDuoEnabledProvider, mascotLabActiveProvider;
 import '../../pets/pet_library.dart';
 import '../../pets/pet_pack.dart';
 import '../../pets/pet_prefs.dart';
@@ -21,7 +19,6 @@ import '../../state/ui_mode_state.dart';
 import '../../state/web_target.dart';
 import '../../ui_config/ui_skill.dart' show petThemeSkillName;
 import '../common/expand_reveal.dart';
-import '../settings/index/spots.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
 import '../shell/page_frame.dart';
@@ -29,8 +26,6 @@ import '../workshop/workshop_screen.dart';
 import 'overlay_settings_tile.dart';
 import 'pet_custom_size.dart';
 import 'pet_picker.dart';
-import 'mascot_lab_page.dart';
-import 'q_walk_preview_page.dart';
 
 /// 设置 › 宠物: the chosen pet (or 不显示) on the right; opens
 /// [PetSettingsPage].
@@ -134,88 +129,8 @@ class PetSettingsPage extends ConsumerWidget {
                     ),
                 ],
               ),
-              // 互动（方案 §9）：走动 / 随机互动 / 亲密动作 / 频率，全部持久化。
-              SettingsSection(
-                children: [
-                  SettingsSwitchTile(
-                    spot: Spots.petWander,
-                    title: l10n.botsPetWander,
-                    subtitle: l10n.botsPetWanderSubtitle,
-                    value: prefs.wander,
-                    onChanged: (v) => unawaited(notifier.setWander(v)),
-                  ),
-                  SettingsSwitchTile(
-                    spot: Spots.petPlayful,
-                    title: l10n.botsPetPlayful,
-                    subtitle: l10n.botsPetPlayfulSubtitle,
-                    value: prefs.playful,
-                    onChanged: (v) => unawaited(notifier.setPlayful(v)),
-                  ),
-                  if (prefs.playful)
-                    SettingsSwitchTile(
-                      spot: Spots.petAffection,
-                      title: l10n.botsPetAffection,
-                      subtitle: l10n.botsPetAffectionSubtitle,
-                      value: prefs.affection,
-                      onChanged: (v) => unawaited(notifier.setAffection(v)),
-                    ),
-                  if (prefs.playful)
-                    SettingsSegmentTile<PetIdlePace>(
-                      spot: Spots.petIdlePace,
-                      title: l10n.botsPetIdlePace,
-                      segments: [
-                        PillSegment(PetIdlePace.calm, l10n.botsPetIdlePaceCalm),
-                        PillSegment(PetIdlePace.normal, l10n.botsPetIdlePaceNormal),
-                        PillSegment(PetIdlePace.lively, l10n.botsPetIdlePaceLively),
-                      ],
-                      selected: prefs.idlePace,
-                      onChanged: (v) => unawaited(notifier.setIdlePace(v)),
-                    ),
-                ],
-              ),
               // App 外显示 (the overlay).
               if (hasOutsideOverlay) const PetOverlaySettingsSection(),
-              // 内部试播：只在 --dart-define=qWalkPreview=true 的包里出现。
-              if (qWalkPreviewEnabled)
-                SettingsSection(
-                  children: [
-                    SettingsTile(
-                      icon: Icons.directions_walk,
-                      title: 'Q 版走路试播（内部）',
-                      subtitle: 'P1 walk 批次：A/B 各左右 8 帧，只验证循环与尺寸',
-                      value: const Text('8 帧 · 110ms'),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const QWalkPreviewPage()),
-                      ),
-                    ),
-                  ],
-                ),
-              // M3.2-A Mascot Lab：只在双角色内部预览开启的包里出现（与 Q 走路
-              // 试播同一道门）。正式 Release 默认关闭，无设置入口。
-              if (ref.watch(mascotDuoEnabledProvider))
-                SettingsSection(
-                  children: [
-                    SettingsTile(
-                      icon: Icons.science,
-                      title: 'Mascot Lab（内部）',
-                      subtitle: 'M3.2-A 实机基线与动作测试台：拖动/停靠 Trace、帧时间、导出',
-                      value: const Text('只测量 · 不修体验'),
-                      // The Lab page itself must not write this flag in
-                      // initState/dispose: Riverpod forbids modifying a
-                      // provider during a widget lifecycle (debug guard).
-                      // The opener owns the flag instead — set on open,
-                      // clear when the route pops. onTap is an event
-                      // handler, the approved place to modify a provider.
-                      onTap: () async {
-                        ref.read(mascotLabActiveProvider.notifier).setActive(true);
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const MascotLabPage()),
-                        );
-                        ref.read(mascotLabActiveProvider.notifier).setActive(false);
-                      },
-                    ),
-                  ],
-                ),
             ],
           ),
         ),

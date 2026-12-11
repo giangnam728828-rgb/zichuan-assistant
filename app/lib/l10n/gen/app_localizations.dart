@@ -5702,66 +5702,6 @@ abstract class L10n {
   /// **'只做动作，不冒气泡'**
   String get botsPetQuietSubtitle;
 
-  /// No description provided for @botsPetWander.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许自由走动'**
-  String get botsPetWander;
-
-  /// No description provided for @botsPetWanderSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'闲置时沿输入框上沿散步，随时可关'**
-  String get botsPetWanderSubtitle;
-
-  /// No description provided for @botsPetPlayful.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许随机互动'**
-  String get botsPetPlayful;
-
-  /// No description provided for @botsPetPlayfulSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'闲置时偶尔聊天、伸懒腰、互相打闹'**
-  String get botsPetPlayfulSubtitle;
-
-  /// No description provided for @botsPetAffection.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许亲密动作'**
-  String get botsPetAffection;
-
-  /// No description provided for @botsPetAffectionSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'拥抱、轻吻加入随机互动；关闭后点按仍可触发'**
-  String get botsPetAffectionSubtitle;
-
-  /// No description provided for @botsPetIdlePace.
-  ///
-  /// In zh, this message translates to:
-  /// **'随机互动频率'**
-  String get botsPetIdlePace;
-
-  /// No description provided for @botsPetIdlePaceCalm.
-  ///
-  /// In zh, this message translates to:
-  /// **'低频'**
-  String get botsPetIdlePaceCalm;
-
-  /// No description provided for @botsPetIdlePaceNormal.
-  ///
-  /// In zh, this message translates to:
-  /// **'适中'**
-  String get botsPetIdlePaceNormal;
-
-  /// No description provided for @botsPetIdlePaceLively.
-  ///
-  /// In zh, this message translates to:
-  /// **'高频'**
-  String get botsPetIdlePaceLively;
-
   /// No description provided for @botsPetShowNow.
   ///
   /// In zh, this message translates to:
@@ -32101,30 +32041,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'安静,宠物安静'**
   String get searchKwPetQuiet;
-
-  /// No description provided for @searchKwPetWander.
-  ///
-  /// In zh, this message translates to:
-  /// **'走动,散步,宠物走动'**
-  String get searchKwPetWander;
-
-  /// No description provided for @searchKwPetPlayful.
-  ///
-  /// In zh, this message translates to:
-  /// **'随机互动,闲置互动,宠物互动'**
-  String get searchKwPetPlayful;
-
-  /// No description provided for @searchKwPetAffection.
-  ///
-  /// In zh, this message translates to:
-  /// **'亲密,拥抱,轻吻'**
-  String get searchKwPetAffection;
-
-  /// No description provided for @searchKwPetIdlePace.
-  ///
-  /// In zh, this message translates to:
-  /// **'互动频率,随机频率'**
-  String get searchKwPetIdlePace;
 
   /// No description provided for @searchKwPetOutside.
   ///

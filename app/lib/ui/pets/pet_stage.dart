@@ -20,7 +20,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../pets/expression/expression_providers.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
 import '../../pets/pet_pack.dart';
@@ -28,8 +27,6 @@ import '../../pets/pet_prefs.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_signals.dart';
 import '../../pets/pet_state.dart';
-import '../../pets/mascot/mascot_runtime_provider.dart'
-    show mascotDuoEnabledProvider, mascotLabActiveProvider, mascotLogicalWorldProvider;
 import '../../state/chat_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/sessions_state.dart';
@@ -41,10 +38,7 @@ import '../theme/theme.dart';
 import 'pet_bubble.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
-import 'pet_expression_stage.dart';
 import 'pet_sprite.dart';
-import 'mascot_stage.dart' show MascotStage, PetStageController;
-import 'q_mascot_actor_renderer.dart' show kQMascotCanvasHeight, kQMascotCanvasWidth;
 
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
@@ -105,114 +99,13 @@ class PetStage extends ConsumerStatefulWidget {
   ConsumerState<PetStage> createState() => _PetStageState();
 }
 
-class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver {
+class _PetStageState extends ConsumerState<PetStage> {
   final _registry = PerchRegistry();
   final _content = GlobalKey();
   final _scrolling = ValueNotifier<bool>(false);
 
-  /// Last measured stage/perch/avoid geometry. A control can change size
-  /// (a status line grows, a capsule scrolls) without telling the registry,
-  /// so after every frame that happens we compare the real rects and resample
-  /// only on a genuine change.
-  Size _lastStageSize = Size.zero;
-  List<(PerchKind, Rect)> _lastSpots = const [];
-  List<Rect> _lastAvoids = const [];
-  bool _active = true;
-  bool _controllerInUse = false;
-
-  /// Geometry + branch decision, deliberately owned HERE rather than by either
-  /// renderer: swapping the renderer subtree (duo ⇄ single pet) must not lose
-  /// the surface answer.
-  late final PetStageController _controller;
-
-  RenderBox? _stageBox() {
-    if (!mounted || !_active) return null;
-    final box = context.findRenderObject();
-    return box is RenderBox ? box : null;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _controller = PetStageController(
-      registry: _registry,
-      stageBox: _stageBox,
-      logicalBounds: ref.read(mascotLogicalWorldProvider).bounds,
-    )..attach();
-    _controller.setAside(widget.aside);
-    SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
-  }
-
-  /// After each frame that actually happens, notice real geometry changes the
-  /// registry cannot see (text length, capsule scroll, a row folding). Does
-  /// NOT request frames itself: no geometry change, no work.
-  void _watchGeometry(Duration _) {
-    if (!mounted) return;
-    if (!_active || !_controllerInUse) {
-      SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
-      return;
-    }
-    final box = _stageBox();
-    if (box != null && box.hasSize && box.attached) {
-      final spots = [for (final s in _registry.spots(box)) (s.kind, s.rect)];
-      final avoids = _registry.avoids(box);
-      var changed = box.size != _lastStageSize || spots.length != _lastSpots.length || avoids.length != _lastAvoids.length;
-      if (!changed) {
-        for (var i = 0; i < spots.length; i++) {
-          if (spots[i].$1 != _lastSpots[i].$1 || spots[i].$2 != _lastSpots[i].$2) {
-            changed = true;
-            break;
-          }
-        }
-      }
-      if (!changed) {
-        for (var i = 0; i < avoids.length; i++) {
-          if (avoids[i] != _lastAvoids[i]) {
-            changed = true;
-            break;
-          }
-        }
-      }
-      if (changed) {
-        _lastStageSize = box.size;
-        _lastSpots = spots;
-        _lastAvoids = avoids;
-        _controller.scheduleSample();
-      }
-    }
-    SchedulerBinding.instance.addPostFrameCallback(_watchGeometry);
-  }
-
-  /// Keyboard insets, rotation and window resizes move the composer's top edge
-  /// without adding or removing a perch. Resample once per actual metrics
-  /// change (post-frame), never on a polling timer.
-  @override
-  void didChangeMetrics() => _controller.scheduleSample();
-
-  @override
-  void deactivate() {
-    _active = false;
-    super.deactivate();
-  }
-
-  @override
-  void activate() {
-    super.activate();
-    _active = true;
-    _controller.scheduleSample();
-  }
-
-  @override
-  void didUpdateWidget(PetStage old) {
-    super.didUpdateWidget(old);
-    if (old.aside != widget.aside) _controller.setAside(widget.aside);
-  }
-
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _controller.dispose();
     _registry.dispose();
     _scrolling.dispose();
     super.dispose();
@@ -283,36 +176,6 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     // The overlay outside the app hears every state while the chat lives.
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
-    // D1: off by default; only an explicit internal-preview define
-    // (mascotDuoPreview) can turn it on in a release demo build.
-    final duo = ref.watch(mascotDuoEnabledProvider);
-    // M3.2-A: while the Mascot Lab page is open, it owns the runtime. The
-    // chat stage must not mount its own MascotStage at the same time, or the
-    // two stages would fight over one runtime (start/stop + viewport).
-    final labActive = ref.watch(mascotLabActiveProvider);
-    // 第一批双角色表情预览：编译期开关 + 清单加载成功才接管；否则旧 PetLayer。
-    final previewOn = ref.watch(petExpressionPreviewEnabledProvider);
-    final manifest = previewOn ? ref.watch(expressionManifestProvider).value : null;
-    _controllerInUse = duo || manifest != null;
-    // 渲染器用多大的角色：viewport 的 footprint 必须与真实绘制一致。
-    // 正式 Q 舞台画 64×72（640:720）；表情预览用清单尺寸，二者互斥。
-    final prefs = ref.watch(petPrefsProvider);
-    if (duo) {
-      // 正式 Q 角色按 640×720 画布等比缩放绘制；viewport 必须预留同一个框。
-      _controller.setActorSize(const Size(kQMascotCanvasWidth, kQMascotCanvasHeight));
-    } else if (manifest != null) {
-      _controller.setActorSize(expressionDuoSize(manifest, prefs));
-    }
-    // A stage resize must re-sample: the perch rects move with it and the
-    // registry does not notify about that. Size is only readable post-frame, and
-    // the check is a no-op unless the size actually changed (no extra frames).
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = context.findRenderObject();
-      if (box is RenderBox && box.hasSize && box.size != _controller.stageSize) {
-        _controller.scheduleSample();
-      }
-    });
     return PetPerchScope(
       registry: _registry,
       child: Listener(
@@ -332,17 +195,7 @@ class _PetStageState extends ConsumerState<PetStage> with WidgetsBindingObserver
                 child: KeyedSubtree(key: _content, child: widget.child),
               ),
               Positioned.fill(
-                // The two renderers are mutually exclusive: the duo branch does
-                // NOT mount PetLayer, and the single-pet branch is untouched.
-                // While the Lab is open, nothing mounts here at all — the Lab
-                // owns the runtime (M3.2-A).
-                child: labActive
-                    ? const SizedBox.shrink()
-                    : duo
-                    ? MascotStage(controller: _controller)
-                    : manifest != null
-                    ? PetExpressionDuoPreview(manifest: manifest, controller: _controller, registry: _registry)
-                    : PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
+                child: PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
               ),
             ],
           ),
@@ -488,13 +341,6 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   PetStateName? _lastState;
   PetPack? _statePack;
   PetPack? _pinned;
-
-  /// The last idle extra played: the next pick skips it (方案 §4.2 去重，
-  /// 同一动作不连续播放；间隔本身另有 45–150s 冷却).
-  String? _lastIdleAnim;
-
-  /// Interaction prefs as last seen; a change re-arms the idle timers.
-  (bool, bool, bool, PetIdlePace)? _idleFlags;
 
   /// Where the foot stands now, in stage coordinates (tests).
   @visibleForTesting
@@ -778,24 +624,13 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     _roamTimer?.cancel();
     final pack = _pack;
     if (_reduced || pack == null) return;
-    // 「允许随机互动」off: no idle extras at all (方案 §9 关闭随机动作).
-    if (ref.read(petPrefsProvider).playful) _idleTimer = Timer(_idleDraw(pack), _idleTick);
+    _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
     _armRoam();
   }
 
   void _armRoam() {
     _roamTimer?.cancel();
-    // 「允许自由走动」off: it stays where it was put.
-    if (!ref.read(petPrefsProvider).wander) return;
     _roamTimer = Timer(PetMetrics.roamEvery.draw(PetLayer.random.nextDouble()), _roam);
-  }
-
-  /// One idle interval: the pack's own draw, scaled by 「随机互动频率」.
-  /// 少 ×2（至 5 分钟）、多 ×0.6（不低于 20s）；标准即包的 45–150s。
-  Duration _idleDraw(PetPack pack) {
-    final pace = ref.read(petPrefsProvider).idlePace;
-    final ms = (pack.idleEvery.draw(PetLayer.random.nextDouble()).inMilliseconds * pace.scale).round();
-    return Duration(milliseconds: ms.clamp(20000, 300000));
   }
 
   /// Plays one idle extra (weighted pick, for its ms), then back to idle.
@@ -803,16 +638,10 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     if (!mounted || !_active) return;
     final pack = _pack;
     if (pack == null || _lastState != PetStateName.idle) return;
-    final prefs = ref.read(petPrefsProvider);
-    var pool = pack.idles;
-    // 「允许亲密动作」off: the pack's intimate extras (hug, kiss) stay out
-    // of the random pool; a deliberate tickle still plays them.
-    if (!prefs.affection) pool = [for (final e in pool) if (!pack.intimate.contains(e.anim)) e];
-    // 去重：不连续播放同一个动作（只剩一个候选时不受此限）。
-    if (pool.length > 1) pool = [for (final e in pool) if (e.anim != _lastIdleAnim) e];
+    final pool = pack.idles;
     if (pool.isEmpty) return;
     if (_walking || _reaction != null || _dragging || !_visible) {
-      _idleTimer = Timer(_idleDraw(pack), _idleTick);
+      _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
       return;
     }
     final total = pool.fold<double>(0, (sum, e) => sum + e.weight);
@@ -825,14 +654,13 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         break;
       }
     }
-    _lastIdleAnim = chosen.anim;
     final anim = pack.animations[chosen.anim];
     setState(() => _variant = anim);
     final ms = chosen.ms > 0 ? chosen.ms : (anim?.durationMs ?? 4800);
     _idleTimer = Timer(Duration(milliseconds: ms), () {
       if (!mounted) return;
       setState(() => _variant = null);
-      _idleTimer = Timer(_idleDraw(pack), _idleTick);
+      _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
     });
   }
 
@@ -1042,17 +870,6 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
       _ready = false;
     }
     _armUnhide(prefs);
-    // Interaction switches changed: re-arm so they take effect right away,
-    // without waiting out an interval armed under the old settings.
-    final flags = (prefs.wander, prefs.playful, prefs.affection, prefs.idlePace);
-    if (_idleFlags != flags) {
-      _idleFlags = flags;
-      if (_lastState == PetStateName.idle) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _active && _lastState == PetStateName.idle) _armIdle();
-        });
-      }
-    }
     _schedulePoll();
 
     final spot = _spot;

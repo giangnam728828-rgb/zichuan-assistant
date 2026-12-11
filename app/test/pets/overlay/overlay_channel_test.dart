@@ -98,7 +98,7 @@ void main() {
         'why': 'pack not loaded',
         'errorCode': 'pack_unreadable',
         'usable': true,
-        'pack': 'zichuan-duo@medium',
+        'pack': 'mypet@medium',
         'loadStage': 'failed',
         'host': 'none',
         'windowAttached': false,
@@ -106,7 +106,7 @@ void main() {
       expect(s.why, 'pack not loaded');
       expect(s.errorCode, 'pack_unreadable');
       expect(s.usable, isTrue);
-      expect(s.packKey, 'zichuan-duo@medium');
+      expect(s.packKey, 'mypet@medium');
       expect(s.loadStage, 'failed');
       expect(s.host, 'none');
       expect(s.windowAttached, isFalse);
@@ -122,8 +122,10 @@ void main() {
       await channel.configureCompanion();
       expect(native.calls.last.arguments, {'url': null, 'notice': null});
       removeOverlayNative();
-      await expectLater(channel.configureCompanion(page: page, notice: '她没能出来'),
-          throwsA(isA<MissingPluginException>()));
+      await expectLater(
+        channel.configureCompanion(page: page, notice: '她没能出来'),
+        throwsA(isA<MissingPluginException>()),
+      );
     });
 
     test('old status defaults to pixel and renderer problems survive controller copies', () {
@@ -131,8 +133,11 @@ void main() {
       expect(old.companionRendering, isFalse);
       expect(old.companionFallback, isFalse);
       expect(old.companionProblem, isNull);
-      final fallback = PetOverlayStatus.fromMap({'companionFallback': true,
-        'companionRendering': false, 'companionProblem': 'companion_context_lost'});
+      final fallback = PetOverlayStatus.fromMap({
+        'companionFallback': true,
+        'companionRendering': false,
+        'companionProblem': 'companion_context_lost',
+      });
       final copied = fallback.copyWith(refused: true);
       expect(copied.companionFallback, isTrue);
       expect(copied.companionProblem, 'companion_context_lost');

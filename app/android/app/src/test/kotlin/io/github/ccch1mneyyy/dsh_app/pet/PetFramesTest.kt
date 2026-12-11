@@ -16,7 +16,7 @@ import kotlin.math.floor
 /**
  * The alpha of a bundled sheet PNG, decoded by hand: unit tests compile against android.jar,
  * without javax.imageio. Supports the palette sheets (4- or 8-bit indices with a tRNS table)
- * and plain non-interlaced 8-bit RGBA sheets (the zichuan-duo art).
+ * and plain non-interlaced 8-bit RGBA sheets.
  */
 private class PaletteAlpha(val width: Int, val height: Int, private val alpha: ByteArray) {
     fun alpha(x: Int, y: Int): Int = alpha[y * width + x].toInt() and 0xff
@@ -123,17 +123,11 @@ class PetFramesTest {
         return PetPack.parse(File(dir, "pack.json").readText())
     }
 
-    /**
-     * Every bundled pack that the out-of-app window can host. The Q walk batch
-     * (zichuan-q-a / -b) is P2 runtime art only: it has walk_left / walk_right and no
-     * idle or drag reaction yet, so it is not overlay-bound until P5 wires the duo.
-     * PetPackTest still parses and size-checks those packs.
-     */
+    /** Every bundled pack that the out-of-app window can host. */
     private val packs: List<String> by lazy {
         val root = packDir("deepy-whale")?.parentFile
         assertNotNull("bundled packs", root)
         root!!.listFiles().orEmpty().filter { File(it, "pack.json").isFile }.map { it.name }
-            .filterNot { it.startsWith("zichuan-q") }
             .sorted().also {
                 assertTrue("both bundled pets at least: $it", it.containsAll(listOf("deepy-whale", "whale-girl")))
             }

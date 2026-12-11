@@ -156,7 +156,7 @@ class PetOverlayStatus {
   /// diagnostic line so a missing pet is not a silent state.
   final String? why;
 
-  /// The pack the overlay currently holds (`zichuan-duo@medium`), or null before one loads.
+  /// The pack the overlay currently holds (`mypet@medium`), or null before one loads.
   final String? packKey;
 
   /// `none` / `loading` / `loaded` / `failed`.

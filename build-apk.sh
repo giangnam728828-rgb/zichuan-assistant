@@ -31,7 +31,7 @@ fi
 export KEYSTORE="$KS" KEYSTORE_PASSWORD="$KS_PASS" KEYSTORE_ALIAS="$KS_ALIAS"
 unset KS_PASS VERSION_CODE
 # Extra flags (after --) go straight to `flutter build apk`, e.g.
-#   bash build-apk.sh -- --dart-define=petDuoPreview=true
+#   bash build-apk.sh -- --dart-define=someFlag=true
 bash "$ROOT/tooling/build-apk.sh" "${build_args[@]}" "$@"
 
 apk="$ROOT/app/build/app/outputs/flutter-apk/app-arm64-release.apk"

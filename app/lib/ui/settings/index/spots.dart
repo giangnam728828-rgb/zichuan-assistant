@@ -887,30 +887,6 @@ abstract final class Spots {
     title: (l) => l.botsPetQuiet,
     keywords: (l) => l.searchKwPetQuiet,
   );
-  static final petWander = SettingSpot(
-    'pet-wander',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetWander,
-    keywords: (l) => l.searchKwPetWander,
-  );
-  static final petPlayful = SettingSpot(
-    'pet-playful',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetPlayful,
-    keywords: (l) => l.searchKwPetPlayful,
-  );
-  static final petAffection = SettingSpot(
-    'pet-affection',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetAffection,
-    keywords: (l) => l.searchKwPetAffection,
-  );
-  static final petIdlePace = SettingSpot(
-    'pet-idle-pace',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetIdlePace,
-    keywords: (l) => l.searchKwPetIdlePace,
-  );
   static final petOutsideApp = SettingSpot(
     'pet-outside-app',
     page: SettingsPageId.pets,
@@ -1295,10 +1271,6 @@ final _rows = <SettingSpot>[
   Spots.wallpaper,
   Spots.petSize,
   Spots.petQuiet,
-  Spots.petWander,
-  Spots.petPlayful,
-  Spots.petAffection,
-  Spots.petIdlePace,
   Spots.petOutsideApp,
   Spots.petDisplayWhen,
   Spots.petOverlayShows,

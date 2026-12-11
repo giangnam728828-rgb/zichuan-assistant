@@ -110,21 +110,4 @@ class PetPushTest {
         assertEquals("🐳🐳🐳🐳…", PetPush.clean("🐳".repeat(10), 5))
         assertNull(PetPush.clean(" \n ", 5))
     }
-
-    @Test fun duoSnapshotRidesAlongUnparsed() {
-        // MASCOT-01：双角色快照先随 push 一起上线，悬浮层本阶段忽略它，
-        // 但绝不能因为多出来的键而解析失败或丢字段——MASCOT-02 才消费。
-        val duo = mapOf(
-            "v" to 1L, "seq" to 4L, "work" to "idle",
-            "actors" to mapOf("a" to mapOf("x" to 120.0, "y" to 150.0), "b" to mapOf("x" to 280.0, "y" to 150.0)),
-        )
-        val p = PetPush.fromMap(
-            mapOf("state" to "working", "tier" to 1, "packId" to "zichuan-duo", "duo" to duo),
-            now,
-        )
-        assertEquals("working", p.state)
-        assertEquals(1, p.tier)
-        assertEquals("zichuan-duo", p.packId)
-        assertNull(p.bubble)
-    }
 }

@@ -102,9 +102,9 @@ Rect hitBox(WidgetTester tester, PetPack pack, [String anim = 'idle']) {
 /// [dir] keeps sheets readable from disk: the legacy whale art is not bundled
 /// (assets/pets/ is not declared in pubspec), so rootBundle cannot serve it.
 PetPack deepyWith(Map<String, Object?> changes) => PetPack.parse({
-      ...jsonDecode(File('assets/pets/deepy-whale/pack.json').readAsStringSync()) as Map<String, Object?>,
-      ...changes,
-    }, dir: 'assets/pets/deepy-whale');
+  ...jsonDecode(File('assets/pets/deepy-whale/pack.json').readAsStringSync()) as Map<String, Object?>,
+  ...changes,
+}, dir: 'assets/pets/deepy-whale');
 
 /// A [math.Random] that always draws zero: any chance is hit and index 0 picked.
 class _ZeroRandom implements math.Random {
@@ -392,7 +392,9 @@ void main() {
 
     testWidgets('a bare pack (idle only, no reactions): taps and states fall back quietly', (tester) async {
       final bare = deepyWith({
-        'states': {'idle': ['idle']},
+        'states': {
+          'idle': ['idle'],
+        },
         'reactions': <String, Object?>{},
         'bonus': <String, Object?>{},
         'tiers': <String, Object?>{},
@@ -470,7 +472,10 @@ void main() {
     testWidgets('bonus also plays on a state that is not attention', (tester) async {
       final pack = deepyWith({
         'bonus': {
-          'thinking': {'anims': ['error'], 'chance': 0.5},
+          'thinking': {
+            'anims': ['error'],
+            'chance': 0.5,
+          },
         },
       });
       // A die that always draws zero: the chance is hit, the lone extra picked.
