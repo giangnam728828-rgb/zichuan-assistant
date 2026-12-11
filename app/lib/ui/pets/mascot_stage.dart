@@ -332,6 +332,20 @@ class MascotStageState extends ConsumerState<MascotStage>
   @visibleForTesting
   int get pendingDragUpdates => _pendingDragSurface.length;
 
+  /// How many times a frame's visual pass ran (P0 D1 invariant: one per vsync,
+  /// never one per snapshot).
+  @visibleForTesting
+  int get visualPasses => _visualPasses;
+  int _visualPasses = 0;
+
+  // Per-frame counters for the `stage.frame` trace summary (P0 D5). They are
+  // reset by every `stage.frame` event, so they describe "since the last frame".
+  int _frameDragSamples = 0;
+  int _frameDragMerged = 0;
+  int _frameDragRejected = 0;
+  int _frameSnapshots = 0;
+  int? _frameFirstSampleMs;
+
   @override
   void initState() {
     super.initState();
@@ -489,20 +503,56 @@ class MascotStageState extends ConsumerState<MascotStage>
   /// publish the interpolated position and frame to each actor's own notifier.
   void _onTick(Duration _) {
     if (!mounted || _disposed) return;
-    final span = MascotTrace.instance.begin('stage.tick');
     final now = _clock();
+    final span = MascotTrace.instance.begin('stage.tick');
     // 1) At most one pointer sample per vsync; older samples are dropped, never
     //    replayed (M3.1 §1.2).
     _flushDrag();
+    // 2) Exactly ONE animation advance + ONE visual dispatch per frame
+    //    (P0-DRAG-BOUNDS-1 D1). The snapshot a drag sample published inside
+    //    _flushDrag is read here, after the flush — it no longer renders itself,
+    //    which used to double every visual pass of a drag frame.
     final snap = _snapshot ?? _runtime.lastSnapshot;
-    if (snap == null) {
-      span.end();
-      return;
+    var changed = 0;
+    if (snap != null) changed = _renderFrame(snap, now);
+    _emitFrameSummary(now, changed);
+    span.end(data: () => {'visualUpdates': changed});
+  }
+
+  /// The ONE visual pass of a frame: advance the animation clock, then push the
+  /// interpolated position + frame to each actor's own notifier.
+  int _renderFrame(MascotSnapshot snap, int nowMs) {
+    _visualPasses++;
+    _applyAnimationFrame(snap, nowMs);
+    return _publishVisuals(snap, nowMs);
+  }
+
+  /// Emits the per-frame summary (P0 D5) and resets the counters.
+  ///
+  /// `latencyMs` is the worst case of this frame: from the OLDEST pointer sample
+  /// still waiting at frame start to the moment the visual pass runs, so a
+  /// single merged burst cannot hide behind an average.
+  void _emitFrameSummary(int nowMs, int visualUpdates) {
+    final trace = MascotTrace.instance;
+    if (trace.enabled) {
+      final first = _frameFirstSampleMs;
+      trace.instant(
+        'stage.frame',
+        data: () => {
+          'dragSamples': _frameDragSamples,
+          'dragMerged': _frameDragMerged,
+          'dragRejected': _frameDragRejected,
+          'snapshots': _frameSnapshots,
+          'visualUpdates': visualUpdates,
+          'latencyMs': first == null ? null : nowMs - first,
+        },
+      );
     }
-    // 2) The PNG clock and the move clock are independent but share `now`.
-    _applyAnimationFrame(snap, now);
-    _publishVisuals(snap, now);
-    span.end();
+    _frameDragSamples = 0;
+    _frameDragMerged = 0;
+    _frameDragRejected = 0;
+    _frameSnapshots = 0;
+    _frameFirstSampleMs = null;
   }
 
   /// Plays pending projection commands, advances the controller and stores any
@@ -565,7 +615,11 @@ class MascotStageState extends ConsumerState<MascotStage>
     return identical(a.clip, b.clip) && a.index == b.index && a.finished == b.finished;
   }
 
-  /// Immediate position/frame pump for input and snapshot paths.
+  /// Immediate single visual pass, used by the library install, by controller
+  /// rebinds and as the fallback while the vsync loop is not running.
+  ///
+  /// Gestures deliberately do NOT call this any more (P0 D1): they change runtime
+  /// state, and the next vsync draws it once.
   void _pumpStageFrame() {
     if (!mounted || _disposed) return;
     final span = MascotTrace.instance.begin('stage.pump');
@@ -575,9 +629,9 @@ class MascotStageState extends ConsumerState<MascotStage>
       return;
     }
     final now = _clock();
-    _applyAnimationFrame(snap, now);
-    _publishVisuals(snap, now);
-    span.end();
+    final changed = _renderFrame(snap, now);
+    _emitFrameSummary(now, changed);
+    span.end(data: () => {'visualUpdates': changed});
   }
 
   void _onSnapshot(MascotSnapshot s) {
@@ -585,11 +639,13 @@ class MascotStageState extends ConsumerState<MascotStage>
     final span = MascotTrace.instance.begin('stage.snapshot', data: () => {'seq': s.snapshotSeq});
     final first = _snapshot == null;
     _snapshot = s;
-    final now = _clock();
-    _applyAnimationFrame(s, now);
-    _publishVisuals(s, now);
+    _frameSnapshots++;
     _syncAnimationClock();
     span.end();
+    // P0 D1: a snapshot carries STATE only. The frame is drawn by the vsync
+    // tick, once. When the ticker cannot run (paused, TickerMode off, no usable
+    // binding yet) render here so state never becomes invisible.
+    if (!_ticker.isActive) _pumpStageFrame();
     // The stage only rebuilds when the Stack itself must appear; per-actor
     // updates go through the notifiers.
     if (first) setState(() {});
@@ -604,14 +660,13 @@ class MascotStageState extends ConsumerState<MascotStage>
     if (widget.controller.mode == MascotStageMode.duoReady && vp != null) {
       final placement = vp.chatPairPlacement();
       if (placement != null) {
-        // Keep the whole draw box strictly inside the surface: the bottom of
-        // legalFootBounds maps onto the logical world's open edge, and a foot
-        // exactly on that edge would make the path validator refuse drags.
-        const lift = Offset(0, -1);
+        // P0-DRAG-BOUNDS-1: no `Offset(0, -1)` compensation any more. The
+        // logical frame's bottom edge is a legal pose now, so the pair stands
+        // exactly on the perch's top edge, where the art puts its feet.
         _runtime.seedInitialPair(
           viewport: vp,
-          a: vp.toLogical(placement.a + lift),
-          b: vp.toLogical(placement.b + lift),
+          a: vp.toLogical(placement.a),
+          b: vp.toLogical(placement.b),
         );
       }
     }
@@ -660,7 +715,6 @@ class MascotStageState extends ConsumerState<MascotStage>
       _pendingDragSurface.remove(id);
       // A real drag start is the only source of drag_lift.
       _projector?.cueDragStart(id);
-      _pumpStageFrame();
     }
   }
 
@@ -672,8 +726,12 @@ class MascotStageState extends ConsumerState<MascotStage>
     if (surface == null) return;
     final grab = _grabOffsets[id];
     final desired = grab == null ? surface : surface - grab;
+    // A second sample for the same actor inside one frame is a merge, not a
+    // queue entry (P0 D5 counts them; the map only ever holds the newest).
+    if (_pendingDragSurface.containsKey(id)) _frameDragMerged++;
     _lastDragSurface[id] = desired;
     _pendingDragSurface[id] = desired;
+    _frameFirstSampleMs ??= _clock();
     MascotTrace.instance.instant(
       'pointer.sample',
       actor: id.wire,
@@ -682,52 +740,62 @@ class MascotStageState extends ConsumerState<MascotStage>
     );
   }
 
-  /// Consumes at most one pending sample per actor. Called from the Ticker and
-  /// once more before a drag ends.
+  /// Consumes at most one pending sample per actor, from the Ticker only.
+  ///
+  /// A release does NOT flush first any more (P0 D2): `_endDrag` hands the
+  /// newest sample straight to `handleDragEnd`, which validates the same
+  /// coordinate through the same kernel and publishes once.
   void _flushDrag() {
     if (_pendingDragSurface.isEmpty) return;
-    final span = MascotTrace.instance.begin('drag.flush', data: () => {'samples': _pendingDragSurface.length});
+    final span = MascotTrace.instance.begin(
+      'drag.flush',
+      data: () => {'samples': _pendingDragSurface.length, 'merged': _frameDragMerged},
+    );
     final entries = _pendingDragSurface.entries.toList(growable: false);
     for (final entry in entries) {
       _pendingDragSurface.remove(entry.key);
       final token = _tokens[entry.key];
       if (token == null) continue;
+      // An accepted update always forces a publish, so an unchanged sequence
+      // number is exactly "the director refused this position".
+      final before = _runtime.lastSnapshot?.snapshotSeq ?? 0;
       _runtime.handleDragUpdate(token, entry.value);
+      _frameDragSamples++;
+      if ((_runtime.lastSnapshot?.snapshotSeq ?? 0) == before) _frameDragRejected++;
     }
     span.end();
   }
 
   void _endDrag(MascotActorId id) {
-    // M3.2-A: whether a pending sample exists at release decides if the last
-    // coordinate is validated twice (flush → dragUpdate, then dragEnd).
-    // Capture it BEFORE the flush consumes it.
-    final pendingExisted = _pendingDragSurface.containsKey(id);
+    // P0 D2: the newest pointer sample IS the release position. The old code
+    // flushed it as a separate dragUpdate, then ended the transaction, then
+    // pumped — three publishes and three visual passes for one gesture end.
+    // handleDragEnd validates the same final coordinate through the same kernel
+    // and sweeps from lastAcceptedPosition, so one publish is enough and the
+    // resulting picture is identical.
+    final pending = _pendingDragSurface.remove(id);
+    final last = _lastDragSurface.remove(id);
+    _grabOffsets.remove(id);
     final span = MascotTrace.instance.begin(
       'drag.end',
       actor: id.wire,
       generation: _tokens[id]?.generation,
-      data: () => {'pendingExisted': pendingExisted},
+      data: () => {'pendingExisted': pending != null},
     );
-    // The last valid position must land before the transaction closes.
-    _flushDrag();
     final token = _tokens.remove(id);
-    final surface = _lastDragSurface.remove(id);
-    _grabOffsets.remove(id);
-    _pendingDragSurface.remove(id);
     if (token == null) {
       span.end(data: () => {'outcome': 'noToken'});
       return;
     }
+    final surface = pending ?? last;
     if (surface == null) {
       _runtime.handleDragCancel(token);
       _projector?.cueDragCancel(id);
-      _pumpStageFrame();
       span.end(data: () => {'outcome': 'cancelled'});
       return;
     }
     _runtime.handleDragEnd(token, surface);
     _projector?.cueDragEnd(id);
-    _pumpStageFrame();
     span.end(data: () => {'outcome': 'ended'});
   }
 
@@ -741,20 +809,17 @@ class MascotStageState extends ConsumerState<MascotStage>
       _runtime.handleDragCancel(token);
       // Cancelled on purpose: safe recovery, never a landing pose.
       _projector?.cueDragCancel(id);
-      _pumpStageFrame();
     }
   }
 
   void _tapActor(MascotActorId id) {
     _runtime.handleTap(id);
     _projector?.cueTap(id);
-    _pumpStageFrame();
   }
 
   void _touchActor(MascotActorId id) {
     // 长按 = 摸一下：有真实手势来源，不产生随机触摸。
     _projector?.cueTouch(id);
-    _pumpStageFrame();
   }
 
   Offset? _toStage(Offset globalPosition) {

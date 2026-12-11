@@ -29,10 +29,36 @@ import 'dart:ui' show Offset, Rect;
 import 'mascot_pair_placement.dart';
 import 'mascot_world.dart' show MascotWorld;
 
+/// Tolerance used by every boundary test that must accept an *edge* pose.
+///
+/// P0-DRAG-BOUNDS-1: the activity band and the legal foot region are closed
+/// regions — a foot exactly on the floor line means "the body exactly touches
+/// the composer's top edge", which is legal. Flutter's `Rect.contains` treats
+/// right/bottom as exclusive, so this one documented epsilon replaces the ad-hoc
+/// `Offset(0, -1)` compensation that used to paper over the refusal.
+const double kMascotGeometryEps = 1e-6;
+
+/// Geometry contract (P0 D4 — the single authority for these five terms):
+///
+/// * **foot anchor** — the canvas point `(anchor.x, baseline)` (Q default
+///   `(320, 712)` of a 640×720 canvas) is where the feet stand. The canvas rows
+///   below the baseline (`720 − 712 = 8`) are transparent padding, not body.
+/// * **body box** — [actorRectAt]: `drawWidthPx` wide, `drawHeightPx` tall, its
+///   **bottom edge on the foot point**. This is the unit every collision test
+///   uses; it is not the canvas.
+/// * **activity band** ([physicalBounds]) — where the body may be. On the chat
+///   page its bottom edge is the perch's top edge (composer / plugin row). The
+///   band is **closed**: standing exactly on it is legal.
+/// * **legal foot region** ([legalFootBounds]) — the band deflated by one body
+///   on the left/right/top; closed on all four sides.
+/// * **avoid zones** ([physicalForbidden]) — real control rects (plugin entry,
+///   status capsules, jump-to-bottom). They are expanded by one body into
+///   foot-blocked rects, and touching one means "no overlap", never a second
+///   box expansion.
+///
 /// Maps one logical world onto one physical surface. Immutable value object:
 /// when the surface geometry changes, rebuild and re-bind (§5.2).
-class MascotViewport {
-  MascotViewport._({
+class MascotViewport {  MascotViewport._({
     required this.logicalBounds,
     required this.physicalBounds,
     required this.drawWidthPx,
@@ -119,6 +145,18 @@ class MascotViewport {
     final top = physicalBounds.top + drawHeightPx;
     final bottom = physicalBounds.bottom;
     return Rect.fromLTWH(left, top, math.max(0.0, right - left), math.max(0.0, bottom - top));
+  }
+
+  /// Closed-interval test for a surface foot point (P0-DRAG-BOUNDS-1).
+  ///
+  /// The legal foot region includes its edges: its bottom edge is the floor the
+  /// actor is supposed to stand on.
+  bool containsFootPoint(Offset footPx) {
+    final f = legalFootBounds;
+    return footPx.dx >= f.left - kMascotGeometryEps &&
+        footPx.dx <= f.right + kMascotGeometryEps &&
+        footPx.dy >= f.top - kMascotGeometryEps &&
+        footPx.dy <= f.bottom + kMascotGeometryEps;
   }
 
   /// Map a logical point to a **foot point** on the surface.

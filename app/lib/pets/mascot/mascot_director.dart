@@ -719,7 +719,17 @@ class MascotDirector {
     }
     final from = s.lastAcceptedPosition;
     final swept = _sweptActorRect(vp, from, placed);
-    if (!vp.physicalBounds.contains(swept.topLeft) || !vp.physicalBounds.contains(swept.bottomRight)) {
+    // P0-DRAG-BOUNDS-1: the activity band is a CLOSED region. `Rect.contains`
+    // treats right/bottom as exclusive, so a foot standing on the band's bottom
+    // edge (the composer's top edge) produced a swept box whose bottomRight sat
+    // exactly on `physicalBounds.bottom` and was refused — the drag then "stuck"
+    // or fell behind the finger along the whole floor row. The band is the
+    // surface minus nothing, so touching its edge is a legal pose.
+    final band = vp.physicalBounds;
+    if (swept.left < band.left - kMascotGeometryEps ||
+        swept.top < band.top - kMascotGeometryEps ||
+        swept.right > band.right + kMascotGeometryEps ||
+        swept.bottom > band.bottom + kMascotGeometryEps) {
       _traceValidateRejected(s, phase, 'bounds');
       return null;
     }

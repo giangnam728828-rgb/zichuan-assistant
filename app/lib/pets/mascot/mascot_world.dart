@@ -201,7 +201,7 @@ class MascotWorld {
   /// never counted twice (M2-1 review P1-1).
   bool accepts(Offset position) {
     if (_footPointSemantics) {
-      if (!bounds.contains(position)) return false;
+      if (!_inClosedBounds(position)) return false;
       for (final b in _footBlocked) {
         if (b.contains(position)) return false;
       }
@@ -215,6 +215,20 @@ class MascotWorld {
     return true;
   }
 
+  /// Closed-interval bounds test for the foot-point token (P0-DRAG-BOUNDS-1).
+  ///
+  /// The surface deflates the draw box before [bounds] is chosen, so the
+  /// boundary itself means "the body exactly touches the surface edge" — a legal
+  /// pose. `Rect.contains` treats right/bottom as exclusive, which made the
+  /// floor row (the composer's top edge) unreachable and refused every drag
+  /// along it. Forbidden rects deliberately keep the half-open rule: they were
+  /// expanded by one whole body, so touching one is "no overlap".
+  bool _inClosedBounds(Offset p) =>
+      p.dx >= bounds.left - _eps &&
+      p.dx <= bounds.right + _eps &&
+      p.dy >= bounds.top - _eps &&
+      p.dy <= bounds.bottom + _eps;
+
   /// True when the **whole segment** [from] → [to] is on legal ground
   /// (v24.22 §3).
   ///
@@ -223,8 +237,12 @@ class MascotWorld {
   /// collision is not a "close enough" result — it is a wrong one.
   ///
   /// The boundary semantics follow [accepts] exactly, and they differ per mode:
-  ///   * foot-point mode tests the position token with [Rect.contains], so the
-  ///     right/bottom edges are **exclusive**;
+  ///   * foot-point mode: the position token is legal on the **closed** bounds
+  ///     (P0-DRAG-BOUNDS-1 — the floor row of a surface maps onto
+  ///     `bounds.bottom`, and `Rect.contains` excludes it, which used to refuse
+  ///     every drag along the composer's top edge), and a foot-blocked rect is
+  ///     rejected only in its **open interior** (it was already expanded by one
+  ///     body upstream, so touching it means "no overlap");
   ///   * legacy obstacle mode tests the footprint with [Rect.overlaps], which is
   ///     a strict intersection, so **all four** edges are exclusive.
   ///
@@ -233,10 +251,13 @@ class MascotWorld {
   bool acceptsSegment(Offset from, Offset to) {
     if (_footPointSemantics) {
       // The position token must stay inside bounds and out of every
-      // pre-expanded foot-blocked rect for the entire segment.
-      if (!bounds.contains(from) || !bounds.contains(to)) return false;
+      // pre-expanded foot-blocked rect for the entire segment. The rect test is
+      // the strict interior, i.e. exactly what `contains` means in [accepts],
+      // so a path that grazes a blocked rect's edge is not refused while every
+      // sample of it is legal.
+      if (!_inClosedBounds(from) || !_inClosedBounds(to)) return false;
       for (final b in _footBlocked) {
-        if (_segmentHits(from, to, b, strictAllEdges: false)) return false;
+        if (_segmentHits(from, to, b, strictAllEdges: true)) return false;
       }
       return true;
     }

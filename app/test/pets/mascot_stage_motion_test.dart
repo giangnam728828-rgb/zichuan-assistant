@@ -280,4 +280,35 @@ void main() {
     await gesture.up();
     await tester.pump();
   });
+
+  testWidgets('P0: a frame runs exactly one visual pass, however many samples it merged', (tester) async {
+    var now = 600000;
+    final runtime = runtimeWithMove(now: () => now, target: const Offset(1050, 700));
+    final c = ProviderContainer(overrides: [mascotRuntimeProvider.overrideWithValue(runtime)]);
+    addTearDown(c.dispose);
+    await tester.pumpWidget(harness(c, clock: () => now));
+    await settle(tester);
+    final stage = stageOf(tester);
+    final rect = canvasRectOf(tester, MascotActorId.a);
+    final gesture = await tester.startGesture(Offset(rect.center.dx, rect.center.dy + 10));
+    await gesture.moveBy(const Offset(0, -30));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final passesBefore = stage.visualPasses;
+    final posBefore = stage.visualPositionOf(MascotActorId.a);
+    // Four pointer samples inside one vsync: merged into one, rendered once.
+    for (var i = 0; i < 4; i++) {
+      await gesture.moveBy(const Offset(4, 0));
+    }
+    now += 16;
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(stage.visualPasses - passesBefore, lessThanOrEqualTo(1),
+        reason: 'P0 D1: 一帧最多一次视觉 pass（旧实现每个快照都会再跑一遍）');
+    expect(stage.visualPositionOf(MascotActorId.a), isNot(posBefore),
+        reason: '合并后的最新采样必须仍然到达画面');
+    expect(stage.pendingDragUpdates, 0);
+    await gesture.up();
+    await tester.pump();
+  });
 }
