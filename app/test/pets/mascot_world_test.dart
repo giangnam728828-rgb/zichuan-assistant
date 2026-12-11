@@ -177,11 +177,14 @@ void main() {
         MascotWorld(bounds: bounds)..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(blocked));
 
     test('2×2 孤立合法区域必须被找到', () {
+      // P0-DRAG-BOUNDS-1：贴边（含 bounds 四边、含禁区四边）现在都算合法，
+      // 所以想做成"只有这个 2×2 洞可用"，禁区必须比 bounds 各向外多一圈，
+      // 否则 x=100 这一整列会因为「贴边不碰撞」而变成合法出口。
       final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [
-        Rect.fromLTRB(0, 0, 100, 10),
-        Rect.fromLTRB(0, 12, 100, 100),
-        Rect.fromLTRB(0, 0, 10, 12),
-        Rect.fromLTRB(12, 0, 100, 12),
+        Rect.fromLTRB(-1, -1, 101, 10),
+        Rect.fromLTRB(-1, 12, 101, 101),
+        Rect.fromLTRB(-1, -1, 10, 101),
+        Rect.fromLTRB(12, -1, 101, 101),
       ]);
       expect(world.accepts(const Offset(11, 11)), isTrue, reason: '洞里确实合法');
       final found = world.nearestWalkable(const Offset(50, 50));
