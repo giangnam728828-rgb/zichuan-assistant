@@ -25,9 +25,8 @@ enum UsageCount {
   /// Generation requests sent.
   gen,
 
-  /// v3: messages the person sent in the tavern (typed, a quick reply, or
-  /// calling on a character in a group). Regenerating, continuing and
-  /// 帮我写 are not messages.
+  /// v3 legacy key: role-play messages. Kept only so the frozen v3 counts
+  /// contract (and already-reported days) still decode; nothing new writes it.
   tavern,
 
   /// v3: times the companion room was opened.

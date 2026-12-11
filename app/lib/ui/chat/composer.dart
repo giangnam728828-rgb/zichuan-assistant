@@ -161,7 +161,7 @@ class Composer extends StatefulWidget {
   /// Opt-in physical Enter-to-send; never changes the software IME action.
   final bool hardwareEnterSends;
 
-  /// An empty box sends too (the tavern: the character speaks next). The key
+  /// An empty box sends too (the character speaks next). The key
   /// is drawn quietly then, and labelled [emptySendLabel]; the mic, when
   /// there is one, still comes first.
   final bool sendWhenEmpty;
@@ -420,7 +420,8 @@ class _ComposerState extends State<Composer> {
                 widget.sessionReady &&
                 widget.sendable &&
                 (!empty || widget.sendWhenEmpty);
-            final stopOk = widget.connected && widget.sessionReady && !widget.stopping && (widget.stopWhileBusy || !widget.busy);
+            final stopOk =
+                widget.connected && widget.sessionReady && !widget.stopping && (widget.stopWhileBusy || !widget.busy);
             final emptySend = empty && widget.sendWhenEmpty && !showStop && !showMic && !dictating;
             final waiting = widget.waiting || widget.waitHint != null;
             final hint = switch (phase) {

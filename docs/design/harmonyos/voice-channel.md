@@ -92,7 +92,7 @@ main 的语音输入多了 **DeepSeek** 和 **其他云端服务** 两种识别�
 
 | 功能 | 需要的原生侧 | 鸿蒙版现状 |
 | --- | --- | --- |
-| 朗读（回复下方、长按菜单、酒馆菜单）、设置 › 语音 › 朗读的声音 | `dsh/speech` 的 `open`/`write`/`waiting`/`end`/`stop`/`duck` 与 `play`/`playLevel` 事件：24 kHz PCM16 流式播放 | 入口隐藏。不隐藏的话，DeepSeek 声音会先付费合成，再因 `open` 失败报「朗读失败」 |
+| 朗读（回复下方、长按菜单）、设置 › 语音 › 朗读的声音 | `dsh/speech` 的 `open`/`write`/`waiting`/`end`/`stop`/`duck` 与 `play`/`playLevel` 事件：24 kHz PCM16 流式播放 | 入口隐藏。不隐藏的话，DeepSeek 声音会先付费合成，再因 `open` 失败报「朗读失败」 |
 | 语音通话（加号）、设置 › 语音 › 通话 | 同上，加 `callStart`/`callStop`/`callMute`/`callBargeIn`/`callPlaying`/`callSpeaker` 与 `speechStart`/`utterance`/`micLevel`/`callError` 事件；Android 用 ONNX Runtime 跑 Silero VAD 与 smart-turn 判停 | 入口隐藏。不隐藏时 `callStart` 得不到处理，通话以「麦克风不可用」结束 |
 | 实时字幕（设置 › 语音） | `dsh/voice` 的 `streamingPcm` 与 PCM 事件；sherpa-onnx 只有 Android/桌面库，在 `ohos` 上抛 `UnsupportedError` | 下载卡隐藏；听写的 `liveWords` 取不到模型即照旧 |
 

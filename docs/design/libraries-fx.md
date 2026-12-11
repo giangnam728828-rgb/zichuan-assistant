@@ -20,7 +20,7 @@
 
 | 特效 | 位置 | 文件 |
 |---|---|---|
-| 思考光球 `ThinkingOrb` | 等待第一个字（`TypingIndicator`，`breathing`）；思考胶囊在思考中时的图形；工具运行中（命令 = solving，改文件 = composing，读和搜 = searching，子任务 = working，待办 = weaving，其他 = connecting）；机器人、酒馆、伙伴的"正在输入" | `ui/common/typing_indicator.dart`、`chat/widgets/thinking_pill.dart`、`tool_row.dart` |
+| 思考光球 `ThinkingOrb` | 等待第一个字（`TypingIndicator`，`breathing`）；思考胶囊在思考中时的图形；工具运行中（命令 = solving，改文件 = composing，读和搜 = searching，子任务 = working，待办 = weaving，其他 = connecting）；机器人、伙伴的"正在输入" | `ui/common/typing_indicator.dart`、`chat/widgets/thinking_pill.dart`、`tool_row.dart` |
 | 语音光环 `VoiceRing` | 通话页中央，可选光环、细线、光球（原来的玻璃球）；只有选光球时才保留屏幕边缘光 | `ui/speech/voice_call_page.dart` |
 | 语音辉光 `VoiceBeam` | 听写时，输入框玻璃里、文字下面一层，随声音升起；识别中左右扫 | `ui/chat/composer.dart` |
 | 机器人头像 `BotAvatar` | 没有照片的 DS 机器人（按 id 固定一只，用它自己的颜色）；智能体（按名字固定一只）；运行中会跳。群组头像叠放时仍用首字母 | `ui/bots/bot_avatar.dart`、`ui/agents/agent_widgets.dart` |
@@ -28,7 +28,7 @@
 | 液态金属 | 欢迎页标题、「新版本」徽章 | `onboarding/welcome_page.dart`、`update/update_tiles.dart` |
 | 粘滴 `Liquid` | 灵动动效开启时，分段选择器的滑块（作者的标签栏参数） | `ui/common/segmented_pill.dart` |
 | 图片 `ImageGeneration` | 生图进行中的占位：主题色的像素马赛克，进度文字在上面 | `chat/media/media_card.dart` |
-| 扭曲波纹 | 切换到伙伴小屋或酒馆时，新页面随一道主题色波纹推上来；色差从 0.78 调到 0.35 | `ui/modes/mode_switch.dart` |
+| 扭曲波纹 | 切换到伙伴小屋时，新页面随一道主题色波纹推上来；色差从 0.78 调到 0.35 | `ui/modes/mode_switch.dart` |
 
 ## 没在真机上验证
 
