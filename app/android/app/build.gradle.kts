@@ -155,6 +155,13 @@ android {
             // kept: Android only allows that with the same key.
             if (hasWholeReleaseKey) signingConfig = signingConfigs.getByName("release")
         }
+        profile {
+            // Mascot Lab Profile APK must install over the 2.6.0 release build, so it
+            // needs the same release key (v1 + v2, no v3). Without a signingConfig the
+            // profile APK is unsigned and the CI signature check (apksigner verify)
+            // fails with "Missing META-INF/MANIFEST.MF".
+            if (hasWholeReleaseKey) signingConfig = signingConfigs.getByName("release")
+        }
         release {
             // Use the private repository key when configured; source-only builds fall back to debug.
             signingConfig = signingConfigs.getByName(if (hasWholeReleaseKey) "release" else "debug")
