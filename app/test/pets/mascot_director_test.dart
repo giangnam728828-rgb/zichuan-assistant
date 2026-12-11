@@ -728,7 +728,11 @@ void main() {
         isA<DirectorDragStartCommitted>(),
       );
       final foot = vp().toSurface(director.actor(MascotActorId.a).position);
-      expect(director.dragEnd(generation: 1, logical: vp().toLogical(foot), nowMs: 0), isTrue);
+      expect(
+        director.dragEnd(generation: 1, logical: vp().toLogical(foot), nowMs: 0),
+        MascotDragEndOutcome.landed,
+        reason: '没有速度的松手就是普通落地',
+      );
       expect(director.plannerRecoveryDeadlineMs, 800);
 
       planner.enqueue([
@@ -787,34 +791,52 @@ void main() {
       return director;
     }
 
-    test('扫过禁区被拒绝，保持最后合法点；dragEnd 只提交最后合法点', () {
+    test('扫过禁区改为滑到接触面：不再整段拒绝（P0-2 D1）', () {
       const wall = Rect.fromLTRB(180, 60, 220, 300);
       final director = dragDirector(forbidden: const [wall]);
       expect(
         director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
         isA<DirectorDragStartCommitted>(),
       );
-      // 150 is clear of the wall (body right edge 178 < 180).
       expect(director.dragUpdate(generation: 1, logical: const Offset(130, 240)), isTrue);
-      // Endpoints would be legal, the swept box crosses the wall: rejected.
-      expect(director.dragUpdate(generation: 1, logical: const Offset(270, 240)), isFalse);
-      expect(director.actor(MascotActorId.a).position, const Offset(130, 240));
+      // 端点合法但扫掠盒穿过墙：旧实现整段拒绝；现在停在墙的接触面。
+      expect(director.dragUpdate(generation: 1, logical: const Offset(270, 240)), isTrue, reason: '接触面之前的位移必须兑现');
+      final vpUnderTest = director.viewport!;
+      final bodyRight = vpUnderTest.actorRectAt(director.actor(MascotActorId.a).position).right;
+      expect(bodyRight, closeTo(wall.left, 0.5), reason: '身体右缘停在墙面，不得进入禁区');
 
-      // End at the illegal point: keeps the last accepted position.
-      expect(director.dragEnd(generation: 1, logical: const Offset(270, 240), nowMs: 100), isTrue);
-      expect(director.actor(MascotActorId.a).position, const Offset(130, 240));
+      // 松手时仍贴着墙：位置保留，不穿越。
+      expect(director.dragEnd(generation: 1, logical: const Offset(270, 240), nowMs: 100), MascotDragEndOutcome.landed);
+      expect(
+        vpUnderTest.actorRectAt(director.actor(MascotActorId.a).position).right,
+        lessThanOrEqualTo(wall.left + 0.5),
+      );
     });
 
-    test('与另一角色重叠/越界都拒绝', () {
+    test('接触另一角色时软推动对方；无空间时自己沿边滑动（P0-2 D3）', () {
       final director = dragDirector();
       expect(
         director.commitDragStart(generation: 1, actorId: MascotActorId.a, nowMs: 0),
         isA<DirectorDragStartCommitted>(),
       );
-      // B stands at 320; A's box would overlap.
-      expect(director.dragUpdate(generation: 1, logical: const Offset(300, 240)), isFalse);
+      final bStart = director.actor(MascotActorId.b).position;
+      // B 站在 320：A 向右压过去，B 有空间 → 被推开，A 继续前进。
+      expect(director.dragUpdate(generation: 1, logical: const Offset(300, 240)), isTrue);
+      final bPushed = director.actor(MascotActorId.b).position;
+      expect(bPushed.dx, greaterThan(bStart.dx), reason: 'B 必须让开');
+      final vpUnderTest = director.viewport!;
+      expect(
+        vpUnderTest.pairFits(director.actor(MascotActorId.a).position, bPushed),
+        isTrue,
+        reason: '一次提交后两人必须同时合法、不允许一帧穿透',
+      );
+
+      // 再把 A 拖到最右边：B 已被逼到边，A 只能停下（横轴被占，纵轴没请求）。
       expect(director.dragUpdate(generation: 1, logical: const Offset(500, 240)), isFalse);
-      expect(director.actor(MascotActorId.a).position, const Offset(80, 240));
+      expect(
+        vpUnderTest.pairFits(director.actor(MascotActorId.a).position, director.actor(MascotActorId.b).position),
+        isTrue,
+      );
     });
 
     test('dragCancel 回到事务起点；松手后 A 的冷却不影响 B', () {

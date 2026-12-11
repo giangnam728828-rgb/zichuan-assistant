@@ -107,7 +107,7 @@ void main() {
       final floor2 = vp.toLogical(Offset(240, vp.legalFootBounds.bottom));
       expect(director.dragUpdate(generation: 1, logical: floor2), isTrue);
 
-      expect(director.dragEnd(generation: 1, logical: floor2, nowMs: 1040), isTrue);
+      expect(director.dragEnd(generation: 1, logical: floor2, nowMs: 1040), MascotDragEndOutcome.landed);
       expect(director.actor(MascotActorId.a).position.dy, closeTo(800, 1e-6));
     });
 

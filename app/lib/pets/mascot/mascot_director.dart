@@ -11,12 +11,13 @@
 // and renderers interpolate between ticks without asking for frames.
 
 import 'dart:math' as math;
-import 'dart:ui' show Offset, Rect;
+import 'dart:ui' show Offset;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'mascot_actor.dart';
 import 'mascot_behavior.dart';
+import 'mascot_drag_resolver.dart';
 import 'mascot_ids.dart';
 import 'mascot_interaction.dart';
 import 'mascot_snapshot.dart';
@@ -137,6 +138,78 @@ class MascotPairCandidate {
   final MascotActorId initiatorId;
   final String actionId;
 }
+
+/// How a drag transaction ended (P0-2 D4).
+///
+/// `landed` is the ordinary release: the actor keeps the release position and
+/// the stage plays `drag_land` immediately. `flinging` means the release was a
+/// flick and the runtime owns a short coasting move: the stage keeps the
+/// `drag_lift` pose and plays `drag_land` exactly once when the coast finishes.
+/// `stale` means the generation no longer owns a transaction.
+enum MascotDragEndOutcome { landed, flinging, stale }
+
+/// Diagnostic summary of one constrained drag sample (P0-2 D6).
+class MascotDragMoveReport {
+  const MascotDragMoveReport({
+    required this.accepted,
+    required this.blocked,
+    required this.slidBounds,
+    required this.slidForbidden,
+    required this.slidOtherActor,
+    required this.pushedOther,
+    required this.iterations,
+    required this.requestedDx,
+    required this.requestedDy,
+    required this.appliedDx,
+    required this.appliedDy,
+  });
+
+  /// The sample changed at least one actor's position.
+  final bool accepted;
+
+  /// Nothing could be applied: the only state that may look "stuck".
+  final bool blocked;
+
+  final bool slidBounds;
+  final bool slidForbidden;
+  final bool slidOtherActor;
+  final bool pushedOther;
+  final int iterations;
+
+  /// Requested and applied displacement, in **logical** units (trace only;
+  /// never per frame unless a recording is running).
+  final double requestedDx;
+  final double requestedDy;
+  final double appliedDx;
+  final double appliedDy;
+
+  Map<String, Object?> toTraceData({required String phase}) => <String, Object?>{
+    'phase': phase,
+    'accepted': accepted,
+    'blocked': blocked,
+    'slidBounds': slidBounds,
+    'slidForbidden': slidForbidden,
+    'slidOther': slidOtherActor,
+    'pushed': pushedOther,
+    'iterations': iterations,
+    'requestedDx': requestedDx,
+    'requestedDy': requestedDy,
+    'appliedDx': appliedDx,
+    'appliedDy': appliedDy,
+  };
+}
+
+/// P0-2 D4 fling policy, in **surface pixels** on purpose: a flick is a screen
+/// gesture, so its threshold must not change when the logical frame is squeezed
+/// into a different band width. The director converts the travelled distance to
+/// logical units through the viewport exactly once, when it builds the move.
+const double kMascotFlingMinSpeedPxPerSec = 900;
+const double kMascotFlingMaxSpeedPxPerSec = 3600;
+const double kMascotFlingTravelSeconds = 0.14;
+const double kMascotFlingMaxDistancePx = 180;
+const double kMascotFlingMinDistancePx = 6;
+const int kMascotFlingMinDurationMs = 90;
+const int kMascotFlingMaxDurationMs = 420;
 
 /// One drag transaction. The director stores only the generation, never a
 /// `DragToken` (v24.22 §4.1 P2): the token type belongs to the runtime's
@@ -637,12 +710,17 @@ class MascotDirector {
     _dragSession = null;
   }
 
-  /// Validates a drag position against the **same kernel** every time
-  /// (v24.22 §4.2) and moves the dragged actor there when it passes.
+  /// Applies one constrained drag sample (P0-2 D1/D3).
   ///
-  /// Returns whether the update was accepted; a rejected position keeps
-  /// `lastAcceptedPosition` untouched.
-  bool dragUpdate({required int generation, required Offset logical}) {
+  /// Returns whether the sample changed anything. A sample that pushes into a
+  /// wall but keeps its tangential component returns true with the actor one
+  /// axis further along; `false` now means **no legal movement exists at all**
+  /// in either axis, which is the only case allowed to look frozen.
+  ///
+  /// [nowMs] is the instant the sample is resolved at; the director needs it to
+  /// re-anchor a pushed actor's move (D3). Tests may omit it and inherit the
+  /// last tick.
+  bool dragUpdate({required int generation, required Offset logical, int? nowMs}) {
     final s = _dragSession;
     if (s == null || s.generation != generation) {
       MascotTrace.instance.instant(
@@ -658,17 +736,26 @@ class MascotDirector {
       generation: generation,
       data: () => {'phase': 'update'},
     );
-    final placed = _validateDragPath(s, logical, phase: 'update');
-    span.end(data: () => {'accepted': placed != null});
-    if (placed == null) return false;
-    _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: placed);
-    s.lastAcceptedPosition = placed;
-    return true;
+    final report = _resolveDragMove(s, logical, nowMs: nowMs ?? _resolvedNow(), phase: 'update');
+    span.end(data: () => report.toTraceData(phase: 'update'));
+    return report.accepted;
   }
 
   /// Ends the transaction, keeping the last accepted position, and sets the
   /// recovery gate (v24.22 §4.3).
-  bool dragEnd({required int generation, required Offset logical, required int nowMs}) {
+  ///
+  /// P0-2 D4: when [flingVelocityPxPerSec] reaches the flick threshold the
+  /// release becomes a **coasting move** instead of an instant landing, and the
+  /// return value tells the caller so (`MascotDragEndOutcome.flinging`). The
+  /// coast is a normal absolute-time [MascotMovementSpec], resolved here through
+  /// the same collision kernel, so it cannot cross a wall, a control or the
+  /// other actor and it needs no extra timer.
+  MascotDragEndOutcome dragEnd({
+    required int generation,
+    required Offset logical,
+    required int nowMs,
+    Offset flingVelocityPxPerSec = Offset.zero,
+  }) {
     final s = _dragSession;
     if (s == null || s.generation != generation) {
       MascotTrace.instance.instant(
@@ -676,7 +763,7 @@ class MascotDirector {
         generation: generation,
         data: () => {'reason': s == null ? 'noSession' : 'generationMismatch'},
       );
-      return false;
+      return MascotDragEndOutcome.stale;
     }
     final span = MascotTrace.instance.begin(
       'drag.validate',
@@ -684,15 +771,20 @@ class MascotDirector {
       generation: generation,
       data: () => {'phase': 'end'},
     );
-    final placed = _validateDragPath(s, logical, phase: 'end');
-    span.end(data: () => {'accepted': placed != null});
-    if (placed != null) {
-      _actors[s.actorId] = _actors[s.actorId]!.copyWith(position: placed);
-      s.lastAcceptedPosition = placed;
-    }
+    final report = _resolveDragMove(s, logical, nowMs: nowMs, phase: 'end');
+    span.end(data: () => report.toTraceData(phase: 'end'));
     _dragSession = null;
     _plannerNotBeforeMs[s.actorId] = nowMs + plannerRecoveryDelayMs;
-    return true;
+    if (_tryStartFling(s.actorId, flingVelocityPxPerSec, nowMs)) {
+      MascotTrace.instance.instant(
+        'drag.fling.start',
+        actor: s.actorId.wire,
+        generation: generation,
+        data: () => _flingTrace ?? const {},
+      );
+      return MascotDragEndOutcome.flinging;
+    }
+    return MascotDragEndOutcome.landed;
   }
 
   /// Cancels the transaction: the dragged actor goes back to its start
@@ -708,71 +800,181 @@ class MascotDirector {
     return true;
   }
 
-  /// The shared drag path validator (v24.22 §4.2): swept box inside the
-  /// physical bounds, clear of the physical forbidden rects, legal for the
-  /// world's continuous segment test, and clear of the other actor's box.
-  Offset? _validateDragPath(_DragSession s, Offset placed, {required String phase}) {
+  /// The drag kernel (P0-2 D1/D3): one swept resolution per sample, in surface
+  /// pixels, with the world's `accepts()` as the final authority.
+  ///
+  /// `lastAcceptedPosition` is updated only with a position that really passed,
+  /// so a refused sample can never poison the next one.
+  MascotDragMoveReport _resolveDragMove(
+    _DragSession s,
+    Offset requestedLogical, {
+    required int nowMs,
+    required String phase,
+  }) {
     final vp = _viewport;
+    final actor = _actors[s.actorId]!;
+    final other = _actors[s.actorId.opposite]!;
+    final requestedDelta = requestedLogical - actor.position;
     if (vp == null) {
-      _traceValidateRejected(s, phase, 'noViewport');
-      return null;
+      // No surface: nothing can be validated, so nothing may move.
+      return MascotDragMoveReport(
+        accepted: false,
+        blocked: true,
+        slidBounds: false,
+        slidForbidden: false,
+        slidOtherActor: false,
+        pushedOther: false,
+        iterations: 0,
+        requestedDx: requestedDelta.dx,
+        requestedDy: requestedDelta.dy,
+        appliedDx: 0,
+        appliedDy: 0,
+      );
     }
-    final from = s.lastAcceptedPosition;
-    final swept = _sweptActorRect(vp, from, placed);
-    // P0-DRAG-BOUNDS-1: the activity band is a CLOSED region. `Rect.contains`
-    // treats right/bottom as exclusive, so a foot standing on the band's bottom
-    // edge (the composer's top edge) produced a swept box whose bottomRight sat
-    // exactly on `physicalBounds.bottom` and was refused — the drag then "stuck"
-    // or fell behind the finger along the whole floor row. The band is the
-    // surface minus nothing, so touching its edge is a legal pose.
-    final band = vp.physicalBounds;
-    if (swept.left < band.left - kMascotGeometryEps ||
-        swept.top < band.top - kMascotGeometryEps ||
-        swept.right > band.right + kMascotGeometryEps ||
-        swept.bottom > band.bottom + kMascotGeometryEps) {
-      _traceValidateRejected(s, phase, 'bounds');
-      return null;
+
+    final fromFoot = vp.toSurface(actor.position);
+    final targetFoot = vp.toSurface(requestedLogical);
+    final resolver = MascotDragResolver(
+      bounds: vp.legalFootBounds,
+      drawWidthPx: vp.drawWidthPx,
+      drawHeightPx: vp.drawHeightPx,
+      forbidden: vp.physicalForbidden,
+      otherRect: vp.actorRectAt(other.position),
+      canPushTo: (foot) => world.accepts(vp.toLogical(foot)),
+    );
+    final resolution = resolver.resolve(from: fromFoot, target: targetFoot);
+
+    // The geometry kernel and the logical kernel must agree; `accepts()` is the
+    // only legal authority, so a disagreement walks back toward the start
+    // instead of shipping a half-legal pose.
+    var foot = resolution.foot;
+    for (var i = 0; i < 4 && !world.accepts(vp.toLogical(foot)); i++) {
+      foot = Offset((foot.dx + fromFoot.dx) / 2, (foot.dy + fromFoot.dy) / 2);
     }
-    for (final f in vp.physicalForbidden) {
-      if (swept.overlaps(f)) {
-        _traceValidateRejected(s, phase, 'forbidden');
-        return null;
+    final legal = world.accepts(vp.toLogical(foot));
+    if (!legal) foot = fromFoot;
+
+    final next = vp.toLogical(foot);
+    final applied = next - actor.position;
+    var accepted = applied.distance > 0.01;
+    if (accepted) {
+      _actors[s.actorId] = actor.copyWith(position: next);
+      s.lastAcceptedPosition = next;
+    }
+
+    // D3: the pushed actor moves in the SAME logical result as the dragged one —
+    // one commit, one publish, no frame of penetration.
+    var pushed = false;
+    final otherFoot = resolution.otherFoot;
+    if (otherFoot != null) {
+      pushed = _applyPush(s.actorId.opposite, vp.toLogical(otherFoot), nowMs);
+    }
+    accepted = accepted || pushed;
+
+    return MascotDragMoveReport(
+      accepted: accepted,
+      blocked: !accepted,
+      slidBounds: resolution.slidBounds,
+      slidForbidden: resolution.slidForbidden,
+      slidOtherActor: resolution.slidOtherActor,
+      pushedOther: pushed,
+      iterations: resolution.iterations,
+      requestedDx: requestedDelta.dx,
+      requestedDy: requestedDelta.dy,
+      appliedDx: applied.dx,
+      appliedDy: applied.dy,
+    );
+  }
+
+  /// Soft push (P0-2 D3): moves the other actor to [next] and re-anchors any
+  /// in-flight move so the next tick cannot snap it back.
+  ///
+  /// Work phase, action, facing and personality are untouched: a push is a
+  /// position event, not a mood event. The move keeps its **remaining travel
+  /// time** and its original target, only re-based on the pushed position.
+  bool _applyPush(MascotActorId id, Offset next, int nowMs) {
+    final a = _actors[id]!;
+    if (!world.accepts(next)) return false;
+    final target = a.targetPosition;
+    var movement = a.movement;
+    if (movement != null) {
+      if (target == null) {
+        movement = null;
+      } else {
+        final remaining = movement.etaMs - nowMs;
+        movement = MascotMovementSpec(
+          from: next,
+          to: target,
+          departMs: nowMs,
+          etaMs: nowMs + (remaining > 0 ? remaining : 0),
+        );
       }
     }
-    if (!world.acceptsSegment(from, placed)) {
-      _traceValidateRejected(s, phase, 'segment');
-      return null;
-    }
-    final other = _actors[s.actorId.opposite]!;
-    if (!MascotViewport.rectsClear(swept, vp.actorRectAt(other.position))) {
-      _traceValidateRejected(s, phase, 'otherActor');
-      return null;
-    }
-    return placed;
+    _actors[id] = a.copyWith(position: next, movement: movement);
+    return true;
   }
 
-  /// Diagnostic only (M3.2-A): records which check refused a drag position.
-  /// No behaviour change — the return value is untouched.
-  void _traceValidateRejected(_DragSession s, String phase, String reason) {
-    MascotTrace.instance.instant(
-      'drag.validate.rejected',
-      actor: s.actorId.wire,
-      generation: s.generation,
-      data: () => {'phase': phase, 'reason': reason},
+  /// P0-2 D4: turns a fast release into a bounded coasting move.
+  ///
+  /// The requested travel is `speed × kMascotFlingTravelSeconds`, capped, and
+  /// then **cut at the first contact** through the same kernel: a flick can
+  /// never tunnel through a wall, a control rect or the other actor. Returns
+  /// false when the flick is too slow, would be stopped immediately, or the
+  /// surface is gone — those releases are ordinary landings.
+  bool _tryStartFling(MascotActorId id, Offset velocityPx, int nowMs) {
+    final vp = _viewport;
+    if (vp == null) return false;
+    final speed = velocityPx.distance;
+    if (!(speed >= kMascotFlingMinSpeedPxPerSec)) return false;
+    final actor = _actors[id]!;
+    final other = _actors[id.opposite]!;
+    final cappedSpeed = math.min(speed, kMascotFlingMaxSpeedPxPerSec);
+    final direction = velocityPx / speed;
+    final distancePx = math.min(cappedSpeed * kMascotFlingTravelSeconds, kMascotFlingMaxDistancePx);
+    final fromFoot = vp.toSurface(actor.position);
+    final straight = fromFoot + direction * distancePx;
+    final resolver = MascotDragResolver(
+      bounds: vp.legalFootBounds,
+      drawWidthPx: vp.drawWidthPx,
+      drawHeightPx: vp.drawHeightPx,
+      forbidden: vp.physicalForbidden,
+      otherRect: vp.actorRectAt(other.position),
     );
+    final fraction = resolver.firstHitFraction(from: fromFoot, to: straight);
+    final endFoot = fromFoot + (straight - fromFoot) * fraction;
+    final travelled = (endFoot - fromFoot).distance;
+    if (travelled < kMascotFlingMinDistancePx) {
+      _flingTrace = const {'started': false, 'reason': 'noRoom'};
+      return false;
+    }
+    final end = vp.toLogical(endFoot);
+    if (!world.accepts(end)) return false;
+    final durationMs = (travelled / cappedSpeed * 1000).round().clamp(
+      kMascotFlingMinDurationMs,
+      kMascotFlingMaxDurationMs,
+    );
+    _actors[id] = actor.copyWith(
+      targetPosition: end,
+      movement: MascotMovementSpec(from: actor.position, to: end, departMs: nowMs, etaMs: nowMs + durationMs),
+      state: MascotActorState.moving,
+      facing: MascotFacing.towards(actor.position, end),
+    );
+    _flingTrace = <String, Object?>{
+      'started': true,
+      'speedPx': speed.round(),
+      'travelledPx': travelled.round(),
+      'durationMs': durationMs,
+      'cut': fraction < 1.0,
+    };
+    return true;
   }
 
-  /// Bounding box of the actor's draw rect while it travels [from] → [to].
-  Rect _sweptActorRect(MascotViewport vp, Offset from, Offset to) {
-    final a = vp.actorRectAt(from);
-    final b = vp.actorRectAt(to);
-    return Rect.fromLTRB(
-      math.min(a.left, b.left),
-      math.min(a.top, b.top),
-      math.max(a.right, b.right),
-      math.max(a.bottom, b.bottom),
-    );
-  }
+  /// Time base for a sample that did not receive one: the last tick, never a
+  /// wall clock (the director owns no clock).
+  int _resolvedNow() => _lastNowMs >= 0 ? _lastNowMs : 0;
+
+  /// Last fling diagnostic payload (trace only, null when no flick was tried).
+  Map<String, Object?>? _flingTrace;
 
   /// Stops a running interaction (v24.22 §6): returns false when there is none.
   ///

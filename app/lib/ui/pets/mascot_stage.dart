@@ -26,6 +26,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dsh_app/pets/mascot/mascot_animation.dart';
+import 'package:dsh_app/pets/mascot/mascot_director.dart' show MascotDragEndOutcome;
 import 'package:dsh_app/pets/mascot/mascot_ids.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
 import 'package:dsh_app/pets/mascot/mascot_runtime_provider.dart';
@@ -138,7 +139,8 @@ class PetStageController extends ChangeNotifier {
       _publish(MascotStageMode.noSurface, null, null, Size.zero);
       return;
     }
-    final spot = _topmost(registry.spots(box));
+    final spots = registry.spots(box);
+    final spot = _topmost(spots);
     if (spot == null) {
       _publish(MascotStageMode.noSurface, null, null, box.size);
       return;
@@ -155,9 +157,32 @@ class PetStageController extends ChangeNotifier {
       physicalBounds: _physicalBoundsFor(spot, box.size),
       drawWidthPx: _actorSize.width,
       drawHeightPx: _actorSize.height,
-      physicalForbidden: registry.avoids(box),
+      physicalForbidden: _forbiddenRects(spot, spots, box),
     );
     _publish(vp == null ? MascotStageMode.viewportUnavailable : MascotStageMode.duoReady, vp, spot, box.size);
+  }
+
+  /// Every real control rect the duo must not walk into (P0-2 D2).
+  ///
+  /// Two sources, one coordinate space — both are already stage-local Rect
+  /// objects read from the live RenderBoxes, so nothing here multiplies by the
+  /// device pixel ratio a second time:
+  ///
+  ///   1. `registry.avoids()` — the explicit [PetAvoid] areas (jump-to-bottom,
+  ///      palettes, anything a page declared as "step aside");
+  ///   2. **every other perch** — the composer, the plugin capsule row, the run
+  ///      strip, the dock bars and the banners are real controls, and a perch was
+  ///      never a forbidden rect before. PET-CHAT-UX-1 only fed the avoids in, so
+  ///      a plugin row registered as [PerchKind.plugin] could be walked straight
+  ///      through. The perch the duo stands on is excluded: its top edge IS the
+  ///      floor line and its body lies below the band.
+  List<Rect> _forbiddenRects(PerchSpot stand, List<PerchSpot> spots, RenderBox stage) {
+    final out = <Rect>[...registry.avoids(stage)];
+    for (final s in spots) {
+      if (identical(s.perch, stand.perch)) continue;
+      out.add(s.rect);
+    }
+    return out;
   }
 
   /// The activity band above the perch's top edge, in stage coordinates.
@@ -277,6 +302,11 @@ class MascotStageState extends ConsumerState<MascotStage>
 
   MascotSnapshot? _snapshot;
   final Map<MascotActorId, DragToken> _tokens = {};
+
+  /// Actors whose release started a coast (P0-2 D4): the landing pose is held
+  /// back until their movement is gone, so a flick never plays `drag_land` on
+  /// the release frame.
+  final Set<MascotActorId> _flinging = {};
   final Map<MascotActorId, Offset> _lastDragSurface = {};
 
   /// Latest pointer position per actor, consumed at most once per vsync.
@@ -405,6 +435,14 @@ class MascotStageState extends ConsumerState<MascotStage>
     _lifecycleResumed = state == AppLifecycleState.resumed;
     _syncAnimationClock();
   }
+
+  /// P0-2 D2: the stage box itself changing (rotation, a keyboard-driven
+  /// resize that fires before any perch reports, a window drag) must re-sample
+  /// the geometry. Without this the old Viewport stayed bound until some other
+  /// listener happened to notify, and the band disagreed with the controls on
+  /// screen.
+  @override
+  void didChangeMetrics() => widget.controller.scheduleSample();
 
   @override
   void didUpdateWidget(MascotStage oldWidget) {
@@ -561,6 +599,17 @@ class MascotStageState extends ConsumerState<MascotStage>
     final anim = _anim;
     final projector = _projector;
     if (snap == null || anim == null || projector == null) return false;
+    // P0-2 D4: a coast ends exactly when the runtime drops the actor's move.
+    // Detected here, before the projector runs, so the landing frame is the
+    // first frame after the coast — never a frame late and never twice.
+    if (_flinging.isNotEmpty) {
+      for (final id in _flinging.toList(growable: false)) {
+        if (snap.actor(id).movement != null) continue;
+        _flinging.remove(id);
+        projector.cueFlingEnd(id);
+        MascotTrace.instance.instant('drag.fling.end', actor: id.wire);
+      }
+    }
     final span = MascotTrace.instance.begin('stage.animation');
     var commands = 0;
     for (final command in projector.update(snap, nowMs)) {
@@ -679,6 +728,9 @@ class MascotStageState extends ConsumerState<MascotStage>
     _runtime.bindViewport(vp);
     if (widget.controller.mode != MascotStageMode.duoReady) {
       if (_runtime.isRunning) _runtime.stop();
+      // A coast can never survive the surface going away: drop the pending
+      // landing bookkeeping with the runtime that owned it.
+      _flinging.clear();
     } else if (!_runtime.isRunning) {
       _runtime.start();
     }
@@ -766,7 +818,7 @@ class MascotStageState extends ConsumerState<MascotStage>
     span.end();
   }
 
-  void _endDrag(MascotActorId id) {
+  void _endDrag(MascotActorId id, DragEndDetails details) {
     // P0 D2: the newest pointer sample IS the release position. The old code
     // flushed it as a separate dragUpdate, then ended the transaction, then
     // pumped — three publishes and three visual passes for one gesture end.
@@ -794,9 +846,29 @@ class MascotStageState extends ConsumerState<MascotStage>
       span.end(data: () => {'outcome': 'cancelled'});
       return;
     }
-    _runtime.handleDragEnd(token, surface);
-    _projector?.cueDragEnd(id);
-    span.end(data: () => {'outcome': 'ended'});
+    // P0-2 D4: the release velocity decides between an ordinary landing and a
+    // bounded coast. The stage never interprets the velocity itself — it hands
+    // the raw stage-pixel velocity over and lets the runtime/director convert it
+    // through the viewport.
+    final velocity = details.velocity.pixelsPerSecond;
+    final outcome = _runtime.handleDragEnd(token, surface, velocityPxPerSec: velocity);
+    switch (outcome) {
+      case MascotDragEndOutcome.flinging:
+        // Keep the lift pose while the runtime coasts; `drag_land` waits for
+        // the coast to finish (see _applyAnimationFrame).
+        _flinging.add(id);
+        _projector?.cueFlingStart(id);
+      case MascotDragEndOutcome.landed:
+        _projector?.cueDragEnd(id);
+      case MascotDragEndOutcome.stale:
+        break;
+    }
+    span.end(
+      data: () => {
+        'outcome': outcome.name,
+        'speedPx': velocity.distance.round(),
+      },
+    );
   }
 
   void _cancelDrag(MascotActorId id) {
@@ -804,6 +876,7 @@ class MascotStageState extends ConsumerState<MascotStage>
     _lastDragSurface.remove(id);
     _grabOffsets.remove(id);
     _pendingDragSurface.remove(id);
+    _flinging.remove(id);
     if (token != null) {
       MascotTrace.instance.instant('drag.cancel', actor: id.wire, generation: token.generation);
       _runtime.handleDragCancel(token);
@@ -830,6 +903,15 @@ class MascotStageState extends ConsumerState<MascotStage>
 
   @override
   Widget build(BuildContext context) {
+    final box = context.findRenderObject();
+    if (widget.controller.mode == MascotStageMode.duoReady &&
+        box is RenderBox &&
+        box.hasSize &&
+        box.size != widget.controller.stageSize) {
+      // The band is derived from this size + the perch rects; if the box moved
+      // since the last sample, re-sample after this frame (never inside build).
+      widget.controller.scheduleSample();
+    }
     final vp = widget.controller.viewport;
     final snap = _snapshot ?? _runtime.lastSnapshot;
     if (widget.controller.mode != MascotStageMode.duoReady || vp == null || snap == null) {
@@ -851,7 +933,7 @@ class MascotStageState extends ConsumerState<MascotStage>
             onLongPress: () => _touchActor(id),
             onPanStart: (d) => _startDrag(id, d),
             onPanUpdate: (d) => _updateDrag(id, d.globalPosition),
-            onPanEnd: (_) => _endDrag(id),
+            onPanEnd: (details) => _endDrag(id, details),
             onPanCancel: () => _cancelDrag(id),
           ),
       ],

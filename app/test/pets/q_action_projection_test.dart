@@ -250,6 +250,56 @@ void main() {
     expect(cancelled.firstWhere((c) => c.actor == MascotActorId.a).action, 'idle_breathe');
   });
 
+  test('P0-2 D4：甩动期间保持 drag_lift，惯性结束后只落地一次', () {
+    // 甩动 = 松手后 runtime 还在带惯性滑行。落地动作必须等惯性结束，
+    // 否则角色会在半空中播 drag_land。
+    projector.cueDragStart(MascotActorId.a);
+    var out = tick(_snap(), 0);
+    expect(out.firstWhere((c) => c.actor == MascotActorId.a).action, 'drag_lift');
+
+    // 松手：进入 fling 生命周期，此时不得出现 drag_land。
+    projector.cueFlingStart(MascotActorId.a);
+    out = tick(_snap(), 100);
+    expect(out.where((c) => c.actor == MascotActorId.a), isEmpty, reason: 'fling 期间沿用 drag_lift 的保持帧');
+    expect(out.any((c) => c.action == 'drag_land'), isFalse, reason: '松手瞬间不得提前落地');
+
+    // 惯性还在继续（runtime 仍有 movement）：仍然不落地。
+    final coasting = _snap(
+      a: _actor(
+        MascotActorId.a,
+        state: MascotActorState.moving,
+        action: MascotActions.moveWalk,
+        facing: MascotFacing.right,
+        movement: _move(MascotFacing.right),
+      ),
+      now: 200,
+    );
+    out = tick(coasting, 200);
+    expect(out.any((c) => c.action == 'drag_land'), isFalse, reason: '惯性未结束不落地');
+
+    // 惯性结束：恰好一次 drag_land。
+    projector.cueFlingEnd(MascotActorId.a);
+    out = tick(_snap(), 400);
+    expect(out.where((c) => c.actor == MascotActorId.a && c.action == 'drag_land'), hasLength(1));
+
+    // 重复的 flingEnd / dragEnd 不得再播第二次落地。
+    projector.cueFlingEnd(MascotActorId.a);
+    projector.cueDragEnd(MascotActorId.a);
+    out = tick(_snap(), 460);
+    expect(out.any((c) => c.action == 'drag_land'), isFalse, reason: '一次甩动只能落地一次');
+  });
+
+  test('P0-2 D4：甩动中取消不播落地，直接回到基础姿态', () {
+    projector.cueDragStart(MascotActorId.a);
+    tick(_snap(), 0);
+    projector.cueFlingStart(MascotActorId.a);
+    tick(_snap(), 100);
+    projector.cueDragCancel(MascotActorId.a);
+    final out = tick(_snap(), 200);
+    expect(out.any((c) => c.action == 'drag_land'), isFalse);
+    expect(out.firstWhere((c) => c.actor == MascotActorId.a).action, 'idle_breathe');
+  });
+
   test('A walking does not stop B idle playback (independent tracks)', () {
     final facing = MascotFacing.right;
     final s = _snap(

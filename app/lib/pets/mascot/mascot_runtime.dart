@@ -601,7 +601,11 @@ class MascotRuntime {
     final vp = _viewport;
     if (vp == null) return;
     final span = MascotTrace.instance.begin('drag.update.runtime', generation: token.generation);
-    final accepted = _director.dragUpdate(generation: token.generation, logical: vp.toLogical(surfacePx));
+    final accepted = _director.dragUpdate(
+      generation: token.generation,
+      logical: vp.toLogical(surfacePx),
+      nowMs: _now(),
+    );
     if (!accepted) {
       span.end(data: () => {'accepted': false});
       return;
@@ -610,10 +614,18 @@ class MascotRuntime {
     span.end(data: () => {'accepted': true});
   }
 
-  void handleDragEnd(DragToken token, Offset surfacePx) {
-    if (_disposed || token.runtimeEpoch != _epoch) return;
+  /// Ends the drag (P0-2 D4).
+  ///
+  /// [velocityPxPerSec] is `DragEndDetails.velocity` in **stage pixels**; the
+  /// director applies it through the viewport (the coast distance is measured
+  /// in surface pixels, so squeezing the logical frame into a different band
+  /// cannot change a flick's feel). Returns whether the release landed or
+  /// started a coasting move, so the stage knows whether to hold `drag_lift`
+  /// or play `drag_land` right away.
+  MascotDragEndOutcome handleDragEnd(DragToken token, Offset surfacePx, {Offset velocityPxPerSec = Offset.zero}) {
+    if (_disposed || token.runtimeEpoch != _epoch) return MascotDragEndOutcome.stale;
     final vp = _viewport;
-    if (vp == null) return;
+    if (vp == null) return MascotDragEndOutcome.stale;
     // M3.2-A review fix: the Runtime end event is "drag.end.runtime" — the
     // Stage owns "drag.end". Same span, same generation, different name, so
     // the Lab can count the two layers separately and never mix them.
@@ -623,9 +635,15 @@ class MascotRuntime {
     // after it. Ending the span before the publish would attribute the
     // publish cost to the Stage instead of the Runtime.
     final span = MascotTrace.instance.begin('drag.end.runtime', generation: token.generation);
-    final ok = _director.dragEnd(generation: token.generation, logical: vp.toLogical(surfacePx), nowMs: _now());
+    final outcome = _director.dragEnd(
+      generation: token.generation,
+      logical: vp.toLogical(surfacePx),
+      nowMs: _now(),
+      flingVelocityPxPerSec: velocityPxPerSec,
+    );
     _publishDragSnapshot();
-    span.end(data: () => {'sessionMatched': ok});
+    span.end(data: () => {'outcome': outcome.name});
+    return outcome;
   }
 
   void handleDragCancel(DragToken token) {

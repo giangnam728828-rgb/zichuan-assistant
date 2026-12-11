@@ -14,6 +14,8 @@
 //   * real tap (stage gesture)   → tap (one-shot) → base
 //   * real long press (touch)    → touch (one-shot) → base
 //   * drag start                 → drag_lift (held on its last frame)
+//   * release with a flick       → drag_lift kept while the runtime coasts,
+//                                  drag_land once when the coast finishes
 //   * drag end                   → drag_land → base
 //   * drag cancel                → base directly (no wrong landing pose)
 //   * any action without Q art   → idle_breathe as the safe base pose
@@ -68,12 +70,17 @@ class QActionCommand {
       '${fallbackFrom == null ? '' : ' from=$fallbackFrom'})';
 }
 
-enum _Cue { none, tap, touch, dragStart, dragEnd, dragCancel }
+enum _Cue { none, tap, touch, dragStart, flingStart, flingEnd, dragEnd, dragCancel }
 
-enum _Phase { none, turn, startWalk, walk, stopWalk, tap, touch, dragLift, dragLand }
+enum _Phase { none, turn, startWalk, walk, stopWalk, tap, touch, dragLift, dragFling, dragLand }
 
 class _Track {
   _Phase phase = _Phase.none;
+
+  /// P0-2 D4: the release was a flick and the runtime still owns the coast.
+  /// `drag_land` must wait for [QActionProjector.cueFlingEnd], never fire on the
+  /// release frame.
+  bool flinging = false;
   int phaseEndMs = 0;
   bool moving = false;
   MascotFacing? facing;
@@ -123,6 +130,13 @@ class QActionProjector {
   /// The runtime accepted a drag transaction and the gesture started.
   void cueDragStart(MascotActorId id) => _tracks[id]!.cue = _Cue.dragStart;
 
+  /// P0-2 D4: the release was a fast flick. The lift pose is kept while the
+  /// runtime coasts; exactly one `drag_land` follows [cueFlingEnd].
+  void cueFlingStart(MascotActorId id) => _tracks[id]!.cue = _Cue.flingStart;
+
+  /// The coast finished (the actor's move is gone). Plays `drag_land` once.
+  void cueFlingEnd(MascotActorId id) => _tracks[id]!.cue = _Cue.flingEnd;
+
   /// The drag ended normally (token consumed by the runtime).
   void cueDragEnd(MascotActorId id) => _tracks[id]!.cue = _Cue.dragEnd;
 
@@ -167,9 +181,28 @@ class QActionProjector {
             t.moving = moving;
             t.facing = facing;
             continue;
+          case _Cue.flingStart:
+            // Keep holding: the lift frame stays on screen while the runtime
+            // coasts, so a flick never looks like a landing mid-air.
+            t.flinging = t.dragActive;
+            t.phase = t.dragActive ? _Phase.dragFling : t.phase;
+            t.moving = moving;
+            t.facing = facing;
+            if (t.dragActive) continue;
+          case _Cue.flingEnd:
+            if (t.dragActive) {
+              t.dragActive = false;
+              t.flinging = false;
+              _startOneShot(t, id, 'drag_land', facing, _Phase.dragLand, out, QActionReason.dragLand, nowMs);
+              t.moving = moving;
+              t.facing = facing;
+              continue;
+            }
+            t.flinging = false;
           case _Cue.dragEnd:
             if (t.dragActive) {
               t.dragActive = false;
+              t.flinging = false;
               _startOneShot(t, id, 'drag_land', facing, _Phase.dragLand, out, QActionReason.dragLand, nowMs);
               t.moving = moving;
               t.facing = facing;
@@ -178,6 +211,7 @@ class QActionProjector {
           case _Cue.dragCancel:
             if (t.dragActive) {
               t.dragActive = false;
+              t.flinging = false;
               t.phase = _Phase.none;
               _emitBase(id, t, moving, facing, out, force: true);
               t.moving = moving;
