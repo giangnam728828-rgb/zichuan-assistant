@@ -588,15 +588,26 @@ class MascotRuntime {
     DirectorDragStartRejection.paused => const DragRejectedPaused(),
   };
 
+  /// Drag update: the complete Runtime update time for one drag sample.
+  ///
+  /// The span covers the Director validation + state update AND the forced
+  /// Snapshot publish that follows an accepted update, so it is the full
+  /// Runtime cost of one drag sample — not just the validation. The Director
+  /// validation alone is the nested `drag.validate` span (phase=update).
+  /// A rejected update records the span with `accepted=false` and publishes
+  /// nothing; the span then covers only the validation.
   void handleDragUpdate(DragToken token, Offset surfacePx) {
     if (_disposed || token.runtimeEpoch != _epoch) return;
     final vp = _viewport;
     if (vp == null) return;
-    final span = MascotTrace.instance.begin('drag.update', generation: token.generation);
+    final span = MascotTrace.instance.begin('drag.update.runtime', generation: token.generation);
     final accepted = _director.dragUpdate(generation: token.generation, logical: vp.toLogical(surfacePx));
-    span.end(data: () => {'accepted': accepted});
-    if (!accepted) return;
+    if (!accepted) {
+      span.end(data: () => {'accepted': false});
+      return;
+    }
     _publishDragSnapshot();
+    span.end(data: () => {'accepted': true});
   }
 
   void handleDragEnd(DragToken token, Offset surfacePx) {
@@ -606,10 +617,15 @@ class MascotRuntime {
     // M3.2-A review fix: the Runtime end event is "drag.end.runtime" — the
     // Stage owns "drag.end". Same span, same generation, different name, so
     // the Lab can count the two layers separately and never mix them.
+    // The span stays open across _publishDragSnapshot so the Runtime
+    // internal time covers the complete Snapshot publish: the publish is
+    // nested inside this span (a `snapshot.publish` span within it), not
+    // after it. Ending the span before the publish would attribute the
+    // publish cost to the Stage instead of the Runtime.
     final span = MascotTrace.instance.begin('drag.end.runtime', generation: token.generation);
     final ok = _director.dragEnd(generation: token.generation, logical: vp.toLogical(surfacePx), nowMs: _now());
-    span.end(data: () => {'sessionMatched': ok});
     _publishDragSnapshot();
+    span.end(data: () => {'sessionMatched': ok});
   }
 
   void handleDragCancel(DragToken token) {

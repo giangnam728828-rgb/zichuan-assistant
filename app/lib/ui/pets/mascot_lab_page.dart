@@ -120,6 +120,11 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   final List<int> _rssSamples = [];
   int _rssDropped = 0;
   int? _rssStart;
+  // Running maximum over the whole recording, kept separately from the
+  // retained window: the peak must not fall when old samples are dropped
+  // (the retained list alone would under-report the peak of a long
+  // recording). Updated on every sample, never decreased.
+  int _rssPeak = 0;
   Timer? _rssTimer;
   Timer? _diagTimer;
   String _scenario = '';
@@ -149,8 +154,12 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     _loadDevice();
     _diagTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted) return;
+      // Only the overlay repaint and the diagnostics card refresh at 10 Hz,
+      // both driven by this notifier. The page itself must NOT setState here:
+      // that rebuilt the whole page (stage, inspector, scenario, trace cards)
+      // ten times a second for no reason. The diagnostics card subscribes
+      // to the notifier where it is built; the overlay painter repaints on it.
       _overlayTick.value++;
-      setState(() {});
     });
   }
 
@@ -209,19 +218,23 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
     _rssSamples.clear();
     _rssDropped = 0;
     _rssStart = null;
+    _rssPeak = 0;
     _timings.clear();
     if (!timingsOnly) MascotTrace.instance.startSession();
     SchedulerBinding.instance.addTimingsCallback(_onFrameTiming);
     _timingsCallbackAdded = true;
     _rssTimer?.cancel();
     _rssStart = ProcessInfo.currentRss;
+    _rssPeak = _rssStart!;
     _rssSamples.add(_rssStart!);
     _rssTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (_rssSamples.length >= _maxRssSamples) {
         _rssSamples.removeAt(0);
         _rssDropped++;
       }
-      _rssSamples.add(ProcessInfo.currentRss);
+      final rss = ProcessInfo.currentRss;
+      _rssSamples.add(rss);
+      if (rss > _rssPeak) _rssPeak = rss;
     });
     setState(() {
       _recording = true;
@@ -267,7 +280,6 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
   Map<String, Object?> _buildSummary() {
     final budgetUs = (1000000 / _refreshRateHz()).round();
     final frames = _timings.summarize(budgetUs: budgetUs);
-    final rss = List<int>.from(_rssSamples)..sort();
     final out = <String, Object?>{
       'scenario': _scenario,
       'mode': _mode.label,
@@ -278,10 +290,14 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
       'comparison': 'render-only',
       'timingsOnly': _timingsOnly,
       'frames': frames,
+      // The peak is the running maximum over the whole recording, kept
+      // separately from the retained samples: dropping old samples must
+      // not lower it. `start` is the true first sample for the same
+      // reason; `end` is the most recent sample.
       'rssBytes': {
         'start': _rssStart ?? 0,
         'end': _rssSamples.isEmpty ? 0 : _rssSamples.last,
-        'peak': rss.isEmpty ? 0 : rss.last,
+        'peak': _rssPeak,
         'droppedSamples': _rssDropped,
       },
     };
@@ -315,7 +331,7 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
       'buffer': MascotTrace.instance.bufferStats,
       'pointerSamples': count('pointer.sample'),
       'dragFlush': spanStats('drag.flush'),
-      'dragUpdate': spanStats('drag.update'),
+      'dragUpdate': spanStats('drag.update.runtime'),
       'dragValidate': spanStats('drag.validate'),
       // Review fix: Stage total and Runtime internal time are counted
       // separately (Stage-only = Stage span minus the nested Runtime span)
@@ -704,7 +720,14 @@ class _MascotLabPageState extends ConsumerState<MascotLabPage> {
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
               children: [
                 _buildInspectorCard(context),
-                _buildDiagnosticsCard(context),
+                // The diagnostics card is the only card that needs the 10 Hz
+                // refresh (it reads live snapshot/positions). It subscribes
+                // to the overlay tick so only this subtree rebuilds; the
+                // rest of the page is untouched by the timer.
+                ValueListenableBuilder<int>(
+                  valueListenable: _overlayTick,
+                  builder: (context, _, _) => _buildDiagnosticsCard(context),
+                ),
                 _buildScenarioCard(context),
                 _buildTraceCard(context),
                 const SizedBox(height: 8),

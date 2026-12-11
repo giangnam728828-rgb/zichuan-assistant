@@ -4,8 +4,16 @@
 // events, mis-orders them or invents durations, the baseline report is
 // worthless. These tests pin the instrument, not the app behaviour.
 import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui' show Offset, Rect;
 
+import 'package:dsh_app/pets/mascot/mascot_behavior.dart';
+import 'package:dsh_app/pets/mascot/mascot_ids.dart';
+import 'package:dsh_app/pets/mascot/mascot_runtime.dart';
+import 'package:dsh_app/pets/mascot/mascot_runtime_clock.dart';
 import 'package:dsh_app/pets/mascot/mascot_trace.dart';
+import 'package:dsh_app/pets/mascot/mascot_viewport.dart';
+import 'package:dsh_app/pets/mascot/mascot_world.dart';
 import 'package:flutter/scheduler.dart' show FrameTiming;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +25,48 @@ FrameTiming _frame(int startUs, int buildUs, int rasterUs) => FrameTiming(
   rasterFinish: startUs + 200 + buildUs + rasterUs,
   rasterFinishWallTime: startUs + 300 + buildUs + rasterUs,
 );
+
+class _NoopTimer implements MascotTimer {
+  @override
+  void cancel() {}
+}
+
+/// A real runtime with a never-firing clock, so no background tick can
+/// interleave with the drag under test. Mirrors the Lab test's quiet
+/// runtime, minus the widget harness.
+MascotRuntime _dragRuntime() {
+  final clock = MascotRuntimeClock(
+    nowMs: () => DateTime.now().millisecondsSinceEpoch,
+    timerFactory: (_, _) => _NoopTimer(),
+  );
+  final runtime = MascotRuntime.forTest(
+    config: MascotWorldConfig(bounds: const Rect.fromLTWH(0, 0, 1600, 800)),
+    clock: clock,
+    nowMs: () => DateTime.now().millisecondsSinceEpoch,
+    random: math.Random(1),
+    planner: (_) => const MascotBehaviorPlan(decisions: [], nextCheckMs: null),
+  );
+  final vp = MascotViewport.tryCreateFromRects(
+    logicalBounds: const Rect.fromLTWH(0, 0, 1600, 800),
+    // 1:1 surface scale: with an 800-wide surface the 64px draw rect is
+    // 128 logical wide, so the default pair placement (128 apart) touches
+    // exactly and every drag is rejected for the pair gap. At 1:1 the same
+    // placement leaves a 64px gap, so a short drag validates.
+    physicalBounds: const Rect.fromLTWH(0, 0, 1600, 800),
+    drawWidthPx: 64,
+    drawHeightPx: 72,
+  );
+  expect(vp, isNotNull);
+  runtime.bindViewport(vp);
+  runtime.start();
+  return runtime;
+}
+
+DragToken _startDrag(MascotRuntime runtime) {
+  final started = runtime.handleDragStart(MascotActorId.a);
+  expect(started, isA<DragStarted>());
+  return (started as DragStarted).token;
+}
 
 void main() {
   final trace = MascotTrace.instance;
@@ -177,6 +227,81 @@ void main() {
     expect(summary['unmatchedRuntime'], 1);
     expect((summary['runtimeUs'] as Map)['maxUs'], 2000);
     expect((summary['stageUs'] as Map)['maxUs'], 5000);
+  });
+
+  test('drag.end.runtime span covers the Snapshot publish', () {
+    // Regression test for the second-round review: the Runtime span used to
+    // end before _publishDragSnapshot, so the publish cost was attributed
+    // to the Stage. Spans are recorded when they end, so the publish event
+    // must appear in the stream BEFORE the drag span ends — and be contained
+    // in it by timestamp.
+    final runtime = _dragRuntime();
+    final token = _startDrag(runtime);
+    trace.startSession();
+    final vp = runtime.viewport!;
+    final at = runtime.actorLogicalPosition(MascotActorId.a);
+    runtime.handleDragEnd(token, vp.toSurface(at));
+    final events = trace.events;
+    final endIdx = events.indexWhere((e) => e.name == 'drag.end.runtime');
+    final pubIdx = events.indexWhere((e) => e.name == 'snapshot.publish');
+    expect(endIdx, greaterThanOrEqualTo(0));
+    expect(pubIdx, greaterThanOrEqualTo(0));
+    expect(pubIdx, lessThan(endIdx));
+    final end = events[endIdx];
+    final pub = events[pubIdx];
+    // A span event's tsUs is its END time (durUs is the length), so the
+    // start is tsUs - durUs.
+    final endStart = end.tsUs - (end.durUs ?? 0);
+    final pubStart = pub.tsUs - (pub.durUs ?? 0);
+    expect(pubStart, greaterThanOrEqualTo(endStart));
+    expect(pub.tsUs, lessThanOrEqualTo(end.tsUs));
+    runtime.dispose();
+  });
+
+  test('drag.update.runtime span covers the Snapshot publish', () {
+    // The Runtime update span is the complete update cost (Director
+    // validation + state + forced publish), not just the validation: the
+    // nested `drag.validate` span (phase=update) is the validation alone.
+    final runtime = _dragRuntime();
+    final token = _startDrag(runtime);
+    trace.startSession();
+    final vp = runtime.viewport!;
+    final from = runtime.actorLogicalPosition(MascotActorId.a);
+    runtime.handleDragUpdate(token, vp.toSurface(from + const Offset(20, 0)));
+    final events = trace.events;
+    final update = events.where((e) => e.name == 'drag.update.runtime').toList();
+    expect(update, hasLength(1));
+    expect(update.first.data['accepted'], isTrue);
+    final updateIdx = events.indexWhere((e) => e.name == 'drag.update.runtime');
+    final pubIdx = events.indexWhere((e) => e.name == 'snapshot.publish');
+    expect(pubIdx, greaterThanOrEqualTo(0));
+    expect(pubIdx, lessThan(updateIdx));
+    final span = events[updateIdx];
+    final pub = events[pubIdx];
+    final spanStart = span.tsUs - (span.durUs ?? 0);
+    final pubStart = pub.tsUs - (pub.durUs ?? 0);
+    expect(pubStart, greaterThanOrEqualTo(spanStart));
+    expect(pub.tsUs, lessThanOrEqualTo(span.tsUs));
+    runtime.dispose();
+  });
+
+  test('a rejected drag update records accepted=false and publishes nothing', () {
+    final runtime = _dragRuntime();
+    final token = _startDrag(runtime);
+    // End the drag first: the session is gone, so the next update is rejected.
+    final vp = runtime.viewport!;
+    final at = runtime.actorLogicalPosition(MascotActorId.a);
+    runtime.handleDragEnd(token, vp.toSurface(at));
+    trace.stop();
+    trace.clear();
+    trace.startSession();
+    runtime.handleDragUpdate(token, vp.toSurface(at + const Offset(20, 0)));
+    final events = trace.events;
+    final update = events.where((e) => e.name == 'drag.update.runtime').toList();
+    expect(update, hasLength(1));
+    expect(update.first.data['accepted'], isFalse);
+    expect(events.where((e) => e.name == 'snapshot.publish'), isEmpty);
+    runtime.dispose();
   });
 
   test('lastWhere finds the newest matching event without copying', () {
