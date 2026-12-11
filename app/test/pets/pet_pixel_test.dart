@@ -1,7 +1,7 @@
 // Pixel art stays sharp (docs/design/pets.md §2.10, §11): at device pixel
-// ratios 2.0 / 2.625 / 2.75 / 3.0 / 3.5 every art pixel of 鲸娘 is the same
+// ratios 2.0 / 2.625 / 2.75 / 3.0 / 3.5 every art pixel of the 1× fixture is the same
 // whole number of device pixels (blocks of one colour, no blending), and
-// Deepy's 5× sheets are sampled nearest-neighbour: no colour on screen that
+// The 5× fixture's sheets are sampled nearest-neighbour: no colour on screen that
 // is not in the sheet.
 
 import 'dart:math' as math;
@@ -69,7 +69,9 @@ void main() {
 
   for (final dpr in ratios) {
     for (final size in PetSize.presets) {
-      testWidgets('鲸娘 at ${dpr}x, ${size.name}: whole device pixels per art pixel, one colour each', (tester) async {
+      testWidgets('1× pixel art at ${dpr}x, ${size.name}: whole device pixels per art pixel, one colour each', (
+        tester,
+      ) async {
         final anim = girl.animFor(PetStateName.idle);
         final (rgba, w, h, k) = await render(tester, girl, anim, size, dpr);
         expect(w, girl.canvas.width * k);
@@ -87,7 +89,7 @@ void main() {
       });
     }
 
-    testWidgets('Deepy at ${dpr}x: nearest-neighbour from the 5× sheet, no blended colours', (tester) async {
+    testWidgets('5× sheet at ${dpr}x: nearest-neighbour, no blended colours', (tester) async {
       final anim = deepy.animFor(PetStateName.idle);
       final (rgba, w, h, k) = await render(tester, deepy, anim, PetSize.medium, dpr);
       // Colours of the first cell on the sheet.
