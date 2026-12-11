@@ -209,7 +209,9 @@ void main() {
     });
 
     test('完全阻塞时返回 null（明确无解，不是采样未命中）', () {
-      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(0, 0, 100, 100)]);
+      // P0-DRAG-BOUNDS-1：禁区是「严格内部」才算碰撞，贴边合法；所以想真正
+      // 把整个 surface 封死，禁区必须比 bounds 各大一圈。
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(-5, -5, 105, 105)]);
       expect(world.nearestWalkable(const Offset(50, 50)), isNull);
     });
 
@@ -229,7 +231,7 @@ void main() {
       expect((found - p).distance, lessThan(1e-6));
     });
 
-    test('半开边界：禁区上边界与 bounds 右/下边界同理', () {
+    test('半开边界：禁区上边界含；bounds 四边含（P0 闭区间）', () {
       final world = footWorld(const Rect.fromLTRB(0, 0, 1000, 1000), const [Rect.fromLTRB(0, 900, 1000, 1000)]);
       final found = world.nearestWalkable(const Offset(500, 900));
       expect(found, isNotNull);
@@ -237,14 +239,21 @@ void main() {
       expect(found.dx, 500);
       expect(900.0 - found.dy, lessThan(1e-6), reason: '上边界含 → 应取紧邻上方: $found');
 
-      // bounds 的右/下边界是排他的：p 恰在外沿时，最近合法点在边界内侧一个 ULP。
-      final open = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 100, 100))
+      // P0-DRAG-BOUNDS-1：bounds 四边改为**闭区间**（贴边＝身体刚好贴住舞台
+      // 边缘，是合法姿势），所以恰在外沿上的 p 本身合法，求解器原样返回。
+      final closed = MascotWorld(bounds: const Rect.fromLTRB(0, 0, 100, 100))
         ..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(const []));
-      expect(open.accepts(const Offset(100, 50)), isFalse);
-      final edge = open.nearestWalkable(const Offset(100, 50));
-      expect(edge, isNotNull);
-      expect(open.accepts(edge!), isTrue);
-      expect(100.0 - edge.dx, lessThan(1e-9), reason: '外沿不可用，必须退到一个 ULP 内侧: $edge');
+      expect(closed.accepts(const Offset(100, 50)), isTrue, reason: '右边界属于活动带');
+      final edge = closed.nearestWalkable(const Offset(100, 50));
+      expect(edge, const Offset(100, 50), reason: '边界点已合法，不该再内移一个 ULP: $edge');
+
+      // 越出边界仍然非法，且搜索不得返回界外的一个 ULP（否则每次都会贴到
+      // -5e-324 那种界外薄片，看起来像"乱跳"）。
+      expect(closed.accepts(const Offset(100.5, 50)), isFalse);
+      final outside = closed.nearestWalkable(const Offset(100.5, 50));
+      expect(outside, isNotNull);
+      expect(closed.accepts(outside!), isTrue);
+      expect(outside.dx, lessThanOrEqualTo(100), reason: '不得停在界外: $outside');
     });
 
     test('随机半开边界：输入恰在禁区边缘时必须紧贴合法侧', () {
@@ -342,30 +351,35 @@ void main() {
       expect(moved.dx, greaterThanOrEqualTo(50), reason: '不得留在新禁区内');
     });
   });
-  group('P3-2 下边界回归：bounds 右/下边界排他对称', () {
+  group('P0 闭区间回归：bounds 四边都含（取代 P3-2 的排他对称）', () {
     MascotWorld footWorld(Rect bounds, List<Rect> blocked) =>
         MascotWorld(bounds: bounds)..applySurfaceRestrictions(MascotSurfaceRestrictions.footBlocked(blocked));
 
-    test('p=(50,100) 恰在 bounds 下边界：必须紧贴上方合法侧，不得回中点', () {
-      // bounds 下边界排他（Rect.contains: dy < bottom），y==100 非法；
-      // 最近合法点必须紧贴下边界内侧，与右边界情形对称。
+    test('p=(50,100) 恰在 bounds 下边界：合法，原样返回（地板可以踩）', () {
+      // P0-DRAG-BOUNDS-1：底边就是地板（聊天页＝输入框顶边），贴地必须合法，
+      // 否则沿下边缘拖动会被整段拒绝——这正是本次修复的主症状。
       final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const []);
+      expect(world.accepts(const Offset(50, 100)), isTrue, reason: '底边含');
       final found = world.nearestWalkable(const Offset(50, 100));
       expect(found, isNotNull);
-      expect(world.accepts(found!), isTrue, reason: '返回点必须合法');
-      expect(found.dy, lessThan(100), reason: '下边界排他：不得返回 y==100');
-      expect(found.dy, greaterThan(100 - 1e-6), reason: '必须紧贴下边界内侧，而不是回到中点');
-      expect(found.dx, closeTo(50, 1e-9), reason: '水平方向无禁区，x 应保持不变');
+      expect(world.accepts(found!), isTrue);
+      expect(found, const Offset(50, 100), reason: '已经合法，不该内移');
     });
 
-    test('p=(100,50) 恰在 bounds 右边界：必须紧贴左侧合法侧（与下边界对称）', () {
+    test('p=(100,50) 恰在 bounds 右边界：与下边界对称，原样返回', () {
       final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const []);
-      final found = world.nearestWalkable(const Offset(100, 50));
+      expect(world.accepts(const Offset(100, 50)), isTrue, reason: '右边界含');
+      expect(world.nearestWalkable(const Offset(100, 50)), const Offset(100, 50));
+    });
+
+    test('越出下边界 0.5：退回界内最近点，且不得停在界外', () {
+      final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const []);
+      final found = world.nearestWalkable(const Offset(50, 100.5));
       expect(found, isNotNull);
       expect(world.accepts(found!), isTrue);
-      expect(found.dx, lessThan(100), reason: '右边界排他：不得返回 x==100');
-      expect(found.dx, greaterThan(100 - 1e-6), reason: '必须紧贴右边界内侧');
-      expect(found.dy, closeTo(50, 1e-9));
+      expect(found.dy, lessThanOrEqualTo(100), reason: '不得停在界外: $found');
+      expect(found.dy, greaterThan(99.9), reason: '应贴着底边，而不是回到中点');
+      expect(found.dx, closeTo(50, 1e-9));
     });
   });
 
@@ -392,9 +406,17 @@ void main() {
       expect(world.acceptsSegment(const Offset(10, 60), const Offset(90, 60)), isTrue, reason: '下边界排他：接触但未进入，合法');
     });
 
-    test('沿禁区上边界（包含侧）通过 → false', () {
+    test('沿禁区上边界恰好通过 → true（P0：贴边不算碰撞，与 accepts 同语义）', () {
+      // P0-DRAG-BOUNDS-1：段测试改取「严格内部」——与 accepts() 的 contains
+      // 完全一致。以前段测试把上/左边界算作内部，于是每个采样都合法的路径
+      // 整段被拒；现在贴边通过是合法的。
       final world = footWorld(const Rect.fromLTRB(0, 0, 100, 100), const [Rect.fromLTRB(40, 40, 60, 60)]);
-      expect(world.acceptsSegment(const Offset(10, 40), const Offset(90, 40)), isFalse, reason: '上边界包含：y==top 属于禁区内部');
+      expect(world.acceptsSegment(const Offset(10, 40), const Offset(90, 40)), isTrue);
+      expect(
+        world.acceptsSegment(const Offset(10, 40.5), const Offset(90, 40.5)),
+        isFalse,
+        reason: '真的进入禁区内部仍然要拒绝',
+      );
     });
 
     test('端点越出 bounds → false', () {

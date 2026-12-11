@@ -435,8 +435,13 @@ class MascotWorld {
     // a half-open edge the legal point can be *arbitrarily* close to a blocked
     // coordinate, so sampling only edges/midpoints can return a point hundreds
     // of units away when one ULP would do (review round 4, P2).
+    //
+    // P0-DRAG-BOUNDS-1: the outer bounds are now closed, so `accepts` tolerates a
+    // hair outside them; the search must NOT. Candidates are filtered on the
+    // exact bound, otherwise the nearest "legal" point to any input becomes a
+    // -5e-324 sliver just outside the surface instead of the real pocket.
     List<double> axes(Set<double> raw, double lo, double hi) {
-      final base = raw.where((v) => v >= lo - _eps && v <= hi + _eps).toList()..sort();
+      final base = raw.where((v) => v >= lo && v <= hi).toList()..sort();
       final withMids = <double>[...base];
       for (var i = 0; i + 1 < base.length; i++) {
         final gap = base[i + 1] - base[i];
@@ -450,7 +455,13 @@ class MascotWorld {
           ..add(_nextUp(v));
       }
       expanded.sort();
-      return expanded;
+      // The ULP neighbours are for blocked-rect edges only. A neighbour of a
+      // surface edge would sit outside the world, and `accepts` now tolerates a
+      // hair outside, so it must be dropped here (P0-DRAG-BOUNDS-1).
+      return [
+        for (final v in expanded)
+          if (v >= lo && v <= hi) v,
+      ];
     }
 
     final xsIn = axes(xs, allowed.left, allowed.right);
