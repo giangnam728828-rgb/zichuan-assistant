@@ -22,6 +22,13 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Check guide and generated skill sync
+      run: python3 app/tool/guide_sync.py --check
+
+    - name: Test release asset helper
+      run: python3 -m unittest discover -s tooling -p 'test_release_assets.py'
+
+
     - name: Free disk space
       # Runners have ~14GB; Flutter + NDK + 530MB runtime + APK need more.
       # Clear preinstalled toolchains we do not use (keep Android + JDK + Flutter).
