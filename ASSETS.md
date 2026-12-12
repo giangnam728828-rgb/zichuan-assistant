@@ -41,7 +41,7 @@ Android overlay 测试由运行时合成的纯色图集驱动。
 
 ## 伙伴小屋 Live2D 模型包（可选素材）
 
-`app/assets/companion/` 当前保存舞台 HTML / JavaScript / CSS 资源；鲸娘模型 zip 是单独的、受授权约束的素材包，不属于源码仓库中的默认资源。根目录 `build-apk.sh` 与 GitHub Actions 均通过 `--no-companion` 构建，因此常规本地包装和 CI Release 不会把外部 `whale-girl.zip` 带进 APK。伙伴小屋仍保留用户导入和校验角色包的能力；需要使用模型时，应由用户提供有权使用的素材包。低层 `tooling/build-apk.sh` 支持明确提供许可素材的特殊构建，但不能把它与常规仓库 Release 混为一谈。
+`app/assets/companion/` 当前保存伙伴小屋舞台 HTML / JavaScript / CSS 资源；角色模型包是单独的、受授权约束的可选素材，不属于源码仓库中的默认资源。旧版 `whale-girl` 专用适配配置已移除；通用构建器仍支持用户提供有权使用的模型与配置。根目录 `build-apk.sh` 与 GitHub Actions 均通过 `--no-companion` 构建，因此常规本地包装和 CI Release 不会把外部角色模型包带进 APK。伙伴小屋仍保留用户导入和校验角色包的能力。低层 `tooling/build-apk.sh` 支持明确提供许可素材的特殊构建，但不能把它与常规仓库 Release 混为一谈。
 
 ## 模型厂商图标
 
