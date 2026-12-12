@@ -128,6 +128,7 @@ internal object PetOverlay {
     val machine = OverlayMachine()
     private var listener: Listener? = null
     private val producer = OverlayProducerOwner()
+    private val presentationGate = PresentationGate()
 
     /**
      * The pet is on screen, lit, not hidden by the system, with bubbles on: 「做完了」「出错了」
@@ -239,6 +240,7 @@ internal object PetOverlay {
 
     fun attachProducer(nextListener: Listener): Long {
         val token = producer.attach()
+        presentationGate.attach(token)
         resetProducer()
         listener = nextListener
         lastStatus = null
@@ -249,6 +251,7 @@ internal object PetOverlay {
 
     fun detachProducer(token: Long) {
         if (!producer.detach(token)) return
+        presentationGate.detach(token)
         listener = null
         resetProducer()
     }
@@ -275,9 +278,26 @@ internal object PetOverlay {
     /** [PetSprites.portrait] of the pack [id]; null before [init] or when it has none. Any thread. */
     fun portrait(id: String, state: String, px: Int): Bitmap? = if (initialized) sprites.portrait(id, state, px) else null
 
-    fun push(args: Map<*, *>) {
+    /**
+     * A snapshot from [token]. An old engine (or an out-of-order revision) is
+     * dropped before it can touch the machine: the producer gate is checked
+     * here, not only around the channel handler.
+     */
+    fun push(args: Map<*, *>, token: Long) {
         if (!initialized) return
+        if (!presentationGate.owns(token)) return
         val p = PetPush.fromMap(args, now())
+        if (!presentationGate.accept(token, p.revision)) return
+        applyPush(p)
+    }
+
+    /** Debug probe only: not a producer, so it bypasses the token/revision gate. */
+    fun pushProbe(args: Map<*, *>) {
+        if (!initialized) return
+        applyPush(PetPush.fromMap(args, now()))
+    }
+
+    private fun applyPush(p: PetPush) {
         machine.onPush(p, now())
         p.packId?.let { ensurePack(it, p.size) }
         retarget()

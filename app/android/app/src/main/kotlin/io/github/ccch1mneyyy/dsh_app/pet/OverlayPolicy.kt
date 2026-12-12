@@ -152,6 +152,13 @@ data class PetPush(
     val canStop: Boolean = false,
     /** The hosts 切换主机 offers; empty with only one. */
     val hosts: List<PetHost> = emptyList(),
+    /** The presentation block (VP §7); null with a legacy sender. */
+    val displayState: String? = null,
+    val layout: String? = null,
+    val overlayClip: String? = null,
+    val revision: Long? = null,
+    val runGeneration: Long? = null,
+    val clipToken: String? = null,
 ) {
     /** Idle and asleep play a still frame with an occasional action; the rest plays at full speed. */
     val calm: Boolean get() = state == PetPack.IDLE || state == SLEEPING || state == ROAM
@@ -163,6 +170,12 @@ data class PetPush(
         const val SLEEPING = "sleeping"
         const val ROAM = "roam"
         val CALLING = setOf("attention", "error", "notification")
+        private val DISPLAY_STATES = setOf("idle", "waiting", "start", "working", "success", "error")
+        private val LAYOUTS = setOf("standing", "clipboard", "typing")
+        private val CLIPS = setOf(
+            "none", "tap", "blink", "clipboardLoop", "typingScene",
+            "successEntry", "errorEntry", "sparkle", "idleBreath",
+        )
         private const val MAX_TEXT = 48
         private const val MAX_TITLE = 40
         private const val MAX_DETAIL = 120
@@ -192,6 +205,11 @@ data class PetPush(
             val target = m["target"] as? Map<*, *>
             val pack = (m["packId"] as? String)?.takeIf { it != "none" && it.length <= 64 && ID.matches(it) }
             val activeRaw = m["active"] as? Boolean
+            // Unknown schema: the whole block is ignored, the legacy `state`
+            // still drives this side (VP §7.3).
+            val pres = (m["presentation"] as? Map<*, *>)?.takeIf {
+                (it["schemaVersion"] as? Number)?.toInt() == 1
+            }
             return PetPush(
                 packId = pack,
                 state = state,
@@ -216,6 +234,12 @@ data class PetPush(
                     val ref = (h["ref"] as? String)?.takeIf { it.length <= 2_000 } ?: return@mapNotNull null
                     PetHost(ref, clean(h["label"] as? String, MAX_TITLE) ?: return@mapNotNull null, h["current"] == true)
                 },
+                displayState = (pres?.get("displayState") as? String)?.takeIf { it in DISPLAY_STATES },
+                layout = (pres?.get("layout") as? String)?.takeIf { it in LAYOUTS },
+                overlayClip = (pres?.get("overlayClip") as? String)?.takeIf { it in CLIPS },
+                revision = (pres?.get("presentationRevision") as? Number)?.toLong()?.takeIf { it >= 0 },
+                runGeneration = (pres?.get("runGeneration") as? Number)?.toLong(),
+                clipToken = clean(pres?.get("clipToken") as? String, MAX_ID),
             )
         }
 

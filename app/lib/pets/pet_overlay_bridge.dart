@@ -1,4 +1,7 @@
-// Feeds the out-of-app overlay (`dsh/pet_overlay`) every new [PetState].
+// Feeds the out-of-app overlay (`dsh/pet_overlay`) every new presentation
+// snapshot: the legacy `PetState` fields plus the `presentation` block (VP §7).
+// Equal snapshots are not pushed twice; the presentation revision only moves
+// when the content does (pet_presentation_controller.dart).
 
 import 'dart:async';
 
@@ -10,24 +13,23 @@ import '../state/live_activity_state.dart';
 import '../ui/common/app_dialog.dart';
 import 'overlay_channel.dart';
 import 'pet_overlay_actions.dart';
-import 'pet_signals.dart';
-import 'pet_state.dart';
+import 'pet_presentation.dart';
+import 'pet_presentation_controller.dart';
 import 'pet_voice_dialog.dart';
 
-/// Where states go: the overlay's channel (`dsh/pet_overlay`).
-final petOverlayPushProvider = Provider<Future<void> Function(PetState state)>(
-  (ref) => ref.watch(petOverlayChannelProvider).push,
+/// Where snapshots go: the overlay's channel (`dsh/pet_overlay`).
+final petOverlayPushProvider = Provider<Future<void> Function(PetPresentationState state)>(
+  (ref) => ref.watch(petOverlayChannelProvider).pushPresentation,
 );
 
-/// Watch it to keep the overlay fed: pushes the state on start and on every
-/// change (equal states are not pushed twice). Failures are dropped: no
-/// native side in tests, or the overlay is off.
+/// Watch it to keep the overlay fed: pushes the snapshot on start and on every
+/// change. Failures are dropped: no native side in tests, or the overlay is off.
 final petOverlayBridgeProvider = Provider<void>((ref) {
   ref.watch(companionFloatProvider.notifier);
   ref.watch(petOverlayActionBridgeProvider);
   // The status bar's live activity tells the same state in words.
   ref.watch(liveActivityBridgeProvider);
-  ref.listen<PetState>(petStateProvider, (previous, next) {
+  ref.listen<PetPresentationState>(petGlobalPresentationProvider, (previous, next) {
     if (previous == next) return;
     final push = ref.read(petOverlayPushProvider);
     unawaited(() async {

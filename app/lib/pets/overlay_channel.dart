@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'pet_presentation.dart';
 import 'pet_state.dart';
 
 /// What the overlay may use to draw over other apps.
@@ -283,9 +284,16 @@ class PetOverlayChannel {
   }
 
   /// Sends [state] to the overlay; nothing happens without the native side.
-  Future<void> push(PetState state) async {
+  Future<void> push(PetState state) => _pushMap(state.toMap());
+
+  /// Sends a presentation snapshot: the legacy fields keep their meaning, the
+  /// display vocabulary rides in `presentation` (VP §7.2). Old native sides
+  /// ignore the new block and keep reading `state`.
+  Future<void> pushPresentation(PetPresentationState state) => _pushMap(state.toMap());
+
+  Future<void> _pushMap(Map<String, Object?> payload) async {
     try {
-      await channel.invokeMethod<void>('push', state.toMap());
+      await channel.invokeMethod<void>('push', payload);
     } on MissingPluginException {
       // Tests, desktop: no overlay.
     } on PlatformException {

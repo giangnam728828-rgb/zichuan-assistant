@@ -33,7 +33,7 @@ internal object PetOverlayProbe {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, intent: Intent) {
                 when (intent.getStringExtra("cmd")) {
-                    "push" -> PetOverlay.push(
+                    "push" -> PetOverlay.pushProbe(
                         mapOf(
                             "packId" to (intent.getStringExtra("pet") ?: "none"),
                             "state" to (intent.getStringExtra("state") ?: "idle"),

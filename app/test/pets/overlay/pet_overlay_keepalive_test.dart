@@ -1,5 +1,6 @@
 import 'package:dsh_app/pets/pet_overlay_actions.dart';
 import 'package:dsh_app/pets/pet_overlay_bridge.dart';
+import 'package:dsh_app/pets/pet_presentation.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
@@ -22,7 +23,7 @@ class _State extends Notifier<PetState> {
 final _state = NotifierProvider<_State, PetState>(_State.new);
 typedef _View = ({bool enabled, bool shown, int revision});
 
-Widget _app(ValueNotifier<_View> view, List<PetState> pushes) => testApp(
+Widget _app(ValueNotifier<_View> view, List<PetPresentationState> pushes) => testApp(
   ValueListenableBuilder<_View>(
     valueListenable: view,
     builder: (_, value, _) => TickerMode(
@@ -49,25 +50,25 @@ void main() {
   for (final enabled in [true, false]) {
     testWidgets('production PetStage keeps overlay pushes active with TickerMode $enabled', (tester) async {
       final view = ValueNotifier<_View>((enabled: true, shown: true, revision: 0));
-      final pushes = <PetState>[];
+      final pushes = <PetPresentationState>[];
       try {
         await tester.pumpWidget(_app(view, pushes));
         await tester.pump();
         final container = ProviderScope.containerOf(tester.element(find.byType(PetStage)));
-        expect(pushes.map((p) => p.state), [PetStateName.idle]);
+        expect(pushes.map((p) => p.pet.state), [PetStateName.idle]);
         view.value = (enabled: enabled, shown: true, revision: 1);
         await tester.pump();
         expect(find.byType(PetStage), findsOneWidget);
         expect(TickerMode.valuesOf(tester.element(find.byType(PetStage))).enabled, enabled);
         container.read(_state.notifier).set(const PetState(state: PetStateName.working));
         await tester.pump();
-        expect(pushes.map((p) => p.state), [PetStateName.idle, PetStateName.working]);
+        expect(pushes.map((p) => p.pet.state), [PetStateName.idle, PetStateName.working]);
 
         container.read(_state.notifier).set(const PetState(state: PetStateName.working));
         await tester.pump();
         view.value = (enabled: enabled, shown: true, revision: 2);
         await tester.pump();
-        expect(pushes.map((p) => p.state), [
+        expect(pushes.map((p) => p.pet.state), [
           PetStateName.idle,
           PetStateName.working,
         ], reason: 'equal state and ordinary widget rebuild must not send duplicate pushes');
@@ -82,19 +83,19 @@ void main() {
 
   testWidgets('removing PetStage stops its overlay pushes while the input container remains mounted', (tester) async {
     final view = ValueNotifier<_View>((enabled: true, shown: true, revision: 0));
-    final pushes = <PetState>[];
+    final pushes = <PetPresentationState>[];
     try {
       await tester.pumpWidget(_app(view, pushes));
       await tester.pump();
       final container = ProviderScope.containerOf(tester.element(find.byType(PetStage)));
-      expect(pushes.map((p) => p.state), [PetStateName.idle]);
+      expect(pushes.map((p) => p.pet.state), [PetStateName.idle]);
       view.value = (enabled: true, shown: false, revision: 1);
       await tester.pump();
       expect(find.byType(PetStage), findsNothing);
       container.read(_state.notifier).set(const PetState(state: PetStateName.working));
       await tester.pump();
       expect(container.read(_state).state, PetStateName.working);
-      expect(pushes.map((p) => p.state), [
+      expect(pushes.map((p) => p.pet.state), [
         PetStateName.idle,
       ], reason: 'the removed bridge must not keep feeding the external output');
       expect(tester.takeException(), isNull);

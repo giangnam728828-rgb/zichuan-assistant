@@ -96,8 +96,14 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "push" -> {
-                (call.arguments as? Map<*, *>)?.let(PetOverlay::push)
-                result.success(null)
+                val arguments = call.arguments as? Map<*, *>
+                val token = producerToken
+                if (arguments == null || token == null || !PetOverlay.ownsProducer(token)) {
+                    result.error("overlay_detached", "Pet overlay engine detached", null)
+                } else {
+                    PetOverlay.push(arguments, token)
+                    result.success(null)
+                }
             }
             "reloadPack" -> {
                 call.argument<String>("id")?.let { id ->
