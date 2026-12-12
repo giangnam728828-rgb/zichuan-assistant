@@ -44,7 +44,7 @@ apksigner verify --print-certs dist/zichuan-assistant-*.apk | grep SHA-256
 
 ### 前置条件
 
-- Android SDK（含 build-tools 35.0.0）
+- Android SDK（含 build-tools 36.0.0）
 - JDK 21
 - `curl`、`zstd`（运行时组装需要）
 

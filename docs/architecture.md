@@ -433,7 +433,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | iOS 小组件 / 语音 / PiP | §3.6、`tooling/ios/CHANNEL_COVERAGE.md` | `CompanionWidget/`、`VoiceChannel.swift`、`PetOverlay/` | 对应原生/Flutter 测试 + 真机行为 |
 | 远程连接 | `docs/testing/remote-*.md` | `packages/dsh_remote`、`app/lib/remote/` | `cd packages/dsh_remote && dart test` |
 | 自更新 | `docs/design/self-update-installation.md` | `state/update_state.dart`、Kotlin `update/` | `dart test` + 真机 |
-| 插件开发文档 | `docs/plugins/README.md` | `app/lib/plugins/`、`runtime/bridge/`、`app/assets/skills/` | 按当前插件实现与测试验证；本分支没有独立 `sdk/plugin-kit/` 目录 |
+| 插件开发文档 | `docs/plugins/README.md` | `app/lib/plugins/`、`runtime/bridge/`、`app/assets/skills/` | 按当前插件实现与测试验证；插件协议、运行时桥接和内置技能分层维护 |
 | 插件 / 创意工坊 | `docs/design/workshop-app.md`、`docs/plugins/README.md` | `app/lib/workshop/`、`app/lib/ui/workshop/`、`app/lib/state/plugins/` | 对应 Flutter 测试；市场后端不在当前仓库树中 |
 | CI/构建 | `README.md`、`docs/release.md` | `.github/workflows/android.yml`、`.github/workflows/collab-tests.yml`、`tooling/**` | 以当前 Actions run 与实际执行的步骤为准 |
 | 鸿蒙功能/通道 | §3B、`docs/design/harmonyos/README.md` 与对应专题 | `app/ohos/entry/src/main/ets/plugins/`、Dart 侧同名通道、`state/android_features.dart` | `tooling/ohos/check-arkts.sh`、对应 `runtime/tests/ohos/` 或 `tooling/ohos/tests/` |
