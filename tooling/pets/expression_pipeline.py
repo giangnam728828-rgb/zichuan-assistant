@@ -1,44 +1,15 @@
 #!/usr/bin/env python3
-"""第一批双角色表情素材管线（PET-ASSET-1）。
+"""历史归档工具：知川双子第一批表情素材处理管线（PET-ASSET-1）。
 
-把两张原始联系表拆成两位角色各自的表情图，并生成运行时清单、验收联系表
-和可追溯的处理报告。它只处理用户给出的原始图，不生成、不重绘任何角色。
+本脚本对应已下线的双角色桌宠运行时。旧输出目录
+app/assets/pets/zichuan-duo/expressions/ 与 pack.json 已删除；本脚本不属于
+当前 APK 构建或资源生成流程。不要运行它来准备当前版本资源。
 
-用法
-----
-    python3 tooling/pets/expression_pipeline.py --check
-        只检查输入是否存在、尺寸是否与裁切图一致；缺什么就报什么（退出码 2）。
-
-    python3 tooling/pets/expression_pipeline.py
-        完整处理：裁切 → 去背 → 统一尺度 → 输出 PNG / manifest / 预览 / 报告。
-
-    python3 tooling/pets/expression_pipeline.py --self-test
-        用合成图形跑一遍全流程（只验证代码，不产出任何角色素材）。
-
-输入
-----
-    artwork/pets/zichuan-duo/source/expression-sheet-01.png   1024x1536, 3x4
-    artwork/pets/zichuan-duo/source/expression-sheet-02.png   1536x1024, 7x2
-    artwork/pets/zichuan-duo/crop-map.json
-
-输出
-----
-    app/assets/pets/zichuan-duo/expressions/{a,b}/*.png
-    app/assets/pets/zichuan-duo/expressions/manifest.json
-    artwork/pets/zichuan-duo/previews/expression_contact_sheet.png
-    artwork/pets/zichuan-duo/previews/background-checks/*.png
-    artwork/pets/zichuan-duo/processing-report.json
-
-约束（任务书 PART 2）
---------------------
-* 原始 PNG 只读，输出永远写到 artwork/ 与 assets/ 的固定位置；
-* 不做「把某种颜色全局替换成透明」这种粗暴去背：从边缘洪泛找出与背景连通
-  的区域，再按颜色距离做软边，发丝 / 手指 / 花饰留在前景里；
-* 某个格子若不能干净分离，标记为 fail 并保留原因，绝不假装成功；
-* 表情标签必须人工核对：crop-map 里 emotion 为 null 的格子不进入 manifest。
+脚本保留用于追溯原始素材的裁切、去背和质量检查方法。若未来复用，必须先
+重新评估新的目标目录、包格式、运行时契约、素材许可和测试。
 """
 
-from __future__ import annotations
+ import annotations
 
 import argparse
 import hashlib
