@@ -12,9 +12,8 @@
 
 - **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材。
 - **源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览）与 `artwork/pets/`
-  （裁切记录、处理报告、前后对照）。均不随 APK 发行，留给后续轻量桌宠重新接入。
-- **打包工具**：`app/tool/make_zichuan_duo_pack.py`、`tooling/pets/` 保留，待重新设计
-  桌宠后使用；当前运行时不再引用它们。
+  （裁切记录、处理报告、前后对照）。均不随 APK 发行，仅作为历史制作资料与未来重新设计的参考。
+- **工具链状态**：`app/tool/make_zichuan_duo_pack.py`、`tooling/pets/` 中仍保留的通用源素材处理工具均为归档/离线工具，不属于当前构建流程；其输出目录已删除，当前运行时不调用它们。旧 Q 版双角色专用构建器与失效回归测试已从活动工具目录移除。
 - **已下线运行时包**：`app/assets/pets/zichuan-duo|zichuan-q|zichuan-q-a|zichuan-q-b`
   已随 Q 版双子桌宠回退一并删除（约 210 个文件 / 63 MB），不再打包。
 
@@ -47,4 +46,4 @@ Android overlay 测试由运行时合成的纯色图集驱动。
 
 ---
 
-> 最后更新：2026-11-20
+> 最后更新：2026-12-12
