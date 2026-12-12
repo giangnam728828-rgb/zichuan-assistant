@@ -54,7 +54,14 @@ Flutter CompanionPage
 
 ## 3. 素材包
 
-**随包带一份**（owner 2026-11-06 的决定）：把 zip 放在 `app/assets/companion/whale-girl.zip` 再打包，App 里就带着它。第一次进小屋时自动解压（走和导入一样的校验，她「游过来」的画面里完成）；用户在菜单里移除后不再自己回来，设置页的主按钮变成「接她回家」，「导入别的素材包」退到第二。模型授权 owner 已在 2026-11-08 拿到（署名见 §7），1.0.14 起正式版也带它。zip 仍被 `.gitignore` 挡在仓库外，CI 打的包没有：发版机打包前要把它放进 `app/assets/companion/`，并确认 zip 里的 `character/character.json` 和 `tooling/companion/whale-girl.character.json` 一致（署名在里面；旧 zip 是空的，直接替换这一个文件即可，运行库摘要不变），打完确认 APK 里有它。以后要不要提交进仓库另定。鸿蒙的 HAP 用的是 Actions 编出的 AOT 产物，里面没有这个 zip：打包前用 `tooling/ohos/bundle-companion-pack.py --aot <ohos-aot 产物> --pack <zip> --out <新目录>` 生成一份带它的 AOT 目录（同样换上仓库里的 character.json，并在 `AssetManifest.bin` 里登记），再把这个目录交给 `check-arkts.sh --aot`；打完确认 HAP 的 `flutter_assets/assets/companion/` 里有它。
+**当前分发边界（2026-12-12，覆盖下方 2026-11-06 的历史随包决定）**：
+
+- `app/assets/companion/` 目前保存的是舞台资源（HTML / JavaScript / CSS），仓库树中没有 `whale-girl.zip`。
+- 根目录 `build-apk.sh` 固定向 `tooling/build-apk.sh` 传入 `--no-companion`；Android CI 运行的也是这个根入口。因此常规构建和 CI Release 不会内置鲸娘模型包。
+- 伙伴小屋保留独立的角色包导入、路径检查、类型校验和运行库摘要验证；角色模型和 Live2D Core 仍属于单独的授权素材包，不应因界面代码存在就认定已随 APK 分发。
+- 低层 `tooling/build-apk.sh` 可在显式提供已获授权的模型包时执行特殊构建，但这不是默认仓库 Release 流程。任何单独的模型包分发都要核对 `character/character.json` 的作者、来源、授权声明，并实际检查最终 APK。
+
+**历史决策记录（2026-11-06 至 2026-11-08）**：当时曾决定把 `whale-girl.zip` 随正式版预置，并为「接她回家」设计自动解压流程；模型作者授权与署名记录见 §7。该决定没有落实到当前根构建包装和 CI，故不再作为当前发版说明。原鸿蒙 HAP 打包步骤也依赖曾计划的 AOT 工作流，不应视作当前已配置的自动发布步骤。
 
 ```
 pack.zip

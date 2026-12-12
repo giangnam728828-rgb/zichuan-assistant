@@ -26,9 +26,10 @@
 # (lib/update/update_config.dart) for internal builds; the token file is
 # ~/keys/dshgo-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
 # elsewhere. Never printed, never part of a public release.
-# Release builds carry the companion pack, which stays out of the repository:
-# app/assets/companion/whale-girl.zip, else ~/keys/dsh-go/companion-pack-whale-girl.zip
-# (DSH_COMPANION_PACK points elsewhere), credited by tooling/companion_pack.py.
+# Direct invocation of this low-level script includes the optional licensed companion pack on Release builds.
+# The repository-level build-apk.sh wrapper deliberately passes --no-companion, as does the Android CI path.
+# To opt in to a separate model-pack build, place app/assets/companion/whale-girl.zip or set DSH_COMPANION_PACK;
+# the pack must be checked and attributed by tooling/companion_pack.py.
 # This script takes no machine locks; callers add their own.
 set -euo pipefail
 

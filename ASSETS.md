@@ -13,7 +13,7 @@
 - **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材。
 - **源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览）与 `artwork/pets/`
   （裁切记录、处理报告、前后对照）。均不随 APK 发行，仅作为历史制作资料与未来重新设计的参考。
-- **工具链状态**：`app/tool/make_zichuan_duo_pack.py` 是历史双角色包生成器，不属于当前构建流程；其输出目录已删除，当前运行时不调用它。`tooling/pets/` 中剩余的 `expression_pipeline.py` 与 `clean_sleep_frame.py` 是针对旧素材和旧输出路径的一次性历史脚本，不是通用处理管线，也不属于 APK 构建或测试流程；如需复用，必须先按当前归档素材重新核对输入、输出和测试。旧 Q 版专用构建器与失效回归测试已从活动工具目录移除。
+- **工具链状态**：`app/tool/make_zichuan_duo_pack.py` 是历史双角色包生成器，不属于当前构建流程；其输出目录已删除，当前运行时不调用它。`tooling/pets/expression_pipeline.py` 保留为基于用户归档源图的离线重建工具，输出目标 `app/assets/pets/zichuan-duo/expressions/` 已下线，不能作为 APK 构建步骤；如需复用，必须先重新评估包格式、目标目录和许可。已删除硬编码到不存在图集 `app/assets/pets/zichuan-duo/src-04.png` 的一次性修图脚本 `clean_sleep_frame.py`。旧 Q 版专用构建器与失效回归测试已从活动工具目录移除。
 
 - **历史展示素材**：`docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif` 与 `app/tool/whale_src/` 不属于 APK 运行资源。因本轮尚未取得覆盖整个文档站与工具链的完整引用扫描证据，暂作为历史资料保留，不宣称已清理；后续确认无引用且无许可/溯源保留要求后再删除。
 
@@ -38,6 +38,10 @@ Android overlay 测试由运行时合成的纯色图集驱动。
 运行时组件、字体、图标等第三方素材的许可信息见：
 
 - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+
+## 伙伴小屋 Live2D 模型包（可选素材）
+
+`app/assets/companion/` 当前保存舞台 HTML / JavaScript / CSS 资源；鲸娘模型 zip 是单独的、受授权约束的素材包，不属于源码仓库中的默认资源。根目录 `build-apk.sh` 与 GitHub Actions 均通过 `--no-companion` 构建，因此常规本地包装和 CI Release 不会把外部 `whale-girl.zip` 带进 APK。伙伴小屋仍保留用户导入和校验角色包的能力；需要使用模型时，应由用户提供有权使用的素材包。低层 `tooling/build-apk.sh` 支持明确提供许可素材的特殊构建，但不能把它与常规仓库 Release 混为一谈。
 
 ## 模型厂商图标
 

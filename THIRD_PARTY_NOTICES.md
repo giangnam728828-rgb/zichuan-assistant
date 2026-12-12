@@ -52,7 +52,7 @@ used under the MIT License with the author's permission.
 | 许可 | 作者交付给本项目用于 go.dshtui.com；交付包未附许可证声明，不在本仓库的 AGPL-3.0 授权范围内 |
 | 用途 | `https://go.dshtui.com/` 首页 |
 
-本仓库位置：`site/home/`。在交付版本上的改动：产品名统一写作「DSH Go」，填写作者、下载、仓库、贡献者和分享元信息（`dist/site-config.js`），加入页面 CSP、下载二维码、第二个下载链接和 Star 数（`dist/index.html`、`dist/author-ui.js`、`dist/refinements.css` 末尾），统一换行符；没有发布的工作文件（作者说明、备份脚本、未用到的图片）未收入。功能展示图依据 DSH Go 的界面截图制作，含 DSH Go 的品牌图形和鲸娘形象（见 `ASSETS.md`）。页底保留作者的「网页开发」署名。
+历史交付版本的网站源码原位于 `site/home/`，但该目录不在当前仓库分支中，也不参与 APK 构建。该交付版本曾统一产品名为「DSH Go」，加入站点配置、页面 CSP、下载二维码、下载入口和 Star 数；功能展示图依据当时的 DSH Go 界面制作，含品牌图形和鲸娘形象（相关素材边界见 `ASSETS.md`）。本条保留历史交付物的作者与许可记录，不表示当前仓库仍包含该网站源码或随 APK 分发这些网页资源。
 
 ### PiPilot（MIT）
 
