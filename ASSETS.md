@@ -15,7 +15,7 @@
   （裁切记录、处理报告、前后对照）。均不随 APK 发行，仅作为历史制作资料与未来重新设计的参考。
 - **工具链状态**：`app/tool/make_zichuan_duo_pack.py` 是历史双角色包生成器，不属于当前构建流程；其输出目录已删除，当前运行时不调用它。`tooling/pets/expression_pipeline.py` 保留为基于用户归档源图的离线重建工具，输出目标 `app/assets/pets/zichuan-duo/expressions/` 已下线，不能作为 APK 构建步骤；如需复用，必须先重新评估包格式、目标目录和许可。已删除硬编码到不存在图集 `app/assets/pets/zichuan-duo/src-04.png` 的一次性修图脚本 `clean_sleep_frame.py`。旧 Q 版专用构建器与失效回归测试已从活动工具目录移除。
 
-- **历史展示素材**：`docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif` 与 `app/tool/whale_src/` 不属于 APK 运行资源。因本轮尚未取得覆盖整个文档站与工具链的完整引用扫描证据，暂作为历史资料保留，不宣称已清理；后续确认无引用且无许可/溯源保留要求后再删除。
+- **已移除的旧展示素材**：旧版文档演示 GIF（`docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif`，共 32 个）和无调用方的旧鲸鱼源图（`app/tool/whale_src/`，4 个）已在 2026-12-12 清理。对当前 337 份文档 Markdown、用户指南、设计/维护/插件/测试文档及 `app/tool/` 生成脚本完成了对应文件名的引用扫描，没有发现实际引用；这些文件不是当前 APK 资源，也不是知川 river mark 的生成输入。知川自有双子源图仍保留在 `app/assets/mascot/` 和 `artwork/pets/`。
 
 - **已下线运行时包**：`app/assets/pets/zichuan-duo|zichuan-q|zichuan-q-a|zichuan-q-b`
   已随 Q 版双子桌宠回退一并删除（约 210 个文件 / 63 MB），不再打包。

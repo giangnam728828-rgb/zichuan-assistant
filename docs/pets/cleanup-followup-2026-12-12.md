@@ -18,7 +18,7 @@
 
 - `PetLayer`、用户导入宠物、Android 悬浮窗与伙伴小屋功能未改。
 - `app/assets/mascot/`、`artwork/pets/` 和仍可供源素材处理使用的工具保留。
-- `docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif` 与 `app/tool/whale_src/` 暂保留为历史素材。当前没有取得覆盖整个文档站与工具链的完整引用扫描证据，因此不将它们宣称为“已确认无引用”，也不在本轮贸然删除。
+- 已移除 `docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif` 共 32 个旧展示 GIF，以及 `app/tool/whale_src/` 中 4 个无调用方的旧鲸鱼源图。对当前文档 Markdown（包括中英文/鸿蒙指南、设计、维护、插件、测试和总览文档）与 `app/tool/` 文本工具完成文件名引用扫描，未发现实际引用。知川自有双子原创源图仍保留在 `app/assets/mascot/` 和 `artwork/pets/`。
 
 ## 验证边界
 
