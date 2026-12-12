@@ -1,32 +1,15 @@
 #!/usr/bin/env python3
-"""知川双子内置桌宠包生成器（A1）。
+"""历史归档工具：生成已下线的知川双子内置桌宠包（仅供追溯）。
 
-从 assets/mascot/animation/ 的 10 个源 GIF 生成内置宠物包
-assets/pets/zichuan-duo/（pack.json schema 1 + 平铺 PNG 图集），
-并输出两份资源清单：
-  - assets/mascot/animation/catalog.json（人读 + 验收）
-  - lib/pets/mascot_asset_catalog.dart（MascotAssetCatalog，App 内常量）
+本脚本对应旧版双角色 PetLayer 方案。当前 App 已回退到用户导入宠物，
+旧输出目录 app/assets/pets/zichuan-duo/ 已删除；本脚本不属于当前 APK
+构建、测试或资源生成流程。不要运行它来准备当前版本资源。
 
-素材实况：每个 GIF 是 9 个不同姿势的拼版，不是单一动作的平滑循环。
-因此运行时动画按动作选帧重组：每个状态只用语义匹配的 1–2 个姿势做
-慢速交替（1.2–3.2s/姿势），避免整段 9 帧快放变成幻灯片。
-平滑逐帧动画是第二阶段生产素材的事（docs/design/pets.md）。
-
-规则（docs/pets/README.md，rule set revision 3）：
-  - 每个 GIF 9 帧 → 3×3 图集；每边 ≤ 4096px；解码缓冲 ≤ 16MiB。
-  - 逐帧检查真实 alpha：只有含实际透明像素的 GIF 才进运行时包。
-    02/03 两个不透明 GIF 只作为动作参考，catalog 里标记 opaque。
-  - 所有帧统一贴回 512×341 画布：水平居中、脚线对齐底边。
-  - alpha=0 的像素 RGB 一并归零（MASCOT-01）：GIF 调色板残留的非零 RGB
-    会在双线性过滤（pixelArt=false → 双端 isFilterBitmap=true）下渗进
-    角色边缘，浅色壁纸/白底上出现黑边暗晕——悬浮窗黑边问题的素材侧
-    根因。归零不改变任何可见像素。
-
-用法：python3 app/tool/make_zichuan_duo_pack.py [--repo-root <path>]
-依赖：Pillow。生成物提交进仓库；CI 不重跑本脚本。
+脚本及素材仍保留，是为了追溯当时的处理规则与复现历史结果。若未来恢复
+双角色桌宠，必须先重新评估运行时格式、资源目录、许可和测试，再另行制定方案。
 """
 
-import argparse
+
 import json
 import sys
 from pathlib import Path
