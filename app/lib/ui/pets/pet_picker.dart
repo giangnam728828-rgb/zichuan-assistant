@@ -1,8 +1,8 @@
-// Picks the pet (Deepy 小鲸鱼, 鲸娘, the ones you brought, 不显示) with live
-// previews, for 宠物设置 and the pet's long-press menu. Same grid as the other
-// pickers on the 主题 page (PickerGrid: 16 in, 12 apart, label 8 under), three
-// to a row. 宠物设置 adds 导入 (a pack zip, pet_library.dart); a brought pet
-// is removed with a long press.
+// Picks an imported pet pack (or 不显示) with live previews, for 宠物设置
+// and the pet's long-press menu. Same grid as the other pickers on the 主题
+// page (PickerGrid: 16 in, 12 apart, label 8 under), three to a row.
+// 宠物设置 adds 导入 (a pack zip, pet_library.dart); an imported pet is
+// removed with a long press.
 
 import 'dart:async';
 import 'dart:convert';
