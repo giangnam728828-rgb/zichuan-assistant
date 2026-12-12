@@ -91,7 +91,7 @@ Expand **More settings** on the phone control page, then adjust it under **Float
 
 - **Idle opacity**: how far the ball fades after 3 seconds untouched, 30% to 100%, 70% by default. A touch brings it back; the capsule, the card and anything waiting for you stay solid.
 - **Collapse when idle**: on by default. The capsule shrinks to a ball at the edge after a few idle seconds, and opens by itself when you need to approve something. Turned off, the capsule stays; drag it out of the way.
-- **Back to DSH Go when done**: on by default. When the reply ends and the app is in the background, it tries to bring you back to that chat. If the system blocks background windows, use the notification; see Confirmations and return below.
+- **Back to Zhichuan Assistant when done**: on by default. When the reply ends and the app is in the background, it tries to bring you back to that chat. If the system blocks background windows, use the notification; see Confirmations and return below.
 
 Whatever the settings, the bar closes when the reply ends.
 
@@ -140,7 +140,7 @@ Once phone control is on, this row is under **More settings** on the phone contr
 
 When a step needs your decision, DSH Go shows a card. If the card is unavailable, it tries a notification or returns to the app. Allow phone-control notifications and pop-up alerts in system settings. Some phones also offer a permission to display pop-up windows while running in the background; allowing it can help the app return. Menu names vary by system version.
 
-If the app doesn't return after a task finishes, tap **Task complete · View result** in the notification. If the system blocks notifications or background windows, open DSH Go yourself to see the result. Turning on **Back to DSH Go when done** doesn't guarantee that the system will allow it.
+If the app doesn't return after a task finishes, tap **Task complete · View result** in the notification. If the system blocks notifications or background windows, open DSH Go yourself to see the result. Turning on **Back to Zhichuan Assistant when done** doesn't guarantee that the system will allow it.
 
 ## App rules
 
@@ -158,7 +158,7 @@ All three are off by default, and each turns on separately:
 
 - **System settings**: permissions, installers, security center, notifications.
 - **Passwords and codes**: fill in passwords, verification and payment codes. The action log shows •••• and never what was typed.
-- **DSH Go itself**: tap and type inside DSH Go.
+- the app itself: tap and type inside DSH Go.
 
 Turning one on opens a page first: what AI can then do, what could go wrong, and the disclaimer below. Press and hold **I understand the risks, turn on** for about 1.5 seconds to apply it. Turning one off takes a single tap. Nothing can be turned on while a task is running. While any is on, the Phone control page shows **Limits lifted**, the floating bar puts a small lock before its line, and **Limits lifted** in its card brings you back here. Banking and payment apps aren't here; change them in **App rules**.
 
