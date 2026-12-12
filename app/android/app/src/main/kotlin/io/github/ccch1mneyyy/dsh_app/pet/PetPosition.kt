@@ -192,6 +192,17 @@ internal object PetPositionResolver {
         return WindowPos(x.toInt(), y.toInt())
     }
 
+    /** [toWindow] without rewriting the stored value: placement must not migrate. */
+    fun windowFor(p: PetPosition, area: PetUsableArea, windowW: Float, windowH: Float): WindowPos {
+        val minX = area.left + windowW / 2
+        val maxX = area.screenW - area.right - windowW / 2
+        val minY = area.top + windowH / 2
+        val maxY = area.screenH - area.bottom - windowH / 2
+        val cx = if (maxX <= minX) (area.left + area.screenW - area.right) / 2f else centerX(p, area).coerceIn(minX, maxX)
+        val cy = if (maxY <= minY) (area.top + area.screenH - area.bottom) / 2f else centerY(p, area).coerceIn(minY, maxY)
+        return WindowPos((cx - windowW / 2).toInt(), (cy - windowH / 2).toInt())
+    }
+
     /** A release, in window coordinates, becomes the committed free position. */
     fun fromRelease(
         x: Int,

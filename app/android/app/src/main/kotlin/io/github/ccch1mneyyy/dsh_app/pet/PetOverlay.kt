@@ -97,6 +97,7 @@ internal object PetOverlay {
     private const val TAP_HINTS = 3
     private const val K_SIDE = "dockSide"
     private const val K_Y = "dockY"
+    private const val K_POSITION_V2 = "positionV2"
     private const val EDGE_DP = 8f
     private const val POLL_MS = 2_000L
 
@@ -183,6 +184,10 @@ internal object PetOverlay {
     private var target: DismissTargetView? = null
     private var targetCenter: WindowPos? = null
     private var dock = Dock.DEFAULT
+    /** The protocol's position; null until migrated. Old packs keep using [dock]. */
+    private var positionV2: PetPosition? = null
+    /** A pack with a `visual` block stays put (visual.roam == false). */
+    private var freePositioning = false
     private var dimmed = false
     private var dragStart: WindowPos? = null
     /** Where the finger puts the rest frame, kept on screen as before the window grew: release and 「×」 read it. */
@@ -220,6 +225,7 @@ internal object PetOverlay {
             if (prefs.getString(K_SIDE, null) == "left") Side.LEFT else Side.RIGHT,
             prefs.getFloat(K_Y, Dock.DEFAULT.yFraction),
         )
+        positionV2 = PetPosition.fromJson(prefs.getString(K_POSITION_V2, null))
         if (MainActivity.inForeground) started = 1
         (app as? Application)?.registerActivityLifecycleCallbacks(lifecycle)
         val filter = IntentFilter().apply {
@@ -613,7 +619,7 @@ internal object PetOverlay {
             // 12+ treating this invisible application overlay as an occluder.
             p.alpha = 0f
             p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-            placeRest(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context)))
+            placeRest(v, p, restPlacement(v, area))
             update(v, p)
             renderer.state(machine.last?.state ?: PetPack.IDLE, machine.last?.reduceMotion == true)
             renderer.freeze(dimmed)
@@ -639,7 +645,7 @@ internal object PetOverlay {
         p.alpha = 1f
         p.flags = p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
         p.width = v.frame.width; p.height = v.frame.height
-        placeRest(v, p, EdgeSnap.position(dock, v.reach, safeArea(), edge(v.context)))
+        placeRest(v, p, restPlacement(v, safeArea()))
         update(v, p)
         retarget()
         drawStill()
@@ -743,6 +749,7 @@ internal object PetOverlay {
                     loadStage = "loaded"
                     lastLoadError = null
                     stateKey = null
+                    adoptPosition(l)
                     if (petView != null) removeWindows()
                 }
                 evaluate()
@@ -963,7 +970,7 @@ internal object PetOverlay {
             view.contentDescription = loaded?.pack?.name ?: AppStrings.get(app, R.string.pet_label)
             dimmed = false
             systemShown = true
-            val pos = EdgeSnap.position(dock, view.reach, safeArea(), edge(ctx))
+            val pos = restPlacement(view, safeArea())
             val hardware = if (companionEndpoint != null && !companionRecovery.fallback)
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED else 0
             val params = baseParams(view.pixelWidth, view.pixelHeight, hardware).apply { x = pos.x; y = pos.y }
@@ -1154,6 +1161,50 @@ internal object PetOverlay {
         }
     }
 
+    /**
+     * One-shot: a new character's first run turns the old dock into the
+     * protocol's PetPosition (the old keys stay untouched). The free spot is
+     * then what placement uses; old packs keep the dock.
+     */
+    private fun adoptPosition(l: PetSprites.Loaded) {
+        // Only a pack with a visual contract uses the free position; old packs
+        // keep their dock, and no stale v2 is written for them.
+        val visual = l.pack.visual ?: run {
+            freePositioning = false
+            return
+        }
+        freePositioning = !visual.roam
+        val density = app.resources.displayMetrics.density
+        val wPx = l.frames.rest.width.toFloat()
+        val hPx = l.frames.rest.height.toFloat()
+        if (wPx <= 0f || hPx <= 0f) return
+        val area = safeArea().toPetArea()
+        val migrated = PetPositionResolver.migrate(
+            stored = positionV2,
+            dockSide = prefs.getString(K_SIDE, null),
+            dockY = prefs.getFloat(K_Y, Dock.DEFAULT.yFraction),
+            area = area,
+            restW = wPx,
+            restH = hPx,
+            updatedAt = now(),
+        ).copy(
+            restWidthDp = wPx / density,
+            restHeightDp = hPx / density,
+        )
+        positionV2 = migrated
+        prefs.edit().putString(K_POSITION_V2, migrated.toJson()).apply()
+    }
+
+    /** Where the window rests: the free spot for a new character, the dock for old packs. */
+    private fun restPlacement(v: PetView, area: SafeArea): WindowPos {
+        val free = positionV2
+        if (!freePositioning || free == null) return EdgeSnap.position(dock, v.reach, area, edge(app))
+        val at = PetPositionResolver.windowFor(free, area.toPetArea(), v.pixelWidth.toFloat(), v.pixelHeight.toFloat())
+        return PetFrames.restOf(at, v.reach)
+    }
+
+    private fun SafeArea.toPetArea() = PetUsableArea(screenW, screenH, left, top, right, bottom)
+
     // ---- touch ----------------------------------------------------------------------------------
 
     private fun petListener(ticket: OverlayWindowOwner.Ticket) = object : PetView.Listener {
@@ -1215,9 +1266,27 @@ internal object PetOverlay {
             fitFrame()
             val area = safeArea()
             val drop = dropAt ?: restPos(v, p)
-            dock = EdgeSnap.dockFor(drop, v.pixelWidth, v.reach, area, edge(v.context), velocityX)
-            prefs.edit().putString(K_SIDE, if (dock.side == Side.LEFT) "left" else "right").putFloat(K_Y, dock.yFraction).apply()
-            slide(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context))) { evaluate() }
+            if (freePositioning) {
+                val restW = v.pixelWidth.toFloat()
+                val restH = v.pixelHeight.toFloat()
+                val petArea = area.toPetArea()
+                val moved = PetPositionResolver.fromRelease(
+                    x = drop.x,
+                    y = drop.y,
+                    windowW = restW,
+                    windowH = restH,
+                    area = petArea,
+                    updatedAt = now(),
+                    restW = restW,
+                    restH = restH,
+                )
+                positionV2 = moved
+                prefs.edit().putString(K_POSITION_V2, moved.toJson()).apply()
+            } else {
+                dock = EdgeSnap.dockFor(drop, v.pixelWidth, v.reach, area, edge(v.context), velocityX)
+                prefs.edit().putString(K_SIDE, if (dock.side == Side.LEFT) "left" else "right").putFloat(K_Y, dock.yFraction).apply()
+            }
+            slide(v, p, restPlacement(v, area)) { evaluate() }
         }
 
         override fun onDragCancel() {
@@ -1228,7 +1297,7 @@ internal object PetOverlay {
             redraw()
             val v = petView ?: return
             val p = petParams ?: return
-            slide(v, p, EdgeSnap.position(dock, v.reach, safeArea(), edge(v.context))) { evaluate() }
+            slide(v, p, restPlacement(v, safeArea())) { evaluate() }
         }
 
         override fun onPoke(leftHalf: Boolean, x: Float, y: Float) {

@@ -86,6 +86,17 @@ class PetPositionTest {
     }
 
     @Test
+    fun placementUsesTheCentreWithoutRewritingIt() {
+        val p = PetPositionResolver.fromRelease(170, 300, 60f, 80f, area, 11, 60f, 80f)
+        val at = PetPositionResolver.windowFor(p, area, 60f, 80f)
+        assertEquals(170, at.x)
+        assertEquals(300, at.y)
+        // windowFor is read-only: the stored value keeps its own size and stamp.
+        assertEquals(11L, p.updatedAt)
+        assertEquals(60f, p.restWidthDp, 0f)
+    }
+
+    @Test
     fun jsonRoundTrip() {
         val p = PetPositionResolver.fromRelease(170, 300, 60f, 80f, area, 11, 60f, 80f)
         val back = PetPosition.fromJson(p.toJson())
