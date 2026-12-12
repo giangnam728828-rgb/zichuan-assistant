@@ -153,12 +153,18 @@ def listed(sums: pathlib.Path, name: str) -> str | None:
     return None
 
 
+def release_sums_file(folder: pathlib.Path) -> pathlib.Path | None:
+    """Accept both the old SHA256SUMS name and the current SHA256SUMS.txt name."""
+    candidates = [folder / name for name in ("SHA256SUMS", "SHA256SUMS.txt") if (folder / name).is_file()]
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def release_apk_from_sums(folder: pathlib.Path) -> pathlib.Path | None:
-    """Return the single APK listed by SHA256SUMS whose bytes match, if present."""
-    sums = folder / "SHA256SUMS"
-    names: list[str] = []
-    if not sums.is_file():
+    """Return the single APK listed by the release's checksum file whose bytes match."""
+    sums = release_sums_file(folder)
+    if sums is None:
         return None
+    names: list[str] = []
     for line in sums.read_text(encoding="utf-8").splitlines():
         digest, separator, filename = line.partition(" ")
         filename = filename.lstrip(" *")
@@ -181,7 +187,7 @@ def published_apk(tag: str, cache: pathlib.Path) -> pathlib.Path:
 
     # Release tags and APK asset names have historically diverged (v2.0.2
     # contains zichuan-assistant-2.0.0.apk). SHA256SUMS is the source of truth.
-    gh("release", "download", tag, "--pattern", "*.apk", "--pattern", "SHA256SUMS", "--dir", str(folder), "--clobber")
+    gh("release", "download", tag, "--pattern", "*.apk", "--pattern", "SHA256SUMS*", "--dir", str(folder), "--clobber")
     downloaded = release_apk_from_sums(folder)
     if downloaded is None:
         raise ReleaseError(f"{tag}: expected exactly one APK matching its SHA256SUMS")

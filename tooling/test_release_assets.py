@@ -262,7 +262,7 @@ class PublishedTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def release(self, tag, sums_for=None, asset_name=None):
+    def release(self, tag, sums_for=None, asset_name=None, sums_name='SHA256SUMS'):
         folder = self.assets / tag
         folder.mkdir(parents=True)
         name = asset_name or f"zichuan-assistant-{tag[1:]}.apk"
@@ -297,6 +297,15 @@ class PublishedTest(unittest.TestCase):
         self.assertEqual(got.name, "zichuan-assistant-2.0.0.apk")
         self.assertEqual(got.read_bytes(), original.read_bytes())
         self.assertIn("release download v2.0.2", self.log.read_text())
+
+    def test_current_sha256s_txt_asset_name_is_supported(self):
+        original = self.release("v2.6.0", sums_name="SHA256SUMS.txt")
+        cache = self.dir / "cache"
+        got = published_apk("v2.6.0", cache)
+        self.assertEqual(got.name, "zichuan-assistant-2.6.0.apk")
+        self.assertEqual(got.read_bytes(), original.read_bytes())
+        self.assertIn("release download v2.6.0", self.log.read_text())
+
 
     def test_an_apk_unlike_its_sums_is_refused(self):
         self.release("v1.0.6", sums_for="00" * 32)

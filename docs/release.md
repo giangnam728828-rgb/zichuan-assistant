@@ -85,4 +85,4 @@ Release 正文目前由 `android.yml` 中的固定说明生成，不会自动把
 
 `go.dshtui.com`、`dl.dshtui.com` 是保留给显式配置构建的兼容地址；Cloudflare Worker / R2 的部署源码和发布脚本不在当前仓库文件树中。因此，本仓库的发版步骤不再执行旧版 `services/share-worker/scripts/publish-release.sh`、R2、香港桶或旧账号命令。需要维护那些外部服务时，应以对应服务的独立仓库和当前服务端证据为准。
 
-`tooling/release_assets.py` 是一个可选的本地清单/增量包辅助工具，不是 `android.yml` 的一部分。它只把 GitHub 上的非草稿、非预发布 Release 当作历史版本；`preview-*` 预览包不会用作增量基线。它使用当前仓库的 GitHub Releases 查询历史 ARM64 APK，并以每个 Release 自带的 `SHA256SUMS` 找出实际 APK 文件名（历史 `v2.0.2` 的 tag 和资产版本名不一致）；并且 `gh` 必须已登录到当前仓库。若不需要增量包，使用 `--delta-from 0`。不要把它生成的 `SHA256SUMS` / `update.json` 与 CI 的 `SHA256SUMS.txt` artifact 混为同一套发布流程。
+`tooling/release_assets.py` 是一个可选的本地清单/增量包辅助工具，不是 `android.yml` 的一部分。它只把 GitHub 上的非草稿、非预发布 Release 当作历史版本；`preview-*` 预览包不会用作增量基线。它使用当前仓库的 GitHub Releases 查询历史 ARM64 APK，并以每个 Release 自带的 `SHA256SUMS` 或 `SHA256SUMS.txt` 找出实际 APK 文件名（历史 `v2.0.2` 的 tag 和资产版本名不一致）；并且 `gh` 必须已登录到当前仓库。若不需要增量包，使用 `--delta-from 0`。不要把它生成的 `SHA256SUMS` / `update.json` 与 CI 的 `SHA256SUMS.txt` artifact 混为同一套发布流程。
