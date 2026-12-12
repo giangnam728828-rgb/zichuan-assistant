@@ -41,7 +41,7 @@ Flutter Dart ── MethodChannel ──> Swift（DshPlugin / EngineChannel）
 
 | 层 | 选型 | 说明 |
 |---|---|---|
-| UI | Flutter 3.47（Dart 3.13）+ Riverpod 3 | 玻璃质感用 `BackdropFilter`；手写 Notifier，无 codegen |
+| UI | Flutter 3.50.1（Dart 3.13）+ Riverpod 3 | 玻璃质感用 `BackdropFilter`；手写 Notifier，无 codegen |
 | 原生层 | Android Kotlin（`app/android/`）；iOS Swift（`app/ios/Runner/`） | 各自管理运行时、系统接口和手机操控；Dart 通道需逐平台实现 |
 | DSH 客户端 | 纯 Dart `packages/dsh_client` | 无 Flutter 依赖，可单测；本机与远程共用 |
 | 本地运行时 | Android：Ubuntu 24.04 + Node，经 PRoot；iOS：NodeMobile + iOS 专用运行时包，可选 iSH Linux guest | 两端共用上游 DSH/桥协议，但不能把 iOS just-bash 当成 Linux |
@@ -60,28 +60,18 @@ Flutter Dart ── MethodChannel ──> Swift（DshPlugin / EngineChannel）
 
 | 路径 | 是什么 | 关键入口 | 备注 |
 |---|---|---|---|
-| `app/` | Flutter App + Android/iOS 原生实现 | `lib/main.dart`、`android/.../MainActivity.kt`、`ios/Runner/AppDelegate.swift` | 本仓库主体 |
-| `packages/dsh_client/` | DSH Web API 纯 Dart 客户端（连接/RPC/mux/事件/各域 API） | `lib/dsh_client.dart`（barrel） | 不依赖 Flutter，可单测 |
-| `packages/dsh_remote/` | 远程传输：账号、SSH 宿主、Noise IK 加密通道、WebRTC/中继、隧道 carrier | `lib/dsh_remote.dart` | 依赖 dsh_client 的 carrier 抽象 |
-| `packages/dartssh2/` | vendored dartssh2 4.1.0 + 补丁 | `VENDORED.md` | app 的 SSH 链路用它 |
-| `runtime/` | 引擎运行时：构建脚本、锁定补丁、桥、boot/direct 启动、iOS 特化与测试 | `build-runtime.sh`、`patches/series`、`bridge/`、`ios/` | Android 产物在 `runtime/out/<abi>/`；iOS 构建输出不入库 |
-| `sdk/plugin-kit/` | 原生插件作者 SDK（schema、checker、视图解析 JS 孪生、技能） | `bin/check.mjs`、`schema/` | private 包，不发 npm |
-| `examples/plugins/` | 10 个插件示例 + e2e（只覆盖 weather/usage/quick） | 各 `package.json` `scripts.check` | |
-| `services/share-worker/` | Cloudflare Worker：分享链接、下载、市场/工坊、统计 | `src/index.ts` | sparse-checkout 外 |
-| `market/` | 插件市场目录源码（schema/审核/构建） | `scripts/check.mjs` | sparse-checkout 外 |
-| `infra/forum/` | Discourse 部署配置 | `containers/app.yml` | sparse-checkout 外 |
-| `site/` | 官网与分享页静态站 | `home/`、`share/` | sparse-checkout 外 |
-| `tooling/` | 构建/发版/真机脚本与 Python 工具 | `build-apk.sh`、`dev-run.sh`、`release_assets.py` | |
-| `app/ohos/` | 鸿蒙 ArkTS 宿主工程（Ability、通道插件、运行时、桌面卡片） | `entry/src/main/ets/entryability/EntryAbility.ets` | Android 不读；§3B |
-| `runtime/ohos/` | 鸿蒙本机引擎：Node 宿主、虚拟进程、生命周期、组成器、Linux 客体 | `package/compose-runtime.py`、`preload.mjs` | 只进 OH 组成物 |
-| `tooling/ohos/` | 鸿蒙构建、ArkTS 检查、门禁、真机脚本 | `check-arkts.sh`、`run-gates.sh`、`device.sh` | `research/` 是一次性实验记录 |
-| `docs/` | 设计（50）、维护合同（61）、测试（14）、用户指南、插件教程 | `architecture.md`（本文） | §8 有索引 |
-| `.github/workflows/` | CI（ci/goldens/pr-gate/runtime/ohos-compile） | `ci.yml` | §9 |
-| `.agents/skills/` | 内部流程技能：pr/review/audit/bug/vuln-check | `SKILL.md` | |
-
-> **sparse-checkout**：默认工作区只检出 `.agents .github app docs examples packages runtime sdk/plugin-kit tooling`；
-> `market/`、`site/`、`services/`、`infra/` 需要 `git sparse-checkout add <dir>` 才在工作区；
-> root CI 会跑 market/site/services 的检查，`infra/` 没有 CI（线上运维不在普通贡献检查内）。不要为此 checkout/reset 整个仓库。
+| `app/` | Flutter App 与 Android/iOS/HarmonyOS 宿主实现 | `lib/main.dart`、`android/.../MainActivity.kt`、`ios/Runner/AppDelegate.swift`、`ohos/entry/` | 产品主体；Android 是当前主构建目标 |
+| `packages/dsh_client/` | DSH Web API 纯 Dart 客户端（连接/RPC/mux/事件/各域 API） | `lib/dsh_client.dart` | 不依赖 Flutter，可单测 |
+| `packages/dsh_remote/` | 远程传输：账号、SSH、Noise IK、WebRTC/中继与隧道 | `lib/dsh_remote.dart` | 依赖 dsh_client 的 carrier 抽象 |
+| `packages/dartssh2/` | vendored dartssh2 4.1.0 + 本地补丁 | `VENDORED.md` | App SSH 链路依赖 |
+| `dsh-suite/` | App 自有的 DSH 工作流套件 | 套件目录与包清单 | 随运行时构建集成 |
+| `runtime/` | 引擎运行时、锁定补丁、桥、启动实现、OHOS/iOS 相关代码与测试 | `build-runtime.sh`、`patches/series`、`bridge/` | Android 运行时产物位于 `runtime/out/<abi>/` |
+| `tooling/` | APK 构建、发版资产、运行时检查、测试与平台辅助脚本 | `build-apk.sh`、`release_assets.py`、`ohos/`、`ios/` | 以当前存在的脚本为准 |
+| `artwork/pets/` | 用户提供的知川角色源图、裁切记录和历史处理预览 | `zichuan-duo/`、`zichuan-q/` | 归档美术资料，不是 APK 运行资源 |
+| `app/tool/` | App 内资源生成、本地化、指南同步、图标及测试辅助工具 | `guide_sync.py`、`l10n_merge.py` | 仅被实际构建/测试引用的脚本才视为活动流程 |
+| `docs/` | 架构、设计、维护合同、测试、用户指南、插件/宠物/Live2D 文档 | `architecture.md`（本文） | §8 有索引 |
+| `.github/workflows/` | 当前仓库自动化：Android CI 与协作专项测试 | `android.yml`、`collab-tests.yml` | 以实际检入的 workflow 为准 |
+| `ASSETS.md` / `PRODUCT.md` / `THIRD_PARTY_NOTICES.md` | 产品边界、素材归属与第三方许可证记录 | 仓库根目录 | 修改资源或依赖前先核对 |
 
 ## 2. App 的 Dart 层
 
@@ -177,7 +167,7 @@ HomeShell = [ChatScreen] + [SessionsDrawer 左] + [QuickPanel 右] + [SystemEntr
   用 `cd app && dart run tool/import_graph.dart --edges` 看现状。**ui 内部互引不受守卫**（已有 theme↔common 循环）。
 - 语言/主题不是 InheritedWidget：`appL10n` 是静态跟随，语言切换靠 `app.dart` 手动重建全树；
   widget 里优先用 `context.l10n`，不要在 `initState`/const 里缓存 `appL10n.xxx`。
-- 不手改生成物：`l10n/gen/`、`app/assets/skills/*`、`sdk/plugin-kit/types/`、`lib/bridge/`、
+- 不手改生成物：`l10n/gen/`、`app/assets/skills/*`、`lib/bridge/`、
   `lib/messages.json`、`test/parity/*`。改输入后跑对应生成器（§9）。
 - l10n 链路：改 `parts/*_{zh,en}.arb`（中英同步、key 全局唯一 lowerCamel、占位符一致）
   → `python3 app/tool/l10n_merge.py` → 产物入库；CI 用 `git diff --exit-code -- lib/l10n` 防手改。
@@ -433,7 +423,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | 新建页面/设置项 | `docs/design/settings-ia.md`、§2.2 | `ui/features/feature_catalog.dart`、`settings/index/spots.dart` | 同上 + 截图 |
 | 文案/本地化 | §2.5 | `l10n/parts/*.arb`（中英） | `python3 app/tool/l10n_merge.py --check` |
 | 用户指南 | §8 | `docs/guide/**` | `python3 app/tool/guide_sync.py --check` |
-| 原生插件协议/座位 | `docs/design/native-plugins.md`、`plugin-seams.md` | `plugins/native/`、`plugins/seams/`、`sdk/plugin-kit` | `cd sdk/plugin-kit && npm test` |
+| 原生插件协议/座位 | `docs/design/native-plugins.md`、`plugin-seams.md` | `app/lib/plugins/native/`、`app/lib/plugins/seams/`、`runtime/bridge/` | Flutter 插件相关测试与桥协议测试 |
 | 桥路由 | `docs/design/bridge-contract.md` | `runtime/bridge/**`、`dsh_client dsh_go_api.dart` | `node --test runtime/tests/*.test.mjs` |
 | 引擎补丁/升级 | §5.4/§5.5、`docs/maintenance/*-contract.md` | `runtime/patches/**`、`runtime/build-runtime.sh` | `python3 -I runtime/tests/test_patch_dsh.py`（构建需 x86_64 主机） |
 | 本机引擎生命周期 | `docs/design/runtime-cold-start.md` | Kotlin `runtime/`、`state/engine_control.dart` | 真机 + `(cd app/android && gradle :app:testArm64DebugUnitTest)` |
@@ -443,8 +433,8 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | iOS 小组件 / 语音 / PiP | §3.6、`tooling/ios/CHANNEL_COVERAGE.md` | `CompanionWidget/`、`VoiceChannel.swift`、`PetOverlay/` | 对应原生/Flutter 测试 + 真机行为 |
 | 远程连接 | `docs/testing/remote-*.md` | `packages/dsh_remote`、`app/lib/remote/` | `cd packages/dsh_remote && dart test` |
 | 自更新 | `docs/design/self-update-installation.md` | `state/update_state.dart`、Kotlin `update/` | `dart test` + 真机 |
-| 插件 SDK | `docs/plugins/README.md`、`sdk/plugin-kit/README.md` | `sdk/plugin-kit/**` | 按序生成链（§9） |
-| 插件市场 | `docs/design/plugin-market.md` | `market/**`、`state/plugins/plugin_market.dart` | `cd market && npm test` |
+| 插件开发文档 | `docs/plugins/README.md` | `app/lib/plugins/`、`runtime/bridge/`、`app/assets/skills/` | 按当前插件实现与测试验证；本分支没有独立 `sdk/plugin-kit/` 目录 |
+| 插件 / 创意工坊 | `docs/design/workshop-app.md`、`docs/plugins/README.md` | `app/lib/workshop/`、`app/lib/ui/workshop/`、`app/lib/state/plugins/` | 对应 Flutter 测试；市场后端不在当前仓库树中 |
 | CI/构建 | `docs/release.md`、`CONTRIBUTING.md` | `.github/workflows/**`、`tooling/**` | 看 `CI OK` |
 | 鸿蒙功能/通道 | §3B、`docs/design/harmonyos/README.md` 与对应专题 | `app/ohos/entry/src/main/ets/plugins/`、Dart 侧同名通道、`state/android_features.dart` | `tooling/ohos/check-arkts.sh`、对应 `runtime/tests/ohos/` 或 `tooling/ohos/tests/` |
 | 鸿蒙本机引擎 | `docs/design/harmonyos/README.md` §1–§2 | `runtime/ohos/**`、`app/ohos/.../ets/runtime/` | `bash tooling/ohos/run-gates.sh`（`tooling/ohos/GATES.zh.md`） |
@@ -458,36 +448,34 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | `docs/design/` | 50 | 实现规格/方案：改对应子系统前读（`bridge-contract`、`native-plugins-*`、`runtime-*`、`plugin-*`、`settings-ia`、`rendering`、`roleplay-*`、`pets`、`companion`、`phone-*`、`share-*`、`self-update-installation` 等） |
 | `docs/maintenance/` | 61 | 45 份 `*-contract` 是某行为/补丁的合同（复现+边界+测试），改对应代码前读；其余是故障/迁移记录 |
 | `docs/testing/` | 14 | 真机/专项验证记录（remote、self-update、android-shell 等） |
-| `docs/guide/` | 12+12 | 用户指南（中文/英文），App 内置技能输入；`docs/guide/harmony/` 是鸿蒙版单独一套 |
+| `docs/guide/` | 18+18（鸿蒙 12+12） | 用户指南（中文/英文），App 内置技能输入；`docs/guide/harmony/` 是鸿蒙版单独一套 |
 | `docs/design/harmonyos/` | — | 鸿蒙宿主与本机引擎：`README.md` 是总览和现状，其余是逐个通道/组件的协议与证据 |
 | `docs/plugins/` | 23+23 | 插件作者教程（含能力边界、发布与上架） |
-| `docs/pets/` | 2 | 宠物包作者指南（格式/导入/校验/发布） |
+| `docs/pets/` | 作者指南与清理记录 | 宠物包作者指南（格式/导入/校验/发布） |
 | `docs/live2d/` | 2 | Live2D 伙伴作者指南（素材包/适配/限制/许可） |
 | `docs/release.md` | 1 | 发版、构建号、签名、渠道 |
 | `docs/roadmap.md` / `official-parity.md` / `changelog.md` | 3 | 方向、与官方客户端对照、变更记录 |
 | `docs/i18n-*.md` / `docs/phone-eval/` / `docs/ops/` | — | 增量文案流程、评测、运维 |
 
+
 ## 9. 验证与 CI
 
-按改动面选命令，PR 里写实际执行结果（完整说明见 `CONTRIBUTING.md`）：
+按改动面选命令，记录实际执行结果；不要把未配置在当前仓库的外部门禁当作已运行：
 
-| 改动面 | 命令 |
+| 改动面 | 当前可用检查 |
 |---|---|
-| Flutter 应用 | `(cd app && flutter pub get && flutter analyze && flutter test)` |
-| Dart 包 | `(cd packages/dsh_client && dart pub get && dart analyze && dart test)`；dsh_remote 同理 |
-| 桥/补丁 | `node --test runtime/tests/*.test.mjs`；`python3 -I runtime/tests/test_patch_dsh.py`；`bash runtime/tests/run-guard-tests.sh "$DSH_PREFIX"`、`bash runtime/tests/run-native-tests.sh "$DSH_PREFIX"` |
-| 插件 SDK | `(cd sdk/plugin-kit && npm install && npm test)`（含生成物过期检查） |
-| 生成链（改 SDK/bridge/schema 后按序） | `gen-types → sync-bridge → sync-messages → gen-parity → sync-skill` |
-| 文案 / 指南 / 教学技能 | `l10n_merge.py --check`、`guide_sync.py --check`、`sync-skill.mjs --check` |
-| Android JVM | `(cd app/android && gradle :app:testArm64DebugUnitTest)`（需 JDK17） |
-| 真机 | `tooling/dev-run.sh`（热重载）/ `tooling/build-apk.sh`；真机结论不能由桌面替代 |
-| 鸿蒙 ArkTS | `tooling/ohos/check-arkts.sh --sdk <OpenHarmony SDK> --hms-stubs`（严格 ArkTS 真编译，Linux 可跑） |
-| 鸿蒙全量门禁 | `bash tooling/ohos/run-gates.sh --config <inputs.json> --out <dir>`：运行时、虚拟进程、通道、Flutter、与 main 的 Android 对照；输入见 `gate-inputs.example.json` |
-| 鸿蒙真机 | Actions `ohos-aot-<sha>` → `check-arkts.sh --full …` → `tooling/ohos/device.sh install <hap>`（见 `app/ohos/README.md`） |
-| iOS | `python3 -B tooling/ios/test-channel-contract.py`；`iOS compile`/`iOS guest`/`iOS UI tour` CI；Xcode unsigned 编译和签名后的真机安装分别记录 |
+| Flutter 应用 | `(cd app && flutter pub get && flutter analyze && flutter test)`；这是完整本地命令，Android CI 只执行 workflow 中明确列出的分析和测试范围 |
+| Dart 包 | `(cd packages/dsh_client && dart pub get && dart analyze && dart test)`；`dsh_remote` 同理 |
+| 桥 / 运行时补丁 | `node --test runtime/tests/*.test.mjs`；`python3 -I runtime/tests/test_patch_dsh.py`；主机运行时门禁见 `runtime/tests/` |
+| 指南与本地化 | `python3 app/tool/guide_sync.py --check`、`python3 app/tool/l10n_merge.py --check` |
+| Android JVM | `(cd app/android && ./gradlew :app:testArm64DebugUnitTest)` |
+| Android APK | `runtime/build-runtime.sh arm64-v8a` 后运行 `tooling/build-apk.sh`；发布构建还要核对签名与 ZIP 校验和 |
+| iOS | `tooling/ios/` 下的协议/构建脚本；当前没有相应 GitHub Actions workflow，编译/安装须单独记录 |
+| HarmonyOS | `tooling/ohos/check-arkts.sh`、`tooling/ohos/run-gates.sh`；当前没有相应 GitHub Actions workflow，编译/安装须单独记录 |
 
-CI：`.github/workflows/ci.yml` 按 paths-filter 在 PR 上跑改动涉及部分，push `main` 全量，看 `CI OK`；
-`ios-compile.yml`、`ios-guest.yml`、`ios-ui-tour.yml` 在相关路径改动时检查 iOS 编译、运行时与界面（含 `main`），
-不能代替签名和 iPhone 真机结果；`ohos-compile.yml` 在推到 `claude/harmonyos-ohos`、`ohos/**` 时于 macOS 编鸿蒙 Dart 产物（`ohos-aot-<sha>`）；
-`pr-gate.yml` 关闭外部 PR；`goldens.yml` 手动渲染 golden。
-本机（手机）默认只做静态阅读/轻量检查，不跑全量测试/编译（`AGENTS.local.md`）。
+当前 GitHub Actions 仅有两个已检入的 workflow：
+
+- `.github/workflows/android.yml`：push 到 `main` / `ui-chuan-shui`、推送 `v*` 标签或手动 dispatch 时运行 Android ARM64 构建、签名、指定 JVM/Flutter/Pet 测试与产物上传；仅 `v*` 标签自动创建 GitHub Release。手动 dispatch 默认只上传 artifact，必须显式勾选 `publish_preview` 才创建预览 Release。
+- `.github/workflows/collab-tests.yml`：在 `ui-chuan-shui` 上协作相关路径变化时运行专项 Flutter 测试，也支持手动 dispatch。
+
+iOS、HarmonyOS、插件市场后端及历史 Cloudflare Worker 工作流均不在当前已检入的 Actions 文件清单中。存在源码或文档不等于已有 CI 覆盖。

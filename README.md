@@ -2,7 +2,7 @@
 
 [![Android CI](https://github.com/giangnam728828-rgb/zichuan-assistant/actions/workflows/android.yml/badge.svg)](https://github.com/giangnam728828-rgb/zichuan-assistant/actions/workflows/android.yml)
 
-仓库：<https://github.com/giangnam728828-rgb/zichuan-assistant>（private）  
+仓库：<https://github.com/giangnam728828-rgb/zichuan-assistant>  
 下载：<https://github.com/giangnam728828-rgb/zichuan-assistant/releases>
 
 > **这是一个真正的独立原生 Android 应用**，不是 WebView 套壳。  
@@ -51,12 +51,10 @@ apksigner verify --print-certs dist/zichuan-assistant-*.apk | grep SHA-256
 ### 构建步骤
 
 ```bash
-# 1. 组装运行时（首次或更新 toolchain 时）
-cd /root/dsh-go-upstream
+# 在仓库根目录执行；运行时构建需 x86_64 Linux 主机
 bash runtime/build-runtime.sh arm64-v8a
 
-# 2. 构建 APK（在私有仓库根目录）
-cd /root/zichuan-android/repo
+# 使用仓库外的固定 release keystore 和环境变量签名
 bash build-apk.sh
 
 # 产物：dist/zichuan-assistant-<VERSION_NAME>.apk
@@ -100,5 +98,5 @@ adb install dist/zichuan-assistant-*.apk
 
 ---
 
-> 最后更新：2026-11-20
-> 版本：2.0.0+1
+> 最后更新：2026-12-12
+> 版本：2.6.0+1（`+1` 是占位符，实际 versionCode 由构建脚本生成）

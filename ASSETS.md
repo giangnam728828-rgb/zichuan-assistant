@@ -13,7 +13,7 @@
 - **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材。
 - **源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览）与 `artwork/pets/`
   （裁切记录、处理报告、前后对照）。均不随 APK 发行，仅作为历史制作资料与未来重新设计的参考。
-- **工具链状态**：`app/tool/make_zichuan_duo_pack.py`、`tooling/pets/` 中仍保留的通用源素材处理工具均为归档/离线工具，不属于当前构建流程；其输出目录已删除，当前运行时不调用它们。旧 Q 版双角色专用构建器与失效回归测试已从活动工具目录移除。
+- **工具链状态**：`app/tool/make_zichuan_duo_pack.py` 是历史双角色包生成器，不属于当前构建流程；其输出目录已删除，当前运行时不调用它。`tooling/pets/` 中剩余的 `expression_pipeline.py` 与 `clean_sleep_frame.py` 是针对旧素材和旧输出路径的一次性历史脚本，不是通用处理管线，也不属于 APK 构建或测试流程；如需复用，必须先按当前归档素材重新核对输入、输出和测试。旧 Q 版专用构建器与失效回归测试已从活动工具目录移除。
 
 - **历史展示素材**：`docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif` 与 `app/tool/whale_src/` 不属于 APK 运行资源。因本轮尚未取得覆盖整个文档站与工具链的完整引用扫描证据，暂作为历史资料保留，不宣称已清理；后续确认无引用且无许可/溯源保留要求后再删除。
 

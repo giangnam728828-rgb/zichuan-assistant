@@ -1,6 +1,6 @@
-/// In-app update endpoints. This branded build uses a private repository, so
-/// automatic network checks are off by default; public feeds or mirrors can be
-/// configured explicitly at build time.
+/// In-app update endpoints for the branded 知川助手 repository.
+/// Automatic network checks are off by default; a release feed or mirror must
+/// be explicitly configured at build time.
 ///
 /// Build-time overrides:
 /// - `--dart-define=DSH_BETA_CHANNEL_TOKEN=...` and
