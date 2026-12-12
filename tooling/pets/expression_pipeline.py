@@ -9,7 +9,7 @@ app/assets/pets/zichuan-duo/expressions/ 与 pack.json 已删除；本脚本不�
 重新评估新的目标目录、包格式、运行时契约、素材许可和测试。
 """
 
- import annotations
+from __future__ import annotations
 
 import argparse
 import hashlib
