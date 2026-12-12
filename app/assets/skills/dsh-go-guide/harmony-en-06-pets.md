@@ -1,15 +1,15 @@
 # Pets
 
-Pick a pet to keep you company in chats. When a turn finishes, fails, or waits for your approval or answer, it pops up a bubble.
+Import a compatible pet pack to have a pet keep you company in chats. When a turn finishes, fails, or waits for your approval or answer, it pops up a bubble.
 
 ## Choose a pet
 
 <!-- nav: commonSettings,botsPets -->
 `Settings › Pets` · [Open](dshgo://open/pets)
 
-Tap **Pets** in the Appearance group of Settings, or touch and hold the pet in a chat and choose **Pet settings**. Choose a pet first; the other settings appear below it.
+Tap **Pets** in the Appearance group of Settings, or touch and hold a displayed pet in a chat and choose **Pet settings**. This version ships with no built-in pets. Import a compatible pet-pack ZIP first; imported pets then appear in the list.
 
-- Choose **Deepy**, **Whale girl** or **None**.
+- **Import**: choose a compatible pet-pack ZIP from your device. After import, select it from the list, or choose **None**. Deepy and Whale girl are no longer bundled.
 - **Size**: **Small**, **Standard** or **Large**. Standard by default. If a pet looks too small or too big, choose **Custom** and drag the slider to 50–300% of Standard; the preview above follows, and it saves when you let go.
 - **Quiet mode**: animations only, no bubbles.
 
