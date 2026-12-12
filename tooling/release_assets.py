@@ -153,16 +153,39 @@ def listed(sums: pathlib.Path, name: str) -> str | None:
     return None
 
 
+def release_apk_from_sums(folder: pathlib.Path) -> pathlib.Path | None:
+    """Return the single APK listed by SHA256SUMS whose bytes match, if present."""
+    sums = folder / "SHA256SUMS"
+    names: list[str] = []
+    if not sums.is_file():
+        return None
+    for line in sums.read_text(encoding="utf-8").splitlines():
+        digest, separator, filename = line.partition(" ")
+        filename = filename.lstrip(" *")
+        if separator and filename.lower().endswith(".apk") and filename not in names:
+            names.append(filename)
+    if len(names) != 1:
+        return None
+    apk = folder / names[0]
+    if apk.is_file() and listed(sums, names[0]) == sha256(apk):
+        return apk
+    return None
+
+
 def published_apk(tag: str, cache: pathlib.Path) -> pathlib.Path:
-    """[tag]'s arm64 APK from its GitHub release, kept in [cache], as the
-    release's SHA256SUMS says it is."""
-    name = f"zichuan-assistant-{tag.removeprefix('v')}.apk"
-    apk, sums = cache / tag / name, cache / tag / "SHA256SUMS"
-    if not (apk.is_file() and listed(sums, name) == sha256(apk)):
-        gh("release", "download", tag, "--pattern", name, "--pattern", "SHA256SUMS", "--dir", str(cache / tag), "--clobber")
-        if listed(sums, name) != sha256(apk):
-            raise ReleaseError(f"{tag}: {name} doesn't match the release's SHA256SUMS")
-    return apk
+    """The release's single APK, located by its own SHA256SUMS rather than its tag."""
+    folder = cache / tag
+    cached = release_apk_from_sums(folder)
+    if cached is not None:
+        return cached
+
+    # Release tags and APK asset names have historically diverged (v2.0.2
+    # contains zichuan-assistant-2.0.0.apk). SHA256SUMS is the source of truth.
+    gh("release", "download", tag, "--pattern", "*.apk", "--pattern", "SHA256SUMS", "--dir", str(folder), "--clobber")
+    downloaded = release_apk_from_sums(folder)
+    if downloaded is None:
+        raise ReleaseError(f"{tag}: expected exactly one APK matching its SHA256SUMS")
+    return downloaded
 
 
 def base_layer_sha256(path: pathlib.Path) -> str | None:

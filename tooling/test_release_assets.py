@@ -6,6 +6,7 @@ patches from earlier releases (with a fake gh and made-up APKs; no network).
 
 import contextlib
 import hashlib
+import glob
 import io
 import json
 import os
@@ -25,7 +26,7 @@ from release_assets import BADGING_RE, ReleaseError, check_abis, find_aapt2, pat
 # Stands in for gh: `release list` prints $FAKE_RELEASES, `release download`
 # copies the asset files from $FAKE_ASSETS/<tag>/; every call goes to $FAKE_LOG.
 FAKE_GH = """#!{python}
-import json, os, shutil, sys
+import glob, json, os, shutil, sys
 args = sys.argv[1:]
 open(os.environ["FAKE_LOG"], "a").write(" ".join(args) + "\\n")
 assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "giangnam728828-rgb/zichuan-assistant", args
@@ -42,7 +43,8 @@ elif args[1] == "download":
     os.makedirs(folder, exist_ok=True)
     for i, a in enumerate(args):
         if a == "--pattern":
-            shutil.copyfile(os.path.join(source, args[i + 1]), os.path.join(folder, args[i + 1]))
+            for matched in glob.glob(os.path.join(source, args[i + 1])):
+                shutil.copyfile(matched, os.path.join(folder, os.path.basename(matched)))
 """
 
 
@@ -260,10 +262,10 @@ class PublishedTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def release(self, tag, sums_for=None):
+    def release(self, tag, sums_for=None, asset_name=None):
         folder = self.assets / tag
         folder.mkdir(parents=True)
-        name = f"zichuan-assistant-{tag[1:]}.apk"
+        name = asset_name or f"zichuan-assistant-{tag[1:]}.apk"
         path = apk(folder / name, 7)
         (folder / "SHA256SUMS").write_text(f"{sums_for or sha(path)}  {name}\n")
         return path
@@ -288,9 +290,17 @@ class PublishedTest(unittest.TestCase):
         self.assertEqual(published_apk("v1.0.7", cache).read_bytes(), original.read_bytes())
         self.assertEqual(self.log.read_text().count("release download v1.0.7"), 2)
 
+    def test_asset_name_does_not_have_to_match_the_release_tag(self):
+        original = self.release("v2.0.2", asset_name="zichuan-assistant-2.0.0.apk")
+        cache = self.dir / "cache"
+        got = published_apk("v2.0.2", cache)
+        self.assertEqual(got.name, "zichuan-assistant-2.0.0.apk")
+        self.assertEqual(got.read_bytes(), original.read_bytes())
+        self.assertIn("release download v2.0.2", self.log.read_text())
+
     def test_an_apk_unlike_its_sums_is_refused(self):
         self.release("v1.0.6", sums_for="00" * 32)
-        with self.assertRaisesRegex(ReleaseError, "doesn't match the release's SHA256SUMS"):
+        with self.assertRaisesRegex(ReleaseError, "expected exactly one APK matching its SHA256SUMS"):
             published_apk("v1.0.6", self.dir / "cache")
 
     def test_gh_failing_says_how_to_go_without(self):
