@@ -14,6 +14,9 @@
 - **源素材**：`app/assets/mascot/`（参考图 / 概念图 / 源 GIF / 预览）与 `artwork/pets/`
   （裁切记录、处理报告、前后对照）。均不随 APK 发行，仅作为历史制作资料与未来重新设计的参考。
 - **工具链状态**：`app/tool/make_zichuan_duo_pack.py`、`tooling/pets/` 中仍保留的通用源素材处理工具均为归档/离线工具，不属于当前构建流程；其输出目录已删除，当前运行时不调用它们。旧 Q 版双角色专用构建器与失效回归测试已从活动工具目录移除。
+
+- **历史展示素材**：`docs/assets/pet-deepy-*.gif`、`docs/assets/pet-girl-*.gif` 与 `app/tool/whale_src/` 不属于 APK 运行资源。因本轮尚未取得覆盖整个文档站与工具链的完整引用扫描证据，暂作为历史资料保留，不宣称已清理；后续确认无引用且无许可/溯源保留要求后再删除。
+
 - **已下线运行时包**：`app/assets/pets/zichuan-duo|zichuan-q|zichuan-q-a|zichuan-q-b`
   已随 Q 版双子桌宠回退一并删除（约 210 个文件 / 63 MB），不再打包。
 
