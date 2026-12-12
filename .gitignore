@@ -36,3 +36,6 @@ keystore/keystore.properties
 # Python tooling
 __pycache__/
 *.pyc
+
+# Licensed Live2D character packs are supplied out of band, never committed.
+app/assets/companion/*.zip

@@ -20,6 +20,15 @@ JNI = ("libproot.so", "libproot-loader.so", "libtalloc.so", "libandroid-shmem.so
 
 
 class BuildApkRuntimeTest(unittest.TestCase):
+    def test_licensed_companion_model_pack_is_gitignored(self):
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", "--quiet", "app/assets/companion/whale-girl.zip"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr or "licensed companion pack must be ignored")
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="build-apk-runtime-")
         self.addCleanup(temporary.cleanup)
