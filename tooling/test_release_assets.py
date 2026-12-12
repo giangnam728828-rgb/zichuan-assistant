@@ -267,7 +267,7 @@ class PublishedTest(unittest.TestCase):
         folder.mkdir(parents=True)
         name = asset_name or f"zichuan-assistant-{tag[1:]}.apk"
         path = apk(folder / name, 7)
-        (folder / "SHA256SUMS").write_text(f"{sums_for or sha(path)}  {name}\n")
+        (folder / sums_name).write_text(f"{sums_for or sha(path)}  {name}\n")
         return path
 
     def test_the_newest_releases_before_this_one(self):
