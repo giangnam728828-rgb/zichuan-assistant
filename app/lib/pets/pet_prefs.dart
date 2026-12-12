@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../performance/performance_state.dart';
 import 'pet_library.dart';
+import 'pet_position.dart';
 import 'pet_state.dart';
 
 /// No mascot artwork ships with 知川助手; imported packs remain available.
@@ -55,6 +56,7 @@ class PetPrefs {
     this.customHeight = 30,
     this.quiet = false,
     this.position = defaultPosition,
+    this.positionV2,
     this.hiddenUntil,
     this.overlayRenderer = PetOverlayRenderer.pixel,
     this.floatZoom = 0.9,
@@ -84,6 +86,10 @@ class PetPrefs {
   /// Where its foot stands along its perch, as a share of the perch's width.
   final double position;
 
+  /// The protocol's position (VP §8): free 2-D on the overlay, x on the perch.
+  /// Null until the first drag/migration; the old [position] stays readable.
+  final PetPosition? positionV2;
+
   /// 「藏起来 1 小时」 until then.
   final DateTime? hiddenUntil;
   final PetOverlayRenderer overlayRenderer;
@@ -102,6 +108,7 @@ class PetPrefs {
     double? customHeight,
     bool? quiet,
     double? position,
+    PetPosition? positionV2,
     DateTime? hiddenUntil,
     bool clearHidden = false,
     PetOverlayRenderer? overlayRenderer,
@@ -115,6 +122,7 @@ class PetPrefs {
     customHeight: customHeight ?? this.customHeight,
     quiet: quiet ?? this.quiet,
     position: position ?? this.position,
+    positionV2: positionV2 ?? this.positionV2,
     hiddenUntil: clearHidden ? null : (hiddenUntil ?? this.hiddenUntil),
     overlayRenderer: overlayRenderer ?? this.overlayRenderer,
     floatZoom: floatZoom ?? this.floatZoom,
@@ -131,6 +139,7 @@ class PetPrefs {
       other.customHeight == customHeight &&
       other.quiet == quiet &&
       other.position == position &&
+      other.positionV2 == positionV2 &&
       other.hiddenUntil == hiddenUntil &&
       other.overlayRenderer == overlayRenderer &&
       other.floatZoom == floatZoom &&
@@ -145,6 +154,7 @@ class PetPrefs {
     customHeight,
     quiet,
     position,
+    positionV2,
     hiddenUntil,
     overlayRenderer,
     floatZoom,
@@ -160,6 +170,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
     customHeight: 'pet.custom_height',
     quiet: 'pet.quiet',
     position: 'pet.position',
+    positionV2: 'pet.position.v2',
     hidden: 'pet.hidden_until',
     renderer: 'pet.overlay_renderer',
     framing: 'pet.overlay_framing',
@@ -214,6 +225,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
         customHeight: _customHeight(prefs.getDouble(keys.customHeight)),
         quiet: prefs.getBool(keys.quiet) ?? false,
         position: (prefs.getDouble(keys.position) ?? PetPrefs.defaultPosition).clamp(0.0, 1.0),
+        positionV2: _readPositionV2(prefs.getString(keys.positionV2)),
         hiddenUntil: hidden == null ? null : DateTime.fromMillisecondsSinceEpoch(hidden),
         overlayRenderer: PetOverlayRenderer.fromName(prefs.getString(keys.renderer)),
         floatZoom: zoom,
@@ -269,6 +281,22 @@ class PetPrefsController extends Notifier<PetPrefs> {
 
   static double _customHeight(double? dp) =>
       dp == null || !dp.isFinite ? 30 : dp.clamp(PetSize.customMin, PetSize.customMax).toDouble();
+
+  static PetPosition? _readPositionV2(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return PetPosition.fromJson(jsonDecode(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// The protocol's position. The legacy `pet.position` is never written here:
+  /// a rollback still reads the value it left.
+  Future<void> setPositionV2(PetPosition position) => _save(
+    (s) => s.copyWith(positionV2: position),
+    (p) => p.setString(keys.positionV2, jsonEncode(position.toJson())),
+  );
   Future<void> setQuiet(bool v) => _save((s) => s.copyWith(quiet: v), (p) => p.setBool(keys.quiet, v));
   Future<void> setOverlayRenderer(PetOverlayRenderer value) =>
       _save((s) => s.copyWith(overlayRenderer: value), (p) => p.setString(keys.renderer, value.name));

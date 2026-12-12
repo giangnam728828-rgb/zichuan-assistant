@@ -245,6 +245,21 @@ void main() {
       expect(share, closeTo((start + 100 - composer.left) / composer.width, 0.005));
     });
 
+    testWidgets('a cancelled drag writes nothing and returns to where it was', (tester) async {
+      await pumpPet(tester, position: 0.5, warm: ['react-drag']);
+      final before = container.read(petPrefsProvider).position;
+      final startX = footX(tester, deepy);
+      final gesture = await tester.startGesture(hitBox(tester, deepy).center);
+      await gesture.moveBy(const Offset(10, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(80, 0));
+      await tester.pump();
+      await gesture.cancel();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(container.read(petPrefsProvider).position, before, reason: 'CANCEL must not commit');
+      expect(footX(tester, deepy), closeTo(startX, 1));
+    });
+
     testWidgets('the jump-to-bottom key is a keep-out area', (tester) async {
       await pumpPet(tester, config: const HarnessConfig(avoid: true), position: 0.95);
       final key = tester.getRect(find.byKey(const ValueKey('jump'))).inflate(PetMetrics.avoidGap);

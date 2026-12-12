@@ -23,6 +23,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
 import '../../pets/pet_pack.dart';
+import '../../pets/pet_position.dart';
+import '../../pets/pet_presentation_controller.dart';
 import '../../pets/pet_prefs.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_signals.dart';
@@ -337,6 +339,8 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   Timer? _unhideTimer;
   final List<DateTime> _taps = [];
   bool _ready = false;
+  bool _positionMigrated = false;
+  bool _dragCancelled = false;
   bool _bodyFullyHidden = true;
   PetStateName? _lastState;
   PetPack? _statePack;
@@ -476,6 +480,8 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     }
     final spot = _spot;
     _lastFoot = spot == null ? null : spot.rect.topLeft + Offset(_footX(spot), 0);
+    final posPack = _pack;
+    if (spot != null && posPack != null && !posPack.roamEnabled) _migratePosition(posPack, spot);
     final shown = _visible && _ready;
     // Perches lead their links once there is a pet to draw (and keep leading
     // while it fades out when covered or hidden).
@@ -558,9 +564,43 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   double _footX(PerchSpot spot) {
     final (lo, hi) = _range(spot);
     if (_dragging) return _dragFoot.clamp(lo, hi);
-    final prefs = ref.read(petPrefsProvider);
-    final share = _walking ? _walkFrom + (_walkTo - _walkFrom) * _walk.value : (_roamed ?? prefs.position);
+    final share = _walking ? _walkFrom + (_walkTo - _walkFrom) * _walk.value : (_roamed ?? _homeShare(spot));
     return _clear(spot, (share * spot.rect.width).clamp(lo, hi));
+  }
+
+  /// Where it goes back to: the protocol's x for a new character, the legacy
+  /// `pet.position` for every old pack.
+  double _homeShare(PerchSpot spot) {
+    final prefs = ref.read(petPrefsProvider);
+    final pack = _pack;
+    final stored = prefs.positionV2;
+    if (pack == null || pack.roamEnabled || stored == null || spot.rect.width <= 0) return prefs.position;
+    final center = stored.normalizedCenterX * spot.rect.width;
+    final foot = center - _centerOffset(pack);
+    return (foot / spot.rect.width).clamp(0.0, 1.0);
+  }
+
+  /// The body centre minus the foot point, at the current scale.
+  double _centerOffset(PetPack pack) => (pack.contentBox.center.dx - pack.anchorX) * _scale;
+
+  Size _restPx(PetPack pack) => Size(pack.contentBox.width * _scale, pack.contentBox.height * _scale);
+
+  /// One-shot: a new character's first run moves `pet.position` into the
+  /// protocol's `PetPosition`. The old key is left untouched for rollback.
+  void _migratePosition(PetPack pack, PerchSpot spot) {
+    if (_positionMigrated) return;
+    _positionMigrated = true;
+    final prefs = ref.read(petPrefsProvider);
+    if (prefs.positionV2 != null || spot.rect.width <= 0) return;
+    final migrated = PetPositionResolver.fromLegacyPerch(
+      footShare: prefs.position,
+      perchWidth: spot.rect.width,
+      restPx: _restPx(pack),
+      anchorOffsetPx: _centerOffset(pack),
+      updatedAt: _now.millisecondsSinceEpoch,
+      safeAreaVersion: 'perch',
+    );
+    unawaited(ref.read(petPrefsProvider.notifier).setPositionV2(migrated));
   }
 
   bool get _visible {
@@ -625,7 +665,9 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final pack = _pack;
     if (_reduced || pack == null) return;
     _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
-    _armRoam();
+    // A pack with a visual contract is a new character: it stays where it is
+    // put. The old roam code stays for every pack that still has it.
+    if (pack.roamEnabled) _armRoam();
   }
 
   void _armRoam() {
@@ -779,12 +821,16 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     }
     HapticFeedback.selectionClick();
     final left = details.localPosition.dx < pack.anchorX * _scale;
+    // The visual overlay only: it changes no business state and carries a new
+    // clip token, so a late callback from a previous tap is dropped.
+    ref.read(petPresentationProvider(_scope).notifier).noteTap();
     _play(pack.reactionOutOf(left ? 'tapLeft' : 'tapRight', PetLayer.random));
   }
 
   void _onDragStart(DragStartDetails details) {
     final spot = _spot;
     if (spot == null) return;
+    _dragCancelled = false;
     HapticFeedback.selectionClick();
     ref.read(petInteractionProvider.notifier).touch();
     _roamTimer?.cancel();
@@ -817,13 +863,43 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final spot = _spot;
     if (!_dragging || spot == null) return;
     // Let go: it settles on the perch, out of any area it keeps out of.
-    final x = _clear(spot, _dragFoot);
+    final pack = _pack;
+    // A new character stays exactly where it was let go (no edge snap, no
+    // coasting); an old pack keeps the keep-out nudge it always had.
+    final x = pack != null && !pack.roamEnabled ? _dragFoot.clamp(_range(spot).$1, _range(spot).$2) : _clear(spot, _dragFoot);
+    // A pointer cancel is delivered by Flutter as a drag *end* once the pan has
+    // been accepted. The Listener below marks it; the commit waits one frame so
+    // a cancelled drag never writes a position (P6).
+    final cancelled = _dragCancelled;
+    _dragCancelled = false;
     setState(() {
       _dragging = false;
       _dropFrom = _lift;
       _lift = 0;
     });
-    unawaited(ref.read(petPrefsProvider.notifier).setPosition(x / spot.rect.width));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || cancelled) return;
+      if (pack != null && !pack.roamEnabled && spot.rect.width > 0) {
+        final center = x + _centerOffset(pack);
+        final rest = _restPx(pack);
+        final base = ref.read(petPrefsProvider).positionV2 ??
+            PetPositionResolver.defaultPerch(restPx: rest, updatedAt: _now.millisecondsSinceEpoch);
+        final committed = base.copyWith(
+          surface: PetPositionSurface.perch,
+          normalizedCenterX: (center / spot.rect.width).clamp(0.0, 1.0),
+          ySource: PetPositionYSource.derived,
+          restWidthDp: rest.width,
+          restHeightDp: rest.height,
+          safeAreaVersion: 'perch',
+          origin: PetPositionOrigin.userDrag,
+          migrationState: PetPositionMigration.done,
+          updatedAt: _now.millisecondsSinceEpoch,
+        );
+        unawaited(ref.read(petPrefsProvider.notifier).setPositionV2(committed));
+      } else {
+        unawaited(ref.read(petPrefsProvider.notifier).setPosition(x / spot.rect.width));
+      }
+    });
     final drop = AppMotion.of(context, AppMotion.standard);
     if (drop == Duration.zero) {
       _drop.value = 1;
@@ -831,6 +907,21 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
       _drop.duration = drop;
       unawaited(_drop.forward(from: 0));
     }
+    if (_lastState == PetStateName.idle) _armIdle();
+  }
+
+  void _onDragCancel() {
+    final spot = _spot;
+    if (!_dragging || spot == null) return;
+    _dragCancelled = false;
+    // A cancelled drag is not a placement: drop the hold, keep the committed
+    // position and do not write anything.
+    setState(() {
+      _dragging = false;
+      _dropFrom = 0;
+      _lift = 0;
+      _drop.value = 1;
+    });
     if (_lastState == PetStateName.idle) _armIdle();
   }
 
@@ -937,7 +1028,9 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
             // A drag starts after 6dp (the default slop is far more).
             data: MediaQuery.of(context)
                 .copyWith(gestureSettings: const DeviceGestureSettings(touchSlop: PetMetrics.dragSlop / 2)),
-            child: GestureDetector(
+            child: Listener(
+              onPointerCancel: (_) => _dragCancelled = true,
+              child: GestureDetector(
               // The pet follows the finger from where it went down.
               dragStartBehavior: DragStartBehavior.down,
               onTapUp: _onTapUp,
@@ -945,7 +1038,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
               onPanStart: _onDragStart,
               onPanUpdate: _onDragUpdate,
               onPanEnd: _onDragEnd,
-              onPanCancel: _onDragEnd,
+              onPanCancel: _onDragCancel,
               child: _HitRect(
                 rect: hitRect,
                 child: RepaintBoundary(
@@ -969,6 +1062,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                   ),
                 ),
               ),
+            ),
             ),
           ),
         ),
