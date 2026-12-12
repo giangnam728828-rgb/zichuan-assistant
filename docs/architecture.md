@@ -285,7 +285,7 @@ iOS 仍有明确缺口：内置视频预览、通话实时 PCM 字幕、网页�
 - **鸿蒙和 iOS 都不是「安卓」。** `androidSystemFeaturesProvider` 在两者上都是 false，所以它只能表示「没有安卓专属功能」；只属于鸿蒙的东西（系统操作、Linux 环境、`SettingsIndex.ohosLink`、`ohosOnly` 页面）一律判断 `operatingSystemProvider == 'ohos'`，iOS 也有的安卓功能用 `SettingSpot.iosToo`。
 - **Android 不变。** 鸿蒙改动不能改变 Android 的运行时字节和行为：门禁里 `android-targets`、`android-version-tree` 对照 main 的运行时，`runtime/locks/android-recipe-compat.json` 记录允许的差异。
 - **严格 ArkTS。** for-of 变量要显式类型、子类传给 `Error` 参数要 `as Error`、静态方法里不能用 `this`；`check-arkts.sh` 能在 Linux 上真编译查出来。
-- **Dart 产物只在 macOS 上编。** oh-flutter 的 AOT 工具只发 macOS 版，`.github/workflows/ohos-compile.yml` 在推到 `claude/harmonyos-ohos` 或 `ohos/**` 时编出 `ohos-aot-<sha>`；HAP 的打包、签名、安装都在 Linux 上做。
+- **Dart 产物只在 macOS 上编。** oh-flutter 的 AOT 工具只发 macOS 版；当前仓库没有自动执行该 AOT 构建的 GitHub Actions workflow，需按 `tooling/ohos/` 的本地门禁准备产物，再进行 HAP 打包、签名与真机验收。
 
 ## 4. 包
 
@@ -435,7 +435,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | 自更新 | `docs/design/self-update-installation.md` | `state/update_state.dart`、Kotlin `update/` | `dart test` + 真机 |
 | 插件开发文档 | `docs/plugins/README.md` | `app/lib/plugins/`、`runtime/bridge/`、`app/assets/skills/` | 按当前插件实现与测试验证；本分支没有独立 `sdk/plugin-kit/` 目录 |
 | 插件 / 创意工坊 | `docs/design/workshop-app.md`、`docs/plugins/README.md` | `app/lib/workshop/`、`app/lib/ui/workshop/`、`app/lib/state/plugins/` | 对应 Flutter 测试；市场后端不在当前仓库树中 |
-| CI/构建 | `docs/release.md`、`CONTRIBUTING.md` | `.github/workflows/**`、`tooling/**` | 看 `CI OK` |
+| CI/构建 | `README.md`、`docs/release.md` | `.github/workflows/android.yml`、`.github/workflows/collab-tests.yml`、`tooling/**` | 以当前 Actions run 与实际执行的步骤为准 |
 | 鸿蒙功能/通道 | §3B、`docs/design/harmonyos/README.md` 与对应专题 | `app/ohos/entry/src/main/ets/plugins/`、Dart 侧同名通道、`state/android_features.dart` | `tooling/ohos/check-arkts.sh`、对应 `runtime/tests/ohos/` 或 `tooling/ohos/tests/` |
 | 鸿蒙本机引擎 | `docs/design/harmonyos/README.md` §1–§2 | `runtime/ohos/**`、`app/ohos/.../ets/runtime/` | `bash tooling/ohos/run-gates.sh`（`tooling/ohos/GATES.zh.md`） |
 | 鸿蒙用户指南 | §8 | `docs/guide/harmony/**` | `python3 app/tool/guide_sync.py --check` |
