@@ -39,3 +39,6 @@ __pycache__/
 
 # Licensed Live2D character packs are supplied out of band, never committed.
 app/assets/companion/*.zip
+
+# Local release output (APK, ZIP, checksums and update manifest).
+/dist/
