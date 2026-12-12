@@ -138,7 +138,7 @@ def gh(*args: str) -> str:
 
 def previous_releases(tag: str, count: int) -> list[str]:
     """The tags of the [count] newest published releases other than [tag]."""
-    releases = json.loads(gh("release", "list", "--exclude-drafts", "--limit", "50", "--json", "tagName,publishedAt"))
+    releases = json.loads(gh("release", "list", "--exclude-drafts", "--exclude-pre-releases", "--limit", "50", "--json", "tagName,publishedAt"))
     releases.sort(key=lambda r: r["publishedAt"], reverse=True)
     return [r["tagName"] for r in releases if r["tagName"] != tag][:count]
 

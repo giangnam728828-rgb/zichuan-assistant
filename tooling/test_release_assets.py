@@ -30,7 +30,10 @@ args = sys.argv[1:]
 open(os.environ["FAKE_LOG"], "a").write(" ".join(args) + "\\n")
 assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "giangnam728828-rgb/zichuan-assistant", args
 if args[1] == "list":
-    print(os.environ["FAKE_RELEASES"])
+    releases = json.loads(os.environ["FAKE_RELEASES"])
+    if "--exclude-pre-releases" in args:
+        releases = [release for release in releases if not release.get("isPrerelease", False)]
+    print(json.dumps(releases))
 elif args[1] == "download":
     source = os.path.join(os.environ["FAKE_ASSETS"], args[2])
     if not os.path.isdir(source):
@@ -243,6 +246,9 @@ class PublishedTest(unittest.TestCase):
         self.log.write_text("")
         self.assets = self.dir / "assets"
         releases = [
+            # Preview releases have a newer publish date but must never become
+            # delta bases: their tags and release asset names are not versioned.
+            {"tagName": "preview-48461031753", "publishedAt": "2026-11-02T11:24:24Z", "isPrerelease": True},
             {"tagName": "v1.0.6", "publishedAt": "2026-10-31T09:07:32Z"},
             {"tagName": "v1.0.8", "publishedAt": "2026-11-01T11:24:24Z"},
             {"tagName": "v1.0.7", "publishedAt": "2026-10-31T10:46:17Z"},
@@ -266,7 +272,8 @@ class PublishedTest(unittest.TestCase):
         self.assertEqual(previous_releases("v1.0.9", 3), ["v1.0.8", "v1.0.7", "v1.0.6"])
         self.assertEqual(previous_releases("v1.0.8", 3), ["v1.0.7", "v1.0.6", "v1.0.5"])
         self.assertEqual(previous_releases("v1.0.9", 1), ["v1.0.8"])
-        self.assertIn("release list --exclude-drafts", self.log.read_text())
+        self.assertIn("release list --exclude-drafts --exclude-pre-releases", self.log.read_text())
+        self.assertNotIn("preview-48461031753", self.log.read_text())
 
     def test_downloads_once_and_checks_the_release_sums(self):
         original = self.release("v1.0.7")
