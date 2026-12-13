@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -46,6 +47,7 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
 
     private var engineBinding: FlutterPlugin.FlutterPluginBinding? = null
     private var producerToken: Long? = null
+    private var clipForwarder: ClipEventForwarder? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -56,7 +58,7 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
         val assets = binding.flutterAssets
         PetOverlay.init(context) { path -> assets.getAssetFilePathByName(path) }
         var token = 0L
-        token = PetOverlay.attachProducer(object : PetOverlay.Listener {
+        val listener = object : PetOverlay.Listener {
             override fun onStatus(status: Map<String, Any?>) {
                 if (PetOverlay.ownsProducer(token)) currentChannel.invokeMethod("status", status)
             }
@@ -73,8 +75,18 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
                     override fun notImplemented() = reply(null)
                 })
             }
-        })
+
+            override fun onClipDone(event: Map<String, Any?>) {
+                clipForwarder?.forward(event)
+            }
+        }
+        token = PetOverlay.attachProducer(listener)
         producerToken = token
+        clipForwarder = ClipEventForwarder(
+            ownsProducer = { PetOverlay.ownsProducer(token) },
+            send = { event, result -> sendClipDone(currentChannel, event, result) },
+            diagnose = { Log.i(TAG, it) },
+        )
         currentChannel.setMethodCallHandler { call, result ->
             if (!PetOverlay.ownsProducer(token)) {
                 result.error("overlay_detached", "Pet overlay engine detached", null)
@@ -87,10 +99,34 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         if (engineBinding !== binding) return
         channel.setMethodCallHandler(null)
+        clipForwarder = null
         producerToken?.let(PetOverlay::detachProducer)
         producerToken = null
         engineBinding = null
         activity = null
+    }
+
+    /**
+     * Sends one clip end as a one-way notice. A missing engine, a Dart without the handler and a
+     * failed send only reach the log: never the player, never a second natural end.
+     */
+    private fun sendClipDone(
+        channel: MethodChannel,
+        event: Map<String, Any?>,
+        result: (ClipSendResult) -> Unit,
+    ) {
+        try {
+            channel.invokeMethod(ClipEventForwarder.METHOD, event, object : MethodChannel.Result {
+                override fun success(value: Any?) = result(ClipSendResult.SENT)
+                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) =
+                    result(ClipSendResult.ERROR)
+
+                override fun notImplemented() = result(ClipSendResult.NOT_IMPLEMENTED)
+            })
+        } catch (e: Exception) {
+            Log.i(TAG, "clip_done_channel_failed:${e.javaClass.simpleName}")
+            result(ClipSendResult.ERROR)
+        }
     }
 
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -156,5 +192,6 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
 
     companion object {
         const val CHANNEL = "dsh/pet_overlay"
+        private const val TAG = "DshPetChannel"
     }
 }

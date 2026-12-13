@@ -84,6 +84,9 @@ internal object PetOverlay {
 
         /** Asks Dart [method] (问一句, an answer, 停止, …); [reply] gets null when Dart can't answer. */
         fun call(method: String, args: Any?, reply: (Any?) -> Unit)
+
+        /** A tokenized clip ended; the plugin sends it on `dsh/pet_overlay` or drops it. */
+        fun onClipDone(event: Map<String, Any?>)
     }
 
     private const val TAG = "DshPet"
@@ -194,9 +197,6 @@ internal object PetOverlay {
     // ---- animation ----
     private val player = PetPlayer()
 
-    /** Where tokenized clip ends go; null until the plugin attaches (E3-Native stage 3). */
-    private var clipEndSink: ((ClipEnd) -> Unit)? = null
-
     /**
      * One render path for tick() and drawStill(): show, confirm a tokenized last frame, draw the
      * base frame, retry a missing sheet, schedule the next picture.
@@ -278,11 +278,6 @@ internal object PetOverlay {
     }
 
     fun ownsProducer(token: Long) = producer.owns(token)
-
-    /** Tokenized clip ends leave through here; the plugin installs the channel sender. */
-    fun setClipEndSink(sink: ((ClipEnd) -> Unit)?) {
-        clipEndSink = sink
-    }
 
     fun detachProducer(token: Long) {
         if (!producer.detach(token)) return
@@ -810,12 +805,12 @@ internal object PetOverlay {
     }
 
     private fun publishClipEnd(end: ClipEnd) {
-        val sink = clipEndSink
-        if (sink == null) {
-            Log.i(TAG, "clip ${end.reason.wire} ${end.clipToken}")
+        val l = listener
+        if (l == null) {
+            Log.i(TAG, "clip ${end.reason.wire} ${end.clipToken} (no listener)")
             return
         }
-        sink(end)
+        l.onClipDone(ClipEventForwarder.payload(end))
     }
 
     private var frame: Choreographer.FrameCallback? = null
