@@ -193,6 +193,38 @@ internal object PetOverlay {
 
     // ---- animation ----
     private val player = PetPlayer()
+
+    /** Where tokenized clip ends go; null until the plugin attaches (E3-Native stage 3). */
+    private var clipEndSink: ((ClipEnd) -> Unit)? = null
+
+    /**
+     * One render path for tick() and drawStill(): show, confirm a tokenized last frame, draw the
+     * base frame, retry a missing sheet, schedule the next picture.
+     */
+    private val clips = ClipFrameCoordinator(
+        player,
+        object : ClipFrameCoordinator.Host {
+            override fun now() = SystemClock.uptimeMillis()
+            override fun isAlive() = alive(petTicket)
+
+            override fun show(anim: PetAnimation, index: Int): Boolean {
+                val v = petView ?: return false
+                return v.show(anim, index)
+            }
+
+            override fun requestSheet(anim: PetAnimation, onReady: () -> Unit) {
+                val l = loaded ?: return
+                l.request(anim) { if (alive(petTicket) && loaded === l) onReady() }
+            }
+
+            override fun onShown() = this@PetOverlay.onShown()
+            override fun onSheetReady() = redraw()
+            override fun schedule(delayMs: Long, task: () -> Unit) = scheduleFrame(delayMs, task)
+            override fun cancelSchedule() = cancelScheduledFrame()
+            override fun onClipEnd(end: ClipEnd) = publishClipEnd(end)
+        },
+    ) { message -> Log.i(TAG, message) }
+
     private var stateKey: String? = null
     private var looping = false
 
@@ -246,6 +278,11 @@ internal object PetOverlay {
     }
 
     fun ownsProducer(token: Long) = producer.owns(token)
+
+    /** Tokenized clip ends leave through here; the plugin installs the channel sender. */
+    fun setClipEndSink(sink: ((ClipEnd) -> Unit)?) {
+        clipEndSink = sink
+    }
 
     fun detachProducer(token: Long) {
         if (!producer.detach(token)) return
@@ -758,37 +795,69 @@ internal object PetOverlay {
      * Plays [kind]'s reaction. A tap picks one at random among the pack's alternatives; the drag
      * pose stays the one first named (the window is rebuilt around it, so it must not change).
      */
-    private fun react(kind: String, loop: Boolean, random: Boolean = true) {
+    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null) {
         if (petView?.companionGeometry != null) return
         val pack = loaded?.pack ?: return
         val a = (if (random) pack.reaction(kind, Random.Default) else pack.reaction(kind)) ?: return
-        player.react(a, loop, SystemClock.uptimeMillis())
+        player.react(a, loop, SystemClock.uptimeMillis(), clip)
         restartLoop()
+    }
+
+    /** Stops the reaction; a tokenized one yields CANCELLED for the caller to forward or drop. */
+    private fun cancelReaction(notify: Boolean) {
+        val end = player.endReaction() ?: return
+        if (notify) publishClipEnd(end)
+    }
+
+    private fun publishClipEnd(end: ClipEnd) {
+        val sink = clipEndSink
+        if (sink == null) {
+            Log.i(TAG, "clip ${end.reason.wire} ${end.clipToken}")
+            return
+        }
+        sink(end)
     }
 
     private var frame: Choreographer.FrameCallback? = null
 
     private fun startLoop() {
         if (petView?.companionGeometry != null) return
+        if (!alive(petTicket)) return
         if (looping) {
-            // System animations may have been re-enabled while no frame was scheduled.
-            if (player.still && animationsOn()) restartLoop()
+            // A still frame (or a confirmed pending clip) schedules nothing: resume once, never
+            // stack a second callback on a live one.
+            if (frame == null) restartLoop()
             return
         }
-        if (!alive(petTicket)) return
         looping = true
         tick()
     }
 
     private fun restartLoop() {
         if (!looping) return
-        frame?.let { Choreographer.getInstance().removeFrameCallback(it) }
-        frame = null
+        cancelScheduledFrame()
         tick()
     }
 
     private fun stopLoop() {
         looping = false
+        cancelScheduledFrame()
+    }
+
+    private fun scheduleFrame(delayMs: Long, task: () -> Unit) {
+        cancelScheduledFrame()
+        lateinit var callback: Choreographer.FrameCallback
+        callback = Choreographer.FrameCallback {
+            if (frame === callback) {
+                frame = null
+                if (looping && alive(petTicket)) task()
+            }
+        }
+        frame = callback
+        Choreographer.getInstance().postFrameCallbackDelayed(callback, delayMs.coerceAtLeast(8))
+    }
+
+    private fun cancelScheduledFrame() {
         frame?.let { Choreographer.getInstance().removeFrameCallback(it) }
         frame = null
     }
@@ -796,39 +865,16 @@ internal object PetOverlay {
     /** One frame, then sleep until the picture next changes (the still idle frame waits seconds). */
     private fun tick() {
         if (!looping) return
-        val ticket = petTicket
-        if (!alive(ticket)) return
-        val view = petView ?: return
-        val l = loaded ?: return
+        if (!alive(petTicket)) return
         player.still = !animationsOn()
-        val f = player.frame(SystemClock.uptimeMillis()) ?: return
-        if (!view.show(f.anim, f.index)) {
-            l.request(f.anim) { if (alive(ticket) && loaded === l) redraw() }
-            return
-        }
-        onShown()
-        f.nextInMs?.let { delay ->
-            lateinit var callback: Choreographer.FrameCallback
-            callback = Choreographer.FrameCallback {
-                if (frame === callback) {
-                    frame = null
-                    if (alive(ticket)) tick()
-                }
-            }
-            frame = callback
-            Choreographer.getInstance().postFrameCallbackDelayed(callback, delay.coerceAtLeast(8))
-        }
+        clips.tick()
     }
 
     /** Paused or dimmed: still draw the current picture once (sheet permitting). */
     private fun drawStill() {
         if (petView?.companionGeometry != null) return
-        val ticket = petTicket
-        if (!alive(ticket)) return
-        val view = petView ?: return
-        val l = loaded ?: return
-        val f = player.frame(SystemClock.uptimeMillis()) ?: return
-        if (view.show(f.anim, f.index)) onShown() else l.request(f.anim) { if (alive(ticket) && loaded === l) redraw() }
+        if (!alive(petTicket)) return
+        clips.drawStill()
     }
 
     /** A picture is on screen: the window fits it, a bubble moves over it. */
@@ -994,7 +1040,9 @@ internal object PetOverlay {
         petParams = null
         dragging = false
         dimmed = false
+        // Teardown is not a user cancel: drop whatever end the reaction would report.
         player.endReaction()
+        clips.reset()
         speaksForResults = false
         host = OverlayHost.NONE
         hostContext = null
@@ -1153,6 +1201,8 @@ internal object PetOverlay {
             dismissMenu()
             removeBubble()
             showTarget()
+            // A drag interrupts a tap: close the old instance before the drag pose replaces it.
+            cancelReaction(notify = true)
             react("drag", loop = true, random = false)
             startLoop()
         }
@@ -1180,7 +1230,7 @@ internal object PetOverlay {
             val v = petView ?: return
             val p = petParams ?: return
             dragging = false
-            player.endReaction()
+            cancelReaction(notify = true)
             val dismiss = target?.armed == true
             hideTarget()
             machine.onTouch(now())
@@ -1203,7 +1253,7 @@ internal object PetOverlay {
         override fun onDragCancel() {
             if (!alive(ticket)) return
             dragging = false
-            player.endReaction()
+            cancelReaction(notify = true)
             hideTarget()
             redraw()
             val v = petView ?: return
