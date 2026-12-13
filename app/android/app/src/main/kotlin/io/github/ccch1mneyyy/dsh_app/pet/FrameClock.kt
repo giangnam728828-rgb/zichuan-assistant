@@ -81,7 +81,17 @@ class IdleRhythm(private val random: Random = Random.Default) {
  * wakes up then.
  */
 class PetPlayer(private val random: Random = Random.Default) {
-    data class Frame(val anim: PetAnimation, val index: Int, val nextInMs: Long?)
+    /**
+     * [pending] is non-null once a tokenized one-shot has reached its last frame but the host has
+     * not confirmed that frame is actually on screen. [Frame.nextInMs] is null then: the host
+     * confirms with [confirmShown] and draws the next base frame itself.
+     */
+    data class Frame(
+        val anim: PetAnimation,
+        val index: Int,
+        val nextInMs: Long?,
+        val pending: ActiveClip? = null,
+    )
 
     private val rhythm = IdleRhythm(random)
     private var primary: PetAnimation? = null
@@ -94,6 +104,16 @@ class PetPlayer(private val random: Random = Random.Default) {
     private var reaction: PetAnimation? = null
     private var reactionStart = 0L
     private var reactionLoops = false
+
+    /** Identity of the current reaction, if Dart gave one. Tokenless reactions keep the old timing. */
+    private var reactionClip: ActiveClip? = null
+
+    /** Set only by [frame] when the tokenized last frame was handed to the host. */
+    private var reactionPending: ActiveClip? = null
+
+    /** When [still] was first seen during a tokenized reaction; elapsed is frozen until it ends. */
+    private var reactionStillAt: Long? = null
+    private var reactionFrozenMs = 0L
 
     var still = false
 
@@ -113,20 +133,88 @@ class PetPlayer(private val random: Random = Random.Default) {
         }
     }
 
-    fun react(anim: PetAnimation, loop: Boolean, now: Long) {
+    /**
+     * Plays [anim] over the state. [clip] is Dart's identity for this instance: null keeps the old
+     * tokenless timing, a valid identity adds the pending/confirm lifecycle for one-shots.
+     */
+    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
         reaction = anim
         reactionStart = now
         reactionLoops = loop
+        reactionClip = clip
+        reactionPending = null
+        reactionStillAt = null
+        reactionFrozenMs = 0
     }
 
-    fun endReaction() {
+    /**
+     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+     */
+    fun endReaction(): ClipEnd? {
+        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
         reaction = null
+        reactionClip = null
+        reactionPending = null
+        reactionStillAt = null
+        reactionFrozenMs = 0
+        return ended
+    }
+
+    /**
+     * Confirms that [index] of [anim] — the tokenized reaction's last frame — is actually on screen.
+     * Returns the one natural end for that instance, or null when anything does not match: a stale
+     * identity, another animation, a non-last frame, still mode, or a second confirmation.
+     */
+    fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd? {
+        val r = reaction ?: return null
+        if (still) return null
+        if (reactionClip != clip) return null
+        if (reactionPending != clip) return null
+        if (reactionLoops) return null
+        if (r !== anim) return null
+        if (index != r.frames.lastIndex) return null
+        reaction = null
+        reactionClip = null
+        reactionPending = null
+        reactionStillAt = null
+        reactionFrozenMs = 0
+        return ClipEnd(clip, ClipEndReason.NATURAL)
     }
 
     val reacting: Boolean get() = reaction != null
 
+    /** Elapsed time of a tokenized reaction; still time does not count and does not jump on resume. */
+    private fun clipElapsed(now: Long): Long {
+        val frozenAt = reactionStillAt
+        if (still) {
+            if (frozenAt == null) reactionStillAt = now
+            return ((frozenAt ?: now) - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+        }
+        if (frozenAt != null) {
+            reactionFrozenMs += (now - frozenAt).coerceAtLeast(0)
+            reactionStillAt = null
+        }
+        return (now - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+    }
+
     fun frame(now: Long): Frame? {
         reaction?.let { r ->
+            val clip = reactionClip
+            if (clip != null) {
+                val e = clipElapsed(now)
+                if (!reactionLoops && e >= r.totalMs) {
+                    // Still shows the first frame and never claims the last one was presented.
+                    if (still) return Frame(r, 0, null)
+                    reactionPending = clip
+                    return Frame(r, r.frames.lastIndex, null, clip)
+                }
+                if (still) return Frame(r, 0, null)
+                val next = FrameClock.nextChange(r, e)
+                val end = if (reactionLoops) null else r.totalMs - e
+                return Frame(r, FrameClock.frameAt(r, e), listOfNotNull(next, end).minOrNull())
+            }
+            // Tokenless: exactly the timing this player always had.
             val e = now - reactionStart
             if (reactionLoops || e < r.totalMs) {
                 if (still) return Frame(r, 0, null)
