@@ -1,0 +1,438 @@
+# 桌宠模块风险登记表
+
+**版本：** v3（R01–R27）
+**日期：** 2026-12-13
+**适用基线：** `ui-chuan-shui@98fe46b8` + `feat/pet-p1-p7@1988ab5b`
+**编号规则：** 按 06 号方案 §10 保留 R01–R26 原始编号，新增 R27；**不采用** 05 号报告的重编号。
+
+> **条文说明：** R01–R26 的编号与主题按 06 号方案 §10 映射表对齐；条文表述为本次基于代码实测重建。若与 03 号 `DESKTOP_PET_RISK_REGISTER.md` 原文措辞不一致，以 03 号原文为准，编号以本表为准。
+
+> **状态口径：** 写清设计 ≠ 风险解除。本表"已解除"必须同时具备：代码证据 + 自动化测试证据 + （必要的）真机证据 + commit SHA + 测试记录。当前 **已解除 = 0 条**。
+
+---
+
+## 状态分布
+
+| 状态 | 条数 |
+|---|---|
+| 阻塞（待人工决策） | 1 |
+| 等待实现 | 11 |
+| 等待自动化测试 | 4 |
+| 等待真机验证 | 6 |
+| 部分实现 / 待补完 | 4 |
+| 已核实（本机，未流程化） | 1 |
+| **已解除** | **0** |
+
+---
+
+## R01｜业务状态与展示状态再次混淆
+
+- **严重程度：** 高
+- **阶段：** Phase 2 / 3 / 4
+- **风险内容：** 为实现新视觉而在展示层复制一套任务判断，形成第二套 reducer；或让 Adapter 订阅 `HostEvents` / `ChatAlert` / `Session`，导致同一状态两个来源。
+- **当前状态：** 设计已明确 / 模型已实现 / **渲染未消费**
+- **证据：**
+  - `pet_presentation.dart` 为纯投影，无 `ref.watch`、无 `Stream`、无 `Timer`。
+  - `grep -n "PetPresentationState" app/lib/ui/pets/pet_stage.dart` → 仅 1 处 `noteTap()`。
+- **解决方案：** 唯一链路 `PetSignals → PetMoodController → PetState → PetPresentationAdapter → PetPresentationState → Renderer`。Adapter 只接受前四者作为入参，不持有订阅。
+- **验收方法：** 架构测试——`pet_presentation*.dart` 中禁止出现 `HostEvents`、`ChatAlert`、`Session`、`StreamSubscription`；PetStage 只 `watch` presentation，不新增业务监听。
+- **残余风险：** 目前 Renderer 未接入，等于"新状态没人用"，风险尚未真正暴露。
+
+---
+
+## R02｜旧动画回调覆盖新片段
+
+- **严重程度：** 高
+- **阶段：** Phase 2
+- **风险内容：** one-shot 动画（Tap / Success / Error / Sparkle）的结束回调延迟到达，把已经切换的新片段状态改回旧值；或回调直接写业务状态。
+- **当前状态：** 设计已明确 / 机制已建 / **等待实现**
+- **证据：**
+  - `ClipTokenSequence.next()` 与 `ClipTokenSequence.accepts()` 已实现并有单测。
+  - `pet_presentation_controller.dart` 的 `endTap(String token)` 已定义，但**唯一调用者是内部 600 ms `_tapTimer`**，不是真实播放结束通知。
+  - Kotlin `PetPlayer`（在 `FrameClock.kt`）**无 token 参数**。
+- **解决方案：**
+  1. Kotlin `PetPlayer.setState()` 增加 `clipToken`，one-shot 末帧回调携带 token。
+  2. 回调经 `dsh/pet_overlay` 回传 Dart，Dart 用 `accepts(active, incoming)` 校验。
+  3. 回调**只**更新视觉字段（`overlayClip`、`clipStartedAtMs`），不得触碰 `PetState`。
+  4. 600 ms timer 降级为"通知丢失"兜底，不得作为主路径。
+- **验收方法：** T-Success-Interrupt（Success 未播完即开新任务）、T-Stale-Callback（旧 token 延迟到达）、T-Cancel（取消后旧回调到达）。
+- **限制：** 在 Kotlin 侧回调未接通前，本风险**不视为已缓解**。
+
+---
+
+## R03｜双宿主同时驱动动画 / producer 交接残留
+
+- **严重程度：** 高
+- **阶段：** Phase 4
+- **风险内容：** App 内 `PetStage` 与 Overlay `PetView` 同时推进帧，导致 CPU 翻倍、状态抖动；或旧 Engine detach 后仍能推送。
+- **当前状态：** 部分实现 / 等待真机
+- **证据：**
+  - `PresentationGate.owns(token)` 已在 `PetOverlay.push()` 中生效，`PetOverlayPlugin` 的 `push` 分支亦校验 `producerToken`。
+  - `attach()` / `detach()` 会重置 `producer`、`lastRevision`、`hasRevision`。
+  - **未验证**：两台宿主同时可见时的帧推进归属。
+- **解决方案：**
+  1. 沿用现有 `OverlayMachine` / `OverlayProducerOwner` / `PetOverlayPlugin`，不新建 Engine。
+  2. 规则：同一只桌宠同一时刻只有一个活动可见宿主推进动画。
+  3. 不可见宿主立即 `FrameClock.stop()`。
+  4. 旧宿主 detach → token 失效 → 迟到推送被 `owns()` 拒绝。
+- **验收方法：** 前后台切换 30 次无双重帧推进；旧 Engine 推送返回 `overlay_detached`；`dumpsys SurfaceFlinger` / 帧计数对比。
+- **真机依赖：** 必须真机，单测无法证明。
+
+---
+
+## R04｜同会话快速重试缺乏权威 attemptId
+
+- **严重程度：** 高
+- **阶段：** Phase 2 / 5
+- **风险内容：** 同一会话内两次执行无间隙衔接，`runGeneration` 不变，导致第二次执行沿用第一次的"已成功/已失败"视觉。
+- **当前状态：** 设计已明确（带限制）
+- **证据：** `PetSignals → PetMood` 链路无 `attemptId`、无执行序号。`runGeneration = hash(host|sessionId|runStartedAtMs)`，只能在观察到 `running: false→true` 边时变化。
+- **解决方案：**
+  1. **不伪造** `taskId` / `attemptId`。
+  2. 无 `running` 边时不产生新 generation，保持 0 或沿用原值。
+  3. 兜底由 `clipToken`、`presentationRevision`、`producerToken` 三层独立门控承担。
+  4. 若确需精确识别，向上游提 `attemptId` 需求——属冻结模块，须单独立项。
+- **验收方法：** T-NoRunningEdge（无 running 边不得虚构实例）；T-Retry（可观测的重试产生新 generation）。
+- **禁止：** 对外声称"同会话重试已彻底解决"。
+
+---
+
+## R05｜`attention` 生产者语义漂移
+
+- **严重程度：** 高
+- **阶段：** Phase 2
+- **风险内容：** `attention` 当前唯一生产者是 done 事件，故可映射 Success。若未来新增第二个生产者（例如普通提示），会误报成功。
+- **当前状态：** 已实现 / 等待自动化测试（架构不变量）
+- **证据：** `pet_mood.dart` 中 `attention` 仅由 done 分支产生（基线核查结论）。`pet_presentation.dart` 对 `attention` 设了守卫。
+- **解决方案：**
+  1. 保留 `attention → success` 的**生产者守卫**，不按名字推断。
+  2. 守卫条件无法满足时回退 `working + legacyAnim`，不报 Success。
+  3. 新增架构测试：`attention` 生产者集合必须恰为 `{done}`。
+- **验收方法：** 架构不变量测试 + 人为注入第二生产者的失败用例。
+- **残余风险：** 若上游语义变化而无人更新测试，仍可能漏报。
+
+---
+
+## R06｜Error 粘滞与清除条件不闭环
+
+- **严重程度：** 高
+- **阶段：** Phase 2 / 4
+- **风险内容：** 短暂错误提示被当成永久失败（过度粘滞），或真实失败被动画结束回调自动清除（粘滞不足）。
+- **当前状态：** 部分实现
+- **证据：** Adapter 使用 `unseen[failed]` 判定粘滞，而非延长 4.8 s flash；但"用户查看 / 失败卡片清理 / 重试 / 会话切换"四条业务解除路径**未全部验证**。
+- **解决方案：** 粘滞只由**真实 failed 语义**支撑；视觉结束不得清除；四条业务路径逐一列明并测试。
+- **验收方法：** T-Error-Sticky（真实失败持续展示）、T-Error-Clear（四条路径各自清除）、T-Error-Flash（短暂提示不得粘滞）。
+
+---
+
+## R07｜新旧协议交错 / revision 乱序
+
+- **严重程度：** 高
+- **阶段：** Phase 2 / 4
+- **风险内容：** 旧 Dart 侧发 `push(PetState)`、新侧发 `pushPresentation()`，两类消息交错；或 revision 乱序覆盖新状态。
+- **当前状态：** 已实现 / 等待自动化测试扩展
+- **证据：**
+  - `PresentationGate.accept()`：`revision == null` 仅在 `!hasRevision` 时通过（向后兼容旧发送方）。
+  - `revision <= lastRevision` → 丢弃。
+  - `PetPush` 对 `schemaVersion != 1` 整体忽略新块，仍读 `state`。
+- **解决方案：** 保持上述三条规则；补 Dart↔Kotlin 交错序列测试。
+- **验收方法：** 按 `1 → 2 → 2 → 1` 推送，结果应为"接受 1、接受 2、丢弃重复 2、丢弃回退 1"；旧协议无 revision 消息在新协议之后应被拒。
+
+---
+
+## R08｜正式素材缺失，Visual 未成为两端绘制输入
+
+- **严重程度：** 高
+- **阶段：** Phase 0 / 1
+- **风险内容：** 无 Standing / Clipboard / Typing 正式资源，新协议解析出来却无人绘制，最终"做了协议没做桌宠"。
+- **当前状态：** **阻塞（待人工决策）**
+- **证据：**
+  - `builtInPets = <String>[]`（`pet_prefs.dart:17`）。
+  - 全仓无正式 `pack.json`（仅 `android/app/src/test/resources/pets/test-pet-{a,b}`）。
+  - `artwork/pets/zichuan-q|zichuan-duo` 只有源素材与构建设计文件，无发行包。
+  - 无 `android_desktop_pet_assets.zip`（全仓 0 个 zip）。
+  - `PetVisual` 在两端均无 Renderer 消费者（见 R01 证据）。
+- **解决方案：** 需先确认四件事——素材来源、授权范围、是否内置、首启是否默认有宠物。之后按 Phase 0 规范化为 `pack.json.visual` + 扁平常量命名 PNG。
+- **验收方法：** 三布局齐全、clip 引用有效、SHA-256 清单完整、双端 fixtures 一致。
+- **阻塞说明：** 06 号方案 §3.2 禁止编码 AI 自行决定素材来源与授权。**此项不解除，Phase 0 不得启动。**
+
+---
+
+## R09｜floating 迁移与旧 dock 兼容
+
+- **严重程度：** 高
+- **阶段：** Phase 4
+- **风险内容：** 迁移丢失用户原有位置；或旧包被误迁移，破坏吸边行为。
+- **当前状态：** 已实现 / 等待真机
+- **证据：** `PetPositionResolver.migrate()` 有单测；`adoptPosition()` 仅在 `pack.visual != null` 时执行，旧包 `freePositioning = false` 且不写 `positionV2`。
+- **解决方案：** 一次性迁移、旧键只读、`migrationState` 记录状态、损坏值回退默认。
+- **验收方法：** 迁移前后位置偏差在阈值内；旧包升级后仍吸边；删除 `positionV2` 可回滚。
+- **遗留：** 宠物删除时 `positionV2` **未清理**（待 Phase 4 补）。
+
+---
+
+## R10｜perch 与 floating 混用同一坐标
+
+- **严重程度：** 中高
+- **阶段：** Phase 3 / 4
+- **风险内容：** 把两个 surface 当成同一份坐标同步，导致 App 内角色跳位或 Overlay 位置被覆盖。
+- **当前状态：** 设计已明确
+- **证据：** Dart 用 `pet.position.v2`（`surface: perch`，`ySource: derived`）；Kotlin 用 SharedPreferences `positionV2`（`surface: floating`）。两套存储互不相通。
+- **解决方案：** 明确"不同步"，各自独立映射；只在协议字段层共用结构。
+- **验收方法：** App 内拖动后 Overlay 位置不变，反之亦然。
+
+---
+
+## R11｜手势取消 / Tap / DragEnd 语义不完整
+
+- **严重程度：** 中高
+- **阶段：** Phase 3
+- **风险内容：** CANCEL 误提交位置；拖后 UP 误触发 Tap；多指/失焦/系统抢占未覆盖。
+- **当前状态：** 部分实现
+- **证据：**
+  - Flutter：`Listener(onPointerCancel)` 标记 + `addPostFrameCallback` 延迟一帧提交，已有 1 条测试通过。
+  - Kotlin：原本即"取消回退"，未改动。
+  - **未覆盖**：多指、失焦、系统手势抢占。
+- **解决方案：** 保留现方案为兜底；补充多指与失焦测试；Flutter 不新增双击。
+- **验收方法：** 单击 / 双击 / 长按 / 拖动 / CANCEL / 拖后 UP 六项两端各自测试；阈值各自独立（Flutter 6 px 与 Android `ScaledTouchSlop` 不要求相同）。
+
+---
+
+## R12｜透明区域与触摸穿透
+
+- **严重程度：** 高
+- **阶段：** Phase 4 / 5
+- **风险内容：** 角色透明区拦截其他应用触摸；或本体点不到。
+- **当前状态：** 等待真机验证
+- **证据：** `PetView` 有 `getChildAt(0)?.layout(-box.left, ...)` 的 hitBox 处理（`PetView.kt:164`），但新 layout 的 hitBox 尚未接入。
+- **解决方案：** hitBox 由 layout 规格驱动；**不擅自改** `WindowManager` flags。
+- **验收方法：** 真机点击本体、气泡、菜单；滑动其他应用验证透明区穿透。
+
+---
+
+## R13｜ZIP / JSON / PNG 导入安全
+
+- **严重程度：** 高
+- **阶段：** Phase 0
+- **风险内容：** 压缩炸弹、超大解压量、重复 entry、CRC 错误、symlink、JSON 深嵌套、超大 PNG 解码。
+- **当前状态：** 等待自动化测试
+- **证据：** `PetLibrary` / `PetArchive` / `PetPackValidator` 已有基础校验，但**未针对上述恶意样本建立测试集**。
+- **解决方案：** 只补测试，**不改**导入业务流程。发现真实缺陷再单独立项。
+- **验收方法：** 12 类恶意样本各一条用例，全部应被拒绝且不留残留目录。
+
+---
+
+## R14｜双端 Bitmap 缓存与内存峰值
+
+- **严重程度：** 中高
+- **阶段：** Phase 1 / 5
+- **风险内容：** 三布局资源使 Bitmap 内存成倍增长；缓存 key 不含布局导致串图。
+- **当前状态：** 等待真机验证
+- **证据：** 现有 LRU 与 budget 是**代码预算**，非实测数据。
+- **解决方案：** 缓存 key 含 `packId + layout + size + resourceVersion`；不可见即释放；低内存降级。
+- **验收方法：** 分别记录 Java / Native / Graphics 三类内存；连续切换 30 次无单调上升。
+
+---
+
+## R15｜Service / Engine 生命周期与重建
+
+- **严重程度：** 高
+- **阶段：** Phase 4 / 5
+- **风险内容：** Service 重建后沿用旧快照；Engine detach 后残留窗口；权限撤销后状态不一致。
+- **当前状态：** 等待真机验证
+- **证据：** `attachProducer()` → `PresentationGate.attach()` 会重置 revision 状态，逻辑正确；**真机未验证**。
+- **解决方案：** 重建时清空快照、等待新推送、one-shot 不补播、位置从权威存储重读。
+- **验收方法：** 强杀进程后重启、`am force-stop`、权限撤销再授予、分屏切换。
+
+---
+
+## R16｜CI 与真机交付证据差距
+
+- **严重程度：** 中高
+- **阶段：** Phase 5
+- **风险内容：** 用 CI success 声称功能可用；golden 被排除；`continue-on-error` 掩盖失败；只报 BUILD SUCCESSFUL 无数量。
+- **当前状态：** 设计已明确 / 等待实现
+- **证据：**
+  - 现有 `android.yml` 的 `Pet module analyze and tests` 曾排除 golden。
+  - 桌宠相关步骤**未见** hard gate 声明。
+- **解决方案：** 明确"硬门槛 / 非阻塞 / 跳过 / 真机"四类；Kotlin 数量必须从 XML 统计；golden 必须在硬门槛内。
+- **验收方法：** 阶段报告附 CI run URL + XML 统计截图/输出。
+
+---
+
+## R17｜tag 专属兼容性检查被削弱
+
+- **严重程度：** 中
+- **阶段：** 前置 / Phase 5
+- **风险内容：** `5d98c4cf` 把兼容基线检查从 `tag || workflow_dispatch` 改为仅 `tag`，手动构建失去全部兼容性校验入口。
+- **当前状态：** 需重做
+- **证据：**
+  ```diff
+  - if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+  + if: startsWith(github.ref, 'refs/tags/v')
+  ```
+- **解决方案：** `workflow_dispatch` 增加 `inputs.compat_check`（默认 `false`），条件改为 `tag || inputs.compat_check`。tag 仍强制。
+- **验收方法：** tag 构建必跑；手动构建默认不跑、勾选后跑。
+
+---
+
+## R18｜Gradle / AGP / Kotlin 版本证据矛盾
+
+- **严重程度：** 中
+- **阶段：** Phase 5
+- **风险内容：** `settings.gradle.kts` 声明 Kotlin 2.4.0，CI 诊断日志显示 2.4.10。真实生效版本不明。
+- **当前状态：** 待取证
+- **证据：** 两处声明不一致，尚未用 `gradle buildEnvironment` 取证。
+- **解决方案：** 取证后再判断；**不得猜测或直接改版本掩盖**。版本升级与桌宠改造分开进行。
+- **验收方法：** `./gradlew buildEnvironment` 输出 + CI 日志双向确认。
+
+---
+
+## R19｜气泡、问一句、菜单依赖 `dock.side`
+
+- **严重程度：** 高
+- **阶段：** Phase 4
+- **风险内容：** 新角色自由停在屏幕任意位置，三个面板仍按 `dock.side`（默认右）展开，可能越界或被遮挡。
+- **当前状态：** 等待实现
+- **证据：**
+  ```
+  PetOverlay.kt:1506  气泡     dock.side
+  PetOverlay.kt:1679  菜单     dock.side
+  PetOverlay.kt:1894  AskPlace.width(pet, dock.side, ...)
+  PetOverlay.kt:1896  AskPlace.beside(pet, dock.side, ...)
+  ```
+- **解决方案：** 新建"方向决策器"：输入角色窗口矩形、hitBox、安全区、面板测量尺寸、IME 高度；输出左/右/上/下候选及 clamp 后位置；优先空间充足、遮挡少、不压角色。旧包继续走 `dock.side`。
+- **验收方法：** 角色置于四角与中央，逐个验证气泡尾向、输入框展开方向、菜单扇形方向；含键盘弹出场景。
+
+---
+
+## R20｜APK / Artifact / SHA-256 完整性
+
+- **严重程度：** 中
+- **阶段：** Phase 5
+- **风险内容：** 把 Artifact ZIP digest 当作 APK SHA-256；或用旧 APK 冒充新构建。
+- **当前状态：** 已验证一次（人工）/ 未流程化
+- **证据：** 前次构建已记录 APK `5cc7098c…ea86`、ZIP `31c620a3…dac7`，二者不同——确认是两个不同对象。
+- **解决方案：** 每次交付都下载 APK、独立算 SHA-256、验 ZIP CRC、验签名、验证书指纹、真机安装升级。
+- **验收方法：** 阶段报告附完整校验命令与输出。
+
+---
+
+## R21｜本地工作区状态未知
+
+- **严重程度：** 中
+- **阶段：** 全程
+- **风险内容：** 远端状态被当作本地状态；未提交改动被覆盖。
+- **当前状态：** 已核实（本机）/ 未流程化
+- **证据：** 本次检查：`/root/work/base` 在 `feat/pet-p1-p7`，HEAD `1988ab5b`，`git status --short` 为空，ahead/behind `0/6`，无未推送、无未跟踪。
+- **解决方案：** 每个阶段开始前执行并记录 §1.1 的十条命令；发现改动先备份为 patch，不 reset / 不 clean。
+- **验收方法：** 阶段报告附带命令输出。
+
+---
+
+## R22｜多任务并发与展示优先级
+
+- **严重程度：** 中高
+- **阶段：** Phase 2 / 5
+- **风险内容：** 多会话同时运行，`PetState` 优先级（error > attention > working > …）在多任务下抖动；一个任务成功覆盖另一个失败。
+- **当前状态：** 等待实现
+- **证据：** `pet_mood.dart` 有 `petPriority` 排序，但**未针对多会话并发**建立测试。
+- **解决方案：** 明确"Error 优先于 Success"，"当前 focus 会话优先于后台会话"；Adapter 只读取既有优先级结果，不自行重排。
+- **验收方法：** 两会话并发（一成一败）下展示态稳定；切会话不闪烁。
+
+---
+
+## R23｜多宠物资源缓存乘数
+
+- **严重程度：** 中
+- **阶段：** Phase 1 / 5
+- **风险内容：** 用户安装多个新角色包，每包三布局，缓存总量按包数线性放大。
+- **当前状态：** 等待实现
+- **证据：** 现有 LRU 按单包预算设计，未考虑多包三布局。
+- **解决方案：** 全局预算 + 单包预算双层；非当前角色只留元数据不留 Bitmap；切换角色时主动释放弃用包。
+- **验收方法：** 安装 5 个包并轮换，Java/Native 内存不随切换次数增长。
+
+---
+
+## R24｜折叠屏 / 多显示器 / `displayId`
+
+- **严重程度：** 中
+- **阶段：** Phase 5
+- **风险内容：** 折叠态展开、外接显示器时坐标参考系变化，位置漂移或越界。
+- **当前状态：** 等待真机验证
+- **证据：** `PetPosition` 含 `displayId` 字段但**未参与重映射逻辑**。
+- **解决方案：** 至少保证单显示器安全 clamp；`displayId` 变化时按比例重映射，异常回中。
+- **验收方法：** 折叠屏展开/合拢、投屏切换各一次。
+
+---
+
+## R25｜动态字体与气泡布局
+
+- **严重程度：** 低中
+- **阶段：** Phase 4
+- **风险内容：** 系统字体放大后气泡/菜单尺寸变化，导致越界或压住角色。
+- **当前状态：** 等待实现
+- **证据：** `AskPlace.width()` 有 `ASK_MIN_DP` / `ASK_MAX_DP` 约束，未在大字体下验证。
+- **解决方案：** 面板按实测尺寸参与方向决策（与 R19 同一决策器）。
+- **验收方法：** 字体缩放 1.0 / 1.3 / 1.5 各测气泡与输入框。
+
+---
+
+## R26｜稳定视觉回归基线缺失
+
+- **严重程度：** 中高
+- **阶段：** Phase 1 / 5
+- **风险内容：** 没有 golden，视觉回归无法证明；用纯色测试图集冒充正式验收。
+- **当前状态：** 等待实现
+- **证据：** 仓库无 `test/pets/golden/`；CI 未跑 golden。
+- **解决方案：** 用**正式素材**生成三布局 golden；stable 渲染环境（固定字体、固定 DPR）；golden 纳入硬门槛。
+- **验收方法：** PR 改动导致像素变化时 CI 失败并可人工确认。
+
+---
+
+## R27｜Dart / Kotlin 协议解析不等价
+
+- **严重程度：** 高
+- **阶段：** Phase 0 / 1 / 4
+- **风险内容：** 同一份 `visual` JSON 在两端解析出不同几何，导致 Flutter 与 Overlay 显示不一致。
+
+| 分歧点 | Dart 默认行为 | Kotlin 默认行为 | 风险 |
+|---|---|---|---|
+| 数值类型 | `num.toDouble()` | `toDoubleOrNull()` | 字符串数字被静默接受 |
+| 取整 | 无 | `toInt()` 截断 | 320.7 → 320 vs 321 |
+| 未知 clip | `null` | `null` | 需一致降级 |
+| 缺 `anchor` | 继承顶层 | 继承顶层 | 需确认实现一致 |
+| `canvas` 缺失 | layout 不可用 | layout 不可用 | 需一致 |
+| clamp 时机 | 渲染前 | 渲染前 | 不得写回解析结果 |
+
+- **当前状态：** 等待实现
+- **证据：** 两端各自有测试，但**没有共用同一份 JSON fixture 做逐字段比对**。
+- **解决方案：**
+  1. 建立 `test/fixtures/pet_visual/*.json` 共享目录。
+  2. Dart 与 Kotlin 各自解析后输出规范化 JSON（字段名 + 数值），逐字节比对。
+  3. 数值一律 `double`，禁止 `toInt()` 截断；字符串数字必须拒绝。
+- **验收方法：** 至少 8 份 fixture（正常 / 缺字段 / 未知枚举 / 字符串数字 / NaN / 越界 / 空 layouts / schema 非 1），双端输出完全一致。
+
+---
+
+## 风险与阶段对应
+
+| Phase | 必须关闭或降级 | 不得带入下一阶段 |
+|---|---|---|
+| 0 | R08（需人工）、R13、R27 | R08 未解则 Phase 0 不启动 |
+| 1 | R14（初测）、R23（初测）、R26 | 无 golden 不得进 Phase 3 |
+| 2 | R01、R02、R04、R05、R06、R07、R22 | 无 clipToken 回传不得进 Phase 4 |
+| 3 | R10、R11 | CANCEL 用例失败不得进 Phase 4 |
+| 4 | R03、R09、R12、R15、R19、R25 | 面板方向错误不得进 Phase 5 |
+| 5 | R16、R17、R18、R20、R21、R24 | 任一未取证不得宣布交付 |
+| 6 | 回跑 R08 / R26 | — |
+
+---
+
+## 变更记录
+
+| 版本 | 日期 | 变更 |
+|---|---|---|
+| v1 | 2026-12-12 | R01–R16 初版（Phase -1） |
+| v2 | 2026-12-12 | 增补 R17–R21 |
+| v3 | 2026-12-13 | 按 06 号方案 §10 重排为 R01–R26，新增 R27；状态口径改为"证据驱动"，已解除 0 条 |
