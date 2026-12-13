@@ -119,39 +119,51 @@
 
 ---
 
-### E3｜动画播放器接口与 Token 生命周期
+### E3｜原生动画生命周期与 clipToken 机制（v3-final）
 
-**对应风险：** R02
+**对应风险：** R02、R28、R29、R30、R31
 
-**任务：**
+**裁决（与 `DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md` v3-final 一致）：**
 
-1. Kotlin `PetPlayer.setState()` 增加 `clipToken: String?` 参数，播放中的片段持有该 token。
-2. one-shot 播放到末帧时，通过 `PetOverlay` 的 listener 回调 Dart：
-   ```
-   dsh/pet_overlay → onClipDone { clipToken, runGeneration, kind: "done"|"cancelled" }
-   ```
-3. Dart 侧 `pet_overlay_bridge.dart` 接收并调用 `controller.endClip(token)`，内部用 `ClipTokenSequence.accepts(active, incoming)` 校验。
-4. **loop 片段不得触发 `done`**。
-5. 取消/替换时旧 token 立即失效，迟到的 `done` 被丢弃。
-6. 回调**只**更新视觉字段，不触碰 `PetState`。
-7. 现存的 600 ms `_tapTimer` 降级为兜底：仅在未收到 `onClipDone` 时使用。
+- **B1-a**：只建立机制，token 可空，本轮不新增生产调用事件。
+- **B2-a**：本轮只做原生阶段 1–3；Dart 阶段 4 挂起。
+- **B3**：无身份旧路径完全保持原有时序。
 
-**允许修改：**
-- `app/android/.../pet/FrameClock.kt`（`PetPlayer`）
-- `app/android/.../pet/PetOverlay.kt`（回调发送）
-- `app/android/.../pet/PetOverlayPlugin.kt`（如需注册反向通道）
-- `app/lib/pets/pet_presentation_controller.dart`
-- `app/lib/pets/pet_overlay_bridge.dart`
-- `app/lib/pets/overlay_channel.dart`
-- 对应测试
+**任务（E3-Native，本轮实施）：**
 
-**禁止修改：**
+1. `ActiveClip(clipToken, runGeneration)` 纯 Kotlin 身份对象；原生不生成 token，非法字段创建失败即视为无身份。
+2. `PetPlayer.react()` 增加可选 `ActiveClip?`；`setState()` 签名与语义不变。
+3. tokenized one-shot 到末帧返回 `Frame.pending`，宿主 `show()` 成功且窗口有效后调用 `confirmShown()`，才产生一次 `ClipEnd(NATURAL)`。
+4. `endReaction(): ClipEnd?` 返回取消事件；无身份返回 null，由调用方决定是否发送。
+5. `ClipFrameCoordinator` 统一 `tick()` / `drawStill()` 的显示、确认、补帧、重试与调度；show 失败 100 ms 重试、最多 2 秒，超限静默放弃。
+6. `startLoop()` 在 `looping == true` 且无有效回调时补一次调度，保证唯一 Choreographer 回调。
+7. 拖拽开始先 `endReaction()` 再 `react("drag")`；`removeWindows()` / detach 丢弃取消事件。
+8. `PetOverlayPlugin` 经 `dsh/pet_overlay` 发送 `onClipDone {clipToken, runGeneration, reason}`；仅 `ownsProducer(token)` 时发送。
+
+**任务（E3-Dart，本轮挂起）：**
+
+9. `onClipDone` 显式分发到专用 Stream，不进入 `_actions`；`runGeneration` 优先、`clipToken` 次之校验；只清理视觉字段，不修改 `PetState`。
+10. TIMEOUT 只由 Dart 本地定时器产生，不发送 MethodChannel 事件。
+
+**允许修改（本轮）：**
+- `app/android/.../pet/FrameClock.kt`、`FrameClockTest.kt`
+- `app/android/.../pet/PetOverlay.kt`
+- `app/android/.../pet/PetOverlayPlugin.kt`
+- 新增纯 Kotlin `ClipEnd.kt`、`ClipFrameCoordinator.kt`、`ClipEventForwarder.kt`
+- 对应 JVM 测试
+- E3 设计、工程范围、风险登记文档
+
+**禁止修改（本轮）：**
 - `PetState` / `PetMood` / `PetSignals`
 - `OverlayMachine` 的状态转移语义
+- `PetSprites.kt` / `PetView.kt`
+- Flutter 展示层及 Bridge（阶段 4 挂起）
+- 第二阶段正式素材与 Phase 0/1 Renderer
 
 **验收：**
-- 5 条竞态测试：Success 未播完即开新任务、旧 token 延迟到达、取消后旧回调、loop 不触发 done、快速连续 Tap。
-- 所有测试中 `PetState` 未被回调改动（断言对象引用不变）。
+- N1–N21（播放器）、N22–N28（协调器）全部通过；tokenless 时序测试语义不变。
+- 事件字段严格符合冻结协议；旧 Producer 无法向新 Engine 发送。
+- E3-Native 完成不宣布 E3 全链路完成；D11–D15 / X9–X12 明确标记未实施。
 
 ---
 

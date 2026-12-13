@@ -1,9 +1,9 @@
 # 桌宠模块风险登记表
 
-**版本：** v3（R01–R27）
+**版本：** v4（R01–R31）
 **日期：** 2026-12-13
 **适用基线：** `ui-chuan-shui@98fe46b8` + `feat/pet-p1-p7@1988ab5b`
-**编号规则：** 按 06 号方案 §10 保留 R01–R26 原始编号，新增 R27；**不采用** 05 号报告的重编号。
+**编号规则：** 按 06 号方案 §10 保留 R01–R26 原始编号，新增 R27；E3 实施前审计新增 R28–R31；**不采用** 05 号报告的重编号。
 
 > **条文说明：** R01–R26 的编号与主题按 06 号方案 §10 映射表对齐；条文表述为本次基于代码实测重建。若与 03 号 `DESKTOP_PET_RISK_REGISTER.md` 原文措辞不一致，以 03 号原文为准，编号以本表为准。
 
@@ -51,10 +51,10 @@
   - `pet_presentation_controller.dart` 的 `endTap(String token)` 已定义，但**唯一调用者是内部 600 ms `_tapTimer`**，不是真实播放结束通知。
   - Kotlin `PetPlayer`（在 `FrameClock.kt`）**无 token 参数**。
 - **解决方案：**
-  1. Kotlin `PetPlayer.setState()` 增加 `clipToken`，one-shot 末帧回调携带 token。
-  2. 回调经 `dsh/pet_overlay` 回传 Dart，Dart 用 `accepts(active, incoming)` 校验。
+  1. Kotlin `PetPlayer.react()` 增加可选 `ActiveClip(clipToken, runGeneration)`；**`setState()` 不增加 token**（主状态不产生结束事件）。
+  2. tokenized one-shot 末帧进入 pending，宿主确认显示后经 `dsh/pet_overlay` 回传 `onClipDone {clipToken, runGeneration, reason}`。
   3. 回调**只**更新视觉字段（`overlayClip`、`clipStartedAtMs`），不得触碰 `PetState`。
-  4. 600 ms timer 降级为"通知丢失"兜底，不得作为主路径。
+  4. 600 ms timer 只作为 Dart 本地 TIMEOUT 兜底，不得作为主路径，也不产生 `natural` 语义。
 - **验收方法：** T-Success-Interrupt（Success 未播完即开新任务）、T-Stale-Callback（旧 token 延迟到达）、T-Cancel（取消后旧回调到达）。
 - **限制：** 在 Kotlin 侧回调未接通前，本风险**不视为已缓解**。
 
@@ -90,7 +90,7 @@
 - **解决方案：**
   1. **不伪造** `taskId` / `attemptId`。
   2. 无 `running` 边时不产生新 generation，保持 0 或沿用原值。
-  3. 兜底由 `clipToken`、`presentationRevision`、`producerToken` 三层独立门控承担。
+  3. 兜底由 `presentationRevision`（乱序快照）、`clipToken`（片段实例）、`producerToken`（宿主所有权）三层独立门控承担；**`onClipDone` 不带 revision**。
   4. 若确需精确识别，向上游提 `attemptId` 需求——属冻结模块，须单独立项。
 - **验收方法：** T-NoRunningEdge（无 running 边不得虚构实例）；T-Retry（可观测的重试产生新 generation）。
 - **禁止：** 对外声称"同会话重试已彻底解决"。
@@ -415,13 +415,61 @@
 
 ---
 
+## R28｜末帧确认缺失导致停帧或重复结束
+
+- **严重程度：** 高
+- **阶段：** Phase 2（E3-Native 阶段 1）
+- **风险内容：** one-shot 到末帧后直接清除或直接上报，无法区分"已显示末帧"与"尚未显示"；重试/补帧时可能重复发送 NATURAL。
+- **当前状态：** E3-Native 阶段 1 已实现，待阶段测试证据归档
+- **证据：** `FrameClock.kt` 原实现 `reaction = null` 无外部信号；`Frame` 无 pending 字段。
+- **解决方案：** `Frame.pending` + `confirmShown()` 六条件校验；确认后清除身份，同一实例再次确认返回 null。
+- **验收方法：** N1–N3、N10–N15、N23 全部通过。
+
+---
+
+## R29｜show 失败无回调导致角色永久停在末帧
+
+- **严重程度：** 高
+- **阶段：** Phase 2（E3-Native 阶段 2）
+- **风险内容：** `PetSprites.Loaded.request()` 在 sheet 已缓存或解码失败时不保证回调，pending 帧 show 失败后无人再调度。
+- **当前状态：** E3-Native 阶段 2 已实现，待阶段测试证据归档
+- **证据：** `PetSprites.kt:65-82` 的提前 return；`PetOverlay.tick()` 失败分支仅依赖 `request` 回调。
+- **解决方案：** 协调器自行 100 ms 间隔重试，最多 2 秒；超限静默放弃 pending、恢复 primary、写诊断，不伪造任何结束事件。
+- **验收方法：** N24、N25 通过；失败路径无 `ClipEnd`。
+
+---
+
+## R30｜旧 Producer / 销毁路径污染结束事件
+
+- **严重程度：** 高
+- **阶段：** Phase 2/3（E3-Native 阶段 2–3）
+- **风险内容：** 旧 Engine 的回调可能把事件送进新 Engine；`removeWindows()` 调用 `endReaction()` 可能把销毁误报成用户取消。
+- **当前状态：** E3-Native 阶段 2/3 已实现，待阶段测试证据归档
+- **证据：** `PetOverlayPlugin.kt` 现有 `onStatus`/`call` 有 producer 门控，但无 `onClipDone`；`PetOverlay.removeWindows()` 丢弃返回值。
+- **解决方案：** `onClipDone` 先查 `ownsProducer(token)`；销毁/Detach 路径明确丢弃 `ClipEnd`；协调器 tick 前校验 ticket。
+- **验收方法：** N26、N27 与事件转发组件测试通过；销毁路径零事件。
+
+---
+
+## R31｜E3-Dart 未接入导致全链路未闭环
+
+- **严重程度：** 高
+- **阶段：** Phase 2/4
+- **风险内容：** 当前基线无 `PetPresentationController` / `ClipTokenSequence` / `runGeneration`；原生机制完成后若被表述为"已闭环"，会掩盖 Dart 接收端缺失。
+- **当前状态：** **未解除（阶段 4 挂起）**
+- **证据：** 基线 `app/lib/pets/` 无上述符号；`overlay_channel.dart` 无 `onClipDone` 分支。
+- **解决方案：** 阶段 4 恢复时必须：唯一 token 生产者、权威 runGeneration、复用正式快照通道、不 cherry-pick 整个 `feat/pet-p1-p7`、不新建第二套播放命令、专用事件 Stream、不修改 `PetState`。
+- **验收方法：** D11–D15、X9–X12 通过前不得宣布 E3 全链路完成。
+
+---
+
 ## 风险与阶段对应
 
 | Phase | 必须关闭或降级 | 不得带入下一阶段 |
 |---|---|---|
 | 0 | R08（需人工）、R13、R27 | R08 未解则 Phase 0 不启动 |
 | 1 | R14（初测）、R23（初测）、R26 | 无 golden 不得进 Phase 3 |
-| 2 | R01、R02、R04、R05、R06、R07、R22 | 无 clipToken 回传不得进 Phase 4 |
+| 2 | R01、R02、R04、R05、R06、R07、R22、R28、R29、R30 | 无 clipToken 回传不得进 Phase 4；E3-Dart（R31）未接不宣布全链路完成 |
 | 3 | R10、R11 | CANCEL 用例失败不得进 Phase 4 |
 | 4 | R03、R09、R12、R15、R19、R25 | 面板方向错误不得进 Phase 5 |
 | 5 | R16、R17、R18、R20、R21、R24 | 任一未取证不得宣布交付 |
@@ -436,3 +484,4 @@
 | v1 | 2026-12-12 | R01–R16 初版（Phase -1） |
 | v2 | 2026-12-12 | 增补 R17–R21 |
 | v3 | 2026-12-13 | 按 06 号方案 §10 重排为 R01–R26，新增 R27；状态口径改为"证据驱动"，已解除 0 条 |
+| v4 | 2026-12-13 | E3 v3-final 定稿：新增 R28–R31（末帧确认、show 失败、Producer 污染、E3-Dart 未闭环） |

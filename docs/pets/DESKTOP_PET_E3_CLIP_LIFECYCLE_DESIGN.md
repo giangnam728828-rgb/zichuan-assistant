@@ -1,358 +1,477 @@
-# E3 设计说明：动画片段生命周期与 clipToken 闭环
+# E3 设计说明：原生动画生命周期与 clipToken 闭环（v3-final）
 
-**状态：** 设计待审。**本轮不写实现代码。**
-**范围：** `PetPlayer`（`FrameClock.kt`）、`PetOverlay` 帧循环、`PetOverlayPlugin` 反向通道、`pet_presentation_controller.dart`
-**依据：** `DESKTOP_PET_ENGINEERING_SCOPE.md` §E3；06 号方案 §5.3
+**状态：** **v3-final / 已冻结**（2026-12-13）。协议与边界以本文为准，实施期间不得再引入第二套协议。
+**范围：** `PetPlayer`（`FrameClock.kt`）、`PetOverlay` 帧循环、`PetOverlayPlugin` 反向通道、纯 Kotlin 协调器与事件转发组件。
+**依据：** `DESKTOP_PET_ENGINEERING_SCOPE.md` §E3；06 号方案 §5.3；E3 实施前定向证据审计（2026-12-13）。
 **禁令：** 不把 600 ms 定时器改名或包装成"播放结束"。结束必须由实际播放生命周期产生。
 
----
-
-## 0. 起点：现有播放器没有"结束"这个概念
-
-`PetPlayer`（`FrameClock.kt`）当前的能力边界：
-
-```kotlin
-fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long)
-fun react(anim: PetAnimation, loop: Boolean, now: Long)
-fun endReaction()
-fun frame(now: Long): Frame?
-```
-
-三个事实决定了设计方向：
-
-1. **`frame()` 在 one-shot 结束时静默丢弃**：
-   ```kotlin
-   reaction?.let { r ->
-       val e = now - reactionStart
-       if (reactionLoops || e < r.totalMs) { ... return ... }
-       reaction = null          // ← 结束在这里发生，没有任何外部可见信号
-   }
-   ```
-2. **主状态动画永不自然结束**：非 calm 分支设 `playUntil = Long.MAX_VALUE`，`primary` 只会被下一次 `setState` 替换。所以 `success` / `error` 的"结束"是业务状态变化，不是帧播完。
-3. **没有任何 token 字段**，`Frame` 只有 `(anim, index, nextInMs)`。
-
-因此 E3 不是"给现有回调加个参数"，而是**给播放器补一个它从来没有过的输出通道**。
+> **交付范围拆分（全文有效）**
+>
+> - **E3-Native**：本轮实施。阶段 1–3，建立播放器身份、末帧确认、宿主协调与事件转发机制。
+> - **E3-Dart**：本轮**挂起**。当前批准基线不存在 `PetPresentationController` / `ClipTokenSequence` / `runGeneration` / `presentationRevision`，不得自行创造临时状态机补齐。
+>
+> **E3-Native 完成 ≠ E3 全链路完成。** 全链路闭环必须等 E3-Dart 恢复并验收。
 
 ---
 
-## 1. clipToken：唯一性、生成者、所有权
+## 0. 最终实施裁决
+
+| 编号 | 裁决 | 含义 |
+|---|---|---|
+| **B1-a** | 只建立机制，token 可空 | 原生不生成 token；本轮不新增任何生产调用的事件 |
+| **B2-a** | 原生阶段 1–3 先做，Dart 阶段 4 挂起 | 原生可独立验收，Dart 等待正式展示层进入批准基线 |
+| **B3** | 无 token 的旧路径完全保持原有时序 | 以"是否存在有效 ActiveClip"分流，不以 `visual` 是否存在分流 |
+
+本轮**不是** P1–P7 整体移植，**不是**新桌宠视觉接线，**不修改** 06 号方案的阶段顺序。
+
+**本轮实际目标：** 在不改变现有用户可见行为、不创建新 Dart 展示层的前提下，建立一套能够准确识别动画实例、检测播放完成、确认实际末帧显示、处理取消、保护旧回调，并可被 JVM 测试覆盖的原生生命周期机制。
+
+---
+
+## 1. 身份模型：`ActiveClip`
 
 ### 1.1 定义
 
-| 项 | 决定 |
-|---|---|
-| 生成者 | **Dart** `ClipTokenSequence.next()`（已存在于 `pet_presentation.dart`） |
-| 格式 | `"<producerId>-<revision>-<clipName>-<n>"`，`n` 单调递增 |
-| 唯一性来源 | 同 producer 内由 `n` 保证；跨 producer 由 `producerId` 前缀保证 |
-| 所有权 | Dart 生成、Dart 判定；**原生只存储与回传，不生成、不比较大小、不推断新旧** |
-| 生存期 | 从 Dart 决定播这个片段起，到该片段结束/被替换/被取消 |
-
-### 1.2 为什么原生不能自己生成
-
-原生不知道 `overlayClip` 对应的是哪次展示决策。同一个 `tap` 动画可能来自两次不同的 Tap，间隔 200 ms。若由原生按 `anim.name + now` 生成，两次会得到不同的 token，但 Dart 无法把它们与自己的展示状态对应起来。
-
-**原生只做一件事：把收到的字符串原样带着走，结束时原样吐回来。**
-
----
-
-## 2. PetPlayer 如何绑定当前播放实例
-
-### 2.1 新增字段（共 2 个）
-
 ```kotlin
-private var clipToken: String? = null       // 主状态片段
-private var reactionToken: String? = null   // 叠加片段（tap / success / error / sparkle）
-```
-
-**为什么是两个而不是一个**：主状态和 react 可以同时存在（拖拽时 idle 仍在底下，drag 姿势叠在上面）。用同一个字段会在 `endReaction()` 时把主状态的 token 也清掉。
-
-### 2.2 绑定规则
-
-```kotlin
-fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long, token: String? = null) {
-    if (token != clipToken) {
-        // A different instance: the old one stops existing here, not later.
-        playStart = now
-        playUntil = Long.MAX_VALUE
+class ActiveClip private constructor(
+    val clipToken: String,
+    val runGeneration: Long,
+) {
+    companion object {
+        fun of(clipToken: String?, runGeneration: Long): ActiveClip? =
+            if (clipToken.isNullOrEmpty() || runGeneration <= 0) null
+            else ActiveClip(clipToken, runGeneration)
     }
-    clipToken = token
-    ...
-}
-
-fun react(anim: PetAnimation, loop: Boolean, now: Long, token: String? = null) {
-    reaction = anim
-    reactionStart = now
-    reactionLoops = loop
-    reactionToken = token      // replaces whatever was there; the old instance is gone
 }
 ```
 
-**关键点**：`react()` 一旦被调用，旧 `reactionToken` 立即被覆盖。不存在"两个 reaction 同时有效"的状态。
+| 规则 | 决定 |
+|---|---|
+| 生成者 | **Dart**（未来正式展示层） |
+| 原生职责 | 只保存、比较、原样回传 |
+| token 非空 | 空串 / null 一律视为无身份 |
+| generation | 必须 `> 0`；0 或负数视为无身份 |
+| 创建失败 | 返回 null，走无身份兼容路径；不抛异常、不降级成随机值 |
+| 身份比较 | `clipToken` 与 `runGeneration` **同时相等**才算同一实例 |
+| 禁止 | 原生生成 token；用时间戳、随机数、动画名伪造身份；比较 token 大小推断新旧 |
 
-`token == null` 是合法值，表示**旧包路径**（见 §7）。
+### 1.2 为什么不是 `reactionToken` 字符串
+
+旧稿（v2）在主状态和 reaction 上各放一个 `String?`。这有三个问题：
+
+1. 把"哪个动画实例"压缩成一个字符串，generation 变化无法表达；
+2. 主状态本来就不产生结束事件，主状态 token 没有任何消费者；
+3. 字符串比较无法区分"同一 token、不同运行代次"。
+
+v3 只保留 **reaction 上的 `ActiveClip?`**。主状态不带身份。
 
 ---
 
-## 3. 正常播放结束时如何通知 Controller
+## 2. 主状态与 reaction 分离
 
-### 3.1 让 `frame()` 把结束作为返回值带出来
-
-```kotlin
-data class Frame(
-    val anim: PetAnimation,
-    val index: Int,
-    val nextInMs: Long?,
-    /** Non-null on the single frame where a clip finished or was cancelled. */
-    val ended: ClipEnd? = null,
-)
-
-data class ClipEnd(val token: String, val reason: ClipEndReason)
-
-enum class ClipEndReason { NATURAL, CANCELLED }
-```
-
-`frame()` 在原来 `reaction = null` 的位置改为：
-
-```kotlin
-val token = reactionToken
-reaction = null
-reactionToken = null
-... return Frame(prevAnim, prevIndex, null, token?.let { ClipEnd(it, NATURAL) })
-```
-
-### 3.2 为什么用返回值而不是 listener
-
-| 方案 | 可测性 | 副作用 | 判定 |
+| 对象 | 是否参与自然结束 | 身份 | 原因 |
 |---|---|---|---|
-| `frame()` 返回 `ended` | 纯 JVM 测试直接断言返回值 | 无（已有状态推进不变） | **采用** |
-| 构造器注入 `(ClipEnd) -> Unit` | 测试要 mock/收集，且回调在 `frame()` 内部触发，顺序难断言 | 查询函数里藏回调 | 拒绝 |
-| 全局 event bus | 测试要清理订阅，宿主切换易漏 | 隐式依赖 | 拒绝 |
+| 主状态 `primary`（含 bonus、calm pool） | **否** | 无 | `playUntil = Long.MAX_VALUE`，只被下一次 `setState` 替换；Success / Error 的结束是业务状态变化 |
+| reaction（tap / drag / poke） | **是**（仅 one-shot 且带身份） | `ActiveClip?` | 有明确 `totalMs`，可确认末帧 |
 
-`frame()` 本来就是"时间 → 画面"的函数，结束是这次查询结果的一部分，不是外部通知。
+因此：
 
-### 3.3 上报链路
-
-```
-PetOverlay 帧循环
-  → val f = player.frame(now)
-  → if (f.ended != null) plugin.reportClipEnd(f.ended, runGeneration)
-
-PetOverlayPlugin
-  → channel.invokeMethod("onClipDone", {clipToken, runGeneration, reason})
-
-Dart PetOverlayChannel
-  → _listen() 分发 "onClipDone"
-  → controller.endClip(token, reason, runGeneration)
-```
-
-`PetOverlayChannel` 已具备反向 method 通道（`_listen()` + `setActionHandler`），**复用同一条 `dsh/pet_overlay`，不新建 channel**。
-
-### 3.4 只报 reaction，不报主状态
-
-主状态动画（`primary`）的 `playUntil = MAX_VALUE`，永不自然结束。这是**刻意的**：
-
-- `success` 何时结束，由业务状态从 `success` 迁走决定（Adapter 的 `displaySinceMs` 窗口），不由帧数决定。
-- `error` 的持续由 `unseen[failed]` 决定（R06），**绝不允许**动画结束把它清掉。
-
-所以 `ended` 只可能来自 `reaction` 或 calm pool item（后者不带 token，见 §7）。
+- `PetPlayer.setState()` **保持现有签名与语义**，不增加 token 参数。
+- `PetPlayer.react()` 增加可选 `clip: ActiveClip? = null`。
+- 只有带有效身份的 one-shot reaction 进入 pending / confirm 生命周期。
+- `endReaction()` 可以返回取消事件，**由调用方决定是否发送**。
+- 动画末帧回调**不得**改变任务状态（`PetState` / `PetMood` / `PetSignals` 全部不触碰）。
 
 ---
 
-## 4. 取消、切换、宿主切换、销毁
+## 3. 外部事件协议（冻结）
 
-| 场景 | 原生动作 | 是否产生 `ClipEnd` | 理由 |
-|---|---|---|---|
-| 用户再次 Tap | `react(newAnim, token: B)` | 否（A 被静默替换） | Dart 已生成 B，A 的展示价值已结束；上报 A 会让 Dart 误以为"上一片段正常播完" |
-| 主动取消（拖拽打断 Tap） | `endReaction()` → 返回 `ClipEnd(A, CANCELLED)?` | **是，但由调用方决定是否上报** | 取消是事实，Dart 需要清理 overlay 视觉 |
-| 切换状态（working → idle） | `setState(..., token: C)` | 否 | 主状态迁移由 Dart 驱动，Dart 已经知道 |
-| 切换宿主（App ↔ Overlay） | `PetPlayer` 随窗口销毁 | **否** | 新宿主必须重新接收快照（§5.3），补播是被禁止的 |
-| Overlay 销毁 / Service 重建 | 同上 | 否 | 同上 |
-| `still`（系统关闭动画） | `frame()` 返回首帧，不推进 | 不自然结束 | 没有播放就没有结束；Dart 侧靠各自超时兜底 |
+统一使用现有 MethodChannel：`dsh/pet_overlay`。
 
-**`endReaction()` 的签名变更**：
+**方法：** `onClipDone`
 
-```kotlin
-// before
-fun endReaction()
-// after
-fun endReaction(): ClipEnd?     // null when nothing was playing or the clip had no token
-```
+**载荷：**
 
-调用方（`PetOverlay` 的取消路径）拿到非空值时**才**上报，避免旧包产生噪音。
-
----
-
-## 5. 旧实例的延迟回调如何防止结束新实例
-
-三层，缺一不可。
-
-### 5.1 原生：token 快照在事件生成时冻结
-
-`ClipEnd.token` 是**结束发生那一刻**从 `reactionToken` 读出的值，随即字段置空。不存在"结束时再读当前 token"的窗口——那次读取已经被冻结在事件对象里。
-
-### 5.2 Dart：`runGeneration` 先于 `clipToken`
-
-```dart
-void endClip(String token, ClipEndReason reason, int runGeneration) {
-  if (runGeneration != state.runGeneration) return;   // 旧任务的回调，整条丢弃
-  if (!ClipTokenSequence.accepts(state.clipToken, token)) return;  // 旧片段
-  ...
+```json
+{
+  "clipToken": "non-empty-string",
+  "runGeneration": 123,
+  "reason": "natural"
 }
 ```
 
-**顺序不可交换**：`runGeneration` 不同时，说明这是上一个任务执行实例的残留，连比较 token 都没有意义。
+| 字段 | 约束 |
+|---|---|
+| `clipToken` | 非空字符串 |
+| `runGeneration` | 正整数（`Long`，JS 安全范围内由 Dart 保证） |
+| `reason` | 仅 `natural` / `cancelled` |
 
-### 5.3 宿主：producer 交给现有门控
+**不合法事件整体丢弃**，不发送半成品。
 
-`onClipDone` 是原生→Dart，方向与 `push` 相反，因此 `PresentationGate` 不适用。防护靠两点：
+明确禁止：
 
-1. Old Engine 的 `MethodChannel` 已随 Engine detach 销毁，回调没有接收方。
-2. 新宿主 attach 后，Dart 侧 `pet_overlay_bridge` 会重置 `_last` 并等待完整快照（现有逻辑）。任何在快照到达前抵达的 `onClipDone` 都因 `runGeneration` 不匹配被丢。
+- 不发送 `TIMEOUT`（未来只由 Dart 本地定时器产生）；
+- 不发送 `presentationRevision`（它管快照新旧，不管片段结束）；
+- 不增加第二条 MethodChannel；
+- `producerToken` 继续只属于原生插件，不能放进业务事件替代 `clipToken`；
+- 不使用 revision 代替 token，也不增加重复的 revision 校验。
 
 ---
 
-## 6. runGeneration 与 clipToken 的职责边界
+## 4. 两套时序（分流条件 = 是否存在有效 `ActiveClip`）
 
-| 维度 | `runGeneration` | `clipToken` |
+### 4.1 tokenized one-shot（新路径）
+
+| 时刻 | `frame()` 返回 | 副作用 |
 |---|---|---|
-| 回答的问题 | "这是同一次任务执行吗" | "这是同一个动画片段吗" |
-| 生成者 | Dart Adapter（`hash(host\|session\|runStartedAt)`） | Dart `ClipTokenSequence` |
-| 变化时机 | 观察到新的 `running` 边 | 每次开始/替换/取消片段 |
-| 典型寿命 | 秒 ~ 分钟 | 100 ms ~ 3 s |
-| 原生是否理解 | **不理解**，只回传 | **不理解**，只回传 |
-| 能防住 | 旧任务的业务语义回调 | 旧片段的视觉回调 |
-| 防不住 | 同会话无间隙重试（R04 已知限制） | 跨任务（需 runGeneration 先拦） |
+| `elapsed < totalMs` | 正常帧，`pending = null` | 无 |
+| `elapsed >= totalMs` | **末帧**，`pending = clip`，`nextInMs = null` | reaction **保留**，等待宿主确认 |
+| 宿主 `show()` 成功且 ticket 有效 → `confirmShown()` | 返回 `ClipEnd(clip, NATURAL)` | reaction 清除，身份立即失效 |
+| 再次 `confirmShown()` | `null` | 无事件 |
+| `endReaction()` | 返回 `ClipEnd(clip, CANCELLED)` | reaction 清除 |
+| `react()` 新实例 | 旧身份立即失效，**不产生事件** | 替换 |
+| `loop = true` | 永不 pending、永不自然结束 | — |
+| `still = true` | 首帧，`pending = null` | elapsed 冻结（见 §6） |
 
-**判定顺序固定为 `runGeneration` → `clipToken`。** 两者都通过，回调才生效。
+**`frame()` 本身绝不产生 `NATURAL` 事件。** pending 只是"末帧已交给宿主，尚未确认呈现"。
+
+### 4.2 tokenless（旧路径，逐字节保持现状）
+
+| 时刻 | `frame()` 返回 | 副作用 |
+|---|---|---|
+| `elapsed < totalMs` | 正常帧 | 无 |
+| `elapsed >= totalMs` | **同一次调用**直接返回 primary 基础帧 | reaction 立即清除 |
+| `endReaction()` | 返回 `null` | 清除 |
+| `still = true` | 现有时序不变（时间继续走，到点清除） | 无 pending、无 `ClipEnd` |
+
+旧路径不得产生 pending / ClipEnd / `onClipDone`，也不得改变既有帧时序测试的预期。
 
 ---
 
-## 7. 旧 `PetAnimation` 路径如何保持兼容
-
-### 7.1 分流点在 `retarget()` 与 `react()`
-
-| 包类型 | `setState` token | `react` token | `frame().ended` |
-|---|---|---|---|
-| 无 `visual`（旧包） | `null` | `null` | **永远 `null`** |
-| 有 `visual`（新包） | 真实 token | 真实 token | 结束时非空 |
-
-`ClipEnd` 只在 `token != null` 时构造：
+## 5. `confirmShown()` 的六个前置条件
 
 ```kotlin
-val token = reactionToken
-...
-val ended = token?.let { ClipEnd(it, NATURAL) }
+fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd?
 ```
 
-旧包的 `reaction` 结束时 `token == null`，`ended` 为 null，**行为与今天完全一致**：不上报、不改变任何状态。
+只有**同时**满足以下条件才允许确认：
 
-### 7.2 calm pool 不分配 token
+1. 当前 reaction 仍存在；
+2. reaction 的 `ActiveClip` 与 `clip` 完全相等（token + generation）；
+3. `anim` 与当前 reaction 是**同一对象**（`===`，不是结构相等）；
+4. `index` 确实是该动画的 `frames.lastIndex`；
+5. 该实例尚未确认或取消（确认后 reaction 已清除，天然满足）；
+6. 当前不在 `still`（`still` 期间显示的可能是首帧，不能把"显示成功"当成末帧已呈现）。
 
-`IdleRhythm` 挑的待机动作是原生自发的（每 8–15 s），Dart 从未要求播它。给它 token 会让 Dart 收到一堆与展示状态无关的 `onClipDone`。**保持无 token。**
+确认成功：
 
-### 7.3 旧包的 `payload` 不变
+1. 清除当前 tokenized reaction；
+2. 生成一次 `ClipEnd(NATURAL)`；
+3. 返回事件；
+4. 后续确认同一实例返回 `null`。
 
-`push` 的旧字段（`state`、`tier`、`active`…）语义不动。新增的 `presentation.clipToken` 是可选的；缺省时原生按旧路径处理。
+确认失败：**不产生事件，不改变 reaction 状态**。宿主可继续按自己的重试策略处理。
 
----
-
-## 8. 测试矩阵
-
-### 8.1 原生（纯 JVM，不需要设备）
-
-| # | 场景 | 断言 |
-|---|---|---|
-| N1 | `react(loop=false, token=A)`，推到 `totalMs` | 恰有一帧 `ended = ClipEnd(A, NATURAL)` |
-| N2 | 结束后继续 `frame()` | `ended` 恒为 null（不重复） |
-| N3 | `react(A)` → `endReaction()` | 返回 `ClipEnd(A, CANCELLED)`（若有 token） |
-| N4 | `react(A)` 中途 `react(B)` | 之后永远不出现 A；B 结束时只报 B |
-| N5 | 取消与自然结束竞争：在 `totalMs - 1` 处取消 | 只出一个事件，且是 CANCELLED |
-| N6 | `react(loop=true, token=A)`，推进 10 个周期 | `ended` 恒为 null（循环不算结束） |
-| N7 | `react(token=null)`（旧包） | `ended` 恒为 null |
-| N8 | `still = true` | 不推进，不产生 `ended` |
-| N9 | `setState` 换主状态 | 不产生 `ended`（主状态不结束） |
-
-### 8.2 Dart
-
-| # | 场景 | 断言 |
-|---|---|---|
-| D1 | `endClip(旧token)` | 无操作；`clipToken` 不变 |
-| D2 | `endClip(当前token)` | 视觉字段更新；`PetState` 引用不变 |
-| D3 | `endClip(runGeneration=旧)` | 整条丢弃，即使 token 是当前的 |
-| D4 | loop 片段的 `onClipDone` | 被 `ClipTokenSequence` 拒绝（loop 不该发） |
-| D5 | 同一 token 连发两次 `onClipDone` | 第二次被拒（`accepts` 取反后置空） |
-
-### 8.3 跨端
-
-| # | 场景 | 断言 |
-|---|---|---|
-| X1 | 原生 `ended` 序列 → Dart handler | 只有与当前 token 匹配的那条生效 |
-| X2 | 旧包全链路 | Dart 收不到任何 `onClipDone` |
+> 宿主有效性（窗口 ticket）由协调器在调用 `confirmShown()` 之前检查；播放器不认识 Android 窗口，不承担宿主判断。
 
 ---
 
-## 9. 明确不做的事
+## 6. `still` 生命周期
 
-1. **不改 `FrameClock.frameAt/nextBoundary/nextChange` 的算法**。它们是纯时间函数，与 token 无关。
-2. **不改 `PetPlayer` 的 calm/bonus/still 行为**。只在 `setState`/`react` 加一个可选参数。
-3. **不新增 channel**。复用 `dsh/pet_overlay`。
-4. **不让主状态 one-shot 化**。`success`/`error` 的结束仍由业务状态决定。
-5. **不用定时器推断结束**。Dart 侧 600 ms `_tapTimer` 保持现状，仅作"通知丢失"兜底，且**不产生** `NATURAL` 语义——它只会调用 `endClip` 且带 `reason: timeout`，与真实结束区分开。
-6. **不改 `OverlayMachine` 的状态转移**。
+仅对 **tokenized reaction** 生效：
+
+| 阶段 | 行为 |
+|---|---|
+| 进入 still | 冻结当前 elapsed（记录冻结起点） |
+| still 期间 | 返回 reaction 首帧，`pending = null`，**不因时间经过而自然结束** |
+| still 期间再次 `frame()` | 不重复冻结，不推进 |
+| 退出 still | 恢复冻结前的 elapsed，不产生时间跳跃 |
+| pending 后进入 still | 已有 pending 不得被确认；`confirmShown()` 在 still 中一律返回 `null` |
+| 退出 still 后 | 重新推进到末帧，再次交给宿主确认 |
+
+无身份旧路径**不改变**当前 still 行为（包括"到点后清除"）。
 
 ---
 
-## 10. 与 600 ms 定时器的关系（重点澄清）
+## 7. 宿主协调器（`ClipFrameCoordinator`）
 
-当前 `pet_presentation_controller.dart`：
+### 7.1 为什么必须抽出
 
-```dart
-_tapTimer = Timer(const Duration(milliseconds: 600), () { ... });
+`PetOverlay` 是 Android 进程级单例，依赖 `Choreographer` / `WindowManager` / `Handler` / `View` / `MethodChannel`，无法直接 JVM 测试。协调器必须不依赖这些 API，并接受可注入的：
+
+- 播放器；
+- 帧显示结果（`show`）；
+- 宿主有效性判断（窗口 ticket）；
+- 结束事件接收器；
+- 后续帧调度接口；
+- 时钟与诊断输出。
+
+`PetOverlay` 只提供真实依赖，**不得复制一套逻辑**。
+
+### 7.2 统一 `tick()` 与 `drawStill()`
+
+两个入口必须走同一个渲染流程：
+
+1. 取 `Frame`；
+2. `show(anim, index)`；
+3. show 成功后检查窗口 ticket；
+4. 对 `pending` 调用 `confirmShown()`；
+5. 若返回 `ClipEnd`，交给事件接收器；
+6. **立即补取并显示下一张基础状态帧**；
+7. 按 `nextInMs` 调度下一帧（`drawStill` 不调度）。
+
+第 6 步不可省略：pending 帧的 `nextInMs = null`，不补帧会让 tick 永久停在 reaction 末帧。补帧只允许一次（基础状态永不产生 pending），不得递归。
+
+### 7.3 show 失败与有限重试（G2）
+
+`PetSprites.Loaded.request()` 在 sheet 已缓存、解码失败等情况下**不保证回调**。本轮不改 `PetSprites.kt`。
+
+对 pending 帧：
+
+- show 失败 → **不确认、不发 NATURAL**；
+- 不丢弃 pending 后停止调度；
+- 宿主自行安排有限次重试，不依赖 sheet request 回调；
+- 同一 pending 实例只触发一次 sheet 请求，避免无限重复请求；
+- 初始策略：**100 ms 间隔，最多 2 秒**（`PENDING_RETRY_MS = 100`，`PENDING_RETRY_LIMIT = 20`）；
+- 达到上限：静默放弃该 reaction，恢复 primary，写入诊断；
+- **不伪造 NATURAL 或 CANCELLED**；
+- 失败处理不得让角色永久停在末帧。
+
+重试计数由纯 Kotlin 测试锁定。
+
+### 7.4 `startLoop()` 恢复（G3）
+
+必须区分四种状态：
+
+| 状态 | 行为 |
+|---|---|
+| 已有有效帧回调 | 不重复注册 |
+| `looping == true` 但 `frame == null` | 立即补一次调度 |
+| still 刚刚解除 | 恢复调度（`player.still` 已更新） |
+| 宿主已销毁 | 不调度 |
+
+恢复时只允许存在一个有效 Choreographer 回调。不得借此重写无关 Overlay 调度。
+
+### 7.5 拖拽取消（G5）
+
+拖拽开始当前直接 `react("drag", loop = true)` 覆盖旧 reaction。v3 固定顺序：
+
+```
+endReaction() → 得到旧身份的 CANCELLED（无身份为 null）
+             → 调用方决定是否发送
+             → 再开始 drag reaction
 ```
 
-它是**Dart 单方面猜的时长**。它不知道：
+### 7.6 CANCELLED 矩阵
 
-- 原生是否真的开始播（可能窗口被遮挡、`still` 开启、状态在这一帧被替换）
-- 实际播放起点（`react()` 调用时刻 vs Dart 发消息时刻，中间有 IPC 延迟）
-- 是否被 `bonus` 替换
+| 场景 | 行为 |
+|---|---|
+| 拖拽开始，打断已有 reaction | 取消旧实例；有身份则上报 CANCELLED |
+| 拖拽结束 | 取消拖拽 reaction；有身份才上报 |
+| 拖拽取消 | 取消拖拽 reaction；有身份才上报 |
+| 再次点击，替换旧 reaction | 旧实例静默失效，不上报 |
+| 主状态切换 | 不主动取消 reaction，保持原有语义 |
+| `removeWindows()` / 窗口销毁 | 静默清理，**即使 `endReaction()` 返回 ClipEnd 也明确丢弃**，不得误报为用户取消 |
+| Engine detach | 静默清理，不发事件 |
+| Engine attach / 宿主切换 | 不补播旧片段，不发事件 |
+| Service 生命周期事件 | 不凭空产生结束事件 |
 
-**因此它不能是 `NATURAL` 的来源。** 改造后：
+---
 
-| 来源 | 语义 | 用途 |
+## 8. 事件转发与 Producer 所有权
+
+### 8.1 Listener
+
+`PetOverlay.Listener` 增加：
+
+```kotlin
+fun onClipDone(event: Map<String, Any?>)
+```
+
+不修改既有 `onStatus` / `onOpenSettings` / `call`。
+
+### 8.2 发送门控
+
+只有满足 `PetOverlay.ownsProducer(token)` 时才允许发送。旧 Engine 的 producer token 失效后，回调即使还在，也不得污染新 Engine。
+
+### 8.3 Channel
+
+复用 `dsh/pet_overlay`，发送 `onClipDone`。不创建新 Channel。
+
+### 8.4 失败处理
+
+单向通知：发送失败**不得**反向改变播放器或业务状态，不得重播动画，不得产生第二次 NATURAL。
+
+以下情况写诊断：
+
+- 无有效 Engine；
+- Producer 不再拥有权限；
+- Dart 未实现事件处理器（`notImplemented`）；
+- MethodChannel 发送异常。
+
+### 8.5 当前生产行为
+
+当前所有生产调用都不传 `ActiveClip`，因此阶段 3 完成后：
+
+- 插件具备事件转发接口；
+- 原生测试可用带身份的模拟实例验证；
+- 真实生产中**不会新增** `onClipDone` 事件；
+- 没有新的用户可见动画行为。
+
+这是有意的兼容策略（B1-a），不是漏接线。
+
+---
+
+## 9. 旧包兼容
+
+| 包类型 | `react` 身份 | `frame().pending` | 结束事件 |
+|---|---|---|---|
+| 旧包 / 当前生产 | `null` | 永远 `null` | 永远不产生 |
+| 未来带身份的调用 | `ActiveClip` | 末帧非空 | 确认后一次 |
+
+- 分流条件是**有效身份**，不是 `visual` 字段是否存在；
+- 旧包 `reaction` 到点后**同一次 `frame()` 返回 primary**，行为与今天完全一致；
+- calm pool 不分配 token（原生自发，Dart 从未要求）；
+- `push` 旧字段语义不动；
+- 不要求旧包承担新生命周期风险。
+
+---
+
+## 10. G1–G10 处理方案
+
+编号沿用 E3 实施前定向证据审计（2026-12-13）。
+
+| # | 缺口 | 证据位置 | 处理 | 阶段 | 状态 |
+|---|---|---|---|---|---|
+| G1 | `frame()` 在 one-shot 结束时静默清除，无外部可见信号 | `FrameClock.kt` `reaction = null` | `Frame.pending` + `confirmShown()` + `ClipEnd` | 1 | 关闭 |
+| G2 | `request()` 不保证回调；show 失败可永久停帧 | `PetSprites.kt:65-82` | 协调器 100 ms × 20 次有限重试，超限静默放弃 | 2 | 关闭 |
+| G3 | `looping == true` 且无有效回调时不重新调度 | `PetOverlay.kt:771-781` | `startLoop()` 检测 `frame == null` 补调度，单回调约束 | 2 | 关闭 |
+| G4 | `tick()` 与 `drawStill()` 两套显示/确认路径 | `PetOverlay.kt:797-832` | 统一进 `ClipFrameCoordinator` | 2 | 关闭 |
+| G5 | 拖拽开始直接覆盖旧 reaction，无取消语义 | `PetOverlay.kt:1156` | 先 `endReaction()` 再 `react("drag")` | 2 | 关闭 |
+| G6 | `removeWindows()` 的 `endReaction()` 可能把销毁误报为 CANCELLED | `PetOverlay.kt:997` | 销毁路径丢弃返回值；协调器 ticket 校验 | 2 | 关闭 |
+| G7 | 反向事件缺少 producer 所有权门控 | `PetOverlayPlugin.kt:59-77` | `onClipDone` 先查 `ownsProducer(token)` | 3 | 关闭 |
+| G8 | Dart 无 `onClipDone` 分发与专用事件流 | `overlay_channel.dart`（当前无） | 阶段 4 实施；不得塞进 `_actions` | 4 | **挂起** |
+| G9 | still 切换改变 elapsed，可能时间跳跃/提前结束 | `FrameClock.kt:128-137` | tokenized 冻结/恢复 elapsed；tokenless 不动 | 1 | 关闭 |
+| G10 | 新旧生命周期混用，旧包被新状态机改写 | 全链路 | 以有效身份分流；tokenless 回归测试锁定 | 1 | 关闭 |
+
+---
+
+## 11. 测试矩阵
+
+### 11.1 原生播放器（阶段 1，N1–N21）
+
+| # | 场景 | 断言 |
 |---|---|---|
-| 原生 `onClipDone(reason=NATURAL)` | 真实播放到末帧 | 正常清理 |
-| 原生 `onClipDone(reason=CANCELLED)` | 被替换/取消 | 清理并标记 |
-| Dart 600 ms timer | `reason=TIMEOUT` | **仅**在长时间收不到原生事件时兜底（例如旧版本原生不带 token） |
+| N1 | tokenized one-shot 推到 `totalMs` | 最后一帧 `pending = A`，无 NATURAL |
+| N2 | `confirmShown(A, 末帧)` | 恰返回一次 `ClipEnd(A, NATURAL)` |
+| N3 | 重复确认 | 第二次返回 `null` |
+| N4 | `endReaction()` | 返回 `ClipEnd(A, CANCELLED)` |
+| N5 | 取消与自然结束竞争（`totalMs - 1` 取消） | 只有 CANCELLED，之后确认返回 null |
+| N6 | 替换：`react(B)` 覆盖 A | A 永不出现；B 结束只报 B |
+| N7 | loop reaction | 永不 pending、永不结束 |
+| N8 | tokenless one-shot | `pending` 恒 null，同帧返回 primary |
+| N9 | `setState` 切主状态 | 不产生结束，不清除 reaction |
+| N10 | `totalMs - 1` | 尚未 pending |
+| N11 | pending 后多次 `frame()` | 持续 pending，不自动确认 |
+| N12 | 确认索引不是末帧 | 返回 null，reaction 保留 |
+| N13 | 确认动画对象不匹配 | 返回 null |
+| N14 | 取消后确认 | 返回 null |
+| N15 | 替换后用旧身份确认 | 返回 null |
+| N16 | tokenless `endReaction()` | 返回 null |
+| N17 | still 冻结与恢复 | 恢复后 elapsed 不跳跃，仍能到末帧 |
+| N18 | pending 后进入 still | 确认被拒；退出后可继续 |
+| N19 | 同 token 不同 generation | 旧身份确认失败 |
+| N20 | 非法身份构造 | `ActiveClip.of("", 1)` / `of("a", 0)` 均为 null |
+| N21 | tokenless still 到点 | 保持现状：清除 reaction，返回 primary |
 
-三者用同一个 `reason` 枚举区分，**不合并语义**。
+### 11.2 宿主协调器（阶段 2，N22–N28）
 
----
-
-## 11. 落地顺序（获批后）
-
-1. `PetPlayer` 加 `clipToken` / `reactionToken` / `Frame.ended` / `endReaction(): ClipEnd?` —— 纯 JVM 可测，先做，跑 N1–N9。
-2. `PetOverlay` 帧循环转发 `ended`；`PetOverlayPlugin` 加 `onClipDone` 方法。
-3. Dart `overlay_channel` 分发 + `controller.endClip` 校验；跑 D1–D5。
-4. 全链路 X1/X2。
-
-每步独立提交、独立测试，任一步红灯即停。
-
----
-
-## 12. 待审问题（需要你拍板）
-
-| # | 问题 | 建议 |
+| # | 场景 | 断言 |
 |---|---|---|
-| Q1 | `onClipDone` 是否需要携带 `presentationRevision`？ | **不需要**。revision 管快照新旧，片段结束是事件不是快照；带 `runGeneration` + `clipToken` 已足够 |
-| Q2 | `CANCELLED` 是否要上报给 Dart？ | **要**，否则 Tap 被拖拽打断时 Dart 的 overlay 状态会挂住 |
-| Q3 | 旧包 `react()` 在 `endReaction()` 时是否返回 null？ | **是**。返回 null 让调用方零改动，行为与今天一致 |
-| Q4 | `Frame.ended` 是否允许同时有两个（主 + 叠加）？ | **不允许**。主状态永不自然结束，只有 reaction 会，单值足够 |
+| N22 | pending 帧显示成功 | 确认一次 → 事件 → **立即显示 primary 基础帧** → 按 nextInMs 调度 |
+| N23 | 确认后再 tick | 不重复事件 |
+| N24 | pending show 失败 | 不确认、不发事件；100 ms 后重试 |
+| N25 | 连续失败到上限 | 第 20 次失败后放弃，恢复 primary，诊断一条，无事件 |
+| N26 | show 成功后 ticket 失效 | 不确认、不发事件 |
+| N27 | 拖拽取消先于新 drag | 旧身份返回 CANCELLED；新 drag 不被旧确认污染 |
+| N28 | 连续点击 / setState | 旧实例静默失效；setState 不清 reaction |
 
-以上四项确认后即可进入实现。
+### 11.3 Dart（阶段 4，挂起，本轮不实施）
+
+| # | 场景 |
+|---|---|
+| D11 | `onClipDone` 分发到专用 Stream，不进入 `_actions` |
+| D12 | `runGeneration` 优先校验，旧代次整条丢弃 |
+| D13 | `clipToken` 次之校验，旧 token 丢弃 |
+| D14 | NATURAL 只清理视觉字段，`PetState` 引用不变 |
+| D15 | TIMEOUT 只清理视觉字段，不发 MethodChannel 事件 |
+
+### 11.4 跨端（阶段 4，挂起）
+
+| # | 场景 |
+|---|---|
+| X9 | 原生 tokenized 自然结束 → Dart 恰好收到一次 `natural` |
+| X10 | 拖拽打断 Tap → Dart 收到 `cancelled`，旧 token 失效 |
+| X11 | 旧包无身份 → Dart 收不到任何 `onClipDone` |
+| X12 | Engine detach 后事件不落入新 Engine |
 
 ---
 
-## 13. 边界声明
+## 12. 验收状态口径
 
-> 本文只是设计。**`FrameClock.kt`、`PetOverlay.kt`、`PetOverlayPlugin.kt`、`pet_presentation_controller.dart` 一行未改。**
-> 未启动 Phase 0 / Phase 1，未接入正式素材，未合并到 `ui-chuan-shui`。
+| 范围 | 内容 | 本轮状态 |
+|---|---|---|
+| **E3-Native** | 阶段 1 播放器身份与生命周期；阶段 2 协调器与末帧确认；阶段 3 插件事件转发 | **实施并验收** |
+| **E3-Dart** | 阶段 4 `onClipDone` 接收、身份校验、视觉清理、TIMEOUT 兜底 | **挂起，未实施** |
+| **E3 全链路** | 原生 → Dart 端到端闭环 | **未关闭** |
+
+阶段 3 完成后的正确表述：
+
+> 原生生命周期机制已建立并可测试；生产调用尚未携带身份，Dart 接收端尚未接入，桌宠动画展示功能没有正式接线。
+
+不得表述为"E3 完成"或"动画结束已闭环"。
+
+---
+
+## 13. 冻结边界
+
+**允许修改：**
+
+- `FrameClock.kt`、`FrameClockTest.kt`
+- `PetOverlay.kt`、`PetOverlayPlugin.kt`
+- 新增纯 Kotlin：`ClipEnd.kt`、`ClipFrameCoordinator.kt`、`ClipEventForwarder.kt` 及对应 JVM 测试
+- 本文、`DESKTOP_PET_ENGINEERING_SCOPE.md`、`DESKTOP_PET_RISK_REGISTER.md`
+
+**冻结（发现必须修改时停止并提交影响分析）：**
+
+- `PetState` / `PetMood` / `PetSignals`
+- `OverlayMachine` 现有状态转移
+- `pet_library.dart` / `pet_archive.dart` / `pet_pack_validator.dart` / `pet_pack.dart`
+- `PetPack.kt`、`AndroidManifest`、Overlay Service 生命周期基础设施
+- `PetSprites.kt`、`PetView.kt`
+- Flutter 展示层及 Bridge
+- Phase 0/1 正式 Renderer 和素材
+- `ui-chuan-shui`、`main`
+
+---
+
+## 14. 实施顺序与回滚
+
+```
+阶段 0 文档冻结 → 阶段 1 播放器 → 阶段 2 协调器 → 阶段 3 事件转发 → 阶段 4 挂起
+```
+
+每阶段独立修改、独立测试、独立提交、独立报告。回滚按逆序逐阶段 `git revert`，不通过 reset 抹除历史。
+
+**停止条件（任一触发即停）：**
+
+1. 必须修改冻结文件才能继续；
+2. tokenless 旧路径行为变化；
+3. 自然结束事件可能重复发送；
+4. show 失败会让 reaction 永久停留；
+5. 窗口销毁可能被误报成 CANCELLED；
+6. 旧 Producer 可能向新 Engine 发送事件；
+7. still 与恢复出现时间跳跃；
+8. 纯 Kotlin 协调器无法覆盖真实宿主转发决策；
+9. 测试失败却需要删除或弱化门禁才能通过；
+10. 实际调用链与审计结论出现新的重大差异。
