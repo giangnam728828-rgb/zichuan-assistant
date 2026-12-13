@@ -104,6 +104,8 @@ class PetPack(
     val idlePool: List<PetIdleItem>,
     /** `bonus`; null when the pack has no such key (format v1: a state's extra animations). */
     val bonus: Map<String, PetBonus>?,
+    /** The optional `visual` block (VP §9); null for old packs. */
+    val visual: PetVisual? = null,
     /** `hitBoxes.default`. */
     private val defaultHitBox: PetBox? = null,
     /** By animation: `hitBoxes.byAnim`, else `sleeping` for `sleepingAnims`, `wide` for `wideAnims`. */
@@ -114,6 +116,9 @@ class PetPack(
      * (`pet_pack.dart`), measured on the body, so a thought cloud, Zzz or notes are not in it.
      */
     fun hitBoxFor(anim: PetAnimation): PetBox = hitBoxByAnim[anim.name] ?: defaultHitBox ?: contentBox
+
+    /** Old packs roam; a pack with a `visual` block stays put unless it says `roam: true`. */
+    val roamEnabled: Boolean get() = visual?.roam ?: true
 
     /** The animation [state] plays: the first tier reached, else the state's primary. Unknown → idle's. */
     fun primary(state: String, tier: Int): PetAnimation {
@@ -316,6 +321,7 @@ class PetPack(
             }
             val anchor = root["anchor"] as? Map<*, *>
             val firstBox = animations.values.first().box
+            val visual = PetVisual.parse(root["visual"], animations.keys)
             return PetPack(
                 id = id,
                 name = (root["name"] as? String) ?: id,
@@ -334,6 +340,7 @@ class PetPack(
                 wideBox = wideBox,
                 idlePool = idlePool,
                 bonus = bonus,
+                visual = visual,
                 defaultHitBox = box(hits?.get("default")),
                 hitBoxByAnim = hitBoxByAnim,
             )

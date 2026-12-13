@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "layouts": {
+    "standing": {
+      "canvas": {
+        "w": 640,
+        "h": 720
+      },
+      "anchor": {
+        "x": 320,
+        "baseline": 712
+      },
+      "contentBox": {
+        "x": 158,
+        "y": 152,
+        "w": 324,
+        "h": 560
+      },
+      "hitBox": {
+        "x": 190,
+        "y": 300,
+        "w": 260,
+        "h": 412
+      }
+    },
+    "sideways": {
+      "canvas": {
+        "w": 640,
+        "h": 720
+      },
+      "anchor": {
+        "x": 320,
+        "baseline": 712
+      },
+      "contentBox": {
+        "x": 158,
+        "y": 152,
+        "w": 324,
+        "h": 560
+      },
+      "hitBox": {
+        "x": 190,
+        "y": 300,
+        "w": 260,
+        "h": 412
+      }
+    }
+  },
+  "clips": {
+    "idleBreath": {
+      "anim": "idle_a",
+      "layout": "standing",
+      "loop": true
+    }
+  }
+}

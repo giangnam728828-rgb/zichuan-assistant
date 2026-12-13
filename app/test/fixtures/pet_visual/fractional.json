@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1.0,
+  "layouts": {
+    "standing": {
+      "canvas": {
+        "w": 640.6,
+        "h": 720.4
+      },
+      "anchor": {
+        "x": 320.5,
+        "baseline": 712.25
+      },
+      "contentBox": {
+        "x": 158.2,
+        "y": 152.7,
+        "w": 324.4,
+        "h": 560.1
+      },
+      "hitBox": {
+        "x": 190.9,
+        "y": 300.1,
+        "w": 260.6,
+        "h": 412.3
+      }
+    }
+  },
+  "clips": {
+    "idleBreath": {
+      "anim": "idle_a",
+      "layout": "standing",
+      "loop": true,
+      "ms": 400.7
+    },
+    "tap": {
+      "anim": "tap_a",
+      "ms": 133.5
+    }
+  },
+  "presentation": {
+    "startMs": 400.7
+  }
+}

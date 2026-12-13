@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "defaultLayout": "standing",
+  "startMs": 400,
+  "roam": false,
+  "layouts": {
+    "standing": {
+      "canvasW": 640.0,
+      "canvasH": 720.0,
+      "anchorX": 320.0,
+      "baseline": 712.0,
+      "contentBox": [
+        158.0,
+        152.0,
+        324.0,
+        560.0
+      ],
+      "hitBox": [
+        190.0,
+        300.0,
+        260.0,
+        412.0
+      ]
+    }
+  },
+  "clips": {
+    "idleBreath": {
+      "anim": "idle_a",
+      "layout": "standing",
+      "loop": true,
+      "ms": null,
+      "overlay": false
+    }
+  },
+  "expressions": {},
+  "states": {
+    "idle": {
+      "layout": "standing",
+      "clip": "idleBreath",
+      "mood": "neutral",
+      "legacyAnim": null
+    }
+  },
+  "workingPhases": {}
+}

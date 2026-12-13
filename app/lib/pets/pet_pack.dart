@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'pet_state.dart';
+import 'pet_visual.dart';
 
 /// One frame of an animation: cell [i] of the sheet, shown for [ms].
 @immutable
@@ -105,6 +106,8 @@ class PetPack {
     this.idlePool = const [],
     this.idleEvery = const PetEvery(),
     this.bonus = const {},
+    this.visual,
+    this.visualProblem,
     this.dir,
   });
 
@@ -181,6 +184,18 @@ class PetPack {
 
   /// State name → an occasional alternative (attention's extras).
   final Map<String, PetBonus> bonus;
+
+  /// The optional `visual` block (VP §9): three layouts, clips and the
+  /// display-state mapping. Null for every pack written before it.
+  final PetVisual? visual;
+
+  /// Why a `visual` block was left alone; null when there was none or it was
+  /// read. A broken block never half-applies: the pack keeps the old renderer.
+  final String? visualProblem;
+
+  /// Old packs keep roaming; a pack with a `visual` block does not unless it
+  /// says `roam: true` (a new character stays where it was put).
+  bool get roamEnabled => visual?.roam ?? true;
 
   static const schema = 1;
 
@@ -303,6 +318,11 @@ class PetPack {
     }
     if (animations.isEmpty) throw const FormatException('pack.json: animations');
 
+    // Optional: an old pack has none, a new one carries its three layouts
+    // and clips here. A broken block is kept as a problem string, never as a
+    // half-applied layout.
+    final visualParse = PetVisual.parse(json['visual'], animations: animations.keys.toSet());
+
     String known(Object? name, String where) {
       if (name is String && animations.containsKey(name)) return name;
       throw FormatException('pack.json: $where → $name');
@@ -414,6 +434,8 @@ class PetPack {
         max: (_num(every['max']) ?? 300000).round(),
       ),
       bonus: bonus,
+      visual: visualParse.visual,
+      visualProblem: visualParse.problem,
       dir: dir,
     );
   }

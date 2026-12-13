@@ -1,0 +1,178 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "defaultLayout": "standing",
+  "startMs": 1200,
+  "roam": false,
+  "layouts": {
+    "standing": {
+      "canvasW": 640.0,
+      "canvasH": 720.0,
+      "anchorX": 320.0,
+      "baseline": 712.0,
+      "contentBox": [
+        158.0,
+        152.0,
+        324.0,
+        560.0
+      ],
+      "hitBox": [
+        190.0,
+        300.0,
+        260.0,
+        412.0
+      ]
+    },
+    "clipboard": {
+      "canvasW": 720.0,
+      "canvasH": 760.0,
+      "anchorX": 360.0,
+      "baseline": 750.0,
+      "contentBox": [
+        120.0,
+        130.0,
+        470.0,
+        620.0
+      ],
+      "hitBox": [
+        150.0,
+        280.0,
+        400.0,
+        470.0
+      ]
+    },
+    "typing": {
+      "canvasW": 900.0,
+      "canvasH": 700.0,
+      "anchorX": 450.0,
+      "baseline": 690.0,
+      "contentBox": [
+        60.0,
+        60.0,
+        780.0,
+        630.0
+      ],
+      "hitBox": [
+        90.0,
+        200.0,
+        720.0,
+        490.0
+      ]
+    }
+  },
+  "clips": {
+    "idleBreath": {
+      "anim": "idle_a",
+      "layout": "standing",
+      "loop": true,
+      "ms": null,
+      "overlay": false
+    },
+    "blink": {
+      "anim": "blink_a",
+      "layout": null,
+      "loop": false,
+      "ms": null,
+      "overlay": true
+    },
+    "tap": {
+      "anim": "tap_a",
+      "layout": null,
+      "loop": false,
+      "ms": null,
+      "overlay": true
+    },
+    "clipboardLoop": {
+      "anim": "clipboard_loop",
+      "layout": "clipboard",
+      "loop": true,
+      "ms": null,
+      "overlay": false
+    },
+    "typingScene": {
+      "anim": "typing_loop",
+      "layout": "typing",
+      "loop": true,
+      "ms": null,
+      "overlay": false
+    },
+    "successEntry": {
+      "anim": "success_a",
+      "layout": null,
+      "loop": false,
+      "ms": null,
+      "overlay": false
+    },
+    "errorEntry": {
+      "anim": "error_a",
+      "layout": null,
+      "loop": false,
+      "ms": null,
+      "overlay": false
+    },
+    "sparkle": {
+      "anim": "sparkle_a",
+      "layout": null,
+      "loop": false,
+      "ms": null,
+      "overlay": true
+    }
+  },
+  "expressions": {
+    "neutral": "idle_a",
+    "happy": "success_a",
+    "troubled": "error_a"
+  },
+  "states": {
+    "idle": {
+      "layout": "standing",
+      "clip": "idleBreath",
+      "mood": "neutral",
+      "legacyAnim": null
+    },
+    "waiting": {
+      "layout": "standing",
+      "clip": "blink",
+      "mood": "neutral",
+      "legacyAnim": "notify_a"
+    },
+    "start": {
+      "layout": "standing",
+      "clip": "idleBreath",
+      "mood": "focused",
+      "legacyAnim": null
+    },
+    "working": {
+      "layout": "typing",
+      "clip": "typingScene",
+      "mood": "focused",
+      "legacyAnim": null
+    },
+    "success": {
+      "layout": "standing",
+      "clip": "successEntry",
+      "mood": "happy",
+      "legacyAnim": null
+    },
+    "error": {
+      "layout": "standing",
+      "clip": "errorEntry",
+      "mood": "troubled",
+      "legacyAnim": null
+    }
+  },
+  "workingPhases": {
+    "focus": {
+      "layout": "typing",
+      "clip": "typingScene",
+      "mood": "focused",
+      "legacyAnim": null
+    },
+    "maintenance": {
+      "layout": "standing",
+      "clip": null,
+      "mood": "neutral",
+      "legacyAnim": "sweep_a"
+    }
+  }
+}

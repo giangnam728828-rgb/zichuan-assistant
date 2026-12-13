@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "roam": "true",
+  "layouts": {
+    "standing": {
+      "canvas": {
+        "w": 640,
+        "h": 720
+      },
+      "anchor": {
+        "x": 320,
+        "baseline": 712
+      },
+      "contentBox": {
+        "x": 158,
+        "y": 152,
+        "w": 324,
+        "h": 560
+      },
+      "hitBox": {
+        "x": 190,
+        "y": 300,
+        "w": 260,
+        "h": 412
+      }
+    }
+  },
+  "clips": {
+    "idleBreath": {
+      "anim": "idle_a",
+      "layout": "standing",
+      "loop": true
+    },
+    "tap": {
+      "anim": "tap_a",
+      "ms": "400"
+    }
+  }
+}

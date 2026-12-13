@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "defaultLayout": "standing",
+  "startMs": 401,
+  "roam": false,
+  "layouts": {
+    "standing": {
+      "canvasW": 640.6,
+      "canvasH": 720.4,
+      "anchorX": 320.5,
+      "baseline": 712.25,
+      "contentBox": [
+        158.2,
+        152.7,
+        324.4,
+        560.1
+      ],
+      "hitBox": [
+        190.9,
+        300.1,
+        260.6,
+        412.3
+      ]
+    }
+  },
+  "clips": {
+    "idleBreath": {
+      "anim": "idle_a",
+      "layout": "standing",
+      "loop": true,
+      "ms": 401,
+      "overlay": false
+    },
+    "tap": {
+      "anim": "tap_a",
+      "layout": null,
+      "loop": true,
+      "ms": 134,
+      "overlay": false
+    }
+  },
+  "expressions": {},
+  "states": {},
+  "workingPhases": {}
+}
