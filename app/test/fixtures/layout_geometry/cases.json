@@ -1,0 +1,488 @@
+{
+  "foot": [
+    540.0,
+    1200.0
+  ],
+  "cases": [
+    {
+      "layout": "standing",
+      "targetHeightPx": 120,
+      "spec": {
+        "canvasW": 640,
+        "canvasH": 720,
+        "anchorX": 320,
+        "baseline": 712,
+        "contentBox": [
+          158,
+          152,
+          324,
+          560
+        ],
+        "hitBox": [
+          190,
+          300,
+          260,
+          412
+        ]
+      },
+      "expect": {
+        "canvasH": 120.0,
+        "canvasLeft": 486.666667,
+        "canvasTop": 1081.333333,
+        "canvasW": 106.666667,
+        "contentH": 93.333333,
+        "contentLeft": 513.0,
+        "contentTop": 1106.666667,
+        "contentW": 54.0,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 68.666667,
+        "hitLeft": 518.333333,
+        "hitTop": 1131.333333,
+        "hitW": 43.333333,
+        "layout": "standing",
+        "scale": 0.166667
+      }
+    },
+    {
+      "layout": "standing",
+      "targetHeightPx": 180,
+      "spec": {
+        "canvasW": 640,
+        "canvasH": 720,
+        "anchorX": 320,
+        "baseline": 712,
+        "contentBox": [
+          158,
+          152,
+          324,
+          560
+        ],
+        "hitBox": [
+          190,
+          300,
+          260,
+          412
+        ]
+      },
+      "expect": {
+        "canvasH": 180.0,
+        "canvasLeft": 460.0,
+        "canvasTop": 1022.0,
+        "canvasW": 160.0,
+        "contentH": 140.0,
+        "contentLeft": 499.5,
+        "contentTop": 1060.0,
+        "contentW": 81.0,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 103.0,
+        "hitLeft": 507.5,
+        "hitTop": 1097.0,
+        "hitW": 65.0,
+        "layout": "standing",
+        "scale": 0.25
+      }
+    },
+    {
+      "layout": "standing",
+      "targetHeightPx": 240,
+      "spec": {
+        "canvasW": 640,
+        "canvasH": 720,
+        "anchorX": 320,
+        "baseline": 712,
+        "contentBox": [
+          158,
+          152,
+          324,
+          560
+        ],
+        "hitBox": [
+          190,
+          300,
+          260,
+          412
+        ]
+      },
+      "expect": {
+        "canvasH": 240.0,
+        "canvasLeft": 433.333333,
+        "canvasTop": 962.666667,
+        "canvasW": 213.333333,
+        "contentH": 186.666667,
+        "contentLeft": 486.0,
+        "contentTop": 1013.333333,
+        "contentW": 108.0,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 137.333333,
+        "hitLeft": 496.666667,
+        "hitTop": 1062.666667,
+        "hitW": 86.666667,
+        "layout": "standing",
+        "scale": 0.333333
+      }
+    },
+    {
+      "layout": "standing",
+      "targetHeightPx": 300,
+      "spec": {
+        "canvasW": 640,
+        "canvasH": 720,
+        "anchorX": 320,
+        "baseline": 712,
+        "contentBox": [
+          158,
+          152,
+          324,
+          560
+        ],
+        "hitBox": [
+          190,
+          300,
+          260,
+          412
+        ]
+      },
+      "expect": {
+        "canvasH": 300.0,
+        "canvasLeft": 406.666667,
+        "canvasTop": 903.333333,
+        "canvasW": 266.666667,
+        "contentH": 233.333333,
+        "contentLeft": 472.5,
+        "contentTop": 966.666667,
+        "contentW": 135.0,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 171.666667,
+        "hitLeft": 485.833333,
+        "hitTop": 1028.333333,
+        "hitW": 108.333333,
+        "layout": "standing",
+        "scale": 0.416667
+      }
+    },
+    {
+      "layout": "clipboard",
+      "targetHeightPx": 120,
+      "spec": {
+        "canvasW": 720,
+        "canvasH": 760,
+        "anchorX": 360,
+        "baseline": 750,
+        "contentBox": [
+          120,
+          130,
+          470,
+          620
+        ],
+        "hitBox": [
+          150,
+          280,
+          400,
+          470
+        ]
+      },
+      "expect": {
+        "canvasH": 120.0,
+        "canvasLeft": 483.157895,
+        "canvasTop": 1081.578947,
+        "canvasW": 113.684211,
+        "contentH": 97.894737,
+        "contentLeft": 502.105263,
+        "contentTop": 1102.105263,
+        "contentW": 74.210526,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 74.210526,
+        "hitLeft": 506.842105,
+        "hitTop": 1125.789474,
+        "hitW": 63.157895,
+        "layout": "clipboard",
+        "scale": 0.157895
+      }
+    },
+    {
+      "layout": "clipboard",
+      "targetHeightPx": 180,
+      "spec": {
+        "canvasW": 720,
+        "canvasH": 760,
+        "anchorX": 360,
+        "baseline": 750,
+        "contentBox": [
+          120,
+          130,
+          470,
+          620
+        ],
+        "hitBox": [
+          150,
+          280,
+          400,
+          470
+        ]
+      },
+      "expect": {
+        "canvasH": 180.0,
+        "canvasLeft": 454.736842,
+        "canvasTop": 1022.368421,
+        "canvasW": 170.526316,
+        "contentH": 146.842105,
+        "contentLeft": 483.157895,
+        "contentTop": 1053.157895,
+        "contentW": 111.315789,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 111.315789,
+        "hitLeft": 490.263158,
+        "hitTop": 1088.684211,
+        "hitW": 94.736842,
+        "layout": "clipboard",
+        "scale": 0.236842
+      }
+    },
+    {
+      "layout": "clipboard",
+      "targetHeightPx": 240,
+      "spec": {
+        "canvasW": 720,
+        "canvasH": 760,
+        "anchorX": 360,
+        "baseline": 750,
+        "contentBox": [
+          120,
+          130,
+          470,
+          620
+        ],
+        "hitBox": [
+          150,
+          280,
+          400,
+          470
+        ]
+      },
+      "expect": {
+        "canvasH": 240.0,
+        "canvasLeft": 426.315789,
+        "canvasTop": 963.157895,
+        "canvasW": 227.368421,
+        "contentH": 195.789474,
+        "contentLeft": 464.210526,
+        "contentTop": 1004.210526,
+        "contentW": 148.421053,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 148.421053,
+        "hitLeft": 473.684211,
+        "hitTop": 1051.578947,
+        "hitW": 126.315789,
+        "layout": "clipboard",
+        "scale": 0.315789
+      }
+    },
+    {
+      "layout": "clipboard",
+      "targetHeightPx": 300,
+      "spec": {
+        "canvasW": 720,
+        "canvasH": 760,
+        "anchorX": 360,
+        "baseline": 750,
+        "contentBox": [
+          120,
+          130,
+          470,
+          620
+        ],
+        "hitBox": [
+          150,
+          280,
+          400,
+          470
+        ]
+      },
+      "expect": {
+        "canvasH": 300.0,
+        "canvasLeft": 397.894737,
+        "canvasTop": 903.947368,
+        "canvasW": 284.210526,
+        "contentH": 244.736842,
+        "contentLeft": 445.263158,
+        "contentTop": 955.263158,
+        "contentW": 185.526316,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 185.526316,
+        "hitLeft": 457.105263,
+        "hitTop": 1014.473684,
+        "hitW": 157.894737,
+        "layout": "clipboard",
+        "scale": 0.394737
+      }
+    },
+    {
+      "layout": "typing",
+      "targetHeightPx": 120,
+      "spec": {
+        "canvasW": 900,
+        "canvasH": 700,
+        "anchorX": 450,
+        "baseline": 690,
+        "contentBox": [
+          60,
+          60,
+          780,
+          630
+        ],
+        "hitBox": [
+          90,
+          200,
+          720,
+          490
+        ]
+      },
+      "expect": {
+        "canvasH": 120.0,
+        "canvasLeft": 462.857143,
+        "canvasTop": 1081.714286,
+        "canvasW": 154.285714,
+        "contentH": 108.0,
+        "contentLeft": 473.142857,
+        "contentTop": 1092.0,
+        "contentW": 133.714286,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 84.0,
+        "hitLeft": 478.285714,
+        "hitTop": 1116.0,
+        "hitW": 123.428571,
+        "layout": "typing",
+        "scale": 0.171429
+      }
+    },
+    {
+      "layout": "typing",
+      "targetHeightPx": 180,
+      "spec": {
+        "canvasW": 900,
+        "canvasH": 700,
+        "anchorX": 450,
+        "baseline": 690,
+        "contentBox": [
+          60,
+          60,
+          780,
+          630
+        ],
+        "hitBox": [
+          90,
+          200,
+          720,
+          490
+        ]
+      },
+      "expect": {
+        "canvasH": 180.0,
+        "canvasLeft": 424.285714,
+        "canvasTop": 1022.571429,
+        "canvasW": 231.428571,
+        "contentH": 162.0,
+        "contentLeft": 439.714286,
+        "contentTop": 1038.0,
+        "contentW": 200.571429,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 126.0,
+        "hitLeft": 447.428571,
+        "hitTop": 1074.0,
+        "hitW": 185.142857,
+        "layout": "typing",
+        "scale": 0.257143
+      }
+    },
+    {
+      "layout": "typing",
+      "targetHeightPx": 240,
+      "spec": {
+        "canvasW": 900,
+        "canvasH": 700,
+        "anchorX": 450,
+        "baseline": 690,
+        "contentBox": [
+          60,
+          60,
+          780,
+          630
+        ],
+        "hitBox": [
+          90,
+          200,
+          720,
+          490
+        ]
+      },
+      "expect": {
+        "canvasH": 240.0,
+        "canvasLeft": 385.714286,
+        "canvasTop": 963.428571,
+        "canvasW": 308.571429,
+        "contentH": 216.0,
+        "contentLeft": 406.285714,
+        "contentTop": 984.0,
+        "contentW": 267.428571,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 168.0,
+        "hitLeft": 416.571429,
+        "hitTop": 1032.0,
+        "hitW": 246.857143,
+        "layout": "typing",
+        "scale": 0.342857
+      }
+    },
+    {
+      "layout": "typing",
+      "targetHeightPx": 300,
+      "spec": {
+        "canvasW": 900,
+        "canvasH": 700,
+        "anchorX": 450,
+        "baseline": 690,
+        "contentBox": [
+          60,
+          60,
+          780,
+          630
+        ],
+        "hitBox": [
+          90,
+          200,
+          720,
+          490
+        ]
+      },
+      "expect": {
+        "canvasH": 300.0,
+        "canvasLeft": 347.142857,
+        "canvasTop": 904.285714,
+        "canvasW": 385.714286,
+        "contentH": 270.0,
+        "contentLeft": 372.857143,
+        "contentTop": 930.0,
+        "contentW": 334.285714,
+        "footX": 540.0,
+        "footY": 1200.0,
+        "hitH": 210.0,
+        "hitLeft": 385.714286,
+        "hitTop": 990.0,
+        "hitW": 308.571429,
+        "layout": "typing",
+        "scale": 0.428571
+      }
+    }
+  ]
+}
