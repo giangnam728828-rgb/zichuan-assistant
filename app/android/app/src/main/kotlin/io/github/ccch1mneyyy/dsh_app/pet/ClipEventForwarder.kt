@@ -47,13 +47,22 @@ class ClipEventForwarder(
 
         /** Null when [event] may be sent; otherwise the field that is wrong. */
         fun validate(event: Map<String, Any?>): String? {
+            if (event.keys != FIELDS) return "shape"
             val token = event["clipToken"]
-            if (token !is String || token.isEmpty()) return "clip_token"
-            val generation = (event["runGeneration"] as? Number)?.toLong()
+            if (token !is String || !ActiveClip.isValidToken(token)) return "clip_token"
+            val generation = when (val raw = event["runGeneration"]) {
+                is Byte -> raw.toLong()
+                is Short -> raw.toLong()
+                is Int -> raw.toLong()
+                is Long -> raw
+                else -> null
+            }
             if (generation == null || generation <= 0L) return "run_generation"
             val reason = event["reason"]
             if (reason !is String || ClipEndReason.entries.none { it.wire == reason }) return "reason"
             return null
         }
+
+        private val FIELDS = setOf("clipToken", "runGeneration", "reason")
     }
 }

@@ -10,10 +10,13 @@ class ActiveClip private constructor(
     val runGeneration: Long,
 ) {
     companion object {
+        /** Token rule shared by identity creation and event validation; the value is never normalized. */
+        fun isValidToken(token: String?): Boolean = !token.isNullOrBlank()
+
         /** The identity, or null when either field is absent: no identity, no lifecycle. */
         fun of(clipToken: String?, runGeneration: Long): ActiveClip? =
-            if (clipToken.isNullOrEmpty() || runGeneration <= 0L) null
-            else ActiveClip(clipToken, runGeneration)
+            if (!isValidToken(clipToken) || runGeneration <= 0L) null
+            else ActiveClip(clipToken!!, runGeneration)
     }
 
     override fun equals(other: Any?): Boolean {
