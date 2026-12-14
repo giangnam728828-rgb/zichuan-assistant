@@ -82,9 +82,10 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
         }
         token = PetOverlay.attachProducer(listener)
         producerToken = token
+        val sender = ClipChannelSender(currentChannel) { Log.i(TAG, it) }
         clipForwarder = ClipEventForwarder(
             ownsProducer = { PetOverlay.ownsProducer(token) },
-            send = { event, result -> sendClipDone(currentChannel, event, result) },
+            send = { event, result -> sender.send(event, result) },
             diagnose = { Log.i(TAG, it) },
         )
         currentChannel.setMethodCallHandler { call, result ->
@@ -104,29 +105,6 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
         producerToken = null
         engineBinding = null
         activity = null
-    }
-
-    /**
-     * Sends one clip end as a one-way notice. A missing engine, a Dart without the handler and a
-     * failed send only reach the log: never the player, never a second natural end.
-     */
-    private fun sendClipDone(
-        channel: MethodChannel,
-        event: Map<String, Any?>,
-        result: (ClipSendResult) -> Unit,
-    ) {
-        try {
-            channel.invokeMethod(ClipEventForwarder.METHOD, event, object : MethodChannel.Result {
-                override fun success(value: Any?) = result(ClipSendResult.SENT)
-                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) =
-                    result(ClipSendResult.ERROR)
-
-                override fun notImplemented() = result(ClipSendResult.NOT_IMPLEMENTED)
-            })
-        } catch (e: Exception) {
-            Log.i(TAG, "clip_done_channel_failed:${e.javaClass.simpleName}")
-            result(ClipSendResult.ERROR)
-        }
     }
 
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

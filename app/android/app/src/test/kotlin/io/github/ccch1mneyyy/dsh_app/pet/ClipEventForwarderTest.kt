@@ -115,4 +115,40 @@ class ClipEventForwarderTest {
         r.forwarder.forward(event())
         assertEquals(listOf("clip_done_undelivered:error"), r.diagnostics)
     }
+
+    @Test fun engineSwitchOldForwarderCannotSendAndNewEngineCan() {
+        val producers = OverlayProducerOwner()
+        val first = producers.attach()
+        val second = producers.attach()
+        val old = Recorder().build(owns = { producers.owns(first) })
+        val current = Recorder().build(owns = { producers.owns(second) })
+
+        old.forwarder.forward(event())
+        assertTrue(old.sent.isEmpty())
+        assertEquals(listOf("clip_done_dropped:not_producer"), old.diagnostics)
+
+        current.forwarder.forward(event())
+        assertEquals(1, current.sent.size)
+        assertTrue(current.diagnostics.isEmpty())
+    }
+
+    @Test fun detachedProducerCannotSend() {
+        val producers = OverlayProducerOwner()
+        val token = producers.attach()
+        val r = Recorder().build(owns = { producers.owns(token) })
+        assertTrue(producers.detach(token))
+        r.forwarder.forward(event())
+        assertTrue(r.sent.isEmpty())
+        assertEquals(listOf("clip_done_dropped:not_producer"), r.diagnostics)
+    }
+
+    @Test fun lateEventFromOldEngineIsDroppedAfterNewAttach() {
+        val producers = OverlayProducerOwner()
+        val oldToken = producers.attach()
+        val late = Recorder().build(owns = { producers.owns(oldToken) })
+        producers.attach()
+        late.forwarder.forward(event())
+        assertTrue(late.sent.isEmpty())
+        assertEquals(listOf("clip_done_dropped:not_producer"), late.diagnostics)
+    }
 }
