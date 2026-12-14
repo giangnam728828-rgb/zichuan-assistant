@@ -214,7 +214,8 @@ internal object PetOverlay {
 
             override fun requestSheet(anim: PetAnimation, onReady: () -> Unit) {
                 val l = loaded ?: return
-                l.request(anim) { if (alive(petTicket) && loaded === l) onReady() }
+                val gate = SheetRequestGate(petTicket, l)
+                l.request(anim) { if (gate.accepts(windows, petTicket, loaded)) onReady() }
             }
 
             override fun onShown() = this@PetOverlay.onShown()
