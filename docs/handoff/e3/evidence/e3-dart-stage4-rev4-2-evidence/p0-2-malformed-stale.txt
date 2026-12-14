@@ -1,0 +1,47 @@
+=== Rev.4.1 old requestClip malformed rule ===
+| 11 | 同 `statusVersion` 不同内容 | 协议违规：拒绝覆盖、保留原状态、诊断、计失败（T52） |
+| 12 | Companion 接管/退出 | 进入：新版本 status `companionRendering=true` → 清状态；退出：仅 `companionRendering=false, activeClipToken=null`，不恢复旧 clip，新请求新 token |
+
+### 7.9 统一活动预算、启动确认与 Reconciliation 算法（唯一权威定义）
+
+**常量（可注入 clock/timer，生产默认）：**
+
+```text
+NATIVE request timeout          CLIP_REQUEST_TIMEOUT_MS = 150     (Native 等 grant 上限)
+Dart provisional TTL            GRANT_CONFIRM_TTL_MS      = 600     (从 grant 发送起算)
+Native pending grace            NATIVE_PENDING_GRACE_MS   = 2000    (R3 pending 20 次总尝试 19*100 + 余量)
+Delivery slack                  DELIVERY_SLACK_MS         = 500
+budgetMs = durationMs + NATIVE_PENDING_GRACE_MS + DELIVERY_SLACK_MS
+Initial status query            STATUS_QUERY_TIMEOUT_MS   = 500
+Request status ensure           ENSURE_STATUS_TIMEOUT_MS  = 80
+Health interval (active)        STATUS_HEALTH_INTERVAL_MS = 30000
+=== Native react overwrite semantics (FrameClock.kt) ===
+   136	    /**
+   137	     * Plays [anim] over the state. [clip] is Dart's identity for this instance: null keeps the old
+   138	     * tokenless timing, a valid identity adds the pending/confirm lifecycle for one-shots.
+   139	     */
+   140	    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
+   141	        reaction = anim
+   142	        reactionStart = now
+   143	        reactionLoops = loop
+   144	        reactionClip = clip
+   145	        reactionPending = null
+   146	        reactionStillAt = null
+   147	        reactionFrozenMs = 0
+   148	    }
+   149	
+   150	    /**
+   151	     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+   152	     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+   153	     */
+   154	    fun endReaction(): ClipEnd? {
+   155	        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+   156	        reaction = null
+   157	        reactionClip = null
+   158	        reactionPending = null
+   159	        reactionStillAt = null
+   160	        reactionFrozenMs = 0
+   161	        return ended
+   162	    }
+=== requestClip not implemented in repo (design only) ===
+(empty=design only)

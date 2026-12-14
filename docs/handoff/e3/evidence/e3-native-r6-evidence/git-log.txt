@@ -1,0 +1,6 @@
+5ad9ec39 fix(pet): E3 收尾 R1 迟到 sheet 回调绑定请求时 Ticket
+4c21ebee fix(pet): E3 收尾 R2 严格校验 clip 身份与 runGeneration
+95457ec0 fix(pet): E3 收尾 R3 补 base 帧有限重试与生命周期边界
+650cfe69 test(pet): E3 收尾 R4 补 Plugin/MethodChannel 转发验证
+d8bd9f84 test(pet): E3 收尾 R5 锁定拖拽取消顺序与窗口销毁行为
+cea558f3 docs(pets): E3 收尾 R6 同步 guard/重试/验收状态与风险登记

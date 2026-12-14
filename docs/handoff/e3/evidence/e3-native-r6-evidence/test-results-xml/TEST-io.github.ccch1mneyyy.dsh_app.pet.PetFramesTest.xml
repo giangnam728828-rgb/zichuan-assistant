@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:25.286Z" hostname="cubebox-" time="0.758">
+  <properties/>
+  <testcase name="girlHeldAtTheLeftEdgeKeepsItsSwingingSide" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.003"/>
+  <testcase name="girlHeldGrowsLeftAndUp" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.001"/>
+  <testcase name="girlGrowsOnlyWhereEachAnimationNeedsIt" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.0"/>
+  <testcase name="everyDragPixelIsInsideTheHeldFrame" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.08"/>
+  <testcase name="everyFrameHoldsItsCell" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.007"/>
+  <testcase name="aPackWithoutADragReactionOrGrownStatesNeverGrows" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.002"/>
+  <testcase name="thinkingAndJugglingAreNotCutAtRest" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.002"/>
+  <testcase name="heldStaysWholeOnScreenAtTheEdges" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.004"/>
+  <testcase name="deepyHeldGrowsUpwardsAroundTheLiftedPose" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.001"/>
+  <testcase name="theAnchorStaysPutAcrossFrames" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.002"/>
+  <testcase name="heldFollowsTheFingerAndReleasesWhereTheRestFrameIs" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.001"/>
+  <testcase name="touchesCountOnTheBodyOnly" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.06"/>
+  <testcase name="everyAnimationIsWholeAndGrowsOnlyWhereNeeded" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.582"/>
+  <testcase name="eachFrameLastsWhileItsPictureIsUp" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.002"/>
+  <testcase name="theDockLeavesRoomForEveryGrownFrame" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.009"/>
+  <testcase name="deepyGrowsOnlyWhereEachAnimationNeedsIt" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.001"/>
+  <testcase name="aRestOnlyReachDocksAsBefore" classname="io.github.ccch1mneyyy.dsh_app.pet.PetFramesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

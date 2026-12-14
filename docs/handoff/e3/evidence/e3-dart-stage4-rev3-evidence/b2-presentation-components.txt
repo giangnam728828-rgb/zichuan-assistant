@@ -1,0 +1,512 @@
+=== PetStage structure ===
+   280	
+   281	  final PerchRegistry registry;
+   282	  final bool aside;
+   283	
+   284	  /// The page's list is scrolling (no walks then).
+   285	  final ValueListenable<bool>? scrolling;
+   286	
+   287	  /// Go and look at [target] (a tapped bubble, a tap while it rings).
+   288	  final void Function(PetTarget target, PetBubbleKind kind)? onReveal;
+   289	
+   290	  /// Dice for walks, idle rotation and celebrations (tests seed it).
+   291	  static math.Random random = math.Random();
+   292	
+   293	  @override
+   294	  ConsumerState<PetLayer> createState() => PetLayerState();
+   295	}
+   296	
+   297	class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixin {
+   298	  // ── Where it stands ──
+   299	  PerchSpot? _spot;
+   300	  Size _stage = Size.zero;
+   301	  Offset _stageGlobal = Offset.zero;
+   302	  List<Rect> _avoid = const [];
+   303	  bool _covered = false;
+   304	
+   305	  /// Its foot point at the last check, in stage coordinates (a hop starts there).
+   306	  Offset? _lastFoot;
+   307	  bool _polling = false;
+   308	
+   309	  late final AnimationController _hop = AnimationController(vsync: this, value: 1, duration: PetMetrics.hop)
+   310	    ..addListener(_tick);
+   311	  Offset _hopFrom = Offset.zero;
+   312	
+   313	  // ── Walking ──
+   314	  late final AnimationController _walk = AnimationController(vsync: this)
+   315	    ..addListener(_tick)
+   316	    ..addStatusListener(_walked);
+   317	  double _walkFrom = 0;
+   318	  double _walkTo = 0;
+   319	  double? _roamed;
+   320	  bool _walking = false;
+   321	  bool _walkRight = false;
+   322	
+   323	  // ── Held ──
+   324	  bool _dragging = false;
+   325	  double _dragFoot = 0;
+   326	  double _lift = 0;
+   327	  late final AnimationController _drop = AnimationController(vsync: this, value: 1)..addListener(_tick);
+   328	  double _dropFrom = 0;
+   329	
+   330	  // ── One-offs ──
+   331	  PetAnimation? _reaction;
+   332	  Timer? _reactionTimer;
+   333	  PetAnimation? _variant;
+   334	  Timer? _variantTimer;
+   335	  Timer? _idleTimer;
+   336	  Timer? _roamTimer;
+   337	  Timer? _unhideTimer;
+   338	  final List<DateTime> _taps = [];
+   339	  bool _ready = false;
+   340	  bool _bodyFullyHidden = true;
+   390	      oldWidget.registry.removeListener(_schedulePoll);
+   391	      widget.registry.addListener(_schedulePoll);
+   392	    }
+   393	    if (oldWidget.aside != widget.aside) _schedulePoll();
+   394	  }
+   395	
+   396	  @override
+   397	  void dispose() {
+   398	    widget.registry.removeListener(_schedulePoll);
+   399	    widget.registry.occupied.value = null;
+   400	    _reactionTimer?.cancel();
+   401	    _variantTimer?.cancel();
+   402	    _idleTimer?.cancel();
+   403	    _roamTimer?.cancel();
+   404	    _unhideTimer?.cancel();
+   405	    _hop.dispose();
+   406	    _walk.dispose();
+   720	    });
+   721	    if (_lastState == PetStateName.idle) _armRoam();
+   722	  }
+   723	
+   724	  void _play(PetAnimation? anim) {
+   725	    final pack = _pack;
+   726	    if (anim == null || pack == null) return;
+   727	    _reactionTimer?.cancel();
+   728	    setState(() {
+   729	      _reaction = anim;
+   730	      _variant = null;
+   731	    });
+   732	    _reactionTimer = Timer(Duration(milliseconds: pack.playOf(anim)), () {
+   733	      if (mounted) setState(() => _reaction = null);
+   734	    });
+   735	  }
+   736	
+   737	  void _clearReaction() {
+   738	    _reactionTimer?.cancel();
+   739	    _reaction = null;
+   740	  }
+   741	
+   742	  // ── Touch ──────────────────────────────────────────────────────────────────
+   840	    ref.read(petInteractionProvider.notifier).touch();
+   841	    await showPetMenu(context, pack: pack);
+   842	  }
+   843	
+   844	  // ── Build ──────────────────────────────────────────────────────────────────
+   845	
+   846	  /// [origin] moved so the canvas's top-left lands on a device pixel.
+   847	  Offset _snap(PerchSpot spot, Offset origin) {
+   848	    final dpr = _dpr;
+   849	    final global = _stageGlobal + spot.rect.topLeft + origin;
+   850	    final snapped = Offset((global.dx * dpr).roundToDouble() / dpr, (global.dy * dpr).roundToDouble() / dpr);
+   851	    return origin + (snapped - global);
+   852	  }
+   853	
+   854	  @override
+   855	  Widget build(BuildContext context) {
+   856	    final pack = ref.watch(currentPetPackProvider);
+   857	    final prefs = ref.watch(petPrefsProvider);
+   858	    final pet = ref.watch(petScopedStateProvider(_scope));
+   859	    ref.watch(uiModeProvider.select((m) => m.web));
+   860	    // A new state (or the pack just arrived): arm what goes with it.
+   861	    if (pet.state != _lastState || !identical(pack, _statePack)) {
+   862	      _lastState = pet.state;
+   863	      _statePack = pack;
+   864	      final next = pet.state;
+   865	      WidgetsBinding.instance.addPostFrameCallback((_) => _onState(next));
+   866	    }
+   867	    if (pack != null && !identical(pack, _pinned)) {
+   868	      _pinned = pack;
+   869	      PetSheets.instance.pin(pack, pack.animFor(PetStateName.idle));
+   870	      _ready = false;
+   871	    }
+   872	    _armUnhide(prefs);
+   873	    _schedulePoll();
+   874	
+   875	    final spot = _spot;
+   876	    if (pack == null || spot == null) {
+   877	      _bodyFullyHidden = true;
+   878	      return const SizedBox.expand();
+   879	    }
+   880	    final s = _scale;
+   881	    final visible = _visible;
+   882	    final canvas = Size(pack.canvas.width * s, pack.canvas.height * s);
+   883	    final footX = _footX(spot);
+   884	
+   885	    // Hop: from the old foot point to the new along an arc.
+   886	    final t = _hop.value;
+   887	    final eased = Curves.easeInOut.transform(t);
+   888	    final hop = _hopFrom * (1 - eased) + Offset(0, t < 1 ? -PetMetrics.hopHeight * 4 * t * (1 - t) : 0);
+   889	    final lift = _dragging ? _lift : _dropFrom * (1 - Curves.easeIn.transform(_drop.value));
+   890	    var origin = Offset(footX - pack.anchorX * s, -pack.baseline * s) + hop + Offset(0, lift);
+   891	    if (!_dragging && !_hop.isAnimating && !_walking && !_drop.isAnimating) origin = _snap(spot, origin);
+   892	
+   893	    final anim = _dragging
+   894	        ? (pack.reaction('drag') ?? pack.animFor(pet.state, tier: pet.tier))
+   895	        : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
+   896	    _anim = anim;
+   897	    final flip = _walking && pack.mirrorWalking(right: _walkRight);
+   898	
+   899	    // Only the body takes touches: the animation's hit box, never below the
+   900	    // foot line (the capsule under it keeps its taps).
+=== PetState fields ===
+   305	class PetState {
+   306	  const PetState({
+   307	    this.state = PetStateName.idle,
+   308	    this.tier = 0,
+   309	    this.bubble,
+   310	    this.target,
+   311	    this.active = false,
+   312	    this.foreground = true,
+   313	    this.packId = noPetId,
+   314	    this.size = PetSize.medium,
+   315	    this.bodyHeight = 30,
+   316	    this.quiet = false,
+   317	    this.reduceMotion = false,
+   318	    this.canStop = false,
+   319	    this.hosts = const [],
+   320	  });
+   321	
+   322	  final PetStateName state;
+   323	
+   324	  /// 0: not tiered. working 1–3 (running top-level conversations on every
+   325	  /// host, capped at 3); juggling 1–2 (running subagents).
+   326	  final int tier;
+   327	
+   328	  /// Null in quiet mode, or when there is nothing to say.
+   329	  final PetBubble? bubble;
+   330	
+   331	  /// The most relevant conversation (docs/design/pets.md §2.7): one waiting
+   332	  /// on the person (the longest), else one that failed unseen, else one that
+   333	  /// finished unseen, else the most recently active running one, else the
+   334	  /// one last looked at.
+   335	  final PetTarget? target;
+   336	
+   337	  /// Something runs, waits on the person, or a bubble is up.
+   338	  final bool active;
+   339	
+   340	  /// The app is on screen (the overlay steps aside).
+   341	  final bool foreground;
+   342	
+   343	  /// The chosen pack, or [noPetId].
+   344	  final String packId;
+   345	  final PetSize size;
+   346	
+   347	  /// Body height, dp: [size]'s, or the 自定义 one.
+   348	  final double bodyHeight;
+   349	
+   350	  /// 安静模式: moves only, no bubbles.
+   351	  final bool quiet;
+   352	  final bool reduceMotion;
+   353	
+   354	  /// [target] runs on the host in use: the floating pet's 「停止当前任务」.
+   355	  final bool canStop;
+   356	
+   357	  /// The floating pet's 切换主机, when there are two or more; else empty.
+   358	  final List<PetHostChoice> hosts;
+   359	
+   360	  Map<String, Object?> toMap() => {
+   361	    'state': state.name,
+   362	    'tier': tier,
+   363	    if (bubble case final bubble?) 'bubble': bubble.toMap(),
+   364	    if (target case final target?) 'target': target.toMap(),
+   365	    'active': active,
+   366	    'foreground': foreground,
+   367	    'packId': packId,
+   368	    'size': size.name,
+   369	    if (size == PetSize.custom) 'bodyHeight': bodyHeight,
+   370	    'quiet': quiet,
+   371	    'reduceMotion': reduceMotion,
+   372	    'canStop': canStop,
+   373	    'hosts': [for (final h in hosts) h.toMap()],
+   374	  };
+   375	
+   376	  @override
+   377	  bool operator ==(Object other) =>
+   378	      other is PetState &&
+=== PetVisual header ===
+     1	// The visual contract of a pet pack: `pack.json`'s optional `visual` block
+     2	// (DESKTOP_PET_VISUAL_PROTOCOL.md §9). It carries the three layouts
+     3	// (standing / clipboard / typing), the clips that play on them and the
+     4	// display-state mapping. Old packs have none and keep the legacy renderer.
+     5	//
+     6	// This file is parsing and defaults only; it draws nothing and imports no
+     7	// app state. The display-state resolver lives in pet_presentation.dart.
+     8	
+     9	import 'dart:ui' show Rect, Size;
+    10	
+    11	import 'package:flutter/foundation.dart';
+    12	
+    13	/// The three independent scenes a pet can be drawn in.
+    14	enum PetLayoutId { standing, clipboard, typing }
+    15	
+    16	/// What the pet is showing, in the presentation layer's vocabulary.
+    17	enum PetDisplayState { idle, waiting, start, working, success, error }
+    18	
+    19	/// Visual mood only: never a task result.
+    20	enum PetVisualMood { neutral, happy, troubled, focused, shy, sleepy }
+    21	
+    22	/// A visual clip. `none` means "no overlay; play the layout's own loop".
+    23	enum PetOverlayClip {
+    24	  none,
+    25	  tap,
+    26	  blink,
+    27	  clipboardLoop,
+    28	  typingScene,
+    29	  successEntry,
+    30	  errorEntry,
+   108	  /// Null: no new clip; play [legacyAnim] when it is set, else the idle clip.
+   109	  final PetOverlayClip? clip;
+   110	  final PetVisualMood mood;
+   111	
+   112	  /// The old `pack.json` animation for states outside the new vocabulary
+   113	  /// (`sweeping`, `carrying`, `notification`, `sleeping`, `waking`).
+   114	  final String? legacyAnim;
+   115	
+   116	  Map<String, Object?> toMap() => {
+   117	    'layout': layout.name,
+   118	    'clip': clip?.name,
+   119	    'mood': mood.name,
+   120	    if (legacyAnim != null) 'legacyAnim': legacyAnim,
+   121	  };
+   122	}
+   123	
+   124	/// Result of reading `visual`: a usable contract, or why it was left alone.
+   125	@immutable
+   126	class PetVisualParse {
+   127	  const PetVisualParse(this.visual, this.problem);
+   128	
+   129	  const PetVisualParse.none() : visual = null, problem = null;
+   130	  const PetVisualParse.invalid(this.problem) : visual = null;
+   131	
+   132	  final PetVisual? visual;
+   133	  final String? problem;
+   134	
+   135	  bool get ok => visual != null && problem == null;
+   136	}
+   137	
+   138	/// A pack's optional visual contract.
+   139	@immutable
+   140	class PetVisual {
+=== PetVisual current consumers ===
+app/lib/plugins/native/native_file_platform.dart:46:      if (effect.visual) 'visual': true,
+app/lib/plugins/native/native_effects.dart:71:    this.visual = false,
+app/lib/ui/speech/voice_call_page.dart:535:                if (settings.visual == CallVisual.glass) CallEdgeGlow(scene: _scene, palette: palette),
+app/lib/ui/speech/voice_call_page.dart:579:                                      child: _lightKey(l10n, status, settings.visual, palette, dark, lightSize),
+app/lib/ui/speech/call/call_backdrop.dart:304:            selected: settings.visual,
+app/lib/pets/pet_pack.dart:109:    this.visual,
+app/lib/pets/pet_pack.dart:190:  final PetVisual? visual;
+app/lib/pets/pet_pack.dart:324:    final visualParse = PetVisual.parse(json['visual'], animations: animations.keys.toSet());
+app/lib/pets/pet_pack.dart:437:      visual: visualParse.visual,
+app/lib/speech/speech_settings.dart:144:    this.visual = CallVisual.glass,
+app/lib/speech/speech_settings.dart:186:    visual: visual ?? this.visual,
+app/lib/speech/speech_settings.dart:254:        'visual': next.visual.name,
+=== Symbol counts current HEAD ===
+onClipDone=0
+PetPresentationController=0
+PetPresentation=0
+ClipTokenSequence=0
+runGeneration=6
+clipToken=0
+presentationRevision=0
+_tapTimer=0
+=== PetOverlayBridge ===
+     1	// Feeds the out-of-app overlay (`dsh/pet_overlay`) every new [PetState].
+     2	
+     3	import 'dart:async';
+     4	
+     5	import 'package:flutter/material.dart';
+     6	import 'package:flutter_riverpod/flutter_riverpod.dart';
+     7	
+     8	import '../companion/companion_float.dart';
+     9	import '../state/live_activity_state.dart';
+    10	import '../ui/common/app_dialog.dart';
+    11	import 'overlay_channel.dart';
+    12	import 'pet_overlay_actions.dart';
+    13	import 'pet_signals.dart';
+    14	import 'pet_state.dart';
+    15	import 'pet_voice_dialog.dart';
+    16	
+    17	/// Where states go: the overlay's channel (`dsh/pet_overlay`).
+    18	final petOverlayPushProvider = Provider<Future<void> Function(PetState state)>(
+    19	  (ref) => ref.watch(petOverlayChannelProvider).push,
+    20	);
+    21	
+    22	/// Watch it to keep the overlay fed: pushes the state on start and on every
+    23	/// change (equal states are not pushed twice). Failures are dropped: no
+    24	/// native side in tests, or the overlay is off.
+    25	final petOverlayBridgeProvider = Provider<void>((ref) {
+    26	  ref.watch(companionFloatProvider.notifier);
+    27	  ref.watch(petOverlayActionBridgeProvider);
+    28	  // The status bar's live activity tells the same state in words.
+    29	  ref.watch(liveActivityBridgeProvider);
+    30	  ref.listen<PetState>(petStateProvider, (previous, next) {
+    31	    if (previous == next) return;
+    32	    final push = ref.read(petOverlayPushProvider);
+    33	    unawaited(() async {
+    34	      try {
+    35	        await push(next);
+    36	      } catch (_) {}
+    37	    }());
+    38	  }, fireImmediately: true);
+    39	});
+    40	
+    41	/// Keeps [petOverlayBridgeProvider] alive where it is mounted (the home
+    42	/// shell, so the overlay is fed in both 原生 and 网页 modes). Draws nothing.
+    43	class PetOverlayBridge extends ConsumerStatefulWidget {
+    44	  const PetOverlayBridge({super.key});
+    45	  @override
+    46	  ConsumerState<PetOverlayBridge> createState() => _PetOverlayBridgeState();
+    47	}
+    48	
+    49	class _PetOverlayBridgeState extends ConsumerState<PetOverlayBridge> {
+    50	  late final PetOverlayChannel _channel;
+    51	  bool _voiceOpen = false;
+    52	
+    53	  @override
+    54	  void initState() {
+    55	    super.initState();
+    56	    _channel = ref.read(petOverlayChannelProvider);
+    57	    _channel.voiceFallback = (text) async {
+    58	      if (!mounted || _voiceOpen) return text;
+    59	      _voiceOpen = true;
+    60	      try {
+    61	        return await showAppDialog<String>(
+    62	              context: context,
+    63	              barrierDismissible: false,
+    64	              builder: (_) => PetVoiceDialog(text: text),
+    65	            ) ??
+    66	            text;
+    67	      } finally {
+    68	        _voiceOpen = false;
+    69	      }
+    70	    };
+    71	  }
+    72	
+    73	  @override
+    74	  void dispose() {
+    75	    _channel.voiceFallback = null;
+    76	    super.dispose();
+    77	  }
+    78	
+    79	  @override
+    80	  Widget build(BuildContext context) {
+    81	    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+    82	    return const SizedBox.shrink();
+    83	  }
+    84	}
+=== Bridge mounts ===
+app/lib/ui/web/web_home.dart:214:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+app/lib/ui/pets/pet_stage.dart:178:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+app/lib/ui/shell/home_shell.dart:463:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+app/lib/pets/pet_overlay_bridge.dart:25:final petOverlayBridgeProvider = Provider<void>((ref) {
+app/lib/pets/pet_overlay_bridge.dart:41:/// Keeps [petOverlayBridgeProvider] alive where it is mounted (the home
+app/lib/pets/pet_overlay_bridge.dart:81:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+=== PetStage mounts ===
+app/lib/ui/pets/pet_stage.dart:87:  const PetStage({super.key, this.sessionId, this.aside = false, required this.child});
+app/lib/ui/chat/chat_screen.dart:1900:            child: PetStage(
+=== Channel provider ===
+   265	      'PetOverlayStatus(${native ? '' : 'no native, '}enabled: $enabled, always: $alwaysShow, ${permission.name}'
+   266	      '${snoozed ? ', snoozed' : ''}${showing ? ', showing' : ''}${refused ? ', refused' : ''})';
+   267	}
+   268	
+   269	/// MethodChannel `dsh/pet_overlay`.
+   270	class PetOverlayChannel {
+   271	  PetOverlayChannel([this.channel = const MethodChannel('dsh/pet_overlay')]);
+   272	
+   273	  final MethodChannel channel;
+   274	  final _statusEvents = StreamController<PetOverlayStatus>.broadcast();
+   275	  final _settings = StreamController<void>.broadcast();
+   276	  bool _listening = false;
+   277	  Future<Object?> Function(MethodCall)? _actions;
+   278	  Future<String?> Function(String text)? voiceFallback;
+   279	
+   280	  void setActionHandler(Future<Object?> Function(MethodCall)? handler) {
+   281	    _actions = handler;
+   282	    _listen();
+   283	  }
+   284	
+   285	  /// Sends [state] to the overlay; nothing happens without the native side.
+   360	  /// The native status whenever it changes (switched from the pet's menu,
+   361	  /// a permission found out, the pet shown or gone).
+   362	  Stream<PetOverlayStatus> get statusChanges {
+   363	    _listen();
+   364	    return _statusEvents.stream;
+   365	  }
+   366	
+   367	  /// 「宠物设置」 tapped in the floating pet's menu: the app is coming to the
+   368	  /// front; open the pet settings page.
+   369	  Stream<void> get settingsRequests {
+   370	    _listen();
+   371	    return _settings.stream;
+   372	  }
+   373	
+   374	  void _listen() {
+   375	    if (_listening) return;
+   376	    _listening = true;
+   377	    channel.setMethodCallHandler((call) async {
+   378	      switch (call.method) {
+   379	        case 'status':
+   380	          final args = call.arguments;
+   381	          if (args is Map) _statusEvents.add(PetOverlayStatus.fromMap(args));
+   382	        case 'voiceFallback':
+   383	          final args = call.arguments;
+   384	          if (args is! Map || args['text'] is! String || voiceFallback == null) return null;
+   385	          return {'text': await voiceFallback!(args['text'] as String)};
+   386	        case 'openSettings':
+   387	          _settings.add(null);
+   388	        default:
+   389	          return _actions?.call(call);
+   390	      }
+   391	      return null;
+   392	    });
+   393	  }
+   394	
+   395	  Future<PetOverlayStatus> _call(String method, [Map<String, Object?>? args]) async {
+   396	    try {
+   397	      final raw = await channel.invokeMethod<Object?>(method, args);
+   398	      return raw is Map ? PetOverlayStatus.fromMap(raw) : const PetOverlayStatus.unavailable();
+   399	    } on MissingPluginException {
+   400	      return const PetOverlayStatus.unavailable();
+   401	    } on PlatformException {
+   402	      return const PetOverlayStatus.unavailable();
+   403	    }
+   404	  }
+   405	
+   406	  Future<bool> _bool(String method) async {
+   407	    try {
+   408	      return await channel.invokeMethod<bool>(method) ?? false;
+   409	    } on MissingPluginException {
+   410	      return false;
+   411	    } on PlatformException {
+   412	      return false;
+   413	    }
+   414	  }
+   415	}
+   416	
+   417	final petOverlayChannelProvider = Provider<PetOverlayChannel>((ref) => PetOverlayChannel());
+   418	
+   419	/// 「宠物设置」 from the floating pet's menu. Whoever owns navigation listens
+   420	/// and opens `PetSettingsPage`.
+   421	final petOverlaySettingsRequestsProvider = StreamProvider<void>(
+   422	  (ref) => ref.watch(petOverlayChannelProvider).settingsRequests,
+   423	);
+   424	
+   425	/// The overlay's status and its switches, for the settings group and the
+   426	/// restricted-settings guide.
+   427	final petOverlayProvider = NotifierProvider<PetOverlayController, PetOverlayStatus>(PetOverlayController.new);
+   428	
+   429	class PetOverlayController extends Notifier<PetOverlayStatus> {
+   430	  StreamSubscription<PetOverlayStatus>? _changes;

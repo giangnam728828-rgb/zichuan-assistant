@@ -1,0 +1,221 @@
+=== CI triggers ===
+     8	on:
+     9	  push:
+    10	    branches: [ main, ui-chuan-shui ]
+    11	    tags: [ 'v*' ]
+    12	  workflow_dispatch:
+    13	    inputs:
+    14	      publish_preview:
+    15	        description: '发布预览 Release（需明确授权；默认只上传 artifact）'
+    16	        type: boolean
+    17	        default: false
+    18	      compat_check:
+    19	        description: '运行 2.3.0 运行时兼容基线（发布前手动勾选；tag 构建始终运行）'
+    20	        type: boolean
+    21	        default: false
+    22	
+   249	    - name: Pet module analyze and tests
+   250	      # 桌宠模块（通用宠物包 + 状态机 + 舞台）是硬门槛：
+   251	      # analyze 只挡 error；golden 对比对平台敏感，不进这个门。
+   252	      timeout-minutes: 25
+   253	      working-directory: app
+   254	      run: |
+   255	        flutter analyze --no-fatal-infos lib/pets lib/ui/pets test/pets
+   256	        # Light 面在 fonts-noto-cjk-extra（test_fonts.dart 严格需要）；新 runner 镜像不再预装。
+   257	        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
+   258	        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+   259	        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+   260	        # pet_golden_test.dart is deliberately outside this gate: it is
+   261	        # font- and platform-sensitive and belongs to the dedicated golden
+   262	        # step once Phase 1 ships real artwork (risk R26). Everything else in
+   263	        # test/pets is a hard gate — a red pet test must fail this job.
+   264	        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart \
+   265	          | grep -v 'pet_golden_test.dart')
+   266	        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
+   267	
+=== existing pet test files ===
+app/test/pets/codex_pet_converter_test.dart
+app/test/pets/fixture_packs.dart
+app/test/pets/overlay/fake_overlay_native.dart
+app/test/pets/overlay/overlay_channel_test.dart
+app/test/pets/overlay/overlay_settings_tile_test.dart
+app/test/pets/overlay/pet_actions_test.dart
+app/test/pets/overlay/pet_overlay_keepalive_test.dart
+app/test/pets/overlay/pet_voice_dialog_test.dart
+app/test/pets/pet_focus_background_test.dart
+app/test/pets/pet_golden_test.dart
+app/test/pets/pet_import_hostile_test.dart
+app/test/pets/pet_import_test.dart
+app/test/pets/pet_layout_geometry_test.dart
+app/test/pets/pet_library_test.dart
+app/test/pets/pet_mood_test.dart
+app/test/pets/pet_overlay_renderer_prefs_test.dart
+app/test/pets/pet_pack_test.dart
+app/test/pets/pet_pack_validator_test.dart
+app/test/pets/pet_parts_test.dart
+app/test/pets/pet_pixel_test.dart
+app/test/pets/pet_plugin_bars_test.dart
+app/test/pets/pet_sheets_test.dart
+app/test/pets/pet_sprite_pause_test.dart
+app/test/pets/pet_stage_pause_gate_test.dart
+app/test/pets/pet_stage_test.dart
+app/test/pets/pet_visual_fixtures_test.dart
+app/test/pets/pet_workshop_export_test.dart
+app/test/pets/support.dart
+=== existing pet Kotlin tests ===
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/ClipChannelSenderTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/ClipEventForwarderTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/ClipFrameCoordinatorTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/ClipIdentityBoundaryTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/ClipLifecycleTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/CompanionFloatPolicyTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/DragReactionSequenceTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/EdgeSnapTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/FrameClockTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/LayoutGeometryTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayAccessTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayActivityDimmingTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayMachineTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayWindowOwnerTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetActionStateTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetActionsTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetBubbleTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetFramesTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPackTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPushTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetScreenshotTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetTapsTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetVisualFixturesTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetWheelTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/ResultSilenceTest.kt
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/SheetRequestGateTest.kt
+=== androidTest ===
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPostActionInvalidationTest.kt
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/ShizukuCapabilityRefreshTest.kt
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/phone/shell/AndroidShellDeviceProbe.kt
+=== integration_test ===
+app/integration_test/ios_engine_check.dart
+=== fake_async/clock lock ===
+60:  clock:
+201:  fake_async:
+204:      name: fake_async
+=== fake native ===
+     1	// A stand-in for android/.../pet/PetOverlayPlugin.kt on `dsh/pet_overlay`.
+     2	
+     3	import 'package:flutter/services.dart';
+     4	import 'package:flutter_test/flutter_test.dart';
+     5	
+     6	class FakeOverlayNative {
+     7	  FakeOverlayNative({
+     8	    this.platform = 'android',
+     9	    this.permission = 'denied',
+    10	    this.enabled = false,
+    11	    this.alwaysShow = false,
+    12	    this.snoozed = false,
+    13	    this.paused = false,
+    14	    this.locked = false,
+    15	    this.sdk = 35,
+    16	    this.manufacturer = 'vivo',
+    17	    this.opens = true,
+    18	    this.companionFallback = false,
+    19	  });
+    20	
+    21	  static const channel = MethodChannel('dsh/pet_overlay');
+    22	
+    23	  final String platform;
+    24	  String permission;
+    25	  bool enabled;
+    26	  bool alwaysShow;
+    27	  bool snoozed;
+    28	  bool paused;
+    29	  bool locked;
+    30	  int sdk;
+    31	  String manufacturer;
+    32	
+    33	  /// What requestPermission / openAppDetails answer (the settings page opened).
+    34	  bool opens;
+    35	
+    36	  /// The companion gave up and the pixel pet is filling in.
+    37	  bool companionFallback;
+    38	
+    39	  final calls = <MethodCall>[];
+    40	
+    41	  List<String> get methods => [for (final c in calls) c.method];
+    42	
+    43	  Map<String, Object?> get status => {
+    44	    'platform': platform,
+    45	    'enabled': enabled,
+    46	    'alwaysShow': alwaysShow,
+    47	    'permission': permission,
+    48	    'canDraw': permission == 'granted' || permission == 'blocked',
+    49	    'accessibility': permission == 'accessibility',
+    50	    'snoozed': snoozed,
+    51	    'userPaused': paused,
+    52	    'positionLocked': locked,
+    53	    'showing': false,
+    54	    'sdk': sdk,
+    55	    'manufacturer': manufacturer,
+    56	    if (companionFallback) 'companionFallback': true,
+    57	  };
+    58	
+    59	  TestDefaultBinaryMessenger get _messenger => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    60	
+    61	  void install() {
+    62	    _messenger.setMockMethodCallHandler(channel, _handle);
+    63	    addTearDown(() => _messenger.setMockMethodCallHandler(channel, null));
+    64	  }
+    65	
+    66	  Future<Object?> _handle(MethodCall call) async {
+    67	    calls.add(call);
+    68	    final args = call.arguments is Map ? call.arguments as Map : const {};
+    69	    switch (call.method) {
+    70	      case 'push' || 'reloadPack':
+    71	        return null;
+    72	      case 'setEnabled':
+    73	        enabled = args['enabled'] == true;
+    74	        return status;
+    75	      case 'setAlwaysShow':
+    76	        alwaysShow = args['on'] == true;
+    77	        return status;
+    78	      case 'unsnooze':
+    79	        snoozed = false;
+    80	        return status;
+    81	      case 'setPaused':
+    82	        paused = args['on'] == true;
+    83	        return status;
+    84	      case 'setPositionLocked':
+    85	        locked = args['on'] == true;
+    86	        return status;
+    87	      case 'status' || 'permissionStatus':
+    88	        return status;
+    89	      case 'configureCompanion':
+    90	        return status;
+    91	      case 'requestPermission' || 'openAppDetails':
+    92	        return opens;
+    93	    }
+    94	    throw MissingPluginException(call.method);
+    95	  }
+    96	
+    97	  /// A status event from the native side (the pet's menu, a permission found out).
+    98	  Future<void> emitStatus() => _messenger.handlePlatformMessage(
+    99	    channel.name,
+   100	    channel.codec.encodeMethodCall(MethodCall('status', status)),
+   101	    (_) {},
+   102	  );
+   103	
+   104	  /// 「宠物设置」 tapped in the floating pet's menu.
+   105	  Future<void> emitOpenSettings() => _messenger.handlePlatformMessage(
+   106	    channel.name,
+   107	    channel.codec.encodeMethodCall(const MethodCall('openSettings')),
+   108	    (_) {},
+   109	  );
+   110	}
+   111	
+   112	/// No native side at all (desktop, plain widget tests).
+   113	void removeOverlayNative() {
+   114	  final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+   115	  m.setMockMethodCallHandler(FakeOverlayNative.channel, (call) async => throw MissingPluginException(call.method));
+   116	  addTearDown(() => m.setMockMethodCallHandler(FakeOverlayNative.channel, null));
+   117	}
+=== test count overlay ===
+17

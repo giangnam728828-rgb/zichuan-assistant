@@ -1,0 +1,88 @@
+=== pet_visual comment ===
+     1	// The visual contract of a pet pack: `pack.json`'s optional `visual` block
+     2	// (DESKTOP_PET_VISUAL_PROTOCOL.md §9). It carries the three layouts
+     3	// (standing / clipboard / typing), the clips that play on them and the
+     4	// display-state mapping. Old packs have none and keep the legacy renderer.
+     5	//
+     6	// This file is parsing and defaults only; it draws nothing and imports no
+     7	// app state. The display-state resolver lives in pet_presentation.dart.
+     8	
+     9	import 'dart:ui' show Rect, Size;
+=== RISK R04 ===
+    83	## R04｜同会话快速重试缺乏权威 attemptId
+    84	
+    85	- **严重程度：** 高
+    86	- **阶段：** Phase 2 / 5
+    87	- **风险内容：** 同一会话内两次执行无间隙衔接，`runGeneration` 不变，导致第二次执行沿用第一次的"已成功/已失败"视觉。
+    88	- **当前状态：** 设计已明确（带限制）
+    89	- **证据：** `PetSignals → PetMood` 链路无 `attemptId`、无执行序号。`runGeneration = hash(host|sessionId|runStartedAtMs)`，只能在观察到 `running: false→true` 边时变化。
+    90	- **解决方案：**
+    91	  1. **不伪造** `taskId` / `attemptId`。
+    92	  2. 无 `running` 边时不产生新 generation，保持 0 或沿用原值。
+    93	  3. 兜底由 `presentationRevision`（乱序快照）、`clipToken`（片段实例）、`producerToken`（宿主所有权）三层独立门控承担；**`onClipDone` 不带 revision**。
+    94	  4. 若确需精确识别，向上游提 `attemptId` 需求——属冻结模块，须单独立项。
+    95	- **验收方法：** T-NoRunningEdge（无 running 边不得虚构实例）；T-Retry（可观测的重试产生新 generation）。
+    96	- **禁止：** 对外声称"同会话重试已彻底解决"。
+=== RISK old refs ===
+35:  - `pet_presentation.dart` 为纯投影，无 `ref.watch`、无 `Stream`、无 `Timer`。
+38:- **验收方法：** 架构测试——`pet_presentation*.dart` 中禁止出现 `HostEvents`、`ChatAlert`、`Session`、`StreamSubscription`；PetStage 只 `watch` presentation，不新增业务监听。
+51:  - `pet_presentation_controller.dart` 的 `endTap(String token)` 已定义，但**唯一调用者是内部 600 ms `_tapTimer`**，不是真实播放结束通知。
+57:  4. 600 ms timer 只作为 Dart 本地 TIMEOUT 兜底，不得作为主路径，也不产生 `natural` 语义。
+89:- **证据：** `PetSignals → PetMood` 链路无 `attemptId`、无执行序号。`runGeneration = hash(host|sessionId|runStartedAtMs)`，只能在观察到 `running: false→true` 边时变化。
+93:  3. 兜底由 `presentationRevision`（乱序快照）、`clipToken`（片段实例）、`producerToken`（宿主所有权）三层独立门控承担；**`onClipDone` 不带 revision**。
+106:- **证据：** `pet_mood.dart` 中 `attention` 仅由 done 分支产生（基线核查结论）。`pet_presentation.dart` 对 `attention` 设了守卫。
+=== INTEGRATION_PREP refs ===
+88:- 新增：`pet_visual.dart`(371)、`pet_presentation.dart`(484)、`PetVisual.kt`(140)、`pet_pack.dart` +22、`PetPack.kt` +7。
+93:  # 只有 pet_pack.dart / pet_presentation.dart / pet_presentation_controller.dart 引用
+101:- 新增 `PresentationGate.kt`，改造 `PetOverlay.push(args, token)`、`PetOverlayPlugin` 的 `push` 分支、`PetOverlayProbe`、`OverlayPolicy.PetPush` 增加 6 个展示字段、新增 `pet_presentation_controller.dart`。
+108:  旧 Engine 拿旧 token 推送会被 `owns()` 拒绝；乱序 revision 会被 `accept()` 拒绝。**producerToken 与 presentationRevision 两个门控是真实生效的。**
+117:- **Controller 侧**：`endTap(String token)` 已定义，但唯一调用者是 Controller 内部 600 ms 的 `_tapTimer`：
+119:  _tapTimer = Timer(const Duration(milliseconds: 600), () { ... });
+201:| `app/lib/pets/pet_presentation.dart` | 7117684b | 纯投影 |
+202:| `app/lib/pets/pet_presentation_controller.dart` | 22e85e6f | 状态持有，需补真实回调 |
+310:| `presentationRevision` | Dart `PresentationRevisionTracker` | Dart 持有 + 原生 `PresentationGate` | 内容变化时自增 | 原生 `accept()` |
+341:3. **真实播放结束通知**：Kotlin `PetPlayer` 在 one-shot 末帧回调 Dart（`dsh/pet_overlay` → `clipDone`），Dart 用 `clipToken` 校验。当前只有 600 ms timer 兜底，**不可作为最终实现**。
+=== FINAL PLAN refs ===
+36:5. `clipToken`、`runGeneration`、`presentationRevision`、`producerToken` 各自职责明确。
+65:- clipToken 没有进入播放器实例及完成/取消回调。
+66:- runGeneration 没有参与播放器的过期回调判断。
+218:| runGeneration | 识别可观察到的任务执行实例变化 |
+219:| presentationRevision | 过滤过期展示快照 |
+220:| clipToken | 识别某一次具体动画片段实例 |
+248:- 旧回调仍必须通过 clipToken、producer ownership、revision 等独立门控。
+538:- runGeneration。
+568:每个动画片段使用独立 clipToken。
+580:当前 endTap() 只有定义，没有完整宿主回调路径。必须设计并接通真正的播放完成/取消通知，不能将 Controller 内部 600ms timer 当成完整的动画生命周期。
+584:runGeneration 必须参与过期任务回调判断。
+619:- clipToken 创建、替换、取消、完成。
+620:- runGeneration 失效。
+621:- presentationRevision 重复和乱序。
+634:- clipToken 进入真实播放器。
+635:- runGeneration 参与失效判断。
+720:- clipToken 控制片段实例。
+721:- runGeneration 控制任务实例回调。
+722:- presentationRevision 控制消息新旧。
+=== E3 DESIGN refs ===
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:7:**禁令：** 不把 600 ms 定时器改名或包装成"播放结束"。结束必须由实际播放生命周期产生。
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:12:> - **E3-Dart**：本轮**挂起**。当前批准基线不存在 `PetPresentationController` / `ClipTokenSequence` / `runGeneration` / `presentationRevision`，不得自行创造临时状态机补齐。
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:14:> **E3-Native 完成 ≠ E3 全链路完成。** 全链路闭环必须等 E3-Dart 恢复并验收。
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:22:| **B1-a** | 只建立机制，token 可空 | 原生不生成 token；本轮不新增任何生产调用的事件 |
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:23:| **B2-a** | 原生阶段 1–3 先做，Dart 阶段 4 挂起 | 原生可独立验收，Dart 等待正式展示层进入批准基线 |
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:118:- 不发送 `presentationRevision`（它管快照新旧，不管片段结束）；
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:349:- `invokeMethod` 的 success 只证明**发送调用成功**，不证明 Dart 已消费；Dart 阶段 4 仍挂起；
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:361:这是有意的兼容策略（B1-a），不是漏接线。
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:393:| G8 | Dart 无 `onClipDone` 分发与专用事件流 | `overlay_channel.dart`（当前无） | 阶段 4 实施；不得塞进 `_actions` | 4 | **挂起** |
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:449:### 11.3 Dart（阶段 4，挂起，本轮不实施）
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:459:### 11.4 跨端（阶段 4，挂起）
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:475:| **E3-Dart** | 阶段 4 `onClipDone` 接收、身份校验、视觉清理、TIMEOUT 兜底 | **挂起，未实施** |
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md:515:阶段 0 文档冻结 → 阶段 1 播放器 → 阶段 2 协调器 → 阶段 3 事件转发 → 阶段 4 挂起
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:51:  - `pet_presentation_controller.dart` 的 `endTap(String token)` 已定义，但**唯一调用者是内部 600 ms `_tapTimer`**，不是真实播放结束通知。
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:57:  4. 600 ms timer 只作为 Dart 本地 TIMEOUT 兜底，不得作为主路径，也不产生 `natural` 语义。
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:93:  3. 兜底由 `presentationRevision`（乱序快照）、`clipToken`（片段实例）、`producerToken`（宿主所有权）三层独立门控承担；**`onClipDone` 不带 revision**。
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:454:## R31｜E3-Dart 未接入导致全链路未闭环
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:459:- **当前状态：** **未解除（阶段 4 挂起）**
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:461:- **解决方案：** 阶段 4 恢复时必须：唯一 token 生产者、权威 runGeneration、复用正式快照通道、不 cherry-pick 整个 `feat/pet-p1-p7`、不新建第二套播放命令、专用事件 Stream、不修改 `PetState`。
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:508:| 2 | R01、R02、R04、R05、R06、R07、R22、R28、R29、R30、R32、R33、R34 | 无 clipToken 回传不得进 Phase 4；E3-Dart（R31）未接不宣布全链路完成 |
+docs/pets/DESKTOP_PET_RISK_REGISTER.md:523:| v4 | 2026-12-13 | E3 v3-final 定稿：新增 R28–R31（末帧确认、show 失败、Producer 污染、E3-Dart 未闭环） |
+=== BATCH1 ref ===
+183:| E3 | `clipToken` 进播放器 + 真实播放结束回调 | 需改 `FrameClock.kt`（`PetPlayer`）、`PetOverlay`、`pet_presentation_controller.dart` |

@@ -1,0 +1,328 @@
+=== companion fields & status conditional ===
+   172	    private var petParams: WindowManager.LayoutParams? = null
+   173	    private var systemShown = true
+   174	    private var companionEndpoint: CompanionFloatEndpoint? = null
+   175	    private var companionView: CompanionFloatView? = null
+   176	    private var companionEpoch = 0L
+   177	    private val companionRecovery = CompanionFloatRecovery()
+   178	    private var companionProblem: String? = null
+   179	    private var companionNotice: String? = null
+   180	    private var bubbleView: BubbleView? = null
+   436	        return mapOf(
+   437	            "enabled" to machine.enabled,
+   438	            "alwaysShow" to machine.alwaysShow,
+   439	            "permission" to permission.wire,
+   440	            "canDraw" to canDraw,
+   441	            "accessibility" to a11y,
+   442	            "snoozed" to machine.snoozed(now()),
+   443	            // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
+   444	            "userPaused" to machine.userPaused,
+   445	            "positionLocked" to machine.positionLocked,
+   446	            "showing" to (lastVisibility == Visibility.SHOWN && petView?.isAttachedToWindow == true && !capture.inFlight),
+   447	            "windowAttached" to (petView?.isAttachedToWindow == true),
+   448	            "why" to lastWhy,
+   449	            "errorCode" to error,
+   450	            "usable" to usable,
+   451	            "pack" to loadedKey,
+   452	            "loadStage" to loadStage,
+   453	            "host" to host.name.lowercase(),
+   454	            "addResult" to lastAdd?.name?.lowercase(),
+   455	            "service" to PetOverlayService.running,
+   456	            "sdk" to Build.VERSION.SDK_INT,
+   457	            "manufacturer" to Build.MANUFACTURER,
+   458	        ) + if (companionEndpoint == null) emptyMap() else mapOf(
+   459	            "companionRendering" to (companionView != null),
+   460	            "companionFallback" to companionRecovery.fallback,
+   461	            "companionProblem" to companionProblem,
+   462	        )
+   463	    }
+=== evaluate SHOWN / companion start/stop ===
+   513	        when (d.visibility) {
+   514	            Visibility.HIDDEN -> {
+   515	                stopLoop()
+   516	                removeWindows()
+   517	            }
+   518	            Visibility.PAUSED -> {
+   519	                petView?.cancelInteraction()
+   520	                stopLoop()
+   521	                stopCompanion()
+   522	                dismissMenu()
+   523	                removeAsk()
+   524	            }
+   525	            Visibility.SHOWN -> {
+   526	                val before = lastAdd
+   527	                if (!attachPet()) {
+   528	                    // With the permission now known not to work, decide again; else retry at the next poll.
+   529	                    if (lastAdd != before) main.post(evaluateRunnable)
+   530	                } else {
+   531	                    petView?.visibility = View.VISIBLE
+   532	                    if (!dragging) setDimmed(d.dimmed)
+   533	                    if (companionAllowed()) startCompanion() else stopCompanion()
+   534	                    retarget()
+   535	                    companionView?.freeze(dimmed)
+   536	                    if (dimmed || !systemShown || companionView != null) stopLoop() else startLoop()
+   537	                    showBubble(d.bubble)
+   538	                    if (returnAsk) {
+   539	                        returnAsk = false
+   540	                        main.post { if (!machine.appForeground && alive(petTicket)) showAsk(askFresh) }
+   541	                    }
+   542	                }
+   543	            }
+=== companionAllowed/startCompanion/stopCompanion ===
+   568	    private fun companionAllowed() = companionCanRender(
+   569	        selected = companionEndpoint != null, fallback = companionRecovery.fallback,
+   570	        shown = lastVisibility == Visibility.SHOWN, interactive = machine.interactive,
+   571	        systemShown = systemShown, capturing = capture.inFlight,
+   572	        powerSave = companionEndpoint != null && app.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true,
+   573	    )
+   574	
+   575	    private fun startCompanion() {
+   575	    private fun startCompanion() {
+   576	        if (companionView != null) return
+   576	        if (companionView != null) return
+   577	        val endpoint = companionEndpoint ?: return
+   577	        val endpoint = companionEndpoint ?: return
+   578	        val v = petView ?: return
+   578	        val v = petView ?: return
+   579	        val p = petParams ?: return
+   580	        val ticket = petTicket
+   581	        if (!alive(ticket)) return
+   582	        stopLoop()
+   583	        slideAnim?.cancel()
+   584	        val area = safeArea()
+   585	        // Full-body default, within both the readback cap and the existing dock margins.
+   586	        val geometry = CompanionFloatGeometry.fit(
+   587	            v.context.dp(PetSize.dpOf(machine.last?.size) * 4),
+   588	            area, edge(v.context),
+   589	        ) ?: return
+   590	        val epoch = ++companionEpoch
+   591	        fun current() = epoch == companionEpoch && petView === v && alive(ticket)
+   592	        try {
+   593	            val renderer = CompanionFloatView(app, endpoint, geometry, object : CompanionFloatView.Listener {
+   594	                override fun bounds(box: FramePx?) {
+   595	                    if (!current()) return
+   596	                    val before = v.companionBounds
+   597	                    val next = box ?: FramePx(geometry.width / 2, geometry.height / 2,
+   598	                        geometry.width / 2 + 1, geometry.height / 2 + 1)
+   599	                    val previous = WindowPos(p.x, p.y)
+   600	                    val wanted = CompanionFloatGeometry.move(previous, before, next)
+   601	                    val pos = if (dragging) EdgeSnap.clampDrag(wanted.x, wanted.y, next.width, next.height, safeArea()) else wanted
+   602	                    val dx = pos.x - previous.x
+   603	                    val dy = pos.y - previous.y
+   604	                    dragStart = dragStart?.let { WindowPos(it.x + dx, it.y + dy) }
+   605	                    dropAt = dropAt?.let { WindowPos(it.x + dx, it.y + dy) }
+   606	                    v.setCompanionBounds(next)
+   607	                    p.x = pos.x; p.y = pos.y
+   608	                    p.width = next.width; p.height = next.height
+   609	                    p.alpha = if (box == null) 0f else 1f
+   610	                    p.flags = if (box == null) p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+   611	                        else p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+   612	                    update(v, p)
+   613	                    if (dragging) updateTargetArmed(v)
+   614	                    followBubble(force = true)
+   615	                    menuView?.let { menu -> menuParams?.let { params ->
+   616	                        if (placeMenu(menu, params)) update(menu, params) else dismissMenu()
+   617	                    } }
+   618	                }
+   619	                override fun failed(code: String) { if (current()) companionFailed(code) }
+   620	                override fun resumeNeeded() {
+   621	                    if (!current()) return
+   622	                    stopCompanion()
+   623	                    if (companionAllowed()) startCompanion()
+   624	                }
+   625	            })
+   626	            companionView = renderer
+   627	            v.setCompanion(renderer.view, geometry)
+   628	            p.width = geometry.width; p.height = geometry.height
+   629	            // The page must render at a stable viewport size, but has no touch
+   630	            // surface until actual alpha arrives. Alpha=0 also avoids Android
+   631	            // 12+ treating this invisible application overlay as an occluder.
+   632	            p.alpha = 0f
+   633	            p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+   634	            placeRest(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context)))
+   635	            update(v, p)
+   636	            renderer.state(machine.last?.state ?: PetPack.IDLE, machine.last?.reduceMotion == true)
+   637	            renderer.freeze(dimmed)
+   638	            renderer.start()
+   639	        } catch (_: RuntimeException) {
+   640	            if (current()) companionFailed("companion_hardware_unavailable")
+   641	        }
+   642	    }
+   643	
+   644	    private fun stopCompanion(restorePixels: Boolean = true) {
+   645	        val renderer = companionView ?: return
+   646	        companionView = null
+   647	        companionEpoch++ // Fence queued JS, page and renderer callbacks before destroy.
+   648	        val v = petView
+   649	        try { renderer.close() } finally {
+   650	            v?.clearCompanion()
+   651	            stateKey = null
+   652	        }
+   653	        if (!restorePixels || v == null || !alive(petTicket)) return
+   654	        v.cancelInteraction()
+   655	        slideAnim?.cancel()
+   656	        val p = petParams ?: return
+   657	        p.alpha = 1f
+   658	        p.flags = p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+   659	        p.width = v.frame.width; p.height = v.frame.height
+   660	        placeRest(v, p, EdgeSnap.position(dock, v.reach, safeArea(), edge(v.context)))
+   661	        update(v, p)
+   662	        retarget()
+   663	        drawStill()
+   664	        followBubble(force = true)
+   665	    }
+=== retarget/companion guard, startLoop/tick/drawStill guards ===
+   774	    private fun retarget() {
+   775	        val l = loaded ?: return
+   776	        val p = machine.last ?: return
+   777	        companionView?.let { it.state(p.state, p.reduceMotion); return }
+   778	        // The floating pet doesn't roam: roam plays as idle.
+   779	        val state = if (p.state == PetPush.ROAM) PetPack.IDLE else p.state
+   780	        val key = "${l.pack.id}|$state|${p.tier}|${p.reduceMotion}"
+   781	        if (key == stateKey) return
+   782	        stateKey = key
+   783	        val pack = l.pack
+   784	        // Calm states hold a still frame and play one action every 8–15 s: for idle,
+   785	        // a cycle of the plain idle (blink, breath) or now and then one from the pack's idle pool.
+   786	        val calmPool = when (state) {
+   787	            PetPack.IDLE -> pack.primary(state, 0).let { base -> listOf(PetIdleItem(base, base.totalMs, 3)) } + pack.idlePool
+   788	            PetPush.SLEEPING -> pack.primary(state, 0).let { listOf(PetIdleItem(it, it.totalMs, 1)) }
+   789	            else -> null
+   790	        }
+   791	        player.setState(pack.primary(state, p.tier), calmPool, pack.bonusOf(state, p.tier), SystemClock.uptimeMillis())
+   792	        if (looping) restartLoop() else petView?.let { drawStill() }
+   793	    }
+   794	
+   795	    /**
+   796	     * Plays [kind]'s reaction. A tap picks one at random among the pack's alternatives; the drag
+   797	     * pose stays the one first named (the window is rebuilt around it, so it must not change).
+   798	     */
+   799	    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null) {
+   800	        if (petView?.companionGeometry != null) return
+   801	        val pack = loaded?.pack ?: return
+   802	        val a = (if (random) pack.reaction(kind, Random.Default) else pack.reaction(kind)) ?: return
+   803	        player.react(a, loop, SystemClock.uptimeMillis(), clip)
+   804	        restartLoop()
+   805	    }
+   824	    private fun startLoop() {
+   825	        if (petView?.companionGeometry != null) return
+   826	        if (!alive(petTicket)) return
+   827	        if (looping) {
+   828	            // A still frame (or a confirmed pending clip) schedules nothing: resume once, never
+   829	            // stack a second callback on a live one.
+   830	            if (frame == null) restartLoop()
+   831	            return
+   832	        }
+   833	        looping = true
+   834	        tick()
+   835	    }
+   836	
+   837	    private fun restartLoop() {
+   838	        if (!looping) return
+   839	        cancelScheduledFrame()
+   840	        tick()
+   841	    }
+   842	
+   843	    private fun stopLoop() {
+   844	        looping = false
+   845	        cancelScheduledFrame()
+   846	    }
+   847	
+   848	    private fun scheduleFrame(delayMs: Long, task: () -> Unit) {
+   849	        cancelScheduledFrame()
+   850	        lateinit var callback: Choreographer.FrameCallback
+   851	        callback = Choreographer.FrameCallback {
+   852	            if (frame === callback) {
+   853	                frame = null
+   854	                if (looping && alive(petTicket)) task()
+   855	            }
+   856	        }
+   857	        frame = callback
+   858	        Choreographer.getInstance().postFrameCallbackDelayed(callback, delayMs.coerceAtLeast(8))
+   859	    }
+   860	
+   861	    private fun cancelScheduledFrame() {
+   862	        frame?.let { Choreographer.getInstance().removeFrameCallback(it) }
+   863	        frame = null
+   864	    }
+   865	
+   866	    /** One frame, then sleep until the picture next changes (the still idle frame waits seconds). */
+   867	    private fun tick() {
+   868	        if (!looping) return
+   869	        if (!alive(petTicket)) return
+   870	        player.still = !animationsOn()
+   871	        clips.tick()
+   872	    }
+   873	
+   874	    /** Paused or dimmed: still draw the current picture once (sheet permitting). */
+   875	    private fun drawStill() {
+   876	        if (petView?.companionGeometry != null) return
+   877	        if (!alive(petTicket)) return
+   878	        clips.drawStill()
+   879	    }
+=== onPoke companion tap ===
+  1263	
+  1264	        override fun onPoke(leftHalf: Boolean, x: Float, y: Float) {
+  1265	            if (!alive(ticket)) return
+  1266	            machine.onTouch(now())
+  1267	            if (dimmed) evaluate()
+  1268	            dismissMenu()
+  1269	            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+  1270	            // One tap used to open the conversation: say where that went, a few times.
+=== companionCanRender ===
+    68	}
+    69	
+    70	/** No GL survives a known hidden/capture/screen-off/power-save state. */
+    71	internal fun companionCanRender(
+    72	    selected: Boolean, fallback: Boolean, shown: Boolean, interactive: Boolean,
+    73	    systemShown: Boolean, capturing: Boolean, powerSave: Boolean,
+    74	): Boolean = selected && !fallback && shown && interactive && systemShown && !capturing && !powerSave
+    75	
+    76	/** A fixed viewport, cropped by the actual alpha box. Buffer pixels are not Android view pixels. */
+=== FrameClock setState does not clear reaction; endReaction semantics ===
+   120	    /** Starts [primary] for a state; [calmPool] non-null makes it a calm state. */
+   121	    fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long) {
+   122	        this.primary = primary
+   123	        calm = calmPool != null
+   124	        this.calmPool = calmPool.orEmpty()
+   125	        if (calm) {
+   126	            playing = null
+   127	            nextPlayAt = now + rhythm.nextDelayMs()
+   128	        } else {
+   129	            val b = bonus?.takeIf { it.anims.isNotEmpty() && random.nextFloat() < it.chance }
+   130	            playing = b?.anims?.get(random.nextInt(b.anims.size)) ?: primary
+   131	            playStart = now
+   132	            playUntil = Long.MAX_VALUE
+   133	        }
+   134	    }
+   135	
+   136	    /**
+   137	     * Plays [anim] over the state. [clip] is Dart's identity for this instance: null keeps the old
+   138	     * tokenless timing, a valid identity adds the pending/confirm lifecycle for one-shots.
+   139	     */
+   140	    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
+   141	        reaction = anim
+   142	        reactionStart = now
+   143	        reactionLoops = loop
+   144	        reactionClip = clip
+   145	        reactionPending = null
+   146	        reactionStillAt = null
+   147	        reactionFrozenMs = 0
+   148	    }
+   149	
+   150	    /**
+   151	     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+   152	     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+   153	     */
+   154	    fun endReaction(): ClipEnd? {
+   155	        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+   156	        reaction = null
+   157	        reactionClip = null
+   158	        reactionPending = null
+   159	        reactionStillAt = null
+   160	        reactionFrozenMs = 0
+   161	        return ended
+   162	    }
+=== companion tests existing ===
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/CompanionFloatPolicyTest.kt:43:            powerSave: Boolean = false) = companionCanRender(selected, fallback, shown,
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetFramesTest.kt:24:    companion object {

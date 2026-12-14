@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:26.109Z" hostname="cubebox-" time="0.002">
+  <properties/>
+  <testcase name="readsTheTargetMapOfPetState" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.001"/>
+  <testcase name="textIsFoldedAndCut" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="theLineIsDartsTextVerbatim" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="malformedFieldsFallBackSafely" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="activeFallsBackForOlderSenders" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="customSizeCarriesItsHeightInTheKey" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.001"/>
+  <testcase name="calmAndCallingSortTheStates" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="readsInterfaceMdPayload" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="bubbleTimesStayWithinAMinute" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="applicationReduceMotionIsOptionalAndExplicit" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <testcase name="noneMeansNoPet" classname="io.github.ccch1mneyyy.dsh_app.pet.PetPushTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

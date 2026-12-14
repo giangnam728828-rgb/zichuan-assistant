@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:25.046Z" hostname="cubebox-" time="0.127">
+  <properties/>
+  <testcase name="inputBarStaysInsideNarrowDisplayAndAboveIme" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.001"/>
+  <testcase name="onlyWholeCurrentRequestsCanBeAnswered" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.034"/>
+  <testcase name="menuOnlyOffersApplicableShortcuts" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.005"/>
+  <testcase name="openBarKeepsPetVisibleAndUndimmedButDoesNotOverrideLockOrForeground" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.0"/>
+  <testcase name="barRetainsHostIdentityAndOfferAndCanSwitchToFresh" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.01"/>
+  <testcase name="imeUsesWindowOverlapAndRepeatedInsetsDoNotAccumulatePendingMoves" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.0"/>
+  <testcase name="cannotSendWhileBusyBlockedOrRecording" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.076"/>
+  <testcase name="choicesAreAllOrNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.PetActionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

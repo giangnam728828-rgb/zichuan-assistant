@@ -1,0 +1,513 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  android_file_picker 2.1.2 (2.4.1 available)
+  archive 4.6.0 (4.7.1 available)
+  asn1lib 1.6.8 (1.6.9 available)
+  code_assets 2.1.0 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  cupertino_ui 1.1.5 (1.1.8 available)
+  dart_webrtc 1.8.2 (1.9.0 available)
+  dbus 0.8.0 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_picker 13.3.0 (13.6.3 available)
+  file_picker_darwin 2.4.0 (2.7.0 available)
+  file_picker_linux 2.0.2 (2.1.0 available)
+  file_picker_platform_interface 4.2.0 (4.5.0 available)
+  file_picker_web 4.2.0 (4.4.0 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_svg 2.3.2 (2.6.0 available)
+  flutter_webrtc 1.6.3 (1.7.0 available)
+  gpt_markdown 1.4.0 (1.4.2 available)
+  html 0.15.7 (0.15.8 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image 4.12.0 (4.13.1 available)
+  image_picker_ios 0.8.13+14 (0.8.13+16 available)
+  jni 1.1.1 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.9.0 (1.13.0 available)
+  mobile_scanner 7.5.0 (7.5.1 available)
+  objective_c 9.6.2 (9.6.4 available)
+  petitparser 7.1.0 (7.3.0 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shared_preferences_android 2.5.4 (2.5.5 available)
+  shared_preferences_foundation 2.6.1 (2.6.2 available)
+  sherpa_onnx 1.13.4 (2.0.4 available)
+  sherpa_onnx_android_arm64 1.13.4 (2.0.4 available)
+  sherpa_onnx_android_armeabi 1.13.4 (2.0.4 available)
+  sherpa_onnx_android_x86 1.13.4 (2.0.4 available)
+  sherpa_onnx_android_x86_64 1.13.4 (2.0.4 available)
+  sherpa_onnx_ios 1.13.8 (2.0.4 available)
+  sherpa_onnx_linux 1.13.8 (2.0.4 available)
+  sherpa_onnx_macos 1.13.8 (2.0.4 available)
+  sherpa_onnx_windows 1.13.8 (2.0.4 available)
+  synchronized 3.5.0 (3.6.1+3 available)
+  test_api 0.7.14 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  val_highlight 0.1.1 (1.0.0 available)
+  val_highlight_flutter 0.1.1 (1.0.0 available)
+  val_latex 0.1.3 (1.0.0 available)
+  val_latex_flutter 0.1.3 (1.0.0 available)
+  vector_graphics 1.2.5 (1.3.2 available)
+  vector_graphics_codec 1.1.13 (1.2.0 available)
+  vector_graphics_compiler 1.3.4 (1.3.8 available)
+  webrtc_interface 1.5.1 (1.6.0 available)
+  windows_file_picker 2.0.1 (2.2.0 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+58 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /workspace/repo/app/test/pets/pet_pack_test.dart
+00:00 +0: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 canvas, 5× sheets, foot point, body
+00:00 +1: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 cells sit in a grid of cols, cropped to box
+00:00 +2: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 every sheet fits a 4096 texture
+00:00 +3: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 states and tiers pick their animations
+00:00 +4: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 reactions, walking, waking, timings
+00:00 +5: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 hit boxes: byAnim, then sleeping, then wide, then default
+00:00 +6: /workspace/repo/app/test/pets/pet_pack_test.dart: Deepy 小鲸鱼 idle extras with their play times and interval
+00:00 +7: /workspace/repo/app/test/pets/pet_pack_test.dart: 鲸娘 1× pixel art, front-facing swim, attention extras
+00:00 +8: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +9: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +10: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +11: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +12: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +13: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +14: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +15: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +16: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +17: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +18: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +19: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +20: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +21: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +22: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:00 +23: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, dark
+00:02 +24: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, medium, dark
+00:02 +25: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, large, dark
+00:02 +26: /workspace/repo/app/test/pets/pet_golden_test.dart: girl on the composer, small, dark
+00:02 +27: /workspace/repo/app/test/pets/pet_golden_test.dart: girl on the composer, medium, dark
+00:02 +28: /workspace/repo/app/test/pets/pet_golden_test.dart: girl on the composer, large, dark
+00:02 +29: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy held up high, the lifted pose whole, dark
+00:03 +30: /workspace/repo/app/test/pets/pet_golden_test.dart: girl held up high, the lifted pose whole, dark
+00:03 +31: /workspace/repo/app/test/pets/pet_golden_test.dart: on the run strip, the whale tail aside, dark
+00:03 +32: /workspace/repo/app/test/pets/pet_golden_test.dart: a bubble for another conversation, dark
+00:03 +33: /workspace/repo/app/test/pets/pet_sheets_test.dart: a decode running when its pet is forgotten never lands, and nothing new waits on it
+00:03 +34: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, light
+00:03 +35: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, light
+00:03 +36: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, light
+00:03 +37: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, small, light
+00:03 +38: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, medium, light
+00:03 +39: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy on the composer, large, light
+00:04 +40: /workspace/repo/app/test/pets/pet_golden_test.dart: girl on the composer, small, light
+00:04 +41: /workspace/repo/app/test/pets/pet_golden_test.dart: girl on the composer, medium, light
+00:04 +42: /workspace/repo/app/test/pets/pet_golden_test.dart: girl on the composer, large, light
+00:04 +43: /workspace/repo/app/test/pets/pet_golden_test.dart: deepy held up high, the lifted pose whole, light
+00:04 +44: /workspace/repo/app/test/pets/pet_golden_test.dart: girl held up high, the lifted pose whole, light
+00:04 +45: /workspace/repo/app/test/pets/pet_golden_test.dart: on the run strip, the whale tail aside, light
+00:04 +46: /workspace/repo/app/test/pets/pet_golden_test.dart: a bubble for another conversation, light
+00:04 +47: /workspace/repo/app/test/pets/pet_golden_test.dart: review screenshots previews
+00:06 +48: /workspace/repo/app/test/pets/overlay/pet_overlay_keepalive_test.dart: production PetStage keeps overlay pushes active with TickerMode true
+00:06 +49: /workspace/repo/app/test/pets/overlay/pet_overlay_keepalive_test.dart: production PetStage keeps overlay pushes active with TickerMode false
+00:07 +50: /workspace/repo/app/test/pets/overlay/pet_overlay_keepalive_test.dart: removing PetStage stops its overlay pushes while the input container remains mounted
+00:08 +51: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel push sends the PetState map as interface.md has it
+00:08 +52: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel native action calls share the status channel and receive their result
+00:08 +53: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel a brought pet whose files changed: the overlay is told to read it again
+00:08 +54: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel reads the status map
+00:08 +55: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel reads the diagnostic fields that explain a hidden pet
+00:08 +56: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel companion setup and clear require a native acknowledgement
+00:08 +57: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel old status defaults to pixel and renderer problems survive controller copies
+00:08 +58: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel without the native side nothing throws and nothing is offered
+00:08 +59: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel native status events and 宠物设置 requests reach Dart
+00:08 +60: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayChannel pause and lock: status keys, methods, and notification-side events
+00:08 +61: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController turning on with the permission just turns on
+00:08 +62: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController the accessibility overlay needs no permission
+00:08 +63: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController without it: to system settings, back off and 「未授权」 if refused
+00:08 +64: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController vivo-style block goes to the app page, not the system list
+00:08 +65: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController settings that cannot open count as refused
+00:08 +66: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController 一直显示 and 恢复 go through
+00:09 +67: /workspace/repo/app/test/pets/overlay/overlay_channel_test.dart: PetOverlayController native changes land in the provider
+00:10 +68: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: idle target sends through real ChatController with a request receipt
+00:10 +69: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: fresh send creates once and uses the new session
+00:10 +70: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: failed new send preserves the same created session for retry
+发送失败: DshRemoteException(network): offline
+00:11 +71: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: changed host, generation, malformed host and old offer cannot send
+00:11 +72: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: host switch during create never sends into another host
+00:11 +73: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: concurrent sends do not create or send twice
+00:11 +74: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: missing engine is explicit and never creates a chat
+00:11 +75: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: malformed action host never silently becomes local
+00:11 +76: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: foreground fallback retains typed text without sending it
+00:11 +77: /workspace/repo/app/test/pets/overlay/pet_actions_test.dart: only quick ask completion gets a reply preview; merged bubbles drop it
+00:12 +78: /workspace/repo/app/test/pets/overlay/pet_voice_dialog_test.dart: foreground voice returns recognized text with the original overlay draft
+00:16 +79: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: nothing without the native side
+00:17 +80: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: off: one switch; on: 有事时显示 / 一直显示
+00:17 +81: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: 悬浮窗里显示: the pixel pet by default; she can be picked and taken back
+00:17 +82: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: iOS PiP does not offer the unimplemented WebView companion renderer
+00:17 +83: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the name she was given in her room is the one on the choice
+00:17 +84: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: companion_runtime_missing: the row stays, she cannot be picked, and it says why
+00:17 +85: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: companion_runtime_mismatch: the row stays, she cannot be picked, and it says why
+00:17 +86: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: companion_missing_texture: the row stays, she cannot be picked, and it says why
+00:18 +87: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: companion_storage: the row stays, she cannot be picked, and it says why
+00:18 +88: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: companion_some_new_code: the row stays, she cannot be picked, and it says why
+00:18 +89: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: a native side that fails: this phone cannot show her, and the choice can be taken back
+00:18 +90: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: while her page is being brought up the row says so
+00:18 +91: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: fallen back to the pixel pet: the row says so, and 重试 after it asks for her again
+00:18 +92: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: 重试 is only there after a fallback
+00:18 +93: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: a narrow, large-text screen puts 重试 on its own line, at the left edge
+00:18 +94: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: 取景: 全身 by default, 半身 and back, each kept as one preset
+00:18 +95: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: refused: back off, 「未授权」, then the restricted-settings guide
+00:19 +96: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: no restricted-settings row before Android 13 or for a vendor block
+00:19 +97: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: no restricted-settings row before Android 13 or for a vendor block
+00:19 +98: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: no restricted-settings row before Android 13 or for a vendor block
+00:19 +99: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: no restricted-settings row before Android 13 or for a vendor block
+00:19 +100: /workspace/repo/app/test/pets/pet_layout_geometry_test.dart: standing @ 240px matches the spec
+00:19 +101: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +102: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +103: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +104: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +105: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +106: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +107: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +108: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +109: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +110: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +111: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +112: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +113: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the permission is explained once: × stays off, 不再提示 goes straight on next time
+00:19 +114: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: 今天不再显示 shows while snoozed and 恢复 ends it
+00:19 +115: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the overlay guide turns the switch on, opens the setting, and says when done
+00:19 +116: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: the accessibility guide is unchanged
+00:19 +117: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: golden: on, 有事时显示, snoozed (dark)
+00:19 +118: /workspace/repo/app/test/pets/overlay/overlay_settings_tile_test.dart: golden: on, 有事时显示, snoozed (light)
+00:22 +119: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: the fixture set is the agreed one
+00:22 +120: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: full_three_layouts.json parses to the agreed shape
+00:22 +121: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: minimal.json parses to the agreed shape
+00:22 +122: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: string_number.json parses to the agreed shape
+00:22 +123: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: schema_2.json parses to the agreed shape
+00:22 +124: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: wrong_types.json parses to the agreed shape
+00:22 +125: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: missing_optional.json parses to the agreed shape
+00:22 +126: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: fractional.json parses to the agreed shape
+00:22 +127: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: unknown_layout.json parses to the agreed shape
+00:22 +128: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: unknown_clip.json parses to the agreed shape
+00:22 +129: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: zero_size_box.json parses to the agreed shape
+00:22 +130: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: the rules that bit us before a fractional millisecond rounds, never truncates
+00:22 +131: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: the rules that bit us before a fractional canvas keeps its decimals
+00:22 +132: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: the rules that bit us before a number written as a string is not a number
+00:22 +133: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: the rules that bit us before roam must be a real boolean
+00:22 +134: /workspace/repo/app/test/pets/pet_visual_fixtures_test.dart: the rules that bit us before an old pack without a visual block is untouched
+00:24 +135: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: export strips unknown fields and only referenced sheets round-trip
+00:25 +136: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: reactions export as numbered keys: an array becomes tickle, tickle2, tickle3
+00:25 +137: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: source receipt is installed with the directory but never exported
+00:26 +138: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +139: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +140: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +141: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +142: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +143: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +144: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +145: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +146: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +147: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: two public ids that normalize to one folder require explicit replacement
+00:26 +148: /workspace/repo/app/test/pets/pet_import_hostile_test.dart: image and size budgets T9 a sheet wider than 4096 px is refused
+00:26 +149: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: same version cannot change its hash; older versions cannot overwrite newer ones
+00:26 +150: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: same version cannot change its hash; older versions cannot overwrite newer ones
+00:26 +151: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: same version cannot change its hash; older versions cannot overwrite newer ones
+00:26 +152: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: same version cannot change its hash; older versions cannot overwrite newer ones
+00:26 +153: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: same version cannot change its hash; older versions cannot overwrite newer ones
+00:26 +154: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: an old uninstall request cannot remove a newer installed version
+00:27 +155: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: export cannot replace managed assets or overwrite an existing destination
+00:28 +156: /workspace/repo/app/test/pets/pet_workshop_export_test.dart: a linked pet directory cannot be exported through regular-looking child files
+00:29 +157: /workspace/repo/app/test/pets/pet_stage_pause_gate_test.dart: fade completion gates pause; a rapid reversal stays resumed
+00:29 +158: /workspace/repo/app/test/pets/pet_stage_pause_gate_test.dart: initial cover pauses; zero-duration hide and show do not throw
+00:33 +159: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry stands on the composer: foot line on its top edge, a quarter along
+00:35 +160: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry canvas top-left lands on a device pixel
+00:35 +161: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry the run strip appears: it hops up onto it, and back down when it goes
+00:35 +162: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry the topmost capsule wins: the todo bar over the strip
+00:35 +163: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry a phone on its side typing: the bars fold away, it stays on the composer
+00:35 +164: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry every frame while the keyboard rises, the foot stays on the edge
+00:35 +165: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry landscape phone: on the composer, inside its ends
+00:35 +166: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry landscape phone: on the composer, inside its ends
+00:35 +167: /workspace/repo/app/test/pets/pet_pack_validator_test.dart: shared parser and App import: minimal-local-metadata-optional
+00:35 +168: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +169: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +170: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +171: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +172: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +173: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +174: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +175: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +176: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +177: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +178: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +179: /workspace/repo/app/test/pets/pet_stage_test.dart: perch geometry wide window: on the composer, inside its ends
+00:35 +180: /workspace/repo/app/test/pets/pet_pack_validator_test.dart: shared parser and App import: roam-reference-rejected
+00:35 +181: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +182: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +183: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +184: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +185: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +186: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +187: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +188: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +189: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +190: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +191: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +192: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +193: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +194: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +195: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +196: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +197: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +198: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +199: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +200: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +201: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +202: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +203: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +204: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +205: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +206: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +207: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +208: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +209: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +210: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +211: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dragged along: snaps onto the perch, the share is kept
+00:35 +212: /workspace/repo/app/test/pets/pet_pack_validator_test.dart: C907 unreferenced file headers and directory payloads are range checked
+00:35 +213: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:35 +214: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:35 +215: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:35 +216: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:35 +217: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:35 +218: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:35 +219: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:36 +220: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out the jump-to-bottom key is a keep-out area
+00:36 +221: /workspace/repo/app/test/pets/pet_pack_validator_test.dart: raw central directory count is limited, and candidate names are exact
+00:36 +222: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +223: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +224: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +225: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +226: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +227: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +228: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +229: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +230: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +231: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +232: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +233: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +234: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +235: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +236: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +237: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +238: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +239: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +240: /workspace/repo/app/test/pets/pet_stage_test.dart: drag and keep-out dropped into the keep-out area: it settles beside it
+00:36 +241: /workspace/repo/app/test/pets/pet_pack_validator_test.dart: shared PNG revision2: contiguous-idat
+00:36 +242: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +243: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +244: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +245: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +246: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +247: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +248: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +249: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +250: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +251: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +252: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +253: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +254: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +255: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +256: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +257: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +258: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +259: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +260: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +261: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +262: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +263: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +264: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +265: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +266: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +267: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +268: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +269: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +270: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +271: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +272: /workspace/repo/app/test/pets/pet_stage_test.dart: touches only the body takes touches; around it they reach the list and the composer
+00:36 +273: /workspace/repo/app/test/pets/pet_pack_validator_test.dart: compressed metadata is bounded before decoding and original PNG stays intact
+00:36 +274: /workspace/repo/app/test/pets/pet_stage_test.dart: touches a panel up (slash palette, @, dictation): it fades and takes no touches
+00:36 +275: /workspace/repo/app/test/pets/pet_stage_test.dart: touches tap left / right: their reactions; three quick taps: tickle
+00:36 +276: /workspace/repo/app/test/pets/pet_stage_test.dart: touches six quick taps without an annoyed reaction: it keeps tickling
+00:36 +277: /workspace/repo/app/test/pets/pet_stage_test.dart: touches tapped on to six with an annoyed reaction: annoyed, then the tap loop again
+00:36 +278: /workspace/repo/app/test/pets/pet_stage_test.dart: touches a bare pack (idle only, no reactions): taps and states fall back quietly
+00:36 +279: /workspace/repo/app/test/pets/pet_stage_test.dart: touches long press: 换宠物 · 藏起来 1 小时 · 宠物设置; hiding it hides it
+00:37 +280: /workspace/repo/app/test/pets/pet_stage_test.dart: moods on the page left alone for a minute: it sleeps; a touch wakes it
+00:37 +281: /workspace/repo/app/test/pets/pet_stage_test.dart: moods on the page on the strip it reads the conversation on screen
+00:37 +282: /workspace/repo/app/test/pets/pet_stage_test.dart: moods on the page bonus also plays on a state that is not attention
+00:37 +283: /workspace/repo/app/test/pets/pet_stage_test.dart: ringing and reduced motion while something waits, a tap goes to look (another conversation opens)
+00:37 +284: /workspace/repo/app/test/pets/pet_stage_test.dart: ringing and reduced motion animations off: no hop (it is simply there), the first frame only, no walks
+00:37 +285: /workspace/repo/app/test/pets/pet_stage_test.dart: ringing and reduced motion idle, now and then it walks a little way along its perch, inside its ends
+00:37 +286: /workspace/repo/app/test/pets/pet_stage_test.dart: bubble another conversation finished: a bubble over its head, inside the page; a tap opens it
+00:37 +287: /workspace/repo/app/test/pets/pet_stage_test.dart: bubble an upward flick sends it away without opening anything
+00:39 +288: /workspace/repo/app/test/pets/pet_plugin_bars_test.dart: the capsule row: the foot on its top edge, the body clear of every capsule
+00:40 +289: /workspace/repo/app/test/pets/pet_plugin_bars_test.dart: a status line joins the row: the perch stays put; the bar gives way: back to the composer
+00:41 +290: /workspace/repo/app/test/pets/pet_plugin_bars_test.dart: without plugins or ui.json capsules: on the composer, as before
+00:42 +291: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物: the skill word waits in a new composer
+00:45 +292: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物: the skill word waits in a new composer
+00:48 +293: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物 in web mode: the page opens a new chat with it
+00:48 +294: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物 in web mode: the page opens a new chat with it
+00:48 +295: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物 in web mode: the page opens a new chat with it
+00:48 +296: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物 in web mode: the page opens a new chat with it
+00:48 +297: /workspace/repo/app/test/pets/pet_import_test.dart: 让 AI 做一只宠物 in web mode: the page opens a new chat with it
+00:52 +298: /workspace/repo/app/test/pets/codex_pet_converter_test.dart: (setUpAll)
+00:52 +298: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:53 +299: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:53 +300: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:53 +301: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:53 +302: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +303: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +304: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +305: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +306: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +307: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +308: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +309: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:54 +310: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:55 +311: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:55 +312: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:55 +313: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:55 +314: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:56 +315: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:56 +316: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:56 +317: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:57 +318: /workspace/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:59 +319: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:00 +320: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:00 +321: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:00 +322: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +323: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +324: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +325: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +326: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +327: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +328: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +329: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +330: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +331: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +332: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +333: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +334: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +335: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +336: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +337: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +338: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +339: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +340: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +341: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:01 +342: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +343: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +344: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +345: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +346: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +347: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +348: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +349: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +350: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +351: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +352: /workspace/repo/app/test/pets/pet_import_test.dart: a pet that cannot be deleted stays, chosen again, and says so
+01:05 +353: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +354: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +355: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +356: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +357: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +358: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +359: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +360: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +361: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +362: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:09 +363: /workspace/repo/app/test/pets/pet_import_test.dart: a pack that is turned away says why, and nothing changes
+01:10 +364: /workspace/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark)
+01:10 +365: /workspace/repo/app/test/pets/pet_import_test.dart: 换宠物 with many brought pets: the sheet scrolls, 不显示 is still there
+01:10 +366: /workspace/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)
+01:10 +367: /workspace/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)
+01:10 +368: /workspace/repo/app/test/pets/pet_import_test.dart: removing a chosen pet: what is chosen after, and still hidden deleted while hidden: the default comes back, hidden as it was
+01:10 +369: /workspace/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+01:10 +370: /workspace/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+01:10 +371: /workspace/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+01:11 +372: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:11 +373: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:11 +374: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:11 +375: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:14 +376: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:14 +377: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:14 +378: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:15 +379: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:15 +380: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:15 +381: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:15 +382: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +383: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +384: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +385: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +386: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +387: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +388: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +389: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +390: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +391: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +392: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +393: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +394: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +395: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +396: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +397: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +398: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +399: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +400: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:16 +401: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +402: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +403: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +404: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +405: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +406: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +407: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +408: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +409: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +410: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +411: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +412: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +413: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +414: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +415: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +416: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +417: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +418: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +419: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +420: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +421: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +422: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +423: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +424: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +425: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +426: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +427: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +428: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +429: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +430: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +431: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +432: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +433: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +434: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +435: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +436: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +437: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +438: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +439: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +440: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +441: /workspace/repo/app/test/pets/pet_import_test.dart: cancelling the pick does nothing
+01:19 +442: All tests passed!

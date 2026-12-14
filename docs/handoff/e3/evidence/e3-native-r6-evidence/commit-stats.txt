@@ -1,0 +1,54 @@
+commit 5ad9ec39e4382ca6a1c7b0e7d20b473320c2a26b
+subject fix(pet): E3 收尾 R1 迟到 sheet 回调绑定请求时 Ticket
+
+
+ .../github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt   |  3 +-
+ .../ccch1mneyyy/dsh_app/pet/SheetRequestGate.kt    | 20 +++++++
+ .../dsh_app/pet/SheetRequestGateTest.kt            | 61 ++++++++++++++++++++++
+ 3 files changed, 83 insertions(+), 1 deletion(-)
+
+commit 4c21ebee2eef9c2d7dac5c5720470f33ce2fd273
+subject fix(pet): E3 收尾 R2 严格校验 clip 身份与 runGeneration
+
+
+ .../io/github/ccch1mneyyy/dsh_app/pet/ClipEnd.kt   |  7 +-
+ .../ccch1mneyyy/dsh_app/pet/ClipEventForwarder.kt  | 13 +++-
+ .../dsh_app/pet/ClipIdentityBoundaryTest.kt        | 74 ++++++++++++++++++++++
+ 3 files changed, 90 insertions(+), 4 deletions(-)
+
+commit 95457ec04612ae2f364d5577f3dac1f2d13ef658
+subject fix(pet): E3 收尾 R3 补 base 帧有限重试与生命周期边界
+
+
+ .../dsh_app/pet/ClipFrameCoordinator.kt            | 118 ++++++++--
+ .../dsh_app/pet/ClipFrameCoordinatorTest.kt        | 248 ++++++++++++++++++++-
+ 2 files changed, 349 insertions(+), 17 deletions(-)
+
+commit 650cfe695f42890909ec9bf823c76521803a2536
+subject test(pet): E3 收尾 R4 补 Plugin/MethodChannel 转发验证
+
+
+ .../ccch1mneyyy/dsh_app/pet/ClipChannelSender.kt   |  29 ++++++
+ .../ccch1mneyyy/dsh_app/pet/PetOverlayPlugin.kt    |  26 +----
+ .../dsh_app/pet/ClipChannelSenderTest.kt           | 113 +++++++++++++++++++++
+ .../dsh_app/pet/ClipEventForwarderTest.kt          |  36 +++++++
+ 4 files changed, 180 insertions(+), 24 deletions(-)
+
+commit d8bd9f84fdf9274db5d3e7eb36dd9ce5aae05a62
+subject test(pet): E3 收尾 R5 锁定拖拽取消顺序与窗口销毁行为
+
+
+ .../dsh_app/pet/DragReactionSequence.kt            |  20 ++++
+ .../github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt   |  12 ++-
+ .../dsh_app/pet/DragReactionSequenceTest.kt        | 113 +++++++++++++++++++++
+ 3 files changed, 141 insertions(+), 4 deletions(-)
+
+commit cea558f3d535c6cc0acec1d42f69675fd4e1ee2e
+subject docs(pets): E3 收尾 R6 同步 guard/重试/验收状态与风险登记
+
+
+ docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md | 98 ++++++++++++++++++-----
+ docs/pets/DESKTOP_PET_ENGINEERING_SCOPE.md        | 22 ++---
+ docs/pets/DESKTOP_PET_RISK_REGISTER.md            | 65 +++++++++++----
+ 3 files changed, 139 insertions(+), 46 deletions(-)
+

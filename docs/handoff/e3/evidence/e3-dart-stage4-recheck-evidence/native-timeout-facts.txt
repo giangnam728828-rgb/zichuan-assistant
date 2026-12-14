@@ -1,0 +1,197 @@
+=== FrameClock tokenized frame() ===
+   200	
+   201	    fun frame(now: Long): Frame? {
+   202	        reaction?.let { r ->
+   203	            val clip = reactionClip
+   204	            if (clip != null) {
+   205	                val e = clipElapsed(now)
+   206	                if (!reactionLoops && e >= r.totalMs) {
+   207	                    // Still shows the first frame and never claims the last one was presented.
+   208	                    if (still) return Frame(r, 0, null)
+   209	                    reactionPending = clip
+   210	                    return Frame(r, r.frames.lastIndex, null, clip)
+   211	                }
+   212	                if (still) return Frame(r, 0, null)
+   213	                val next = FrameClock.nextChange(r, e)
+   214	                val end = if (reactionLoops) null else r.totalMs - e
+   215	                return Frame(r, FrameClock.frameAt(r, e), listOfNotNull(next, end).minOrNull())
+   216	            }
+   217	            // Tokenless: exactly the timing this player always had.
+   218	            val e = now - reactionStart
+   219	            if (reactionLoops || e < r.totalMs) {
+   220	                if (still) return Frame(r, 0, null)
+   221	                val next = FrameClock.nextChange(r, e)
+   222	                val end = if (reactionLoops) null else r.totalMs - e
+   223	                return Frame(r, FrameClock.frameAt(r, e), listOfNotNull(next, end).minOrNull())
+   224	            }
+   225	            reaction = null
+   226	        }
+   227	        val p = primary ?: return null
+   228	        if (!calm) {
+   229	            val a = playing ?: p
+   230	            if (still) return Frame(a, 0, null)
+   231	            val e = now - playStart
+   232	            return Frame(a, FrameClock.frameAt(a, e), FrameClock.nextChange(a, e))
+   233	        }
+   234	        if (still) return Frame(p, 0, null)
+   235	        playing?.let { a ->
+   236	            if (now < playUntil) {
+   237	                val e = now - playStart
+   238	                val next = listOfNotNull(FrameClock.nextChange(a, e), playUntil - now).minOrNull()
+   239	                return Frame(a, FrameClock.frameAt(a, e), next)
+   240	            }
+   241	            playing = null
+   242	            nextPlayAt = now + rhythm.nextDelayMs()
+   243	        }
+   244	        if (now >= nextPlayAt) {
+   245	            val item = rhythm.pick(calmPool)
+   246	            if (item != null) {
+   247	                playing = item.anim
+   248	                playStart = now
+   249	                playUntil = now + item.ms
+   250	                return frame(now)
+=== FrameClock still/clipElapsed/confirmShown ===
+   146	        reactionStillAt = null
+   147	        reactionFrozenMs = 0
+   148	    }
+   149	
+   150	    /**
+   151	     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+   152	     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+   153	     */
+   154	    fun endReaction(): ClipEnd? {
+   155	        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+   156	        reaction = null
+   157	        reactionClip = null
+   158	        reactionPending = null
+   159	        reactionStillAt = null
+   160	        reactionFrozenMs = 0
+   161	        return ended
+   162	    }
+   163	
+   164	    /**
+   165	     * Confirms that [index] of [anim] — the tokenized reaction's last frame — is actually on screen.
+   166	     * Returns the one natural end for that instance, or null when anything does not match: a stale
+   167	     * identity, another animation, a non-last frame, still mode, or a second confirmation.
+   168	     */
+   169	    fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd? {
+   170	        val r = reaction ?: return null
+   171	        if (still) return null
+   172	        if (reactionClip != clip) return null
+   173	        if (reactionPending != clip) return null
+   174	        if (reactionLoops) return null
+   175	        if (r !== anim) return null
+   176	        if (index != r.frames.lastIndex) return null
+   177	        reaction = null
+   178	        reactionClip = null
+   179	        reactionPending = null
+   180	        reactionStillAt = null
+   181	        reactionFrozenMs = 0
+   182	        return ClipEnd(clip, ClipEndReason.NATURAL)
+   183	    }
+   184	
+   185	    val reacting: Boolean get() = reaction != null
+   186	
+   187	    /** Elapsed time of a tokenized reaction; still time does not count and does not jump on resume. */
+   188	    private fun clipElapsed(now: Long): Long {
+   189	        val frozenAt = reactionStillAt
+   190	        if (still) {
+   191	            if (frozenAt == null) reactionStillAt = now
+   192	            return ((frozenAt ?: now) - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+   193	        }
+   194	        if (frozenAt != null) {
+   195	            reactionFrozenMs += (now - frozenAt).coerceAtLeast(0)
+   196	            reactionStillAt = null
+   197	        }
+   198	        return (now - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+   199	    }
+=== Coordinator constants + pending/base retry ===
+130:        pendingAttempts++
+131:        if (pendingAttempts >= PENDING_RETRY_LIMIT) {
+133:                "clip_pending_abandoned token=${pending.clipToken} " +
+144:        if (schedule) host.schedule(PENDING_RETRY_MS) { retryTick() }
+167:        if (!schedule) return
+169:        baseAttempts++
+170:        if (baseAttempts >= BASE_RETRY_LIMIT) {
+174:            diagnose("clip_base_abandoned attempts=$baseAttempts")
+180:        host.schedule(BASE_RETRY_MS) {
+214:        const val PENDING_RETRY_MS = 100L
+217:        const val PENDING_RETRY_LIMIT = 20
+220:        const val BASE_RETRY_MS = 100L
+223:        const val BASE_RETRY_LIMIT = 20
+=== still assignment / animationsOn ===
+   866	    /** One frame, then sleep until the picture next changes (the still idle frame waits seconds). */
+   867	    private fun tick() {
+   868	        if (!looping) return
+   869	        if (!alive(petTicket)) return
+   870	        player.still = !animationsOn()
+   871	        clips.tick()
+   872	    }
+   873	
+   874	    /** Paused or dimmed: still draw the current picture once (sheet permitting). */
+   875	    private fun drawStill() {
+   876	        if (petView?.companionGeometry != null) return
+   877	        if (!alive(petTicket)) return
+   878	        clips.drawStill()
+   879	    }
+  1136	    private fun animationsOn() = machine.last?.reduceMotion != true && ValueAnimator.areAnimatorsEnabled()
+  1137	
+  1138	    private fun enter(v: PetView) {
+=== evaluate PAUSED/HIDDEN ===
+   513	        when (d.visibility) {
+   514	            Visibility.HIDDEN -> {
+   515	                stopLoop()
+   516	                removeWindows()
+   517	            }
+   518	            Visibility.PAUSED -> {
+   519	                petView?.cancelInteraction()
+   520	                stopLoop()
+   521	                stopCompanion()
+   522	                dismissMenu()
+   523	                removeAsk()
+   524	            }
+   525	            Visibility.SHOWN -> {
+   526	                val before = lastAdd
+   527	                if (!attachPet()) {
+   528	                    // With the permission now known not to work, decide again; else retry at the next poll.
+   529	                    if (lastAdd != before) main.post(evaluateRunnable)
+   530	                } else {
+   531	                    petView?.visibility = View.VISIBLE
+   532	                    if (!dragging) setDimmed(d.dimmed)
+   533	                    if (companionAllowed()) startCompanion() else stopCompanion()
+   534	                    retarget()
+   535	                    companionView?.freeze(dimmed)
+   536	                    if (dimmed || !systemShown || companionView != null) stopLoop() else startLoop()
+   537	                    showBubble(d.bubble)
+   538	                    if (returnAsk) {
+   539	                        returnAsk = false
+   540	                        main.post { if (!machine.appForeground && alive(petTicket)) showAsk(askFresh) }
+   541	                    }
+   542	                }
+   543	            }
+   544	        }
+   545	        speaksForResults = ResultSilence.petSpeaks(d.visibility, petView?.isAttachedToWindow == true, systemShown, machine.last?.quiet == true)
+=== fixture reaction durations ===
+PACK deepy-whale.json
+  tapLeft -> react-left: frames=40 totalMs=2000 loop=False
+  tapRight -> react-right: frames=40 totalMs=2000 loop=False
+  tickle -> react-double: frames=48 totalMs=2400 loop=False
+  drag -> react-drag: frames=24 totalMs=1200 loop=True
+PACK whale-girl.json
+  tapLeft -> poke-left: frames=11 totalMs=2110 loop=False
+  tapRight -> poke-right: frames=11 totalMs=2110 loop=False
+  tickle -> tickle: frames=14 totalMs=1680 loop=False
+  drag -> drag: frames=10 totalMs=900 loop=True
+=== Dart durationMs / playOf ===
+    50	  final Rect box;
+    51	  final List<PetFrame> frames;
+    52	  final bool loop;
+    53	
+    54	  /// One pass, in milliseconds.
+    55	  int get durationMs => frames.fold(0, (sum, f) => sum + f.ms);
+    56	
+   250	  PetAnimation get roam => animations[roamAnim] ?? animFor(PetStateName.idle);
+   251	
+   252	  /// How long a one-off play of [anim] lasts: its playMs, else one pass.
+   253	  int playOf(PetAnimation anim) => playMs[anim.name] ?? anim.durationMs;
+   254	

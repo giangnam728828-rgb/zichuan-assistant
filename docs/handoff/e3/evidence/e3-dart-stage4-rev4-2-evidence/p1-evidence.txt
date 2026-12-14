@@ -1,0 +1,175 @@
+=== Producer ownership token check (dual engine) ===
+   276	    // ---- from Dart ------------------------------------------------------------------------------
+   277	
+   278	    fun attachProducer(nextListener: Listener): Long {
+   279	        val token = producer.attach()
+   280	        resetProducer()
+   281	        listener = nextListener
+   282	        lastStatus = null
+   283	        return token
+   284	    }
+   285	
+   286	    fun ownsProducer(token: Long) = producer.owns(token)
+   287	
+   288	    fun detachProducer(token: Long) {
+   289	        if (!producer.detach(token)) return
+   290	        listener = null
+   291	        resetProducer()
+   292	    }
+   293	
+   294	    private fun resetProducer() {
+   295	        capture.invalidate()
+   296	        loadRequest++
+   297	        loadingKey = null
+   298	        pendingSettings = false
+   299	        pendingVoice = false
+   300	        returnAsk = false
+   301	        voiceHandoff++
+   302	        answerState.reset()
+   303	        askDraftState.resetProducer()
+   304	        machine.resetProducer()
+   305	        companionEndpoint = null
+   306	        companionRecovery.select(null)
+   307	        companionProblem = null
+   308	        companionNotice = null
+   309	        removeWindows()
+   310	        evaluate()
+   311	    }
+   312	
+=== startCompanion order (geometry after stopLoop, conditional companionView) ===
+   575	    private fun startCompanion() {
+   576	        if (companionView != null) return
+   577	        val endpoint = companionEndpoint ?: return
+   578	        val v = petView ?: return
+   579	        val p = petParams ?: return
+   580	        val ticket = petTicket
+   581	        if (!alive(ticket)) return
+   582	        stopLoop()
+   583	        slideAnim?.cancel()
+   584	        val area = safeArea()
+   585	        // Full-body default, within both the readback cap and the existing dock margins.
+   586	        val geometry = CompanionFloatGeometry.fit(
+   587	            v.context.dp(PetSize.dpOf(machine.last?.size) * 4),
+   588	            area, edge(v.context),
+   589	        ) ?: return
+   590	        val epoch = ++companionEpoch
+   591	        fun current() = epoch == companionEpoch && petView === v && alive(ticket)
+   592	        try {
+   593	            val renderer = CompanionFloatView(app, endpoint, geometry, object : CompanionFloatView.Listener {
+   594	                override fun bounds(box: FramePx?) {
+   595	                    if (!current()) return
+   596	                    val before = v.companionBounds
+   597	                    val next = box ?: FramePx(geometry.width / 2, geometry.height / 2,
+   598	                        geometry.width / 2 + 1, geometry.height / 2 + 1)
+   599	                    val previous = WindowPos(p.x, p.y)
+   600	                    val wanted = CompanionFloatGeometry.move(previous, before, next)
+   601	                    val pos = if (dragging) EdgeSnap.clampDrag(wanted.x, wanted.y, next.width, next.height, safeArea()) else wanted
+   602	                    val dx = pos.x - previous.x
+   603	                    val dy = pos.y - previous.y
+   604	                    dragStart = dragStart?.let { WindowPos(it.x + dx, it.y + dy) }
+   605	                    dropAt = dropAt?.let { WindowPos(it.x + dx, it.y + dy) }
+   606	                    v.setCompanionBounds(next)
+   607	                    p.x = pos.x; p.y = pos.y
+   608	                    p.width = next.width; p.height = next.height
+   609	                    p.alpha = if (box == null) 0f else 1f
+   610	                    p.flags = if (box == null) p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+   611	                        else p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+   612	                    update(v, p)
+   613	                    if (dragging) updateTargetArmed(v)
+   614	                    followBubble(force = true)
+   615	                    menuView?.let { menu -> menuParams?.let { params ->
+   616	                        if (placeMenu(menu, params)) update(menu, params) else dismissMenu()
+   617	                    } }
+   618	                }
+   619	                override fun failed(code: String) { if (current()) companionFailed(code) }
+   620	                override fun resumeNeeded() {
+   621	                    if (!current()) return
+   622	                    stopCompanion()
+   623	                    if (companionAllowed()) startCompanion()
+   624	                }
+   625	            })
+   626	            companionView = renderer
+   627	            v.setCompanion(renderer.view, geometry)
+   628	            p.width = geometry.width; p.height = geometry.height
+   629	            // The page must render at a stable viewport size, but has no touch
+   630	            // surface until actual alpha arrives. Alpha=0 also avoids Android
+   631	            // 12+ treating this invisible application overlay as an occluder.
+   632	            p.alpha = 0f
+   633	            p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+   634	            placeRest(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context)))
+   635	            update(v, p)
+   636	            renderer.state(machine.last?.state ?: PetPack.IDLE, machine.last?.reduceMotion == true)
+   637	            renderer.freeze(dimmed)
+   638	            renderer.start()
+   639	        } catch (_: RuntimeException) {
+   640	            if (current()) companionFailed("companion_hardware_unavailable")
+   641	        }
+   642	    }
+   643	
+   644	    private fun stopCompanion(restorePixels: Boolean = true) {
+   645	        val renderer = companionView ?: return
+   646	        companionView = null
+   647	        companionEpoch++ // Fence queued JS, page and renderer callbacks before destroy.
+   648	        val v = petView
+   649	        try { renderer.close() } finally {
+   650	            v?.clearCompanion()
+=== onPoke companion branch ===
+  1263	
+  1264	        override fun onPoke(leftHalf: Boolean, x: Float, y: Float) {
+  1265	            if (!alive(ticket)) return
+  1266	            machine.onTouch(now())
+  1267	            if (dimmed) evaluate()
+  1268	            dismissMenu()
+  1269	            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+  1270	            // One tap used to open the conversation: say where that went, a few times.
+=== PetOverlayChannel.status() no timeout ===
+   309	  Future<PetOverlayStatus> status() => _call('status');
+   310	
+   395	  Future<PetOverlayStatus> _call(String method, [Map<String, Object?>? args]) async {
+   396	    try {
+   397	      final raw = await channel.invokeMethod<Object?>(method, args);
+   398	      return raw is Map ? PetOverlayStatus.fromMap(raw) : const PetOverlayStatus.unavailable();
+   399	    } on MissingPluginException {
+   400	      return const PetOverlayStatus.unavailable();
+   401	    } on PlatformException {
+   402	      return const PetOverlayStatus.unavailable();
+   403	    }
+   404	  }
+=== CI pet job triggers ===
+     8	on:
+     9	  push:
+    10	    branches: [ main, ui-chuan-shui ]
+    11	    tags: [ 'v*' ]
+    12	  workflow_dispatch:
+    13	    inputs:
+    14	      publish_preview:
+    15	        description: '发布预览 Release（需明确授权；默认只上传 artifact）'
+    16	        type: boolean
+    17	        default: false
+    18	      compat_check:
+    19	        description: '运行 2.3.0 运行时兼容基线（发布前手动勾选；tag 构建始终运行）'
+    20	        type: boolean
+    21	        default: false
+    22	
+   249	    - name: Pet module analyze and tests
+   250	      # 桌宠模块（通用宠物包 + 状态机 + 舞台）是硬门槛：
+   251	      # analyze 只挡 error；golden 对比对平台敏感，不进这个门。
+   252	      timeout-minutes: 25
+   253	      working-directory: app
+   254	      run: |
+   255	        flutter analyze --no-fatal-infos lib/pets lib/ui/pets test/pets
+   256	        # Light 面在 fonts-noto-cjk-extra（test_fonts.dart 严格需要）；新 runner 镜像不再预装。
+   257	        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
+   258	        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+   259	        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+   260	        # pet_golden_test.dart is deliberately outside this gate: it is
+   261	        # font- and platform-sensitive and belongs to the dedicated golden
+   262	        # step once Phase 1 ships real artwork (risk R26). Everything else in
+   263	        # test/pets is a hard gate — a red pet test must fail this job.
+   264	        files=$(ls test/pets/*_test.dart test/pets/overlay/*_test.dart \
+   265	          | grep -v 'pet_golden_test.dart')
+   266	        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test $files --reporter expanded
+   267	
+=== adb devices ===
+List of devices attached
+

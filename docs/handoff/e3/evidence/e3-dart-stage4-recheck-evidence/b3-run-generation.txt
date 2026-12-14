@@ -1,0 +1,245 @@
+=== PetRun class ===
+    66	@immutable
+    67	class PetRun {
+    68	  const PetRun(this.host, this.sessionId, {this.subagent = false, String? root, this.since, this.title})
+    69	    : root = root ?? sessionId;
+    70	
+    71	  final HostRef host;
+    72	  final String sessionId;
+    73	  final bool subagent;
+    74	
+    75	  /// The top-level conversation (itself unless a subagent).
+    76	  final String root;
+    77	
+    78	  /// When it was last seen starting (the most recently active one wins).
+    79	  final DateTime? since;
+    80	
+    81	  /// The top-level conversation's title, unmasked; null until the host listed it.
+    82	  final String? title;
+    83	
+    84	  @override
+    85	  bool operator ==(Object other) =>
+    86	      other is PetRun &&
+    87	      other.host == host &&
+    88	      other.sessionId == sessionId &&
+    89	      other.subagent == subagent &&
+    90	      other.root == root &&
+    91	      other.since == since &&
+    92	      other.title == title;
+    93	
+    94	  @override
+    95	  int get hashCode => Object.hash(host, sessionId, subagent, root, since, title);
+    96	}
+=== _running edge writes ===
+   338	        } else {
+   339	          unawaited(_list());
+   340	        }
+   341	      case SessionStatusEvent(:final sessionId, :final running):
+   342	        // Even an idempotent false edge is newer than an in-flight list.
+   343	        if (_listing) _statusDuringList.add(sessionId);
+   344	        if (running == _running.containsKey(sessionId)) return;
+   345	        if (running) {
+   346	          _running[sessionId] = clock();
+   347	        } else {
+   348	          _running.remove(sessionId);
+   349	        }
+   350	        if (!_info.containsKey(sessionId)) unawaited(_list());
+   351	        onChange();
+   352	      case SessionAddedEvent(:final summary):
+   358	          _infoDuringList.add(sessionId);
+   359	        }
+   360	        _info.remove(sessionId);
+   361	        if (_running.containsKey(sessionId)) {
+   362	          _running.remove(sessionId);
+   363	          onChange();
+   364	        }
+   365	      default:
+   366	        break;
+   384	          if (_info.containsKey(id)) id: _info[id]!,
+   385	      };
+   386	      final changedStatus = {
+   387	        for (final id in _statusDuringList)
+   388	          if (_running.containsKey(id)) id: _running[id],
+   389	      };
+   390	      _info
+   391	        ..clear()
+   392	        ..addEntries(list.where((s) => !_infoDuringList.contains(s.sessionId)).map((s) => MapEntry(s.sessionId, s)))
+   393	        ..addAll(changedInfo);
+   394	      final was = {..._running};
+   395	      _running
+   396	        ..clear()
+   397	        ..addEntries([
+   398	          for (final s in list)
+   399	            if (s.running && !_statusDuringList.contains(s.sessionId))
+   400	              MapEntry(s.sessionId, was[s.sessionId] ?? s.updatedAt),
+=== PetRunsController runs builder ===
+   318	
+   319	  List<PetRun> get runs => [
+   320	    for (final MapEntry(:key, :value) in _running.entries)
+   321	      PetRun(
+   322	        host,
+   323	        key,
+   324	        subagent: _info[key]?.isSubagent ?? false,
+   325	        root: _root(key),
+   326	        since: value,
+   327	        title: _info[_root(key)]?.title,
+   328	      ),
+   329	  ];
+   330	
+=== petClockProvider ===
+34:final petClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+=== mood recent run selection (since semantics) ===
+   742	    if (latest != null) return latest.key;
+   743	  }
+   744	  final focus = signals.focus;
+   745	  PetRun? recent;
+   746	  for (final r in signals.runs) {
+   747	    if (r.subagent) continue;
+   748	    if (recent == null || (r.since != null && (recent.since == null || r.since!.isAfter(recent.since!)))) recent = r;
+   749	  }
+   750	  if (recent != null) return PetTarget(recent.host, recent.sessionId);
+   751	  if (focus != null && focus.running) return focus.target;
+   752	  return focus?.target;
+   753	}
+   754	
+   755	/// Something runs, waits on the person, or a bubble is up.
+=== historical 22e85e6f generationOf ===
+    16	/// Which task execution a presentation belongs to. There is no taskId or
+    17	/// attemptId in the protocol, and none is invented here.
+    18	@immutable
+    19	class PetTaskIdentity {
+    20	  const PetTaskIdentity({
+    21	    required this.host,
+    22	    required this.sessionId,
+    23	    required this.rootSessionId,
+    24	    this.runStartedAtMs,
+    25	  });
+    26	
+    27	  final String host;
+    28	  final String sessionId;
+    29	  final String rootSessionId;
+    30	
+    31	  /// When this run was last seen starting; null with no known run.
+    32	  final int? runStartedAtMs;
+    33	
+    34	  String get canonical => '$host|$sessionId|${runStartedAtMs ?? 0}';
+    35	
+    36	  Map<String, Object?> toMap() => {
+   416	  /// The run behind [target], with the start time the reducer recorded. A
+   417	  /// conversation with no running edge has no execution instance (0).
+   418	  static PetTaskIdentity? _identityOf(PetSignals signals, PetTarget? target) {
+   419	    if (target == null) return null;
+   420	    PetRun? run;
+   421	    for (final r in signals.runs) {
+   422	      if (!r.subagent && r.host == target.host && r.sessionId == target.sessionId) {
+   423	        run = r;
+   424	        break;
+   425	      }
+   426	    }
+   427	    return PetTaskIdentity(
+   428	      host: target.host.encode(),
+   429	      sessionId: target.sessionId,
+   430	      rootSessionId: run?.root ?? target.sessionId,
+   431	      runStartedAtMs: run?.since?.millisecondsSinceEpoch,
+   432	    );
+   433	  }
+   434	
+   435	  /// FNV-1a 64 over `host|session|runStartedAt`. 0 with no run: never invent an
+   436	  /// execution instance from a conversation that is not running.
+   437	  static int generationOf(PetTaskIdentity? identity) {
+   438	    final started = identity?.runStartedAtMs;
+   439	    if (identity == null || started == null) return 0;
+   440	    const prime = 0x100000001b3;
+   441	    final mask = BigInt.parse('ffffffffffffffff', radix: 16);
+   442	    var hash = BigInt.parse('cbf29ce484222325', radix: 16) & mask;
+   443	    for (final unit in identity.canonical.codeUnits) {
+   444	      hash = (hash ^ BigInt.from(unit)) & mask;
+   445	      hash = (hash * BigInt.from(prime)) & mask;
+   446	    }
+   447	    return hash.toSigned(64).toInt();
+   448	  }
+   472	/// Clip instance names. Every start / replacement / cancel asks for a new one,
+   473	/// so a late callback can be recognised and dropped.
+   474	class ClipTokenSequence {
+   475	  int _n = 0;
+   476	
+   477	  String next({required String producerId, required int revision, required PetOverlayClip clip}) =>
+   478	      '$producerId-$revision-${clip.name}-${++_n}';
+   479	
+   480	  /// A callback may act only if it carries the clip instance still showing.
+   481	  static bool accepts(String? active, String? incoming) => active != null && active == incoming;
+   482	
+   483	  void reset() => _n = 0;
+   484	}
+=== historical 22e85e6f controller timeline/timer/revision ===
+    24	  final _producerId = 'dart-${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
+    25	
+    26	  PetPresentationState? _last;
+    27	  Timer? _startTimer;
+    28	  Timer? _tapTimer;
+    29	
+    30	  String? _tapToken;
+    59	    final tapActive = _tapToken != null && now.millisecondsSinceEpoch < _tapUntil && _last?.displayState == draft.displayState;
+    60	    final clip = tapActive ? PetOverlayClip.tap : draft.overlayClip;
+    61	    final revision = _revisions.observe('${draft.contentKey}|${clip.name}');
+    62	
+    63	    var token = _last?.clipToken ?? '';
+    64	    var started = _last?.clipStartedAtMs ?? now.millisecondsSinceEpoch;
+    65	    final replaced =
+    66	        _last == null ||
+    67	        tapActive != (_last?.overlayClip == PetOverlayClip.tap) ||
+    68	        clip != _last?.overlayClip ||
+    69	        draft.displayState != _last?.displayState ||
+    70	        draft.runGeneration != _last?.runGeneration;
+    71	    if (replaced) {
+    72	      token = tapActive ? _tapToken! : _clips.next(producerId: _producerId, revision: revision, clip: clip);
+    73	      started = tapActive ? _tapStarted : now.millisecondsSinceEpoch;
+    74	      if (!tapActive) {
+    75	        _tapToken = null;
+    76	        _tapTimer?.cancel();
+    77	      }
+    78	    }
+   104	
+   105	  int? _durationOf(PetPack? pack, PetOverlayClip clip, {required bool tapActive}) {
+   106	    if (tapActive) return 600;
+   107	    final spec = pack?.visual?.clipOf(clip);
+   108	    if (spec == null) return null;
+   109	    if (spec.loop) return null;
+   110	    return spec.ms;
+   111	  }
+   112	
+   127	  /// A tap was recognised: a visual overlay only, never a business action.
+   128	  void noteTap() {
+   129	    final current = state;
+   130	    if (current.legacyState == PetStateName.sleeping.name || current.legacyState == PetStateName.waking.name) {
+   131	      return;
+   132	    }
+   133	    final now = ref.read(petClockProvider)();
+   134	    final revision = _revisions.observe('${current.contentKey}|tap');
+   135	    final token = _clips.next(producerId: _producerId, revision: revision, clip: PetOverlayClip.tap);
+   136	    _tapToken = token;
+   137	    _tapStarted = now.millisecondsSinceEpoch;
+   138	    _tapUntil = _tapStarted + 600;
+   139	    _tapTimer?.cancel();
+   140	    _tapTimer = Timer(const Duration(milliseconds: 600), () {
+   141	      if (_tapToken != token) return;
+   142	      _tapToken = null;
+   143	      if (ref.mounted) ref.invalidateSelf();
+   144	    });
+   145	    state = current.copyWith(
+   146	      overlayClip: PetOverlayClip.tap,
+   147	      clipToken: token,
+   148	      clipStartedAtMs: _tapStarted,
+   149	      clipDurationMs: 600,
+   150	      presentationRevision: revision,
+   151	    );
+   152	  }
+   153	
+   154	  /// The host reports the tap clip finished (or was cancelled). A late call
+   155	  /// with an old token changes nothing.
+   156	  void endTap(String token) {
+   157	    if (_tapToken == null || _tapToken != token) return;
+   158	    _tapToken = null;
+   159	    _tapTimer?.cancel();
+   160	    if (ref.mounted) ref.invalidateSelf();
+   161	  }

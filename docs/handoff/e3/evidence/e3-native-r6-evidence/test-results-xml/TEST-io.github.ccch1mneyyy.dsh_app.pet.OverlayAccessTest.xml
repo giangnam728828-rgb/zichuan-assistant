@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.709Z" hostname="cubebox-" time="0.043">
+  <properties/>
+  <testcase name="deniedWithoutPermission" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.031"/>
+  <testcase name="accessibilityFailureOnlyFallsBackWithExplicitPermission" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.0"/>
+  <testcase name="retriesAfterAFailure" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.001"/>
+  <testcase name="wireNamesMatchDart" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.0"/>
+  <testcase name="grantedWhenTheWindowWentIn" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.0"/>
+  <testcase name="accessibilityServiceNeedsNothingElse" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.0"/>
+  <testcase name="reconnectedAccessibilityServiceDoesNotInheritOldTokenFailure" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.009"/>
+  <testcase name="vendorSwitchOffIsBlockedNotGranted" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.001"/>
+  <testcase name="failedAccessibilityAddCannotSpinThroughRemovalCallbacks" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayAccessTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.899Z" hostname="cubebox-" time="0.105">
+  <properties/>
+  <testcase name="pendingAttachmentIsRemovedUnconditionally" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.011"/>
+  <testcase name="partiallySuccessfulAddRemainsOwnedUntilItsCleanupCompletes" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.001"/>
+  <testcase name="registrationIsReservedBeforePlatformAddCanReenter" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="removeAndRetireAreIdempotentAndCannotRemoveTheSuccessor" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="tenThousandInterleavedHostAndRemovalEventsKeepAtMostOnePet" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.043"/>
+  <testcase name="ownershipWaitsForRemovalConfirmationAfterThePhysicalWindowIsGone" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.025"/>
+  <testcase name="deferredRemovalBlocksBothSameHostAndReplacementHost" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="aNewPetTicketInvalidatesThePreviousOpenTokenEvenOnTheSameHost" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.003"/>
+  <testcase name="aSuccessfulButDeferredRemovalWaitsForActualDetach" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.007"/>
+  <testcase name="aThrowingRemovalNeverUsesDetachedObservationAsProofByItself" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.006"/>
+  <testcase name="resettingProducerClearsTargetAndActiveStateUntilFreshPush" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="systemDetachRevokesImmediatelyWithoutReentrantPlatformRemoval" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="failureBeforeRegistrationAndUninstalledReservationCanBeRetired" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.001"/>
+  <testcase name="retirementRevokesCallbacksBeforeInvokingPlatformCleanup" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="newEngineRejectsLateOldPushAndOldDetach" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="successfulAddOwnsPetBeforeAttachmentAndSecondClaimIsRejected" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="failedRemovalIsRetainedAndRecoveryUsesOriginalHost" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.001"/>
+  <testcase name="removalCannotConfirmBeforeTheNextMainTurnEvenWhenNeverAttached" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.006"/>
+  <testcase name="auxiliaryWindowsHaveIndependentTicketsWithinOnePetGeneration" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <testcase name="notificationTokenExpiresOnRetirementAndProcessRestart" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.001"/>
+  <testcase name="oldAttachmentGuardLeavesTwoRegisteredWindowsBeforeFirstTraversal" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayWindowOwnerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

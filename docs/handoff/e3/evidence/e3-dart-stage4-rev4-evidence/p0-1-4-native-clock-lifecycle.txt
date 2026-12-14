@@ -1,0 +1,561 @@
+=== FrameClock reaction fields/functions ===
+    90	        val anim: PetAnimation,
+    91	        val index: Int,
+    92	        val nextInMs: Long?,
+    93	        val pending: ActiveClip? = null,
+    94	    )
+    95	
+    96	    private val rhythm = IdleRhythm(random)
+    97	    private var primary: PetAnimation? = null
+    98	    private var calm = false
+    99	    private var calmPool: List<PetIdleItem> = emptyList()
+   100	    private var playing: PetAnimation? = null
+   101	    private var playStart = 0L
+   102	    private var playUntil = Long.MAX_VALUE
+   103	    private var nextPlayAt = Long.MAX_VALUE
+   104	    private var reaction: PetAnimation? = null
+   105	    private var reactionStart = 0L
+   106	    private var reactionLoops = false
+   107	
+   108	    /** Identity of the current reaction, if Dart gave one. Tokenless reactions keep the old timing. */
+   109	    private var reactionClip: ActiveClip? = null
+   110	
+   111	    /** Set only by [frame] when the tokenized last frame was handed to the host. */
+   112	    private var reactionPending: ActiveClip? = null
+   113	
+   114	    /** When [still] was first seen during a tokenized reaction; elapsed is frozen until it ends. */
+   115	    private var reactionStillAt: Long? = null
+   116	    private var reactionFrozenMs = 0L
+   117	
+   118	    var still = false
+   119	
+   120	    /** Starts [primary] for a state; [calmPool] non-null makes it a calm state. */
+   121	    fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long) {
+   122	        this.primary = primary
+   123	        calm = calmPool != null
+   124	        this.calmPool = calmPool.orEmpty()
+   125	        if (calm) {
+   126	            playing = null
+   127	            nextPlayAt = now + rhythm.nextDelayMs()
+   128	        } else {
+   129	            val b = bonus?.takeIf { it.anims.isNotEmpty() && random.nextFloat() < it.chance }
+   130	            playing = b?.anims?.get(random.nextInt(b.anims.size)) ?: primary
+   131	            playStart = now
+   132	            playUntil = Long.MAX_VALUE
+   133	        }
+   134	    }
+   135	
+   136	    /**
+   137	     * Plays [anim] over the state. [clip] is Dart's identity for this instance: null keeps the old
+   138	     * tokenless timing, a valid identity adds the pending/confirm lifecycle for one-shots.
+   139	     */
+   140	    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
+   141	        reaction = anim
+   142	        reactionStart = now
+   143	        reactionLoops = loop
+   144	        reactionClip = clip
+   145	        reactionPending = null
+   146	        reactionStillAt = null
+   147	        reactionFrozenMs = 0
+   148	    }
+   149	
+   150	    /**
+   151	     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+   152	     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+   153	     */
+   154	    fun endReaction(): ClipEnd? {
+   155	        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+   156	        reaction = null
+   157	        reactionClip = null
+   158	        reactionPending = null
+   159	        reactionStillAt = null
+   160	        reactionFrozenMs = 0
+   161	        return ended
+   162	    }
+   163	
+   164	    /**
+   165	     * Confirms that [index] of [anim] — the tokenized reaction's last frame — is actually on screen.
+   166	     * Returns the one natural end for that instance, or null when anything does not match: a stale
+   167	     * identity, another animation, a non-last frame, still mode, or a second confirmation.
+   168	     */
+   169	    fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd? {
+   170	        val r = reaction ?: return null
+   171	        if (still) return null
+   172	        if (reactionClip != clip) return null
+   173	        if (reactionPending != clip) return null
+   174	        if (reactionLoops) return null
+   175	        if (r !== anim) return null
+   176	        if (index != r.frames.lastIndex) return null
+   177	        reaction = null
+   178	        reactionClip = null
+   179	        reactionPending = null
+   180	        reactionStillAt = null
+   181	        reactionFrozenMs = 0
+   182	        return ClipEnd(clip, ClipEndReason.NATURAL)
+   183	    }
+   184	
+   185	    val reacting: Boolean get() = reaction != null
+   186	
+   187	    /** Elapsed time of a tokenized reaction; still time does not count and does not jump on resume. */
+   188	    private fun clipElapsed(now: Long): Long {
+   189	        val frozenAt = reactionStillAt
+   190	        if (still) {
+   191	            if (frozenAt == null) reactionStillAt = now
+   192	            return ((frozenAt ?: now) - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+   193	        }
+   194	        if (frozenAt != null) {
+   195	            reactionFrozenMs += (now - frozenAt).coerceAtLeast(0)
+   196	            reactionStillAt = null
+   197	        }
+   198	        return (now - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+   199	    }
+   200	
+   200	
+   201	    fun frame(now: Long): Frame? {
+   202	        reaction?.let { r ->
+   203	            val clip = reactionClip
+   204	            if (clip != null) {
+   205	                val e = clipElapsed(now)
+   206	                if (!reactionLoops && e >= r.totalMs) {
+   207	                    // Still shows the first frame and never claims the last one was presented.
+   208	                    if (still) return Frame(r, 0, null)
+   209	                    reactionPending = clip
+   210	                    return Frame(r, r.frames.lastIndex, null, clip)
+   211	                }
+   212	                if (still) return Frame(r, 0, null)
+   213	                val next = FrameClock.nextChange(r, e)
+   214	                val end = if (reactionLoops) null else r.totalMs - e
+   215	                return Frame(r, FrameClock.frameAt(r, e), listOfNotNull(next, end).minOrNull())
+   216	            }
+   217	            // Tokenless: exactly the timing this player always had.
+   218	            val e = now - reactionStart
+   219	            if (reactionLoops || e < r.totalMs) {
+   220	                if (still) return Frame(r, 0, null)
+   221	                val next = FrameClock.nextChange(r, e)
+   222	                val end = if (reactionLoops) null else r.totalMs - e
+   223	                return Frame(r, FrameClock.frameAt(r, e), listOfNotNull(next, end).minOrNull())
+   224	            }
+   225	            reaction = null
+   226	        }
+   227	        val p = primary ?: return null
+   228	        if (!calm) {
+   229	            val a = playing ?: p
+   230	            if (still) return Frame(a, 0, null)
+   231	            val e = now - playStart
+   232	            return Frame(a, FrameClock.frameAt(a, e), FrameClock.nextChange(a, e))
+   233	        }
+   234	        if (still) return Frame(p, 0, null)
+   235	        playing?.let { a ->
+   236	            if (now < playUntil) {
+   237	                val e = now - playStart
+   238	                val next = listOfNotNull(FrameClock.nextChange(a, e), playUntil - now).minOrNull()
+   239	                return Frame(a, FrameClock.frameAt(a, e), next)
+   240	            }
+=== FrameClock getters around reactionLoops ===
+104:    private var reaction: PetAnimation? = null
+105:    private var reactionStart = 0L
+106:    private var reactionLoops = false
+109:    private var reactionClip: ActiveClip? = null
+112:    private var reactionPending: ActiveClip? = null
+115:    private var reactionStillAt: Long? = null
+116:    private var reactionFrozenMs = 0L
+118:    var still = false
+143:        reactionLoops = loop
+144:        reactionClip = clip
+145:        reactionPending = null
+155:        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+157:        reactionClip = null
+158:        reactionPending = null
+172:        if (reactionClip != clip) return null
+173:        if (reactionPending != clip) return null
+174:        if (reactionLoops) return null
+178:        reactionClip = null
+179:        reactionPending = null
+203:            val clip = reactionClip
+206:                if (!reactionLoops && e >= r.totalMs) {
+209:                    reactionPending = clip
+214:                val end = if (reactionLoops) null else r.totalMs - e
+219:            if (reactionLoops || e < r.totalMs) {
+222:                val end = if (reactionLoops) null else r.totalMs - e
+=== PetOverlay loop/tick/still/startStop ===
+   795	    /**
+   796	     * Plays [kind]'s reaction. A tap picks one at random among the pack's alternatives; the drag
+   797	     * pose stays the one first named (the window is rebuilt around it, so it must not change).
+   798	     */
+   799	    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null) {
+   800	        if (petView?.companionGeometry != null) return
+   801	        val pack = loaded?.pack ?: return
+   802	        val a = (if (random) pack.reaction(kind, Random.Default) else pack.reaction(kind)) ?: return
+   803	        player.react(a, loop, SystemClock.uptimeMillis(), clip)
+   804	        restartLoop()
+   805	    }
+   806	
+   807	    /** Stops the reaction; a tokenized one yields CANCELLED for the caller to forward or drop. */
+   808	    private fun cancelReaction(notify: Boolean) {
+   809	        val end = player.endReaction() ?: return
+   810	        if (notify) publishClipEnd(end)
+   811	    }
+   812	
+   813	    private fun publishClipEnd(end: ClipEnd) {
+   814	        val l = listener
+   815	        if (l == null) {
+   816	            Log.i(TAG, "clip ${end.reason.wire} ${end.clipToken} (no listener)")
+   817	            return
+   818	        }
+   819	        l.onClipDone(ClipEventForwarder.payload(end))
+   820	    }
+   821	
+   822	    private var frame: Choreographer.FrameCallback? = null
+   823	
+   824	    private fun startLoop() {
+   825	        if (petView?.companionGeometry != null) return
+   826	        if (!alive(petTicket)) return
+   827	        if (looping) {
+   828	            // A still frame (or a confirmed pending clip) schedules nothing: resume once, never
+   829	            // stack a second callback on a live one.
+   830	            if (frame == null) restartLoop()
+   831	            return
+   832	        }
+   833	        looping = true
+   834	        tick()
+   835	    }
+   836	
+   837	    private fun restartLoop() {
+   838	        if (!looping) return
+   839	        cancelScheduledFrame()
+   840	        tick()
+   841	    }
+   842	
+   843	    private fun stopLoop() {
+   844	        looping = false
+   845	        cancelScheduledFrame()
+   846	    }
+   847	
+   848	    private fun scheduleFrame(delayMs: Long, task: () -> Unit) {
+   849	        cancelScheduledFrame()
+   850	        lateinit var callback: Choreographer.FrameCallback
+   851	        callback = Choreographer.FrameCallback {
+   852	            if (frame === callback) {
+   853	                frame = null
+   854	                if (looping && alive(petTicket)) task()
+   855	            }
+   856	        }
+   857	        frame = callback
+   858	        Choreographer.getInstance().postFrameCallbackDelayed(callback, delayMs.coerceAtLeast(8))
+   859	    }
+   860	
+   861	    private fun cancelScheduledFrame() {
+   862	        frame?.let { Choreographer.getInstance().removeFrameCallback(it) }
+   863	        frame = null
+   864	    }
+   865	
+   866	    /** One frame, then sleep until the picture next changes (the still idle frame waits seconds). */
+   867	    private fun tick() {
+   868	        if (!looping) return
+   869	        if (!alive(petTicket)) return
+   870	        player.still = !animationsOn()
+   871	        clips.tick()
+   872	    }
+   873	
+   874	    /** Paused or dimmed: still draw the current picture once (sheet permitting). */
+   875	    private fun drawStill() {
+   876	        if (petView?.companionGeometry != null) return
+   877	        if (!alive(petTicket)) return
+   878	        clips.drawStill()
+   879	    }
+   880	
+  1134	    private val easing = PathInterpolator(0.2f, 0f, 0f, 1f)
+  1135	
+  1136	    private fun animationsOn() = machine.last?.reduceMotion != true && ValueAnimator.areAnimatorsEnabled()
+  1137	
+  1138	    private fun enter(v: PetView) {
+  1139	        if (!animationsOn()) return
+  1140	        v.alpha = 0f
+=== PetOverlay evaluate visibility ===
+   486	    fun evaluate() {
+   487	        if (!initialized) return
+   488	        main.removeCallbacks(evaluateRunnable)
+   489	        if (capture.inFlight) {
+   490	            // Keep the invisible PET ticket for openIntent's authenticated generation, but never
+   491	            // let polling, an incoming Dart push or window-cleanup callbacks re-show captured UI.
+   492	            stopLoop()
+   493	            stopCompanion()
+   494	            petView?.visibility = View.INVISIBLE
+   495	            speaksForResults = false
+   496	            publishStatus()
+   497	            return
+   498	        }
+   499	        refreshCanDraw()
+   500	        machine.canHost = overlayHost() != OverlayHost.NONE
+   501	        machine.hasPet = loaded != null && loadedKey == packKey(machine.last)
+   502	        machine.phoneTask = PhoneControl.peek()?.foregroundLine() != null
+   503	        machine.dshService = DshService.isRunning
+   504	        machine.interactive = interactive()
+   505	        machine.holding = askView != null || menuView != null || answerState.bubbleId != null || returnAsk
+   506	        val t = now()
+   507	        val d = machine.decide(t)
+   508	        if (d.visibility != lastVisibility || d.why != lastWhy) {
+   509	            Log.i(TAG, "overlay ${d.visibility.name.lowercase()}: ${d.why}")
+   510	            lastVisibility = d.visibility
+   511	            lastWhy = d.why
+   512	        }
+   513	        when (d.visibility) {
+   514	            Visibility.HIDDEN -> {
+   515	                stopLoop()
+   516	                removeWindows()
+   517	            }
+   518	            Visibility.PAUSED -> {
+   519	                petView?.cancelInteraction()
+   520	                stopLoop()
+   521	                stopCompanion()
+   522	                dismissMenu()
+   523	                removeAsk()
+   524	            }
+   525	            Visibility.SHOWN -> {
+   526	                val before = lastAdd
+   527	                if (!attachPet()) {
+   528	                    // With the permission now known not to work, decide again; else retry at the next poll.
+   529	                    if (lastAdd != before) main.post(evaluateRunnable)
+   530	                } else {
+   531	                    petView?.visibility = View.VISIBLE
+   532	                    if (!dragging) setDimmed(d.dimmed)
+   533	                    if (companionAllowed()) startCompanion() else stopCompanion()
+   534	                    retarget()
+   535	                    companionView?.freeze(dimmed)
+   536	                    if (dimmed || !systemShown || companionView != null) stopLoop() else startLoop()
+   537	                    showBubble(d.bubble)
+   538	                    if (returnAsk) {
+   539	                        returnAsk = false
+   540	                        main.post { if (!machine.appForeground && alive(petTicket)) showAsk(askFresh) }
+   541	                    }
+   542	                }
+   543	            }
+   544	        }
+   545	        speaksForResults = ResultSilence.petSpeaks(d.visibility, petView?.isAttachedToWindow == true, systemShown, machine.last?.quiet == true)
+   546	        PetOverlayService.ensure(app, d.ownService)
+   547	        // Polled only while out (or held back by a phone task): the accessibility service, a phone
+   548	        // task and DshService change without telling us.
+   549	        val poll = d.visibility == Visibility.SHOWN || (machine.phoneTask && machine.enabled && !machine.appForeground)
+   550	        val wake = listOfNotNull(
+   551	            d.wakeAt?.let { it - t }, if (poll) POLL_MS else null,
+   552	            accessibilityRetry.remaining(PhoneA11yService.instance, t),
+   553	        ).minOrNull()
+   554	        if (wake != null) main.postDelayed(evaluateRunnable, wake.coerceAtLeast(50))
+   555	        publishStatus()
+   556	    }
+=== status map & publishStatus ===
+   419	    fun status(): Map<String, Any?> {
+   420	        val canDraw = canDraw()
+   421	        val a11y = a11yConnected()
+   422	        val permission = OverlayAccess.permission(a11y, canDraw, lastAdd)
+   423	        val usable = machine.enabled && permission.usable
+   424	        // `why` is the exact gate the last evaluate() stopped at; `errorCode` turns the same fact
+   425	        // into a stable code the app can show next to the switch instead of guessing.
+   426	        val error = when {
+   427	            !initialized -> "engine_detached"
+   428	            !machine.enabled -> "disabled"
+   429	            machine.last == null -> "no_push"
+   430	            machine.last?.packId == null -> "no_pet_selected"
+   431	            loadStage == "failed" -> lastLoadError ?: "pack_unreadable"
+   432	            !machine.canHost -> if (lastAdd == AddResult.FAILED) "window_rejected" else "no_permission"
+   433	            machine.snoozed(now()) -> "snoozed"
+   434	            else -> null
+   435	        }
+   436	        return mapOf(
+   437	            "enabled" to machine.enabled,
+   438	            "alwaysShow" to machine.alwaysShow,
+   439	            "permission" to permission.wire,
+   440	            "canDraw" to canDraw,
+   441	            "accessibility" to a11y,
+   442	            "snoozed" to machine.snoozed(now()),
+   443	            // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
+   444	            "userPaused" to machine.userPaused,
+   445	            "positionLocked" to machine.positionLocked,
+   446	            "showing" to (lastVisibility == Visibility.SHOWN && petView?.isAttachedToWindow == true && !capture.inFlight),
+   447	            "windowAttached" to (petView?.isAttachedToWindow == true),
+   448	            "why" to lastWhy,
+   449	            "errorCode" to error,
+   450	            "usable" to usable,
+   451	            "pack" to loadedKey,
+   452	            "loadStage" to loadStage,
+   453	            "host" to host.name.lowercase(),
+   454	            "addResult" to lastAdd?.name?.lowercase(),
+   455	            "service" to PetOverlayService.running,
+   456	            "sdk" to Build.VERSION.SDK_INT,
+   457	            "manufacturer" to Build.MANUFACTURER,
+   458	        ) + if (companionEndpoint == null) emptyMap() else mapOf(
+   459	            "companionRendering" to (companionView != null),
+   460	            "companionFallback" to companionRecovery.fallback,
+   556	    }
+   557	
+   558	    private fun publishStatus() {
+   559	        val s = status()
+   560	        if (s != lastStatus) {
+   561	            lastStatus = s
+   562	            listener?.onStatus(s)
+   563	        }
+   564	    }
+   565	
+=== Coordinator pending abandon/confirm/base ===
+    76	    private fun render(schedule: Boolean) {
+    77	        if (!host.isAlive()) return
+    78	        val f = player.frame(host.now()) ?: return
+    79	        if (!host.show(f.anim, f.index)) {
+    80	            val pending = f.pending
+    81	            if (pending != null) pendingShowFailed(f, pending, schedule)
+    82	            else baseShowFailed(f.anim, schedule)
+    83	            return
+    84	        }
+    85	        pendingClip = null
+    86	        pendingAttempts = 0
+    87	        sheetRequested = false
+    88	        clearBaseState(cancelPending = true)
+    89	        host.onShown()
+    90	        val pending = f.pending
+    91	        if (pending == null) {
+    92	            if (schedule) f.nextInMs?.let { host.schedule(it) { tick() } }
+    93	            return
+    94	        }
+    95	        // The picture is up, but the window may have gone in the same turn: never report from it.
+    96	        if (!host.isAlive()) return
+    97	        val end = player.confirmShown(pending, f.anim, f.index)
+    98	        if (end != null) host.onClipEnd(end)
+    99	        // The pending frame scheduled nothing; draw the base state now instead of freezing on it.
+   100	        // Base frames never carry pending, so this second pass cannot recurse.
+   101	        drawBase(schedule)
+   102	    }
+   103	
+   104	    /** Draws the base frame once; a failed sheet enters the bounded base retry path. */
+   105	    private fun drawBase(schedule: Boolean) {
+   106	        if (!host.isAlive()) return
+   107	        val base = player.frame(host.now()) ?: return
+   108	        if (base.pending != null) return
+   109	        if (!host.show(base.anim, base.index)) {
+   110	            baseShowFailed(base.anim, schedule)
+   111	            return
+   112	        }
+   113	        clearBaseState(cancelPending = true)
+   114	        host.onShown()
+   115	        if (schedule) base.nextInMs?.let { host.schedule(it) { tick() } }
+   116	    }
+   117	
+   118	    private fun pendingShowFailed(f: PetPlayer.Frame, pending: ActiveClip, schedule: Boolean) {
+   119	        if (pendingClip != pending) {
+   120	            pendingClip = pending
+   121	            pendingAttempts = 0
+   122	            sheetRequested = false
+   123	            clearBaseState(cancelPending = true)
+   124	        }
+   125	        // One request per instance: request() may never call back, so retries cannot depend on it.
+   126	        if (!sheetRequested) {
+   127	            sheetRequested = true
+   128	            host.requestSheet(f.anim) { /* the timed retries below own the recovery */ }
+   129	        }
+   130	        pendingAttempts++
+   131	        if (pendingAttempts >= PENDING_RETRY_LIMIT) {
+   132	            diagnose(
+   133	                "clip_pending_abandoned token=${pending.clipToken} " +
+   134	                    "generation=${pending.runGeneration} attempts=$pendingAttempts",
+   135	            )
+   136	            // A picture that never decoded is not a user cancel: drop the CANCELLED it returns.
+   137	            player.endReaction()
+   138	            pendingClip = null
+   139	            pendingAttempts = 0
+   140	            sheetRequested = false
+   141	            drawBase(schedule)
+   142	            return
+   143	        }
+   144	        if (schedule) host.schedule(PENDING_RETRY_MS) { retryTick() }
+   145	    }
+=== removeWindows/reloadPack/ensurePack ===
+   330	    fun reloadPack(id: String) {
+   331	        if (!initialized) return
+   332	        failedIds.remove(id)
+   333	        val out = machine.last?.takeIf { it.packId == id }
+   334	        if (out != null) return ensurePack(id, out.size, reload = true)
+   335	        if (loadingKey?.startsWith("$id@") == true) {
+   336	            loadRequest++
+   337	            loadingKey = null
+   338	        }
+   339	        if (loadedKey?.startsWith("$id@") != true) return
+   340	        loaded?.release()
+   341	        loaded = null
+   342	        loadedKey = null
+   343	        stateKey = null
+   344	        if (petView != null) removeWindows()
+   345	        evaluate()
+   346	    }
+   724	    private fun ensurePack(id: String, size: String, reload: Boolean = false) {
+   725	        val key = "$id@$size"
+   726	        val failedAt = failedIds[id]
+   727	        val coolingDown = failedAt != null && now() - failedAt < PACK_RETRY_MS
+   728	        if (!reload && (key == loadedKey || key == loadingKey || coolingDown)) return
+   729	        if (reload || failedAt != null) failedIds.remove(id)
+   730	        loadingKey = key
+   731	        loadStage = "loading"
+   732	        val request = ++loadRequest
+   733	        val density = app.resources.displayMetrics.density
+   734	        worker.execute {
+   735	            val l = sprites.load(id, worker) { pack -> pack.screenScale(size, density) }
+   736	            l?.warmResident()
+   737	            main.post {
+   738	                if (request != loadRequest || loadingKey != key || packKey(machine.last) != key) {
+   739	                    if (request == loadRequest) loadingKey = null
+   740	                    l?.release()
+   741	                    return@post
+   742	                }
+   743	                loadingKey = null
+   744	                if (l == null) {
+   745	                    Log.w(TAG, "pet pack $id unreadable")
+   746	                    failedIds[id] = now()
+   747	                    loadStage = "failed"
+   748	                    lastLoadError = "pack_unreadable"
+   749	                    // Read again (reloadPack) and gone or broken now: the old picture doesn't stay.
+   750	                    if (loadedKey == key) {
+   751	                        loaded?.release()
+   752	                        loaded = null
+   753	                        loadedKey = null
+   754	                        stateKey = null
+   755	                        if (petView != null) removeWindows()
+   756	                    }
+   757	                } else {
+   758	                    loaded?.release()
+   759	                    loaded = l
+   760	                    loadedKey = key
+   761	                    loadStage = "loaded"
+   762	                    lastLoadError = null
+   763	                    stateKey = null
+   764	                    if (petView != null) removeWindows()
+   765	                }
+   766	                evaluate()
+   767	            }
+   768	        }
+  1024	    private fun removeWindows() {
+  1025	        // Invalidate input/async callbacks before cancel() or platform removal can call us back.
+  1026	        windows.retire()
+  1027	        stopCompanion(restorePixels = false)
+  1028	        stopLoop()
+  1029	        openPendingIntent?.cancel()
+  1030	        openPendingIntent = null
+  1031	        if (initialized) app.getSystemService(NotificationManager::class.java)?.cancel(NOTICE_ID)
+  1032	        slideAnim?.cancel()
+  1033	        slideAnim = null
+  1034	        dismissMenu()
+  1035	        removeAsk()
+  1036	        removeBubble()
+  1037	        removeTarget()
+  1038	        petView?.let { remove(it) }
+  1039	        petView = null
+  1040	        petTicket = null
+  1041	        petParams = null
+  1042	        dragging = false
+  1043	        dimmed = false
+  1044	        // Teardown is not a user cancel: drop whatever end the reaction would report.
+  1045	        player.endReaction()
+  1046	        clips.reset()
+  1047	        speaksForResults = false
+  1048	        host = OverlayHost.NONE
+  1049	        hostContext = null
+  1050	        wm = null
+  1051	        scheduleCleanup()
+  1052	    }

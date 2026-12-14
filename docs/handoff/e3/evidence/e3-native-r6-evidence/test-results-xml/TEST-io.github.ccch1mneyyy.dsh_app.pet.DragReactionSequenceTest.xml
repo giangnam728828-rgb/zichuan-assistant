@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.531Z" hostname="cubebox-" time="0.013">
+  <properties/>
+  <testcase name="teardownDropsCancelledWithoutPublishing" classname="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" time="0.001"/>
+  <testcase name="beginWithNoOldClipPublishesNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" time="0.01"/>
+  <testcase name="cancelRunsOnceAndTokenlessDragPublishesNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" time="0.0"/>
+  <testcase name="rapidBeginDoesNotRepeatCancelled" classname="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" time="0.001"/>
+  <testcase name="endRunsOnceAndTokenlessDragPublishesNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" time="0.0"/>
+  <testcase name="beginCancelsOldClipBeforeStartingDrag" classname="io.github.ccch1mneyyy.dsh_app.pet.DragReactionSequenceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

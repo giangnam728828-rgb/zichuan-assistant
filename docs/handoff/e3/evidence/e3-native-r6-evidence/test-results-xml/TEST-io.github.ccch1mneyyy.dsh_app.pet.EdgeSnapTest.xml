@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.545Z" hostname="cubebox-" time="0.02">
+  <properties/>
+  <testcase name="tinyScreensDontInvertTheRange" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.001"/>
+  <testcase name="bubbleGoesBesideWhenThereIsNoRoomAbove" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.018"/>
+  <testcase name="releaseSnapsToTheNearerSide" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="bubbleClearsThePictureNotJustTheBody" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="dismissTargetSitsBottomCentreAndCatchesTheCentre" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="aFlingWinsOverPosition" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.001"/>
+  <testcase name="bubbleGoesBelowWhenThereIsNoRoomAboveOrBeside" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="dockSurvivesRotationAsAFraction" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="dragKeepsThePetOnScreen" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="restingAtTheDockItIsWholeAndFollowsTheFingerAtOnce" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="releasedOverTheBarsClampsIntoRange" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="dockedPositionsKeepClearOfBarsAndCutout" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="bubbleSitsAboveReachingInwards" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <testcase name="bubbleStaysOnScreenAndTailClearOfCorners" classname="io.github.ccch1mneyyy.dsh_app.pet.EdgeSnapTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

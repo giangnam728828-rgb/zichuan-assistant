@@ -1,0 +1,391 @@
+=== drag chain actual lines ===
+  1188	    private fun petListener(ticket: OverlayWindowOwner.Ticket) = object : PetView.Listener {
+  1189	        override fun onDragStart() {
+  1190	            if (!alive(ticket)) return
+  1191	            // 锁定位置：不进入拖动，点按与长按照常。
+  1192	            if (machine.positionLocked) return
+  1193	            val v = petView ?: return
+  1194	            val p = petParams ?: return
+  1195	            slideAnim?.cancel()
+  1196	            // Kept as the rest frame's place: the window grows around the lifted pose (fitFrame).
+  1197	            dragStart = restPos(v, p)
+  1198	            dropAt = dragStart
+  1199	            dragging = true
+  1200	            setDimmed(false)
+  1201	            machine.onTouch(now())
+  1202	            dismissMenu()
+  1203	            removeBubble()
+  1204	            showTarget()
+  1205	            // A drag interrupts a tap: close the old instance before the drag pose replaces it.
+  1206	            dragReactions.begin()
+  1207	            startLoop()
+  1208	        }
+  1209	
+  1210	        override fun onDrag(dx: Int, dy: Int) {
+  1225	            updateTargetArmed(v)
+  1226	        }
+  1227	
+  1228	        override fun onDragEnd(velocityX: Float) {
+  1229	            if (!alive(ticket)) return
+  1230	            val v = petView ?: return
+  1231	            val p = petParams ?: return
+  1232	            dragging = false
+  1233	            dragReactions.end()
+  1234	            val dismiss = target?.armed == true
+  1235	            hideTarget()
+  1236	            machine.onTouch(now())
+  1237	            if (dismiss) {
+  1238	                // Dropped on 「×」: today it stays away.
+  1239	                snoozeToday()
+  1240	                return
+  1241	            }
+  1242	            // Put down: the state's picture now, and the window back to rest around the same
+  1243	            // origin (later, if that picture's sheet has to be decoded again first).
+  1244	            redraw()
+  1245	            fitFrame()
+  1246	            val area = safeArea()
+  1247	            val drop = dropAt ?: restPos(v, p)
+  1248	            dock = EdgeSnap.dockFor(drop, v.pixelWidth, v.reach, area, edge(v.context), velocityX)
+  1249	            prefs.edit().putString(K_SIDE, if (dock.side == Side.LEFT) "left" else "right").putFloat(K_Y, dock.yFraction).apply()
+  1250	            slide(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context))) { evaluate() }
+  1251	        }
+  1252	
+  1253	        override fun onDragCancel() {
+  1254	            if (!alive(ticket)) return
+  1255	            dragging = false
+  1256	            dragReactions.cancel()
+  1257	            hideTarget()
+  1258	            redraw()
+  1259	            val v = petView ?: return
+  1260	            val p = petParams ?: return
+  1261	            slide(v, p, EdgeSnap.position(dock, v.reach, safeArea(), edge(v.context))) { evaluate() }
+  1262	        }
+  1263	
+  1264	        override fun onPoke(leftHalf: Boolean, x: Float, y: Float) {
+  1265	            if (!alive(ticket)) return
+  1266	            machine.onTouch(now())
+  1267	            if (dimmed) evaluate()
+  1268	            dismissMenu()
+  1269	            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+  1270	            // One tap used to open the conversation: say where that went, a few times.
+  1271	            val told = prefs.getInt(K_TAP_HINTS, 0)
+=== DragReactionSequence ===
+     1	package io.github.ccch1mneyyy.dsh_app.pet
+     2	
+     3	/**
+     4	 * The minimal drag reaction order: cancel (and optionally publish) whatever reaction is running
+     5	 * before the drag's own tokenless reaction starts. `end`/`cancel` close that drag reaction the
+     6	 * same way; teardown never goes through this path (it drops the end silently).
+     7	 */
+     8	internal class DragReactionSequence(
+     9	    private val cancelAndPublish: () -> Unit,
+    10	    private val startDragReaction: () -> Unit,
+    11	) {
+    12	    fun begin() {
+    13	        cancelAndPublish()
+    14	        startDragReaction()
+    15	    }
+    16	
+    17	    fun end() = cancelAndPublish()
+    18	
+    19	    fun cancel() = cancelAndPublish()
+    20	}
+=== onPoke/companion/tap ===
+229:    private val dragReactions = DragReactionSequence(
+1189:        override fun onDragStart() {
+1206:            dragReactions.begin()
+1233:            dragReactions.end()
+1256:            dragReactions.cancel()
+1264:        override fun onPoke(leftHalf: Boolean, x: Float, y: Float) {
+1269:            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+=== plugin attach/detach/listener ===
+    45	    private lateinit var channel: MethodChannel
+    46	    private var activity: Activity? = null
+    47	
+    48	    private var engineBinding: FlutterPlugin.FlutterPluginBinding? = null
+    49	    private var producerToken: Long? = null
+    50	    private var clipForwarder: ClipEventForwarder? = null
+    51	
+    52	    override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+    53	        context = binding.applicationContext
+    54	        if (::channel.isInitialized) channel.setMethodCallHandler(null)
+    55	        engineBinding = binding
+    56	        val currentChannel = MethodChannel(binding.binaryMessenger, CHANNEL)
+    57	        channel = currentChannel
+    58	        val assets = binding.flutterAssets
+    59	        PetOverlay.init(context) { path -> assets.getAssetFilePathByName(path) }
+    60	        var token = 0L
+    61	        val listener = object : PetOverlay.Listener {
+    62	            override fun onStatus(status: Map<String, Any?>) {
+    63	                if (PetOverlay.ownsProducer(token)) currentChannel.invokeMethod("status", status)
+    64	            }
+    65	
+    66	            override fun onOpenSettings() {
+    67	                if (PetOverlay.ownsProducer(token)) currentChannel.invokeMethod("openSettings", null)
+    68	            }
+    69	
+    70	            override fun call(method: String, args: Any?, reply: (Any?) -> Unit) {
+    71	                if (!PetOverlay.ownsProducer(token)) return reply(null)
+    72	                currentChannel.invokeMethod(method, args, object : MethodChannel.Result {
+    73	                    override fun success(result: Any?) = reply(result)
+    74	                    override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) = reply(null)
+    75	                    override fun notImplemented() = reply(null)
+    76	                })
+    77	            }
+    78	
+    79	            override fun onClipDone(event: Map<String, Any?>) {
+    80	                clipForwarder?.forward(event)
+    81	            }
+    82	        }
+    83	        token = PetOverlay.attachProducer(listener)
+    84	        producerToken = token
+    85	        val sender = ClipChannelSender(currentChannel) { Log.i(TAG, it) }
+    86	        clipForwarder = ClipEventForwarder(
+    87	            ownsProducer = { PetOverlay.ownsProducer(token) },
+    88	            send = { event, result -> sender.send(event, result) },
+    89	            diagnose = { Log.i(TAG, it) },
+    90	        )
+    91	        currentChannel.setMethodCallHandler { call, result ->
+    92	            if (!PetOverlay.ownsProducer(token)) {
+    93	                result.error("overlay_detached", "Pet overlay engine detached", null)
+    94	            } else {
+    95	                onMethodCall(call, result)
+    96	            }
+    97	        }
+    98	    }
+    99	
+   100	    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+   101	        if (engineBinding !== binding) return
+   102	        channel.setMethodCallHandler(null)
+   103	        clipForwarder = null
+   104	        producerToken?.let(PetOverlay::detachProducer)
+   105	        producerToken = null
+   106	        engineBinding = null
+   107	        activity = null
+   108	    }
+   109	
+   110	    private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+   111	        when (call.method) {
+   112	            "push" -> {
+   113	                (call.arguments as? Map<*, *>)?.let(PetOverlay::push)
+   114	                result.success(null)
+   115	            }
+   116	            "reloadPack" -> {
+   117	                call.argument<String>("id")?.let { id ->
+   118	                    PetOverlay.reloadPack(id)
+   119	                    LiveActivity.forgetPack(context, id)
+   120	                }
+   121	                result.success(null)
+   122	            }
+   123	            "configureCompanion" -> {
+   124	                if (PetOverlay.configureCompanion(call.argument<String>("url"), call.argument<String>("notice")))
+   125	                    result.success(PetOverlay.status())
+   126	                else result.error("companion_endpoint_invalid", "companion_endpoint_invalid", null)
+   127	            }
+   128	            "setEnabled" -> result.success(PetOverlay.setEnabled(call.argument<Boolean>("enabled") == true))
+   129	            "setAlwaysShow" -> result.success(PetOverlay.setAlwaysShow(call.argument<Boolean>("on") == true))
+   130	            "unsnooze" -> result.success(PetOverlay.unsnooze())
+   131	            "setPaused" -> result.success(PetOverlay.setPaused(call.argument<Boolean>("on") == true))
+   132	            "setPositionLocked" -> result.success(PetOverlay.setPositionLocked(call.argument<Boolean>("on") == true))
+   133	            "status" -> result.success(PetOverlay.status())
+   134	            "permissionStatus" -> result.success(PetOverlay.permissionStatus())
+   135	            "requestPermission" -> result.success(
+   136	                start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) || openAppDetails(),
+   137	            )
+   138	            "openAppDetails" -> result.success(openAppDetails())
+   139	            else -> result.notImplemented()
+   140	        }
+   141	    }
+   142	
+   143	    private fun openAppDetails() =
+   144	        start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+   145	
+=== producer attach/detach ===
+   276	    // ---- from Dart ------------------------------------------------------------------------------
+   277	
+   278	    fun attachProducer(nextListener: Listener): Long {
+   279	        val token = producer.attach()
+   280	        resetProducer()
+   281	        listener = nextListener
+   282	        lastStatus = null
+   283	        return token
+   284	    }
+   285	
+   286	    fun ownsProducer(token: Long) = producer.owns(token)
+   287	
+   288	    fun detachProducer(token: Long) {
+   289	        if (!producer.detach(token)) return
+   290	        listener = null
+   291	        resetProducer()
+   292	    }
+   293	
+   294	    private fun resetProducer() {
+   295	        capture.invalidate()
+   296	        loadRequest++
+   297	        loadingKey = null
+   298	        pendingSettings = false
+   299	        pendingVoice = false
+   300	        returnAsk = false
+   301	        voiceHandoff++
+   302	        answerState.reset()
+   303	        askDraftState.resetProducer()
+   304	        machine.resetProducer()
+   305	        companionEndpoint = null
+   306	        companionRecovery.select(null)
+   307	        companionProblem = null
+   308	        companionNotice = null
+   309	        removeWindows()
+   310	        evaluate()
+   311	    }
+   312	
+=== channel source handler ===
+   584	  /// similarly to what happens if no method call handler has been set.
+   585	  /// Any other exception results in an error envelope being sent.
+   586	  void setMethodCallHandler(Future<dynamic> Function(MethodCall call)? handler) {
+   587	    assert(
+   588	      _binaryMessenger != null || BindingBase.debugBindingType() != null,
+   589	      'Cannot set the method call handler before the binary messenger has been initialized. '
+   590	      'This happens when you call setMethodCallHandler() before the WidgetsFlutterBinding '
+   591	      'has been initialized. You can fix this by either calling WidgetsFlutterBinding.ensureInitialized() '
+   592	      'before this or by passing a custom BinaryMessenger instance to MethodChannel().',
+   593	    );
+   594	    binaryMessenger.setMessageHandler(
+   595	      name,
+   596	      handler == null ? null : (ByteData? message) => _handleAsMethodCall(message, handler),
+   597	    );
+   598	  }
+   599	
+   600	  Future<ByteData?> _handleAsMethodCall(
+   601	    ByteData? message,
+   602	    Future<dynamic> Function(MethodCall call) handler,
+   603	  ) async {
+   604	    final MethodCall call = codec.decodeMethodCall(message);
+   605	    try {
+   606	      return codec.encodeSuccessEnvelope(await handler(call));
+   607	    } on PlatformException catch (e) {
+   608	      return codec.encodeErrorEnvelope(code: e.code, message: e.message, details: e.details);
+   609	    } on MissingPluginException {
+   610	      return null;
+   611	    } catch (error) {
+   612	      return codec.encodeErrorEnvelope(code: 'error', message: error.toString());
+   613	    }
+   614	  }
+   615	
+=== fake channel test pattern ===
+     1	// A stand-in for android/.../pet/PetOverlayPlugin.kt on `dsh/pet_overlay`.
+     2	
+     3	import 'package:flutter/services.dart';
+     4	import 'package:flutter_test/flutter_test.dart';
+     5	
+     6	class FakeOverlayNative {
+     7	  FakeOverlayNative({
+     8	    this.platform = 'android',
+     9	    this.permission = 'denied',
+    10	    this.enabled = false,
+    11	    this.alwaysShow = false,
+    12	    this.snoozed = false,
+    13	    this.paused = false,
+    14	    this.locked = false,
+    15	    this.sdk = 35,
+    16	    this.manufacturer = 'vivo',
+    17	    this.opens = true,
+    18	    this.companionFallback = false,
+    19	  });
+    20	
+    21	  static const channel = MethodChannel('dsh/pet_overlay');
+    22	
+    23	  final String platform;
+    24	  String permission;
+    25	  bool enabled;
+    26	  bool alwaysShow;
+    27	  bool snoozed;
+    28	  bool paused;
+    29	  bool locked;
+    30	  int sdk;
+    31	  String manufacturer;
+    32	
+    33	  /// What requestPermission / openAppDetails answer (the settings page opened).
+    34	  bool opens;
+    35	
+    36	  /// The companion gave up and the pixel pet is filling in.
+    37	  bool companionFallback;
+    38	
+    39	  final calls = <MethodCall>[];
+    40	
+    41	  List<String> get methods => [for (final c in calls) c.method];
+    42	
+    43	  Map<String, Object?> get status => {
+    44	    'platform': platform,
+    45	    'enabled': enabled,
+    46	    'alwaysShow': alwaysShow,
+    47	    'permission': permission,
+    48	    'canDraw': permission == 'granted' || permission == 'blocked',
+    49	    'accessibility': permission == 'accessibility',
+    50	    'snoozed': snoozed,
+    51	    'userPaused': paused,
+    52	    'positionLocked': locked,
+    53	    'showing': false,
+    54	    'sdk': sdk,
+    55	    'manufacturer': manufacturer,
+    56	    if (companionFallback) 'companionFallback': true,
+    57	  };
+    58	
+    59	  TestDefaultBinaryMessenger get _messenger => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    60	
+    61	  void install() {
+    62	    _messenger.setMockMethodCallHandler(channel, _handle);
+    63	    addTearDown(() => _messenger.setMockMethodCallHandler(channel, null));
+    64	  }
+    65	
+    66	  Future<Object?> _handle(MethodCall call) async {
+    67	    calls.add(call);
+    68	    final args = call.arguments is Map ? call.arguments as Map : const {};
+    69	    switch (call.method) {
+    70	      case 'push' || 'reloadPack':
+    71	        return null;
+    72	      case 'setEnabled':
+    73	        enabled = args['enabled'] == true;
+    74	        return status;
+    75	      case 'setAlwaysShow':
+    76	        alwaysShow = args['on'] == true;
+    77	        return status;
+    78	      case 'unsnooze':
+    79	        snoozed = false;
+    80	        return status;
+    81	      case 'setPaused':
+    82	        paused = args['on'] == true;
+    83	        return status;
+    84	      case 'setPositionLocked':
+    85	        locked = args['on'] == true;
+    86	        return status;
+    87	      case 'status' || 'permissionStatus':
+    88	        return status;
+    89	      case 'configureCompanion':
+    90	        return status;
+    91	      case 'requestPermission' || 'openAppDetails':
+    92	        return opens;
+    93	    }
+    94	    throw MissingPluginException(call.method);
+    95	  }
+    96	
+    97	  /// A status event from the native side (the pet's menu, a permission found out).
+    98	  Future<void> emitStatus() => _messenger.handlePlatformMessage(
+    99	    channel.name,
+   100	    channel.codec.encodeMethodCall(MethodCall('status', status)),
+   101	    (_) {},
+   102	  );
+   103	
+   104	  /// 「宠物设置」 tapped in the floating pet's menu.
+   105	  Future<void> emitOpenSettings() => _messenger.handlePlatformMessage(
+   106	    channel.name,
+   107	    channel.codec.encodeMethodCall(const MethodCall('openSettings')),
+   108	    (_) {},
+   109	  );
+   110	}
+   111	
+   112	/// No native side at all (desktop, plain widget tests).
+   113	void removeOverlayNative() {
+   114	  final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+   115	  m.setMockMethodCallHandler(FakeOverlayNative.channel, (call) async => throw MissingPluginException(call.method));
+   116	  addTearDown(() => m.setMockMethodCallHandler(FakeOverlayNative.channel, null));
+   117	}

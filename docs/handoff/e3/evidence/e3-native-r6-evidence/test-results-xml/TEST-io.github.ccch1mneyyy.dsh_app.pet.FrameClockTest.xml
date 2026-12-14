@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.568Z" hostname="cubebox-" time="0.047">
+  <properties/>
+  <testcase name="nextBoundaryIsTheNextFrameChange" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="idleRhythmPicksByWeight" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.025"/>
+  <testcase name="dragLoopsUntilEnded" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="idleRhythmWaitsEightToFifteenSeconds" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="reducedMotionShowsTheFirstFrameAndSchedulesNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="bonusReplacesThePrimarySometimes" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.02"/>
+  <testcase name="busyStatesPlayAtFullSpeed" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="calmStatesHoldAStillFrameThenPlayAnAction" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="repeatedCellsDontWakeTheView" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="frameFollowsPerFrameTimes" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.001"/>
+  <testcase name="oneShotsHoldTheLastFrame" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="nothingToPlayWithoutAState" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <testcase name="reactionsPlayOnTopAndGiveTheStateBack" classname="io.github.ccch1mneyyy.dsh_app.pet.FrameClockTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

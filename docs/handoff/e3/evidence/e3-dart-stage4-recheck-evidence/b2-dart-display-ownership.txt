@@ -1,0 +1,120 @@
+=== Ui pets files ===
+overlay_settings_tile.dart
+pet_bubble.dart
+pet_custom_size.dart
+pet_menu.dart
+pet_perch.dart
+pet_picker.dart
+pet_settings_page.dart
+pet_sprite.dart
+pet_stage.dart
+=== PetStage mount ===
+app/lib/ui/pets/pet_stage.dart:87:  const PetStage({super.key, this.sessionId, this.aside = false, required this.child});
+app/lib/ui/chat/chat_screen.dart:1900:            child: PetStage(
+=== PetStage state/watch/reaction ===
+331:  PetAnimation? _reaction;
+332:  Timer? _reactionTimer;
+400:    _reactionTimer?.cancel();
+643:    if (_walking || _reaction != null || _dragging || !_visible) {
+657:    final anim = pack.animations[chosen.anim];
+681:    if (_dragging || _reaction != null || _typing || (widget.scrolling?.value ?? false) || bubbleUp || !_visible) {
+724:  void _play(PetAnimation? anim) {
+727:    _reactionTimer?.cancel();
+729:      _reaction = anim;
+732:    _reactionTimer = Timer(Duration(milliseconds: pack.playOf(anim)), () {
+733:      if (mounted) setState(() => _reaction = null);
+737:  void _clearReaction() {
+738:    _reactionTimer?.cancel();
+739:    _reaction = null;
+775:    final tickling = _reaction;
+858:    final pet = ref.watch(petScopedStateProvider(_scope));
+893:    final anim = _dragging
+895:        : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
+=== PetVisual consumers (outside pet_visual.dart) ===
+app/lib/plugins/native/native_file_platform.dart:46:      if (effect.visual) 'visual': true,
+app/lib/plugins/native/native_effects.dart:71:    this.visual = false,
+app/lib/ui/speech/voice_call_page.dart:535:                if (settings.visual == CallVisual.glass) CallEdgeGlow(scene: _scene, palette: palette),
+app/lib/ui/speech/voice_call_page.dart:579:                                      child: _lightKey(l10n, status, settings.visual, palette, dark, lightSize),
+app/lib/ui/speech/call/call_backdrop.dart:304:            selected: settings.visual,
+app/lib/pets/pet_pack.dart:109:    this.visual,
+app/lib/pets/pet_pack.dart:190:  final PetVisual? visual;
+app/lib/pets/pet_pack.dart:324:    final visualParse = PetVisual.parse(json['visual'], animations: animations.keys.toSet());
+app/lib/pets/pet_pack.dart:437:      visual: visualParse.visual,
+app/lib/speech/speech_settings.dart:144:    this.visual = CallVisual.glass,
+app/lib/speech/speech_settings.dart:186:    visual: visual ?? this.visual,
+app/lib/speech/speech_settings.dart:254:        'visual': next.visual.name,
+=== PetPresentation symbols count ===
+PetPresentationController=0
+PetPresentation=0
+ClipTokenSequence=0
+pet_presentation=1
+=== PetState fields (no clip) ===
+class PetState {
+  const PetState({
+    this.state = PetStateName.idle,
+    this.tier = 0,
+    this.bubble,
+    this.target,
+    this.active = false,
+    this.foreground = true,
+    this.packId = noPetId,
+    this.size = PetSize.medium,
+    this.bodyHeight = 30,
+    this.quiet = false,
+    this.reduceMotion = false,
+    this.canStop = false,
+    this.hosts = const [],
+  });
+
+  final PetStateName state;
+
+  /// 0: not tiered. working 1–3 (running top-level conversations on every
+  /// host, capped at 3); juggling 1–2 (running subagents).
+  final int tier;
+
+  /// Null in quiet mode, or when there is nothing to say.
+  final PetBubble? bubble;
+
+  /// The most relevant conversation (docs/design/pets.md §2.7): one waiting
+  /// on the person (the longest), else one that failed unseen, else one that
+  /// finished unseen, else the most recently active running one, else the
+  /// one last looked at.
+  final PetTarget? target;
+
+  /// Something runs, waits on the person, or a bubble is up.
+  final bool active;
+
+  /// The app is on screen (the overlay steps aside).
+  final bool foreground;
+
+  /// The chosen pack, or [noPetId].
+  final String packId;
+  final PetSize size;
+
+  /// Body height, dp: [size]'s, or the 自定义 one.
+  final double bodyHeight;
+
+  /// 安静模式: moves only, no bubbles.
+  final bool quiet;
+  final bool reduceMotion;
+
+  /// [target] runs on the host in use: the floating pet's 「停止当前任务」.
+  final bool canStop;
+
+  /// The floating pet's 切换主机, when there are two or more; else empty.
+  final List<PetHostChoice> hosts;
+
+  Map<String, Object?> toMap() => {
+=== pet_visual.dart header comment ===
+// The visual contract of a pet pack: `pack.json`'s optional `visual` block
+// (DESKTOP_PET_VISUAL_PROTOCOL.md §9). It carries the three layouts
+// (standing / clipboard / typing), the clips that play on them and the
+// display-state mapping. Old packs have none and keep the legacy renderer.
+//
+// This file is parsing and defaults only; it draws nothing and imports no
+// app state. The display-state resolver lives in pet_presentation.dart.
+
+import 'dart:ui' show Rect, Size;
+
+import 'package:flutter/foundation.dart';
+

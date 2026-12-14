@@ -1,0 +1,63 @@
+=== PetOverlay.status windowAttached/showing ===
+   436	        return mapOf(
+   437	            "enabled" to machine.enabled,
+   438	            "alwaysShow" to machine.alwaysShow,
+   439	            "permission" to permission.wire,
+   440	            "canDraw" to canDraw,
+   441	            "accessibility" to a11y,
+   442	            "snoozed" to machine.snoozed(now()),
+   443	            // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
+   444	            "userPaused" to machine.userPaused,
+   445	            "positionLocked" to machine.positionLocked,
+   446	            "showing" to (lastVisibility == Visibility.SHOWN && petView?.isAttachedToWindow == true && !capture.inFlight),
+   447	            "windowAttached" to (petView?.isAttachedToWindow == true),
+   448	            "why" to lastWhy,
+   449	            "errorCode" to error,
+   450	            "usable" to usable,
+   451	            "pack" to loadedKey,
+   452	            "loadStage" to loadStage,
+   453	            "host" to host.name.lowercase(),
+   454	            "addResult" to lastAdd?.name?.lowercase(),
+   455	            "service" to PetOverlayService.running,
+   456	            "sdk" to Build.VERSION.SDK_INT,
+   457	            "manufacturer" to Build.MANUFACTURER,
+   458	        ) + if (companionEndpoint == null) emptyMap() else mapOf(
+   459	            "companionRendering" to (companionView != null),
+   460	            "companionFallback" to companionRecovery.fallback,
+   461	            "companionProblem" to companionProblem,
+   462	        )
+   463	    }
+=== Dart PetOverlayStatus.fromMap windowAttached/companionRendering ===
+    73	  factory PetOverlayStatus.fromMap(Map<Object?, Object?> m) => PetOverlayStatus(
+    74	    enabled: m['enabled'] == true,
+    75	    alwaysShow: m['alwaysShow'] == true,
+    76	    permission: PetOverlayPermission.fromName(m['permission']),
+    77	    snoozed: m['snoozed'] == true,
+    78	    paused: m['userPaused'] == true,
+    79	    locked: m['positionLocked'] == true,
+    80	    showing: m['showing'] == true,
+    81	    sdk: (m['sdk'] as num?)?.toInt() ?? 0,
+    82	    manufacturer: m['manufacturer'] is String ? m['manufacturer']! as String : '',
+    83	    ios: m['platform'] == 'ios',
+    84	    usable: m['usable'] == true,
+    85	    keepingAlive: m['keepingAlive'] == true,
+    86	    pipActive: m['active'] == true,
+    87	    phoneTaskActive: m['phoneTaskActive'] == true,
+    88	    taskPaused: m['paused'] == true || m['needsStopConfirmation'] == true,
+    89	    errorCode: m['errorCode'] is String ? m['errorCode']! as String : null,
+    90	    companionRendering: m['companionRendering'] == true,
+    91	    companionFallback: m['companionFallback'] == true,
+    92	    companionProblem: m['companionProblem'] is String ? m['companionProblem'] as String : null,
+    93	    why: m['why'] is String ? m['why']! as String : null,
+    94	    packKey: m['pack'] is String ? m['pack']! as String : null,
+    95	    loadStage: m['loadStage'] is String ? m['loadStage']! as String : null,
+    96	    host: m['host'] is String ? m['host']! as String : null,
+    97	    windowAttached: m['windowAttached'] == true,
+    98	  );
+    99	
+=== Existing status has no statusVersion/windowEpoch/activeClipToken/clipClockRunning ===
+(empty=not implemented)
+=== Rev.4.1 old hasClipStatusFields rule ===
+711:**新 Native 的 `status` map 必含以下五键（在现有 map 基础上新增；旧 Dart 忽略）：**
+721:**旧 Native 兼容：** `hasClipStatusFields` 判定要求**五键全部存在且类型正确**（activeClipToken 可为 null 但键必须存在，用 `containsKey` 区分）；缺失任何一项 → false（旧 Native）→ 新 Dart `requestClip` 策略拒绝 `{accept:false}`，且若 runtime 异常已有 clip 状态则 fail-closed 清除（诊断 `status_fields_missing`，无 Channel）。旧 Native 不调用 requestClip，故正常路径无 active。
+755:| P20 | status 五字段齐全 vs 旧 Native 缺任一字段 | 齐全→hasClipStatusFields=true；缺→false，拒绝新 grant；若异常已有状态则清（无 Channel） | 旧 Native 不发 requestClip；新 Native 五键常驻 |

@@ -1,0 +1,147 @@
+=== all react( in pet/ ===
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/FrameClock.kt:140:    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt:231:        startDragReaction = { react("drag", loop = true, random = false) },
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt:799:    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null) {
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt:803:        player.react(a, loop, SystemClock.uptimeMillis(), clip)
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt:1269:            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+=== PetOverlay react definition / drag config / onPoke ===
+   229	    private val dragReactions = DragReactionSequence(
+   230	        cancelAndPublish = { cancelReaction(notify = true) },
+   231	        startDragReaction = { react("drag", loop = true, random = false) },
+   232	    )
+   795	    /**
+   796	     * Plays [kind]'s reaction. A tap picks one at random among the pack's alternatives; the drag
+   797	     * pose stays the one first named (the window is rebuilt around it, so it must not change).
+   798	     */
+   799	    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null) {
+   800	        if (petView?.companionGeometry != null) return
+   801	        val pack = loaded?.pack ?: return
+   802	        val a = (if (random) pack.reaction(kind, Random.Default) else pack.reaction(kind)) ?: return
+   803	        player.react(a, loop, SystemClock.uptimeMillis(), clip)
+   804	        restartLoop()
+   805	    }
+   806	
+   807	    /** Stops the reaction; a tokenized one yields CANCELLED for the caller to forward or drop. */
+   808	    private fun cancelReaction(notify: Boolean) {
+   809	        val end = player.endReaction() ?: return
+   810	        if (notify) publishClipEnd(end)
+   811	    }
+  1264	        override fun onPoke(leftHalf: Boolean, x: Float, y: Float) {
+  1265	            if (!alive(ticket)) return
+  1266	            machine.onTouch(now())
+  1267	            if (dimmed) evaluate()
+  1268	            dismissMenu()
+  1269	            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+  1270	            // One tap used to open the conversation: say where that went, a few times.
+=== DragReactionSequence.kt ===
+     1	package io.github.ccch1mneyyy.dsh_app.pet
+     2	
+     3	/**
+     4	 * The minimal drag reaction order: cancel (and optionally publish) whatever reaction is running
+     5	 * before the drag's own tokenless reaction starts. `end`/`cancel` close that drag reaction the
+     6	 * same way; teardown never goes through this path (it drops the end silently).
+     7	 */
+     8	internal class DragReactionSequence(
+     9	    private val cancelAndPublish: () -> Unit,
+    10	    private val startDragReaction: () -> Unit,
+    11	) {
+    12	    fun begin() {
+    13	        cancelAndPublish()
+    14	        startDragReaction()
+    15	    }
+    16	
+    17	    fun end() = cancelAndPublish()
+    18	
+    19	    fun cancel() = cancelAndPublish()
+    20	}
+=== onDragStart/end/cancel begin/end/cancel ===
+1206:            dragReactions.begin()
+1233:            dragReactions.end()
+1256:            dragReactions.cancel()
+=== PetPush.fromMap fields (no clip) ===
+13:    val sessionId: String?,
+14:    val host: String?,
+137:    val packId: String?,
+138:    val state: String,
+139:    val tier: Int,
+140:    val bubble: PetBubble?,
+142:    val sessionId: String?,
+143:    val host: String?,
+145:    val active: Boolean,
+147:    val size: String,
+149:    val quiet: Boolean = false,
+150:    val reduceMotion: Boolean = false,
+152:    val canStop: Boolean = false,
+154:    val hosts: List<PetHost> = emptyList(),
+175:            val state = (m["state"] as? String)?.takeIf { it in PetPack.STATES } ?: PetPack.IDLE
+176:            val bubble = (m["bubble"] as? Map<*, *>)?.let { raw ->
+194:            val activeRaw = m["active"] as? Boolean
+284:    val bubble: PetBubble?,
+363:    val bubbles = BubbleSlot()
+435:        val bubble = bubbles.current(now)
+=== Plugin methods (no react) ===
+    private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "push" -> {
+                (call.arguments as? Map<*, *>)?.let(PetOverlay::push)
+                result.success(null)
+            }
+            "reloadPack" -> {
+                call.argument<String>("id")?.let { id ->
+                    PetOverlay.reloadPack(id)
+                    LiveActivity.forgetPack(context, id)
+                }
+                result.success(null)
+            }
+            "configureCompanion" -> {
+                if (PetOverlay.configureCompanion(call.argument<String>("url"), call.argument<String>("notice")))
+                    result.success(PetOverlay.status())
+                else result.error("companion_endpoint_invalid", "companion_endpoint_invalid", null)
+            }
+            "setEnabled" -> result.success(PetOverlay.setEnabled(call.argument<Boolean>("enabled") == true))
+            "setAlwaysShow" -> result.success(PetOverlay.setAlwaysShow(call.argument<Boolean>("on") == true))
+            "unsnooze" -> result.success(PetOverlay.unsnooze())
+            "setPaused" -> result.success(PetOverlay.setPaused(call.argument<Boolean>("on") == true))
+            "setPositionLocked" -> result.success(PetOverlay.setPositionLocked(call.argument<Boolean>("on") == true))
+            "status" -> result.success(PetOverlay.status())
+            "permissionStatus" -> result.success(PetOverlay.permissionStatus())
+            "requestPermission" -> result.success(
+                start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) || openAppDetails(),
+            )
+            "openAppDetails" -> result.success(openAppDetails())
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun openAppDetails() =
+        start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+
+=== Dart PetState.toMap (no clip) ===
+  Map<String, Object?> toMap() => {
+    'state': state.name,
+    'tier': tier,
+    if (bubble case final bubble?) 'bubble': bubble.toMap(),
+    if (target case final target?) 'target': target.toMap(),
+    'active': active,
+    'foreground': foreground,
+    'packId': packId,
+    'size': size.name,
+    if (size == PetSize.custom) 'bodyHeight': bodyHeight,
+    'quiet': quiet,
+    'reduceMotion': reduceMotion,
+    'canStop': canStop,
+    'hosts': [for (final h in hosts) h.toMap()],
+  };
+
+=== OverlayChannel invokeMethod calls ===
+288:      await channel.invokeMethod<void>('push', state.toMap());
+301:      await channel.invokeMethod<void>('reloadPack', {'id': id});
+315:    final raw = await channel.invokeMethod<Object?>('configureCompanion', {'url': page?.toString(), 'notice': notice});
+347:      final raw = await channel.invokeMethod<Object?>(method, args);
+397:      final raw = await channel.invokeMethod<Object?>(method, args);
+408:      return await channel.invokeMethod<bool>(method) ?? false;
+=== PetOverlay removeWindows resets clip ===
+  1044	        // Teardown is not a user cancel: drop whatever end the reaction would report.
+  1045	        player.endReaction()
+  1046	        clips.reset()
+  1047	        speaksForResults = false

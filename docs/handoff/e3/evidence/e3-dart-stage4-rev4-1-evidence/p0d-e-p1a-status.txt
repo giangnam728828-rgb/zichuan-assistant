@@ -1,0 +1,234 @@
+=== status() current map / publishStatus ===
+   419	    fun status(): Map<String, Any?> {
+   420	        val canDraw = canDraw()
+   421	        val a11y = a11yConnected()
+   422	        val permission = OverlayAccess.permission(a11y, canDraw, lastAdd)
+   423	        val usable = machine.enabled && permission.usable
+   424	        // `why` is the exact gate the last evaluate() stopped at; `errorCode` turns the same fact
+   425	        // into a stable code the app can show next to the switch instead of guessing.
+   426	        val error = when {
+   427	            !initialized -> "engine_detached"
+   428	            !machine.enabled -> "disabled"
+   429	            machine.last == null -> "no_push"
+   430	            machine.last?.packId == null -> "no_pet_selected"
+   431	            loadStage == "failed" -> lastLoadError ?: "pack_unreadable"
+   432	            !machine.canHost -> if (lastAdd == AddResult.FAILED) "window_rejected" else "no_permission"
+   433	            machine.snoozed(now()) -> "snoozed"
+   434	            else -> null
+   435	        }
+   436	        return mapOf(
+   437	            "enabled" to machine.enabled,
+   438	            "alwaysShow" to machine.alwaysShow,
+   439	            "permission" to permission.wire,
+   440	            "canDraw" to canDraw,
+   441	            "accessibility" to a11y,
+   442	            "snoozed" to machine.snoozed(now()),
+   443	            // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
+   444	            "userPaused" to machine.userPaused,
+   445	            "positionLocked" to machine.positionLocked,
+   446	            "showing" to (lastVisibility == Visibility.SHOWN && petView?.isAttachedToWindow == true && !capture.inFlight),
+   447	            "windowAttached" to (petView?.isAttachedToWindow == true),
+   448	            "why" to lastWhy,
+   449	            "errorCode" to error,
+   450	            "usable" to usable,
+   451	            "pack" to loadedKey,
+   452	            "loadStage" to loadStage,
+   453	            "host" to host.name.lowercase(),
+   454	            "addResult" to lastAdd?.name?.lowercase(),
+   455	            "service" to PetOverlayService.running,
+   456	            "sdk" to Build.VERSION.SDK_INT,
+   457	            "manufacturer" to Build.MANUFACTURER,
+   458	        ) + if (companionEndpoint == null) emptyMap() else mapOf(
+   459	            "companionRendering" to (companionView != null),
+   460	            "companionFallback" to companionRecovery.fallback,
+   461	            "companionProblem" to companionProblem,
+   462	        )
+   463	    }
+   558	    private fun publishStatus() {
+   559	        val s = status()
+   560	        if (s != lastStatus) {
+   561	            lastStatus = s
+   562	            listener?.onStatus(s)
+   563	        }
+   564	    }
+=== statusVersion/windowEpoch/activeClipToken/clipClockRunning absent ===
+(empty=not implemented)
+=== Plugin onMethodCall methods ===
+   110	    private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+   111	        when (call.method) {
+   112	            "push" -> {
+   113	                (call.arguments as? Map<*, *>)?.let(PetOverlay::push)
+   114	                result.success(null)
+   115	            }
+   116	            "reloadPack" -> {
+   117	                call.argument<String>("id")?.let { id ->
+   118	                    PetOverlay.reloadPack(id)
+   119	                    LiveActivity.forgetPack(context, id)
+   120	                }
+   121	                result.success(null)
+   122	            }
+   123	            "configureCompanion" -> {
+   124	                if (PetOverlay.configureCompanion(call.argument<String>("url"), call.argument<String>("notice")))
+   125	                    result.success(PetOverlay.status())
+   126	                else result.error("companion_endpoint_invalid", "companion_endpoint_invalid", null)
+   127	            }
+   128	            "setEnabled" -> result.success(PetOverlay.setEnabled(call.argument<Boolean>("enabled") == true))
+   129	            "setAlwaysShow" -> result.success(PetOverlay.setAlwaysShow(call.argument<Boolean>("on") == true))
+   130	            "unsnooze" -> result.success(PetOverlay.unsnooze())
+   131	            "setPaused" -> result.success(PetOverlay.setPaused(call.argument<Boolean>("on") == true))
+   132	            "setPositionLocked" -> result.success(PetOverlay.setPositionLocked(call.argument<Boolean>("on") == true))
+   133	            "status" -> result.success(PetOverlay.status())
+   134	            "permissionStatus" -> result.success(PetOverlay.permissionStatus())
+   135	            "requestPermission" -> result.success(
+   136	                start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) || openAppDetails(),
+   137	            )
+   138	            "openAppDetails" -> result.success(openAppDetails())
+   139	            else -> result.notImplemented()
+   140	        }
+   141	    }
+   142	
+   143	    private fun openAppDetails() =
+   144	        start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+   145	
+=== Reactive overwrite semantics: FrameClock.react / PetPlayer.react ===
+   136	    /**
+   137	     * Plays [anim] over the state. [clip] is Dart's identity for this instance: null keeps the old
+   138	     * tokenless timing, a valid identity adds the pending/confirm lifecycle for one-shots.
+   139	     */
+   140	    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
+   141	        reaction = anim
+   142	        reactionStart = now
+   143	        reactionLoops = loop
+   144	        reactionClip = clip
+   145	        reactionPending = null
+   146	        reactionStillAt = null
+   147	        reactionFrozenMs = 0
+   148	    }
+   149	
+   150	    /**
+   151	     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+   152	     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+   153	     */
+   154	    fun endReaction(): ClipEnd? {
+   155	        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+   156	        reaction = null
+   157	        reactionClip = null
+   158	        reactionPending = null
+   159	        reactionStillAt = null
+   160	        reactionFrozenMs = 0
+   161	        return ended
+   162	    }
+   163	
+   164	    /**
+   165	     * Confirms that [index] of [anim] — the tokenized reaction's last frame — is actually on screen.
+   166	     * Returns the one natural end for that instance, or null when anything does not match: a stale
+   167	     * identity, another animation, a non-last frame, still mode, or a second confirmation.
+   168	     */
+   169	    fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd? {
+   170	        val r = reaction ?: return null
+   171	        if (still) return null
+   172	        if (reactionClip != clip) return null
+   173	        if (reactionPending != clip) return null
+   174	        if (reactionLoops) return null
+   175	        if (r !== anim) return null
+   176	        if (index != r.frames.lastIndex) return null
+   177	        reaction = null
+   178	        reactionClip = null
+   179	        reactionPending = null
+   180	        reactionStillAt = null
+   181	        reactionFrozenMs = 0
+   182	        return ClipEnd(clip, ClipEndReason.NATURAL)
+   183	    }
+=== Dart status parsing fields ===
+    40	class PetOverlayStatus {
+    41	  const PetOverlayStatus({
+    42	    this.native = true,
+    43	    this.enabled = false,
+    44	    this.alwaysShow = false,
+    45	    this.permission = PetOverlayPermission.denied,
+    46	    this.snoozed = false,
+    47	    this.paused = false,
+    48	    this.locked = false,
+    49	    this.showing = false,
+    50	    this.sdk = 0,
+    51	    this.manufacturer = '',
+    52	    this.refused = false,
+    53	    this.ios = false,
+    54	    this.usable = false,
+    55	    this.keepingAlive = false,
+    56	    this.pipActive = false,
+    57	    this.phoneTaskActive = false,
+    58	    this.taskPaused = false,
+    59	    this.errorCode,
+    60	    this.companionRendering = false,
+    61	    this.companionFallback = false,
+    62	    this.companionProblem,
+    63	    this.why,
+    64	    this.packKey,
+    65	    this.loadStage,
+    66	    this.host,
+    67	    this.windowAttached = false,
+    68	  });
+    69	
+    70	  /// No native side: nothing to switch on.
+    71	  const PetOverlayStatus.unavailable() : this(native: false);
+    72	
+    73	  factory PetOverlayStatus.fromMap(Map<Object?, Object?> m) => PetOverlayStatus(
+    74	    enabled: m['enabled'] == true,
+    75	    alwaysShow: m['alwaysShow'] == true,
+    76	    permission: PetOverlayPermission.fromName(m['permission']),
+    77	    snoozed: m['snoozed'] == true,
+    78	    paused: m['userPaused'] == true,
+    79	    locked: m['positionLocked'] == true,
+    80	    showing: m['showing'] == true,
+    81	    sdk: (m['sdk'] as num?)?.toInt() ?? 0,
+    82	    manufacturer: m['manufacturer'] is String ? m['manufacturer']! as String : '',
+    83	    ios: m['platform'] == 'ios',
+    84	    usable: m['usable'] == true,
+    85	    keepingAlive: m['keepingAlive'] == true,
+    86	    pipActive: m['active'] == true,
+    87	    phoneTaskActive: m['phoneTaskActive'] == true,
+    88	    taskPaused: m['paused'] == true || m['needsStopConfirmation'] == true,
+    89	    errorCode: m['errorCode'] is String ? m['errorCode']! as String : null,
+    90	    companionRendering: m['companionRendering'] == true,
+    91	    companionFallback: m['companionFallback'] == true,
+    92	    companionProblem: m['companionProblem'] is String ? m['companionProblem'] as String : null,
+    93	    why: m['why'] is String ? m['why']! as String : null,
+    94	    packKey: m['pack'] is String ? m['pack']! as String : null,
+    95	    loadStage: m['loadStage'] is String ? m['loadStage']! as String : null,
+    96	    host: m['host'] is String ? m['host']! as String : null,
+    97	    windowAttached: m['windowAttached'] == true,
+    98	  );
+    99	
+   100	  final bool native;
+=== PetAnimation durationMs ===
+    27	class PetAnimation {
+    28	  const PetAnimation({
+    29	    required this.name,
+    30	    required this.sheet,
+    31	    required this.frameWidth,
+    32	    required this.frameHeight,
+    33	    required this.cols,
+    34	    required this.box,
+    35	    required this.frames,
+    36	    this.loop = true,
+    37	  });
+    38	
+    39	  final String name;
+    40	
+    41	  /// File name next to pack.json.
+    42	  final String sheet;
+    43	
+    44	  /// One cell, in sheet pixels (= [box] × the pack's scale).
+    45	  final int frameWidth;
+    46	  final int frameHeight;
+    47	  final int cols;
+    48	
+    49	  /// Where a cell sits on the canvas, in art pixels.
+    50	  final Rect box;
+    51	  final List<PetFrame> frames;
+    52	  final bool loop;
+    53	
+    54	  /// One pass, in milliseconds.
+    55	  int get durationMs => frames.fold(0, (sum, f) => sum + f.ms);
+    56	

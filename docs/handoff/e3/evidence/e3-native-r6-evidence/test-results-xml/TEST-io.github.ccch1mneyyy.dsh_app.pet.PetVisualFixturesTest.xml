@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:26.157Z" hostname="cubebox-" time="0.092">
+  <properties/>
+  <testcase name="roamMustBeARealBoolean" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.007"/>
+  <testcase name="everyFixtureMatchesTheAgreedShape" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.084"/>
+  <testcase name="anUnknownClipIsRefusedAsAWhole" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <testcase name="aFractionalCanvasKeepsItsDecimals" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <testcase name="aNumberWrittenAsAStringIsNotANumber" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.001"/>
+  <testcase name="aFractionalMillisecondRoundsInsteadOfTruncating" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <testcase name="anUnsupportedSchemaIsRefusedAsAWhole" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <testcase name="anUnknownLayoutIsRefusedAsAWhole" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <testcase name="anOldPackWithoutAVisualBlockIsUntouched" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <testcase name="theFixtureSetIsTheAgreedOne" classname="io.github.ccch1mneyyy.dsh_app.pet.PetVisualFixturesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.SheetRequestGateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:26.324Z" hostname="cubebox-" time="0.01">
+  <properties/>
+  <testcase name="sameWindowSameLoadedIsAccepted" classname="io.github.ccch1mneyyy.dsh_app.pet.SheetRequestGateTest" time="0.01"/>
+  <testcase name="newTicketWithSameLoadedIsAccepted" classname="io.github.ccch1mneyyy.dsh_app.pet.SheetRequestGateTest" time="0.0"/>
+  <testcase name="nullCurrentTicketIsRejected" classname="io.github.ccch1mneyyy.dsh_app.pet.SheetRequestGateTest" time="0.0"/>
+  <testcase name="oldTicketAfterTeardownIsRejected" classname="io.github.ccch1mneyyy.dsh_app.pet.SheetRequestGateTest" time="0.0"/>
+  <testcase name="oldTicketAfterNewWindowIsRejectedEvenWithSameLoaded" classname="io.github.ccch1mneyyy.dsh_app.pet.SheetRequestGateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

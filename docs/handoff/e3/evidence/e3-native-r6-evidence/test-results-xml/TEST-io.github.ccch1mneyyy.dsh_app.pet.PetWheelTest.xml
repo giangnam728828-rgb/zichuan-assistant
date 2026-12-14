@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:26.262Z" hostname="cubebox-" time="0.057">
+  <properties/>
+  <testcase name="centerOutsideAndBackHalfNeverSelect" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.011"/>
+  <testcase name="springSettlesOnItsTargetAtAnyFrameLength" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.012"/>
+  <testcase name="returningToOriginOrLeavingWheelClearsPreviouslySelectedAction" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.019"/>
+  <testcase name="onlyAStationaryUncancelledReleaseLeavesTheMenuOpenForATap" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="narrowLandscapeAndLargeFontsUseBoundedScrollableLabels" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="geometryScalesInPhysicalPixels" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="selectionLiftAndButtonsStayWithinInsetsAtEitherVerticalEdge" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.001"/>
+  <testcase name="boundaryHysteresisIsSmallAndDoesNotStickAcrossSectors" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="aTapOnTheOpenFanOnlyCountsOnAButtonOrItsLabel" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.002"/>
+  <testcase name="theWindowHoldsEveryLabelAndTheFanIsWithinThumbReach" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="everyActionIsReachableAndSidesAreExactMirrors" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="neighboringButtonsHaveRoomEvenWhenLiftedAndScaled" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="aLongerLabelMovesTheFanInwardOrFallsBackToTheList" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="producerRotationOrLockInvalidationDoesNotReleaseCaptureVisibilityEarly" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.008"/>
+  <testcase name="fallbackRowsTranslateRawScreenCoordinatesIntoTheirClippedWindowSpace" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="backNearThePetIsCancelForBothSidesAndEveryMenuSize" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.001"/>
+  <testcase name="originalPointerSelectsExactlyOnceAndCancelNeverExecutes" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.0"/>
+  <testcase name="aTapOnALabelRunsThatButtonEvenWhereTheLabelReachesIntoTheNextSector" classname="io.github.ccch1mneyyy.dsh_app.pet.PetWheelTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.250Z" hostname="cubebox-" time="0.13">
+  <properties/>
+  <testcase name="n27CancelOldClipBeforeNewDrag" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.117"/>
+  <testcase name="n37SheetTickAndTimerDoNotDuplicateSchedule" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.001"/>
+  <testcase name="n33bSheetCallbackRecoversAfterBaseExhaustion" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.002"/>
+  <testcase name="n22ConfirmThenDrawTheBaseFrame" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.001"/>
+  <testcase name="n32HostDeathDuringPendingSendsNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n24FailedShowWaitsThenRetries" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n25RetryCeilingAbandonsSilently" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.004"/>
+  <testcase name="n35DrawStillFailureDoesNotSchedule" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n29bResetClearsBaseRetryCounter" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n34BaseFailureRecoversWhenSheetArrives" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n33BaseFailureAfterPendingRetriesBounded" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.001"/>
+  <testcase name="n31PendingSurvivesAnimationSwitchWithoutOldEvent" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n26DeadTicketNeverReports" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.001"/>
+  <testcase name="n38BaseAnimationChangeResetsCounter" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n23NoSecondEventOnLaterTicks" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n28ReplacementAndSetStateKeepTheLiveClip" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n30ResetCancelsScheduledTick" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.001"/>
+  <testcase name="n36LateTickAfterDeathDrawsNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <testcase name="n29ResetClearsPendingRetryCounter" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.001"/>
+  <testcase name="n30bDoubleResetLeavesNoResidue" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipFrameCoordinatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

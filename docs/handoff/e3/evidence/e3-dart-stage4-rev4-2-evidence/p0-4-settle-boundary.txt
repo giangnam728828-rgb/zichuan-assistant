@@ -1,0 +1,78 @@
+=== Rev.4.1 settle table (Provisional/Active only) ===
+| 项 | 规则 |
+|---|---|
+| requestId/outcome | int 1..Long.MAX；仅 `"started"`/`"fallback"`；缺/多/类型错→Dart 抛 `PlatformException('invalid_clip_settled')`（error envelope），不改变状态 |
+| 发送时机 | 每次 Pending 得到最终决策后恰好一次（best effort）：started = 校验通过且已 playReaction+publishStatus；fallback = 拒绝/非法/异常 reply/150ms 超时/窗口失效/companion reset（若 listener/producer 可用则发；不可用不发，Dart TTL/Reconcile 兜底） |
+| Dart 处理 | 当前 Provisional 且 requestId 匹配：started→promote Active（startConfirmed=false，baseline=latestApplied，启动定时）；fallback→丢弃 Provisional→NoGrant。当前 in-flight `_RequestOp` 且 requestId 匹配且尚无 Provisional：`fallback`→`op.earlyOutcome=fallback`（之后返回 false 不建 provisional）；`started` 不可能先于 grant 但若出现按 mismatch 忽略。当前 Active 且匹配 fallback（乱序）→清 Active（防御）；started 重复→忽略。无匹配状态且非当前 op→忽略 |
+| 重复/迟到 | 同 requestId 重复幂等忽略；旧 requestId 不影响新状态；malformed 只报错不改变任何状态（含当前 Active/Provisional） |
+| 备用 promote | settle started 丢失时，status（版本更新）出现 `activeClipToken == provisional.clipToken` → promote Active 且 startConfirmed=true（该 status 即证明） |
+
+### 7.5 `onClipDone`（冻结不变）
+
+```json
+{"clipToken": "ov-1-1", "runGeneration": 2, "reason": "natural" | "cancelled"}
+```
+
+- 精确 3 键；token 非空白 String 保留原值；generation 严格整数 >0（Dart 侧同样严格 int）；reason 仅两种；多余/缺键/非法类型/未知 reason → 抛 `PlatformException('invalid_clip_done')` → error envelope（Native `ERROR_ENVELOPE`，不重试）。
+- Dart runtime：先匹配 generation，再匹配 token；匹配 Active / Provisional / Reconciliation 才清对应状态/cancel 全部 timers（Reconciliation 清时诊断 `clip_reconcile_done`）；不匹配/重复/无状态 → 合法 no-op（仍 success envelope）；绝不复改 `PetState`。
+
+### 7.6 `status` 五字段（精确语义，统一命名）
+
+**新 Native 的 `status` map 必含以下五键（在现有 map 基础上新增；旧 Dart 忽略）：**
+
+=== Rev.4.1 Reconciliation rules ===
+
+**六层区分：** L1 平台往返 success/error/notImplemented → L2 Dart handler 存在 → L3 严格解析 → L4 匹配当前 provisional/active/reconcile（gen 先、token 后）→ L5 清状态/cancel timer → L6 Native 真实显示。`SUCCESS_ENVELOPE` 只覆盖 L1（+handler 执行完毕），**不代表 L4/L5/L6**。
+
+**`onClipDone` 应答表（冻结不变，增加 Reconcile 匹配）：**
+
+| 场景 | Dart 行为 | 平台回复 | Native Outcome/诊断 | 真实含义 |
+|---|---|---|---|---|
+| 合法且匹配 Active（gen/token 相等） | 解析→emit→匹配→清 active/cancel timers | success(null) | `SUCCESS_ENVELOPE` | L1–L5 成立 |
+| 合法且匹配 Provisional | 解析→匹配→清 provisional/timer（Record if reconcile） | success(null) | `SUCCESS_ENVELOPE` | 片段已结束；清理 |
+| 合法且匹配 Reconciliation | 解析→匹配→清 reconcile/timers（clip_reconcile_done） | success(null) | `SUCCESS_ENVELOPE` | 片段已结束；退出跟踪 |
+| 合法但过期（gen/token 不匹配） | 解析→emit→丢弃 | success(null) | `SUCCESS_ENVELOPE` | 合法 no-op |
+| 重复（状态已清） | 解析→no state 丢弃 | success(null) | `SUCCESS_ENVELOPE` | 幂等 |
+| 无 active/provisional/reconcile | 解析→丢弃 | success(null) | `SUCCESS_ENVELOPE` | 合法无须处理 |
+| 非法 token（null/非String/空/空白含 NBSP/Tab/LF/CRLF） | 抛 `PlatformException('invalid_clip_done')`，不 emit | error envelope | `ERROR_ENVELOPE` + 诊断 | 协议违规，不崩溃/不重试 |
+| 非法 generation（0/负/3.5/7.0/NaN/±Inf/String/bool/null/越界） | 同上 | error envelope | `ERROR_ENVELOPE` | 协议违规 |
+| 未知 reason（done/timeout/空/非String） | 同上 | error envelope | `ERROR_ENVELOPE` | 协议违规 |
+| handler 未注册（`_listen` 未调用/engine teardown） | 无 handler | 空回复→notImplemented | `NOT_IMPLEMENTED` | Dart 未就绪 |
+| Dart runtime 已 dispose（handler 已注销或残留） | 无 handler→notImplemented；若残留→解析合法丢弃/非法 error | notImplemented / success / error | 对应 Outcome | 合法 no-op；无状态变化 |
+| Native 插件不存在 | Dart `push` 捕获 MissingPluginException；无 Native 调用 | 无 | 无 | 不崩溃；不把无事件当 natural |
+=== FrameClock confirmShown/endReaction currently ===
+   150	    /**
+   151	     * Stops the reaction now. A tokenized reaction returns one [ClipEnd] with [ClipEndReason.CANCELLED]
+   152	     * for the caller to send or drop; a tokenless one returns null and behaves as before.
+   153	     */
+   154	    fun endReaction(): ClipEnd? {
+   155	        val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
+   156	        reaction = null
+   157	        reactionClip = null
+   158	        reactionPending = null
+   159	        reactionStillAt = null
+   160	        reactionFrozenMs = 0
+   161	        return ended
+   162	    }
+   163	
+   164	    /**
+   165	     * Confirms that [index] of [anim] — the tokenized reaction's last frame — is actually on screen.
+   166	     * Returns the one natural end for that instance, or null when anything does not match: a stale
+   167	     * identity, another animation, a non-last frame, still mode, or a second confirmation.
+   168	     */
+   169	    fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd? {
+   170	        val r = reaction ?: return null
+   171	        if (still) return null
+   172	        if (reactionClip != clip) return null
+   173	        if (reactionPending != clip) return null
+   174	        if (reactionLoops) return null
+   175	        if (r !== anim) return null
+   176	        if (index != r.frames.lastIndex) return null
+   177	        reaction = null
+   178	        reactionClip = null
+   179	        reactionPending = null
+   180	        reactionStillAt = null
+   181	        reactionFrozenMs = 0
+   182	        return ClipEnd(clip, ClipEndReason.NATURAL)
+   183	    }
+   184	

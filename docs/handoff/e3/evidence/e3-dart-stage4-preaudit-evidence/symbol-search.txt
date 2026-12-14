@@ -1,0 +1,106 @@
+=== current Dart symbols (counts) ===
+PetPresentationController    0
+PetPresentation              0
+ClipTokenSequence            0
+endClip                      0
+clipLoops                    0
+expireClipLocally            0
+presentationRevision         0
+clipToken                    0
+runGeneration                6
+_tapTimer                    0
+onClipDone                   0
+=== current Dart symbols (paths) ===
+--- PetPresentationController ---
+--- PetPresentation ---
+--- ClipTokenSequence ---
+--- endClip ---
+--- clipLoops ---
+--- expireClipLocally ---
+--- presentationRevision ---
+--- clipToken ---
+--- runGeneration ---
+app/lib/ui/chat/voice/voice_controller.dart:173:  MuxGeneration? _runGeneration;
+app/lib/ui/chat/voice/voice_controller.dart:194:      : identical(_runClient, client()) && identical(_runGeneration, _runClient?.mux.generation);
+app/lib/ui/chat/voice/voice_controller.dart:279:    _runGeneration = _runClient?.mux.generation;
+app/lib/ui/chat/voice/voice_controller.dart:385:      final target = await _readCatalog(_runClient, _runGeneration);
+app/lib/ui/chat/voice/voice_controller.dart:393:      final target = await _readCatalog(_runClient, _runGeneration);
+app/lib/ui/chat/voice/voice_controller.dart:571:    final target = await _readCatalog(_runClient, _runGeneration);
+--- _tapTimer ---
+--- onClipDone ---
+=== git history references (old branch, not current) ===
+22e85e6f:app/lib/pets/overlay_channel.dart:16:import 'pet_presentation.dart';
+22e85e6f:app/lib/pets/pet_overlay_bridge.dart:4:// when the content does (pet_presentation_controller.dart).
+22e85e6f:app/lib/pets/pet_overlay_bridge.dart:16:import 'pet_presentation.dart';
+22e85e6f:app/lib/pets/pet_overlay_bridge.dart:17:import 'pet_presentation_controller.dart';
+22e85e6f:app/lib/pets/pet_presentation.dart:6:// no Session, no second reducer. `PetPresentationController` (a separate
+22e85e6f:app/lib/pets/pet_presentation.dart:474:class ClipTokenSequence {
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:12:import 'pet_presentation.dart';
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:17:class PetPresentationController extends Notifier<PetPresentationState> {
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:18:  PetPresentationController(this.scope);
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:23:  final _clips = ClipTokenSequence();
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:28:  Timer? _tapTimer;
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:38:      _tapTimer?.cancel();
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:76:        _tapTimer?.cancel();
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:139:    _tapTimer?.cancel();
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:140:    _tapTimer = Timer(const Duration(milliseconds: 600), () {
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:159:    _tapTimer?.cancel();
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:165:final petPresentationProvider = NotifierProvider.family<PetPresentationController, PetPresentationState, PetScope>(
+22e85e6f:app/lib/pets/pet_presentation_controller.dart:166:  PetPresentationController.new,
+22e85e6f:app/lib/pets/pet_visual.dart:7:// app state. The display-state resolver lives in pet_presentation.dart.
+=== current pet_stage reaction symbols ===
+331:  PetAnimation? _reaction;
+332:  Timer? _reactionTimer;
+400:    _reactionTimer?.cancel();
+603:    if (next == PetStateName.sleeping || next == PetStateName.waking) _clearReaction();
+614:    _variantTimer = Timer(Duration(milliseconds: pack?.playOf(anim) ?? anim.durationMs), () {
+643:    if (_walking || _reaction != null || _dragging || !_visible) {
+681:    if (_dragging || _reaction != null || _typing || (widget.scrolling?.value ?? false) || bubbleUp || !_visible) {
+724:  void _play(PetAnimation? anim) {
+727:    _reactionTimer?.cancel();
+729:      _reaction = anim;
+732:    _reactionTimer = Timer(Duration(milliseconds: pack.playOf(anim)), () {
+733:      if (mounted) setState(() => _reaction = null);
+737:  void _clearReaction() {
+738:    _reactionTimer?.cancel();
+739:    _reaction = null;
+766:      _play(pack.reactionOutOf('annoyed', PetLayer.random));
+772:      _play(pack.reactionOutOf('tickle', PetLayer.random));
+775:    final tickling = _reaction;
+777:      _play(pack.reactionOutOf('tickle', PetLayer.random));
+782:    _play(pack.reactionOutOf(left ? 'tapLeft' : 'tapRight', PetLayer.random));
+799:      _clearReaction();
+895:        : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
+=== current channel handler ===
+  void _listen() {
+    if (_listening) return;
+    _listening = true;
+    channel.setMethodCallHandler((call) async {
+      switch (call.method) {
+        case 'status':
+          final args = call.arguments;
+          if (args is Map) _statusEvents.add(PetOverlayStatus.fromMap(args));
+        case 'voiceFallback':
+          final args = call.arguments;
+          if (args is! Map || args['text'] is! String || voiceFallback == null) return null;
+          return {'text': await voiceFallback!(args['text'] as String)};
+        case 'openSettings':
+          _settings.add(null);
+        default:
+          return _actions?.call(call);
+      }
+      return null;
+    });
+  }
+=== actions default ===
+          for (final prompt in returned) {
+            ref
+                .read(composeInboxProvider.notifier)
+                .push(ComposeRequest(text: prompt.text, attachments: prompt.attachments));
+          }
+        }
+        return true;
+      default:
+        return null;
+    }
+  }

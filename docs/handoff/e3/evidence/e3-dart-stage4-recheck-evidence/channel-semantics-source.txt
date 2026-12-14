@@ -1,0 +1,158 @@
+=== Flutter platform_channel.dart handler wrapping ===
+   584	  /// similarly to what happens if no method call handler has been set.
+   585	  /// Any other exception results in an error envelope being sent.
+   586	  void setMethodCallHandler(Future<dynamic> Function(MethodCall call)? handler) {
+   587	    assert(
+   588	      _binaryMessenger != null || BindingBase.debugBindingType() != null,
+   589	      'Cannot set the method call handler before the binary messenger has been initialized. '
+   590	      'This happens when you call setMethodCallHandler() before the WidgetsFlutterBinding '
+   591	      'has been initialized. You can fix this by either calling WidgetsFlutterBinding.ensureInitialized() '
+   592	      'before this or by passing a custom BinaryMessenger instance to MethodChannel().',
+   593	    );
+   594	    binaryMessenger.setMessageHandler(
+   595	      name,
+   596	      handler == null ? null : (ByteData? message) => _handleAsMethodCall(message, handler),
+   597	    );
+   598	  }
+   599	
+   600	  Future<ByteData?> _handleAsMethodCall(
+   601	    ByteData? message,
+   602	    Future<dynamic> Function(MethodCall call) handler,
+   603	  ) async {
+   604	    final MethodCall call = codec.decodeMethodCall(message);
+   605	    try {
+   606	      return codec.encodeSuccessEnvelope(await handler(call));
+   607	    } on PlatformException catch (e) {
+   608	      return codec.encodeErrorEnvelope(code: e.code, message: e.message, details: e.details);
+   609	    } on MissingPluginException {
+   610	      return null;
+   611	    } catch (error) {
+   612	      return codec.encodeErrorEnvelope(code: 'error', message: error.toString());
+   613	    }
+   614	  }
+   615	
+=== Dart existing handler ===
+   374	  void _listen() {
+   375	    if (_listening) return;
+   376	    _listening = true;
+   377	    channel.setMethodCallHandler((call) async {
+   378	      switch (call.method) {
+   379	        case 'status':
+   380	          final args = call.arguments;
+   381	          if (args is Map) _statusEvents.add(PetOverlayStatus.fromMap(args));
+   382	        case 'voiceFallback':
+   383	          final args = call.arguments;
+   384	          if (args is! Map || args['text'] is! String || voiceFallback == null) return null;
+   385	          return {'text': await voiceFallback!(args['text'] as String)};
+   386	        case 'openSettings':
+   387	          _settings.add(null);
+   388	        default:
+   389	          return _actions?.call(call);
+   390	      }
+   391	      return null;
+   392	    });
+   393	  }
+=== Dart actions default ===
+    76	  Future<Object?> handle(MethodCall call) async {
+    77	    final args = call.arguments is Map ? call.arguments as Map : const {};
+    78	    switch (call.method) {
+    79	      case 'askTarget':
+    80	        return _target();
+   139	      default:
+   140	        return null;
+   141	    }
+=== Native forwarder/sender ===
+     1	package io.github.ccch1mneyyy.dsh_app.pet
+     2	
+     3	/** How one `onClipDone` send ended. Only SENT means Dart heard it. */
+     4	enum class ClipSendResult { SENT, NOT_IMPLEMENTED, ERROR }
+     5	
+     6	/**
+     7	 * The native → Dart end-event gate. Pure Kotlin so the rules that matter are JVM-tested:
+     8	 *
+     9	 * - only a valid `{clipToken, runGeneration, reason}` goes out;
+    10	 * - only the engine that still owns the producer may send;
+    11	 * - a failed send (no engine, Dart not implemented, an exception) is a diagnostic, never a
+    12	 *   reason to replay the clip or invent a second natural end.
+    13	 */
+    14	class ClipEventForwarder(
+    15	    private val ownsProducer: () -> Boolean,
+    16	    private val send: (Map<String, Any?>, (ClipSendResult) -> Unit) -> Unit,
+    17	    private val diagnose: (String) -> Unit = {},
+    18	) {
+    19	    fun forward(event: Map<String, Any?>) {
+    20	        val problem = validate(event)
+    21	        if (problem != null) {
+    22	            diagnose("clip_done_dropped:$problem")
+    23	            return
+    24	        }
+    25	        if (!ownsProducer()) {
+    26	            diagnose("clip_done_dropped:not_producer")
+    27	            return
+    28	        }
+    29	        try {
+    30	            send(event) { result ->
+    31	                if (result != ClipSendResult.SENT) diagnose("clip_done_undelivered:${result.name.lowercase()}")
+    32	            }
+    33	        } catch (e: Exception) {
+    34	            diagnose("clip_done_failed:${e.javaClass.simpleName}")
+    35	        }
+    36	    }
+    38	    companion object {
+    39	        const val METHOD = "onClipDone"
+    40	
+    41	        /** The frozen wire shape; the only place an event is built. */
+    42	        fun payload(end: ClipEnd): Map<String, Any?> = linkedMapOf(
+    43	            "clipToken" to end.clipToken,
+    44	            "runGeneration" to end.runGeneration,
+    45	            "reason" to end.reason.wire,
+    46	        )
+    47	
+    48	        /** Null when [event] may be sent; otherwise the field that is wrong. */
+    49	        fun validate(event: Map<String, Any?>): String? {
+    50	            if (event.keys != FIELDS) return "shape"
+    51	            val token = event["clipToken"]
+    52	            if (token !is String || !ActiveClip.isValidToken(token)) return "clip_token"
+    53	            val generation = when (val raw = event["runGeneration"]) {
+    54	                is Byte -> raw.toLong()
+    55	                is Short -> raw.toLong()
+    56	                is Int -> raw.toLong()
+    57	                is Long -> raw
+    58	                else -> null
+    59	            }
+    60	            if (generation == null || generation <= 0L) return "run_generation"
+    61	            val reason = event["reason"]
+    62	            if (reason !is String || ClipEndReason.entries.none { it.wire == reason }) return "reason"
+    63	            return null
+    64	        }
+    65	
+    66	        private val FIELDS = setOf("clipToken", "runGeneration", "reason")
+     1	package io.github.ccch1mneyyy.dsh_app.pet
+     2	
+     3	import io.flutter.plugin.common.MethodChannel
+     4	
+     5	/**
+     6	 * One-way sender for the frozen `onClipDone` MethodChannel call. Every result other than
+     7	 * [ClipSendResult.SENT] is a diagnostic for the caller (the forwarder), never a reason to retry
+     8	 * or replay the clip.
+     9	 */
+    10	internal class ClipChannelSender(
+    11	    private val channel: MethodChannel,
+    12	    private val diagnose: (String) -> Unit = {},
+    13	) {
+    14	    fun send(event: Map<String, Any?>, result: (ClipSendResult) -> Unit) {
+    15	        try {
+    16	            channel.invokeMethod(ClipEventForwarder.METHOD, event, object : MethodChannel.Result {
+    17	                override fun success(value: Any?) = result(ClipSendResult.SENT)
+    18	
+    19	                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) =
+    20	                    result(ClipSendResult.ERROR)
+    21	
+    22	                override fun notImplemented() = result(ClipSendResult.NOT_IMPLEMENTED)
+    23	            })
+    24	        } catch (e: Exception) {
+    25	            diagnose("clip_done_channel_failed:${e.javaClass.simpleName}")
+    26	            result(ClipSendResult.ERROR)
+    27	        }
+    28	    }
+    29	}

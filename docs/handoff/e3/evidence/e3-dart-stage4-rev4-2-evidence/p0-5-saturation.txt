@@ -1,0 +1,38 @@
+=== Rev.4.1 saturation clause ===
+763:| P28 | statusVersion/windowEpoch 已达到 Long.MAX 后再需变化 | 运行时饱和 fail-closed：清 active/reconcile、不再签发 grant、诊断 `status_saturated`；不按同版本冲突死循环 | Native 到 MAX 不再改变内容/递增（不回绕）；不再发 requestClip；诊断饱和；只保留 tokenless 基础行为（§7.14） |
+949:1. **`statusVersion`：** Native 维护 `long`（Dart int 同样 64 位）；每次内容变化需递增前若 `== Long.MAX_VALUE` → 不递增、不环绕，进入 `statusSaturated=true`：**不再改变 status 内容**（冻结最后快照）、不再发送 requestClip、拒绝所有新 grant（broker 进入禁用），诊断 `clip_status_saturated`；已有 tokenized clip 静默结束（不发送新 status 变化——Dart 侧同样在收到 version==MAX 时进入饱和：清 active/provisional/reconcile、取消 timers、不再 grant，诊断 `status_saturated`）。之后仅 tokenless 旧行为与进程重启恢复。
+- **必须新增/更新测试：** `ClipRequestBrokerTest.kt`（P01–P28 Native 侧、超时/迟到/重复/旧 requestId/新请求替换/reset/invalid grant/error/notImpl/null/非Map/异常回复/requestId MAX/播放一次/exactly-once）；`ClipChannelSenderTest`/`ClipEventForwarderTest`（更名/settle/onClipDone 不变）；全量 Kotlin pet。
+- **测试命令：** `cd app/android && ./gradlew testX64DebugUnitTest --tests "io.github.ccch1mneyyy.dsh_app.pet.*"`。
+- **通过条件：** broker 单决策/无重复启动/无迟到启动/所有异常回复 fallback；tokenless 旧 tap/drag 与 N1–N38/283 全回归；无新 Channel；onClipDone payload 不变。**失败处理：** 回归失败/需改 OverlayPolicy 语义→停止；不擅改架构。**回滚：** revert 本提交；Native 无 grant 自动 tokenless。**提交边界：** `feat(pet): 阶段4 S6 Native requestClip broker 与异常回复一致性`。
+
+### S7 — Native 生命周期、取消、同 packId reload 与 Companion 接管（P1-1/P1-2/P0-C 部分；U1）
+
+- **目标：** 退出路径清理、`windowEpoch`、broker reset、same-packId reload 识别、drag 事件计数、**Companion 接管方案 A 原生终止**。**前置依赖：** S6。**允许修改：** `PetOverlay.kt`（`removeWindows` 递增 `windowEpoch`；reloadPack/ensurePack/removeWindows/broker reset；**startCompanion 成功建立 renderer 后 broker.reset("companion")+endReaction 丢弃+clips.reset**；stopCompanion/onPoke 保持；诊断）、`PetOverlayPlugin.kt`（detach 顺序/pending 清理确认）、`ClipRequestBroker.kt`；Kotlin 测试。
+- **禁止修改：** 冻结模块；不改 Visibility/OverlayPolicy 决策语义；不改 removeWindows 丢弃 CANCELLED 语义；不改 drag tokenless；不改 CompanionFloat* 页面行为。
+- **实施步骤：** ① `windowEpoch` 在 `removeWindows()` 自增并进入 status（与 S8 合并时同一构造）；② `reloadPack/ensurePack` 完成后 removeWindows→evaluate 发布新 epoch→Dart 清旧 active（即使 packId 相同/窗口立即重建）；③ broker.reset 覆盖 removeWindows/resetProducer/reloadPack/pack 变化/detach/companion；迟到 grant 无效；④ 核对并测试 drag 真实链：tap 替换 0 cancelled、drag 打断 1、drag end/cancel 0、removeWindows 0；⑤ detach/pending 回调无效化；⑥ Companion：几何/renderer 创建成功后才终止旧 tokenized（`endReaction` 丢弃、`clips.reset`、broker reset fallback 不播 tokenless），随后 publishStatus（S8 字段）；退出不恢复旧 clip。
+- **必须新增/更新测试：** `ClipRequestBrokerTest.kt`（teardown/reload/companion reset、窗口失效、迟到 grant）；`DragReactionSequenceTest`/`ClipReactionFlowTest.kt`（事件计数/顺序）；Companion 生命周期纯逻辑/状态测试（可注入 fake renderer 或抽取只读标记；JVM 不依赖 WebView）；status windowEpoch 单元/集成。
+- **测试命令：** `./gradlew testX64DebugUnitTest --tests "io.github.ccch1mneyyy.dsh_app.pet.*"`。
+- **通过条件：** same-packId reload 后 status epoch 变化/active token null；teardown 零新事件；drag 计数精确 0/1/0/0；Companion 接管清 tokenized、不恢复、无事件、退出后 base 状态；283 旧测全回归。**失败处理：** 若需改 removeWindows 取消语义/OverlayPolicy/Companion 页面→停止申请。**回滚：** revert 本提交。**提交边界：** `fix(pet): 阶段4 S7 Native 生命周期/windowEpoch/Companion 接管`。
+
+### S8 — Five-field status、Companion 状态与活动时钟字段（P0-1/P0-5/P0-C；U1+U2）
+
+- **目标：** 实现 `statusVersion`/`windowEpoch`/`activeClipToken`/`clipClockRunning`/`companionRendering` 五字段精确语义、同一构造/版本、发布触发、溢出策略、Dart 解析与暂停/恢复/Companion 清理；`onClipCleared` 回调。**前置依赖：** S5、S6、S7。**允许修改：** 新增 `ClipStatusPolicy.kt`（纯 Kotlin 派生/单调版本/epoch 计数、饱和标志）；`FrameClock.kt`（getter，如 S6 未加）；`ClipFrameCoordinator.kt`（`Host.onClipCleared()` 默认空实现；pending abandon 调用）；`PetOverlay.kt`（`status()` 五字段、`currentStatus()` 单快照/版本递增/查询事件同源、publish 触发点：playReaction 后/confirm/endReaction/onClipCleared/tick still 变化/startStopLoop/Companion start stop/fallback/removeWindows；`companionRendering` 常驻；`clipClockRunning` 含 windowAttached+alive(ticket) 公式）；`overlay_channel.dart`（五字段解析完善）；`overlay_clip_runtime.dart`（五字段派生/低版本/同版本异内容拒绝/Companion/epoch/paused 骨架）；`fake_overlay_native.dart`；双方测试。
+- **禁止修改：** 冻结模块；不得改变 FrameClock tokenized/tokenless 时序或 7 guard；不改 OverlayPolicy 决策语义；不改 PetStage。
+- **实施步骤：** ① `ClipStatusPolicy` 纯函数/计数器：输入 `(hasTokenizedOneShot, activeToken, lastVisibility, windowAttached, looping, dimmed, systemShown, companionView!=null, animationsOn, aliveTicket)` → 五字段内容；`MonotonicVersion`/`MonotonicEpoch` 到 MAX 饱和不环绕；② status 五字段按 §7.6 公式实现；`status()`/`publishStatus()` 同一 `currentStatus()` 快照与版本；内容变化才递增；查询与事件若同快照同版本；③ 旧 Native 缺字段→Dart hasClipStatusFields=false；④ 同版本异内容协议违规拒收、低版本先丢弃、windowAttached=false 仅在接受版本后生效；⑤ Companion 接管/退出发布 companionRendering/activeToken 状态；Dart 清状态；⑥ 溢出饱和 fail-closed；⑦ 测试 §8.3 真值表全场景。
+- **必须新增/更新测试：** Kotlin：`ClipStatusPolicyTest.kt`（五字段真值表、one-shot true、drag loop false、PAUSED/still/dimmed/companion/HIDDEN/恢复、statusVersion 内容变化、查询/事件同源同版本、同版本不递增、version/epoch 溢出饱和）；`FrameClockTest`（getter 不改时序）；`ClipFrameCoordinatorTest`（onClipCleared 无事件）；Dart：`overlay_channel_test.dart`（五字段解析/缺失任一旧 Native/companionRendering）、`overlay_clip_runtime_test.dart`（T12–T15/T37/T38/T40/T42/T51/T52 Dart 侧、companion 清、版本冲突拒收）。
+- **测试命令：** `cd app/android && ./gradlew testX64DebugUnitTest --tests "io.github.ccch1mneyyy.dsh_app.pet.*"` + `cd app && flutter test test/pets/overlay/overlay_channel_test.dart test/pets/overlay/overlay_clip_runtime_test.dart` + 全量。
+- **通过条件：** one-shot 正常 clock=true；drag loop=false；Companion 场景 activeToken null/companion=true 且 Dart 清；同版本冲突拒收；五字段缺失旧 Native 拒绝 grant；溢出无回绕；旧测试全回归；无 600ms。**失败处理：** 若无法在不改 Visibility 下取可靠时钟 → 停止并申请扩展，不伪造字段。**回滚：** revert 本提交（新增字段被旧 Dart 忽略）。**提交边界：** `feat(pet): 阶段4 S8 五字段 status 与 Companion/活动时钟`。
+
+### S9 — 启动确认恢复、Reconciliation、统一预算与异常恢复（P0-5/P0-D/P0-E/P1-3）
+
+- **目标：** 按 §7.9/§7.11 完成启动确认状态机、Reconciliation、预算/去重/健康查询/显式失败 grace/旧字段 fallback/pack 变更/溢出饱和/timer serial 全算法；统一测试口径。**前置依赖：** S5、S8。**允许修改：** `overlay_clip_runtime.dart`（常量/预算 timer serial、启动确认定时+显式查询+3s fail-closed、Reconciliation 2s/500ms 查询与转正/退出、同版本冲突计失败、pack generation、溢出饱和只读、dispose 全清）、`overlay_clip_binding.dart`（pack listener 完整）、`overlay_channel.dart`（如需暴露 status 查询/health）、`overlay_clip_runtime_test.dart`/`overlay_channel_test.dart`/`fake_overlay_native.dart`。
+- **禁止修改：** 冻结文件；Native（若需 Native 改动 → 停止申请）；不得用 fixed wall timeout 作为主判据；不得发 TIMEOUT Channel。
+- **实施步骤：** ① 实现 §7.9 全部常量与算法：Provisional 独立 TTL→Reconciliation；Active 启动确认（baseline/suspect/查询/1s/500ms/3s）；budget 只在 confirmed+derived true 消耗；paused 扣减/恢复；timer serial+identity 复核；status 去重/冲突；token 消失/epoch/window/companion/pack 清理；健康查询与失败 grace；旧 Native 缺字段；overflow 饱和；② 全场景 fake clock 测试；③ 泄漏检查（fake timer 队列空、无 Channel 出站）。
+=== Existing publishStatus only sends on map change ===
+   558	    private fun publishStatus() {
+   559	        val s = status()
+   560	        if (s != lastStatus) {
+   561	            lastStatus = s
+   562	            listener?.onStatus(s)
+   563	        }
+   564	    }

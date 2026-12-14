@@ -1,0 +1,53 @@
+=== TIME ===
+2026-12-14T21:52:46+08:00
+=== BRANCH ===
+feat/pet-integration-prep
+=== HEAD ===
+cea558f3d535c6cc0acec1d42f69675fd4e1ee2e
+=== TREE ===
+e62ada1125f51c3977a11477a8e8f9827a0c4e83
+=== STATUS ===
+(END STATUS)
+=== LOG ===
+cea558f3d535c6cc0acec1d42f69675fd4e1ee2e d8bd9f84fdf9274db5d3e7eb36dd9ce5aae05a62 docs(pets): E3 收尾 R6 同步 guard/重试/验收状态与风险登记
+d8bd9f84fdf9274db5d3e7eb36dd9ce5aae05a62 650cfe695f42890909ec9bf823c76521803a2536 test(pet): E3 收尾 R5 锁定拖拽取消顺序与窗口销毁行为
+650cfe695f42890909ec9bf823c76521803a2536 95457ec04612ae2f364d5577f3dac1f2d13ef658 test(pet): E3 收尾 R4 补 Plugin/MethodChannel 转发验证
+95457ec04612ae2f364d5577f3dac1f2d13ef658 4c21ebee2eef9c2d7dac5c5720470f33ce2fd273 fix(pet): E3 收尾 R3 补 base 帧有限重试与生命周期边界
+4c21ebee2eef9c2d7dac5c5720470f33ce2fd273 5ad9ec39e4382ca6a1c7b0e7d20b473320c2a26b fix(pet): E3 收尾 R2 严格校验 clip 身份与 runGeneration
+5ad9ec39e4382ca6a1c7b0e7d20b473320c2a26b eb2a10b84081d12654ff9f3a7db9ebdf202d0bc5 fix(pet): E3 收尾 R1 迟到 sheet 回调绑定请求时 Ticket
+eb2a10b84081d12654ff9f3a7db9ebdf202d0bc5 1ebc058bbce276c2e273f410889ad244c4100b8e feat(pet): E3-Native 阶段3 onClipDone 事件转发
+1ebc058bbce276c2e273f410889ad244c4100b8e 000b7a91ba8f5e863d95d489227054a2eb3ed382 feat(pet): E3-Native 阶段2 帧协调器与末帧确认
+000b7a91ba8f5e863d95d489227054a2eb3ed382 c041b409c745461617587bfe9ffa7960b706a64f feat(pet): E3-Native 阶段1 播放器 clip 身份与末帧确认
+c041b409c745461617587bfe9ffa7960b706a64f cd9ef203a178c006cc707e3c32551c0d331d6726 docs(pets): E3 生命周期设计 v3-final 冻结 (B1-a/B2-a/B3)
+cd9ef203a178c006cc707e3c32551c0d331d6726 00d1ae214402c4363576dcb94b589a2a8306d357 docs(pets): E3 动画片段生命周期设计说明 (未实现)
+00d1ae214402c4363576dcb94b589a2a8306d357 b012731f4af4fd6ddeab1fcee0bf0c654b85dffd test(pet): E4 资源导入恶意样本安全测试 (14 用例)
+=== AHEAD/BEHIND ===
+0	10
+=== REMOTE ===
+cd9ef203a178c006cc707e3c32551c0d331d6726	refs/heads/feat/pet-integration-prep
+=== R1-R6 RANGE ===
+5ad9ec39 fix(pet): E3 收尾 R1 迟到 sheet 回调绑定请求时 Ticket
+4c21ebee fix(pet): E3 收尾 R2 严格校验 clip 身份与 runGeneration
+95457ec0 fix(pet): E3 收尾 R3 补 base 帧有限重试与生命周期边界
+650cfe69 test(pet): E3 收尾 R4 补 Plugin/MethodChannel 转发验证
+d8bd9f84 test(pet): E3 收尾 R5 锁定拖拽取消顺序与窗口销毁行为
+cea558f3 docs(pets): E3 收尾 R6 同步 guard/重试/验收状态与风险登记
+=== DIFF STAT vs eb2a10b ===
+ .../ccch1mneyyy/dsh_app/pet/ClipChannelSender.kt   |  29 +++
+ .../io/github/ccch1mneyyy/dsh_app/pet/ClipEnd.kt   |   7 +-
+ .../ccch1mneyyy/dsh_app/pet/ClipEventForwarder.kt  |  13 +-
+ .../dsh_app/pet/ClipFrameCoordinator.kt            | 118 ++++++++--
+ .../dsh_app/pet/DragReactionSequence.kt            |  20 ++
+ .../github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt   |  15 +-
+ .../ccch1mneyyy/dsh_app/pet/PetOverlayPlugin.kt    |  26 +--
+ .../ccch1mneyyy/dsh_app/pet/SheetRequestGate.kt    |  20 ++
+ .../dsh_app/pet/ClipChannelSenderTest.kt           | 113 ++++++++++
+ .../dsh_app/pet/ClipEventForwarderTest.kt          |  36 +++
+ .../dsh_app/pet/ClipFrameCoordinatorTest.kt        | 248 ++++++++++++++++++++-
+ .../dsh_app/pet/ClipIdentityBoundaryTest.kt        |  74 ++++++
+ .../dsh_app/pet/DragReactionSequenceTest.kt        | 113 ++++++++++
+ .../dsh_app/pet/SheetRequestGateTest.kt            |  61 +++++
+ docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md  |  98 ++++++--
+ docs/pets/DESKTOP_PET_ENGINEERING_SCOPE.md         |  22 +-
+ docs/pets/DESKTOP_PET_RISK_REGISTER.md             |  65 ++++--
+ 17 files changed, 982 insertions(+), 96 deletions(-)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.768Z" hostname="cubebox-" time="0.062">
+  <properties/>
+  <testcase name="idleStaysLitPastTenSecondsAndSchedulesNoDimDeadline" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" time="0.058"/>
+  <testcase name="onlyUserPauseDimsAndFreezes" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" time="0.0"/>
+  <testcase name="holdingKeepsAnInactivePetLitWithoutOverridingScreenOff" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" time="0.0"/>
+  <testcase name="activeWorkAndPendingRequestsStayLitWithoutRepeatedPushes" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" time="0.003"/>
+  <testcase name="activeDoesNotOverridePhoneTaskScreenOffForegroundOrSnooze" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" time="0.001"/>
+  <testcase name="activityEndingDoesNotStartADimButTheCollapseStillRuns" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayActivityDimmingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+ .../ccch1mneyyy/dsh_app/pet/ClipChannelSender.kt   |  29 +++
+ .../io/github/ccch1mneyyy/dsh_app/pet/ClipEnd.kt   |   7 +-
+ .../ccch1mneyyy/dsh_app/pet/ClipEventForwarder.kt  |  13 +-
+ .../dsh_app/pet/ClipFrameCoordinator.kt            | 118 ++++++++--
+ .../dsh_app/pet/DragReactionSequence.kt            |  20 ++
+ .../github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt   |  15 +-
+ .../ccch1mneyyy/dsh_app/pet/PetOverlayPlugin.kt    |  26 +--
+ .../ccch1mneyyy/dsh_app/pet/SheetRequestGate.kt    |  20 ++
+ .../dsh_app/pet/ClipChannelSenderTest.kt           | 113 ++++++++++
+ .../dsh_app/pet/ClipEventForwarderTest.kt          |  36 +++
+ .../dsh_app/pet/ClipFrameCoordinatorTest.kt        | 248 ++++++++++++++++++++-
+ .../dsh_app/pet/ClipIdentityBoundaryTest.kt        |  74 ++++++
+ .../dsh_app/pet/DragReactionSequenceTest.kt        | 113 ++++++++++
+ .../dsh_app/pet/SheetRequestGateTest.kt            |  61 +++++
+ docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md  |  98 ++++++--
+ docs/pets/DESKTOP_PET_ENGINEERING_SCOPE.md         |  22 +-
+ docs/pets/DESKTOP_PET_RISK_REGISTER.md             |  65 ++++--
+ 17 files changed, 982 insertions(+), 96 deletions(-)

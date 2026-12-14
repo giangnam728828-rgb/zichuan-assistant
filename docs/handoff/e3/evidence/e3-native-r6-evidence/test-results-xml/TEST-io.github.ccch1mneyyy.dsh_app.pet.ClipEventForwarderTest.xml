@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.225Z" hostname="cubebox-" time="0.007">
+  <properties/>
+  <testcase name="invalidGenerationIsDropped" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.002"/>
+  <testcase name="anOldEngineCannotSend" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.001"/>
+  <testcase name="lateEventFromOldEngineIsDroppedAfterNewAttach" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.001"/>
+  <testcase name="aFailedSendNeverEscapes" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <testcase name="payloadHasExactlyTheFrozenFields" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <testcase name="invalidTokenIsDropped" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.001"/>
+  <testcase name="engineSwitchOldForwarderCannotSendAndNewEngineCan" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <testcase name="validEventFromTheOwnerIsSentOnce" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <testcase name="notImplementedIsOnlyADiagnostic" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.001"/>
+  <testcase name="detachedProducerCannotSend" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <testcase name="errorResultIsOnlyADiagnostic" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <testcase name="invalidReasonIsDropped" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipEventForwarderTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

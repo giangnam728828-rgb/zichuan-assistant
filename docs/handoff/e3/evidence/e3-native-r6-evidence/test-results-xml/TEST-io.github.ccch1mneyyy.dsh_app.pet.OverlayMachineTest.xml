@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.842Z" hostname="cubebox-" time="0.026">
+  <properties/>
+  <testcase name="leavingTheAppWithNothingGoingOnShowsNothing" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="screenOffPausesAndKeepsTheProcess" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="nothingWithoutPermissionPetOrSwitch" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="collapsesFiveMinutesAfterTheLastActivity" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="reappearingStartsLitAndStaysLit" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="aTappedBubbleStaysGoneThoughPushedAgain" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="alwaysShowNeverCollapses" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="aBubbleKeepsItOutAndLit" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="hiddenWhileTheAppIsOnScreen" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="userPauseFreezesFramesEvenWhileActive" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="pauseAndLockAreAlwaysMenuRows" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.023"/>
+  <testcase name="ownServiceOnlyWithoutDshService" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="snoozeHidesUntilMidnight" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="idleStaysLitAndOnlyUserPauseDims" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="backInTheAppForgetsWhatHappenedOutside" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.001"/>
+  <testcase name="wakeUpIsTheNearestTimer" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="bubbleSeenInTheAppIsNotRepeatedOutside" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="phoneTaskHidesButKeepsTheProcess" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <testcase name="showsInTheBackgroundWhileSomethingIsGoingOn" classname="io.github.ccch1mneyyy.dsh_app.pet.OverlayMachineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

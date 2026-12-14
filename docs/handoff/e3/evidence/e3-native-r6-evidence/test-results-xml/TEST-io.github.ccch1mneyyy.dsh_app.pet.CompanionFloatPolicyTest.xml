@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.394Z" hostname="cubebox-" time="0.135">
+  <properties/>
+  <testcase name="bufferPixelsScaleToFixedViewPixelsAtDifferentDensities" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.03"/>
+  <testcase name="oneRetryAndOneFallbackPerSelectionSurviveWindowAndScreenCycles" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.014"/>
+  <testcase name="repeatedBoundsChangesAndSlideOffsetsDoNotAccumulatePositionDrift" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.005"/>
+  <testcase name="everyKnownHiddenOrPowerGateStopsTheRendererWithoutChangingPixelPolicy" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.001"/>
+  <testcase name="ordinaryViewportKeepsTheExistingSizeAndReadbackCap" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.01"/>
+  <testcase name="changingAlphaBoundsKeepsViewportOriginAndDockConstant" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.041"/>
+  <testcase name="onlyThePerLaunchLoopbackCapabilityIsAccepted" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.018"/>
+  <testcase name="dimmingDuringLoadCanBeCancelledBeforeTheFirstPicture" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.006"/>
+  <testcase name="anAreaWithNoInteriorBetweenDockMarginsDoesNotAllocateAViewport" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.001"/>
+  <testcase name="dimmedStartupWaitsForTheFirstPictureInsteadOfFreezingBlankShaders" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.0"/>
+  <testcase name="landscapeAndNarrowViewportsDockEveryAcceptedBoxInsideBothMargins" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.009"/>
+  <testcase name="invalidAndEmptyBoxesCannotSizeAWindow" classname="io.github.ccch1mneyyy.dsh_app.pet.CompanionFloatPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

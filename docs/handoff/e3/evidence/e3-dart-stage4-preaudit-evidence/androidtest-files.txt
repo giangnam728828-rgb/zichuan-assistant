@@ -1,0 +1,3 @@
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPostActionInvalidationTest.kt
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/ShizukuCapabilityRefreshTest.kt
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/phone/shell/AndroidShellDeviceProbe.kt

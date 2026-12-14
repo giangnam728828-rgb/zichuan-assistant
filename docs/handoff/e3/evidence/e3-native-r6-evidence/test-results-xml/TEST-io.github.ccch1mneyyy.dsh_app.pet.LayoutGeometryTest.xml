@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.LayoutGeometryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.617Z" hostname="cubebox-" time="0.09">
+  <properties/>
+  <testcase name="theFixtureHasTwelveCasesOverThreeLayouts" classname="io.github.ccch1mneyyy.dsh_app.pet.LayoutGeometryTest" time="0.043"/>
+  <testcase name="theFootStaysPutWhenTheLayoutChanges" classname="io.github.ccch1mneyyy.dsh_app.pet.LayoutGeometryTest" time="0.034"/>
+  <testcase name="aDegenerateCanvasCollapsesInsteadOfDividingByZero" classname="io.github.ccch1mneyyy.dsh_app.pet.LayoutGeometryTest" time="0.002"/>
+  <testcase name="everyCaseMatchesTheSpec" classname="io.github.ccch1mneyyy.dsh_app.pet.LayoutGeometryTest" time="0.009"/>
+  <testcase name="theFootSitsOnTheAnchorInsideItsCanvas" classname="io.github.ccch1mneyyy.dsh_app.pet.LayoutGeometryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

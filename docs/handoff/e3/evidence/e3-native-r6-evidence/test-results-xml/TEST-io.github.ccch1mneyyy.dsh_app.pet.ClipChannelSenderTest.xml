@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:24.186Z" hostname="cubebox-" time="0.035">
+  <properties/>
+  <testcase name="senderDoesNotMutateOrRetryTheEvent" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.025"/>
+  <testcase name="sendsOnClipDoneWithExactlyThreeFields" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.001"/>
+  <testcase name="cancelledReasonIsSent" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.001"/>
+  <testcase name="notImplementedIsMappedWithoutRetry" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.0"/>
+  <testcase name="errorEnvelopeIsMappedWithoutRetry" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.001"/>
+  <testcase name="naturalReasonIsSent" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.0"/>
+  <testcase name="exceptionIsDiagnosedWithoutRetry" classname="io.github.ccch1mneyyy.dsh_app.pet.ClipChannelSenderTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

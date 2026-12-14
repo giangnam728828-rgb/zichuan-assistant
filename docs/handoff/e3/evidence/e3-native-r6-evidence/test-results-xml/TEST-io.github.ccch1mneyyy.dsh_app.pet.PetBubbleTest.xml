@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.pet.PetBubbleTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-14T12:40:25.188Z" hostname="cubebox-" time="0.095">
+  <properties/>
+  <testcase name="duringHappyTheBubbleBottomIsAboveThePicture" classname="io.github.ccch1mneyyy.dsh_app.pet.PetBubbleTest" time="0.06"/>
+  <testcase name="dockedAtTheTopTheBubbleGoesBeside" classname="io.github.ccch1mneyyy.dsh_app.pet.PetBubbleTest" time="0.022"/>
+  <testcase name="neverOverThePictureNorOffScreen" classname="io.github.ccch1mneyyy.dsh_app.pet.PetBubbleTest" time="0.011"/>
+  <testcase name="midScreenTheBubbleSitsOverThePicture" classname="io.github.ccch1mneyyy.dsh_app.pet.PetBubbleTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

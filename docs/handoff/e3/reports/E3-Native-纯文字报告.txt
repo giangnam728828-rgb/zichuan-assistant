@@ -1,0 +1,435 @@
+E3-Native 交付报告（纯文字版）
+==================================================
+
+项目：giangnam728828-rgb/zichuan-assistant
+分支：feat/pet-integration-prep
+最终 HEAD：eb2a10b84081d12654ff9f3a7db9ebdf202d0bc5
+远端分支 HEAD：cd9ef203a178c006cc707e3c32551c0d331d6726
+状态：本地领先 4 个提交，未推送、未合并、未发布 APK
+日期：2026-12-13
+依据：DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md v3-final
+
+--------------------------------------------------
+一、总体验收结论
+--------------------------------------------------
+
+E3-Native 阶段 1：完成并验收（JVM 证据）。
+E3-Native 阶段 2：完成并验收（JVM 证据）。
+E3-Native 阶段 3：完成并验收（JVM 证据 + Dart 回归）。
+E3-Dart 阶段 4：挂起，未实施。
+E3 全链路：未关闭。
+
+正确表述：
+原生生命周期机制已经建立并可测试；生产调用尚未携带身份，Dart 接收端尚未接入，
+桌宠动画展示功能没有正式接线。
+
+本轮没有新增用户可见动画行为，没有创建新的 Dart 展示层，没有整体移植 P1-P7。
+
+
+--------------------------------------------------
+二、提交记录
+--------------------------------------------------
+
+阶段 0  c041b409c745461617587bfe9ffa7960b706a64f
+        docs(pets): E3 生命周期设计 v3-final 冻结 (B1-a/B2-a/B3)
+
+阶段 1  000b7a91ba8f5e863d95d489227054a2eb3ed382
+        feat(pet): E3-Native 阶段1 播放器 clip 身份与末帧确认
+
+阶段 2  1ebc058bbce276c2e273f410889ad244c4100b8e
+        feat(pet): E3-Native 阶段2 帧协调器与末帧确认
+
+阶段 3  eb2a10b84081d12654ff9f3a7db9ebdf202d0bc5
+        feat(pet): E3-Native 阶段3 onClipDone 事件转发
+
+阶段 4  无提交，按方案挂起。
+
+相对基线 cd9ef203 的变更总量：
+12 个文件，新增 1511 行，删除 306 行。
+
+新增纯 Kotlin 文件：
+ClipEnd.kt                ActiveClip / ClipEndReason / ClipEnd
+ClipFrameCoordinator.kt   帧显示、确认、补帧、重试、调度
+ClipEventForwarder.kt     事件协议校验与 producer 所有权门控
+
+新增 JVM 测试：
+ClipLifecycleTest.kt          21 个
+ClipFrameCoordinatorTest.kt    7 个
+ClipEventForwarderTest.kt      9 个
+
+
+--------------------------------------------------
+三、阶段 0：文档与契约冻结
+--------------------------------------------------
+
+提交：c041b409
+
+完成内容：
+1. E3 设计标记为 v3-final / 已冻结。
+2. 写入 B1-a、B2-a、B3 裁决。
+3. 删除 reactionToken 设计。
+4. 统一事件协议为 onClipDone + reason。
+5. 明确 tokenized / tokenless 两套时序。
+6. 写入 G1-G10 处理方案。
+7. 风险登记新增 R28-R31，并修正 R02/R04 的冲突表述。
+8. 标注 E3-Native 与 E3-Dart 的不同验收状态。
+
+变更文件：
+docs/pets/DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md
+docs/pets/DESKTOP_PET_ENGINEERING_SCOPE.md
+docs/pets/DESKTOP_PET_RISK_REGISTER.md
+
+未修改：06 号总方案阶段顺序、任何代码。
+
+验收：
+三份文档事件协议一致；旧包兼容规则明确；四阶段顺序固定；
+没有提前授权 Phase 0/1；git diff --check 退出码 0。
+
+
+--------------------------------------------------
+四、阶段 1：PetPlayer 身份与生命周期核心
+--------------------------------------------------
+
+提交：000b7a91
+文件：FrameClock.kt、新增 ClipEnd.kt、新增 ClipLifecycleTest.kt
+
+身份模型：
+ActiveClip 私有构造，只能通过 of(clipToken, runGeneration) 创建。
+token 为空或 generation 小于等于 0 时返回 null，视为无身份。
+不允许原生生成 token，不允许用时间戳、随机数、动画名伪造。
+身份比较必须 token 与 generation 同时相等。
+
+Frame 扩展：
+Frame(anim, index, nextInMs, pending)。
+pending 非空表示：播放器已到该 tokenized reaction 的最后一帧，
+但宿主尚未确认这一帧真的显示。
+
+confirmShown 六个条件：
+1. reaction 仍存在。
+2. pending 身份与当前 ActiveClip 完全匹配。
+3. 动画对象是同一对象（引用相等）。
+4. 索引确实是末帧。
+5. 尚未确认或取消。
+6. 当前不在 still。
+
+满足后：清除 reaction，返回一次 ClipEnd(NATURAL)；再次确认返回 null。
+失败：不产生事件，不改变 reaction。
+
+endReaction：
+tokenized 返回 ClipEnd(CANCELLED) 一次；tokenless 返回 null，行为不变。
+返回事件不等于必须发送，由调用方决定。
+
+两套时序：
+tokenized one-shot 到时返回末帧 + pending，reaction 保留。
+tokenless one-shot 到时在同一次 frame() 调用直接返回 primary，reaction 清除。
+旧路径不产生 pending、不产生 ClipEnd、不产生 onClipDone。
+
+still：
+仅 tokenized 冻结 elapsed；still 期间返回首帧、不产生 pending、不自然结束；
+退出 still 从冻结值继续，不跳跃；still 中 confirmShown 一律返回 null。
+tokenless 保持原有时序，包括到点清除 reaction。
+
+测试：
+Kotlin pet.* 共 226 个，失败 0，error 0，skipped 0，退出码 0。
+新增 ClipLifecycleTest 21 个，覆盖 N1-N21。
+原有 FrameClockTest 13 个未改、全部通过。
+
+关闭的缺口：
+G1 播放器无结束信号。
+G9 still 时间跳跃。
+G10 新旧路径混用。
+
+
+--------------------------------------------------
+五、阶段 2：Overlay 帧协调器与末帧确认
+--------------------------------------------------
+
+提交：1ebc058b
+文件：PetOverlay.kt、新增 ClipFrameCoordinator.kt、新增对应测试
+
+协调器：
+纯 Kotlin，无 Android import。
+宿主注入 now、isAlive、show、requestSheet、onShown、onSheetReady、
+schedule、cancelSchedule、onClipEnd。
+PetOverlay 只提供真实依赖，不复制逻辑。
+
+统一流程：
+frame -> show -> 检查窗口 ticket -> confirmShown -> 转发 ClipEnd
+-> 立即补取并显示 primary 基础帧 -> 按 nextInMs 调度。
+
+tick 与 drawStill 共用同一 render 流程，不允许只改一个。
+
+pending 帧 nextInMs 为 null，靠确认后补帧继续，不靠定时器。
+补帧只多执行一次，基础状态不会产生 pending，不会递归。
+
+show 失败：
+pending 帧不确认、不发 NATURAL。
+100 毫秒重试，最多 20 次，约 2 秒。
+超限静默放弃该 reaction，恢复 primary，写诊断。
+不伪造 NATURAL 或 CANCELLED。
+每个 pending 实例只触发一次 sheet 请求，不依赖 request 回调。
+不改 PetSprites.kt。
+
+startLoop：
+looping 为 true 但没有有效帧回调时补一次调度。
+still 刚解除时恢复。
+始终只有一个 Choreographer 回调。
+宿主已销毁时不调度。
+
+拖拽取消：
+开始拖拽前先 cancelReaction(notify=true)，再 react("drag")。
+拖拽结束、拖拽取消也走 cancelReaction。
+removeWindows 调用 endReaction 后明确丢弃返回值，销毁不误报 CANCELLED。
+Engine detach、宿主切换、Service 生命周期不产生结束事件。
+再次点击替换旧 reaction 时旧实例静默失效。
+
+测试：
+Kotlin pet.* 共 233 个，失败 0，error 0，skipped 0，退出码 0。
+新增 ClipFrameCoordinatorTest 7 个，覆盖 N22-N28。
+
+关闭的缺口：
+G2 show 失败永久停帧。
+G3 still 解除不恢复。
+G4 tick/drawStill 两套路径。
+G5 拖拽覆盖旧 reaction。
+G6 销毁误报 CANCELLED。
+
+
+--------------------------------------------------
+六、阶段 3：插件事件转发
+--------------------------------------------------
+
+提交：eb2a10b8
+文件：PetOverlay.kt、PetOverlayPlugin.kt、新增 ClipEventForwarder.kt 及测试
+
+Listener：
+新增 onClipDone(event)。既有 onStatus、onOpenSettings、call 未改。
+
+协议：
+Channel 复用 dsh/pet_overlay。
+方法 onClipDone。
+载荷严格三个字段：
+clipToken      非空字符串
+runGeneration  正整数
+reason         natural 或 cancelled
+
+不发送 TIMEOUT。
+不发送 presentationRevision。
+不增加第二条 MethodChannel。
+producerToken 不放入业务事件。
+
+所有权：
+只有 PetOverlay.ownsProducer(token) 为真才发送。
+旧 Engine 的转发器在 detach 时置空，不能污染新 Engine。
+
+失败处理：
+无有效 Engine、无所有权、Dart 未实现、发送异常，
+只写诊断日志，不改变播放器或业务状态，不重播，不产生第二次 NATURAL。
+
+当前生产行为：
+三个生产 reaction 调用均不传 ActiveClip。
+因此真实生产中不会新增任何 onClipDone 事件。
+用户可见行为不变。这是 B1-a 的有意兼容策略。
+
+测试：
+Kotlin pet.* 共 242 个，失败 0，error 0，skipped 0，退出码 0。
+新增 ClipEventForwarderTest 9 个。
+
+Dart 回归：
+flutter analyze --no-fatal-infos lib/pets test/pets
+退出码 0，12 条 info，0 error，0 warning。
+DSH_TEST_FONT_DIR=/usr/share/fonts/opentype/noto flutter test test/pets
+退出码 0，442 passed。
+
+关闭的缺口：
+G7 反向事件缺少 producer 所有权门控。
+
+未关闭：
+G8 Dart 无 onClipDone 分支与专用事件流，属于阶段 4。
+
+
+--------------------------------------------------
+七、阶段 4：Dart 闭环（挂起）
+--------------------------------------------------
+
+当前 app/lib/pets 与 test/pets 中不存在：
+PetPresentationController
+ClipTokenSequence
+endClip
+runGeneration
+presentationRevision
+
+overlay_channel.dart 的 _listen() 只有 status、voiceFallback、openSettings，
+其余进入 _actions，没有 onClipDone 分支。
+
+因此阶段 4 不实施：
+不创建临时状态机，不修改 PetState，不新建第二条 Channel，
+不 cherry-pick feat/pet-p1-p7。
+
+恢复时必须：
+1. 明确 Dart 端 token 唯一生产者。
+2. 明确 runGeneration 权威来源。
+3. 复用正式展示快照通道。
+4. _listen() 增加显式 onClipDone 分支。
+5. 新增专用事件 Stream，不把结束事件丢给 _actions。
+6. pet_overlay_bridge 接入真实 Controller。
+7. 按 runGeneration 优先、clipToken 次之校验。
+8. 只清理视觉字段，绝不修改 PetState。
+
+TIMEOUT 只由 Dart 本地定时器产生：
+只为有效身份的 one-shot 设置。
+loop 不设自然结束兜底。
+时长来自权威实际播放规格，不使用固定 600 毫秒。
+初始宽限可用 clipDurationMs + 300 毫秒。
+NATURAL 先到则取消定时器。
+TIMEOUT 不发送 MethodChannel 事件。
+TIMEOUT 后到达的原生事件因身份失效被拒绝。
+
+阶段 4 验收：D11-D15、X9-X12 全部通过前，不得宣布 E3 全链路完成。
+
+
+--------------------------------------------------
+八、测试与门禁汇总
+--------------------------------------------------
+
+Kotlin 命令：
+cd app/android
+./gradlew :app:testX64DebugUnitTest --tests "io.github.ccch1mneyyy.dsh_app.pet.*" --rerun
+
+最终结果：
+退出码 0
+pet.* 用例 242
+failures 0
+errors 0
+skipped 0
+测试类 22
+
+阶段增量：
+基线实测 205
+阶段 1 后 226
+阶段 2 后 233
+阶段 3 后 242
+
+Dart：
+analyze 退出码 0，0 error。
+test/pets 退出码 0，442 passed。
+
+仓库卫生：
+git status --porcelain -uall 输出 0 行。
+git diff --check 退出码 0。
+stash 0。
+ahead/behind 4/0。
+冻结文件 0 改动。
+.github/workflows 0 改动。
+
+CI：
+GitHub Actions 未运行。
+原因：方案第 9 节明确禁止推送，本轮未 push。
+本地已执行与 CI 硬门槛等价的桌宠门禁。
+未新增 continue-on-error，未删除测试步骤，未修改 workflow。
+
+
+--------------------------------------------------
+九、G1-G10 状态
+--------------------------------------------------
+
+G1  播放器无结束信号                 关闭（阶段 1，N1-N21）
+G2  show 失败无回调、永久停帧        关闭（阶段 2，N24/N25）
+G3  looping 无回调不恢复             关闭（阶段 2，startLoop）
+G4  tick/drawStill 两套路径          关闭（阶段 2，统一 render）
+G5  拖拽覆盖旧 reaction              关闭（阶段 2，先取消再 drag）
+G6  销毁误报 CANCELLED               关闭（阶段 2，丢弃 + ticket 校验）
+G7  反向事件无所有权门控             关闭（阶段 3，9 个用例）
+G8  Dart 无 onClipDone/专用流        未关闭（阶段 4 挂起）
+G9  still 时间跳跃                   关闭（阶段 1，N17/N18）
+G10 新旧路径混用                     关闭（阶段 1，tokenless 回归）
+
+
+--------------------------------------------------
+十、已知偏差与未解决问题
+--------------------------------------------------
+
+1. 计划指定基线 41f078f427495f96476ad65d3e15b42442b90f43
+   在 GitHub 与本地均不存在（API 返回 422）。
+   实际以远端分支唯一 HEAD cd9ef203 开工，未 reset，未伪造历史。
+
+2. 计划记录 Kotlin 216 / Dart 478。
+   本分支实测 Kotlin 205 / Dart 442。
+   所有测试均实际执行，没有删除、跳过或弱化。
+
+3. 真机未验证。
+   本轮为 JVM 机制与 Dart 回归。
+   生产不发送事件，无法做设备级 onClipDone 验证。
+
+4. G5 的调用顺序由 PetOverlay.onDragStart 代码保证。
+   PetOverlay 是 Android 单例，无法直接 JVM 实例化。
+   N27 在 player/coordinator 层锁定同一语义。
+
+5. GitHub CI 未运行，原因是方案禁止 push。
+   本地等价门禁全绿。
+
+6. drawStill 非循环状态下 pending show 失败不启动定时器。
+   恢复 tick 后继续重试，避免暂停态自行启动帧循环。
+
+7. G1-G10 编号来源：
+   审计报告原文未随仓库提供。
+   G2/G3/G5 是计划原文明确项，其余按计划描述的缺口语义归档，
+   未声称与审计原文逐字对应。
+
+
+--------------------------------------------------
+十一、回滚
+--------------------------------------------------
+
+按逆序逐阶段 revert：
+
+git revert eb2a10b8   阶段 3
+git revert 1ebc058b   阶段 2
+git revert 000b7a91   阶段 1
+git revert c041b409   阶段 0
+
+不使用 reset / clean 抹除历史。
+
+
+--------------------------------------------------
+十二、交付物
+--------------------------------------------------
+
+本地提交所在仓库：
+/workspace/repo
+
+交付目录：
+/workspace/e3-delivery/
+
+包含：
+E3_FINAL_REPORT.md
+E3_STAGE0_REPORT.md
+E3_STAGE1_REPORT.md
+E3_STAGE2_REPORT.md
+E3_STAGE3_REPORT.md
+HANDOFF.md
+README.md
+git-log.txt
+patches/0001-0004 四个阶段补丁
+e3-native.bundle
+logs/ 原始测试日志与 XML
+
+压缩包：
+/workspace/e3-delivery.zip
+
+应用方式：
+git fetch origin feat/pet-integration-prep
+git checkout feat/pet-integration-prep
+git bundle verify /path/e3-native.bundle
+git pull /path/e3-native.bundle feat/pet-integration-prep
+
+或：
+git am patches/0001-*.patch
+git am patches/0002-*.patch
+git am patches/0003-*.patch
+git am patches/0004-*.patch
+
+
+==================================================
+报告结束
+==================================================

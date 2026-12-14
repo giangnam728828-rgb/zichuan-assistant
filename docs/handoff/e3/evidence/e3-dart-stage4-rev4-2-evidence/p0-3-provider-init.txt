@@ -1,0 +1,132 @@
+=== Riverpod Provider default non-autoDispose ===
+    17	final class Provider<ValueT> extends $FunctionalProvider<ValueT, ValueT, ValueT>
+    18	    with $Provider<ValueT>, LegacyProviderMixin<ValueT> {
+    19	  /// {@macro riverpod.provider}
+    20	  Provider(
+    21	    this._create, {
+    22	    super.name,
+    23	    super.dependencies,
+    24	    super.isAutoDispose = false,
+    25	    super.retry,
+    26	  }) : super(
+    27	         $allTransitiveDependencies: computeAllTransitiveDependencies(
+    28	           dependencies,
+    29	         ),
+    30	         from: null,
+    31	         argument: null,
+    32	       );
+    33	
+    34	  /// An implementation detail of Riverpod
+=== invalidateSelf (dependency watch change recompute) ===
+   816	  void invalidateSelf({required bool asReload, required bool manual}) {
+   817	    if (!_didMount) return;
+   818	
+   819	    if (asReload) _didChangeDependency = true;
+   820	    if (_mustRecomputeState) return;
+   821	
+   822	    _mustRecomputeState = true;
+   823	
+   824	    // Call manual invalidation listeners before runOnDispose clears them
+   825	    if (manual) _runManualInvalidationCallbacks(container, ref);
+   826	
+   827	    runOnDispose();
+   828	    mayNeedDispose();
+   829	
+   830	    if (
+   831	    // It is redundant to request for a refresh during flushing as the rebuild
+   832	    // will happen immediately
+   833	    !_isFlushing
+   834	        // Don't schedule refresh for paused providers. Those are paused afterall!
+   835	        &&
+   836	        isActive) {
+   837	      container.scheduler.scheduleProviderRefresh(this);
+   838	    }
+   839	
+   840	    // We don't call this._markDependencyMayHaveChanged here because we voluntarily
+   841	    // do not want to set the _dependencyMayHaveChanged flag to true.
+   842	    // Since the dependency is known to have changed, there is no reason to try
+   843	    // and "flush" it, as it will already get rebuilt.
+   844	    visitChildren((element) {
+   845	      element._markDependencyMayHaveChanged();
+   846	      element.visitListenables(
+   847	        (notifier) => notifier.notifyDependencyMayHaveChanged(),
+   848	      );
+   849	    });
+   850	    visitListenables((notifier) => notifier.notifyDependencyMayHaveChanged());
+   851	  }
+   852	
+   853	  Mutation<Object?>? _currentMutationContext() =>
+=== Ref.listen fireImmediately default false ===
+   738	  ///
+   739	  /// Listeners will automatically be removed when the provider rebuilds (such
+   740	  /// as when a provider listened with [Ref.watch] changes).
+   741	  ///
+   742	  /// Returns an object that allows cancelling the subscription early.
+   743	  ///
+   744	  ///
+   745	  /// [fireImmediately] (false by default) can be optionally passed to tell
+   746	  /// Riverpod to immediately call the listener with the current value.
+   747	  ///
+   748	  /// [onError] can be specified to listen to uncaught errors in the provider.\
+   749	  /// **Note:**\
+   750	  /// [onError] will _not_ be triggered if the provider catches the exception
+   751	  /// and emit a valid value out of it. As such, if a
+   752	  /// [FutureProvider]/[StreamProvider] fail, [onError] will not be called.
+   753	  /// Instead the listener will receive an [AsyncError].
+   754	  ///
+   755	  /// - [weak] (false by default) can be optionally passed to have the listener
+   756	  ///   not cause the provider to be initialized and kept alive.
+   757	  ///   This enables listening to changes on a provider, without causing it to
+   758	  ///   perform any work if it currently isn't used.
+   759	  /// {@endtemplate}
+   760	  @override
+   761	  ProviderSubscription<StateT> listen<StateT>(
+   762	    ProviderListenable<StateT> provider,
+   763	    void Function(StateT? previous, StateT next) listener, {
+   764	    void Function(Object error, StackTrace stackTrace)? onError,
+   765	    bool weak = false,
+   766	    bool fireImmediately = false,
+   767	  }) {
+   768	    _throwIfInvalidUsage();
+   769	    final sub = _element.listen(
+   770	      provider,
+   771	      listener,
+   772	      weak: weak,
+   773	      onError: onError,
+   774	      fireImmediately: fireImmediately,
+   775	    );
+   776	
+   777	    return sub;
+   778	  }
+=== currentPetPackProvider / PetPack identity ===
+   133	final userPetsProvider = AsyncNotifierProvider<UserPetsController, List<PetPack>>(UserPetsController.new);
+   134	
+   135	/// The chosen pack; null for none (or while it loads, or when it is broken).
+   136	final currentPetPackProvider = Provider<PetPack?>((ref) {
+   137	  final id = ref.watch(petPrefsProvider.select((p) => p.packId));
+   138	  if (id == noPetId) return null;
+   139	  return ref.watch(petPackProvider(id)).value;
+   140	});
+   141	
+80:class PetPack {
+=== pubspec dev deps ===
+103:dev_dependencies:
+104-  flutter_test:
+105-    sdk: flutter
+106-  shared_preferences_platform_interface: ^2.4.2
+107-
+108-  # The "flutter_lints" package below contains a set of recommended lints to
+109-  # encourage good coding practices. The lint set provided by the package is
+110-  # activated in the `analysis_options.yaml` file located at the root of your
+111-  # package. See that file for information about deactivating specific lint
+112-  # rules and activating additional ones.
+113-  flutter_lints: ^6.0.0
+114-
+115-# For information on the generic Dart part of this file, see the
+=== Bridge mounts ===
+app/lib/ui/web/web_home.dart:214:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+app/lib/ui/pets/pet_stage.dart:178:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+app/lib/ui/shell/home_shell.dart:463:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+app/lib/pets/pet_overlay_bridge.dart:25:final petOverlayBridgeProvider = Provider<void>((ref) {
+app/lib/pets/pet_overlay_bridge.dart:41:/// Keeps [petOverlayBridgeProvider] alive where it is mounted (the home
+app/lib/pets/pet_overlay_bridge.dart:81:    ref.listen<void>(petOverlayBridgeProvider, (_, _) {});

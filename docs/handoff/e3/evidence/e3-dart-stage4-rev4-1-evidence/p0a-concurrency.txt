@@ -1,0 +1,73 @@
+=== Dart method channel _listen (single handler, async) ===
+   270	class PetOverlayChannel {
+   271	  PetOverlayChannel([this.channel = const MethodChannel('dsh/pet_overlay')]);
+   272	
+   273	  final MethodChannel channel;
+   274	  final _statusEvents = StreamController<PetOverlayStatus>.broadcast();
+   275	  final _settings = StreamController<void>.broadcast();
+   276	  bool _listening = false;
+   277	  Future<Object?> Function(MethodCall)? _actions;
+   278	  Future<String?> Function(String text)? voiceFallback;
+   279	
+   280	  void setActionHandler(Future<Object?> Function(MethodCall)? handler) {
+   281	    _actions = handler;
+   282	    _listen();
+   283	  }
+   284	
+   374	  void _listen() {
+   375	    if (_listening) return;
+   376	    _listening = true;
+   377	    channel.setMethodCallHandler((call) async {
+   378	      switch (call.method) {
+   379	        case 'status':
+   380	          final args = call.arguments;
+   381	          if (args is Map) _statusEvents.add(PetOverlayStatus.fromMap(args));
+   382	        case 'voiceFallback':
+   383	          final args = call.arguments;
+   384	          if (args is! Map || args['text'] is! String || voiceFallback == null) return null;
+   385	          return {'text': await voiceFallback!(args['text'] as String)};
+   386	        case 'openSettings':
+   387	          _settings.add(null);
+   388	        default:
+   389	          return _actions?.call(call);
+   390	      }
+   391	      return null;
+   392	    });
+   393	  }
+=== Flutter setMethodCallHandler implementation ===
+586:  void setMethodCallHandler(Future<dynamic> Function(MethodCall call)? handler) {
+587-    assert(
+588-      _binaryMessenger != null || BindingBase.debugBindingType() != null,
+589-      'Cannot set the method call handler before the binary messenger has been initialized. '
+590-      'This happens when you call setMethodCallHandler() before the WidgetsFlutterBinding '
+591-      'has been initialized. You can fix this by either calling WidgetsFlutterBinding.ensureInitialized() '
+592-      'before this or by passing a custom BinaryMessenger instance to MethodChannel().',
+593-    );
+594-    binaryMessenger.setMessageHandler(
+595-      name,
+596-      handler == null ? null : (ByteData? message) => _handleAsMethodCall(message, handler),
+597-    );
+598-  }
+599-
+600-  Future<ByteData?> _handleAsMethodCall(
+601-    ByteData? message,
+602-    Future<dynamic> Function(MethodCall call) handler,
+603-  ) async {
+604-    final MethodCall call = codec.decodeMethodCall(message);
+605-    try {
+606-      return codec.encodeSuccessEnvelope(await handler(call));
+607-    } on PlatformException catch (e) {
+608-      return codec.encodeErrorEnvelope(code: e.code, message: e.message, details: e.details);
+609-    } on MissingPluginException {
+610-      return null;
+611-    } catch (error) {
+=== Dart single isolate / interleave at await (language fact; no requestClip handler exists yet) ===
+(empty=design not implemented)
+=== PetOverlayChannel has only one action slot ===
+   277	  Future<Object?> Function(MethodCall)? _actions;
+   278	  Future<String?> Function(String text)? voiceFallback;
+   279	
+   280	  void setActionHandler(Future<Object?> Function(MethodCall)? handler) {
+   281	    _actions = handler;
+   282	    _listen();
+   283	  }
