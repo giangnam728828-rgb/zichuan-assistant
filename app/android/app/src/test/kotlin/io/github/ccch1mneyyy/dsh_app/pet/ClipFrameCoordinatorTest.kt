@@ -24,12 +24,25 @@ class ClipFrameCoordinatorTest {
         var alive = true
         var pendingFailuresLeft = 0
         var dieAfterPendingShow = false
+        var baseName = "idle"
+        var baseFailuresLeft = 0
+        var baseShowCalls = 0
+        var cancelCalls = 0
+        var onSheetReadyAction: (() -> Unit)? = null
+        val sheetCallbacks = mutableListOf<() -> Unit>()
 
         override fun now(): Long = now
         override fun isAlive(): Boolean = alive
 
         override fun show(anim: PetAnimation, index: Int): Boolean {
             if (!alive) return false
+            if (anim.name == baseName) {
+                baseShowCalls++
+                if (baseFailuresLeft > 0) {
+                    baseFailuresLeft--
+                    return false
+                }
+            }
             val last = index == anim.frames.lastIndex
             if (anim.name == "tap" && last && pendingFailuresLeft > 0 && now >= anim.totalMs) {
                 pendingFailuresLeft--
@@ -42,16 +55,20 @@ class ClipFrameCoordinatorTest {
 
         override fun requestSheet(anim: PetAnimation, onReady: () -> Unit) {
             sheetRequests += anim.name
+            sheetCallbacks += onReady
         }
 
         override fun onShown() = Unit
-        override fun onSheetReady() = Unit
+        override fun onSheetReady() {
+            onSheetReadyAction?.invoke()
+        }
 
         override fun schedule(delayMs: Long, task: () -> Unit) {
             tasks.addLast(delayMs to task)
         }
 
         override fun cancelSchedule() {
+            cancelCalls++
             tasks.clear()
         }
 
@@ -200,5 +217,234 @@ class ClipFrameCoordinatorTest {
         assertEquals(b, w.host.ends[0].clip)
         assertNull(w.player.confirmShown(a, tap, 0))
         assertEquals("working#0", w.host.shows.last())
+    }
+
+    // N29: reset clears the pending retry counter; a new clip starts again at attempt 1.
+    @Test fun n29ResetClearsPendingRetryCounter() {
+        val w = world()
+        val tap = anim(100, name = "tap")
+        w.host.pendingFailuresLeft = 100
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        w.host.runNext()
+        repeat(4) { w.host.runNext() }
+        w.player.endReaction()
+        w.coordinator.reset()
+        assertEquals(0, w.host.queued())
+        assertTrue(w.diagnostics.isEmpty())
+
+        w.player.react(tap, loop = false, now = w.host.now, clip = clip("b"))
+        w.coordinator.tick()
+        repeat(19) { w.host.runNext() }
+        assertTrue(w.diagnostics.isEmpty())
+        w.host.runNext()
+        assertEquals(1, w.diagnostics.size)
+        assertTrue(w.diagnostics.single().contains("attempts=20"))
+        assertTrue(w.host.ends.isEmpty())
+    }
+
+    // N29b: reset also clears the base retry counter.
+    @Test fun n29bResetClearsBaseRetryCounter() {
+        val w = world()
+        w.host.baseFailuresLeft = 100
+        w.coordinator.tick()
+        repeat(4) { w.host.runNext() }
+        w.coordinator.reset()
+        assertEquals(0, w.host.queued())
+
+        w.host.baseFailuresLeft = 100
+        w.coordinator.tick()
+        repeat(18) { w.host.runNext() }
+        assertTrue(w.diagnostics.isEmpty())
+        w.host.runNext()
+        assertEquals(1, w.diagnostics.size)
+        assertTrue(w.diagnostics.single().contains("clip_base_abandoned attempts=20"))
+        assertEquals(0, w.host.queued())
+    }
+
+    // N30: reset cancels a pending scheduled tick.
+    @Test fun n30ResetCancelsScheduledTick() {
+        val w = world()
+        val tap = anim(100, name = "tap")
+        w.host.pendingFailuresLeft = 1
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        w.host.runNext()
+        assertEquals(1, w.host.queued())
+        w.player.endReaction()
+        w.coordinator.reset()
+        assertEquals(0, w.host.queued())
+        assertTrue(w.host.cancelCalls >= 1)
+        assertTrue(w.host.ends.isEmpty())
+    }
+
+    @Test fun n30bDoubleResetLeavesNoResidue() {
+        val w = world()
+        w.coordinator.reset()
+        w.coordinator.reset()
+        assertEquals(0, w.host.queued())
+        assertTrue(w.host.ends.isEmpty())
+        assertTrue(w.diagnostics.isEmpty())
+    }
+
+    // N31: switching animation while pending drops the old clip without a stale event.
+    @Test fun n31PendingSurvivesAnimationSwitchWithoutOldEvent() {
+        val w = world()
+        val tap = anim(100, 100, name = "tap")
+        val other = anim(50, name = "other")
+        val a = clip("a")
+        w.host.pendingFailuresLeft = 100
+        w.player.react(tap, loop = false, now = 0, clip = a)
+        w.coordinator.tick()
+        w.host.runNext()
+        w.host.runNext()
+        assertTrue(w.host.ends.isEmpty())
+
+        w.player.react(other, loop = false, now = w.host.now, clip = clip("b"))
+        w.coordinator.tick()
+        assertEquals("other#0", w.host.shows.last())
+        assertTrue(w.host.ends.isEmpty())
+        assertNull(w.player.confirmShown(a, tap, 1))
+    }
+
+    // N32: host death while pending sends nothing, draws nothing and schedules nothing.
+    @Test fun n32HostDeathDuringPendingSendsNothing() {
+        val w = world()
+        val tap = anim(100, name = "tap")
+        w.host.pendingFailuresLeft = 100
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        w.host.runNext()
+        val showsBefore = w.host.shows.size
+        w.host.alive = false
+        w.host.runNext()
+        assertEquals(showsBefore, w.host.shows.size)
+        assertTrue(w.host.ends.isEmpty())
+        assertEquals(0, w.host.queued())
+    }
+
+    // N33: after a confirmed pending frame, a failed base frame retries at most 20 total attempts.
+    @Test fun n33BaseFailureAfterPendingRetriesBounded() {
+        val w = world()
+        val tap = anim(100, 100, name = "tap")
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        w.host.runNext()
+        w.host.baseFailuresLeft = 100
+        w.host.runNext()
+        assertEquals(1, w.host.ends.size)
+        repeat(19) { w.host.runNext() }
+        assertEquals(20, w.host.baseShowCalls)
+        assertEquals(1, w.host.ends.size)
+        assertEquals(1, w.diagnostics.size)
+        assertTrue(w.diagnostics.single().contains("clip_base_abandoned attempts=20"))
+        assertEquals(0, w.host.queued())
+
+        // An explicit external draw is a recovery entry after exhaustion.
+        w.host.baseFailuresLeft = 0
+        w.coordinator.tick()
+        assertEquals("idle#0", w.host.shows.last())
+        assertEquals(1, w.host.queued())
+        assertEquals(1, w.host.ends.size)
+    }
+
+    // N33b: the sheet-ready callback is a recovery entry after base retries are exhausted.
+    @Test fun n33bSheetCallbackRecoversAfterBaseExhaustion() {
+        val w = world()
+        val tap = anim(100, 100, name = "tap")
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        w.host.runNext()
+        w.host.baseFailuresLeft = 100
+        w.host.runNext()
+        repeat(19) { w.host.runNext() }
+        assertEquals(0, w.host.queued())
+        assertEquals(1, w.diagnostics.size)
+
+        w.host.baseFailuresLeft = 0
+        w.host.onSheetReadyAction = { w.coordinator.tick() }
+        w.host.sheetCallbacks.last().invoke()
+        assertEquals("idle#0", w.host.shows.last())
+        assertEquals(1, w.host.queued())
+    }
+
+    // N34: a base sheet that arrives after a failure still recovers the drawing loop.
+    @Test fun n34BaseFailureRecoversWhenSheetArrives() {
+        val w = world()
+        val tap = anim(100, 100, name = "tap")
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        w.host.runNext()
+        w.host.baseFailuresLeft = 1
+        w.host.runNext()
+        assertEquals(1, w.host.queued())
+        w.host.baseFailuresLeft = 0
+        w.host.runNext()
+        assertEquals("idle#0", w.host.shows.last())
+        assertEquals(2, w.host.baseShowCalls)
+        assertEquals(1, w.host.ends.size)
+        assertEquals(1, w.host.queued())
+    }
+
+    // N35: drawStill keeps its one-shot semantics: a failed base frame does not auto-schedule.
+    @Test fun n35DrawStillFailureDoesNotSchedule() {
+        val w = world()
+        w.host.baseFailuresLeft = 1
+        w.coordinator.drawStill()
+        assertEquals(0, w.host.queued())
+        assertEquals(1, w.host.baseShowCalls)
+        assertTrue(w.host.ends.isEmpty())
+
+        w.coordinator.drawStill()
+        assertEquals("idle#0", w.host.shows.last())
+        assertEquals(0, w.host.queued())
+        assertEquals(2, w.host.baseShowCalls)
+    }
+
+    // N36: a late scheduled tick after host death draws nothing and reports nothing.
+    @Test fun n36LateTickAfterDeathDrawsNothing() {
+        val w = world()
+        val tap = anim(100, name = "tap")
+        w.player.react(tap, loop = false, now = 0, clip = clip("a"))
+        w.coordinator.tick()
+        val showsBefore = w.host.shows.size
+        w.host.alive = false
+        w.host.runNext()
+        assertEquals(showsBefore, w.host.shows.size)
+        assertTrue(w.host.ends.isEmpty())
+        assertEquals(0, w.host.queued())
+    }
+
+    // N37: a sheet-triggered tick and the pending timer never queue two retries.
+    @Test fun n37SheetTickAndTimerDoNotDuplicateSchedule() {
+        val w = world()
+        w.host.baseFailuresLeft = 100
+        w.coordinator.tick()
+        assertEquals(1, w.host.queued())
+        w.coordinator.tick()
+        assertEquals(1, w.host.queued())
+        w.host.runNext()
+        assertEquals(1, w.host.queued())
+        assertTrue(w.diagnostics.isEmpty())
+    }
+
+    // N38: a new base animation starts its own retry budget.
+    @Test fun n38BaseAnimationChangeResetsCounter() {
+        val w = world()
+        w.host.baseFailuresLeft = 100
+        w.coordinator.tick()
+        repeat(4) { w.host.runNext() }
+        assertEquals(1, w.host.queued())
+
+        val next = anim(100, loop = true, name = "idle2")
+        w.player.setState(next, emptyList(), null, now = w.host.now)
+        w.host.baseName = "idle2"
+        w.host.baseFailuresLeft = 100
+        w.coordinator.tick()
+        repeat(18) { w.host.runNext() }
+        assertTrue(w.diagnostics.isEmpty())
+        w.host.runNext()
+        assertEquals(1, w.diagnostics.size)
+        assertTrue(w.diagnostics.single().contains("clip_base_abandoned attempts=20"))
     }
 }
