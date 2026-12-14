@@ -1,6 +1,7 @@
 # E3 设计说明：原生动画生命周期与 clipToken 闭环（v3-final）
 
 **状态：** **v3-final / 已冻结**（2026-12-13）。协议与边界以本文为准，实施期间不得再引入第二套协议。
+**收尾修订：** 2026-12-14（R1–R6）：同步七条件校验、20 次总尝试口径、base 帧重试/恢复、SheetRequestGate、DragReactionSequence、ClipChannelSender 与测试基线；**协议不变**。
 **范围：** `PetPlayer`（`FrameClock.kt`）、`PetOverlay` 帧循环、`PetOverlayPlugin` 反向通道、纯 Kotlin 协调器与事件转发组件。
 **依据：** `DESKTOP_PET_ENGINEERING_SCOPE.md` §E3；06 号方案 §5.3；E3 实施前定向证据审计（2026-12-13）。
 **禁令：** 不把 600 ms 定时器改名或包装成"播放结束"。结束必须由实际播放生命周期产生。
@@ -38,9 +39,11 @@ class ActiveClip private constructor(
     val runGeneration: Long,
 ) {
     companion object {
+        fun isValidToken(token: String?): Boolean = !token.isNullOrBlank()
+
         fun of(clipToken: String?, runGeneration: Long): ActiveClip? =
-            if (clipToken.isNullOrEmpty() || runGeneration <= 0) null
-            else ActiveClip(clipToken, runGeneration)
+            if (!isValidToken(clipToken) || runGeneration <= 0L) null
+            else ActiveClip(clipToken!!, runGeneration)
     }
 }
 ```
@@ -49,8 +52,8 @@ class ActiveClip private constructor(
 |---|---|
 | 生成者 | **Dart**（未来正式展示层） |
 | 原生职责 | 只保存、比较、原样回传 |
-| token 非空 | 空串 / null 一律视为无身份 |
-| generation | 必须 `> 0`；0 或负数视为无身份 |
+| token 非空白 | null、空串、纯空白（空格/Tab/换行/CRLF/NBSP）一律视为无身份；有效值原样保留，不 trim、不 lowercase、不做 Unicode 归一化 |
+| generation | 必须是整数类型（`Byte`/`Short`/`Int`/`Long`）且 `> 0`；拒绝 `Float`/`Double`（含 `7.0`、`3.5`、NaN、±Infinity）、`BigInteger`、`String`、`Boolean`、null、0 与负数；`Long.MAX_VALUE` 可接受 |
 | 创建失败 | 返回 null，走无身份兼容路径；不抛异常、不降级成随机值 |
 | 身份比较 | `clipToken` 与 `runGeneration` **同时相等**才算同一实例 |
 | 禁止 | 原生生成 token；用时间戳、随机数、动画名伪造身份；比较 token 大小推断新旧 |
@@ -102,9 +105,10 @@ v3 只保留 **reaction 上的 `ActiveClip?`**。主状态不带身份。
 
 | 字段 | 约束 |
 |---|---|
-| `clipToken` | 非空字符串 |
-| `runGeneration` | 正整数（`Long`，JS 安全范围内由 Dart 保证） |
+| `clipToken` | 非空白字符串（`isNullOrBlank()` 拒绝）；原值不改写 |
+| `runGeneration` | 正整数（`Long`；`ClipEventForwarder.validate` 只接受 `Byte`/`Short`/`Int`/`Long`，拒绝浮点、NaN/Infinity、String、Boolean、BigInteger；不使用 `Number.toLong()` 兜底） |
 | `reason` | 仅 `natural` / `cancelled` |
+| 键集合 | 恰好 `clipToken`、`runGeneration`、`reason` 三键；多余键按 `shape` 丢弃 |
 
 **不合法事件整体丢弃**，不发送半成品。
 
@@ -148,20 +152,21 @@ v3 只保留 **reaction 上的 `ActiveClip?`**。主状态不带身份。
 
 ---
 
-## 5. `confirmShown()` 的六个前置条件
+## 5. `confirmShown()` 的七个前置条件
 
 ```kotlin
 fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd?
 ```
 
-只有**同时**满足以下条件才允许确认：
+只有**同时**满足以下七个条件才允许确认（对应 `FrameClock.kt:169-183`）：
 
-1. 当前 reaction 仍存在；
-2. reaction 的 `ActiveClip` 与 `clip` 完全相等（token + generation）；
-3. `anim` 与当前 reaction 是**同一对象**（`===`，不是结构相等）；
-4. `index` 确实是该动画的 `frames.lastIndex`；
-5. 该实例尚未确认或取消（确认后 reaction 已清除，天然满足）；
-6. 当前不在 `still`（`still` 期间显示的可能是首帧，不能把"显示成功"当成末帧已呈现）。
+1. 当前 reaction 仍存在（`reaction != null`）；
+2. 当前不在 `still`（`still` 期间显示的可能是首帧，不能把"显示成功"当成末帧已呈现）；
+3. reaction 的 `ActiveClip` 与 `clip` 完全相等（token + generation，`reactionClip == clip`）；
+4. 当前 pending 的 Clip 与该 `clip` 相等（`reactionPending == clip`）；
+5. 该 reaction 不是 loop（`!reactionLoops`）；
+6. `anim` 与当前 reaction 是**同一对象**（`===`，不是结构相等）；
+7. `index` 确实是该动画的 `frames.lastIndex`。
 
 确认成功：
 
@@ -232,12 +237,24 @@ fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd?
 - 不丢弃 pending 后停止调度；
 - 宿主自行安排有限次重试，不依赖 sheet request 回调；
 - 同一 pending 实例只触发一次 sheet 请求，避免无限重复请求；
-- 初始策略：**100 ms 间隔，最多 2 秒**（`PENDING_RETRY_MS = 100`，`PENDING_RETRY_LIMIT = 20`）；
+- 初始策略：**100 ms 间隔，最多 20 次总尝试（含首次失败），约 1.9 s**（`PENDING_RETRY_MS = 100`，`PENDING_RETRY_LIMIT = 20`）；
 - 达到上限：静默放弃该 reaction，恢复 primary，写入诊断；
 - **不伪造 NATURAL 或 CANCELLED**；
 - 失败处理不得让角色永久停在末帧。
 
 重试计数由纯 Kotlin 测试锁定。
+
+对 base 帧（pending 确认后的补帧，以及普通非 pending 帧 show 失败）：
+
+- `BASE_RETRY_MS = 100`、`BASE_RETRY_LIMIT = 20`，20 为**最多 20 次失败 show 尝试（含首次失败）**；
+- show 失败时仍保留 `requestSheet` 作为加速恢复途径，但**不能取代**定时重试；
+- `schedule = true`（`tick`）时安排有限重试；`schedule = false`（`drawStill`）保持一次性语义，不自动调度；
+- 同一时刻最多一个有效重试调度；重复失败/资源回调同时到达不得累积多个有效回调；
+- 同一 base 动画只发一次 sheet 请求（由 `baseSheetRequested` 锁定），动画身份变化时重新计数；
+- 达到上限写一条 `clip_base_abandoned attempts=20` 诊断并停止自动调度；**不等于已经恢复**；
+- 不产生第二条 `ClipEnd`；
+- 恢复入口：外部 `tick()`/`drawStill()`、资源成功回调触发的重绘、base 动画身份变化；恢复后重新计数并可继续绘制；
+- `reset()` 清除 base 计数、标记与已排程任务；宿主失效后旧回调不得绘制、发事件或再调度。
 
 ### 7.4 `startLoop()` 恢复（G3）
 
@@ -254,13 +271,14 @@ fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd?
 
 ### 7.5 拖拽取消（G5）
 
-拖拽开始当前直接 `react("drag", loop = true)` 覆盖旧 reaction。v3 固定顺序：
+拖拽开始不得直接覆盖旧 reaction；顺序由纯 Kotlin `DragReactionSequence` 固定：
 
 ```
-endReaction() → 得到旧身份的 CANCELLED（无身份为 null）
-             → 调用方决定是否发送
-             → 再开始 drag reaction
+begin(): cancelAndPublish() → startDragReaction()
+end()/cancel(): cancelAndPublish()
 ```
+
+`PetOverlay.onDragStart()` / `onDragEnd()` / `onDragCancel()` 均通过该序列接线；`removeWindows()` 仍静默丢弃 `endReaction()` 返回值。当前生产 `react("drag")` 为 tokenless：旧 tokenized reaction 被打断时恰好产生一次 CANCELLED，drag 自身开始/结束不产生 `onClipDone`。JVM 测试锁定顺序与次数；真实手势/窗口移动仍需真机验证。
 
 ### 7.6 CANCELLED 矩阵
 
@@ -275,6 +293,20 @@ endReaction() → 得到旧身份的 CANCELLED（无身份为 null）
 | Engine detach | 静默清理，不发事件 |
 | Engine attach / 宿主切换 | 不补播旧片段，不发事件 |
 | Service 生命周期事件 | 不凭空产生结束事件 |
+
+### 7.7 异步 sheet 回调的 Ticket 归属
+
+`PetOverlay.requestSheet` 在发起请求时捕获 `petTicket` 与 `loaded` 构造 `SheetRequestGate`；异步回调只通过：
+
+```
+owns(currentTicket) && owns(requestTicket) && requestLoaded === currentLoaded
+```
+
+- 旧窗口 teardown 后 `owns(oldTicket) = false`；
+- 新窗口建立后 generation+1、ticket 新建，旧请求仍被拒绝；
+- `loaded` 在窗口重建时复用，因此 `loaded === l` 单独不足以阻断；
+- 不需要新增请求 ID，不改变 `Host` 接口与 `OverlayWindowOwner` 语义；
+- 用户关闭/换包/宿主切换均不会因迟到回调触发新宿主 `redraw/restartLoop`。
 
 ---
 
@@ -309,7 +341,15 @@ fun onClipDone(event: Map<String, Any?>)
 - Dart 未实现事件处理器（`notImplemented`）；
 - MethodChannel 发送异常。
 
-### 8.5 当前生产行为
+### 8.5 发送层与测试边界
+
+- 发送职责在 `ClipChannelSender`：`success → SENT`、`error → ERROR`、`notImplemented → NOT_IMPLEMENTED`、异常 → `ERROR` + 诊断；不自动重试、不重复发送；
+- `ClipEventForwarder` 负责校验与 Producer 所有权；`PetOverlayPlugin` 只做装配；
+- JVM 测试用真实 `MethodChannel`/`StandardMethodCodec` + 假 `BinaryMessenger` 验证方法名与三键 payload；
+- `invokeMethod` 的 success 只证明**发送调用成功**，不证明 Dart 已消费；Dart 阶段 4 仍挂起；
+- Plugin attach/detach 的真实 Engine 集成测试属于设备级补证，未完成时不得写成通过。
+
+### 8.6 当前生产行为
 
 当前所有生产调用都不传 `ActiveClip`，因此阶段 3 完成后：
 
@@ -395,6 +435,16 @@ fun onClipDone(event: Map<String, Any?>)
 | N26 | show 成功后 ticket 失效 | 不确认、不发事件 |
 | N27 | 拖拽取消先于新 drag | 旧身份返回 CANCELLED；新 drag 不被旧确认污染 |
 | N28 | 连续点击 / setState | 旧实例静默失效；setState 不清 reaction |
+| N29 | reset 清 pending / base 重试计数 | 重新从第 1 次计数；不提前放弃 |
+| N30 | reset 取消已排程任务 / 连续 reset | `queued == 0`；无残留调度与事件 |
+| N31 | pending 期间切换动画 | 旧 Clip 不产生过期事件；旧身份确认返回 null |
+| N32 | pending 期间宿主死亡 | 不绘制、不发事件、不调度 |
+| N33 | pending 成功后 base 显示失败 | 最多 20 次失败尝试后停止；诊断一条；无第二条 ClipEnd；显式恢复入口可重绘 |
+| N34 | base 资源恢复 | 重试后成功绘制并恢复调度 |
+| N35 | drawStill 失败 | 不自动调度；再次 drawStill 可绘制 |
+| N36 | 宿主死亡后迟到 tick | 不绘制、不发事件 |
+| N37 | sheet 回调与定时重试竞争 | 不重复安排调度 |
+| N38 | base 动画切换 | 重新计数，不继承上一动画失败计数 |
 
 ### 11.3 Dart（阶段 4，挂起，本轮不实施）
 
@@ -421,13 +471,17 @@ fun onClipDone(event: Map<String, Any?>)
 
 | 范围 | 内容 | 本轮状态 |
 |---|---|---|
-| **E3-Native** | 阶段 1 播放器身份与生命周期；阶段 2 协调器与末帧确认；阶段 3 插件事件转发 | **实施并验收** |
+| **E3-Native** | 阶段 1 播放器身份与生命周期；阶段 2 协调器与末帧确认；阶段 3 插件事件转发 | **有条件通过（R1–R5 自动化整改完成；设备级/Plugin 集成与真实手势待补证）** |
 | **E3-Dart** | 阶段 4 `onClipDone` 接收、身份校验、视觉清理、TIMEOUT 兜底 | **挂起，未实施** |
 | **E3 全链路** | 原生 → Dart 端到端闭环 | **未关闭** |
 
 阶段 3 完成后的正确表述：
 
 > 原生生命周期机制已建立并可测试；生产调用尚未携带身份，Dart 接收端尚未接入，桌宠动画展示功能没有正式接线。
+
+收尾整改（R1–R6）后的正确表述：
+
+> 迟到回调 Ticket 归属、空白 Token、generation 整数类型、base 帧有限重试与拖拽顺序已有 JVM 测试；Plugin attach/detach 的设备级验证、真实手势与 Choreographer/WindowManager 生命周期仍未完成，Native 阶段 1–3 保持**有条件通过**。
 
 不得表述为"E3 完成"或"动画结束已闭环"。
 
@@ -439,7 +493,7 @@ fun onClipDone(event: Map<String, Any?>)
 
 - `FrameClock.kt`、`FrameClockTest.kt`
 - `PetOverlay.kt`、`PetOverlayPlugin.kt`
-- 新增纯 Kotlin：`ClipEnd.kt`、`ClipFrameCoordinator.kt`、`ClipEventForwarder.kt` 及对应 JVM 测试
+- 新增纯 Kotlin：`ClipEnd.kt`、`ClipFrameCoordinator.kt`、`ClipEventForwarder.kt`、`SheetRequestGate.kt`、`DragReactionSequence.kt`、`ClipChannelSender.kt` 及对应 JVM 测试
 - 本文、`DESKTOP_PET_ENGINEERING_SCOPE.md`、`DESKTOP_PET_RISK_REGISTER.md`
 
 **冻结（发现必须修改时停止并提交影响分析）：**

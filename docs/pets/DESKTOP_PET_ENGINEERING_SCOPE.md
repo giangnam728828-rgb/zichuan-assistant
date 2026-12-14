@@ -121,7 +121,7 @@
 
 ### E3｜原生动画生命周期与 clipToken 机制（v3-final）
 
-**对应风险：** R02、R28、R29、R30、R31
+**对应风险：** R02、R28、R29、R30、R31、R32、R33、R34
 
 **裁决（与 `DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md` v3-final 一致）：**
 
@@ -131,14 +131,14 @@
 
 **任务（E3-Native，本轮实施）：**
 
-1. `ActiveClip(clipToken, runGeneration)` 纯 Kotlin 身份对象；原生不生成 token，非法字段创建失败即视为无身份。
+1. `ActiveClip(clipToken, runGeneration)` 纯 Kotlin 身份对象；原生不生成 token；token 用 `isNullOrBlank()` 拒绝 null/空串/纯空白并保留原值；generation 严格接受 `Byte`/`Short`/`Int`/`Long` 且 `> 0`，拒绝浮点/NaN/Infinity/String/Boolean/BigInteger。
 2. `PetPlayer.react()` 增加可选 `ActiveClip?`；`setState()` 签名与语义不变。
 3. tokenized one-shot 到末帧返回 `Frame.pending`，宿主 `show()` 成功且窗口有效后调用 `confirmShown()`，才产生一次 `ClipEnd(NATURAL)`。
 4. `endReaction(): ClipEnd?` 返回取消事件；无身份返回 null，由调用方决定是否发送。
-5. `ClipFrameCoordinator` 统一 `tick()` / `drawStill()` 的显示、确认、补帧、重试与调度；show 失败 100 ms 重试、最多 2 秒，超限静默放弃。
+5. `ClipFrameCoordinator` 统一 `tick()` / `drawStill()` 的显示、确认、补帧、重试与调度；pending 与 base 帧各自 100 ms 间隔、最多 20 次总尝试（含首次失败），超限写诊断（`clip_pending_abandoned` / `clip_base_abandoned`）并停止自动调度；base 帧另有外部 tick/drawStill、sheet 回调、动画变化等恢复入口，不产生第二条 ClipEnd。
 6. `startLoop()` 在 `looping == true` 且无有效回调时补一次调度，保证唯一 Choreographer 回调。
-7. 拖拽开始先 `endReaction()` 再 `react("drag")`；`removeWindows()` / detach 丢弃取消事件。
-8. `PetOverlayPlugin` 经 `dsh/pet_overlay` 发送 `onClipDone {clipToken, runGeneration, reason}`；仅 `ownsProducer(token)` 时发送。
+7. 拖拽顺序由 `DragReactionSequence` 固定：begin 先 cancelAndPublish 再 startDragReaction；end/cancel 走同一序列；`removeWindows()` / detach 静默丢弃取消事件；drag 保持 tokenless。
+8. `PetOverlayPlugin` 经 `dsh/pet_overlay` 发送 `onClipDone {clipToken, runGeneration, reason}`；仅 `ownsProducer(token)` 时发送；发送职责在 `ClipChannelSender`（失败只诊断、不重试）。异步 sheet 回调经 `SheetRequestGate` 绑定请求时 Ticket 与 Loaded。
 
 **任务（E3-Dart，本轮挂起）：**
 
@@ -149,8 +149,8 @@
 - `app/android/.../pet/FrameClock.kt`、`FrameClockTest.kt`
 - `app/android/.../pet/PetOverlay.kt`
 - `app/android/.../pet/PetOverlayPlugin.kt`
-- 新增纯 Kotlin `ClipEnd.kt`、`ClipFrameCoordinator.kt`、`ClipEventForwarder.kt`
-- 对应 JVM 测试
+- 新增纯 Kotlin `ClipEnd.kt`、`ClipFrameCoordinator.kt`、`ClipEventForwarder.kt`、`SheetRequestGate.kt`、`DragReactionSequence.kt`、`ClipChannelSender.kt`
+- 对应 JVM 测试（`SheetRequestGateTest`、`ClipIdentityBoundaryTest`、`ClipChannelSenderTest`、`DragReactionSequenceTest` 及扩展的协调器/转发器测试）
 - E3 设计、工程范围、风险登记文档
 
 **禁止修改（本轮）：**
@@ -161,9 +161,11 @@
 - 第二阶段正式素材与 Phase 0/1 Renderer
 
 **验收：**
-- N1–N21（播放器）、N22–N28（协调器）全部通过；tokenless 时序测试语义不变。
-- 事件字段严格符合冻结协议；旧 Producer 无法向新 Engine 发送。
-- E3-Native 完成不宣布 E3 全链路完成；D11–D15 / X9–X12 明确标记未实施。
+- N1–N21（播放器）、N22–N38（协调器）全部通过；tokenless 时序测试语义不变。
+- 事件字段严格符合冻结协议（三键、正整数、仅 natural/cancelled）；旧 Producer 无法向新 Engine 发送。
+- JVM 证据：Channel 发送层与 Producer 所有权测试通过；Plugin attach/detach 双 Engine、真实手势、Choreographer/WindowManager 生命周期属于设备级补证，未完成时保持未通过状态。
+- 测试基线（2026-12-14 收尾）：Kotlin pet 26 类 283 tests；Dart `test/pets` 442 passed；`flutter analyze` 0 errors / 38 warnings / 1395 infos。
+- E3-Native 保持“有条件通过”；不宣布 E3 全链路完成；D11–D15 / X9–X12 明确标记未实施。
 
 ---
 

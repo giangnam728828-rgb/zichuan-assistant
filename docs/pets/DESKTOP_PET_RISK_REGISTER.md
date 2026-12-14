@@ -1,9 +1,9 @@
 # 桌宠模块风险登记表
 
-**版本：** v4（R01–R31）
-**日期：** 2026-12-13
+**版本：** v5（R01–R34）
+**日期：** 2026-12-14
 **适用基线：** `ui-chuan-shui@98fe46b8` + `feat/pet-p1-p7@1988ab5b`
-**编号规则：** 按 06 号方案 §10 保留 R01–R26 原始编号，新增 R27；E3 实施前审计新增 R28–R31；**不采用** 05 号报告的重编号。
+**编号规则：** 按 06 号方案 §10 保留 R01–R26 原始编号，新增 R27；E3 实施前审计新增 R28–R31；E3 Native 收尾审计新增 R32–R34；**不采用** 05 号报告的重编号。
 
 > **条文说明：** R01–R26 的编号与主题按 06 号方案 §10 映射表对齐；条文表述为本次基于代码实测重建。若与 03 号 `DESKTOP_PET_RISK_REGISTER.md` 原文措辞不一致，以 03 号原文为准，编号以本表为准。
 
@@ -420,10 +420,10 @@
 - **严重程度：** 高
 - **阶段：** Phase 2（E3-Native 阶段 1）
 - **风险内容：** one-shot 到末帧后直接清除或直接上报，无法区分"已显示末帧"与"尚未显示"；重试/补帧时可能重复发送 NATURAL。
-- **当前状态：** E3-Native 阶段 1 已实现，待阶段测试证据归档
+- **当前状态：** E3-Native 实现完成；JVM 测试通过（2026-12-14，26 类 283 tests，0 失败）；待流程归档，未解除
 - **证据：** `FrameClock.kt` 原实现 `reaction = null` 无外部信号；`Frame` 无 pending 字段。
-- **解决方案：** `Frame.pending` + `confirmShown()` 六条件校验；确认后清除身份，同一实例再次确认返回 null。
-- **验收方法：** N1–N3、N10–N15、N23 全部通过。
+- **解决方案：** `Frame.pending` + `confirmShown()` **七条件**校验（reaction 存在、非 still、reactionClip 匹配、reactionPending 匹配、非 loop、anim 同对象、末帧索引）；确认后清除身份，同一实例再次确认返回 null。
+- **验收方法：** N1–N3、N10–N15、N23、N31 全部通过。
 
 ---
 
@@ -432,10 +432,10 @@
 - **严重程度：** 高
 - **阶段：** Phase 2（E3-Native 阶段 2）
 - **风险内容：** `PetSprites.Loaded.request()` 在 sheet 已缓存或解码失败时不保证回调，pending 帧 show 失败后无人再调度。
-- **当前状态：** E3-Native 阶段 2 已实现，待阶段测试证据归档
-- **证据：** `PetSprites.kt:65-82` 的提前 return；`PetOverlay.tick()` 失败分支仅依赖 `request` 回调。
-- **解决方案：** 协调器自行 100 ms 间隔重试，最多 2 秒；超限静默放弃 pending、恢复 primary、写诊断，不伪造任何结束事件。
-- **验收方法：** N24、N25 通过；失败路径无 `ClipEnd`。
+- **当前状态：** E3-Native 实现完成；JVM 测试通过（2026-12-14，26 类 283 tests，0 失败）；设备级调度/窗口证据未完成，未解除
+- **证据：** `PetSprites.kt:65-82` 的提前 return；`PetOverlay.tick()` 失败分支仅依赖 `request` 回调；审计发现 pending 确认后的 base 帧同样可永久停滞。
+- **解决方案：** 协调器自行 100 ms 间隔重试：pending 与 base 帧各自**最多 20 次总尝试（含首次失败，约 1.9 s）**；超限写 `clip_pending_abandoned` / `clip_base_abandoned` 并停止自动调度，不伪造任何结束事件；base 帧保留外部 tick/drawStill、sheet 回调、动画变化等恢复入口；reset 清理计数与调度；同一时刻仅一个有效重试调度。
+- **验收方法：** N24、N25、N33、N34、N35、N37、N38 通过；失败路径无第二条 `ClipEnd`；恢复入口可重绘。
 
 ---
 
@@ -444,10 +444,10 @@
 - **严重程度：** 高
 - **阶段：** Phase 2/3（E3-Native 阶段 2–3）
 - **风险内容：** 旧 Engine 的回调可能把事件送进新 Engine；`removeWindows()` 调用 `endReaction()` 可能把销毁误报成用户取消。
-- **当前状态：** E3-Native 阶段 2/3 已实现，待阶段测试证据归档
+- **当前状态：** E3-Native 实现完成；JVM 测试通过（2026-12-14，含 `ClipChannelSenderTest`、`ClipEventForwarderTest`、`OverlayWindowOwnerTest`）；Plugin 双 Engine 设备级验证未完成，未解除
 - **证据：** `PetOverlayPlugin.kt` 现有 `onStatus`/`call` 有 producer 门控，但无 `onClipDone`；`PetOverlay.removeWindows()` 丢弃返回值。
-- **解决方案：** `onClipDone` 先查 `ownsProducer(token)`；销毁/Detach 路径明确丢弃 `ClipEnd`；协调器 tick 前校验 ticket。
-- **验收方法：** N26、N27 与事件转发组件测试通过；销毁路径零事件。
+- **解决方案：** `onClipDone` 先查 `ownsProducer(token)`；发送层在 `ClipChannelSender`（NOT_IMPLEMENTED/ERROR/异常只诊断、不重试）；销毁/Detach 路径明确丢弃 `ClipEnd`；协调器 tick 前校验 ticket；异步 sheet 回调经 `SheetRequestGate` 绑定请求时 Ticket。
+- **验收方法：** N26、N27 与事件转发/Channel/Producer 测试通过；销毁路径零事件；Plugin attach/detach 仍需设备级补证。
 
 ---
 
@@ -463,13 +463,49 @@
 
 ---
 
+## R32｜窗口切换后迟到的 sheet 回调污染新宿主
+
+- **严重程度：** 高
+- **阶段：** Phase 2（E3-Native 阶段 2）
+- **风险内容：** `PetOverlay.requestSheet` 的异步回调原先在执行时读取当前 `petTicket`；旧窗口请求在旧窗口销毁、新窗口建立后返回时，会通过新窗口的存活检查并触发 `redraw()/restartLoop()`。`loaded` 在窗口重建时复用，`loaded === l` 不能阻断。
+- **当前状态：** 已修复（R1）：`SheetRequestGate` 捕获请求时 Ticket 与 Loaded；JVM `SheetRequestGateTest` 5 例通过；设备级窗口切换证据未完成，未解除
+- **证据：** 原 `PetOverlay.kt:217` 使用 `alive(petTicket)`；`OverlayWindowOwner.owns()` 校验 generation/entry；`removeWindows()` 不清 `loaded`。
+- **解决方案：** 请求发起时捕获 `petTicket`；回调只在 `owns(currentTicket) && owns(requestTicket) && requestLoaded === currentLoaded` 时执行；不新增请求 ID、不改 `Host` 接口。
+- **验收方法：** 同窗口通过；teardown 后旧 Ticket 拒绝；新窗口同 Loaded 下旧 Ticket 拒绝；当前 Ticket null 拒绝；新 Ticket 通过。
+
+---
+
+## R33｜pending 确认后 base 帧显示失败导致协调器永久停滞
+
+- **严重程度：** 高
+- **阶段：** Phase 2（E3-Native 阶段 2）
+- **风险内容：** pending 末帧确认成功后，base 帧 `show` 失败只调用 `requestSheet` 且不排重试；`PetSprites.request()` 解码失败不回调，导致 `looping=true, frame=null` 永久停帧。
+- **当前状态：** 已修复（R3）：base 帧独立有限重试与恢复入口；JVM N29–N38 通过；设备级调度证据未完成，未解除
+- **证据：** 原 `ClipFrameCoordinator.kt:86-91`；`PetSprites.kt:64-82`。
+- **解决方案：** `BASE_RETRY_MS=100`、`BASE_RETRY_LIMIT=20`（最多 20 次失败尝试，含首次）；保留 `requestSheet` 加速；`schedule=false` 不自动重试；超限写 `clip_base_abandoned attempts=20` 并停止自动调度；外部 tick/drawStill、sheet 回调、base 动画变化可恢复；reset 清理计数与调度；单调度门控。
+- **验收方法：** N29–N38 通过；base 失败 20 次诊断一条、无第二条 ClipEnd、无遗留自动调度、恢复入口可重绘。
+
+---
+
+## R34｜Clip Token 与 runGeneration 协议边界校验不严
+
+- **严重程度：** 中
+- **阶段：** Phase 2（E3-Native 阶段 1/3）
+- **风险内容：** `ActiveClip.of` 用 `isNullOrEmpty` 接受纯空白 token；`ClipEventForwarder.validate` 用 `Number.toLong()` 将 `3.5→3`、`Infinity→Long.MAX_VALUE` 接受。
+- **当前状态：** 已修复（R2）：`isNullOrBlank` + 严格整数类型；JVM `ClipIdentityBoundaryTest` 7 例通过；无设备依赖，待流程归档，未解除
+- **证据：** `ClipEnd.kt:14-16`；`ClipEventForwarder.kt:52-53`。
+- **解决方案：** token 统一 `!isNullOrBlank()` 且保留原值；generation 只接受 `Byte`/`Short`/`Int`/`Long` 且 `>0`，拒绝 Float/Double（含 7.0/3.5/NaN/±Infinity）、BigInteger、String、Boolean、null；payload 精确三键。
+- **验收方法：** `ClipIdentityBoundaryTest` 全部边界值与现有 `ClipEventForwarderTest` 通过；`Long.MAX_VALUE` 可接受。
+
+---
+
 ## 风险与阶段对应
 
 | Phase | 必须关闭或降级 | 不得带入下一阶段 |
 |---|---|---|
 | 0 | R08（需人工）、R13、R27 | R08 未解则 Phase 0 不启动 |
 | 1 | R14（初测）、R23（初测）、R26 | 无 golden 不得进 Phase 3 |
-| 2 | R01、R02、R04、R05、R06、R07、R22、R28、R29、R30 | 无 clipToken 回传不得进 Phase 4；E3-Dart（R31）未接不宣布全链路完成 |
+| 2 | R01、R02、R04、R05、R06、R07、R22、R28、R29、R30、R32、R33、R34 | 无 clipToken 回传不得进 Phase 4；E3-Dart（R31）未接不宣布全链路完成 |
 | 3 | R10、R11 | CANCEL 用例失败不得进 Phase 4 |
 | 4 | R03、R09、R12、R15、R19、R25 | 面板方向错误不得进 Phase 5 |
 | 5 | R16、R17、R18、R20、R21、R24 | 任一未取证不得宣布交付 |
@@ -485,3 +521,4 @@
 | v2 | 2026-12-12 | 增补 R17–R21 |
 | v3 | 2026-12-13 | 按 06 号方案 §10 重排为 R01–R26，新增 R27；状态口径改为"证据驱动"，已解除 0 条 |
 | v4 | 2026-12-13 | E3 v3-final 定稿：新增 R28–R31（末帧确认、show 失败、Producer 污染、E3-Dart 未闭环） |
+| v5 | 2026-12-14 | E3-Native 收尾 R1–R6：R28 改为七条件；R29 扩展 base 帧重试与恢复；R30 补 Channel/Producer 测试；新增 R32–R34（迟到 sheet 回调、base 帧停滞、协议校验） |
