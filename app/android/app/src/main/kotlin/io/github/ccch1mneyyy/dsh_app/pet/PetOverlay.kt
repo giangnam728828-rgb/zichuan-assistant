@@ -226,6 +226,11 @@ internal object PetOverlay {
         },
     ) { message -> Log.i(TAG, message) }
 
+    private val dragReactions = DragReactionSequence(
+        cancelAndPublish = { cancelReaction(notify = true) },
+        startDragReaction = { react("drag", loop = true, random = false) },
+    )
+
     private var stateKey: String? = null
     private var looping = false
 
@@ -1198,8 +1203,7 @@ internal object PetOverlay {
             removeBubble()
             showTarget()
             // A drag interrupts a tap: close the old instance before the drag pose replaces it.
-            cancelReaction(notify = true)
-            react("drag", loop = true, random = false)
+            dragReactions.begin()
             startLoop()
         }
 
@@ -1226,7 +1230,7 @@ internal object PetOverlay {
             val v = petView ?: return
             val p = petParams ?: return
             dragging = false
-            cancelReaction(notify = true)
+            dragReactions.end()
             val dismiss = target?.armed == true
             hideTarget()
             machine.onTouch(now())
@@ -1249,7 +1253,7 @@ internal object PetOverlay {
         override fun onDragCancel() {
             if (!alive(ticket)) return
             dragging = false
-            cancelReaction(notify = true)
+            dragReactions.cancel()
             hideTarget()
             redraw()
             val v = petView ?: return
