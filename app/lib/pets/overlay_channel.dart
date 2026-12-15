@@ -13,7 +13,13 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'clip_done.dart';
+import 'clip_identity.dart';
+import 'clip_protocol.dart';
 import 'pet_state.dart';
+
+/// Default timeout for the explicit status query helper (Rev.4.2 §10 S4).
+const Duration statusQueryTimeout = Duration(milliseconds: 500);
 
 /// What the overlay may use to draw over other apps.
 enum PetOverlayPermission {
@@ -65,37 +71,67 @@ class PetOverlayStatus {
     this.loadStage,
     this.host,
     this.windowAttached = false,
+    this.statusVersion = 0,
+    this.windowEpoch = 0,
+    this.activeClipToken,
+    this.clipClockRunning = false,
+    this.hasClipStatusFields = false,
   });
 
   /// No native side: nothing to switch on.
   const PetOverlayStatus.unavailable() : this(native: false);
 
-  factory PetOverlayStatus.fromMap(Map<Object?, Object?> m) => PetOverlayStatus(
-    enabled: m['enabled'] == true,
-    alwaysShow: m['alwaysShow'] == true,
-    permission: PetOverlayPermission.fromName(m['permission']),
-    snoozed: m['snoozed'] == true,
-    paused: m['userPaused'] == true,
-    locked: m['positionLocked'] == true,
-    showing: m['showing'] == true,
-    sdk: (m['sdk'] as num?)?.toInt() ?? 0,
-    manufacturer: m['manufacturer'] is String ? m['manufacturer']! as String : '',
-    ios: m['platform'] == 'ios',
-    usable: m['usable'] == true,
-    keepingAlive: m['keepingAlive'] == true,
-    pipActive: m['active'] == true,
-    phoneTaskActive: m['phoneTaskActive'] == true,
-    taskPaused: m['paused'] == true || m['needsStopConfirmation'] == true,
-    errorCode: m['errorCode'] is String ? m['errorCode']! as String : null,
-    companionRendering: m['companionRendering'] == true,
-    companionFallback: m['companionFallback'] == true,
-    companionProblem: m['companionProblem'] is String ? m['companionProblem'] as String : null,
-    why: m['why'] is String ? m['why']! as String : null,
-    packKey: m['pack'] is String ? m['pack']! as String : null,
-    loadStage: m['loadStage'] is String ? m['loadStage']! as String : null,
-    host: m['host'] is String ? m['host']! as String : null,
-    windowAttached: m['windowAttached'] == true,
-  );
+  factory PetOverlayStatus.fromMap(Map<Object?, Object?> m) {
+    final statusVersion = m['statusVersion'];
+    final windowEpoch = m['windowEpoch'];
+    final activeClipToken = m['activeClipToken'];
+    final clipClockRunning = m['clipClockRunning'];
+    final companionRendering = m['companionRendering'];
+    final windowAttached = m['windowAttached'];
+    final hasClipStatusFields =
+        statusVersion is int &&
+        statusVersion >= 0 &&
+        statusVersion <= clipCounterMax &&
+        windowEpoch is int &&
+        windowEpoch >= 0 &&
+        windowEpoch <= clipCounterMax &&
+        m.containsKey('activeClipToken') &&
+        (activeClipToken == null || activeClipToken is String) &&
+        clipClockRunning is bool &&
+        companionRendering is bool &&
+        windowAttached is bool;
+    return PetOverlayStatus(
+      enabled: m['enabled'] == true,
+      alwaysShow: m['alwaysShow'] == true,
+      permission: PetOverlayPermission.fromName(m['permission']),
+      snoozed: m['snoozed'] == true,
+      paused: m['userPaused'] == true,
+      locked: m['positionLocked'] == true,
+      showing: m['showing'] == true,
+      sdk: (m['sdk'] as num?)?.toInt() ?? 0,
+      manufacturer: m['manufacturer'] is String ? m['manufacturer']! as String : '',
+      ios: m['platform'] == 'ios',
+      usable: m['usable'] == true,
+      keepingAlive: m['keepingAlive'] == true,
+      pipActive: m['active'] == true,
+      phoneTaskActive: m['phoneTaskActive'] == true,
+      taskPaused: m['paused'] == true || m['needsStopConfirmation'] == true,
+      errorCode: m['errorCode'] is String ? m['errorCode']! as String : null,
+      companionRendering: companionRendering == true,
+      companionFallback: m['companionFallback'] == true,
+      companionProblem: m['companionProblem'] is String ? m['companionProblem'] as String : null,
+      why: m['why'] is String ? m['why']! as String : null,
+      packKey: m['pack'] is String ? m['pack']! as String : null,
+      loadStage: m['loadStage'] is String ? m['loadStage']! as String : null,
+      host: m['host'] is String ? m['host']! as String : null,
+      windowAttached: windowAttached == true,
+      statusVersion: statusVersion is int && statusVersion >= 0 && statusVersion <= clipCounterMax ? statusVersion : 0,
+      windowEpoch: windowEpoch is int && windowEpoch >= 0 && windowEpoch <= clipCounterMax ? windowEpoch : 0,
+      activeClipToken: activeClipToken is String ? activeClipToken : null,
+      clipClockRunning: clipClockRunning == true,
+      hasClipStatusFields: hasClipStatusFields,
+    );
+  }
 
   final bool native;
 
@@ -168,6 +204,21 @@ class PetOverlayStatus {
   /// A window is attached to the window manager right now.
   final bool windowAttached;
 
+  /// Native status snapshot version (0..Long.MAX; MAX is the terminal sentinel).
+  final int statusVersion;
+
+  /// Window/player lifecycle epoch (0..Long.MAX; MAX is the terminal sentinel).
+  final int windowEpoch;
+
+  /// Token of the tokenized reaction the native player currently holds, or null.
+  final String? activeClipToken;
+
+  /// Whether the tokenized one-shot clip clock is running in the same snapshot.
+  final bool clipClockRunning;
+
+  /// Whether all six clip status keys were present with strict types.
+  final bool hasClipStatusFields;
+
   PetOverlayStatus copyWith({bool? refused}) => PetOverlayStatus(
     native: native,
     enabled: enabled,
@@ -195,6 +246,11 @@ class PetOverlayStatus {
     loadStage: loadStage,
     host: host,
     windowAttached: windowAttached,
+    statusVersion: statusVersion,
+    windowEpoch: windowEpoch,
+    activeClipToken: activeClipToken,
+    clipClockRunning: clipClockRunning,
+    hasClipStatusFields: hasClipStatusFields,
   );
 
   /// On and able to show.
@@ -228,7 +284,12 @@ class PetOverlayStatus {
       other.packKey == packKey &&
       other.loadStage == loadStage &&
       other.host == host &&
-      other.windowAttached == windowAttached;
+      other.windowAttached == windowAttached &&
+      other.statusVersion == statusVersion &&
+      other.windowEpoch == windowEpoch &&
+      other.activeClipToken == activeClipToken &&
+      other.clipClockRunning == clipClockRunning &&
+      other.hasClipStatusFields == hasClipStatusFields;
 
   @override
   int get hashCode => Object.hashAll([
@@ -258,6 +319,11 @@ class PetOverlayStatus {
     loadStage,
     host,
     windowAttached,
+    statusVersion,
+    windowEpoch,
+    activeClipToken,
+    clipClockRunning,
+    hasClipStatusFields,
   ]);
 
   @override
@@ -273,13 +339,37 @@ class PetOverlayChannel {
   final MethodChannel channel;
   final _statusEvents = StreamController<PetOverlayStatus>.broadcast();
   final _settings = StreamController<void>.broadcast();
+  final _clipDone = StreamController<ClipDone>.broadcast();
   bool _listening = false;
   Future<Object?> Function(MethodCall)? _actions;
   Future<String?> Function(String text)? voiceFallback;
+  Future<ClipReply> Function(ClipRequestMessage request)? _clipRequestHandler;
+  Future<void> Function(ClipSettled settled)? _clipSettledHandler;
+  Future<PetOverlayStatus>? _statusQuery;
 
   void setActionHandler(Future<Object?> Function(MethodCall)? handler) {
     _actions = handler;
     _listen();
+  }
+
+  /// Handles a parsed `requestClip` message; returns the reply to send back.
+  /// Passing null clears the slot (a request then gets `{accept:false}`).
+  void setClipRequestHandler(Future<ClipReply> Function(ClipRequestMessage request)? handler) {
+    _clipRequestHandler = handler;
+    _listen();
+  }
+
+  /// Handles a parsed `onClipRequestSettled` message. Passing null clears it.
+  void setClipSettledHandler(Future<void> Function(ClipSettled settled)? handler) {
+    _clipSettledHandler = handler;
+    _listen();
+  }
+
+  /// Strictly parsed `onClipDone` events; malformed payloads answer with an
+  /// error envelope instead of reaching this stream.
+  Stream<ClipDone> get clipDoneEvents {
+    _listen();
+    return _clipDone.stream;
   }
 
   /// Sends [state] to the overlay; nothing happens without the native side.
@@ -307,6 +397,35 @@ class PetOverlayChannel {
   }
 
   Future<PetOverlayStatus> status() => _call('status');
+
+  /// Explicit status query with a timeout and a single in-flight slot: callers
+  /// arriving while a query is pending share the same future. Timeout and
+  /// failures resolve to [PetOverlayStatus.unavailable] without throwing.
+  Future<PetOverlayStatus> statusWithTimeout({Duration timeout = statusQueryTimeout}) {
+    final inFlight = _statusQuery;
+    if (inFlight != null) return inFlight;
+    late final Future<PetOverlayStatus> future;
+    future = _statusWithTimeout(timeout).whenComplete(() {
+      if (identical(_statusQuery, future)) _statusQuery = null;
+    });
+    _statusQuery = future;
+    return future;
+  }
+
+  Future<PetOverlayStatus> _statusWithTimeout(Duration timeout) async {
+    try {
+      final raw = await channel.invokeMethod<Object?>('status').timeout(timeout);
+      return raw is Map ? PetOverlayStatus.fromMap(raw) : const PetOverlayStatus.unavailable();
+    } on MissingPluginException {
+      return const PetOverlayStatus.unavailable();
+    } on PlatformException {
+      return const PetOverlayStatus.unavailable();
+    } on TimeoutException {
+      return const PetOverlayStatus.unavailable();
+    } catch (_) {
+      return const PetOverlayStatus.unavailable();
+    }
+  }
 
   /// Acknowledgement is required: pack replacement must not proceed while a
   /// native WebView might still read it. Unlike optional pixel pushes, this
@@ -379,6 +498,26 @@ class PetOverlayChannel {
         case 'status':
           final args = call.arguments;
           if (args is Map) _statusEvents.add(PetOverlayStatus.fromMap(args));
+        case 'onClipDone':
+          final done = ClipDone.parse(call.arguments);
+          _clipDone.add(done);
+          return null;
+        case 'requestClip':
+          final request = parseClipRequest(call.arguments);
+          final handler = _clipRequestHandler;
+          if (handler == null) return const ClipReject().toMap();
+          try {
+            return (await handler(request)).toMap();
+          } on PlatformException {
+            rethrow;
+          } catch (_) {
+            throw PlatformException(code: 'clip_request_failed');
+          }
+        case 'onClipRequestSettled':
+          final settled = ClipSettled.parse(call.arguments);
+          final handler = _clipSettledHandler;
+          if (handler != null) await handler(settled);
+          return null;
         case 'voiceFallback':
           final args = call.arguments;
           if (args is! Map || args['text'] is! String || voiceFallback == null) return null;

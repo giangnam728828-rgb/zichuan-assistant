@@ -4,6 +4,9 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:dsh_app/pets/clip_done.dart';
+import 'package:dsh_app/pets/clip_identity.dart';
+import 'package:dsh_app/pets/clip_protocol.dart';
 import 'package:dsh_app/pets/overlay_channel.dart';
 import 'package:dsh_app/pets/pet_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
@@ -271,6 +274,511 @@ void main() {
       await native.emitStatus();
       await pumpEventQueue();
       expect(c.read(petOverlayProvider).snoozed, isTrue);
+    });
+  });
+
+  group('PetOverlayStatus six-key clip contract', () {
+    test('six strict keys yield hasClipStatusFields and full field values', () {
+      final native = FakeOverlayNative(
+        statusVersion: 7,
+        windowEpoch: 2,
+        activeClipToken: 'ov-1-1',
+        clipClockRunning: true,
+        companionRendering: false,
+        windowAttached: true,
+      );
+      final status = PetOverlayStatus.fromMap(native.status);
+      expect(status.hasClipStatusFields, isTrue);
+      expect(status.statusVersion, 7);
+      expect(status.windowEpoch, 2);
+      expect(status.activeClipToken, 'ov-1-1');
+      expect(status.clipClockRunning, isTrue);
+      expect(status.companionRendering, isFalse);
+      expect(status.windowAttached, isTrue);
+      expect(status.copyWith(refused: true).hasClipStatusFields, isTrue);
+      expect(status.copyWith(refused: true).activeClipToken, 'ov-1-1');
+      expect(status.copyWith(refused: true).hashCode, isA<int>());
+    });
+
+    test('activeClipToken null with the key present is still a full contract', () {
+      final native = FakeOverlayNative(activeClipToken: null, windowAttached: true);
+      expect(native.status.containsKey('activeClipToken'), isTrue);
+      final status = PetOverlayStatus.fromMap(native.status);
+      expect(status.hasClipStatusFields, isTrue);
+      expect(status.activeClipToken, isNull);
+    });
+
+    test('each missing key makes hasClipStatusFields false (P20)', () {
+      const keys = [
+        'statusVersion',
+        'windowEpoch',
+        'activeClipToken',
+        'clipClockRunning',
+        'companionRendering',
+        'windowAttached',
+      ];
+      for (final key in keys) {
+        final native = FakeOverlayNative(activeClipToken: 'ov-1-1', windowAttached: true);
+        native.omitStatusKeys.add(key);
+        expect(PetOverlayStatus.fromMap(native.status).hasClipStatusFields, isFalse, reason: 'missing $key');
+      }
+    });
+
+    test('strict types and numeric bounds are required for all six keys', () {
+      final badValues = <String, List<Object?>>{
+        'statusVersion': [-1, clipCounterMax + 1, 1.5, '1', null],
+        'windowEpoch': [-1, clipCounterMax + 1, 1.5, '1', null],
+        'activeClipToken': [1, true, <String, Object?>{}],
+        'clipClockRunning': [1, 'true', null],
+        'companionRendering': [0, 'false', null],
+        'windowAttached': [1, 'true', null],
+      };
+      for (final entry in badValues.entries) {
+        for (final value in entry.value) {
+          final native = FakeOverlayNative(activeClipToken: 'ov-1-1', windowAttached: true);
+          native.statusPatch[entry.key] = value;
+          expect(PetOverlayStatus.fromMap(native.status).hasClipStatusFields, isFalse, reason: '${entry.key} = $value');
+        }
+      }
+    });
+
+    test('terminal MAX counters still parse as a valid six-key contract (P28)', () {
+      final native = FakeOverlayNative(
+        statusVersion: clipCounterMax,
+        windowEpoch: clipCounterMax,
+        activeClipToken: null,
+        clipClockRunning: false,
+        companionRendering: false,
+        windowAttached: false,
+      );
+      final status = PetOverlayStatus.fromMap(native.status);
+      expect(status.hasClipStatusFields, isTrue);
+      expect(status.statusVersion, clipCounterMax);
+      expect(status.windowEpoch, clipCounterMax);
+    });
+
+    test('a legacy status map without the six keys still reads its old fields', () {
+      final status = PetOverlayStatus.fromMap(const {
+        'enabled': true,
+        'permission': 'granted',
+        'userPaused': true,
+        'showing': true,
+        'windowAttached': true,
+        'companionRendering': true,
+      });
+      expect(status.hasClipStatusFields, isFalse);
+      expect(status.enabled, isTrue);
+      expect(status.paused, isTrue);
+      expect(status.showing, isTrue);
+      expect(status.windowAttached, isTrue);
+      expect(status.companionRendering, isTrue);
+      expect(status.statusVersion, 0);
+      expect(status.activeClipToken, isNull);
+    });
+
+    test('status equality includes the six clip fields', () {
+      final a = PetOverlayStatus.fromMap(FakeOverlayNative(statusVersion: 1).status);
+      final b = PetOverlayStatus.fromMap(FakeOverlayNative(statusVersion: 2).status);
+      expect(a == b, isFalse);
+      final c = PetOverlayStatus.fromMap(FakeOverlayNative(statusVersion: 1).status);
+      expect(a == c, isTrue);
+      expect(a.hashCode, c.hashCode);
+    });
+  });
+
+  group('PetOverlayChannel clip protocol dispatch', () {
+    test('requestClip valid payload reaches the handler and returns exact grant keys (P01/P02)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      ClipRequestMessage? seen;
+      channel.setClipRequestHandler((request) async {
+        seen = request;
+        return ClipGrant(ClipIdentity.tryCreate('ov-1-1', 2)!);
+      });
+      final reply = await native.emitRequestClip(const {
+        'requestId': 1,
+        'kind': 'tapLeft',
+        'animation': 'react-left',
+        'durationMs': 2000,
+      });
+      expect(reply, {'accept': true, 'clipToken': 'ov-1-1', 'runGeneration': 2});
+      expect((reply as Map).keys.toList(), ['accept', 'clipToken', 'runGeneration']);
+      final valid = seen as ClipRequestValid;
+      expect(valid.requestId, 1);
+      expect(valid.kind, ClipRequestKind.tapLeft);
+      expect(valid.animation, 'react-left');
+      expect(valid.durationMs, 2000);
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip accepts tapRight and boundary values (P02/P27)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipRequestMessage>[];
+      channel.setClipRequestHandler((request) async {
+        seen.add(request);
+        return const ClipReject();
+      });
+      await native.emitRequestClip(const {
+        'requestId': clipCounterMax,
+        'kind': 'tapRight',
+        'animation': 'react-right',
+        'durationMs': 600000,
+      });
+      final valid = seen.single as ClipRequestValid;
+      expect(valid.requestId, clipCounterMax);
+      expect(valid.kind, ClipRequestKind.tapRight);
+      expect(valid.animation, 'react-right');
+      expect(valid.durationMs, 600000);
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip malformed with a new id preserves the provable requestId (P03–P06)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipRequestMessage>[];
+      channel.setClipRequestHandler((request) async {
+        seen.add(request);
+        return const ClipReject();
+      });
+      const payloads = <Map<String, Object?>>[
+        {'requestId': 3, 'kind': 'tickle', 'animation': 'react-left', 'durationMs': 2000},
+        {'requestId': 3, 'kind': 'tapLeft', 'durationMs': 2000},
+        {'requestId': 3, 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000, 'extra': 1},
+        {'requestId': 3, 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 3.5},
+      ];
+      for (final payload in payloads) {
+        await native.emitRequestClip(payload);
+      }
+      expect(seen, hasLength(payloads.length));
+      for (final message in seen) {
+        expect(message, isA<ClipRequestMalformed>());
+        expect(message.requestId, 3);
+        expect(message.raw, isA<Map>());
+      }
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip with an unprovable id keeps requestId null (P09/P31)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipRequestMessage>[];
+      channel.setClipRequestHandler((request) async {
+        seen.add(request);
+        return const ClipReject();
+      });
+      for (final payload in <Object?>[
+        {'requestId': 0, 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000},
+        {'requestId': -1, 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000},
+        {'requestId': '1', 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000},
+        {'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000},
+        'not a map',
+      ]) {
+        await native.emitRequestClip(payload);
+      }
+      expect(seen, hasLength(5));
+      for (final message in seen) {
+        expect(message, isA<ClipRequestMalformed>());
+        expect(message.requestId, isNull);
+      }
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip accepts old ids as parseable messages (P10/P11/P26)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipRequestMessage>[];
+      channel.setClipRequestHandler((request) async {
+        seen.add(request);
+        return const ClipReject();
+      });
+      for (final id in [1, 2]) {
+        await native.emitRequestClip({
+          'requestId': id,
+          'kind': 'tapLeft',
+          'animation': 'react-left',
+          'durationMs': 2000,
+        });
+      }
+      expect(seen.map((m) => m.requestId), [1, 2]);
+      expect(seen.every((m) => m is ClipRequestValid), isTrue);
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip shape check leaves pack ownership to S5 (P07/P08)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipRequestMessage>[];
+      channel.setClipRequestHandler((request) async {
+        seen.add(request);
+        return const ClipReject();
+      });
+      await native.emitRequestClip(const {
+        'requestId': 4,
+        'kind': 'tapLeft',
+        'animation': 'unknown-anim',
+        'durationMs': 1999,
+      });
+      final valid = seen.single as ClipRequestValid;
+      expect(valid.animation, 'unknown-anim');
+      expect(valid.durationMs, 1999);
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip rejects blank/over-long animation and bad durations as malformed', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipRequestMessage>[];
+      channel.setClipRequestHandler((request) async {
+        seen.add(request);
+        return const ClipReject();
+      });
+      await native.emitRequestClip({'requestId': 5, 'kind': 'tapLeft', 'animation': ' ', 'durationMs': 2000});
+      await native.emitRequestClip({'requestId': 6, 'kind': 'tapLeft', 'animation': 'x' * 129, 'durationMs': 2000});
+      for (final duration in <Object?>[0, -1, '2000', 2.5, 600001]) {
+        await native.emitRequestClip({
+          'requestId': 7,
+          'kind': 'tapLeft',
+          'animation': 'react-left',
+          'durationMs': duration,
+        });
+      }
+      expect(seen, hasLength(7));
+      expect(seen.every((m) => m is ClipRequestMalformed), isTrue);
+      expect(seen.every((m) => m.requestId != null), isTrue);
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip without a handler answers {accept:false} as success (T18)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      channel.setClipRequestHandler(null);
+      final reply = await native.emitRequestClip(const {
+        'requestId': 1,
+        'kind': 'tapLeft',
+        'animation': 'react-left',
+        'durationMs': 2000,
+      });
+      expect(reply, {'accept': false});
+      expect((reply as Map).length, 1);
+    });
+
+    test('requestClip propagates PlatformException from the handler unchanged (P22)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      channel.setClipRequestHandler((request) async {
+        throw PlatformException(code: 'invalid_clip_request');
+      });
+      await expectLater(
+        native.emitRequestClip(const {
+          'requestId': 1,
+          'kind': 'tapLeft',
+          'animation': 'react-left',
+          'durationMs': 2000,
+        }),
+        throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'invalid_clip_request')),
+      );
+      channel.setClipRequestHandler(null);
+    });
+
+    test('requestClip wraps an unknown handler failure as clip_request_failed (T19)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      channel.setClipRequestHandler((request) async => throw StateError('boom'));
+      await expectLater(
+        native.emitRequestClip(const {
+          'requestId': 1,
+          'kind': 'tapLeft',
+          'animation': 'react-left',
+          'durationMs': 2000,
+        }),
+        throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'clip_request_failed')),
+      );
+      channel.setClipRequestHandler(null);
+    });
+
+    test('grant and reject serialise to exact key sets (P12/P13/P14)', () {
+      final identity = ClipIdentity.tryCreate('ov-1-1', 2)!;
+      final grant = ClipGrant(identity).toMap();
+      expect(grant, {'accept': true, 'clipToken': 'ov-1-1', 'runGeneration': 2});
+      expect(grant.keys.toList(), ['accept', 'clipToken', 'runGeneration']);
+      expect(const ClipReject().toMap(), {'accept': false});
+      expect(const ClipReject().toMap().keys.toList(), ['accept']);
+      expect(ClipGrant.tryCreate(' ', 2), isNull);
+      expect(ClipGrant.tryCreate('ov-1-1', 0), isNull);
+      expect(ClipGrant.tryCreate('ov-1-1', 2.5), isNull);
+      expect(ClipGrant.tryCreate('ov-1-1', 2)!.toMap(), grant);
+    });
+
+    test('onClipDone valid reaches the stream and answers success (P18)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final events = <ClipDone>[];
+      final sub = channel.clipDoneEvents.listen(events.add);
+      final reply = await native.emitClipDone(const {'clipToken': 'ov-1-1', 'runGeneration': 2, 'reason': 'natural'});
+      await pumpEventQueue();
+      expect(reply, isNull);
+      expect(events, hasLength(1));
+      expect(events.single.clipToken, 'ov-1-1');
+      expect(events.single.runGeneration, 2);
+      expect(events.single.reason, ClipDoneReason.natural);
+      await sub.cancel();
+    });
+
+    test('onClipDone malformed answers an error envelope and emits nothing (P19)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final events = <ClipDone>[];
+      final sub = channel.clipDoneEvents.listen(events.add);
+      await expectLater(
+        native.emitClipDone(const {'clipToken': ' ', 'runGeneration': 2, 'reason': 'natural'}),
+        throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'invalid_clip_done')),
+      );
+      await pumpEventQueue();
+      expect(events, isEmpty);
+      await sub.cancel();
+    });
+
+    test('onClipRequestSettled valid reaches the handler (P15/P16)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final seen = <ClipSettled>[];
+      channel.setClipSettledHandler((settled) async => seen.add(settled));
+      expect(await native.emitSettled(const {'requestId': 1, 'outcome': 'started'}), isNull);
+      expect(await native.emitSettled(const {'requestId': 2, 'outcome': 'fallback'}), isNull);
+      expect(seen.map((s) => s.requestId), [1, 2]);
+      expect(seen.map((s) => s.outcome), [ClipSettledOutcome.started, ClipSettledOutcome.fallback]);
+      channel.setClipSettledHandler(null);
+    });
+
+    test('onClipRequestSettled malformed answers invalid_clip_settled and calls nobody (P17)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      var calls = 0;
+      channel.setClipSettledHandler((settled) async => calls++);
+      for (final payload in <Object?>[
+        {'requestId': 1, 'outcome': 'ok'},
+        {'requestId': 0, 'outcome': 'started'},
+        {'requestId': 1},
+        {'requestId': 1, 'outcome': 'started', 'extra': 1},
+        'not a map',
+      ]) {
+        await expectLater(
+          native.emitSettled(payload),
+          throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'invalid_clip_settled')),
+        );
+      }
+      expect(calls, 0);
+      channel.setClipSettledHandler(null);
+    });
+
+    test('the three clip methods never reach the ordinary actions handler (T28)', () async {
+      final native = FakeOverlayNative()..install();
+      final channel = PetOverlayChannel();
+      final actions = <String>[];
+      channel.setActionHandler((call) async {
+        actions.add(call.method);
+        return null;
+      });
+      channel.setClipRequestHandler((request) async => const ClipReject());
+      channel.setClipSettledHandler((settled) async {});
+      final sub = channel.clipDoneEvents.listen((_) {});
+      await native.emitClipDone(const {'clipToken': 'ov-1-1', 'runGeneration': 2, 'reason': 'natural'});
+      await native.emitRequestClip(const {
+        'requestId': 1,
+        'kind': 'tapLeft',
+        'animation': 'react-left',
+        'durationMs': 2000,
+      });
+      await native.emitSettled(const {'requestId': 1, 'outcome': 'started'});
+      expect(actions, isEmpty);
+      channel.setActionHandler(null);
+      channel.setClipRequestHandler(null);
+      channel.setClipSettledHandler(null);
+      await sub.cancel();
+    });
+
+    test('a channel that never listened answers nothing (T18)', () async {
+      FakeOverlayNative.channel.setMethodCallHandler(null);
+      final native = FakeOverlayNative()..install();
+      final reply = await native.emitClipDone(const {'clipToken': 'ov-1-1', 'runGeneration': 2, 'reason': 'natural'});
+      expect(identical(reply, FakeOverlayNative.noReply), isTrue);
+    });
+  });
+
+  group('PetOverlayChannel.statusWithTimeout', () {
+    test('returns the parsed status with the six-key fields', () async {
+      final native = FakeOverlayNative(
+        statusVersion: 3,
+        windowEpoch: 1,
+        activeClipToken: 'ov-1-1',
+        clipClockRunning: true,
+        windowAttached: true,
+      )..install();
+      final status = await PetOverlayChannel().statusWithTimeout();
+      expect(status.native, isTrue);
+      expect(status.hasClipStatusFields, isTrue);
+      expect(status.statusVersion, 3);
+      expect(status.activeClipToken, 'ov-1-1');
+      expect(native.methods, ['status']);
+    });
+
+    test('timeout resolves to unavailable without throwing', () async {
+      final native = FakeOverlayNative()..install();
+      native.statusHangs = true;
+      final status = await PetOverlayChannel().statusWithTimeout(timeout: const Duration(milliseconds: 20));
+      expect(status.native, isFalse);
+      expect(status.hasClipStatusFields, isFalse);
+    });
+
+    test('PlatformException and a missing native side resolve to unavailable', () async {
+      final native = FakeOverlayNative();
+      native.statusError = PlatformException(code: 'boom');
+      native.install();
+      final failed = await PetOverlayChannel().statusWithTimeout();
+      expect(failed.native, isFalse);
+
+      removeOverlayNative();
+      final missing = await PetOverlayChannel().statusWithTimeout();
+      expect(missing.native, isFalse);
+    });
+
+    test('non-map status payloads resolve to unavailable', () async {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(FakeOverlayNative.channel, (call) async => 'not a map');
+      addTearDown(() => messenger.setMockMethodCallHandler(FakeOverlayNative.channel, null));
+      final status = await PetOverlayChannel().statusWithTimeout();
+      expect(status.native, isFalse);
+    });
+
+    test('concurrent calls share one in-flight query and the slot clears afterwards', () async {
+      final native = FakeOverlayNative(activeClipToken: 'ov-1-1', windowAttached: true);
+      native.statusCompleter = Completer<void>();
+      native.install();
+      final channel = PetOverlayChannel();
+      final first = channel.statusWithTimeout();
+      final second = channel.statusWithTimeout();
+      expect(identical(first, second), isTrue);
+      await pumpEventQueue();
+      expect(native.methods.where((m) => m == 'status').length, 1);
+      native.statusCompleter!.complete();
+      final result = await first;
+      expect(result.hasClipStatusFields, isTrue);
+
+      native.statusCompleter = null;
+      await channel.statusWithTimeout();
+      expect(native.methods.where((m) => m == 'status').length, 2);
+    });
+
+    test('the slot clears after a timeout so a later call queries again', () async {
+      final native = FakeOverlayNative()..install();
+      native.statusHangs = true;
+      final channel = PetOverlayChannel();
+      final timedOut = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 20));
+      expect(timedOut.native, isFalse);
+      native.statusHangs = false;
+      final recovered = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 200));
+      expect(recovered.native, isTrue);
     });
   });
 }
