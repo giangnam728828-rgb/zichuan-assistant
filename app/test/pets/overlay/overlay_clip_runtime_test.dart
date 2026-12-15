@@ -690,4 +690,306 @@ void main() {
       expect(second.runtime.state, isA<ProvisionalState>());
     });
   });
+
+  group('status six-key invalidation authorization', () {
+    test('complete status then missing key rejects a new request', () async {
+      final h = _Harness();
+      await h.start();
+      expect(h.runtime.statusAuthorized, isTrue);
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+      expect(h.runtime.latestStatus, isNull);
+      expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.scheduler.pendingCount, 0);
+    });
+
+    test('complete status then wrong key type rejects a new request', () async {
+      final h = _Harness();
+      await h.start();
+      h.native.statusPatch['windowAttached'] = 'yes';
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+      expect(h.runtime.latestStatus, isNull);
+      expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+
+    test('missing six-key status invalidates the cache even without provisional/active state', () async {
+      final h = _Harness();
+      await h.start();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.statusAuthorized, isTrue);
+      h.native.omitStatusKeys.add('companionRendering');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.statusAuthorized, isFalse);
+      expect(h.runtime.latestStatus, isNull);
+      // A request must perform a fresh query (the fake still omits the key) and reject.
+      expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+
+    test('missing six-key status clears an existing provisional and blocks the next request', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      expect(h.runtime.state, isA<ProvisionalState>());
+      h.native.omitStatusKeys.add('clipClockRunning');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.scheduler.pendingCount, 0);
+      expect(await h.runtime.handleRequest(h.req(2)), isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+
+    test('missing six-key status clears an existing active and blocks the next request', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.emitStatus(version: 1, token: identity.clipToken, attached: true);
+      expect(h.runtime.state, isA<ActiveState>());
+      h.native.omitStatusKeys.add('statusVersion');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(await h.runtime.handleRequest(h.req(2)), isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+
+    test('a complete status restores authorization for a new request', () async {
+      final h = _Harness();
+      await h.start();
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+
+      h.native.omitStatusKeys.clear();
+      final reply = await h.runtime.handleRequest(h.req(1));
+      expect(reply, isA<ClipGrant>());
+      expect(h.runtime.statusAuthorized, isTrue);
+      expect(h.runtime.latestStatus, isNotNull);
+      expect(h.runtime.state, isA<ProvisionalState>());
+    });
+
+    test('a newer complete status event also restores authorization', () async {
+      final h = _Harness();
+      await h.start();
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+
+      h.native.omitStatusKeys.clear();
+      await h.emitStatus(version: 1, attached: true, companion: false);
+      expect(h.runtime.statusAuthorized, isTrue);
+      expect(await h.runtime.handleRequest(h.req(1)), isA<ClipGrant>());
+    });
+
+    test('a request waiting on status fails when a six-key-invalid event arrives (race)', () async {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final gate = Completer<void>();
+      final completeStatus = {
+        'platform': 'android',
+        'enabled': true,
+        'permission': 'granted',
+        'showing': false,
+        'statusVersion': 1,
+        'windowEpoch': 0,
+        'activeClipToken': null,
+        'clipClockRunning': false,
+        'companionRendering': false,
+        'windowAttached': true,
+      };
+      messenger.setMockMethodCallHandler(FakeOverlayNative.channel, (call) async {
+        if (call.method == 'status') {
+          await gate.future;
+          return completeStatus;
+        }
+        throw MissingPluginException(call.method);
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(FakeOverlayNative.channel, null));
+
+      final channel = PetOverlayChannel();
+      final runtime = OverlayClipRuntime(
+        channel,
+        RunGenerationAuthority(),
+        packReader: () => _pack(),
+        timerScheduler: _FakeTimerScheduler(),
+      );
+      addTearDown(runtime.dispose);
+      runtime.start();
+
+      final pending = runtime.handleRequest(
+        parseClipRequest(const {'requestId': 1, 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000})
+            as ClipRequestValid,
+      );
+      await pumpEventQueue();
+
+      // Six-key-missing event arrives while both the initial query and the request wait.
+      await messenger.handlePlatformMessage(
+        FakeOverlayNative.channel.name,
+        FakeOverlayNative.channel.codec.encodeMethodCall(const MethodCall('status', {'showing': false})),
+        (_) {},
+      );
+      await pumpEventQueue();
+      gate.complete();
+
+      expect(await pending, isA<ClipReject>());
+      await runtime.initialStatusQuery;
+      expect(runtime.state, isA<NoGrantState>());
+      expect(runtime.statusAuthorized, isFalse);
+      expect(runtime.latestStatus, isNull);
+    });
+
+    test('an older query result finishing after invalidation cannot restore authorization (race)', () async {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final gate = Completer<void>();
+      final completeStatus = {
+        'platform': 'android',
+        'enabled': true,
+        'permission': 'granted',
+        'showing': false,
+        'statusVersion': 1,
+        'windowEpoch': 0,
+        'activeClipToken': null,
+        'clipClockRunning': false,
+        'companionRendering': false,
+        'windowAttached': true,
+      };
+      messenger.setMockMethodCallHandler(FakeOverlayNative.channel, (call) async {
+        if (call.method == 'status') {
+          await gate.future;
+          return completeStatus;
+        }
+        throw MissingPluginException(call.method);
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(FakeOverlayNative.channel, null));
+
+      final channel = PetOverlayChannel();
+      final runtime = OverlayClipRuntime(
+        channel,
+        RunGenerationAuthority(),
+        packReader: () => _pack(),
+        timerScheduler: _FakeTimerScheduler(),
+      );
+      addTearDown(runtime.dispose);
+      runtime.start();
+      await pumpEventQueue();
+
+      await messenger.handlePlatformMessage(
+        FakeOverlayNative.channel.name,
+        FakeOverlayNative.channel.codec.encodeMethodCall(const MethodCall('status', {'showing': false})),
+        (_) {},
+      );
+      await pumpEventQueue();
+      expect(runtime.statusAuthorized, isFalse);
+
+      gate.complete();
+      await runtime.initialStatusQuery;
+      expect(runtime.statusAuthorized, isFalse);
+      expect(runtime.latestStatus, isNull);
+
+      // A new request starts a fresh query (the old one was discarded) and
+      // may be granted only after that new complete status arrives.
+      final granted = await runtime.handleRequest(
+        parseClipRequest(const {'requestId': 1, 'kind': 'tapLeft', 'animation': 'react-left', 'durationMs': 2000})
+            as ClipRequestValid,
+      );
+      expect(granted, isA<ClipGrant>());
+      expect(runtime.statusAuthorized, isTrue);
+    });
+
+    test('same-version same-content query can re-confirm after invalidation', () async {
+      final h = _Harness();
+      await h.start();
+      final original = h.runtime.latestStatus!;
+      h.native.omitStatusKeys.add('windowEpoch');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+
+      h.native.omitStatusKeys.clear();
+      // The fake returns the same version/content snapshot for the fresh query.
+      final reply = await h.runtime.handleRequest(h.req(1));
+      expect(reply, isA<ClipGrant>());
+      expect(h.runtime.statusAuthorized, isTrue);
+      expect(h.runtime.latestStatus!.statusVersion, original.statusVersion);
+      expect(h.runtime.latestStatus, original);
+    });
+
+    test('same-version different-content query does not restore authorization', () async {
+      final h = _Harness();
+      await h.start();
+      await h.emitStatus(version: 1, attached: true);
+      expect(h.runtime.statusAuthorized, isTrue);
+
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+
+      final different = PetOverlayStatus.fromMap({
+        'platform': 'android',
+        'statusVersion': 1,
+        'windowEpoch': 0,
+        'activeClipToken': null,
+        'clipClockRunning': false,
+        'companionRendering': false,
+        'windowAttached': true,
+        'showing': true,
+      });
+      h.runtime.applyStatus(different, fromQuery: true);
+      expect(h.runtime.statusAuthorized, isFalse);
+      expect(h.runtime.latestStatus, isNull);
+      expect(h.runtime.lastDiagnostic, 'status_version_conflict');
+    });
+
+    test('a lower-version late query result cannot override an accepted higher version', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.emitStatus(version: 3, token: identity.clipToken, attached: true);
+      expect(h.runtime.lastAppliedVersion, 3);
+
+      final stale = PetOverlayStatus.fromMap({
+        'platform': 'android',
+        'statusVersion': 2,
+        'windowEpoch': 0,
+        'activeClipToken': null,
+        'clipClockRunning': false,
+        'companionRendering': false,
+        'windowAttached': true,
+        'showing': true,
+      });
+      h.runtime.applyStatus(stale, fromQuery: true);
+      expect(h.runtime.lastAppliedVersion, 3);
+      expect(h.runtime.latestStatus!.statusVersion, 3);
+      expect(h.runtime.latestStatus!.activeClipToken, identity.clipToken);
+    });
+
+    test('six-key invalidation does not break the MAX terminal saturation rule', () async {
+      final h = _Harness();
+      await h.start();
+      await h.emitStatus(version: clipCounterMax);
+      expect(h.runtime.saturated, isTrue);
+      expect(h.runtime.lastAppliedVersion, clipCounterMax);
+      final terminal = h.runtime.latestStatus!;
+
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.saturated, isTrue);
+      expect(h.runtime.lastAppliedVersion, clipCounterMax);
+      expect(h.runtime.latestStatus, terminal);
+      expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+  });
 }

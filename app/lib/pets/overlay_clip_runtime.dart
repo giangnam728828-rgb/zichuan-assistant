@@ -154,6 +154,13 @@ final class DisposedState extends OverlayClipState {
   const DisposedState();
 }
 
+class _RuntimeStatusQuery {
+  const _RuntimeStatusQuery({required this.future, required this.invalidationSerial});
+
+  final Future<PetOverlayStatus> future;
+  final int invalidationSerial;
+}
+
 class _RequestOp {
   _RequestOp({required this.serial, required this.requestId, required this.request, required this.packGeneration});
 
@@ -195,7 +202,11 @@ class OverlayClipRuntime {
   int? _lastAppliedVersion;
   int? _lastWindowEpoch;
   PetOverlayStatus? _latestStatus;
+  PetOverlayStatus? _lastAcceptedStatus;
   PetOverlayStatus? _legacyStatus;
+  bool _statusAuthorized = false;
+  int _statusInvalidationSerial = 0;
+  _RuntimeStatusQuery? _activeStatusQuery;
   String? _lastDiagnostic;
 
   int _timerSerial = 0;
@@ -216,6 +227,7 @@ class OverlayClipRuntime {
   int get packGeneration => _packGeneration;
   PetOverlayStatus? get latestStatus => _latestStatus;
   PetOverlayStatus? get legacyStatus => _legacyStatus;
+  bool get statusAuthorized => _statusAuthorized;
   String? get lastDiagnostic => _lastDiagnostic;
   int get requestSerial => _requestSerial;
   ClipTokenSequence get tokenSequence => _tokenSequence;
@@ -243,12 +255,26 @@ class OverlayClipRuntime {
 
   Future<void> _runInitialStatusQuery(int serial) async {
     try {
-      final status = await _channel.statusWithTimeout();
+      final query = _startOrJoinStatusQuery();
+      final status = await query.future;
       if (_disposed || serial != _initialQuerySerial) return;
+      if (query.invalidationSerial != _statusInvalidationSerial) return;
       if (status.native) applyStatus(status, fromQuery: true);
     } catch (_) {
       // Initial status failure leaves latestStatus null; requests retry later.
     }
+  }
+
+  _RuntimeStatusQuery _startOrJoinStatusQuery() {
+    final existing = _activeStatusQuery;
+    if (existing != null) return existing;
+    late final _RuntimeStatusQuery query;
+    final future = _channel.statusWithTimeout().whenComplete(() {
+      if (identical(_activeStatusQuery, query)) _activeStatusQuery = null;
+    });
+    query = _RuntimeStatusQuery(future: future, invalidationSerial: _statusInvalidationSerial);
+    _activeStatusQuery = query;
+    return query;
   }
 
   /// Three-way request classification (stale / new candidate / unproven)
@@ -350,10 +376,11 @@ class OverlayClipRuntime {
 
   Future<bool> _ensureStatus() async {
     final current = _latestStatus;
-    if (current != null && current.hasClipStatusFields && !_isTerminal(current)) return true;
+    if (_statusAuthorized && current != null && current.hasClipStatusFields && !_isTerminal(current)) return true;
+    final query = _startOrJoinStatusQuery();
     PetOverlayStatus result;
     try {
-      result = await _channel.statusWithTimeout().timeout(
+      result = await query.future.timeout(
         clipEnsureStatusTimeout,
         onTimeout: () => const PetOverlayStatus.unavailable(),
       );
@@ -361,9 +388,10 @@ class OverlayClipRuntime {
       result = const PetOverlayStatus.unavailable();
     }
     if (_disposed) return false;
+    if (query.invalidationSerial != _statusInvalidationSerial) return false;
     if (result.native) applyStatus(result, fromQuery: true);
     final latest = _latestStatus;
-    return latest != null && latest.hasClipStatusFields && !_isTerminal(latest);
+    return _statusAuthorized && latest != null && latest.hasClipStatusFields && !_isTerminal(latest);
   }
 
   bool _matchesPack(PetPack pack, ClipRequestValid request) {
@@ -471,20 +499,23 @@ class OverlayClipRuntime {
   /// Applies a parsed status snapshot (event or query result).
   void applyStatus(PetOverlayStatus status, {bool fromQuery = false}) {
     if (_disposed) return;
+    if (_saturated) return;
     if (!status.hasClipStatusFields) {
       _legacyStatus = status;
-      if (_state is ProvisionalState || _state is ActiveState || _state is ReconciliationState) {
-        _clearStateAndTimers();
-        _lastDiagnostic = 'status_fields_missing';
-      }
+      _statusAuthorized = false;
+      _latestStatus = null;
+      _statusInvalidationSerial++;
+      _currentOp = null;
+      _clearStateAndTimers();
+      _lastDiagnostic = 'status_fields_missing';
       return;
     }
-    if (_saturated) return;
     if (_isTerminal(status)) {
       _saturated = true;
       _lastAppliedVersion = clipCounterMax;
       _lastWindowEpoch = status.windowEpoch;
       _latestStatus = status;
+      _lastAcceptedStatus = status;
       _currentOp = null;
       _clearStateAndTimers();
       _lastDiagnostic = status.statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated';
@@ -494,8 +525,19 @@ class OverlayClipRuntime {
     if (applied != null) {
       if (status.statusVersion < applied) return;
       if (status.statusVersion == applied) {
-        if (_latestStatus == status) return; // idempotent duplicate
-        _lastDiagnostic = 'status_version_conflict';
+        final sameContent = _lastAcceptedStatus == status;
+        if (!sameContent) {
+          _lastDiagnostic = 'status_version_conflict';
+          return;
+        }
+        if (_statusAuthorized && _latestStatus == status) return; // idempotent duplicate
+        if (fromQuery && !_statusAuthorized) {
+          // A fresh query (started after the last invalidation) re-confirms
+          // the complete snapshot at the same version.
+          _latestStatus = status;
+          _statusAuthorized = true;
+          _lastDiagnostic = 'status_reconfirmed';
+        }
         return;
       }
     }
@@ -513,6 +555,8 @@ class OverlayClipRuntime {
     _lastAppliedVersion = status.statusVersion;
     _lastWindowEpoch = status.windowEpoch;
     _latestStatus = status;
+    _lastAcceptedStatus = status;
+    _statusAuthorized = true;
 
     if (!status.windowAttached) {
       _clearStateAndTimers();
@@ -636,7 +680,10 @@ class OverlayClipRuntime {
     _currentOp = null;
     _state = const DisposedState();
     _latestStatus = null;
+    _lastAcceptedStatus = null;
     _legacyStatus = null;
+    _statusAuthorized = false;
+    _activeStatusQuery = null;
     final statusSub = _statusSubscription;
     _statusSubscription = null;
     final doneSub = _doneSubscription;
