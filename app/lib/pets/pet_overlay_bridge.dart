@@ -9,6 +9,7 @@ import '../companion/companion_float.dart';
 import '../state/live_activity_state.dart';
 import '../ui/common/app_dialog.dart';
 import 'overlay_channel.dart';
+import 'overlay_clip_binding.dart';
 import 'pet_overlay_actions.dart';
 import 'pet_signals.dart';
 import 'pet_state.dart';
@@ -78,6 +79,7 @@ class _PetOverlayBridgeState extends ConsumerState<PetOverlayBridge> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(overlayClipBindingProvider);
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
     return const SizedBox.shrink();
   }
