@@ -398,29 +398,36 @@ class PetOverlayChannel {
 
   Future<PetOverlayStatus> status() => _call('status');
 
-  /// Explicit status query with a timeout and a single in-flight slot: callers
-  /// arriving while a query is pending share the same future. Timeout and
-  /// failures resolve to [PetOverlayStatus.unavailable] without throwing.
+  /// Explicit status query with a timeout and a single in-flight slot.
+  ///
+  /// The slot tracks whether the underlying native query is still running,
+  /// not whether any particular caller is still waiting: each caller gets its
+  /// own `.timeout()` wrapper and a caller timeout resolves to
+  /// [PetOverlayStatus.unavailable] without releasing the slot. Only when the
+  /// underlying request settles (success or failure) is the slot cleared.
   Future<PetOverlayStatus> statusWithTimeout({Duration timeout = statusQueryTimeout}) {
-    final inFlight = _statusQuery;
-    if (inFlight != null) return inFlight;
-    late final Future<PetOverlayStatus> future;
-    future = _statusWithTimeout(timeout).whenComplete(() {
-      if (identical(_statusQuery, future)) _statusQuery = null;
-    });
-    _statusQuery = future;
-    return future;
+    final request = _statusQuery ?? _startStatusQuery();
+    return request.timeout(timeout, onTimeout: () => const PetOverlayStatus.unavailable());
   }
 
-  Future<PetOverlayStatus> _statusWithTimeout(Duration timeout) async {
+  Future<PetOverlayStatus> _startStatusQuery() {
+    late final Future<PetOverlayStatus> request;
+    request = _queryStatus().whenComplete(() {
+      if (identical(_statusQuery, request)) {
+        _statusQuery = null;
+      }
+    });
+    _statusQuery = request;
+    return request;
+  }
+
+  Future<PetOverlayStatus> _queryStatus() async {
     try {
-      final raw = await channel.invokeMethod<Object?>('status').timeout(timeout);
+      final raw = await channel.invokeMethod<Object?>('status');
       return raw is Map ? PetOverlayStatus.fromMap(raw) : const PetOverlayStatus.unavailable();
     } on MissingPluginException {
       return const PetOverlayStatus.unavailable();
     } on PlatformException {
-      return const PetOverlayStatus.unavailable();
-    } on TimeoutException {
       return const PetOverlayStatus.unavailable();
     } catch (_) {
       return const PetOverlayStatus.unavailable();

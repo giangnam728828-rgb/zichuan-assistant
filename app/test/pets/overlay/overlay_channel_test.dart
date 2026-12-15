@@ -723,7 +723,24 @@ void main() {
       expect(native.methods, ['status']);
     });
 
-    test('timeout resolves to unavailable without throwing', () async {
+    test('default timeout is 500ms and resolves to unavailable without throwing', () async {
+      final native = FakeOverlayNative()..install();
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
+      final channel = PetOverlayChannel();
+      expect(statusQueryTimeout, const Duration(milliseconds: 500));
+      final watch = Stopwatch()..start();
+      final status = await channel.statusWithTimeout();
+      watch.stop();
+      expect(status.native, isFalse);
+      expect(status.hasClipStatusFields, isFalse);
+      expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(400));
+      expect(watch.elapsedMilliseconds, lessThan(2000));
+      gate.complete();
+      await pumpEventQueue();
+    });
+
+    test('custom timeout resolves to unavailable without throwing', () async {
       final native = FakeOverlayNative()..install();
       native.statusHangs = true;
       final status = await PetOverlayChannel().statusWithTimeout(timeout: const Duration(milliseconds: 20));
@@ -751,34 +768,187 @@ void main() {
       expect(status.native, isFalse);
     });
 
-    test('concurrent calls share one in-flight query and the slot clears afterwards', () async {
+    test('R1: a caller timeout keeps the underlying request in the slot', () async {
       final native = FakeOverlayNative(activeClipToken: 'ov-1-1', windowAttached: true);
-      native.statusCompleter = Completer<void>();
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
       native.install();
       final channel = PetOverlayChannel();
+
+      final first = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 20));
+      expect(first.native, isFalse);
+
+      final second = channel.statusWithTimeout(timeout: const Duration(seconds: 5));
+      await pumpEventQueue();
+      final statusCalls = native.methods.where((m) => m == 'status').length;
+
+      gate.complete();
+      final result = await second;
+      expect(result.hasClipStatusFields, isTrue);
+      expect(statusCalls, 1, reason: 'the timed-out caller must not release the in-flight slot');
+    });
+
+    test('R2: after the underlying request finishes a new query starts', () async {
+      final native = FakeOverlayNative(statusVersion: 1, activeClipToken: 'ov-1-1', windowAttached: true);
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
+      native.install();
+      final channel = PetOverlayChannel();
+
       final first = channel.statusWithTimeout();
-      final second = channel.statusWithTimeout();
-      expect(identical(first, second), isTrue);
       await pumpEventQueue();
       expect(native.methods.where((m) => m == 'status').length, 1);
-      native.statusCompleter!.complete();
-      final result = await first;
-      expect(result.hasClipStatusFields, isTrue);
+      gate.complete();
+      final firstStatus = await first;
+      expect(firstStatus.statusVersion, 1);
 
       native.statusCompleter = null;
-      await channel.statusWithTimeout();
+      native.statusVersion = 2;
+      final second = await channel.statusWithTimeout();
+      expect(second.statusVersion, 2);
       expect(native.methods.where((m) => m == 'status').length, 2);
     });
 
-    test('the slot clears after a timeout so a later call queries again', () async {
+    test('R3: concurrent callers share one native request and all receive the result', () async {
+      final native = FakeOverlayNative(statusVersion: 4, activeClipToken: 'ov-1-1', windowAttached: true);
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
+      native.install();
+      final channel = PetOverlayChannel();
+
+      final first = channel.statusWithTimeout(timeout: const Duration(seconds: 5));
+      final second = channel.statusWithTimeout(timeout: const Duration(seconds: 5));
+      final third = channel.statusWithTimeout(timeout: const Duration(seconds: 5));
+      await pumpEventQueue();
+      expect(native.methods.where((m) => m == 'status').length, 1);
+
+      gate.complete();
+      final results = await Future.wait([first, second, third]);
+      expect(results.every((s) => s.hasClipStatusFields && s.statusVersion == 4), isTrue);
+      expect(native.methods.where((m) => m == 'status').length, 1);
+    });
+
+    test('R4: an underlying PlatformException releases the slot', () async {
+      final native = FakeOverlayNative(statusVersion: 1, windowAttached: true);
+      native.statusError = PlatformException(code: 'boom');
+      native.install();
+      final channel = PetOverlayChannel();
+
+      final failed = await channel.statusWithTimeout();
+      expect(failed.native, isFalse);
+      expect(native.methods.where((m) => m == 'status').length, 1);
+
+      native.statusError = null;
+      final recovered = await channel.statusWithTimeout();
+      expect(recovered.hasClipStatusFields, isTrue);
+      expect(native.methods.where((m) => m == 'status').length, 2);
+    });
+
+    test('R4: a missing native side and non-map results settle and release the slot', () async {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var calls = 0;
+      messenger.setMockMethodCallHandler(FakeOverlayNative.channel, (call) async {
+        calls++;
+        if (calls == 1) throw MissingPluginException(call.method);
+        if (calls == 2) return 'not a map';
+        return {
+          'platform': 'android',
+          'enabled': true,
+          'permission': 'granted',
+          'statusVersion': 1,
+          'windowEpoch': 0,
+          'activeClipToken': null,
+          'clipClockRunning': false,
+          'companionRendering': false,
+          'windowAttached': true,
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(FakeOverlayNative.channel, null));
+      final channel = PetOverlayChannel();
+
+      expect((await channel.statusWithTimeout()).native, isFalse);
+      expect((await channel.statusWithTimeout()).native, isFalse);
+      final recovered = await channel.statusWithTimeout();
+      expect(recovered.hasClipStatusFields, isTrue);
+      expect(calls, 3);
+    });
+
+    test('R5: a late underlying result does not pollute a later query', () async {
+      final native = FakeOverlayNative(statusVersion: 1, activeClipToken: 'ov-1-1', windowAttached: true);
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
+      native.install();
+      final channel = PetOverlayChannel();
+
+      final timedOut = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 20));
+      expect(timedOut.native, isFalse);
+      expect(native.methods.where((m) => m == 'status').length, 1);
+
+      gate.complete();
+      await pumpEventQueue();
+      native.statusCompleter = null;
+      native.statusVersion = 2;
+      final fresh = await channel.statusWithTimeout();
+      expect(fresh.statusVersion, 2);
+      expect(timedOut.native, isFalse);
+      expect(native.methods.where((m) => m == 'status').length, 2);
+    });
+
+    test('R6: repeated caller timeouts keep one request; completing it allows recovery', () async {
+      final native = FakeOverlayNative(statusVersion: 5, activeClipToken: 'ov-1-1', windowAttached: true);
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
+      native.install();
+      final channel = PetOverlayChannel();
+
+      for (var i = 0; i < 3; i++) {
+        final status = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 15));
+        expect(status.native, isFalse);
+      }
+      expect(native.methods.where((m) => m == 'status').length, 1);
+
+      gate.complete();
+      await pumpEventQueue();
+      native.statusCompleter = null;
+      final recovered = await channel.statusWithTimeout();
+      expect(recovered.statusVersion, 5);
+      expect(native.methods.where((m) => m == 'status').length, 2);
+    });
+
+    test('R7: callers have independent deadlines on one shared request', () async {
+      final native = FakeOverlayNative(statusVersion: 6, activeClipToken: 'ov-1-1', windowAttached: true);
+      final gate = Completer<void>();
+      native.statusCompleter = gate;
+      native.install();
+      final channel = PetOverlayChannel();
+
+      final short = channel.statusWithTimeout(timeout: const Duration(milliseconds: 20));
+      final long = channel.statusWithTimeout(timeout: const Duration(seconds: 5));
+      final shortStatus = await short;
+      expect(shortStatus.native, isFalse);
+      expect(native.methods.where((m) => m == 'status').length, 1);
+
+      gate.complete();
+      final longStatus = await long;
+      expect(longStatus.hasClipStatusFields, isTrue);
+      expect(longStatus.statusVersion, 6);
+      expect(native.methods.where((m) => m == 'status').length, 1);
+    });
+
+    test('R8: a permanently hanging request stays shared across timed-out callers', () async {
       final native = FakeOverlayNative()..install();
       native.statusHangs = true;
       final channel = PetOverlayChannel();
-      final timedOut = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 20));
-      expect(timedOut.native, isFalse);
-      native.statusHangs = false;
-      final recovered = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 200));
-      expect(recovered.native, isTrue);
+
+      for (var i = 0; i < 3; i++) {
+        final status = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 15));
+        expect(status.native, isFalse);
+      }
+      expect(native.methods.where((m) => m == 'status').length, 1);
+
+      final later = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 15));
+      expect(later.native, isFalse);
+      expect(native.methods.where((m) => m == 'status').length, 1);
     });
   });
 }
