@@ -123,11 +123,13 @@
 
 **对应风险：** R02、R28、R29、R30、R31、R32、R33、R34
 
-**裁决（与 `DESKTOP_PET_E3_CLIP_LIFECYCLE_DESIGN.md` v3-final 一致）：**
+**裁决（历史 v3-final；S8 状态修订见下）：**
 
 - **B1-a**：只建立机制，token 可空，本轮不新增生产调用事件。
 - **B2-a**：本轮只做原生阶段 1–3；Dart 阶段 4 挂起。
 - **B3**：无身份旧路径完全保持原有时序。
+
+**S8 状态修订（2026-12-16，`feat/pet-integration-prep`）：** 上述 B2-a“Dart 阶段挂起/不存在”已被后续阶段取代：S3 建立 `clip_identity.dart`/`run_generation.dart`；S4 建立 `clip_done.dart`/`clip_protocol.dart` 与严格六键 status 解析；S5 建立 `OverlayClipRuntime`/`overlay_clip_binding.dart`/`pet_overlay_bridge.dart`；S6 建立 Native `ClipRequestBroker`、typed `requestClip` 与 `onClipRequestSettled`；S7 加入 `windowEpoch` 与 Companion 接管保护；S8 补齐 Native 六键状态快照（`NativeStatusSnapshot.kt`、`activeClipToken`/`clipClockRunning` 来自真实 `PetPlayer`、`windowEpoch` 来自 S7）并修复此前缺六键导致 Dart fail-closed、真实 `requestClip` 只能 tokenless fallback 的阻塞。自动化含 Kotlin 状态/时钟/接线测试、Dart 严格解析与 runtime 授权回归，以及共享 `app/test/fixtures/native_status_sample.json`。仍未接入新 `PetPresentationController`/Presentation/Renderer；真机、双 Engine、Companion WebView、Android instrumentation 未验证；E3 全链路、Phase 2/4 不得宣布完成。
 
 **任务（E3-Native，本轮实施）：**
 
@@ -165,7 +167,7 @@
 - 事件字段严格符合冻结协议（三键、正整数、仅 natural/cancelled）；旧 Producer 无法向新 Engine 发送。
 - JVM 证据：Channel 发送层与 Producer 所有权测试通过；Plugin attach/detach 双 Engine、真实手势、Choreographer/WindowManager 生命周期属于设备级补证，未完成时保持未通过状态。
 - 测试基线（2026-12-14 收尾）：Kotlin pet 26 类 283 tests；Dart `test/pets` 442 passed；`flutter analyze` 0 errors / 38 warnings / 1395 infos。
-- E3-Native 保持“有条件通过”；不宣布 E3 全链路完成；D11–D15 / X9–X12 明确标记未实施。
+- E3-Native 保持“有条件通过”；不宣布 E3 全链路完成；D11–D15 / X9–X12 的历史“未实施”状态已由 S3–S8 自动化覆盖（真机未验证）；S8 六键状态/时钟与 Native→Dart 授权自动化通过，但设备级与真机验收仍未完成。
 
 ---
 

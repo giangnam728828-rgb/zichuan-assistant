@@ -19,6 +19,8 @@
 
 **方案性质：** 完整实施计划，不代表已经执行任何代码修改。
 
+**S8 现状修订（2026-12-16）：** 本文档中的基线/“clipToken 未进入播放器、Dart 未接线”等描述属于历史审计时点。当前工作分支 `feat/pet-integration-prep` 已在 S3–S8 实现并接线：Dart `clip_identity.dart` / `run_generation.dart` / `clip_done.dart` / `clip_protocol.dart` / `overlay_channel.dart` / `overlay_clip_runtime.dart` / `overlay_clip_binding.dart` / `pet_overlay_bridge.dart`，Native `ClipRequestBroker.kt` / `PetOverlayPlugin.kt` / typed `requestClip` / `onClipRequestSettled` / `WindowEpoch` / `NativeStatusSnapshot.kt` / 六键 status 与 tokenized 时钟。S8 修复了 Native 缺六键导致 Dart fail-closed 授权阻塞的真实生产缺口。仍未接入新 `PetPresentationController`/新 Presentation/Renderer；真机、双 Engine、Companion WebView、Android instrumentation 未验证。**不得据此宣布 Phase 0/1、Phase 2/4 或 E3 全链路完成。**
+
 ---
 
 # 0. 总目标和现状判断
@@ -57,17 +59,17 @@
 - 新旧位置迁移的基础实现。
 - 对应的单元测试。
 
-但以下内容没有形成真正的生产闭环：
+历史审计时点（S1/S8 前）尚未形成生产闭环的部分：
 
-- Flutter PetStage 仍然通过旧 PetState、PetPack.animFor() 和 PetSprite 绘制。
+- Flutter PetStage 仍然通过旧 PetState、PetPack.animFor() 和 PetSprite 绘制（新 Renderer 仍未接入）。
 - Android PetOverlay.retarget() 仍然通过旧 state/tier 和 PetAnimation 选择动画。
 - 新 layout 没有真正控制两个宿主的绘制画布、anchor 和 hitBox。
-- clipToken 没有进入播放器实例及完成/取消回调。
-- runGeneration 没有参与播放器的过期回调判断。
+- 历史：clipToken 曾未进入播放器实例及完成/取消回调；S6–S8 已接入 `ActiveClip`、Broker、Dart `OverlayClipRuntime` 与六键状态，但真机未验证。
+- 历史：runGeneration 曾未参与过期回调判断；S3/S5 已实现 `RunGenerationAuthority` 并对接。
 - mood 尚未成为 Android 端完整的展示输入。
 - 自由位置已经接入角色窗口，但气泡、问一句和菜单仍残留 dock.side 方向依赖。
 
-因此，不得将 P1–P7 的模型、解析器或 CI 成功描述为新桌宠已经完成。
+因此，不得将 P1–P7 的模型、解析器或 CI 成功描述为新桌宠已经完成；S8 只关闭 Native 六键状态与 tokenized 时钟/授权阻塞的自动化缺口，不关闭真机与新展示层。
 
 ---
 

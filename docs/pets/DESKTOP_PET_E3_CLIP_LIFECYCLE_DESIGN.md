@@ -2,16 +2,18 @@
 
 **状态：** **v3-final / 已冻结**（2026-12-13）。协议与边界以本文为准，实施期间不得再引入第二套协议。
 **收尾修订：** 2026-12-14（R1–R6）：同步七条件校验、20 次总尝试口径、base 帧重试/恢复、SheetRequestGate、DragReactionSequence、ClipChannelSender 与测试基线；**协议不变**。
+**S8 状态修订：** 2026-12-16（`feat/pet-integration-prep`）：Dart Stage4（S3–S8）已实现并接入，Native `requestClip` / Broker / `OverlayClipRuntime` 真实链路已建立；S8 补齐 Native 六键 status 快照与 tokenized 时钟语义。**E3 全链路仍未关闭**：真机/设备级验证未完成，新 Presentation/Renderer 未接入。
 **范围：** `PetPlayer`（`FrameClock.kt`）、`PetOverlay` 帧循环、`PetOverlayPlugin` 反向通道、纯 Kotlin 协调器与事件转发组件。
 **依据：** `DESKTOP_PET_ENGINEERING_SCOPE.md` §E3；06 号方案 §5.3；E3 实施前定向证据审计（2026-12-13）。
 **禁令：** 不把 600 ms 定时器改名或包装成"播放结束"。结束必须由实际播放生命周期产生。
 
-> **交付范围拆分（全文有效）**
+> **交付范围拆分（历史裁决 + S8 现状修订）**
 >
-> - **E3-Native**：本轮实施。阶段 1–3，建立播放器身份、末帧确认、宿主协调与事件转发机制。
-> - **E3-Dart**：本轮**挂起**。当前批准基线不存在 `PetPresentationController` / `ClipTokenSequence` / `runGeneration` / `presentationRevision`，不得自行创造临时状态机补齐。
+> - **E3-Native**：阶段 1–3 已完成（播放器身份、末帧确认、协调器、事件转发）；S6–S8 继续接入 Native Broker、`requestClip`、`onClipRequestSettled`、windowEpoch 与六键 status 快照。
+> - **E3-Dart（S3–S8）**：历史裁决中的“阶段 4 挂起、相关符号不存在”已过期。当前工作分支 `feat/pet-integration-prep` 已存在并接线：`clip_identity.dart`、`run_generation.dart`、`clip_done.dart`、`clip_protocol.dart`、`overlay_channel.dart`、`overlay_clip_runtime.dart`、`overlay_clip_binding.dart`、`pet_overlay_bridge.dart`。
+> - **仍未接入**：新 `PetPresentationController` / 新 Presentation 状态机 / 新 Renderer 仍不在当前基线；Dart Overlay Clip 运行时只负责授权与现有 overlay 生命周期，不等于新展示层完成。
 >
-> **E3-Native 完成 ≠ E3 全链路完成。** 全链路闭环必须等 E3-Dart 恢复并验收。
+> **E3-Native 完成 ≠ E3 全链路完成。** 真机/双 Engine/真实 Companion 与 Android instrumentation 未验证前，不得宣布 E3 全链路或 Phase 2/4 完成。
 
 ---
 
@@ -20,7 +22,7 @@
 | 编号 | 裁决 | 含义 |
 |---|---|---|
 | **B1-a** | 只建立机制，token 可空 | 原生不生成 token；本轮不新增任何生产调用的事件 |
-| **B2-a** | 原生阶段 1–3 先做，Dart 阶段 4 挂起 | 原生可独立验收，Dart 等待正式展示层进入批准基线 |
+| **B2-a** | 原生阶段 1–3 先做（历史裁决）；S3–S8 已补 Dart Clip 运行时并按阶段验收 | 原“Dart 阶段挂起”已被后续 S3–S8 实施取代；新 Presentation/Renderer 仍未接入 |
 | **B3** | 无 token 的旧路径完全保持原有时序 | 以"是否存在有效 ActiveClip"分流，不以 `visual` 是否存在分流 |
 
 本轮**不是** P1–P7 整体移植，**不是**新桌宠视觉接线，**不修改** 06 号方案的阶段顺序。
@@ -196,6 +198,11 @@ fun confirmShown(clip: ActiveClip, anim: PetAnimation, index: Int): ClipEnd?
 
 无身份旧路径**不改变**当前 still 行为（包括"到点后清除"）。
 
+**S8 时钟修订（2026-12-16）：** `PetPlayer` 新增 `updateClock(stillNow, now)`：
+- `PetOverlay.stopLoop()` 在停止回调时以单调时钟冻结 tokenized reaction；`startLoop()`/`tick()` 恢复或按 `animationsOn()` 更新，`still` 期间重复更新不重复冻结，退出后 elapsed 不跳跃；
+- `activeClipToken` 来自 `Player` 当前 reaction 的真实 `ActiveClip`（pending 末帧期间仍保留，确认/取消/替换后清空）；
+- `clipClockRunning` 仅在 tokenized one-shot 正常推进时 true；still/暂停、到达总时长、pending 等待确认、已结束或取消均为 false；tokenless 与无 token 永远 false。
+
 ---
 
 ## 7. 宿主协调器（`ClipFrameCoordinator`）
@@ -346,19 +353,19 @@ fun onClipDone(event: Map<String, Any?>)
 - 发送职责在 `ClipChannelSender`：`success → SENT`、`error → ERROR`、`notImplemented → NOT_IMPLEMENTED`、异常 → `ERROR` + 诊断；不自动重试、不重复发送；
 - `ClipEventForwarder` 负责校验与 Producer 所有权；`PetOverlayPlugin` 只做装配；
 - JVM 测试用真实 `MethodChannel`/`StandardMethodCodec` + 假 `BinaryMessenger` 验证方法名与三键 payload；
-- `invokeMethod` 的 success 只证明**发送调用成功**，不证明 Dart 已消费；Dart 阶段 4 仍挂起；
+- `invokeMethod` 的 success 只证明**发送调用成功**，不证明 Dart 已消费；S3–S8 的 Dart Clip 运行时已接收 `onClipDone`/`onClipRequestSettled`，但真实 Engine attach/detach 与设备级验证仍未完成；
 - Plugin attach/detach 的真实 Engine 集成测试属于设备级补证，未完成时不得写成通过。
 
-### 8.6 当前生产行为
+### 8.6 当前生产行为（S8 修订）
 
-当前所有生产调用都不传 `ActiveClip`，因此阶段 3 完成后：
+旧描述“当前所有生产调用都不传 `ActiveClip`、生产中不会新增 `onClipDone`”已过期，仅代表阶段 1–3 历史基线。当前 `feat/pet-integration-prep` 的真实接线为：
 
-- 插件具备事件转发接口；
-- 原生测试可用带身份的模拟实例验证；
-- 真实生产中**不会新增** `onClipDone` 事件；
-- 没有新的用户可见动画行为。
+- 点击桌宠 → `PetOverlay.onPoke()` → `ClipRequestBroker.begin()` → `requestClip` 四键 → Dart `OverlayClipRuntime.handleRequest()`；
+- Dart 需要完整六键 status（`statusVersion` / `windowEpoch` / `activeClipToken` / `clipClockRunning` / `companionRendering` / `windowAttached`）且窗口附着、非 Companion、未饱和才能 Grant；Grant 后 Native 用同一 `ActiveClip` 播放 tokenized 动画，序列开始/结束分别走 `onClipRequestSettled` / `onClipDone`；
+- 拒绝、异常或 150ms 超时走 tokenless fallback；旧 Package tokenless 路径保持原时序；
+- S8 之前 Native `status()` 缺 `statusVersion`/`windowEpoch`/`activeClipToken`/`clipClockRunning`，且 `companionRendering` 仅在配置 Companion endpoint 时输出，导致 Dart 严格解析必然 fail-closed → Native 只能收到 Reject 并走 tokenless fallback。S8 通过 `NativeStatusSnapshot` + 真实 Player 身份/时钟 + 无条件六键输出修复该真实授权阻塞，并以 Kotlin/Dart 同文件 fixture 与自动化测试验证。
 
-这是有意的兼容策略（B1-a），不是漏接线。
+仍属设计内/未完成边界：Dart 六键校验不降低；新 Presentation/Renderer 未接入；真机、双 Engine、Companion WebView、Android instrumentation 验证未完成；不得据此宣布 Phase 2/4 或 E3 全链路完成。
 
 ---
 
@@ -366,8 +373,8 @@ fun onClipDone(event: Map<String, Any?>)
 
 | 包类型 | `react` 身份 | `frame().pending` | 结束事件 |
 |---|---|---|---|
-| 旧包 / 当前生产 | `null` | 永远 `null` | 永远不产生 |
-| 未来带身份的调用 | `ActiveClip` | 末帧非空 | 确认后一次 |
+| 旧包 / tokenless 路径 | `null` | 永远 `null` | 永远不产生 |
+| tokenized 路径（S6–S8 接线） | `ActiveClip` | 末帧非空 | 确认后一次 |
 
 - 分流条件是**有效身份**，不是 `visual` 字段是否存在；
 - 旧包 `reaction` 到点后**同一次 `frame()` 返回 primary**，行为与今天完全一致；
@@ -446,7 +453,7 @@ fun onClipDone(event: Map<String, Any?>)
 | N37 | sheet 回调与定时重试竞争 | 不重复安排调度 |
 | N38 | base 动画切换 | 重新计数，不继承上一动画失败计数 |
 
-### 11.3 Dart（阶段 4，挂起，本轮不实施）
+### 11.3 Dart（阶段 4；S3–S8 已实施自动化，真机未验证）
 
 | # | 场景 |
 |---|---|
@@ -456,7 +463,7 @@ fun onClipDone(event: Map<String, Any?>)
 | D14 | NATURAL 只清理视觉字段，`PetState` 引用不变 |
 | D15 | TIMEOUT 只清理视觉字段，不发 MethodChannel 事件 |
 
-### 11.4 跨端（阶段 4，挂起）
+### 11.4 跨端（阶段 4；Native/Dart 自动化已覆盖，真机/S11 未完成）
 
 | # | 场景 |
 |---|---|
@@ -469,15 +476,15 @@ fun onClipDone(event: Map<String, Any?>)
 
 ## 12. 验收状态口径
 
-| 范围 | 内容 | 本轮状态 |
+| 范围 | 内容 | 当前状态（2026-12-16） |
 |---|---|---|
-| **E3-Native** | 阶段 1 播放器身份与生命周期；阶段 2 协调器与末帧确认；阶段 3 插件事件转发 | **有条件通过（R1–R5 自动化整改完成；设备级/Plugin 集成与真实手势待补证）** |
-| **E3-Dart** | 阶段 4 `onClipDone` 接收、身份校验、视觉清理、TIMEOUT 兜底 | **挂起，未实施** |
-| **E3 全链路** | 原生 → Dart 端到端闭环 | **未关闭** |
+| **E3-Native** | 阶段 1 播放器身份与生命周期；阶段 2 协调器与末帧确认；阶段 3 插件事件转发；S6 Broker/typed channel；S7 windowEpoch/Companion 接管；S8 六键状态与时钟 | **自动化通过（Kotlin JVM 含 S8 新增；设备级/Plugin 双 Engine/真实手势/Companion WebView 未验证）** |
+| **E3-Dart（S3–S8）** | ClipIdentity/RunGeneration、ClipDone/ClipProtocol、OverlayClipRuntime/Binding、六键严格授权 | **自动化通过（Dart Pet 测试与 Analyze；真机未验证）；新 Presentation/Renderer 未接入** |
+| **E3 全链路** | 原生 → Dart 端到端闭环 | **未关闭（缺 S11 真机/设备级验收；不得宣布完成）** |
 
 阶段 3 完成后的正确表述：
 
-> 原生生命周期机制已建立并可测试；生产调用尚未携带身份，Dart 接收端尚未接入，桌宠动画展示功能没有正式接线。
+> （历史表述，已被 S3–S8 取代）阶段 3 完成时生产调用尚未携带身份、Dart 接收端尚未接入；S8 起 Native requestClip / Dart OverlayClipRuntime / tokenized 播放与六键状态已真实接线并通过自动化验证，但新 Presentation/Renderer 与真机验收仍未完成。
 
 收尾整改（R1–R6）后的正确表述：
 

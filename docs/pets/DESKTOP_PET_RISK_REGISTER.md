@@ -1,13 +1,13 @@
 # 桌宠模块风险登记表
 
-**版本：** v5（R01–R34）
-**日期：** 2026-12-14
+**版本：** v6（R01–R35）
+**日期：** 2026-12-16
 **适用基线：** `ui-chuan-shui@98fe46b8` + `feat/pet-p1-p7@1988ab5b`
 **编号规则：** 按 06 号方案 §10 保留 R01–R26 原始编号，新增 R27；E3 实施前审计新增 R28–R31；E3 Native 收尾审计新增 R32–R34；**不采用** 05 号报告的重编号。
 
 > **条文说明：** R01–R26 的编号与主题按 06 号方案 §10 映射表对齐；条文表述为本次基于代码实测重建。若与 03 号 `DESKTOP_PET_RISK_REGISTER.md` 原文措辞不一致，以 03 号原文为准，编号以本表为准。
 
-> **状态口径：** 写清设计 ≠ 风险解除。本表"已解除"必须同时具备：代码证据 + 自动化测试证据 + （必要的）真机证据 + commit SHA + 测试记录。当前 **已解除 = 0 条**。
+> **状态口径：** 写清设计 ≠ 风险解除。本表"已解除"必须同时具备：代码证据 + 自动化测试证据 + （必要的）真机证据 + commit SHA + 测试记录。当前 **已解除 = 0 条**。S8 的自动化证据不能替代真机/设备级验收。
 
 ---
 
@@ -49,7 +49,7 @@
 - **证据：**
   - `ClipTokenSequence.next()` 与 `ClipTokenSequence.accepts()` 已实现并有单测。
   - `pet_presentation_controller.dart` 的 `endTap(String token)` 已定义，但**唯一调用者是内部 600 ms `_tapTimer`**，不是真实播放结束通知。
-  - Kotlin `PetPlayer`（在 `FrameClock.kt`）**无 token 参数**。
+  - 历史：Kotlin `PetPlayer` 曾无 token 参数；S6–S8 已接入 `ActiveClip`、Broker、`requestClip`/`onClipRequestSettled`/`onClipDone` 与 Dart `OverlayClipRuntime`（真机未验证，风险未解除）。
 - **解决方案：**
   1. Kotlin `PetPlayer.react()` 增加可选 `ActiveClip(clipToken, runGeneration)`；**`setState()` 不增加 token**（主状态不产生结束事件）。
   2. tokenized one-shot 末帧进入 pending，宿主确认显示后经 `dsh/pet_overlay` 回传 `onClipDone {clipToken, runGeneration, reason}`。
@@ -451,15 +451,18 @@
 
 ---
 
-## R31｜E3-Dart 未接入导致全链路未闭环
+## R31｜E3 全链路未闭环（Dart Clip 运行时已接入，真机与展示层未完成）
 
 - **严重程度：** 高
 - **阶段：** Phase 2/4
-- **风险内容：** 当前基线无 `PetPresentationController` / `ClipTokenSequence` / `runGeneration`；原生机制完成后若被表述为"已闭环"，会掩盖 Dart 接收端缺失。
-- **当前状态：** **未解除（阶段 4 挂起）**
-- **证据：** 基线 `app/lib/pets/` 无上述符号；`overlay_channel.dart` 无 `onClipDone` 分支。
-- **解决方案：** 阶段 4 恢复时必须：唯一 token 生产者、权威 runGeneration、复用正式快照通道、不 cherry-pick 整个 `feat/pet-p1-p7`、不新建第二套播放命令、专用事件 Stream、不修改 `PetState`。
-- **验收方法：** D11–D15、X9–X12 通过前不得宣布 E3 全链路完成。
+- **风险内容：** 若把 Native/Dart 自动化通过表述为 E3 全链路或 Phase 2/4 完成，会掩盖真机验证与新展示层缺失。
+- **当前状态：** **部分缓解，未解除**（S3–S8 已实现并接线；真机/S11、新 Presentation/Renderer 未完成）
+- **证据（2026-12-16，`feat/pet-integration-prep`）：**
+  - 已存在并接线：`clip_identity.dart`、`run_generation.dart`、`clip_done.dart`、`clip_protocol.dart`、`overlay_channel.dart`、`overlay_clip_runtime.dart`、`overlay_clip_binding.dart`、`pet_overlay_bridge.dart`；Native `ClipRequestBroker.kt`、`PetOverlayPlugin.kt`、`PetOverlay.kt`、`NativeStatusSnapshot.kt`。
+  - 仍不存在/未接入：`PetPresentationController`、新 Presentation 状态机与新 Renderer；`app/lib/pets/` 无 `*presentation*` 文件。
+  - 真机、双 Engine attach/detach、Companion WebView、Android instrumentation 均未执行。
+- **解决方案：** 保持唯一 token 生产者（Dart）、权威 runGeneration、专用事件 Stream、不修改 `PetState`；六键状态与窗口/时钟身份继续作为 Native 状态权威；后续阶段按计划接入新展示层并完成真机验收。
+- **验收方法：** D11–D15、X9–X12 自动化已有对应测试；仍必须完成 S11 真机/设备级验收并确认新 Presentation/Renderer 接入后，才可考虑解除。
 
 ---
 
@@ -499,6 +502,21 @@
 
 ---
 
+## R35｜Native 状态缺少六键导致 Dart fail-closed 授权阻塞
+
+- **严重程度：** 高
+- **阶段：** S5–S8（E3-Dart/跨端）
+- **风险内容：** Dart `PetOverlayStatus.fromMap()` 要求六键全部存在且类型严格；S8 前 Native `PetOverlay.status()` 未输出 `statusVersion`/`windowEpoch`/`activeClipToken`/`clipClockRunning`，`companionRendering` 仅在配置 Companion endpoint 时出现。真实 `requestClip` 因此被 Dart fail-closed 拒绝，Broker 只能走 tokenless fallback，tokenized 授权路径实际不可用。
+- **当前状态：** **S8 已修复（代码 + 自动化；待 CI/独立验收与真机，未解除）**
+- **证据：**
+  - S5 `OverlayClipRuntime.applyStatus/handleRequest` 严格检查六键、`windowAttached`、`companionRendering`；缺键即失效授权。
+  - S8 新增 `NativeStatusSnapshot`（唯一 `statusVersion` 来源、全内容变化单调递增、MAX 终止哨兵），`PetOverlay.status()` 无条件输出六键；`windowEpoch` 复用 S7 `WindowEpoch`；`activeClipToken`/`clipClockRunning` 来自真实 `PetPlayer`（S8 新增 `updateClock` 冻结/恢复语义，`stopLoop`/`startLoop`/`tick` 已接入）。
+  - 自动化证据：`NativeStatusSnapshotTest`、`ClipClockSyncTest`、`S8NativeStatusWiringTest`（生产投影输出与共享样本逐字段相等）、`s8_native_status_test.dart`（同一 `app/test/fixtures/native_status_sample.json` 严格解析/缺键 fail-closed）、`overlay_clip_runtime_test.dart` S8 组（真实 runtime Grant/版本回退/同版本异内容/windowEpoch/MAX/onClipDone）。
+- **解决方案：** 保持六键严格合同不放宽；所有 status 走 `PetOverlay.status()` 单一快照路径；`statusVersion` 不因自身递增、MAX 不回绕；tokenless 旧路径不变；真机/设备级验证留待 S11。
+- **验收方法：** S8 Kotlin/Dart 自动化 + GitHub Actions（`compat_check=true`、`publish_preview=false`）通过；真机授权与播放仍需 S11 设备证据。
+
+---
+
 ## 风险与阶段对应
 
 | Phase | 必须关闭或降级 | 不得带入下一阶段 |
@@ -522,3 +540,4 @@
 | v3 | 2026-12-13 | 按 06 号方案 §10 重排为 R01–R26，新增 R27；状态口径改为"证据驱动"，已解除 0 条 |
 | v4 | 2026-12-13 | E3 v3-final 定稿：新增 R28–R31（末帧确认、show 失败、Producer 污染、E3-Dart 未闭环） |
 | v5 | 2026-12-14 | E3-Native 收尾 R1–R6：R28 改为七条件；R29 扩展 base 帧重试与恢复；R30 补 Channel/Producer 测试；新增 R32–R34（迟到 sheet 回调、base 帧停滞、协议校验） |
+| v6 | 2026-12-16 | S8：修正 R02/R31 过期表述（Dart Clip 运行时已接线）；新增 R35（Native 六键状态缺失导致授权阻塞，S8 修复自动化待真机/验收） |
