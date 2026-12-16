@@ -180,7 +180,7 @@ internal object PetOverlay {
     private var systemShown = true
     private var companionEndpoint: CompanionFloatEndpoint? = null
     private var companionView: CompanionFloatView? = null
-    private var companionEpoch = 0L
+    private val companionFence = CompanionCallbackFence()
     private val companionRecovery = CompanionFloatRecovery()
     private var companionProblem: String? = null
     private var companionNotice: String? = null
@@ -626,63 +626,83 @@ internal object PetOverlay {
         val p = petParams ?: return
         val ticket = petTicket
         if (!alive(ticket)) return
-        stopLoop()
-        slideAnim?.cancel()
         val area = safeArea()
-        // Full-body default, within both the readback cap and the existing dock margins.
-        val geometry = CompanionFloatGeometry.fit(
-            v.context.dp(PetSize.dpOf(machine.last?.size) * 4),
-            area, edge(v.context),
-        ) ?: return
-        val epoch = ++companionEpoch
-        fun current() = epoch == companionEpoch && petView === v && alive(ticket)
+        var geometry: CompanionFloatGeometry? = null
+        var epoch = companionFence.currentEpoch
+        fun current() = companionFence.isCurrent(epoch, petView === v, alive(ticket))
+        val listener = object : CompanionFloatView.Listener {
+            override fun bounds(box: FramePx?) {
+                if (!current()) return
+                val g = geometry ?: return
+                val before = v.companionBounds
+                val next = box ?: FramePx(g.width / 2, g.height / 2,
+                    g.width / 2 + 1, g.height / 2 + 1)
+                val previous = WindowPos(p.x, p.y)
+                val wanted = CompanionFloatGeometry.move(previous, before, next)
+                val pos = if (dragging) EdgeSnap.clampDrag(wanted.x, wanted.y, next.width, next.height, safeArea()) else wanted
+                val dx = pos.x - previous.x
+                val dy = pos.y - previous.y
+                dragStart = dragStart?.let { WindowPos(it.x + dx, it.y + dy) }
+                dropAt = dropAt?.let { WindowPos(it.x + dx, it.y + dy) }
+                v.setCompanionBounds(next)
+                p.x = pos.x; p.y = pos.y
+                p.width = next.width; p.height = next.height
+                p.alpha = if (box == null) 0f else 1f
+                p.flags = if (box == null) p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                    else p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                update(v, p)
+                if (dragging) updateTargetArmed(v)
+                followBubble(force = true)
+                menuView?.let { menu -> menuParams?.let { params ->
+                    if (placeMenu(menu, params)) update(menu, params) else dismissMenu()
+                } }
+            }
+            override fun failed(code: String) { if (current()) companionFailed(code) }
+            override fun resumeNeeded() {
+                if (!current()) return
+                stopCompanion()
+                if (companionAllowed()) startCompanion()
+            }
+        }
+        // Geometry and renderer construction are pre-commit: their failure keeps the pixel loop,
+        // the running clip and any pending broker request alive (S7).
+        val takeover = CompanionTakeover(
+            active = { companionView != null },
+            computeGeometry = {
+                CompanionFloatGeometry.fit(
+                    v.context.dp(PetSize.dpOf(machine.last?.size) * 4),
+                    area, edge(v.context),
+                )
+            },
+            createRenderer = { geometry -> CompanionFloatView(app, endpoint, geometry, listener) },
+            stopLoop = { stopLoop(); slideAnim?.cancel() },
+            resetBroker = { clipBroker.reset("companion") },
+            discardEndReaction = { player.endReaction() },
+            resetClips = { clips.reset() },
+            attachAndStart = { fitted, renderer ->
+                geometry = fitted
+                epoch = companionFence.advance()
+                companionView = renderer
+                v.setCompanion(renderer.view, fitted)
+                p.width = fitted.width; p.height = fitted.height
+                // The page must render at a stable viewport size, but has no touch
+                // surface until actual alpha arrives. Alpha=0 also avoids Android
+                // 12+ treating this invisible application overlay as an occluder.
+                p.alpha = 0f
+                p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                placeRest(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context)))
+                update(v, p)
+                renderer.state(machine.last?.state ?: PetPack.IDLE, machine.last?.reduceMotion == true)
+                renderer.freeze(dimmed)
+                renderer.start()
+            },
+            publishStatus = { publishStatus() },
+        )
         try {
-            val renderer = CompanionFloatView(app, endpoint, geometry, object : CompanionFloatView.Listener {
-                override fun bounds(box: FramePx?) {
-                    if (!current()) return
-                    val before = v.companionBounds
-                    val next = box ?: FramePx(geometry.width / 2, geometry.height / 2,
-                        geometry.width / 2 + 1, geometry.height / 2 + 1)
-                    val previous = WindowPos(p.x, p.y)
-                    val wanted = CompanionFloatGeometry.move(previous, before, next)
-                    val pos = if (dragging) EdgeSnap.clampDrag(wanted.x, wanted.y, next.width, next.height, safeArea()) else wanted
-                    val dx = pos.x - previous.x
-                    val dy = pos.y - previous.y
-                    dragStart = dragStart?.let { WindowPos(it.x + dx, it.y + dy) }
-                    dropAt = dropAt?.let { WindowPos(it.x + dx, it.y + dy) }
-                    v.setCompanionBounds(next)
-                    p.x = pos.x; p.y = pos.y
-                    p.width = next.width; p.height = next.height
-                    p.alpha = if (box == null) 0f else 1f
-                    p.flags = if (box == null) p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                        else p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
-                    update(v, p)
-                    if (dragging) updateTargetArmed(v)
-                    followBubble(force = true)
-                    menuView?.let { menu -> menuParams?.let { params ->
-                        if (placeMenu(menu, params)) update(menu, params) else dismissMenu()
-                    } }
-                }
-                override fun failed(code: String) { if (current()) companionFailed(code) }
-                override fun resumeNeeded() {
-                    if (!current()) return
-                    stopCompanion()
-                    if (companionAllowed()) startCompanion()
-                }
-            })
-            companionView = renderer
-            v.setCompanion(renderer.view, geometry)
-            p.width = geometry.width; p.height = geometry.height
-            // The page must render at a stable viewport size, but has no touch
-            // surface until actual alpha arrives. Alpha=0 also avoids Android
-            // 12+ treating this invisible application overlay as an occluder.
-            p.alpha = 0f
-            p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-            placeRest(v, p, EdgeSnap.position(dock, v.reach, area, edge(v.context)))
-            update(v, p)
-            renderer.state(machine.last?.state ?: PetPack.IDLE, machine.last?.reduceMotion == true)
-            renderer.freeze(dimmed)
-            renderer.start()
+            val result = takeover.takeOver()
+            if (result is CompanionTakeoverResult.Failed && current()) {
+                companionStartFailed("companion_hardware_unavailable")
+            }
         } catch (_: RuntimeException) {
             if (current()) companionFailed("companion_hardware_unavailable")
         }
@@ -691,7 +711,7 @@ internal object PetOverlay {
     private fun stopCompanion(restorePixels: Boolean = true) {
         val renderer = companionView ?: return
         companionView = null
-        companionEpoch++ // Fence queued JS, page and renderer callbacks before destroy.
+        companionFence.advance() // Fence queued JS, page and renderer callbacks before destroy.
         val v = petView
         try { renderer.close() } finally {
             v?.clearCompanion()
@@ -718,6 +738,22 @@ internal object PetOverlay {
         stopCompanion()
         if (failure == CompanionFloatRecovery.Failure.FALLBACK) {
             removeWindows() // Pixel fallback uses the original window flags again.
+            companionNotice?.let { Toast.makeText(app, it, Toast.LENGTH_LONG).show() }
+        }
+        main.post(evaluateRunnable)
+    }
+
+    /**
+     * A renderer that failed before takeover (construction failure) is pre-commit: it must not
+     * stop the loop, reset the broker or end the running clip. Recovery state still advances so
+     * the pixel renderer keeps running and a fallback selection stops further attempts.
+     */
+    private fun companionStartFailed(code: String) {
+        val failure = companionRecovery.failed()
+        if (failure == CompanionFloatRecovery.Failure.IGNORE) return
+        companionProblem = code
+        if (failure == CompanionFloatRecovery.Failure.FALLBACK) {
+            // Takeover never happened, so the pixel window is already the fallback.
             companionNotice?.let { Toast.makeText(app, it, Toast.LENGTH_LONG).show() }
         }
         main.post(evaluateRunnable)
