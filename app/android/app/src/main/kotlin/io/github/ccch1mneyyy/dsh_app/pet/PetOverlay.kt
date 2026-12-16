@@ -137,6 +137,7 @@ internal object PetOverlay {
     val machine = OverlayMachine()
     private var listener: Listener? = null
     private val producer = OverlayProducerOwner()
+    private var activeProducerToken: Long? = null
 
     /**
      * The pet is on screen, lit, not hidden by the system, with bubbles on: 「做完了」「出错了」
@@ -237,6 +238,39 @@ internal object PetOverlay {
         startDragReaction = { react("drag", loop = true, random = false) },
     )
 
+    private val clipBroker: ClipRequestBroker by lazy(LazyThreadSafetyMode.NONE) {
+        ClipRequestBroker(
+            scheduler = object : ClipScheduler {
+                private val handler = Handler(Looper.getMainLooper())
+
+                override fun now(): Long = SystemClock.uptimeMillis()
+
+                override fun schedule(delayMs: Long, task: () -> Unit): ClipTimer {
+                    var cancelled = false
+                    val runnable = Runnable { if (!cancelled) task() }
+                    handler.postDelayed(runnable, delayMs)
+                    return ClipTimer {
+                        cancelled = true
+                        handler.removeCallbacks(runnable)
+                    }
+                }
+            },
+            sendRequest = { payload, reply ->
+                val l = listener
+                if (l == null) reply(ClipRequestReply.Error("no_listener")) else l.requestClip(payload, reply)
+            },
+            canPlay = ::canPlayClip,
+            playTokenized = { snapshot, clip -> playClipAnimation(snapshot, clip) },
+            playFallback = { snapshot -> playClipAnimation(snapshot, null) },
+            publishStatus = { publishStatus() },
+            settle = { requestId, outcome ->
+                listener?.onClipRequestSettled(ClipSettleForwarder.payload(requestId, outcome))
+            },
+            ownsProducer = ::ownsActiveProducer,
+            diagnose = { Log.i(TAG, it) },
+        )
+    }
+
     private var stateKey: String? = null
     private var looping = false
 
@@ -283,6 +317,7 @@ internal object PetOverlay {
 
     fun attachProducer(nextListener: Listener): Long {
         val token = producer.attach()
+        activeProducerToken = token
         resetProducer()
         listener = nextListener
         lastStatus = null
@@ -291,8 +326,11 @@ internal object PetOverlay {
 
     fun ownsProducer(token: Long) = producer.owns(token)
 
+    private fun ownsActiveProducer(): Boolean = activeProducerToken?.let(producer::owns) == true
+
     fun detachProducer(token: Long) {
         if (!producer.detach(token)) return
+        activeProducerToken = null
         listener = null
         resetProducer()
     }
@@ -810,6 +848,24 @@ internal object PetOverlay {
         restartLoop()
     }
 
+    /** Pure lifecycle validation for a pending clip request; never substitutes a newer animation. */
+    private fun canPlayClip(snapshot: PendingClipRequest): Boolean = ClipSnapshotGuard.canPlay(
+        snapshot = snapshot,
+        ticketAlive = alive(snapshot.ticket),
+        companionRendering = companionView != null || petView?.companionGeometry != null,
+        loaded = loaded,
+        loadedKey = loadedKey,
+        packKey = packKey(machine.last),
+        pack = loaded?.pack,
+    )
+
+    /** Plays the exact animation captured in [snapshot]; tokenized when [clip] is non-null. */
+    private fun playClipAnimation(snapshot: PendingClipRequest, clip: ActiveClip?) {
+        if (petView?.companionGeometry != null) return
+        player.react(snapshot.animation, false, SystemClock.uptimeMillis(), clip)
+        restartLoop()
+    }
+
     /** Stops the reaction; a tokenized one yields CANCELLED for the caller to forward or drop. */
     private fun cancelReaction(notify: Boolean) {
         val end = player.endReaction() ?: return
@@ -1028,6 +1084,7 @@ internal object PetOverlay {
     }
 
     private fun removeWindows() {
+        clipBroker.reset("removeWindows")
         // Invalidate input/async callbacks before cancel() or platform removal can call us back.
         windows.retire()
         stopCompanion(restorePixels = false)
@@ -1271,8 +1328,28 @@ internal object PetOverlay {
             if (!alive(ticket)) return
             machine.onTouch(now())
             if (dimmed) evaluate()
+            if (!alive(ticket)) return
             dismissMenu()
-            companionView?.tap(x, y) ?: react(if (leftHalf) "tapLeft" else "tapRight", loop = false)
+            val companion = companionView
+            if (companion != null) {
+                companion.tap(x, y)
+            } else {
+                val kind = if (leftHalf) ClipRequestKind.TAP_LEFT else ClipRequestKind.TAP_RIGHT
+                val l = loaded
+                val animation = l?.pack?.reaction(kind.wire, Random.Default)
+                if (l != null && animation != null) {
+                    clipBroker.begin(
+                        ClipRequestSpec(
+                            kind = kind,
+                            animation = animation,
+                            ticket = ticket,
+                            loaded = l,
+                            loadedKey = loadedKey,
+                            packKey = packKey(machine.last),
+                        ),
+                    )
+                }
+            }
             // One tap used to open the conversation: say where that went, a few times.
             val told = prefs.getInt(K_TAP_HINTS, 0)
             if (told < TAP_HINTS) {

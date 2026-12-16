@@ -67,6 +67,30 @@ internal interface ClipScheduler {
     fun schedule(delayMs: Long, task: () -> Unit): ClipTimer
 }
 
+
+/** Pure lifecycle validation for one pending snapshot; shared by PetOverlay and JVM tests. */
+internal object ClipSnapshotGuard {
+    fun canPlay(
+        snapshot: PendingClipRequest,
+        ticketAlive: Boolean,
+        companionRendering: Boolean,
+        loaded: Any?,
+        loadedKey: String?,
+        packKey: String?,
+        pack: PetPack?,
+    ): Boolean {
+        if (!ticketAlive || companionRendering) return false
+        if (loaded == null || loaded !== snapshot.loaded) return false
+        if (loadedKey != snapshot.loadedKey) return false
+        if (packKey != snapshot.packKey) return false
+        if (pack == null) return false
+        if (!(pack.reactions[snapshot.kind.wire]?.contains(snapshot.animationName) ?: false)) return false
+        if (pack.animations[snapshot.animationName] !== snapshot.animation) return false
+        if (snapshot.animation.totalMs != snapshot.durationMs) return false
+        return true
+    }
+}
+
 internal class ClipRequestBroker(
     private val scheduler: ClipScheduler,
     private val sendRequest: (Map<String, Any?>, (ClipRequestReply) -> Unit) -> Unit,

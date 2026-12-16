@@ -510,4 +510,111 @@ class ClipRequestBrokerTest {
         assertEquals(listOf(1L to ClipSettleOutcome.FALLBACK), host.settled)
         assertTrue(host.diagnostics.contains("clip_fallback:not_producer"))
     }
+
+    private fun pack(animations: Map<String, PetAnimation> = mapOf("react-left" to anim("react-left"), "react-right" to anim("react-right"))): PetPack =
+        PetPack(
+            id = "p",
+            name = "p",
+            pixelArt = true,
+            scale = 1,
+            canvasW = 64,
+            canvasH = 64,
+            anchorX = 32f,
+            baseline = 60f,
+            contentBox = PetBox(16f, 16f, 32f, 32f),
+            animations = animations,
+            states = mapOf("idle" to listOf("react-left")),
+            tiers = emptyMap(),
+            reactions = mapOf("tapLeft" to listOf("react-left"), "tapRight" to listOf("react-right")),
+            playMs = emptyMap(),
+            wideBox = null,
+            idlePool = emptyList(),
+            bonus = null,
+        )
+
+    @Test
+    fun b12_snapshotGuardRequiresTicketLoadedKeysPackAnimationIdentityAndDuration() {
+        val animation = anim()
+        val loaded = Any()
+        val ticket = ticket()
+        val pack = pack(mapOf("react-left" to animation, "react-right" to anim("react-right")))
+        val snapshot = PendingClipRequest(
+            requestId = 1L,
+            kind = ClipRequestKind.TAP_LEFT,
+            animation = animation,
+            durationMs = animation.totalMs,
+            ticket = ticket,
+            loaded = loaded,
+            loadedKey = "p@medium",
+            packKey = "p@medium",
+        )
+        fun valid(
+            ticketAlive: Boolean = true,
+            companion: Boolean = false,
+            currentLoaded: Any? = loaded,
+            currentLoadedKey: String? = "p@medium",
+            currentPackKey: String? = "p@medium",
+            currentPack: PetPack? = pack,
+            snap: PendingClipRequest = snapshot,
+        ) = ClipSnapshotGuard.canPlay(snap, ticketAlive, companion, currentLoaded, currentLoadedKey, currentPackKey, currentPack)
+
+        assertTrue(valid())
+        assertFalse("dead ticket", valid(ticketAlive = false))
+        assertFalse("companion takeover", valid(companion = true))
+        assertFalse("loaded object replaced", valid(currentLoaded = Any()))
+        assertFalse("loaded missing", valid(currentLoaded = null))
+        assertFalse("loadedKey changed", valid(currentLoadedKey = "p@large"))
+        assertFalse("packKey changed", valid(currentPackKey = "p@large"))
+        assertFalse("pack missing", valid(currentPack = null))
+
+        val replacementPack = pack(mapOf("react-left" to anim("react-left"), "react-right" to anim("react-right")))
+        assertFalse("new pack animation object identity differs", valid(currentPack = replacementPack))
+
+        val wrongDuration = snapshot.copy(durationMs = 1999L)
+        assertFalse("duration mismatch", valid(snap = wrongDuration))
+
+        val wrongKind = snapshot.copy(kind = ClipRequestKind.TAP_RIGHT)
+        assertFalse("animation not in kind reactions", valid(snap = wrongKind))
+
+        val otherPack = pack(mapOf("react-left" to anim("react-left")))
+        val notInPack = snapshot.copy(animation = anim("react-other"))
+        assertFalse("missing animation", valid(snap = notInPack, currentPack = otherPack))
+    }
+
+    @Test
+    fun b12_randomChoiceIsMadeOnceAndCarriedIntoRequestGrantAndFallback() {
+        val pack = PetPack(
+            id = "p", name = "p", pixelArt = true, scale = 1, canvasW = 64, canvasH = 64,
+            anchorX = 32f, baseline = 60f, contentBox = PetBox(0f, 0f, 64f, 64f),
+            animations = mapOf(
+                "a1" to anim("a1", 1111),
+                "a2" to anim("a2", 2222),
+            ),
+            states = mapOf("idle" to listOf("a1")),
+            tiers = emptyMap(),
+            reactions = mapOf("tapLeft" to listOf("a1", "a2")),
+            playMs = mapOf("a1" to 99L),
+            wideBox = null,
+            idlePool = emptyList(),
+            bonus = null,
+        )
+        val selected = pack.reaction("tapLeft", kotlin.random.Random(7))!!
+        val scheduler = FakeScheduler()
+        val host = Host()
+        val broker = host.broker(scheduler)
+        val pending = broker.begin(spec(animation = selected, kind = ClipRequestKind.TAP_LEFT))!!
+        assertSame(selected, pending.animation)
+        assertEquals(selected.totalMs, host.payloads.single()["durationMs"])
+        assertEquals(selected.name, host.payloads.single()["animation"])
+        host.callbacks.single()(ClipRequestReply.Success(grant()))
+        assertSame(selected, host.tokenized.single().first.animation)
+        assertEquals(selected.totalMs, host.tokenized.single().first.durationMs)
+
+        val host2 = Host()
+        val broker2 = host2.broker(FakeScheduler())
+        val pending2 = broker2.begin(spec(animation = selected))!!
+        host2.callbacks.single()(ClipRequestReply.Success(mapOf("accept" to false)))
+        assertSame(selected, host2.fallbacks.single().animation)
+        assertSame(pending2.animation, host2.fallbacks.single().animation)
+    }
 }
