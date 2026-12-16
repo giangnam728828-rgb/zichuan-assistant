@@ -4,6 +4,8 @@
 // T49/T53/T55).
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:dsh_app/pets/clip_done.dart';
 import 'package:dsh_app/pets/clip_identity.dart';
@@ -990,6 +992,172 @@ void main() {
       expect(h.runtime.latestStatus, terminal);
       expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
       expect(h.runtime.state, isA<NoGrantState>());
+    });
+  });
+
+
+  group('S8 native six-key status authorization', () {
+    test('shared Native fixture values authorize a real OverlayClipRuntime Grant', () async {
+      final file = File('test/fixtures/native_status_sample.json');
+      expect(file.existsSync(), isTrue);
+      final sample = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+      final h = _Harness(
+        native: FakeOverlayNative(
+          statusVersion: sample['statusVersion'] as int,
+          windowEpoch: sample['windowEpoch'] as int,
+          activeClipToken: sample['activeClipToken'] as String?,
+          clipClockRunning: sample['clipClockRunning'] as bool,
+          companionRendering: sample['companionRendering'] as bool,
+          windowAttached: sample['windowAttached'] as bool,
+        ),
+      );
+      h.authority.observe(_target, [_run]);
+      await h.start();
+      expect(h.runtime.latestStatus!.hasClipStatusFields, isTrue);
+      expect(h.runtime.statusAuthorized, isTrue);
+      final reply = await h.runtime.handleRequest(h.req(1));
+      expect(reply, isA<ClipGrant>());
+      final grant = reply as ClipGrant;
+      expect(grant.runGeneration, 2);
+      expect(grant.clipToken, startsWith('ov-'));
+      expect(h.runtime.state, isA<ProvisionalState>());
+    });
+
+    test('complete six-key status grants, confirms active state and onClipDone clears it', () async {
+      final h = _Harness(
+        native: FakeOverlayNative(
+          statusVersion: 7,
+          windowEpoch: 3,
+          windowAttached: true,
+          companionRendering: false,
+          activeClipToken: null,
+          clipClockRunning: false,
+        ),
+      );
+      h.authority.observe(_target, [_run]);
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(
+        const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started),
+      );
+      expect(h.runtime.state, isA<ActiveState>());
+
+      await h.emitStatus(version: 8, epoch: 3, token: identity.clipToken, attached: true, companion: false);
+      final active = h.runtime.state as ActiveState;
+      expect(active.startConfirmed, isTrue);
+      expect(h.runtime.lastDiagnostic, 'clip_start_confirmed');
+
+      await h.native.emitClipDone({
+        'clipToken': identity.clipToken,
+        'runGeneration': identity.runGeneration,
+        'reason': 'natural',
+      });
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_done_natural');
+      expect(h.runtime.latestStatus!.activeClipToken, identity.clipToken);
+    });
+
+    test('same statusVersion with different content is rejected and keeps the accepted snapshot', () async {
+      final h = _Harness(
+        native: FakeOverlayNative(
+          statusVersion: 7,
+          windowEpoch: 3,
+          windowAttached: true,
+          companionRendering: false,
+        ),
+      );
+      h.authority.observe(_target, [_run]);
+      await h.start();
+      expect(h.runtime.latestStatus!.paused, isFalse);
+
+      // Same version 7, different content (userPaused changes): must not overwrite.
+      h.native.paused = true;
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.lastDiagnostic, 'status_version_conflict');
+      expect(h.runtime.latestStatus!.paused, isFalse);
+      expect(h.runtime.latestStatus!.statusVersion, 7);
+      expect(await h.grant(1), isA<ClipIdentity>());
+    });
+
+    test('statusVersion and windowEpoch regression are rejected', () async {
+      final h = _Harness(
+        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
+      );
+      await h.start();
+      await h.emitStatus(version: 6, epoch: 3, attached: true);
+      expect(h.runtime.latestStatus!.statusVersion, 7);
+      expect(h.runtime.lastAppliedVersion, 7);
+
+      await h.emitStatus(version: 8, epoch: 2, attached: true);
+      expect(h.runtime.lastDiagnostic, 'window_epoch_regression');
+      expect(h.runtime.latestStatus!.statusVersion, 7);
+      expect(h.runtime.latestStatus!.windowEpoch, 3);
+    });
+
+    test('windowEpoch advance clears active state and old token is not re-authorized', () async {
+      final h = _Harness(
+        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
+      );
+      h.authority.observe(_target, [_run]);
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(
+        const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started),
+      );
+      await h.emitStatus(version: 8, epoch: 3, token: identity.clipToken, attached: true, companion: false);
+      expect(h.runtime.state, isA<ActiveState>());
+
+      // New window epoch with the old token: old active clip must be cleared, never re-adopted.
+      await h.emitStatus(version: 9, epoch: 4, token: identity.clipToken, attached: true, companion: false);
+      expect(h.runtime.lastDiagnostic, 'window_epoch_changed');
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.latestStatus!.windowEpoch, 4);
+
+      // A fresh request gets a new identity; no revival of the old token.
+      final next = await h.grant(2);
+      expect(next.clipToken, isNot(identity.clipToken));
+    });
+
+    test('higher statusVersion without the active token clears Active state', () async {
+      final h = _Harness(
+        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
+      );
+      h.authority.observe(_target, [_run]);
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(
+        const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started),
+      );
+      await h.emitStatus(version: 8, epoch: 3, token: identity.clipToken, attached: true, companion: false);
+      expect(h.runtime.state, isA<ActiveState>());
+
+      h.native.activeClipToken = null;
+      await h.emitStatus(version: 9, epoch: 3, attached: true, companion: false);
+      expect(h.runtime.lastDiagnostic, 'native_clip_cleared');
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+
+    test('MAX statusVersion or windowEpoch triggers the terminal sentinel and rejects grants', () async {
+      for (final maxCase in ['status', 'epoch']) {
+        final h = _Harness(
+          native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
+        );
+        h.authority.observe(_target, [_run]);
+        await h.start();
+        if (maxCase == 'status') {
+          await h.emitStatus(version: clipCounterMax, epoch: 3, attached: true);
+          expect(h.runtime.lastDiagnostic, 'status_saturated');
+        } else {
+          await h.emitStatus(version: 8, epoch: clipCounterMax, attached: true);
+          expect(h.runtime.lastDiagnostic, 'window_epoch_saturated');
+        }
+        expect(h.runtime.saturated, isTrue);
+        expect(h.runtime.state, isA<NoGrantState>());
+        expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
+        expect(h.runtime.state, isA<NoGrantState>());
+      }
     });
   });
 }
