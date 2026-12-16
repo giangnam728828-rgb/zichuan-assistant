@@ -10,7 +10,7 @@ class ClipEventForwarderTest {
     private class Recorder {
         val sent = mutableListOf<Map<String, Any?>>()
         val diagnostics = mutableListOf<String>()
-        var result = ClipSendResult.SENT
+        var result = ClipChannelOutcome.SUCCESS_ENVELOPE
         var throwOnSend = false
         lateinit var forwarder: ClipEventForwarder
 
@@ -95,7 +95,7 @@ class ClipEventForwarderTest {
 
     @Test fun notImplementedIsOnlyADiagnostic() {
         val r = Recorder().build()
-        r.result = ClipSendResult.NOT_IMPLEMENTED
+        r.result = ClipChannelOutcome.NOT_IMPLEMENTED
         r.forwarder.forward(event())
         assertEquals(1, r.sent.size)
         assertEquals(listOf("clip_done_undelivered:not_implemented"), r.diagnostics)
@@ -111,9 +111,9 @@ class ClipEventForwarderTest {
 
     @Test fun errorResultIsOnlyADiagnostic() {
         val r = Recorder().build()
-        r.result = ClipSendResult.ERROR
+        r.result = ClipChannelOutcome.ERROR_ENVELOPE
         r.forwarder.forward(event())
-        assertEquals(listOf("clip_done_undelivered:error"), r.diagnostics)
+        assertEquals(listOf("clip_done_undelivered:error_envelope"), r.diagnostics)
     }
 
     @Test fun engineSwitchOldForwarderCannotSendAndNewEngineCan() {

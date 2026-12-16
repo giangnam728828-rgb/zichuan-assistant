@@ -42,7 +42,7 @@ class ClipChannelSenderTest {
     @Test fun sendsOnClipDoneWithExactlyThreeFields() {
         val messenger = RecordingMessenger()
         val diagnostics = mutableListOf<String>()
-        var result: ClipSendResult? = null
+        var result: ClipChannelOutcome? = null
         sender(messenger, diagnostics).send(event()) { result = it }
         assertEquals("dsh/pet_overlay", messenger.channelName)
         assertEquals("onClipDone", messenger.call?.method)
@@ -54,7 +54,7 @@ class ClipChannelSenderTest {
         assertEquals("natural", args["reason"])
 
         messenger.reply!!.reply(StandardMethodCodec.INSTANCE.encodeSuccessEnvelope(null).also { it.rewind() })
-        assertEquals(ClipSendResult.SENT, result)
+        assertEquals(ClipChannelOutcome.SUCCESS_ENVELOPE, result)
         assertTrue(diagnostics.isEmpty())
     }
 
@@ -76,28 +76,28 @@ class ClipChannelSenderTest {
 
     @Test fun notImplementedIsMappedWithoutRetry() {
         val messenger = RecordingMessenger()
-        var result: ClipSendResult? = null
+        var result: ClipChannelOutcome? = null
         sender(messenger, mutableListOf()).send(event()) { result = it }
         messenger.reply!!.reply(null)
-        assertEquals(ClipSendResult.NOT_IMPLEMENTED, result)
+        assertEquals(ClipChannelOutcome.NOT_IMPLEMENTED, result)
         assertEquals(1, messenger.sendCalls)
     }
 
     @Test fun errorEnvelopeIsMappedWithoutRetry() {
         val messenger = RecordingMessenger()
-        var result: ClipSendResult? = null
+        var result: ClipChannelOutcome? = null
         sender(messenger, mutableListOf()).send(event()) { result = it }
         messenger.reply!!.reply(StandardMethodCodec.INSTANCE.encodeErrorEnvelope("code", "msg", null).also { it.rewind() })
-        assertEquals(ClipSendResult.ERROR, result)
+        assertEquals(ClipChannelOutcome.ERROR_ENVELOPE, result)
         assertEquals(1, messenger.sendCalls)
     }
 
     @Test fun exceptionIsDiagnosedWithoutRetry() {
         val messenger = RecordingMessenger().apply { throwOnSend = true }
         val diagnostics = mutableListOf<String>()
-        var result: ClipSendResult? = null
+        var result: ClipChannelOutcome? = null
         sender(messenger, diagnostics).send(event()) { result = it }
-        assertEquals(ClipSendResult.ERROR, result)
+        assertEquals(ClipChannelOutcome.ERROR_ENVELOPE, result)
         assertEquals(listOf("clip_done_channel_failed:IllegalStateException"), diagnostics)
         assertEquals(1, messenger.sendCalls)
     }

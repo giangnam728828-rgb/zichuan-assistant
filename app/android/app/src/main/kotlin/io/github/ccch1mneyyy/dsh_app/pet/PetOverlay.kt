@@ -85,6 +85,12 @@ internal object PetOverlay {
         /** Asks Dart [method] (问一句, an answer, 停止, …); [reply] gets null when Dart can't answer. */
         fun call(method: String, args: Any?, reply: (Any?) -> Unit)
 
+        /** Dedicated typed `requestClip` path; never folded through [call]. */
+        fun requestClip(payload: Map<String, Any?>, reply: (ClipRequestReply) -> Unit)
+
+        /** Native → Dart `onClipRequestSettled` outbound event (exact two keys). */
+        fun onClipRequestSettled(event: Map<String, Any?>)
+
         /** A tokenized clip ended; the plugin sends it on `dsh/pet_overlay` or drops it. */
         fun onClipDone(event: Map<String, Any?>)
     }

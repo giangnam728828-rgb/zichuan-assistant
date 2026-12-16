@@ -1,7 +1,10 @@
 package io.github.ccch1mneyyy.dsh_app.pet
 
-/** How one `onClipDone` send ended. Only SENT means Dart heard it. */
-enum class ClipSendResult { SENT, NOT_IMPLEMENTED, ERROR }
+/**
+ * How one native → Dart send ended. `SUCCESS_ENVELOPE` only means the platform returned a
+ * success envelope: it does not prove Dart consumed the event or that a clip is playing.
+ */
+enum class ClipChannelOutcome { SUCCESS_ENVELOPE, NOT_IMPLEMENTED, ERROR_ENVELOPE }
 
 /**
  * The native → Dart end-event gate. Pure Kotlin so the rules that matter are JVM-tested:
@@ -13,7 +16,7 @@ enum class ClipSendResult { SENT, NOT_IMPLEMENTED, ERROR }
  */
 class ClipEventForwarder(
     private val ownsProducer: () -> Boolean,
-    private val send: (Map<String, Any?>, (ClipSendResult) -> Unit) -> Unit,
+    private val send: (Map<String, Any?>, (ClipChannelOutcome) -> Unit) -> Unit,
     private val diagnose: (String) -> Unit = {},
 ) {
     fun forward(event: Map<String, Any?>) {
@@ -28,7 +31,7 @@ class ClipEventForwarder(
         }
         try {
             send(event) { result ->
-                if (result != ClipSendResult.SENT) diagnose("clip_done_undelivered:${result.name.lowercase()}")
+                if (result != ClipChannelOutcome.SUCCESS_ENVELOPE) diagnose("clip_done_undelivered:${result.name.lowercase()}")
             }
         } catch (e: Exception) {
             diagnose("clip_done_failed:${e.javaClass.simpleName}")
@@ -64,5 +67,60 @@ class ClipEventForwarder(
         }
 
         private val FIELDS = setOf("clipToken", "runGeneration", "reason")
+    }
+}
+
+/**
+ * Native → Dart `onClipRequestSettled` outbound gate: exact two-key `{requestId, outcome}`,
+ * producer ownership checked before sending, failures diagnosed without retry.
+ */
+internal class ClipSettleForwarder(
+    private val ownsProducer: () -> Boolean,
+    private val send: (Map<String, Any?>, (ClipChannelOutcome) -> Unit) -> Unit,
+    private val diagnose: (String) -> Unit = {},
+) {
+    fun forward(event: Map<String, Any?>) {
+        val problem = validate(event)
+        if (problem != null) {
+            diagnose("clip_settle_dropped:$problem")
+            return
+        }
+        if (!ownsProducer()) {
+            diagnose("clip_settle_dropped:not_producer")
+            return
+        }
+        try {
+            send(event) { result ->
+                if (result != ClipChannelOutcome.SUCCESS_ENVELOPE) diagnose("clip_settle_undelivered:${result.name.lowercase()}")
+            }
+        } catch (e: Exception) {
+            diagnose("clip_settle_failed:${e.javaClass.simpleName}")
+        }
+    }
+
+    companion object {
+        const val METHOD = "onClipRequestSettled"
+
+        fun payload(requestId: Long, outcome: ClipSettleOutcome): Map<String, Any?> = linkedMapOf(
+            "requestId" to requestId,
+            "outcome" to outcome.wire,
+        )
+
+        fun validate(event: Map<String, Any?>): String? {
+            if (event.keys != FIELDS) return "shape"
+            val requestId = when (val raw = event["requestId"]) {
+                is Byte -> raw.toLong()
+                is Short -> raw.toLong()
+                is Int -> raw.toLong()
+                is Long -> raw
+                else -> null
+            }
+            if (requestId == null || requestId <= 0L) return "request_id"
+            val outcome = event["outcome"]
+            if (outcome !is String || ClipSettleOutcome.entries.none { it.wire == outcome }) return "outcome"
+            return null
+        }
+
+        private val FIELDS = setOf("requestId", "outcome")
     }
 }

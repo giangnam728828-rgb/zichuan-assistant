@@ -48,6 +48,8 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
     private var engineBinding: FlutterPlugin.FlutterPluginBinding? = null
     private var producerToken: Long? = null
     private var clipForwarder: ClipEventForwarder? = null
+    private var settleForwarder: ClipSettleForwarder? = null
+    private var requestCaller: ClipRequestCaller? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -76,16 +78,34 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
                 })
             }
 
+            override fun requestClip(payload: Map<String, Any?>, reply: (ClipRequestReply) -> Unit) {
+                requestCaller?.request(payload, reply) ?: reply(ClipRequestReply.Error("not_producer"))
+            }
+
+            override fun onClipRequestSettled(event: Map<String, Any?>) {
+                settleForwarder?.forward(event)
+            }
+
             override fun onClipDone(event: Map<String, Any?>) {
                 clipForwarder?.forward(event)
             }
         }
+        val sender = ClipChannelSender(currentChannel) { Log.i(TAG, it) }
         token = PetOverlay.attachProducer(listener)
         producerToken = token
-        val sender = ClipChannelSender(currentChannel) { Log.i(TAG, it) }
         clipForwarder = ClipEventForwarder(
             ownsProducer = { PetOverlay.ownsProducer(token) },
             send = { event, result -> sender.send(event, result) },
+            diagnose = { Log.i(TAG, it) },
+        )
+        settleForwarder = ClipSettleForwarder(
+            ownsProducer = { PetOverlay.ownsProducer(token) },
+            send = { event, result -> sender.sendSettled(event, result) },
+            diagnose = { Log.i(TAG, it) },
+        )
+        requestCaller = ClipRequestCaller(
+            channel = currentChannel,
+            ownsProducer = { PetOverlay.ownsProducer(token) },
             diagnose = { Log.i(TAG, it) },
         )
         currentChannel.setMethodCallHandler { call, result ->
@@ -101,6 +121,8 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
         if (engineBinding !== binding) return
         channel.setMethodCallHandler(null)
         clipForwarder = null
+        settleForwarder = null
+        requestCaller = null
         producerToken?.let(PetOverlay::detachProducer)
         producerToken = null
         engineBinding = null
@@ -171,5 +193,37 @@ class PetOverlayPlugin : FlutterPlugin, ActivityAware {
     companion object {
         const val CHANNEL = "dsh/pet_overlay"
         private const val TAG = "DshPetChannel"
+    }
+}
+
+
+/**
+ * Dedicated typed `requestClip` reply path. It never goes through the generic [call] which folds
+ * errors/notImplemented into `null`; the four outcomes stay distinguishable for the broker.
+ */
+internal class ClipRequestCaller(
+    private val channel: MethodChannel,
+    private val ownsProducer: () -> Boolean,
+    private val diagnose: (String) -> Unit = {},
+) {
+    fun request(payload: Map<String, Any?>, reply: (ClipRequestReply) -> Unit) {
+        if (!ownsProducer()) {
+            diagnose("clip_request_dropped:not_producer")
+            reply(ClipRequestReply.Error("not_producer"))
+            return
+        }
+        try {
+            channel.invokeMethod("requestClip", payload, object : MethodChannel.Result {
+                override fun success(result: Any?) = reply(ClipRequestReply.Success(result))
+
+                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) =
+                    reply(ClipRequestReply.Error(errorCode))
+
+                override fun notImplemented() = reply(ClipRequestReply.NotImplemented)
+            })
+        } catch (e: Exception) {
+            diagnose("clip_request_call_exception:${e.javaClass.simpleName}")
+            reply(ClipRequestReply.Thrown(e))
+        }
     }
 }
