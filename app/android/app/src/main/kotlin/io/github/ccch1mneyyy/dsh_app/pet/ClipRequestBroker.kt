@@ -31,6 +31,22 @@ internal sealed interface ClipRequestReply {
     data class Thrown(val cause: Throwable? = null) : ClipRequestReply
 }
 
+/**
+ * Native window lifecycle epoch (S7). Advances exactly once per `removeWindows()` boundary.
+ * `Long.MAX_VALUE` is a terminal identity: it never wraps and never becomes playable again.
+ */
+internal class WindowEpoch(initial: Long = 0L) {
+    private var current: Long = initial.coerceIn(0L, Long.MAX_VALUE)
+
+    val value: Long get() = current
+    val terminal: Boolean get() = current == Long.MAX_VALUE
+
+    fun advance(): Long {
+        if (current < Long.MAX_VALUE) current++
+        return current
+    }
+}
+
 /** The immutable animation/lifecycle selection passed to [ClipRequestBroker.begin]. */
 internal data class ClipRequestSpec(
     val kind: ClipRequestKind,
@@ -39,6 +55,7 @@ internal data class ClipRequestSpec(
     val loaded: Any?,
     val loadedKey: String?,
     val packKey: String?,
+    val windowEpoch: Long = 0L,
 )
 
 /**
@@ -54,6 +71,7 @@ internal data class PendingClipRequest(
     val loaded: Any?,
     val loadedKey: String?,
     val packKey: String?,
+    val windowEpoch: Long = 0L,
 ) {
     val animationName: String get() = animation.name
 }
@@ -78,8 +96,12 @@ internal object ClipSnapshotGuard {
         loadedKey: String?,
         packKey: String?,
         pack: PetPack?,
+        currentWindowEpoch: Long = snapshot.windowEpoch,
+        windowEpochTerminal: Boolean = false,
     ): Boolean {
         if (!ticketAlive || companionRendering) return false
+        if (windowEpochTerminal || currentWindowEpoch == Long.MAX_VALUE || snapshot.windowEpoch == Long.MAX_VALUE) return false
+        if (snapshot.windowEpoch != currentWindowEpoch) return false
         if (loaded == null || loaded !== snapshot.loaded) return false
         if (loadedKey != snapshot.loadedKey) return false
         if (packKey != snapshot.packKey) return false
@@ -141,7 +163,7 @@ internal class ClipRequestBroker(
 
         if (requestCounter >= Long.MAX_VALUE) {
             // requestId saturated: no more requestClip; at most one tokenless fallback.
-            val snapshot = PendingClipRequest(0L, spec.kind, spec.animation, duration, spec.ticket, spec.loaded, spec.loadedKey, spec.packKey)
+            val snapshot = PendingClipRequest(0L, spec.kind, spec.animation, duration, spec.ticket, spec.loaded, spec.loadedKey, spec.packKey, spec.windowEpoch)
             phase = BrokerPhase.IDLE
             pending = null
             diagnose("clip_request_id_exhausted")
@@ -159,6 +181,7 @@ internal class ClipRequestBroker(
             loaded = spec.loaded,
             loadedKey = spec.loadedKey,
             packKey = spec.packKey,
+            windowEpoch = spec.windowEpoch,
         )
         pending = snapshot
         phase = BrokerPhase.PENDING

@@ -238,6 +238,9 @@ internal object PetOverlay {
         startDragReaction = { react("drag", loop = true, random = false) },
     )
 
+    /** Native window lifecycle epoch; only [removeWindows] advances it (see [WindowEpoch]). */
+    private val windowEpochState = WindowEpoch()
+
     private val clipBroker: ClipRequestBroker by lazy(LazyThreadSafetyMode.NONE) {
         ClipRequestBroker(
             scheduler = object : ClipScheduler {
@@ -857,6 +860,8 @@ internal object PetOverlay {
         loadedKey = loadedKey,
         packKey = packKey(machine.last),
         pack = loaded?.pack,
+        currentWindowEpoch = windowEpochState.value,
+        windowEpochTerminal = windowEpochState.terminal,
     )
 
     /** Plays the exact animation captured in [snapshot]; tokenized when [clip] is non-null. */
@@ -1084,6 +1089,7 @@ internal object PetOverlay {
     }
 
     private fun removeWindows() {
+        windowEpochState.advance()
         clipBroker.reset("removeWindows")
         // Invalidate input/async callbacks before cancel() or platform removal can call us back.
         windows.retire()
@@ -1346,6 +1352,7 @@ internal object PetOverlay {
                             loaded = l,
                             loadedKey = loadedKey,
                             packKey = packKey(machine.last),
+                            windowEpoch = windowEpochState.value,
                         ),
                     )
                 }
