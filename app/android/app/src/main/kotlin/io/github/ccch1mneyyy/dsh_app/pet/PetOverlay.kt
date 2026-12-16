@@ -327,6 +327,7 @@ internal object PetOverlay {
         resetProducer()
         listener = nextListener
         lastStatus = null
+        if (initialized) publishStatus()
         return token
     }
 
@@ -915,6 +916,7 @@ internal object PetOverlay {
         if (petView?.companionGeometry != null) return
         player.react(snapshot.animation, false, SystemClock.uptimeMillis(), clip)
         restartLoop()
+        publishStatus()
     }
 
     /** Stops the reaction; a tokenized one yields CANCELLED for the caller to forward or drop. */
@@ -927,9 +929,11 @@ internal object PetOverlay {
         val l = listener
         if (l == null) {
             Log.i(TAG, "clip ${end.reason.wire} ${end.clipToken} (no listener)")
+            publishStatus()
             return
         }
         l.onClipDone(ClipEventForwarder.payload(end))
+        publishStatus()
     }
 
     private var frame: Choreographer.FrameCallback? = null
@@ -937,13 +941,17 @@ internal object PetOverlay {
     private fun startLoop() {
         if (petView?.companionGeometry != null) return
         if (!alive(petTicket)) return
+        val now = SystemClock.uptimeMillis()
+        val stillNow = !animationsOn()
         if (looping) {
             // A still frame (or a confirmed pending clip) schedules nothing: resume once, never
             // stack a second callback on a live one.
+            player.updateClock(stillNow, now)
             if (frame == null) restartLoop()
             return
         }
         looping = true
+        player.updateClock(stillNow, now)
         tick()
     }
 
@@ -955,6 +963,8 @@ internal object PetOverlay {
 
     private fun stopLoop() {
         looping = false
+        // Freeze the tokenized reaction at the exact monotonic moment the render loop stops.
+        player.updateClock(true, SystemClock.uptimeMillis())
         cancelScheduledFrame()
     }
 
@@ -980,7 +990,7 @@ internal object PetOverlay {
     private fun tick() {
         if (!looping) return
         if (!alive(petTicket)) return
-        player.still = !animationsOn()
+        player.updateClock(!animationsOn(), SystemClock.uptimeMillis())
         clips.tick()
     }
 
@@ -1163,6 +1173,7 @@ internal object PetOverlay {
         host = OverlayHost.NONE
         hostContext = null
         wm = null
+        if (initialized) publishStatus()
         scheduleCleanup()
     }
 

@@ -117,6 +117,25 @@ class PetPlayer(private val random: Random = Random.Default) {
 
     var still = false
 
+    /**
+     * Explicit clock update at monotonic [now]: freezes the tokenized reaction when the host
+     * loop stops and resumes it without counting the paused interval. Repeated calls in the same
+     * state are idempotent. Tokenless reactions keep their old timing untouched.
+     */
+    fun updateClock(stillNow: Boolean, now: Long) {
+        if (stillNow) {
+            still = true
+            if (reactionClip != null && reactionStillAt == null) reactionStillAt = now
+        } else {
+            val frozenAt = reactionStillAt
+            if (reactionClip != null && frozenAt != null) {
+                reactionFrozenMs += (now - frozenAt).coerceAtLeast(0)
+            }
+            reactionStillAt = null
+            still = false
+        }
+    }
+
     /** Starts [primary] for a state; [calmPool] non-null makes it a calm state. */
     fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long) {
         this.primary = primary
@@ -143,7 +162,9 @@ class PetPlayer(private val random: Random = Random.Default) {
         reactionLoops = loop
         reactionClip = clip
         reactionPending = null
-        reactionStillAt = null
+        // A tokenized reaction created while the host is still starts frozen at now so the
+        // paused period before the loop resumes is not counted.
+        reactionStillAt = if (clip != null && still) now else null
         reactionFrozenMs = 0
     }
 
