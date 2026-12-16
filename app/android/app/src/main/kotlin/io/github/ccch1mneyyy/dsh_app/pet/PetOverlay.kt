@@ -241,6 +241,9 @@ internal object PetOverlay {
     /** Native window lifecycle epoch; only [removeWindows] advances it (see [WindowEpoch]). */
     private val windowEpochState = WindowEpoch()
 
+    /** Single native status snapshot authority: gets the six-key contract from real state. */
+    private val statusSnapshot = NativeStatusSnapshot()
+
     private val clipBroker: ClipRequestBroker by lazy(LazyThreadSafetyMode.NONE) {
         ClipRequestBroker(
             scheduler = object : ClipScheduler {
@@ -480,7 +483,8 @@ internal object PetOverlay {
             machine.snoozed(now()) -> "snoozed"
             else -> null
         }
-        return mapOf(
+        val attached = petView?.isAttachedToWindow == true
+        val base = mapOf(
             "enabled" to machine.enabled,
             "alwaysShow" to machine.alwaysShow,
             "permission" to permission.wire,
@@ -490,8 +494,7 @@ internal object PetOverlay {
             // userPaused / positionLocked: 'paused' 已被 iOS PiP 的 taskPaused 占用。
             "userPaused" to machine.userPaused,
             "positionLocked" to machine.positionLocked,
-            "showing" to (lastVisibility == Visibility.SHOWN && petView?.isAttachedToWindow == true && !capture.inFlight),
-            "windowAttached" to (petView?.isAttachedToWindow == true),
+            "showing" to (lastVisibility == Visibility.SHOWN && attached && !capture.inFlight),
             "why" to lastWhy,
             "errorCode" to error,
             "usable" to usable,
@@ -503,9 +506,16 @@ internal object PetOverlay {
             "sdk" to Build.VERSION.SDK_INT,
             "manufacturer" to Build.MANUFACTURER,
         ) + if (companionEndpoint == null) emptyMap() else mapOf(
-            "companionRendering" to (companionView != null),
             "companionFallback" to companionRecovery.fallback,
             "companionProblem" to companionProblem,
+        )
+        return statusSnapshot.snapshot(
+            base = base,
+            windowEpoch = windowEpochState.value,
+            player = player,
+            nowMs = SystemClock.uptimeMillis(),
+            companionRendering = companionView != null,
+            windowAttached = attached,
         )
     }
 

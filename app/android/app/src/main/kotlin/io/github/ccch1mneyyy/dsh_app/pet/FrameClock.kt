@@ -184,6 +184,29 @@ class PetPlayer(private val random: Random = Random.Default) {
 
     val reacting: Boolean get() = reaction != null
 
+    /** Token of the tokenized reaction still on screen (including pending last frame); null otherwise. */
+    val activeClipToken: String? get() = if (reaction != null) reactionClip?.clipToken else null
+
+    /**
+     * True only while a tokenized one-shot is actively advancing: not still/paused, not waiting
+     * for the host to confirm the last frame, and not past its total duration. A tokenless
+     * reaction, a paused clock, or a finished/cancelled clip is false.
+     */
+    fun clipClockRunning(now: Long): Boolean {
+        val clip = reactionClip ?: return false
+        val r = reaction ?: return false
+        if (still || reactionLoops || reactionPending == clip) return false
+        return clipElapsedReadOnly(now) < r.totalMs
+    }
+
+    /** Side-effect-free elapsed read used by status; the render path still owns clock mutation. */
+    private fun clipElapsedReadOnly(now: Long): Long {
+        val frozenAt = reactionStillAt
+        if (still) return ((frozenAt ?: now) - reactionStart - reactionFrozenMs).coerceAtLeast(0)
+        val extra = if (frozenAt != null) (now - frozenAt).coerceAtLeast(0) else 0L
+        return (now - reactionStart - reactionFrozenMs - extra).coerceAtLeast(0)
+    }
+
     /** Elapsed time of a tokenized reaction; still time does not count and does not jump on resume. */
     private fun clipElapsed(now: Long): Long {
         val frozenAt = reactionStillAt
