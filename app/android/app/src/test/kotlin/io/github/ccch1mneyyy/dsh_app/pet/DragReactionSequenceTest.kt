@@ -110,4 +110,168 @@ class DragReactionSequenceTest {
         assertEquals(ClipEndReason.CANCELLED, dropped?.reason)
         assertTrue(published.isEmpty())
     }
+
+
+    // ---- S7 T03: actual outbound clip event counts through ClipEventForwarder (0/1/0/0) ----
+
+    private class Outbound {
+        val sent = mutableListOf<Map<String, Any?>>()
+        val forwarder = ClipEventForwarder(
+            ownsProducer = { true },
+            send = { event, result ->
+                sent += event
+                result(ClipChannelOutcome.SUCCESS_ENVELOPE)
+            },
+        )
+
+        val cancelledCount: Int get() = sent.count { it["reason"] == "cancelled" }
+
+        fun publish(end: ClipEnd) = forwarder.forward(ClipEventForwarder.payload(end))
+    }
+
+    private class FakeScheduler : ClipScheduler {
+        var now = 0L
+        val tasks = mutableListOf<Pair<Long, () -> Unit>>()
+        override fun now(): Long = now
+        override fun schedule(delayMs: Long, task: () -> Unit): ClipTimer {
+            val entry = (now + delayMs) to task
+            tasks += entry
+            return object : ClipTimer { override fun cancel() { tasks.remove(entry) } }
+        }
+    }
+
+    @Test fun t03_pendingTapReplacedByNewTapPublishesZeroCancelled() {
+        val outbound = Outbound()
+        val scheduler = FakeScheduler()
+        val settled = mutableListOf<Pair<Long, ClipSettleOutcome>>()
+        val payloads = mutableListOf<Map<String, Any?>>()
+        val animation = anim(100, name = "tap")
+        val pack = PetPack(
+            id = "p", name = "p", pixelArt = true, scale = 1, canvasW = 64, canvasH = 64,
+            anchorX = 32f, baseline = 60f, contentBox = PetBox(0f, 0f, 64f, 64f),
+            animations = mapOf("tap" to animation), states = mapOf("idle" to listOf("tap")),
+            tiers = emptyMap(), reactions = mapOf("tapLeft" to listOf("tap")),
+            playMs = emptyMap(), wideBox = null, idlePool = emptyList(), bonus = null,
+        )
+        val owner = OverlayWindowOwner(); owner.begin("host")
+        val ticket = owner.claim(OverlayWindowOwner.Role.PET)!!
+        val loaded = Any()
+        val broker = ClipRequestBroker(
+            scheduler = scheduler,
+            sendRequest = { payload, _ -> payloads += payload },
+            canPlay = { true },
+            playTokenized = { _, _ -> },
+            playFallback = { },
+            settle = { id, outcome -> settled += id to outcome },
+        )
+        val spec = ClipRequestSpec(
+            kind = ClipRequestKind.TAP_LEFT,
+            animation = animation,
+            ticket = ticket,
+            loaded = loaded,
+            loadedKey = "p@medium",
+            packKey = "p@medium",
+        )
+        broker.begin(spec)
+        broker.begin(spec)
+        assertEquals(2, payloads.size)
+        assertEquals(listOf(1L to ClipSettleOutcome.FALLBACK), settled)
+        // Replacing a pending request settles fallback only; nothing is ever sent on onClipDone.
+        assertTrue(outbound.sent.isEmpty())
+        assertEquals(0, outbound.cancelledCount)
+    }
+
+    @Test fun t03_tokenizedTapInterruptedByDragBeginPublishesExactlyOneCancelled() {
+        val p = player()
+        val outbound = Outbound()
+        val tap = anim(100, name = "tap")
+        val drag = anim(90, 90, loop = true, name = "drag")
+        val old = clip("a")
+        val order = mutableListOf<String>()
+        val seq = DragReactionSequence(
+            cancelAndPublish = {
+                order += "cancel"
+                p.endReaction()?.let { outbound.publish(it) }
+            },
+            startDragReaction = {
+                order += "drag"
+                p.react(drag, loop = true, now = 10, clip = null)
+            },
+        )
+        p.react(tap, loop = false, now = 0, clip = old)
+        seq.begin()
+        assertEquals(listOf("cancel", "drag"), order)
+        assertEquals(1, outbound.sent.size)
+        assertEquals(1, outbound.cancelledCount)
+        val event = outbound.sent.single()
+        assertEquals(setOf("clipToken", "runGeneration", "reason"), event.keys)
+        assertEquals("a", event["clipToken"])
+        assertEquals("cancelled", event["reason"])
+        // Drag runs tokenless: a later drag end/cancel publishes nothing more.
+        assertTrue(p.reacting)
+        seq.end()
+        assertFalse(p.reacting)
+        assertEquals(1, outbound.sent.size)
+    }
+
+    @Test fun t03_tokenlessDragEndAndCancelPublishZeroCancelled() {
+        val endPlayer = player()
+        val endOutbound = Outbound()
+        val drag = anim(90, loop = true, name = "drag")
+        val endSeq = DragReactionSequence(
+            cancelAndPublish = { endPlayer.endReaction()?.let { endOutbound.publish(it) } },
+            startDragReaction = { endPlayer.react(drag, loop = true, now = 0, clip = null) },
+        )
+        endSeq.begin()
+        endSeq.end()
+        assertFalse(endPlayer.reacting)
+        assertTrue(endOutbound.sent.isEmpty())
+        assertEquals(0, endOutbound.cancelledCount)
+
+        val cancelPlayer = player()
+        val cancelOutbound = Outbound()
+        val cancelSeq = DragReactionSequence(
+            cancelAndPublish = { cancelPlayer.endReaction()?.let { cancelOutbound.publish(it) } },
+            startDragReaction = { cancelPlayer.react(drag, loop = true, now = 0, clip = null) },
+        )
+        cancelSeq.begin()
+        cancelSeq.cancel()
+        assertFalse(cancelPlayer.reacting)
+        assertTrue(cancelOutbound.sent.isEmpty())
+        assertEquals(0, cancelOutbound.cancelledCount)
+    }
+
+    @Test fun t03_windowTeardownDropsCancelledWithoutAnyOutboundEvent() {
+        val p = player()
+        val outbound = Outbound()
+        val tap = anim(100, name = "tap")
+        val old = clip("a")
+        p.react(tap, loop = false, now = 0, clip = old)
+        // removeWindows(): endReaction() result is discarded, never forwarded to onClipDone.
+        val dropped = p.endReaction()
+        assertEquals(ClipEndReason.CANCELLED, dropped?.reason)
+        assertTrue(outbound.sent.isEmpty())
+        assertEquals(0, outbound.cancelledCount)
+    }
+
+    @Test fun t03_rapidDragBeginNeverDuplicatesCancelledForSameOldClip() {
+        val p = player()
+        val outbound = Outbound()
+        val tap = anim(100, name = "tap")
+        val drag = anim(90, loop = true, name = "drag")
+        val old = clip("a")
+        val seq = DragReactionSequence(
+            cancelAndPublish = { p.endReaction()?.let { outbound.publish(it) } },
+            startDragReaction = { p.react(drag, loop = true, now = 10, clip = null) },
+        )
+        p.react(tap, loop = false, now = 0, clip = old)
+        repeat(5) { seq.begin() }
+        assertEquals(1, outbound.sent.size)
+        assertEquals(1, outbound.cancelledCount)
+        assertEquals("a", outbound.sent.single()["clipToken"])
+        // The drag reaction itself remains tokenless; ending it emits nothing.
+        seq.end()
+        assertTrue(outbound.sent.none { it["reason"] != "cancelled" })
+        assertEquals(1, outbound.sent.size)
+    }
 }
