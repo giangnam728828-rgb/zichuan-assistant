@@ -951,4 +951,213 @@ void main() {
       expect(native.methods.where((m) => m == 'status').length, 1);
     });
   });
+
+  group('S9 PetOverlayTimeoutRunner contract', () {
+    test('raw success before timeout wins and cancels its timer', () async {
+      final source = Completer<int>();
+      late _ZoneTimer timer;
+      final future = runZoned(
+        () => petOverlayRunWithTimeout(source.future, const Duration(seconds: 1), () => 0),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            timer = _ZoneTimer(callback);
+            return timer;
+          },
+        ),
+      );
+      source.complete(5);
+      expect(await future, 5);
+      expect(timer.cancelled, isTrue);
+      expect(timer.fired, isFalse);
+    });
+
+    test('raw error before timeout is observed without unhandled error', () async {
+      final source = Completer<int>();
+      final future = runZoned(
+        () => petOverlayRunWithTimeout(source.future, const Duration(seconds: 1), () => 0),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) => _ZoneTimer(callback),
+        ),
+      );
+      source.completeError(StateError('raw boom'));
+      await expectLater(future, throwsA(isA<StateError>()));
+    });
+
+    test('timeout callback returns its value when raw never settles', () async {
+      final source = Completer<int>();
+      late _ZoneTimer timer;
+      final future = runZoned(
+        () => petOverlayRunWithTimeout(source.future, const Duration(seconds: 1), () => 42),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            timer = _ZoneTimer(callback);
+            return timer;
+          },
+        ),
+      );
+      timer.fire();
+      expect(await future, 42);
+    });
+
+    test('onTimeout throw completes returned Future with that error, no sync escape', () async {
+      final source = Completer<int>();
+      late _ZoneTimer timer;
+      final future = runZoned(
+        () =>
+            petOverlayRunWithTimeout(source.future, const Duration(seconds: 1), () => throw StateError('timeout boom')),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            timer = _ZoneTimer(callback);
+            return timer;
+          },
+        ),
+      );
+      timer.fire();
+      await expectLater(future, throwsA(isA<StateError>()));
+    });
+
+    test('late raw success after timeout is observed and discarded', () async {
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        final source = Completer<int>();
+        late _ZoneTimer timer;
+        final future = runZoned(
+          () => petOverlayRunWithTimeout(source.future, const Duration(seconds: 1), () => 7),
+          zoneSpecification: ZoneSpecification(
+            createTimer: (self, parent, zone, duration, callback) {
+              timer = _ZoneTimer(callback);
+              return timer;
+            },
+          ),
+        );
+        timer.fire();
+        expect(await future, 7);
+        source.complete(99);
+        await pumpEventQueue();
+      }, (Object error, StackTrace stack) => errors.add(error));
+      expect(errors, isEmpty);
+    });
+
+    test('late raw error after timeout is observed and discarded', () async {
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        final source = Completer<int>();
+        late _ZoneTimer timer;
+        final future = runZoned(
+          () => petOverlayRunWithTimeout(source.future, const Duration(seconds: 1), () => 8),
+          zoneSpecification: ZoneSpecification(
+            createTimer: (self, parent, zone, duration, callback) {
+              timer = _ZoneTimer(callback);
+              return timer;
+            },
+          ),
+        );
+        timer.fire();
+        expect(await future, 8);
+        source.completeError(StateError('late raw error'));
+        await pumpEventQueue();
+      }, (Object error, StackTrace stack) => errors.add(error));
+      expect(errors, isEmpty);
+    });
+
+    test('timer cancel success is clean and cancel throw records timer_cancel_failed', () async {
+      final diagnostics = <String>[];
+      late _ZoneTimer timer;
+      final ok = runZoned(
+        () => petOverlayRunWithTimeout(Future<int>.value(1), const Duration(seconds: 1), () => 0),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            timer = _ZoneTimer(callback);
+            return timer;
+          },
+        ),
+      );
+      expect(await ok, 1);
+      expect(timer.cancelled, isTrue);
+      expect(diagnostics, isEmpty);
+
+      final throwing = runZoned(
+        () => petOverlayRunWithTimeout(
+          Future<int>.value(2),
+          const Duration(seconds: 1),
+          () => 0,
+          onDiagnostic: diagnostics.add,
+        ),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) => _ZoneTimer(callback, cancelThrows: true),
+        ),
+      );
+      expect(await throwing, 2);
+      expect(diagnostics, contains('timer_cancel_failed'));
+    });
+
+    test('Timer creation throw + onTimeout returning a value completes normally', () async {
+      final future = runZoned(
+        () => petOverlayRunWithTimeout(Completer<int>().future, const Duration(seconds: 1), () => 77),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) => throw StateError('timer create failed'),
+        ),
+      );
+      expect(await future, 77);
+    });
+
+    test('Timer creation throw + onTimeout throw completes future with error', () async {
+      final future = runZoned(
+        () => petOverlayRunWithTimeout(
+          Completer<int>().future,
+          const Duration(seconds: 1),
+          () => throw ArgumentError('timeout failed too'),
+        ),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) => throw StateError('timer create failed'),
+        ),
+      );
+      await expectLater(future, throwsA(isA<ArgumentError>()));
+    });
+
+    test('Channel exposes hasInFlightRawQuery and timeout does not clear raw slot', () async {
+      final native = FakeOverlayNative(windowAttached: true);
+      final gate = Completer<void>();
+      native.statusGateQueue.add(gate);
+      native.install();
+      final channel = PetOverlayChannel();
+      expect(channel.hasInFlightRawQuery, isFalse);
+      final timedOut = await channel.statusWithTimeout(timeout: const Duration(milliseconds: 15));
+      expect(timedOut.native, isFalse);
+      expect(channel.hasInFlightRawQuery, isTrue);
+      gate.complete();
+      await pumpEventQueue();
+      expect(channel.hasInFlightRawQuery, isFalse);
+    });
+  });
+}
+
+class _ZoneTimer implements Timer {
+  _ZoneTimer(this._callback, {this.cancelThrows = false});
+
+  final void Function() _callback;
+  final bool cancelThrows;
+  bool cancelled = false;
+  bool fired = false;
+  bool _active = true;
+
+  void fire() {
+    if (!_active || fired) return;
+    fired = true;
+    _active = false;
+    _callback();
+  }
+
+  @override
+  void cancel() {
+    if (cancelThrows) throw StateError('injected cancel failure');
+    cancelled = true;
+    _active = false;
+  }
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => 0;
 }

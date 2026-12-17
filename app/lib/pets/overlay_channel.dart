@@ -21,6 +21,84 @@ import 'pet_state.dart';
 /// Default timeout for the explicit status query helper (Rev.4.2 §10 S4).
 const Duration statusQueryTimeout = Duration(milliseconds: 500);
 
+/// U2 授权的 timeout runner seam：把 raw future 与 timeout/onTimeout 组合，保持 finish-once。
+typedef PetOverlayTimeoutRunner = Future<T> Function<T>(
+  Future<T> source,
+  Duration timeout,
+  FutureOr<T> Function() onTimeout,
+);
+
+/// Runs [source] with one timeout timer. Listeners are attached before the timer is created so
+/// a timer-creation failure cannot leave an unhandled late error. Completion is finish-once;
+/// timer creation/cancel failures and onTimeout throws never escape synchronously.
+Future<T> petOverlayRunWithTimeout<T>(
+  Future<T> source,
+  Duration timeout,
+  FutureOr<T> Function() onTimeout, {
+  void Function(String diagnostic)? onDiagnostic,
+}) {
+  final done = Completer<T>();
+  var finished = false;
+  Timer? timer;
+
+  void cancelTimer() {
+    final current = timer;
+    timer = null;
+    if (current == null) return;
+    try {
+      current.cancel();
+    } catch (_) {
+      onDiagnostic?.call('timer_cancel_failed');
+    }
+  }
+
+  void completeValue(T value) {
+    if (!done.isCompleted) done.complete(value);
+  }
+
+  void completeError(Object error, StackTrace stack) {
+    if (!done.isCompleted) done.completeError(error, stack);
+  }
+
+  void timeoutNow() {
+    if (finished) return;
+    finished = true;
+    Future<T>.sync(onTimeout).then(
+      (value) {
+        cancelTimer();
+        completeValue(value);
+      },
+      onError: (Object error, StackTrace stack) {
+        cancelTimer();
+        completeError(error, stack);
+      },
+    );
+  }
+
+  // Attach raw success/error listeners before creating the Timer.
+  source.then<void>(
+    (value) {
+      if (finished) return;
+      finished = true;
+      cancelTimer();
+      completeValue(value);
+    },
+    onError: (Object error, StackTrace stack) {
+      if (finished) return;
+      finished = true;
+      cancelTimer();
+      completeError(error, stack);
+    },
+  );
+
+  try {
+    timer = Timer(timeout, timeoutNow);
+  } catch (_) {
+    timeoutNow();
+  }
+  return done.future;
+}
+
 /// What the overlay may use to draw over other apps.
 enum PetOverlayPermission {
   /// The phone-control accessibility service is on: its overlay needs nothing else.
@@ -407,8 +485,11 @@ class PetOverlayChannel {
   /// underlying request settles (success or failure) is the slot cleared.
   Future<PetOverlayStatus> statusWithTimeout({Duration timeout = statusQueryTimeout}) {
     final request = _statusQuery ?? _startStatusQuery();
-    return request.timeout(timeout, onTimeout: () => const PetOverlayStatus.unavailable());
+    return petOverlayRunWithTimeout<PetOverlayStatus>(request, timeout, () => const PetOverlayStatus.unavailable());
   }
+
+  /// Minimal U2 read-only observation of whether the raw native request is still in flight.
+  bool get hasInFlightRawQuery => _statusQuery != null;
 
   Future<PetOverlayStatus> _startStatusQuery() {
     late final Future<PetOverlayStatus> request;

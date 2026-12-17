@@ -64,6 +64,9 @@ class FakeOverlayNative {
   /// When set, `status` waits for this completer before answering.
   Completer<void>? statusCompleter;
 
+  /// One gate per upcoming `status` request (consumed FIFO before statusCompleter).
+  final List<Completer<void>> statusGateQueue = <Completer<void>>[];
+
   /// Keys removed from the status map (simulates an old native side).
   final Set<String> omitStatusKeys = {};
 
@@ -132,6 +135,9 @@ class FakeOverlayNative {
         locked = args['on'] == true;
         return status;
       case 'status':
+        if (statusGateQueue.isNotEmpty) {
+          await statusGateQueue.removeAt(0).future;
+        }
         if (statusError != null) throw statusError!;
         if (statusHangs) return Completer<Object?>().future;
         if (statusCompleter != null) await statusCompleter!.future;

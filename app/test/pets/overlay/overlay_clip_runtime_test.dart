@@ -30,18 +30,27 @@ class _FakeClock implements ClipClock {
 }
 
 class _FakeTimerHandle implements ClipTimerHandle {
-  _FakeTimerHandle(this.delay, this.callback);
+  _FakeTimerHandle(this.delay, this.callback, this._scheduler);
 
   final Duration delay;
   final void Function() callback;
+  final _FakeTimerScheduler _scheduler;
   bool cancelled = false;
   bool fired = false;
 
   @override
-  void cancel() => cancelled = true;
+  void cancel() {
+    _scheduler._cancelAttempt(this);
+  }
 
   void fire() {
     if (cancelled || fired) return;
+    fired = true;
+    callback();
+  }
+
+  /// Deliberately invokes a stale/cancelled callback to prove serial guards.
+  void forceFire() {
     fired = true;
     callback();
   }
@@ -49,12 +58,28 @@ class _FakeTimerHandle implements ClipTimerHandle {
 
 class _FakeTimerScheduler implements ClipTimerScheduler {
   final timers = <_FakeTimerHandle>[];
+  int scheduleCalls = 0;
+  int cancelCalls = 0;
+  final Set<int> failScheduleCalls = <int>{};
+  final Set<int> failCancelCalls = <int>{};
 
   @override
   ClipTimerHandle schedule(Duration delay, void Function() callback) {
-    final handle = _FakeTimerHandle(delay, callback);
+    scheduleCalls++;
+    if (failScheduleCalls.contains(scheduleCalls)) {
+      throw StateError('injected schedule failure #$scheduleCalls');
+    }
+    final handle = _FakeTimerHandle(delay, callback, this);
     timers.add(handle);
     return handle;
+  }
+
+  void _cancelAttempt(_FakeTimerHandle handle) {
+    cancelCalls++;
+    if (failCancelCalls.contains(cancelCalls)) {
+      throw StateError('injected cancel failure #$cancelCalls');
+    }
+    handle.cancelled = true;
   }
 
   Iterable<_FakeTimerHandle> get pending => timers.where((t) => !t.cancelled && !t.fired);
@@ -64,6 +89,20 @@ class _FakeTimerScheduler implements ClipTimerScheduler {
   void fireNext() {
     final handle = pending.first;
     handle.fire();
+  }
+
+  _FakeTimerHandle? pendingWithDelay(Duration delay) {
+    for (final handle in pending) {
+      if (handle.delay == delay) return handle;
+    }
+    return null;
+  }
+
+  bool fireDelay(Duration delay) {
+    final handle = pendingWithDelay(delay);
+    if (handle == null) return false;
+    handle.fire();
+    return true;
   }
 }
 
@@ -104,6 +143,8 @@ class _Harness {
     PetPack? pack,
     RunGenerationAuthority? authority,
     ClipTokenSequence? tokenSequence,
+    PetOverlayChannel? channel,
+    PetOverlayTimeoutRunner? timeoutRunner,
   }) {
     this.native = native ?? FakeOverlayNative(windowAttached: true);
     this.native.install();
@@ -111,19 +152,22 @@ class _Harness {
     this.authority = authority ?? RunGenerationAuthority();
     scheduler = _FakeTimerScheduler();
     clock = _FakeClock();
-    channel = PetOverlayChannel();
+    this.channel = channel ?? PetOverlayChannel();
+    this.timeoutRunner = timeoutRunner;
     runtime = OverlayClipRuntime(
-      channel,
+      this.channel,
       this.authority,
       packReader: () => this.pack,
       tokenSequence: tokenSequence,
       clock: clock,
       timerScheduler: scheduler,
+      timeoutRunner: timeoutRunner,
     );
     addTearDown(runtime.dispose);
   }
 
   late final FakeOverlayNative native;
+  PetOverlayTimeoutRunner? timeoutRunner;
   PetPack? pack;
   late final RunGenerationAuthority authority;
   late final _FakeTimerScheduler scheduler;
@@ -197,7 +241,12 @@ void main() {
       final active = h.runtime.state as ActiveState;
       expect(active.startConfirmed, isFalse);
       expect(active.startBaselineVersion, 0);
-      expect(h.scheduler.pendingCount, 0, reason: 'TTL timer must be cancelled on promote');
+      // TTL is cancelled and S9 startup confirmation arms cadence (+1000ms) + hard deadline (+3000ms).
+      expect(h.scheduler.pendingCount, 2, reason: 'TTL timer must be replaced by startup timers');
+      expect(
+        h.scheduler.pending.map((t) => t.delay),
+        containsAll([const Duration(milliseconds: 1000), const Duration(milliseconds: 3000)]),
+      );
 
       await h.emitStatus(version: 1, token: identity.clipToken);
       final confirmed = h.runtime.state as ActiveState;
@@ -482,13 +531,16 @@ void main() {
       expect(h.runtime.state, isA<NoGrantState>());
     });
 
-    test('active unconfirmed mismatch stays unconfirmed and matching newer status confirms', () async {
+    test('active unconfirmed mismatch marks suspect and matching newer status confirms', () async {
       final h = _Harness();
       await h.start();
       final identity = await h.grant(1);
       await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
       expect((h.runtime.state as ActiveState).startConfirmed, isFalse);
 
+      // Keep the immediate suspect query in flight while the newer matching event arrives.
+      final suspectGate = Completer<void>();
+      h.native.statusGateQueue.add(suspectGate);
       await h.emitStatus(version: 1, token: 'ov-other', attached: true);
       final suspect = h.runtime.state as ActiveState;
       expect(suspect.startConfirmed, isFalse);
@@ -498,6 +550,9 @@ void main() {
       final confirmed = h.runtime.state as ActiveState;
       expect(confirmed.startConfirmed, isTrue);
       expect(confirmed.startSuspect, isFalse);
+      suspectGate.complete();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<ActiveState>());
     });
 
     test('windowEpoch regression rejects the whole snapshot', () async {
@@ -563,7 +618,9 @@ void main() {
       expect(r.identity, identity);
       expect(r.durationMs, 2000);
       expect(r.budgetMs, 4500);
-      expect(h.scheduler.pendingCount, 0);
+      // S9 reconciliation arms cadence at t=0 and the 2000ms hard deadline; no budget timer.
+      expect(h.scheduler.pendingCount, 2);
+      expect(h.scheduler.pending.map((t) => t.delay), containsAll([Duration.zero, const Duration(milliseconds: 2000)]));
     });
 
     test('reconciliation accepts matching settle started, status and done', () async {
@@ -995,7 +1052,6 @@ void main() {
     });
   });
 
-
   group('S8 native six-key status authorization', () {
     test('shared Native fixture values authorize a real OverlayClipRuntime Grant', () async {
       final file = File('test/fixtures/native_status_sample.json');
@@ -1037,9 +1093,7 @@ void main() {
       h.authority.observe(_target, [_run]);
       await h.start();
       final identity = await h.grant(1);
-      await h.runtime.handleSettled(
-        const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started),
-      );
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
       expect(h.runtime.state, isA<ActiveState>());
 
       await h.emitStatus(version: 8, epoch: 3, token: identity.clipToken, attached: true, companion: false);
@@ -1060,12 +1114,7 @@ void main() {
 
     test('same statusVersion with different content is rejected and keeps the accepted snapshot', () async {
       final h = _Harness(
-        native: FakeOverlayNative(
-          statusVersion: 7,
-          windowEpoch: 3,
-          windowAttached: true,
-          companionRendering: false,
-        ),
+        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true, companionRendering: false),
       );
       h.authority.observe(_target, [_run]);
       await h.start();
@@ -1082,9 +1131,7 @@ void main() {
     });
 
     test('statusVersion and windowEpoch regression are rejected', () async {
-      final h = _Harness(
-        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
-      );
+      final h = _Harness(native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true));
       await h.start();
       await h.emitStatus(version: 6, epoch: 3, attached: true);
       expect(h.runtime.latestStatus!.statusVersion, 7);
@@ -1097,15 +1144,11 @@ void main() {
     });
 
     test('windowEpoch advance clears active state and old token is not re-authorized', () async {
-      final h = _Harness(
-        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
-      );
+      final h = _Harness(native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true));
       h.authority.observe(_target, [_run]);
       await h.start();
       final identity = await h.grant(1);
-      await h.runtime.handleSettled(
-        const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started),
-      );
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
       await h.emitStatus(version: 8, epoch: 3, token: identity.clipToken, attached: true, companion: false);
       expect(h.runtime.state, isA<ActiveState>());
 
@@ -1121,15 +1164,11 @@ void main() {
     });
 
     test('higher statusVersion without the active token clears Active state', () async {
-      final h = _Harness(
-        native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
-      );
+      final h = _Harness(native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true));
       h.authority.observe(_target, [_run]);
       await h.start();
       final identity = await h.grant(1);
-      await h.runtime.handleSettled(
-        const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started),
-      );
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
       await h.emitStatus(version: 8, epoch: 3, token: identity.clipToken, attached: true, companion: false);
       expect(h.runtime.state, isA<ActiveState>());
 
@@ -1141,9 +1180,7 @@ void main() {
 
     test('MAX statusVersion or windowEpoch triggers the terminal sentinel and rejects grants', () async {
       for (final maxCase in ['status', 'epoch']) {
-        final h = _Harness(
-          native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true),
-        );
+        final h = _Harness(native: FakeOverlayNative(statusVersion: 7, windowEpoch: 3, windowAttached: true));
         h.authority.observe(_target, [_run]);
         await h.start();
         if (maxCase == 'status') {
@@ -1160,4 +1197,1130 @@ void main() {
       }
     });
   });
+
+  group('S9 typed results and timeout runner contracts', () {
+    test('ProcessedQueryResult factories validate legal sets at runtime (no assert)', () {
+      expect(ProcessedQueryResult.applied(StatusApplyResult.accepted).kind, ProcessedQueryKind.applied);
+      expect(ProcessedQueryResult.applied(StatusApplyResult.reconfirmed).applyResult, StatusApplyResult.reconfirmed);
+      expect(ProcessedQueryResult.rejected(StatusApplyResult.rejectedStale, reason: 'stale').reason, 'stale');
+      expect(
+        ProcessedQueryResult.rejected(StatusApplyResult.rejectedConflict).applyResult,
+        StatusApplyResult.rejectedConflict,
+      );
+      expect(
+        ProcessedQueryResult.rejected(StatusApplyResult.rejectedEpochRegression).kind,
+        ProcessedQueryKind.rejected,
+      );
+      expect(
+        ProcessedQueryResult.rejected(StatusApplyResult.ignoredDuplicate).applyResult,
+        StatusApplyResult.ignoredDuplicate,
+      );
+      expect(
+        ProcessedQueryResult.stateChanged(StatusApplyResult.failClosedMissing).kind,
+        ProcessedQueryKind.stateChanged,
+      );
+      expect(
+        ProcessedQueryResult.stateChanged(StatusApplyResult.terminalSaturated).applyResult,
+        StatusApplyResult.terminalSaturated,
+      );
+      final failed = ProcessedQueryResult.queryFailed('status_unavailable');
+      expect(failed.kind, ProcessedQueryKind.queryFailed);
+      expect(failed.applyResult, isNull);
+      expect(failed.code, 'status_unavailable');
+      expect(ProcessedQueryResult.deadline().kind, ProcessedQueryKind.deadline);
+      expect(ProcessedQueryResult.chainError('apply_exception').applyResult, isNull);
+    });
+
+    test('illegal ProcessedQueryResult combinations throw ArgumentError without assert', () {
+      expect(() => ProcessedQueryResult.applied(StatusApplyResult.rejectedStale), throwsArgumentError);
+      expect(() => ProcessedQueryResult.applied(StatusApplyResult.failClosedMissing), throwsArgumentError);
+      expect(() => ProcessedQueryResult.applied(StatusApplyResult.ignoredDuplicate), throwsArgumentError);
+      expect(() => ProcessedQueryResult.stateChanged(StatusApplyResult.accepted), throwsArgumentError);
+      expect(() => ProcessedQueryResult.stateChanged(StatusApplyResult.rejectedConflict), throwsArgumentError);
+      expect(() => ProcessedQueryResult.rejected(StatusApplyResult.accepted), throwsArgumentError);
+      expect(() => ProcessedQueryResult.rejected(StatusApplyResult.failClosedMissing), throwsArgumentError);
+      expect(() => ProcessedQueryResult.queryFailed(''), throwsArgumentError);
+      expect(() => ProcessedQueryResult.chainError(''), throwsArgumentError);
+    });
+
+    test('QueryWaiterOutcome variants remain distinct', () {
+      final value = QueryWaiterOutcome.value(ProcessedQueryResult.deadline());
+      expect(value.kind, QueryWaiterOutcomeKind.value);
+      expect(value.result!.kind, ProcessedQueryKind.deadline);
+      expect(QueryWaiterOutcome.callerTimeout().kind, QueryWaiterOutcomeKind.callerTimeout);
+      expect(QueryWaiterOutcome.familyDeadline().kind, QueryWaiterOutcomeKind.familyDeadline);
+      expect(QueryWaiterOutcome.familySuperseded().kind, QueryWaiterOutcomeKind.familySuperseded);
+      expect(QueryWaiterOutcome.disposed().kind, QueryWaiterOutcomeKind.disposed);
+    });
+
+    test('caller timeout is isolated from raw processor and never releases the raw slot', () async {
+      final manualRunner = _ManualTimeoutRunner();
+      final h = _Harness(timeoutRunner: manualRunner.runner);
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      final runner = manualRunner;
+      expect(h.runtime.queryCounters['runtimeSharedQueryCreates'], 1);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], 1);
+
+      final pending = h.runtime.handleRequest(h.req(1));
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['runtimeJoins'], 1);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], 2);
+      expect(runner.pendingCount, 1);
+      runner.fireNext(); // 80ms caller timeout only.
+      expect(await pending, isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+      // Raw processor and Channel slot are still alive; timeout did not cancel or release them.
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+      expect(h.runtime.hasActiveQueryProcessor, isTrue);
+
+      h.native.statusVersion = 1;
+      h.native.windowAttached = true;
+      gate.complete();
+      await pumpEventQueue();
+      // The shared processor still applies exactly once after the caller timed out.
+      expect(h.runtime.latestStatus?.statusVersion, 1);
+      expect(h.channel.hasInFlightRawQuery, isFalse);
+      expect(h.runtime.hasActiveQueryProcessor, isFalse);
+      expect(h.runtime.queryCounters['rawReuses'], 0);
+    });
+  });
+
+  group('S9 A5 counters and query identity', () {
+    test('A5 path A: initial + tap1 join, tap2 cache hit', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters, containsPair('runtimeSharedQueryCreates', 1));
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], 1);
+
+      final first = h.runtime.handleRequest(h.req(1));
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['runtimeJoins'], 1);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], 2);
+      h.native.windowAttached = true;
+      gate.complete();
+      expect(await first, isA<ClipGrant>());
+      await pumpEventQueue();
+
+      final second = await h.runtime.handleRequest(h.req(2));
+      expect(second, isA<ClipGrant>());
+      final c = h.runtime.queryCounters;
+      expect(c['externalCallerCount'], 2);
+      expect(c['queryWaiterEntryCount'], 2);
+      expect(c['runtimeSharedQueryCreates'], 1);
+      expect(c['runtimeJoins'], 1);
+      expect(c['channelWrapperCreates'], 1);
+      expect(c['rawSlotCreates'], 1);
+      expect(c['outboundCount'], 1);
+      expect(c['cacheHits'], 1);
+      expect(c['rawReuses'], 0);
+      expect(c['schedulerQueryAttemptCount'], 0);
+      expect(c['skipCount'], 0);
+    });
+
+    test('A5 path B1: initial settles unauthorized; tap1 creates Q2; tap2 joins Q2', () async {
+      final h = _Harness();
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.start();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+      h.native.omitStatusKeys.clear();
+
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      final first = h.runtime.handleRequest(h.req(1));
+      final second = h.runtime.handleRequest(h.req(2));
+      await pumpEventQueue();
+      gate.complete();
+      await Future.wait([first, second]);
+      final c = h.runtime.queryCounters;
+      expect(c['externalCallerCount'], 2);
+      expect(c['queryWaiterEntryCount'], 3);
+      expect(c['runtimeSharedQueryCreates'], 2);
+      expect(c['runtimeJoins'], 1);
+      expect(c['channelWrapperCreates'], 2);
+      expect(c['rawSlotCreates'], 2);
+      expect(c['outboundCount'], 2);
+      expect(c['cacheHits'], 0);
+      expect(c['rawReuses'], 0);
+      expect(c['skipCount'], 0);
+    });
+
+    test('A5 path B2: Q2 completes unauthorized, tap2 creates Q3', () async {
+      final h = _Harness();
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.start();
+      await pumpEventQueue();
+      final first = await h.runtime.handleRequest(h.req(1));
+      expect(first, isA<ClipReject>());
+      await pumpEventQueue();
+      h.native.omitStatusKeys.clear();
+      final second = await h.runtime.handleRequest(h.req(2));
+      expect(second, isA<ClipGrant>());
+      final c = h.runtime.queryCounters;
+      expect(c['externalCallerCount'], 2);
+      expect(c['queryWaiterEntryCount'], 3);
+      expect(c['runtimeSharedQueryCreates'], 3);
+      expect(c['runtimeJoins'], 0);
+      expect(c['channelWrapperCreates'], 3);
+      expect(c['rawSlotCreates'], 3);
+      expect(c['outboundCount'], 3);
+      expect(c['cacheHits'], 0);
+      expect(c['rawReuses'], 0);
+    });
+
+    test('A5 path B3: tap1 creates Q2 and grants, tap2 cache hits', () async {
+      final h = _Harness();
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.start();
+      await pumpEventQueue();
+      h.native.omitStatusKeys.clear();
+      expect(await h.runtime.handleRequest(h.req(1)), isA<ClipGrant>());
+      expect(await h.runtime.handleRequest(h.req(2)), isA<ClipGrant>());
+      final c = h.runtime.queryCounters;
+      expect(c['externalCallerCount'], 2);
+      expect(c['queryWaiterEntryCount'], 2);
+      expect(c['runtimeSharedQueryCreates'], 2);
+      expect(c['runtimeJoins'], 0);
+      expect(c['channelWrapperCreates'], 2);
+      expect(c['rawSlotCreates'], 2);
+      expect(c['outboundCount'], 2);
+      expect(c['cacheHits'], 1);
+      expect(c['rawReuses'], 0);
+      expect(c['skipCount'], 0);
+    });
+
+    test('A5 path B4: wrapper timeout leaves raw busy; new caller does not register or extend deadline', () async {
+      final h = _Harness(channel: _ShortTimeoutChannel(const Duration(milliseconds: 20)));
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      // The raw origin deadline is 500ms; move the monotonic clock past it before wrapper timeout.
+      h.clock.value = const Duration(milliseconds: 501);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await pumpEventQueue();
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+      expect(h.runtime.hasActiveQueryProcessor, isFalse);
+      expect(h.runtime.latestStatus, isNull);
+
+      final reply = await h.runtime.handleRequest(h.req(1));
+      expect(reply, isA<ClipReject>());
+      final c = h.runtime.queryCounters;
+      expect(c['externalCallerCount'], 1);
+      expect(c['queryWaiterEntryCount'], 1);
+      expect(c['runtimeSharedQueryCreates'], 1);
+      expect(c['runtimeJoins'], 0);
+      expect(c['channelWrapperCreates'], 1);
+      expect(c['rawSlotCreates'], 1);
+      expect(c['outboundCount'], 1);
+      expect(c['rawReuses'], 0);
+      expect(c['skipCount'], 0);
+
+      // Raw only clears the slot when it really settles; the old late status never writes back.
+      h.native.statusVersion = 5;
+      gate.complete();
+      await pumpEventQueue();
+      expect(h.channel.hasInFlightRawQuery, isFalse);
+      expect(h.runtime.latestStatus, isNull);
+      expect(h.runtime.queryCounters['lateRawDiscards'], greaterThanOrEqualTo(1));
+    });
+
+    test('raw deadline equality and -1/+1 tick follow now >= deadlineAt convention (S22)', () async {
+      for (final entry in <(int, bool)>[(499, true), (500, false), (501, false)]) {
+        final h = _Harness();
+        final gate = Completer<void>();
+        h.native.statusGateQueue.add(gate);
+        h.runtime.start();
+        await pumpEventQueue();
+        final pending = h.runtime.handleRequest(h.req(1));
+        await pumpEventQueue();
+        h.clock.value = Duration(milliseconds: entry.$1);
+        h.native.windowAttached = true;
+        gate.complete();
+        final reply = await pending;
+        if (entry.$2) {
+          expect(reply, isA<ClipGrant>(), reason: 'deadline-1');
+          expect(h.runtime.latestStatus, isNotNull);
+        } else {
+          expect(reply, isA<ClipReject>(), reason: 'now=$entry');
+          expect(h.runtime.latestStatus, isNull);
+        }
+      }
+    });
+
+    test('status event V2 before query V1 rejects stale V1 and accepts V3 (S23)', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+
+      h.native.statusVersion = 2;
+      h.native.windowAttached = true;
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.latestStatus?.statusVersion, 2);
+      expect(h.runtime.statusAuthorized, isTrue);
+
+      h.native.statusVersion = 1;
+      gate.complete();
+      await pumpEventQueue();
+      expect(h.runtime.latestStatus?.statusVersion, 2);
+      expect(h.runtime.lastAppliedVersion, 2);
+
+      h.native.statusVersion = 3;
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.latestStatus?.statusVersion, 3);
+      expect(h.runtime.lastAppliedVersion, 3);
+    });
+
+    test('six-key invalidation after pending raw rejects old raw result (S21)', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      h.native.omitStatusKeys.add('windowAttached');
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.statusAuthorized, isFalse);
+      h.native.omitStatusKeys.clear();
+      h.native.statusVersion = 1;
+      gate.complete();
+      await pumpEventQueue();
+      expect(h.runtime.latestStatus, isNull);
+      expect(h.runtime.statusAuthorized, isFalse);
+      expect(h.runtime.queryCounters['lateRawDiscards'], greaterThanOrEqualTo(1));
+    });
+
+    test('stale request op cannot be polluted by a late raw that still updates the global snapshot (S2)', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      final first = h.runtime.handleRequest(h.req(1));
+      final second = h.runtime.handleRequest(h.req(2));
+      await pumpEventQueue();
+      h.native.windowAttached = true;
+      gate.complete();
+      final replies = await Future.wait([first, second]);
+      expect(replies[0], isA<ClipReject>());
+      expect(replies[1], isA<ClipGrant>());
+      final state = h.runtime.state as ProvisionalState;
+      expect(state.requestId, 2);
+      expect(h.runtime.latestStatus, isNotNull);
+    });
+
+    test('query failed does not clear an existing Active state (S3)', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      h.native.statusError = PlatformException(code: 'boom');
+      h.clock.value = const Duration(milliseconds: 1000);
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 1000)), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<ActiveState>());
+      expect((h.runtime.state as ActiveState).identity, identity);
+      expect(h.runtime.diagnosticJournal.any((d) => d.startsWith('query_failed:')), isTrue);
+    });
+  });
+
+  group('S9 timer registry, startup confirmation, reconciliation and budget', () {
+    test('TM01/TM02: TTL moves to reconciliation with shared serial transaction and preserved hard deadline', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      expect(h.runtime.activeTimerSlots, {'provisionalTtl'});
+      final serialAfterTtl = h.runtime.timerSerial;
+      expect(h.scheduler.pending.single.delay, clipGrantConfirmTtl);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      expect(h.runtime.state, isA<ReconciliationState>());
+      expect(h.runtime.activeTimerSlots, {'reconcileCadence', 'reconcileHardDeadline'});
+      expect(h.runtime.timerSerial, serialAfterTtl + 1);
+      expect(h.scheduler.pendingWithDelay(Duration.zero), isNotNull);
+      expect(h.scheduler.pendingWithDelay(clipReconcileWindow), isNotNull);
+    });
+
+    test('TM03/TM05: reconcile cadence re-arms with one serial bump and hard deadline keeps absolute dueAt', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      expect(h.runtime.state, isA<ReconciliationState>());
+      final hard = h.scheduler.pendingWithDelay(clipReconcileWindow)!;
+      final serialBefore = h.runtime.timerSerial;
+      h.clock.value = const Duration(milliseconds: 600);
+      expect(h.scheduler.fireDelay(Duration.zero), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.timerSerial, serialBefore + 1);
+      expect(h.runtime.queryCounters['cadenceTickCount'], 1);
+      // Hard dueAt was 600+2000=2600, now clock=600 => rebuilt delay remains 2000 (not reset).
+      expect(h.scheduler.pendingWithDelay(clipReconcileWindow), isNotNull);
+      expect(h.scheduler.pendingWithDelay(const Duration(milliseconds: 500)), isNotNull);
+      hard.forceFire(); // old hard callback is stale
+      expect(h.runtime.state, isA<ReconciliationState>());
+    });
+
+    test('TM04: reconcile cadence skips while raw in-flight and keeps hard deadline', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.clock.value = const Duration(milliseconds: 600);
+      h.scheduler.fireDelay(Duration.zero);
+      await pumpEventQueue();
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+      final outbound = h.runtime.queryCounters['outboundCount'];
+      final attempts = h.runtime.queryCounters['schedulerQueryAttemptCount'];
+      final skipBefore = h.runtime.queryCounters['skipCount']!;
+      h.clock.value = const Duration(milliseconds: 1100);
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 500)), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['outboundCount'], outbound);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], attempts);
+      expect(h.runtime.queryCounters['skipCount'], skipBefore + 1);
+      expect(h.runtime.activeTimerSlots.contains('reconcileHardDeadline'), isTrue);
+      gate.complete();
+      await pumpEventQueue();
+    });
+
+    test('TM06: reconcile hard deadline exits family, clears timers and stale callbacks are no-op', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      h.clock.value = const Duration(milliseconds: 600);
+      final cadence = h.scheduler.pendingWithDelay(Duration.zero)!;
+      final hard = h.scheduler.pendingWithDelay(clipReconcileWindow)!;
+      h.scheduler.fireDelay(Duration.zero);
+      await pumpEventQueue();
+      h.clock.value = const Duration(milliseconds: 2600);
+      // Hard handle was rebuilt by cadence re-arm with dueAt=2600; its delay at clock600 was 2000.
+      expect(h.scheduler.fireDelay(clipReconcileWindow), isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_reconcile_expired');
+      expect(h.scheduler.pendingCount, 0);
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      cadence.forceFire();
+      hard.forceFire();
+      expect(h.runtime.state, isA<NoGrantState>());
+    });
+
+    test('TM07: settle started from reconciliation promotes Active unconfirmed and arms startup timers', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      expect(h.runtime.state, isA<ActiveState>());
+      expect((h.runtime.state as ActiveState).startConfirmed, isFalse);
+      expect(h.runtime.lastDiagnostic, 'clip_settle_after_ttl');
+      expect(h.runtime.activeTimerSlots, {'startupCadence', 'startupHardDeadline'});
+      expect(h.scheduler.pendingWithDelay(clipStartupFirstCheck), isNotNull);
+      expect(h.scheduler.pendingWithDelay(clipStartupMax), isNotNull);
+    });
+
+    test('T50: startup cadence confirms matching status and converts timers to budget in one transaction', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      h.clock.value = const Duration(milliseconds: 1000);
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 1000)), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['cadenceTickCount'], 1);
+      expect(h.runtime.activeTimerSlots, {'startupCadence', 'startupHardDeadline'});
+
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.clipClockRunning = true;
+      h.native.windowAttached = true;
+      final serialBefore = h.runtime.timerSerial;
+      h.clock.value = const Duration(milliseconds: 1500);
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 500)), isTrue);
+      await pumpEventQueue();
+      final active = h.runtime.state as ActiveState;
+      expect(active.startConfirmed, isTrue);
+      expect(active.remainingMs, 4500);
+      expect(h.runtime.lastDiagnostic, 'clip_start_confirmed');
+      expect(h.runtime.timerSerial, greaterThan(serialBefore));
+      expect(h.runtime.activeTimerSlots, {'activeBudget'});
+      expect(h.scheduler.pendingWithDelay(const Duration(milliseconds: 4500)), isNotNull);
+    });
+
+    test('T50: startup cadence is capped at four queries and hard deadline clears unconfirmed Active', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      var clockMs = 0;
+      for (var i = 0; i < 4; i++) {
+        clockMs += i == 0 ? 1000 : 500;
+        h.clock.value = Duration(milliseconds: clockMs);
+        final delay = Duration(milliseconds: i == 0 ? 1000 : 500);
+        expect(h.scheduler.fireDelay(delay), isTrue);
+        await pumpEventQueue();
+      }
+      expect(h.runtime.queryCounters['cadenceTickCount'], 4);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], 4);
+      expect(h.runtime.activeTimerSlots, {'startupHardDeadline'});
+      // Hard deadline dueAt is entry+3000; last rebuilt at clock 2000 => delay 1000.
+      expect(h.scheduler.pendingWithDelay(const Duration(milliseconds: 1000)), isNotNull);
+      h.clock.value = const Duration(milliseconds: 3000);
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 1000)), isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_start_unconfirmed');
+      expect(h.runtime.activeTimerSlots, isEmpty);
+    });
+
+    test('T50: unconfirmed mismatch triggers suspect query; same mismatch query clears Active', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = 'ov-other';
+      h.native.windowAttached = true;
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'native_clip_not_started');
+      expect(identity.clipToken, isNot('ov-other'));
+      expect(h.runtime.activeTimerSlots, isEmpty);
+    });
+
+    test('S29: same-family suspect coalesces onto in-flight startup query without new outbound/attempt', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.clock.value = const Duration(milliseconds: 1000);
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 1000)), isTrue);
+      await pumpEventQueue();
+      final outbound = h.runtime.queryCounters['outboundCount'];
+      final attempts = h.runtime.queryCounters['schedulerQueryAttemptCount'];
+      final waiterEntries = h.runtime.queryCounters['queryWaiterEntryCount'];
+      expect(h.runtime.hasActiveQueryProcessor, isTrue);
+
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = 'ov-other';
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['outboundCount'], outbound);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], attempts);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], waiterEntries);
+      expect(h.runtime.state, isA<ActiveState>());
+      expect((h.runtime.state as ActiveState).startSuspect, isTrue);
+
+      h.native.statusVersion = 2;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.clipClockRunning = true;
+      gate.complete();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<ActiveState>());
+      expect((h.runtime.state as ActiveState).startConfirmed, isTrue);
+    });
+
+    test('startup hard deadline invalidates in-flight query and late result cannot revive Active', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.clock.value = const Duration(milliseconds: 1000);
+      h.scheduler.fireDelay(const Duration(milliseconds: 1000));
+      await pumpEventQueue();
+      expect(h.runtime.hasActiveQueryProcessor, isTrue);
+      h.clock.value = const Duration(milliseconds: 3000);
+      // Startup hard timer was rebuilt by cadence re-arm; its dueAt is 3000, delay at 1000 was 2000.
+      expect(h.scheduler.fireDelay(const Duration(milliseconds: 2000)), isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_start_unconfirmed');
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      h.native.statusVersion = 2;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.clipClockRunning = true;
+      gate.complete();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.activeTimerSlots, isEmpty);
+    });
+
+    test('startup cadence schedule failure keeps hard deadline (TF01)', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.scheduler.failScheduleCalls.add(h.scheduler.scheduleCalls + 2); // hard first, cadence second
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      expect(h.runtime.lastDiagnostic, 'startup_cadence_schedule_failed');
+      expect(h.runtime.state, isA<ActiveState>());
+      expect(h.runtime.activeTimerSlots, {'startupHardDeadline'});
+      expect(h.scheduler.pendingWithDelay(clipStartupMax), isNotNull);
+      h.clock.value = clipStartupMax;
+      expect(h.scheduler.fireDelay(clipStartupMax), isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_start_unconfirmed');
+    });
+
+    test('startup hard deadline schedule failure clears Active immediately (TF02)', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.scheduler.failScheduleCalls.add(h.scheduler.scheduleCalls + 1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'startup_deadline_schedule_failed');
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.scheduler.pendingCount, 0);
+    });
+
+    test('TTL schedule failure clears Provisional and rejects the grant (T33-S16)', () async {
+      final h = _Harness();
+      await h.start();
+      h.scheduler.failScheduleCalls.add(h.scheduler.scheduleCalls + 1);
+      final reply = await h.runtime.handleRequest(h.req(1));
+      expect(reply, isA<ClipReject>());
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'ttl_schedule_failed');
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.scheduler.pendingCount, 0);
+    });
+
+    test('reconcile cadence/hard deadline schedule failures follow policy (TF03/TF04)', () async {
+      // TF03: cadence fails, hard remains and still expires family.
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.scheduler.failScheduleCalls.add(h.scheduler.scheduleCalls + 2);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      expect(h.runtime.lastDiagnostic, 'reconcile_cadence_schedule_failed');
+      expect(h.runtime.state, isA<ReconciliationState>());
+      expect(h.runtime.activeTimerSlots, {'reconcileHardDeadline'});
+      h.clock.value = const Duration(milliseconds: 2600);
+      expect(h.scheduler.fireDelay(clipReconcileWindow), isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_reconcile_expired');
+
+      // TF04: hard fails => family clear immediately.
+      final h2 = _Harness();
+      await h2.start();
+      await h2.grant(1);
+      h2.scheduler.failScheduleCalls.add(h2.scheduler.scheduleCalls + 1);
+      h2.clock.value = clipGrantConfirmTtl;
+      h2.scheduler.fireDelay(clipGrantConfirmTtl);
+      expect(h2.runtime.state, isA<NoGrantState>());
+      expect(h2.runtime.lastDiagnostic, 'reconcile_deadline_schedule_failed');
+      expect(h2.runtime.activeTimerSlots, isEmpty);
+      expect(h2.scheduler.pendingCount, 0);
+    });
+
+    test('TF05: reconcile cadence re-arm failure keeps original hard dueAt and one serial bump', () async {
+      final h = _Harness();
+      await h.start();
+      await h.grant(1);
+      h.clock.value = clipGrantConfirmTtl;
+      h.scheduler.fireDelay(clipGrantConfirmTtl);
+      final oldHard = h.scheduler.pendingWithDelay(clipReconcileWindow)!;
+      final serialBefore = h.runtime.timerSerial;
+      h.clock.value = const Duration(milliseconds: 600);
+      h.scheduler.failScheduleCalls.add(h.scheduler.scheduleCalls + 2);
+      expect(h.scheduler.fireDelay(Duration.zero), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.lastDiagnostic, 'reconcile_cadence_schedule_failed');
+      expect(h.runtime.timerSerial, serialBefore + 1);
+      expect(h.runtime.state, isA<ReconciliationState>());
+      expect(h.runtime.activeTimerSlots, {'reconcileHardDeadline'});
+      expect(h.scheduler.pendingWithDelay(clipReconcileWindow), isNotNull);
+      oldHard.forceFire();
+      expect(h.runtime.state, isA<ReconciliationState>());
+      h.clock.value = const Duration(milliseconds: 2600);
+      expect(h.scheduler.fireDelay(clipReconcileWindow), isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'clip_reconcile_expired');
+    });
+
+    test('reconcile branches: adopt, absent, done, fallback and hard expiry with late query', () async {
+      // adopt
+      final adopt = _Harness();
+      await adopt.start();
+      final id = await adopt.grant(1);
+      adopt.clock.value = clipGrantConfirmTtl;
+      adopt.scheduler.fireDelay(clipGrantConfirmTtl);
+      adopt.native.statusVersion = 1;
+      adopt.native.activeClipToken = id.clipToken;
+      adopt.native.windowAttached = true;
+      adopt.scheduler.fireDelay(Duration.zero);
+      await pumpEventQueue();
+      expect(adopt.runtime.state, isA<ActiveState>());
+      expect(adopt.runtime.lastDiagnostic, 'clip_reconcile_adopted');
+      expect(adopt.runtime.activeTimerSlots, isEmpty);
+
+      // absent
+      final absent = _Harness();
+      await absent.start();
+      await absent.grant(1);
+      absent.clock.value = clipGrantConfirmTtl;
+      absent.scheduler.fireDelay(clipGrantConfirmTtl);
+      absent.native.statusVersion = 1;
+      absent.native.activeClipToken = null;
+      absent.scheduler.fireDelay(Duration.zero);
+      await pumpEventQueue();
+      expect(absent.runtime.state, isA<NoGrantState>());
+      expect(absent.runtime.lastDiagnostic, 'clip_reconcile_absent');
+      expect(absent.runtime.activeTimerSlots, isEmpty);
+
+      // done
+      final done = _Harness();
+      await done.start();
+      final doneId = await done.grant(1);
+      done.clock.value = clipGrantConfirmTtl;
+      done.scheduler.fireDelay(clipGrantConfirmTtl);
+      done.runtime.handleDone(ClipDone(identity: doneId, reason: ClipDoneReason.natural));
+      expect(done.runtime.state, isA<NoGrantState>());
+      expect(done.runtime.lastDiagnostic, 'clip_reconcile_done');
+      expect(done.runtime.activeTimerSlots, isEmpty);
+
+      // fallback
+      final fallback = _Harness();
+      await fallback.start();
+      await fallback.grant(1);
+      fallback.clock.value = clipGrantConfirmTtl;
+      fallback.scheduler.fireDelay(clipGrantConfirmTtl);
+      await fallback.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.fallback));
+      expect(fallback.runtime.state, isA<NoGrantState>());
+      expect(fallback.runtime.lastDiagnostic, 'clip_reconcile_settled_fallback');
+      expect(fallback.runtime.activeTimerSlots, isEmpty);
+
+      // hard expiry with in-flight query; late result discarded by origin family deadline
+      final late = _Harness();
+      await late.start();
+      final lateId = await late.grant(1);
+      late.clock.value = clipGrantConfirmTtl;
+      late.scheduler.fireDelay(clipGrantConfirmTtl);
+      final gate = Completer<void>();
+      late.native.statusGateQueue.add(gate);
+      late.clock.value = const Duration(milliseconds: 600);
+      late.scheduler.fireDelay(Duration.zero);
+      await pumpEventQueue();
+      late.clock.value = const Duration(milliseconds: 2600);
+      late.scheduler.fireDelay(clipReconcileWindow);
+      expect(late.runtime.state, isA<NoGrantState>());
+      expect(late.runtime.lastDiagnostic, 'clip_reconcile_expired');
+      late.native.statusVersion = 2;
+      late.native.activeClipToken = lateId.clipToken;
+      gate.complete();
+      await pumpEventQueue();
+      expect(late.runtime.state, isA<NoGrantState>());
+      expect(late.runtime.latestStatus?.statusVersion, isNot(2));
+      expect(late.runtime.queryCounters['lateRawDiscards'], greaterThanOrEqualTo(1));
+    });
+
+    test(
+      'TM12-16: Active budget only runs when confirmed && seven clock conditions, pauses/resumes without reset',
+      () async {
+        final h = _Harness();
+        await h.start();
+        final identity = await h.grant(1);
+        await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+        // Unconfirmed + status clock true must not arm budget.
+        h.native.statusVersion = 1;
+        h.native.activeClipToken = identity.clipToken;
+        h.native.clipClockRunning = true;
+        h.native.windowAttached = true;
+        h.native.companionRendering = false;
+        // Confirm via event? That confirms. Instead first test unconfirmed state timers before matching status.
+        expect(h.runtime.activeTimerSlots, {'startupCadence', 'startupHardDeadline'});
+        await h.native.emitStatus();
+        await pumpEventQueue();
+        expect(h.runtime.state, isA<ActiveState>());
+        expect((h.runtime.state as ActiveState).startConfirmed, isTrue);
+        expect(h.runtime.activeTimerSlots, {'activeBudget'});
+        expect(h.scheduler.pendingWithDelay(const Duration(milliseconds: 4500)), isNotNull);
+
+        // Pause after 1000ms: remaining 3500, timer removed.
+        h.clock.value = const Duration(milliseconds: 1000);
+        h.native.statusVersion = 2;
+        h.native.clipClockRunning = false;
+        await h.native.emitStatus();
+        await pumpEventQueue();
+        var active = h.runtime.state as ActiveState;
+        expect(active.remainingMs, 3500);
+        expect(h.runtime.activeTimerSlots, isEmpty);
+        expect(h.scheduler.pendingCount, 0);
+
+        // Resume at 5000ms: remaining stays 3500, timer armed with 3500 (no reset to 4500).
+        h.clock.value = const Duration(milliseconds: 5000);
+        h.native.statusVersion = 3;
+        h.native.clipClockRunning = true;
+        await h.native.emitStatus();
+        await pumpEventQueue();
+        active = h.runtime.state as ActiveState;
+        expect(active.remainingMs, 3500);
+        expect(h.runtime.activeTimerSlots, {'activeBudget'});
+        expect(h.scheduler.pendingWithDelay(const Duration(milliseconds: 3500)), isNotNull);
+        final statusCallsBeforeExpire = h.runtime.queryCounters['outboundCount'];
+
+        // Budget expiry is local only: no new status/outbound or TIMEOUT Channel event.
+        h.clock.value = const Duration(milliseconds: 8500);
+        expect(h.scheduler.fireDelay(const Duration(milliseconds: 3500)), isTrue);
+        expect(h.runtime.state, isA<NoGrantState>());
+        expect(h.runtime.lastDiagnostic, 'clip_budget_expired');
+        expect(h.runtime.activeTimerSlots, isEmpty);
+        expect(h.runtime.queryCounters['outboundCount'], statusCallsBeforeExpire);
+      },
+    );
+
+    test(
+      'TF06-A: startup->budget transition is one serial transaction; cancel throw only records diagnostic',
+      () async {
+        final h = _Harness();
+        await h.start();
+        final identity = await h.grant(1);
+        await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+        final oldCadence = h.scheduler.pendingWithDelay(clipStartupFirstCheck)!;
+        final oldHard = h.scheduler.pendingWithDelay(clipStartupMax)!;
+        h.native.statusVersion = 1;
+        h.native.activeClipToken = identity.clipToken;
+        h.native.clipClockRunning = true;
+        h.native.windowAttached = true;
+        h.scheduler.failCancelCalls.add(h.scheduler.cancelCalls + 1);
+        final serialBefore = h.runtime.timerSerial;
+        await h.native.emitStatus();
+        await pumpEventQueue();
+        final active = h.runtime.state as ActiveState;
+        expect(active.startConfirmed, isTrue);
+        expect(h.runtime.timerSerial, serialBefore + 1);
+        expect(h.runtime.activeTimerSlots, {'activeBudget'});
+        expect(h.runtime.cleanupDiagnostics, contains('timer_cancel_error'));
+        expect(h.scheduler.pendingWithDelay(const Duration(milliseconds: 4500)), isNotNull);
+        oldCadence.forceFire();
+        oldHard.forceFire();
+        expect(h.runtime.state, isA<ActiveState>());
+        expect((h.runtime.state as ActiveState).startConfirmed, isTrue);
+        expect(h.runtime.activeTimerSlots, {'activeBudget'});
+      },
+    );
+
+    test('TF06-B: budget schedule failure expires locally with no Channel TIMEOUT', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.clipClockRunning = true;
+      h.native.windowAttached = true;
+      final outboundBefore = h.runtime.queryCounters['outboundCount'];
+      h.scheduler.failScheduleCalls.add(h.scheduler.scheduleCalls + 1);
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.lastDiagnostic, 'budget_schedule_failed');
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.scheduler.pendingCount, 0);
+      expect(h.runtime.queryCounters['outboundCount'], outboundBefore);
+    });
+
+    test('TF07: dispose continues cleanup after timer cancel throw and is idempotent', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final cadence = h.scheduler.pendingWithDelay(clipStartupFirstCheck)!;
+      final hard = h.scheduler.pendingWithDelay(clipStartupMax)!;
+      h.scheduler.failCancelCalls.add(h.scheduler.cancelCalls + 1);
+      h.runtime.dispose();
+      expect(h.runtime.state, isA<DisposedState>());
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.runtime.cleanupDiagnostics, contains('timer_cancel_error'));
+      cadence.forceFire();
+      hard.forceFire();
+      expect(h.runtime.state, isA<DisposedState>());
+      expect(h.runtime.isDisposed, isTrue);
+      // Channel handler was unregistered; late messages cannot grant.
+      final reply = await h.native.emitRequestClip(const {
+        'requestId': 99,
+        'kind': 'tapLeft',
+        'animation': 'react-left',
+        'durationMs': 2000,
+      });
+      expect(reply, {'accept': false});
+      h.runtime.dispose(); // idempotent
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      expect(h.runtime.latestStatus, isNull);
+      expect(identity.clipToken, isNotEmpty);
+    });
+
+    test(
+      'S18/S19: dispose with raw in-flight keeps Channel slot until real settle; late settle writes nothing',
+      () async {
+        final h = _Harness();
+        final gate = Completer<void>();
+        h.native.statusGateQueue.add(gate);
+        h.runtime.start();
+        await pumpEventQueue();
+        expect(h.channel.hasInFlightRawQuery, isTrue);
+        h.runtime.dispose();
+        expect(h.runtime.state, isA<DisposedState>());
+        expect(h.channel.hasInFlightRawQuery, isTrue);
+        h.native.statusVersion = 7;
+        h.native.windowAttached = true;
+        gate.complete();
+        await pumpEventQueue();
+        expect(h.channel.hasInFlightRawQuery, isFalse);
+        expect(h.runtime.latestStatus, isNull);
+        expect(h.runtime.state, isA<DisposedState>());
+      },
+    );
+
+    test('S8: scheduler tick with raw busy after wrapper timeout skips without new raw', () async {
+      final h = _Harness(channel: _ShortTimeoutChannel(const Duration(milliseconds: 20)));
+      await h.start();
+      await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = 'ov-other';
+      h.native.windowAttached = true;
+      // Trigger suspect query which will leave Channel raw busy after wrapper timeout.
+      await h.native.emitStatus();
+      await pumpEventQueue();
+      // Wait short wrapper timeout so Runtime processor ends while Channel raw stays busy.
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await pumpEventQueue();
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+      expect(h.runtime.hasActiveQueryProcessor, isFalse);
+      final outbound = h.runtime.queryCounters['outboundCount'];
+      final attempts = h.runtime.queryCounters['schedulerQueryAttemptCount'];
+      final skipBefore = h.runtime.queryCounters['skipCount']!;
+      h.clock.value = const Duration(milliseconds: 1000);
+      expect(h.scheduler.fireDelay(clipStartupFirstCheck), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['outboundCount'], outbound);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], attempts);
+      expect(h.runtime.queryCounters['skipCount'], skipBefore + 1);
+      expect(h.runtime.activeTimerSlots.contains('startupHardDeadline'), isTrue);
+      gate.complete();
+      await pumpEventQueue();
+    });
+
+    test('pack change, windowEpoch change and MAX clear budgets/timers and stale callbacks are no-op', () async {
+      Future<(_Harness, ClipIdentity)> confirmedActive() async {
+        final h = _Harness();
+        await h.start();
+        final identity = await h.grant(1);
+        await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+        h.native.statusVersion = 1;
+        h.native.activeClipToken = identity.clipToken;
+        h.native.clipClockRunning = true;
+        h.native.windowAttached = true;
+        await h.native.emitStatus();
+        await pumpEventQueue();
+        expect(h.runtime.activeTimerSlots, {'activeBudget'});
+        return (h, identity);
+      }
+
+      final (packHarness, _) = await confirmedActive();
+      final packTimer = packHarness.scheduler.pendingWithDelay(const Duration(milliseconds: 4500))!;
+      packHarness.runtime.onPackChanged(_pack());
+      expect(packHarness.runtime.state, isA<NoGrantState>());
+      expect(packHarness.runtime.activeTimerSlots, isEmpty);
+      packTimer.forceFire();
+      expect(packHarness.runtime.state, isA<NoGrantState>());
+
+      final (epochHarness, epochId) = await confirmedActive();
+      final epochTimer = epochHarness.scheduler.pendingWithDelay(const Duration(milliseconds: 4500))!;
+      epochHarness.native.statusVersion = 2;
+      epochHarness.native.windowEpoch = 1;
+      epochHarness.native.activeClipToken = epochId.clipToken;
+      epochHarness.native.clipClockRunning = true;
+      await epochHarness.native.emitStatus();
+      await pumpEventQueue();
+      expect(epochHarness.runtime.state, isA<NoGrantState>());
+      expect(epochHarness.runtime.lastDiagnostic, 'window_epoch_changed');
+      expect(epochHarness.runtime.activeTimerSlots, isEmpty);
+      epochTimer.forceFire();
+      expect(epochHarness.runtime.state, isA<NoGrantState>());
+
+      final (maxHarness, maxId) = await confirmedActive();
+      final maxTimer = maxHarness.scheduler.pendingWithDelay(const Duration(milliseconds: 4500))!;
+      maxHarness.native.statusVersion = clipCounterMax;
+      maxHarness.native.activeClipToken = maxId.clipToken;
+      await maxHarness.native.emitStatus();
+      await pumpEventQueue();
+      expect(maxHarness.runtime.saturated, isTrue);
+      expect(maxHarness.runtime.state, isA<NoGrantState>());
+      expect(maxHarness.runtime.activeTimerSlots, isEmpty);
+      maxTimer.forceFire();
+      expect(maxHarness.runtime.state, isA<NoGrantState>());
+    });
+  });
+
+  test('S4: raw query missing six keys with valid gates fail-closes once and cannot authorize later', () async {
+    final h = _Harness();
+    final gate = Completer<void>();
+    h.native.statusGateQueue.add(gate);
+    h.runtime.start();
+    await pumpEventQueue();
+    h.native.omitStatusKeys.add('activeClipToken');
+    gate.complete();
+    await pumpEventQueue();
+    expect(h.runtime.latestStatus, isNull);
+    expect(h.runtime.statusAuthorized, isFalse);
+    expect(h.runtime.lastDiagnostic, 'status_fields_missing');
+    expect(await h.runtime.handleRequest(h.req(1)), isA<ClipReject>());
+    // Restoring a complete newer status re-authorizes a later request.
+    h.native.omitStatusKeys.clear();
+    h.native.statusVersion = 1;
+    await h.native.emitStatus();
+    await pumpEventQueue();
+    expect(h.runtime.statusAuthorized, isTrue);
+    expect(await h.runtime.handleRequest(h.req(2)), isA<ClipGrant>());
+  });
+
+  test('S10: two callers with independent 80ms waits join one raw; one timeout does not cancel the other', () async {
+    final manual = _ManualTimeoutRunner();
+    final h = _Harness(timeoutRunner: manual.runner);
+    final gate = Completer<void>();
+    h.native.statusGateQueue.add(gate);
+    h.runtime.start();
+    await pumpEventQueue();
+    final first = h.runtime.handleRequest(h.req(1));
+    final second = h.runtime.handleRequest(h.req(2));
+    await pumpEventQueue();
+    expect(manual.pendingCount, 2);
+    expect(h.runtime.queryCounters['runtimeJoins'], 2);
+    expect(h.runtime.queryCounters['runtimeSharedQueryCreates'], 1);
+    manual.fireNext(); // only the first caller times out.
+    await pumpEventQueue();
+    expect(h.channel.hasInFlightRawQuery, isTrue);
+    expect(h.runtime.hasActiveQueryProcessor, isTrue);
+    h.native.windowAttached = true;
+    h.native.statusVersion = 1;
+    gate.complete();
+    final replies = await Future.wait([first, second]);
+    expect(replies[0], isA<ClipReject>());
+    expect(replies[1], isA<ClipGrant>());
+    expect(h.runtime.state, isA<ProvisionalState>());
+    expect((h.runtime.state as ProvisionalState).requestId, 2);
+    expect(h.runtime.latestStatus?.statusVersion, 1);
+  });
+
+  test(
+    'S26: caller joins old machine raw while family exits; global snapshot applies, old family waiter skips',
+    () async {
+      final h = _Harness();
+      await h.start();
+      final first = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.clock.value = const Duration(milliseconds: 1000);
+      expect(h.scheduler.fireDelay(clipStartupFirstCheck), isTrue);
+      await pumpEventQueue();
+      expect(h.runtime.hasActiveQueryProcessor, isTrue);
+
+      // New request supersedes old state/family while the old machine-family raw is still pending.
+      h.native.statusVersion = 2;
+      h.native.windowAttached = true;
+      h.native.activeClipToken = null;
+      final reply = await h.runtime.handleRequest(h.req(2));
+      expect(reply, isA<ClipGrant>());
+      expect((reply as ClipGrant).identity.clipToken, isNot(first.clipToken));
+      // Old raw returns newer valid snapshot; global apply happens, old family continuation is skipped.
+      gate.complete();
+      await pumpEventQueue();
+      expect(h.runtime.latestStatus?.statusVersion, 2);
+      expect(h.runtime.state, isA<ProvisionalState>());
+      expect((h.runtime.state as ProvisionalState).requestId, 2);
+      expect(h.runtime.queryCounters['waiterFamilySuperseded'], greaterThanOrEqualTo(1));
+    },
+  );
+}
+
+class _ShortTimeoutChannel extends PetOverlayChannel {
+  _ShortTimeoutChannel(this.shortTimeout);
+
+  final Duration shortTimeout;
+
+  @override
+  Future<PetOverlayStatus> statusWithTimeout({Duration timeout = statusQueryTimeout}) =>
+      super.statusWithTimeout(timeout: shortTimeout);
+}
+
+class _ManualTimeoutEntry {
+  _ManualTimeoutEntry(this.timeout, this.fire);
+
+  final Duration timeout;
+  final void Function() fire;
+}
+
+class _ManualTimeoutRunner {
+  final List<_ManualTimeoutEntry> entries = <_ManualTimeoutEntry>[];
+
+  int get pendingCount => entries.length;
+
+  void fireNext() {
+    final entry = entries.removeAt(0);
+    entry.fire();
+  }
+
+  Future<T> call<T>(Future<T> source, Duration timeout, FutureOr<T> Function() onTimeout) {
+    final result = Completer<T>();
+    var done = false;
+    source.then<void>(
+      (value) {
+        if (done) return;
+        done = true;
+        if (!result.isCompleted) result.complete(value);
+      },
+      onError: (Object error, StackTrace stack) {
+        if (done) return;
+        done = true;
+        if (!result.isCompleted) result.completeError(error, stack);
+      },
+    );
+    entries.add(
+      _ManualTimeoutEntry(timeout, () {
+        if (done) return;
+        done = true;
+        Future<T>.sync(onTimeout).then(
+          (value) {
+            if (!result.isCompleted) result.complete(value);
+          },
+          onError: (Object error, StackTrace stack) {
+            if (!result.isCompleted) result.completeError(error, stack);
+          },
+        );
+      }),
+    );
+    return result.future;
+  }
+
+  PetOverlayTimeoutRunner get runner =>
+      <T>(source, timeout, onTimeout) => call<T>(source, timeout, onTimeout);
 }

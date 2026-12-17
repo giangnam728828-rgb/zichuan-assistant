@@ -1,11 +1,9 @@
 // Dart-side clip runtime for the out-of-app overlay (Rev.4.2 §7.2, §7.4,
-// §7.8, §7.9, §7.12, §7.17, §10 S5).
+// §7.8, §7.9, §7.12, §7.17, §10 S5/S9).
 //
-// S5 scope: request serial / three-way malformed classification, provisional
-// grant + TTL -> Reconciliation skeleton, status version gating and terminal
-// sentinel handling, Provider ownership and disposable teardown. S9 adds the
-// startup-confirm query cadence, budget clocks, health checks and the
-// reconciliation query schedule.
+// S9 adds the raw-origin / shared-processor / waiter identity split, typed
+// query results, startup confirmation, Reconciliation cadence and the active
+// budget clock, all using one shared _timerSerial timer registry.
 
 import 'dart:async';
 
@@ -31,8 +29,15 @@ const Duration clipEnsureStatusTimeout = Duration(milliseconds: 80);
 const int clipPendingGraceMs = 2000;
 const int clipDeliverySlackMs = 500;
 
-/// Injectable monotonic clock source (S5 stores timestamps; S9 uses it for
-/// running budget/pause accounting).
+/// S9 query cadence constants (Rev.4.2 §7.9).
+const Duration clipRawStatusTimeout = Duration(milliseconds: 500);
+const Duration clipStartupFirstCheck = Duration(milliseconds: 1000);
+const Duration clipStartupRetryCheck = Duration(milliseconds: 500);
+const Duration clipStartupMax = Duration(milliseconds: 3000);
+const Duration clipReconcileWindow = Duration(milliseconds: 2000);
+const Duration clipReconcileQueryInterval = Duration(milliseconds: 500);
+
+/// Injectable monotonic clock source.
 abstract interface class ClipClock {
   Duration now();
 }
@@ -46,8 +51,7 @@ class SystemClipClock implements ClipClock {
   Duration now() => _watch.elapsed;
 }
 
-/// Injectable timer handle / scheduler so tests control TTL expiry without
-/// sleeping or adding dependencies.
+/// Injectable timer handle / scheduler so tests control timers without sleeping.
 abstract interface class ClipTimerHandle {
   void cancel();
 }
@@ -109,6 +113,7 @@ final class ActiveState extends OverlayClipState {
     required this.startBaselineVersion,
     required this.createdAt,
     this.startSuspect = false,
+    this.remainingMs = 0,
   });
 
   final int requestId;
@@ -119,8 +124,9 @@ final class ActiveState extends OverlayClipState {
   final int startBaselineVersion;
   final bool startSuspect;
   final Duration createdAt;
+  final int remainingMs;
 
-  ActiveState copyWith({bool? startConfirmed, bool? startSuspect}) => ActiveState(
+  ActiveState copyWith({bool? startConfirmed, bool? startSuspect, int? remainingMs}) => ActiveState(
     requestId: requestId,
     identity: identity,
     durationMs: durationMs,
@@ -129,6 +135,7 @@ final class ActiveState extends OverlayClipState {
     startBaselineVersion: startBaselineVersion,
     createdAt: createdAt,
     startSuspect: startSuspect ?? this.startSuspect,
+    remainingMs: remainingMs ?? this.remainingMs,
   );
 }
 
@@ -154,11 +161,199 @@ final class DisposedState extends OverlayClipState {
   const DisposedState();
 }
 
-class _RuntimeStatusQuery {
-  const _RuntimeStatusQuery({required this.future, required this.invalidationSerial});
+/// Result of one global status apply (S9 typed result layer 1).
+enum StatusApplyResult {
+  accepted,
+  reconfirmed,
+  rejectedStale,
+  rejectedConflict,
+  rejectedEpochRegression,
+  ignoredDuplicate,
+  failClosedMissing,
+  terminalSaturated,
+}
 
-  final Future<PetOverlayStatus> future;
+/// Result of one raw/shared query processor (S9 typed result layer 2).
+enum ProcessedQueryKind { applied, rejected, stateChanged, queryFailed, deadline, chainError }
+
+class ProcessedQueryResult {
+  const ProcessedQueryResult._(this.kind, this._statusResult, this._code, this._reason);
+
+  static const Set<StatusApplyResult> _appliedResults = {StatusApplyResult.accepted, StatusApplyResult.reconfirmed};
+  static const Set<StatusApplyResult> _stateChangedResults = {
+    StatusApplyResult.failClosedMissing,
+    StatusApplyResult.terminalSaturated,
+  };
+  static const Set<StatusApplyResult> _rejectedResults = {
+    StatusApplyResult.rejectedStale,
+    StatusApplyResult.rejectedConflict,
+    StatusApplyResult.rejectedEpochRegression,
+    StatusApplyResult.ignoredDuplicate,
+  };
+
+  final ProcessedQueryKind kind;
+  final StatusApplyResult? _statusResult;
+  final String? _code;
+  final String? _reason;
+
+  /// Null for queryFailed / deadline / chainError; safe to inspect without `!`.
+  StatusApplyResult? get applyResult => _statusResult;
+  String? get code => _code;
+  String? get reason => _reason;
+
+  factory ProcessedQueryResult.applied(StatusApplyResult result) {
+    if (!_appliedResults.contains(result)) {
+      throw ArgumentError.value(result, 'result', 'not a valid applied StatusApplyResult');
+    }
+    return ProcessedQueryResult._(ProcessedQueryKind.applied, result, null, null);
+  }
+
+  factory ProcessedQueryResult.rejected(StatusApplyResult result, {String? reason}) {
+    if (!_rejectedResults.contains(result)) {
+      throw ArgumentError.value(result, 'result', 'not a valid rejected StatusApplyResult');
+    }
+    return ProcessedQueryResult._(ProcessedQueryKind.rejected, result, null, reason);
+  }
+
+  factory ProcessedQueryResult.stateChanged(StatusApplyResult result) {
+    if (!_stateChangedResults.contains(result)) {
+      throw ArgumentError.value(result, 'result', 'not a valid stateChanged StatusApplyResult');
+    }
+    return ProcessedQueryResult._(ProcessedQueryKind.stateChanged, result, null, null);
+  }
+
+  factory ProcessedQueryResult.queryFailed(String code) {
+    if (code.isEmpty) throw ArgumentError.value(code, 'code', 'must not be empty');
+    return ProcessedQueryResult._(ProcessedQueryKind.queryFailed, null, code, null);
+  }
+
+  factory ProcessedQueryResult.deadline() =>
+      const ProcessedQueryResult._(ProcessedQueryKind.deadline, null, 'deadline', null);
+
+  factory ProcessedQueryResult.chainError(String code) {
+    if (code.isEmpty) throw ArgumentError.value(code, 'code', 'must not be empty');
+    return ProcessedQueryResult._(ProcessedQueryKind.chainError, null, code, null);
+  }
+
+  @override
+  String toString() => 'ProcessedQueryResult($kind, result=$_statusResult, code=$_code, reason=$_reason)';
+}
+
+/// Result delivered to one waiter (S9 typed result layer 3).
+enum QueryWaiterOutcomeKind { value, callerTimeout, familyDeadline, familySuperseded, disposed }
+
+class QueryWaiterOutcome {
+  const QueryWaiterOutcome._(this.kind, this.result);
+
+  factory QueryWaiterOutcome.value(ProcessedQueryResult result) =>
+      QueryWaiterOutcome._(QueryWaiterOutcomeKind.value, result);
+  factory QueryWaiterOutcome.callerTimeout() => const QueryWaiterOutcome._(QueryWaiterOutcomeKind.callerTimeout, null);
+  factory QueryWaiterOutcome.familyDeadline() =>
+      const QueryWaiterOutcome._(QueryWaiterOutcomeKind.familyDeadline, null);
+  factory QueryWaiterOutcome.familySuperseded() =>
+      const QueryWaiterOutcome._(QueryWaiterOutcomeKind.familySuperseded, null);
+  factory QueryWaiterOutcome.disposed() => const QueryWaiterOutcome._(QueryWaiterOutcomeKind.disposed, null);
+
+  final QueryWaiterOutcomeKind kind;
+  final ProcessedQueryResult? result;
+
+  @override
+  String toString() => 'QueryWaiterOutcome($kind, result=$result)';
+}
+
+enum QuerySource { initial, ensure, startupTick, reconcileTick, suspectImmediate }
+
+enum _WaiterRole { caller, scheduler }
+
+enum _JoinKind { create, joinByCaller, joinByScheduler }
+
+enum _FamilyKind { startup, reconcile }
+
+enum _TimerSlot {
+  reconcileHardDeadline,
+  startupHardDeadline,
+  reconcileCadence,
+  startupCadence,
+  provisionalTtl,
+  activeBudget,
+  health,
+}
+
+class _TimerEntry {
+  _TimerEntry({required this.slot, required this.dueAt, required this.action});
+
+  final _TimerSlot slot;
+  final Duration dueAt;
+  final void Function() action;
+  ClipTimerHandle? handle;
+}
+
+class _TimerFailure {
+  const _TimerFailure(this.slot, this.error);
+
+  final _TimerSlot slot;
+  final Object error;
+}
+
+class _RawOrigin {
+  const _RawOrigin({
+    required this.rawQuerySeq,
+    required this.channelIdentity,
+    required this.runtimeEpoch,
+    required this.invalidationSerial,
+    required this.processorSeq,
+    required this.source,
+    required this.createdAt,
+    required this.deadlineAt,
+    this.familyKind,
+    this.familyGeneration,
+    this.familyDeadlineAt,
+  });
+
+  final int rawQuerySeq;
+  final Object channelIdentity;
+  final int runtimeEpoch;
   final int invalidationSerial;
+  final int processorSeq;
+  final QuerySource source;
+  final Duration createdAt;
+  final Duration deadlineAt;
+  final _FamilyKind? familyKind;
+  final int? familyGeneration;
+  final Duration? familyDeadlineAt;
+}
+
+class _QueryWaiter {
+  _QueryWaiter({
+    required this.waiterSeq,
+    required this.role,
+    required this.source,
+    required this.joinKind,
+    this.familyKind,
+    this.familyGeneration,
+    this.familyDeadlineAt,
+  });
+
+  final int waiterSeq;
+  final _WaiterRole role;
+  final QuerySource source;
+  final _JoinKind joinKind;
+  final _FamilyKind? familyKind;
+  final int? familyGeneration;
+  final Duration? familyDeadlineAt;
+  final Completer<QueryWaiterOutcome> completer = Completer<QueryWaiterOutcome>();
+  bool finished = false;
+  QueryWaiterOutcome? outcome;
+}
+
+class _QueryProcessor {
+  _QueryProcessor({required this.seq, required this.rawQuerySeq, required this.origin});
+
+  final int seq;
+  final int rawQuerySeq;
+  final _RawOrigin origin;
+  final List<_QueryWaiter> waiters = <_QueryWaiter>[];
+  bool processed = false;
 }
 
 class _RequestOp {
@@ -171,6 +366,8 @@ class _RequestOp {
   String? earlyOutcome;
 }
 
+int _nextRuntimeEpoch = 0;
+
 /// Core clip lifecycle coordinator for one runtime instance (one container).
 class OverlayClipRuntime {
   OverlayClipRuntime(
@@ -180,9 +377,11 @@ class OverlayClipRuntime {
     ClipTokenSequence? tokenSequence,
     ClipClock? clock,
     ClipTimerScheduler? timerScheduler,
+    PetOverlayTimeoutRunner? timeoutRunner,
   }) : _tokenSequence = tokenSequence ?? ClipTokenSequence(),
        _clock = clock ?? SystemClipClock(),
-       _timerScheduler = timerScheduler ?? const SystemClipTimerScheduler();
+       _timerScheduler = timerScheduler ?? const SystemClipTimerScheduler(),
+       _injectedTimeoutRunner = timeoutRunner;
 
   final PetOverlayChannel _channel;
   final RunGenerationAuthority _authority;
@@ -190,6 +389,8 @@ class OverlayClipRuntime {
   final ClipTokenSequence _tokenSequence;
   final ClipClock _clock;
   final ClipTimerScheduler _timerScheduler;
+  final PetOverlayTimeoutRunner? _injectedTimeoutRunner;
+  final int _runtimeEpoch = ++_nextRuntimeEpoch;
 
   OverlayClipState _state = const NoGrantState();
   _RequestOp? _currentOp;
@@ -206,11 +407,54 @@ class OverlayClipRuntime {
   PetOverlayStatus? _legacyStatus;
   bool _statusAuthorized = false;
   int _statusInvalidationSerial = 0;
-  _RuntimeStatusQuery? _activeStatusQuery;
   String? _lastDiagnostic;
+  final List<String> _diagnosticJournal = <String>[];
+  final List<String> _cleanupDiagnostics = <String>[];
 
+  // ---- query identities ----
+  int _processorSeq = 0;
+  int _rawQuerySeq = 0;
+  int _waiterSeq = 0;
+  int _familySeq = 0;
+  _QueryProcessor? _activeProcessor;
+
+  // ---- families ----
+  int _startupGen = 0;
+  bool _startupFamilyActive = false;
+  Duration? _startupEntryAt;
+  Duration? _startupDeadlineAt;
+  int _startupCadenceIndex = 0;
+  int _reconcileGen = 0;
+  bool _reconcileFamilyActive = false;
+  int _reconcileCadenceIndex = 0;
+  bool _suspectPending = false;
+  bool _suspectQueryInFlight = false;
+
+  // ---- timers ----
   int _timerSerial = 0;
-  ClipTimerHandle? _stateTimer;
+  final Map<_TimerSlot, _TimerEntry> _timers = <_TimerSlot, _TimerEntry>{};
+
+  // ---- budget ----
+  Duration? _budgetRunningSince;
+
+  // ---- counters (A5) ----
+  int _cadenceTickCount = 0;
+  int _queryWaiterEntryCount = 0;
+  int _schedulerQueryAttemptCount = 0;
+  int _runtimeSharedQueryCreates = 0;
+  int _runtimeJoins = 0;
+  int _channelWrapperCreates = 0;
+  int _rawSlotCreates = 0;
+  int _outboundCount = 0;
+  int _skipCount = 0;
+  int _externalCallerCount = 0;
+  int _cacheHits = 0;
+  final int _rawReuses = 0;
+  int _lateRawDiscards = 0;
+  int _suspectResendCount = 0;
+  int _waiterFamilyDeadlines = 0;
+  int _waiterFamilySuperseded = 0;
+
   int _initialQuerySerial = 0;
   Future<void>? _initialQuery;
   StreamSubscription<PetOverlayStatus>? _statusSubscription;
@@ -235,6 +479,68 @@ class OverlayClipRuntime {
   @visibleForTesting
   Future<void> get initialStatusQuery => _initialQuery ?? Future<void>.value();
 
+  @visibleForTesting
+  Map<String, int> get queryCounters => Map<String, int>.unmodifiable({
+    'cadenceTickCount': _cadenceTickCount,
+    'queryWaiterEntryCount': _queryWaiterEntryCount,
+    'schedulerQueryAttemptCount': _schedulerQueryAttemptCount,
+    'runtimeSharedQueryCreates': _runtimeSharedQueryCreates,
+    'runtimeJoins': _runtimeJoins,
+    'channelWrapperCreates': _channelWrapperCreates,
+    'rawSlotCreates': _rawSlotCreates,
+    'outboundCount': _outboundCount,
+    'skipCount': _skipCount,
+    'externalCallerCount': _externalCallerCount,
+    'cacheHits': _cacheHits,
+    'rawReuses': _rawReuses,
+    'lateRawDiscards': _lateRawDiscards,
+    'suspectPending': _suspectPending ? 1 : 0,
+    'suspectResendCount': _suspectResendCount,
+    'waiterFamilyDeadlines': _waiterFamilyDeadlines,
+    'waiterFamilySuperseded': _waiterFamilySuperseded,
+  });
+
+  @visibleForTesting
+  List<String> get diagnosticJournal => List<String>.unmodifiable(_diagnosticJournal);
+
+  @visibleForTesting
+  List<String> get cleanupDiagnostics => List<String>.unmodifiable(_cleanupDiagnostics);
+
+  @visibleForTesting
+  int get timerSerial => _timerSerial;
+
+  @visibleForTesting
+  Set<String> get activeTimerSlots => Set<String>.unmodifiable(_timers.keys.map((s) => s.name));
+
+  @visibleForTesting
+  bool get hasActiveQueryProcessor => _activeProcessor != null;
+
+  void _diag(String value) {
+    _lastDiagnostic = value;
+    _diagnosticJournal.add(value);
+  }
+
+  void _journal(String value) {
+    _diagnosticJournal.add(value);
+  }
+
+  void _recordCleanupError(String diagnostic) {
+    _cleanupDiagnostics.add(diagnostic);
+    _diagnosticJournal.add(diagnostic);
+    _lastDiagnostic = diagnostic;
+  }
+
+  Future<T> _withTimeout<T>(Future<T> source, Duration timeout, FutureOr<T> Function() onTimeout) {
+    final injected = _injectedTimeoutRunner;
+    if (injected != null) return injected<T>(source, timeout, onTimeout);
+    return petOverlayRunWithTimeout<T>(
+      source,
+      timeout,
+      onTimeout,
+      onDiagnostic: (diagnostic) => _recordCleanupError(diagnostic),
+    );
+  }
+
   /// Installs channel handlers/subscriptions and starts the single initial
   /// status query. Call once, synchronously after provider `onDispose` hook
   /// registration.
@@ -245,7 +551,7 @@ class OverlayClipRuntime {
     _ownsRequestHandler = true;
     _channel.setClipSettledHandler(handleSettled);
     _ownsSettledHandler = true;
-    _statusSubscription = _channel.statusChanges.listen(applyStatus);
+    _statusSubscription = _channel.statusChanges.listen((status) => applyStatus(status));
     _doneSubscription = _channel.clipDoneEvents.listen(handleDone);
     final serial = ++_initialQuerySerial;
     final query = _runInitialStatusQuery(serial);
@@ -254,33 +560,401 @@ class OverlayClipRuntime {
   }
 
   Future<void> _runInitialStatusQuery(int serial) async {
+    final waiter = _createOrJoin(source: QuerySource.initial, role: _WaiterRole.caller, joinKind: _JoinKind.create);
+    if (waiter == null) return;
     try {
-      final query = _startOrJoinStatusQuery();
-      final status = await query.future;
+      final outcome = await waiter.completer.future;
       if (_disposed || serial != _initialQuerySerial) return;
-      if (query.invalidationSerial != _statusInvalidationSerial) return;
-      if (status.native) applyStatus(status, fromQuery: true);
+      if (outcome.kind != QueryWaiterOutcomeKind.value) return;
     } catch (_) {
       // Initial status failure leaves latestStatus null; requests retry later.
     }
   }
 
-  _RuntimeStatusQuery _startOrJoinStatusQuery() {
-    final existing = _activeStatusQuery;
-    if (existing != null) return existing;
-    late final _RuntimeStatusQuery query;
-    final future = _channel.statusWithTimeout().whenComplete(() {
-      if (identical(_activeStatusQuery, query)) _activeStatusQuery = null;
+  // ---- query acquisition / waiters ------------------------------------------------
+
+  _QueryWaiter? _createOrJoin({
+    required QuerySource source,
+    required _WaiterRole role,
+    required _JoinKind joinKind,
+    _FamilyKind? familyKind,
+    int? familyGeneration,
+    Duration? familyDeadlineAt,
+  }) {
+    if (_disposed) return null;
+    final active = _activeProcessor;
+    if (active != null) {
+      if (role == _WaiterRole.scheduler) {
+        final famOk = _canSchedulerJoin(active, familyKind, familyGeneration, familyDeadlineAt);
+        if (!famOk) {
+          _skipCount++;
+          return null;
+        }
+        // Same-family scheduler waiter coalesces; no extra waiter/outbound/attempt.
+        for (final w in active.waiters) {
+          if (!w.finished &&
+              w.role == _WaiterRole.scheduler &&
+              w.familyKind == familyKind &&
+              w.familyGeneration == familyGeneration) {
+            if (source == QuerySource.startupTick || source == QuerySource.reconcileTick) {
+              _skipCount++;
+            }
+            return null;
+          }
+        }
+        return _addWaiter(
+          active,
+          role: role,
+          source: source,
+          joinKind: _JoinKind.joinByScheduler,
+          familyKind: familyKind,
+          familyGeneration: familyGeneration,
+          familyDeadlineAt: familyDeadlineAt,
+        );
+      }
+      return _addWaiter(active, role: role, source: source, joinKind: _JoinKind.joinByCaller);
+    }
+
+    // No active processor: check for a foreign/orphan raw slot in Channel.
+    if (_channel.hasInFlightRawQuery) {
+      if (role == _WaiterRole.scheduler) {
+        _skipCount++;
+      } else if (source != QuerySource.initial && source != QuerySource.ensure) {
+        _skipCount++;
+      }
+      return null;
+    }
+
+    if (role == _WaiterRole.scheduler &&
+        !_canStartSchedulerQuery(source, familyKind, familyGeneration, familyDeadlineAt)) {
+      _skipCount++;
+      return null;
+    }
+
+    return _createProcessorAndWaiter(
+      source: source,
+      role: role,
+      joinKind: _JoinKind.create,
+      familyKind: familyKind,
+      familyGeneration: familyGeneration,
+      familyDeadlineAt: familyDeadlineAt,
+    );
+  }
+
+  bool _canSchedulerJoin(_QueryProcessor active, _FamilyKind? kind, int? gen, Duration? deadlineAt) {
+    if (kind == null || gen == null || deadlineAt == null) return false;
+    final now = _clock.now();
+    if (now >= deadlineAt) return false;
+    if (!_isFamilyActive(kind, gen)) return false;
+    final o = active.origin;
+    if (o.familyKind != null && (o.familyKind != kind || o.familyGeneration != gen)) {
+      return false;
+    }
+    return true;
+  }
+
+  bool _canStartSchedulerQuery(QuerySource source, _FamilyKind? kind, int? gen, Duration? deadlineAt) {
+    if (kind == null || gen == null || deadlineAt == null) return false;
+    final now = _clock.now();
+    if (now >= deadlineAt) return false;
+    if (!_isFamilyActive(kind, gen)) return false;
+    if (source == QuerySource.suspectImmediate) {
+      final st = _state;
+      if (st is! ActiveState || st.startConfirmed || !st.startSuspect) return false;
+      return kind == _FamilyKind.startup;
+    }
+    return true;
+  }
+
+  bool _isFamilyActive(_FamilyKind kind, int gen) {
+    if (_disposed) return false;
+    if (kind == _FamilyKind.startup) {
+      if (!_startupFamilyActive || _startupGen != gen) return false;
+      final st = _state;
+      return st is ActiveState && !st.startConfirmed;
+    }
+    if (!_reconcileFamilyActive || _reconcileGen != gen) return false;
+    return _state is ReconciliationState;
+  }
+
+  _QueryWaiter? _addWaiter(
+    _QueryProcessor processor, {
+    required _WaiterRole role,
+    required QuerySource source,
+    required _JoinKind joinKind,
+    _FamilyKind? familyKind,
+    int? familyGeneration,
+    Duration? familyDeadlineAt,
+  }) {
+    final waiter = _QueryWaiter(
+      waiterSeq: ++_waiterSeq,
+      role: role,
+      source: source,
+      joinKind: joinKind,
+      familyKind: familyKind,
+      familyGeneration: familyGeneration,
+      familyDeadlineAt: familyDeadlineAt,
+    );
+    processor.waiters.add(waiter);
+    _queryWaiterEntryCount++;
+    if (joinKind != _JoinKind.create) _runtimeJoins++;
+    if (role == _WaiterRole.scheduler) {
+      unawaited(waiter.completer.future.then((outcome) => _recordSchedulerOutcome(waiter, outcome)));
+    }
+    return waiter;
+  }
+
+  void _recordSchedulerOutcome(_QueryWaiter waiter, QueryWaiterOutcome outcome) {
+    switch (outcome.kind) {
+      case QueryWaiterOutcomeKind.familyDeadline:
+        _waiterFamilyDeadlines++;
+        _journal('family_waiter_deadline:${waiter.familyKind?.name}:${waiter.familyGeneration}');
+      case QueryWaiterOutcomeKind.familySuperseded:
+        _waiterFamilySuperseded++;
+        _journal('family_waiter_superseded:${waiter.familyKind?.name}:${waiter.familyGeneration}');
+      case QueryWaiterOutcomeKind.value:
+      case QueryWaiterOutcomeKind.callerTimeout:
+      case QueryWaiterOutcomeKind.disposed:
+        break;
+    }
+  }
+
+  _QueryWaiter? _createProcessorAndWaiter({
+    required QuerySource source,
+    required _WaiterRole role,
+    required _JoinKind joinKind,
+    _FamilyKind? familyKind,
+    int? familyGeneration,
+    Duration? familyDeadlineAt,
+  }) {
+    final seq = ++_processorSeq;
+    final rawSeq = ++_rawQuerySeq;
+    final now = _clock.now();
+    final origin = _RawOrigin(
+      rawQuerySeq: rawSeq,
+      channelIdentity: _channel,
+      runtimeEpoch: _runtimeEpoch,
+      invalidationSerial: _statusInvalidationSerial,
+      processorSeq: seq,
+      source: source,
+      createdAt: now,
+      deadlineAt: now + clipRawStatusTimeout,
+      familyKind: role == _WaiterRole.scheduler ? familyKind : null,
+      familyGeneration: role == _WaiterRole.scheduler ? familyGeneration : null,
+      familyDeadlineAt: role == _WaiterRole.scheduler ? familyDeadlineAt : null,
+    );
+    final processor = _QueryProcessor(seq: seq, rawQuerySeq: rawSeq, origin: origin);
+    _activeProcessor = processor;
+    _runtimeSharedQueryCreates++;
+    _channelWrapperCreates++;
+    _rawSlotCreates++;
+    _outboundCount++;
+    if (role == _WaiterRole.scheduler) {
+      _schedulerQueryAttemptCount++;
+      if (source == QuerySource.suspectImmediate) _suspectResendCount++;
+    }
+    final waiter = _addWaiter(
+      processor,
+      role: role,
+      source: source,
+      joinKind: joinKind,
+      familyKind: familyKind,
+      familyGeneration: familyGeneration,
+      familyDeadlineAt: familyDeadlineAt,
+    );
+    Future<PetOverlayStatus> raw;
+    try {
+      // Synchronous raw creation: Channel raw slot was observed empty immediately above.
+      raw = _channel.statusWithTimeout();
+    } catch (error, stack) {
+      _completeProcessor(processor, error: error, stack: stack);
+      return waiter;
+    }
+    raw.then<void>(
+      (status) => _completeProcessor(processor, status: status),
+      onError: (Object error, StackTrace stack) => _completeProcessor(processor, error: error, stack: stack),
+    );
+    return waiter;
+  }
+
+  Future<QueryWaiterOutcome> _waitCallerWaiter(_QueryWaiter waiter, {required Duration timeout}) {
+    final future = waiter.completer.future;
+    return _withTimeout<QueryWaiterOutcome>(future, timeout, () {
+      final timeoutOutcome = QueryWaiterOutcome.callerTimeout();
+      _finishWaiter(waiter, timeoutOutcome);
+      return timeoutOutcome;
     });
-    query = _RuntimeStatusQuery(future: future, invalidationSerial: _statusInvalidationSerial);
-    _activeStatusQuery = query;
-    return query;
+  }
+
+  void _finishWaiter(_QueryWaiter waiter, QueryWaiterOutcome outcome) {
+    if (waiter.finished) return;
+    waiter.finished = true;
+    waiter.outcome = outcome;
+    if (!waiter.completer.isCompleted) waiter.completer.complete(outcome);
+  }
+
+  // ---- processor completion / gates -----------------------------------------------
+
+  void _completeProcessor(_QueryProcessor processor, {PetOverlayStatus? status, Object? error, StackTrace? stack}) {
+    if (processor.processed) return;
+    processor.processed = true;
+    if (_disposed) {
+      _finishProcessorWaiters(processor, (w) => QueryWaiterOutcome.disposed());
+      if (identical(_activeProcessor, processor)) _activeProcessor = null;
+      return;
+    }
+    final now = _clock.now();
+    ProcessedQueryResult result;
+    final origin = processor.origin;
+
+    // Seven gates in priority order (global processor writeback).
+    if (origin.runtimeEpoch != _runtimeEpoch || !identical(origin.channelIdentity, _channel)) {
+      result = ProcessedQueryResult.rejected(StatusApplyResult.rejectedStale, reason: 'runtime_epoch');
+      _lateRawDiscards++;
+      _journal('query_rejected:runtime_epoch:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (origin.invalidationSerial != _statusInvalidationSerial) {
+      result = ProcessedQueryResult.rejected(StatusApplyResult.rejectedStale, reason: 'invalidated');
+      _lateRawDiscards++;
+      _journal('query_rejected:invalidated:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (processor.seq != _processorSeq || origin.rawQuerySeq != _rawQuerySeq) {
+      result = ProcessedQueryResult.rejected(StatusApplyResult.rejectedStale, reason: 'superseded');
+      _lateRawDiscards++;
+      _journal('query_rejected:superseded:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (now >= origin.deadlineAt) {
+      result = ProcessedQueryResult.deadline();
+      _lateRawDiscards++;
+      _journal('query_deadline:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (origin.familyDeadlineAt != null && now >= origin.familyDeadlineAt!) {
+      result = ProcessedQueryResult.deadline();
+      _lateRawDiscards++;
+      _journal('query_family_deadline:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (error != null) {
+      final code = error is PlatformException ? error.code : 'channel_error';
+      result = ProcessedQueryResult.queryFailed(code);
+      _journal('query_failed:$code:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (status == null) {
+      result = ProcessedQueryResult.queryFailed('status_null');
+      _journal('query_failed:status_null:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+    } else if (!status.native) {
+      if (now >= origin.deadlineAt) {
+        result = ProcessedQueryResult.deadline();
+        _lateRawDiscards++;
+        _journal('query_deadline:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+      } else {
+        result = ProcessedQueryResult.queryFailed('status_unavailable');
+        _journal('query_failed:status_unavailable:p${processor.seq}/r${origin.rawQuerySeq}/${origin.source.name}');
+      }
+    } else {
+      final allowFamily = _processorAllowsFamilyTransitions(processor, now);
+      result = _applyQueryStatus(processor, status, allowFamily: allowFamily);
+    }
+
+    if (identical(_activeProcessor, processor)) _activeProcessor = null;
+
+    final nowAfter = _clock.now();
+    _finishProcessorWaiters(processor, (waiter) {
+      if (waiter.role == _WaiterRole.caller) {
+        return QueryWaiterOutcome.value(result);
+      }
+      if (waiter.familyDeadlineAt != null && nowAfter >= waiter.familyDeadlineAt!) {
+        return QueryWaiterOutcome.familyDeadline();
+      }
+      if (!_isFamilyWaiterCurrent(waiter)) {
+        return QueryWaiterOutcome.familySuperseded();
+      }
+      return QueryWaiterOutcome.value(result);
+    });
+  }
+
+  bool _isFamilyWaiterCurrent(_QueryWaiter waiter) {
+    final kind = waiter.familyKind;
+    final gen = waiter.familyGeneration;
+    if (kind == null || gen == null) return false;
+    return _isFamilyActive(kind, gen);
+  }
+
+  void _finishProcessorWaiters(_QueryProcessor processor, QueryWaiterOutcome Function(_QueryWaiter) outcome) {
+    final waiters = List<_QueryWaiter>.from(processor.waiters);
+    processor.waiters.clear();
+    for (final waiter in waiters) {
+      _finishWaiter(waiter, outcome(waiter));
+    }
+  }
+
+  bool _processorAllowsFamilyTransitions(_QueryProcessor processor, Duration now) {
+    final origin = processor.origin;
+    if (origin.familyKind != null) {
+      if (origin.familyDeadlineAt == null || now >= origin.familyDeadlineAt!) return false;
+      if (!_isFamilyActive(origin.familyKind!, origin.familyGeneration!)) return false;
+      return true;
+    }
+    final schedulerWaiters = processor.waiters.where((w) => w.role == _WaiterRole.scheduler).toList();
+    if (schedulerWaiters.isEmpty) return true;
+    for (final waiter in schedulerWaiters) {
+      final deadline = waiter.familyDeadlineAt;
+      if (deadline != null && now < deadline && _isFamilyWaiterCurrent(waiter)) return true;
+    }
+    return false;
+  }
+
+  ProcessedQueryResult _applyQueryStatus(
+    _QueryProcessor processor,
+    PetOverlayStatus status, {
+    required bool allowFamily,
+  }) {
+    try {
+      final applied = _applyStatusInternal(
+        status,
+        fromQuery: true,
+        source: processor.origin.source,
+        allowFamilyTransitions: allowFamily,
+      );
+      return switch (applied) {
+        StatusApplyResult.accepted || StatusApplyResult.reconfirmed => ProcessedQueryResult.applied(applied),
+        StatusApplyResult.failClosedMissing ||
+        StatusApplyResult.terminalSaturated => ProcessedQueryResult.stateChanged(applied),
+        StatusApplyResult.rejectedStale ||
+        StatusApplyResult.rejectedConflict ||
+        StatusApplyResult.rejectedEpochRegression ||
+        StatusApplyResult.ignoredDuplicate => ProcessedQueryResult.rejected(applied),
+      };
+    } catch (error) {
+      _journal(
+        'chain_error:apply_exception:${error.runtimeType}:p${processor.seq}/r${processor.rawQuerySeq}/${processor.origin.source.name}',
+      );
+      return ProcessedQueryResult.chainError('apply_exception');
+    }
+  }
+
+  Future<bool> _ensureStatus() async {
+    final current = _latestStatus;
+    if (_statusAuthorized && current != null && current.hasClipStatusFields && !_isTerminal(current)) {
+      _cacheHits++;
+      return true;
+    }
+    final waiter = _createOrJoin(
+      source: QuerySource.ensure,
+      role: _WaiterRole.caller,
+      joinKind: _JoinKind.joinByCaller,
+    );
+    if (waiter == null) return false;
+    QueryWaiterOutcome outcome;
+    try {
+      outcome = await _waitCallerWaiter(waiter, timeout: clipEnsureStatusTimeout);
+    } catch (_) {
+      return false;
+    }
+    if (_disposed) return false;
+    if (outcome.kind != QueryWaiterOutcomeKind.value) return false;
+    final latest = _latestStatus;
+    return _statusAuthorized && latest != null && latest.hasClipStatusFields && !_isTerminal(latest);
   }
 
   /// Three-way request classification (stale / new candidate / unproven)
   /// followed by status check and strategy validation.
   Future<ClipReply> handleRequest(ClipRequestMessage message) async {
     if (_disposed) return const ClipReject();
+    _externalCallerCount++;
     final requestId = message.requestId;
     if (requestId == null) {
       throw PlatformException(code: 'invalid_clip_request');
@@ -296,7 +970,7 @@ class OverlayClipRuntime {
     _currentOp = null;
     _clearStateAndTimers();
     if (message is! ClipRequestValid) {
-      _lastDiagnostic = 'invalid_clip_request';
+      _diag('invalid_clip_request');
       throw PlatformException(code: 'invalid_clip_request');
     }
 
@@ -362,8 +1036,10 @@ class OverlayClipRuntime {
         createdAt: _clock.now(),
       );
       _state = provisional;
-      _armTtlTimer(provisional);
-      _lastDiagnostic = 'clip_grant_created';
+      if (!_armTtlTimer(provisional)) {
+        return const ClipReject();
+      }
+      _diag('clip_grant_created');
       return ClipGrant(identity);
     } catch (_) {
       if (_isCurrent(op)) {
@@ -372,26 +1048,6 @@ class OverlayClipRuntime {
       }
       return const ClipReject();
     }
-  }
-
-  Future<bool> _ensureStatus() async {
-    final current = _latestStatus;
-    if (_statusAuthorized && current != null && current.hasClipStatusFields && !_isTerminal(current)) return true;
-    final query = _startOrJoinStatusQuery();
-    PetOverlayStatus result;
-    try {
-      result = await query.future.timeout(
-        clipEnsureStatusTimeout,
-        onTimeout: () => const PetOverlayStatus.unavailable(),
-      );
-    } catch (_) {
-      result = const PetOverlayStatus.unavailable();
-    }
-    if (_disposed) return false;
-    if (query.invalidationSerial != _statusInvalidationSerial) return false;
-    if (result.native) applyStatus(result, fromQuery: true);
-    final latest = _latestStatus;
-    return _statusAuthorized && latest != null && latest.hasClipStatusFields && !_isTerminal(latest);
   }
 
   bool _matchesPack(PetPack pack, ClipRequestValid request) {
@@ -407,7 +1063,7 @@ class OverlayClipRuntime {
     if (!_isCurrent(op)) return;
     _currentOp = null;
     _clearStateAndTimers();
-    _lastDiagnostic = diagnostic;
+    _diag(diagnostic);
   }
 
   bool _isCurrent(_RequestOp op) =>
@@ -431,52 +1087,125 @@ class OverlayClipRuntime {
     final state = _state;
     if (state is ProvisionalState && state.requestId == settled.requestId) {
       if (settled.outcome == ClipSettledOutcome.started) {
-        _promoteToActiveUnconfirmed(state);
+        _promoteToActiveUnconfirmed(
+          requestId: state.requestId,
+          identity: state.identity,
+          durationMs: state.durationMs,
+          budgetMs: state.budgetMs,
+          baselineVersion: state.baselineVersion,
+          diagnostic: null,
+        );
       } else {
-        _clearStateAndTimers();
-        _lastDiagnostic = 'settled_fallback';
+        _clearStateAndTimers(diagnostic: 'settled_fallback');
       }
       return;
     }
     if (state is ReconciliationState && state.requestId == settled.requestId) {
       if (settled.outcome == ClipSettledOutcome.started) {
         _promoteToActiveUnconfirmed(
-          ProvisionalState(
-            requestId: state.requestId,
-            identity: state.identity,
-            durationMs: state.durationMs,
-            budgetMs: state.budgetMs,
-            baselineVersion: state.baselineVersion,
-            createdAt: state.createdAt,
-          ),
+          requestId: state.requestId,
+          identity: state.identity,
+          durationMs: state.durationMs,
+          budgetMs: state.budgetMs,
+          baselineVersion: state.baselineVersion,
+          diagnostic: 'clip_settle_after_ttl',
         );
-        _lastDiagnostic = 'clip_settle_after_ttl';
       } else {
-        _clearStateAndTimers();
-        _lastDiagnostic = 'clip_reconcile_settled_fallback';
+        _clearStateAndTimers(diagnostic: 'clip_reconcile_settled_fallback');
       }
       return;
     }
     if (state is ActiveState && state.requestId == settled.requestId) {
       if (settled.outcome == ClipSettledOutcome.fallback) {
-        _clearStateAndTimers();
-        _lastDiagnostic = 'native_clip_settled_fallback';
+        _clearStateAndTimers(diagnostic: 'native_clip_settled_fallback');
       }
       return; // repeated started is idempotent
     }
   }
 
-  void _promoteToActiveUnconfirmed(ProvisionalState provisional) {
-    _clearStateTimer();
-    _state = ActiveState(
-      requestId: provisional.requestId,
-      identity: provisional.identity,
-      durationMs: provisional.durationMs,
-      budgetMs: provisional.budgetMs,
+  void _promoteToActiveUnconfirmed({
+    required int requestId,
+    required ClipIdentity identity,
+    required int durationMs,
+    required int budgetMs,
+    int? baselineVersion,
+    required String? diagnostic,
+  }) {
+    final now = _clock.now();
+    final baseline = _lastAppliedVersion ?? baselineVersion ?? 0;
+    final active = ActiveState(
+      requestId: requestId,
+      identity: identity,
+      durationMs: durationMs,
+      budgetMs: budgetMs,
       startConfirmed: false,
-      startBaselineVersion: _lastAppliedVersion ?? provisional.baselineVersion ?? 0,
-      createdAt: _clock.now(),
+      startBaselineVersion: baseline,
+      createdAt: now,
+      startSuspect: false,
+      remainingMs: budgetMs,
     );
+    _state = active;
+    _budgetRunningSince = null;
+    _reconcileFamilyActive = false;
+    _suspectPending = false;
+    _suspectQueryInFlight = false;
+    final gen = ++_familySeq;
+    _startupGen = gen;
+    _startupFamilyActive = true;
+    _startupEntryAt = now;
+    _startupDeadlineAt = now + clipStartupMax;
+    _startupCadenceIndex = 0;
+    if (diagnostic != null) _diag(diagnostic);
+
+    final failures = _mutateTimers(
+      remove: {
+        _TimerSlot.provisionalTtl,
+        _TimerSlot.reconcileCadence,
+        _TimerSlot.reconcileHardDeadline,
+        _TimerSlot.activeBudget,
+      },
+      additions: [
+        _TimerEntry(
+          slot: _TimerSlot.startupCadence,
+          dueAt: now + clipStartupFirstCheck,
+          action: () => _onStartupCadence(gen, requestId, identity, now + clipStartupMax),
+        ),
+        _TimerEntry(
+          slot: _TimerSlot.startupHardDeadline,
+          dueAt: now + clipStartupMax,
+          action: () => _onStartupHardDeadline(gen, requestId, identity),
+        ),
+      ],
+    );
+    _handleStartupTimerFailures(failures);
+  }
+
+  void _handleStartupTimerFailures(List<_TimerFailure> failures) {
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.startupHardDeadline) {
+        _clearStateAndTimers(diagnostic: 'startup_deadline_schedule_failed');
+        return;
+      }
+    }
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.startupCadence) {
+        _diag('startup_cadence_schedule_failed');
+      }
+    }
+  }
+
+  void _handleReconcileTimerFailures(List<_TimerFailure> failures) {
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.reconcileHardDeadline) {
+        _clearStateAndTimers(diagnostic: 'reconcile_deadline_schedule_failed');
+        return;
+      }
+    }
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.reconcileCadence) {
+        _diag('reconcile_cadence_schedule_failed');
+      }
+    }
   }
 
   /// Handles a parsed `onClipDone` event.
@@ -492,23 +1221,32 @@ class OverlayClipRuntime {
     if (identity == null) return;
     if (identity.runGeneration != done.runGeneration) return;
     if (identity.clipToken != done.clipToken) return;
-    _clearStateAndTimers();
-    _lastDiagnostic = 'clip_done_${done.reason.name}';
+    final diagnostic = state is ReconciliationState ? 'clip_reconcile_done' : 'clip_done_${done.reason.name}';
+    _clearStateAndTimers(diagnostic: diagnostic);
   }
 
-  /// Applies a parsed status snapshot (event or query result).
-  void applyStatus(PetOverlayStatus status, {bool fromQuery = false}) {
-    if (_disposed) return;
-    if (_saturated) return;
+  /// Applies a parsed status snapshot (event or query result) and returns the typed result.
+  StatusApplyResult applyStatus(PetOverlayStatus status, {bool fromQuery = false}) {
+    if (_disposed) return StatusApplyResult.rejectedStale;
+    return _applyStatusInternal(status, fromQuery: fromQuery, source: null);
+  }
+
+  StatusApplyResult _applyStatusInternal(
+    PetOverlayStatus status, {
+    required bool fromQuery,
+    QuerySource? source,
+    bool allowFamilyTransitions = true,
+  }) {
+    if (_disposed) return StatusApplyResult.rejectedStale;
+    if (_saturated) return StatusApplyResult.rejectedStale;
     if (!status.hasClipStatusFields) {
       _legacyStatus = status;
       _statusAuthorized = false;
       _latestStatus = null;
       _statusInvalidationSerial++;
       _currentOp = null;
-      _clearStateAndTimers();
-      _lastDiagnostic = 'status_fields_missing';
-      return;
+      _clearStateAndTimers(diagnostic: 'status_fields_missing');
+      return StatusApplyResult.failClosedMissing;
     }
     if (_isTerminal(status)) {
       _saturated = true;
@@ -517,39 +1255,49 @@ class OverlayClipRuntime {
       _latestStatus = status;
       _lastAcceptedStatus = status;
       _currentOp = null;
-      _clearStateAndTimers();
-      _lastDiagnostic = status.statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated';
-      return;
+      _clearStateAndTimers(
+        diagnostic: status.statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated',
+      );
+      return StatusApplyResult.terminalSaturated;
     }
     final applied = _lastAppliedVersion;
     if (applied != null) {
-      if (status.statusVersion < applied) return;
+      if (status.statusVersion < applied) return StatusApplyResult.rejectedStale;
       if (status.statusVersion == applied) {
         final sameContent = _lastAcceptedStatus == status;
         if (!sameContent) {
-          _lastDiagnostic = 'status_version_conflict';
-          return;
+          _diag('status_version_conflict');
+          return StatusApplyResult.rejectedConflict;
         }
-        if (_statusAuthorized && _latestStatus == status) return; // idempotent duplicate
-        if (fromQuery && !_statusAuthorized) {
-          // A fresh query (started after the last invalidation) re-confirms
-          // the complete snapshot at the same version.
-          _latestStatus = status;
-          _statusAuthorized = true;
-          _lastDiagnostic = 'status_reconfirmed';
+        if (fromQuery && allowFamilyTransitions) {
+          final current = _state;
+          if (current is ActiveState &&
+              !current.startConfirmed &&
+              status.statusVersion > current.startBaselineVersion &&
+              status.activeClipToken != current.identity.clipToken) {
+            _clearStateAndTimers(diagnostic: 'native_clip_not_started');
+            return StatusApplyResult.accepted;
+          }
+          if (!_statusAuthorized) {
+            _latestStatus = status;
+            _statusAuthorized = true;
+            _diag('status_reconfirmed');
+            return StatusApplyResult.reconfirmed;
+          }
         }
-        return;
+        if (_statusAuthorized && _latestStatus == status) return StatusApplyResult.ignoredDuplicate;
+        return StatusApplyResult.ignoredDuplicate;
       }
     }
     final epoch = _lastWindowEpoch;
     if (epoch != null) {
       if (status.windowEpoch < epoch) {
-        _lastDiagnostic = 'window_epoch_regression';
-        return;
+        _diag('window_epoch_regression');
+        return StatusApplyResult.rejectedEpochRegression;
       }
       if (status.windowEpoch > epoch) {
         _clearStateAndTimers();
-        _lastDiagnostic = 'window_epoch_changed';
+        _diag('window_epoch_changed');
       }
     }
     _lastAppliedVersion = status.statusVersion;
@@ -559,63 +1307,594 @@ class OverlayClipRuntime {
     _statusAuthorized = true;
 
     if (!status.windowAttached) {
-      _clearStateAndTimers();
-      _lastDiagnostic = 'window_detached';
-      return;
+      _clearStateAndTimers(diagnostic: 'window_detached');
+      return StatusApplyResult.accepted;
     }
     if (status.companionRendering) {
-      _clearStateAndTimers();
-      _lastDiagnostic = 'companion_takeover';
-      return;
+      _clearStateAndTimers(diagnostic: 'companion_takeover');
+      return StatusApplyResult.accepted;
     }
 
+    final now = _clock.now();
+    if (!allowFamilyTransitions) return StatusApplyResult.accepted;
     final state = _state;
     if (state is ProvisionalState) {
       if (status.activeClipToken == state.identity.clipToken) {
-        _clearStateTimer();
-        _state = ActiveState(
+        _activateConfirmed(
           requestId: state.requestId,
           identity: state.identity,
           durationMs: state.durationMs,
           budgetMs: state.budgetMs,
-          startConfirmed: true,
           startBaselineVersion: status.statusVersion,
-          createdAt: _clock.now(),
+          status: status,
+          diagnostic: 'clip_grant_confirmed_by_status',
+          now: now,
         );
-        _lastDiagnostic = 'clip_grant_confirmed_by_status';
       }
     } else if (state is ActiveState) {
       if (state.startConfirmed) {
         if (status.activeClipToken != state.identity.clipToken) {
-          _clearStateAndTimers();
-          _lastDiagnostic = 'native_clip_cleared';
+          _clearStateAndTimers(diagnostic: 'native_clip_cleared');
+        } else {
+          _syncActiveBudget(state, status, now);
         }
       } else if (status.statusVersion > state.startBaselineVersion) {
         if (status.activeClipToken == state.identity.clipToken) {
-          _state = state.copyWith(startConfirmed: true, startSuspect: false);
-          _lastDiagnostic = 'clip_start_confirmed';
+          _confirmStartupActive(state, status, now);
+        } else if (fromQuery) {
+          _clearStateAndTimers(diagnostic: 'native_clip_not_started');
         } else {
           _state = state.copyWith(startSuspect: true);
+          _suspectPending = true;
+          _diag('clip_start_suspect');
+          _maybeStartSuspectQuery();
         }
       }
     } else if (state is ReconciliationState) {
-      if (status.activeClipToken == state.identity.clipToken) {
-        _state = ActiveState(
-          requestId: state.requestId,
-          identity: state.identity,
-          durationMs: state.durationMs,
-          budgetMs: state.budgetMs,
-          startConfirmed: true,
-          startBaselineVersion: status.statusVersion,
-          createdAt: _clock.now(),
-        );
-        _lastDiagnostic = 'clip_reconcile_adopted';
-      } else {
-        _clearStateAndTimers();
-        _lastDiagnostic = 'clip_reconcile_absent';
+      final baseline = state.baselineVersion;
+      final newer = baseline == null || status.statusVersion > baseline;
+      if (newer) {
+        if (status.activeClipToken == state.identity.clipToken) {
+          _activateConfirmed(
+            requestId: state.requestId,
+            identity: state.identity,
+            durationMs: state.durationMs,
+            budgetMs: state.budgetMs,
+            startBaselineVersion: status.statusVersion,
+            status: status,
+            diagnostic: 'clip_reconcile_adopted',
+            now: now,
+          );
+        } else {
+          _clearStateAndTimers(diagnostic: 'clip_reconcile_absent');
+        }
       }
     }
-    // fromQuery is accepted for S5 API parity; version gating is identical.
+    return StatusApplyResult.accepted;
+  }
+
+  void _confirmStartupActive(ActiveState state, PetOverlayStatus status, Duration now) {
+    final confirmed = state.copyWith(startConfirmed: true, startSuspect: false, remainingMs: state.budgetMs);
+    _state = confirmed;
+    _budgetRunningSince = null;
+    _startupFamilyActive = false;
+    _suspectPending = false;
+    _suspectQueryInFlight = false;
+    _diag('clip_start_confirmed');
+    final clockRunning = _clockForActive(confirmed, status);
+    final additions = <_TimerEntry>[];
+    if (clockRunning) {
+      additions.add(
+        _TimerEntry(
+          slot: _TimerSlot.activeBudget,
+          dueAt: now + Duration(milliseconds: confirmed.remainingMs),
+          action: () => _onBudgetTimer(confirmed.requestId, confirmed.identity),
+        ),
+      );
+    }
+    final failures = _mutateTimers(
+      remove: {_TimerSlot.startupCadence, _TimerSlot.startupHardDeadline},
+      additions: additions,
+    );
+    var budgetFailed = false;
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.activeBudget) budgetFailed = true;
+    }
+    if (budgetFailed) {
+      _expireLocally('budget_schedule_failed');
+      return;
+    }
+    if (clockRunning) _budgetRunningSince = now;
+  }
+
+  void _activateConfirmed({
+    required int requestId,
+    required ClipIdentity identity,
+    required int durationMs,
+    required int budgetMs,
+    required int startBaselineVersion,
+    required PetOverlayStatus status,
+    required String diagnostic,
+    required Duration now,
+  }) {
+    final active = ActiveState(
+      requestId: requestId,
+      identity: identity,
+      durationMs: durationMs,
+      budgetMs: budgetMs,
+      startConfirmed: true,
+      startBaselineVersion: startBaselineVersion,
+      createdAt: now,
+      startSuspect: false,
+      remainingMs: budgetMs,
+    );
+    _state = active;
+    _budgetRunningSince = null;
+    _startupFamilyActive = false;
+    _reconcileFamilyActive = false;
+    _suspectPending = false;
+    _suspectQueryInFlight = false;
+    _diag(diagnostic);
+    final clockRunning = _clockForActive(active, status);
+    final additions = <_TimerEntry>[];
+    if (clockRunning) {
+      additions.add(
+        _TimerEntry(
+          slot: _TimerSlot.activeBudget,
+          dueAt: now + Duration(milliseconds: budgetMs),
+          action: () => _onBudgetTimer(requestId, identity),
+        ),
+      );
+    }
+    final failures = _mutateTimers(
+      remove: {
+        _TimerSlot.provisionalTtl,
+        _TimerSlot.reconcileCadence,
+        _TimerSlot.reconcileHardDeadline,
+        _TimerSlot.startupCadence,
+        _TimerSlot.startupHardDeadline,
+      },
+      additions: additions,
+    );
+    var budgetFailed = false;
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.activeBudget) budgetFailed = true;
+    }
+    if (budgetFailed) {
+      _expireLocally('budget_schedule_failed');
+      return;
+    }
+    if (clockRunning) _budgetRunningSince = now;
+  }
+
+  bool _clockForActive(ActiveState active, PetOverlayStatus? status) {
+    final s = status ?? _latestStatus;
+    return s != null &&
+        s.hasClipStatusFields &&
+        s.activeClipToken == active.identity.clipToken &&
+        s.windowAttached &&
+        s.clipClockRunning &&
+        !s.companionRendering;
+  }
+
+  void _syncActiveBudget(ActiveState active, PetOverlayStatus status, Duration now) {
+    final running = _clockForActive(active, status);
+    if (running) {
+      if (_budgetRunningSince == null) {
+        if (active.remainingMs <= 0) {
+          _expireLocally('clip_budget_expired');
+          return;
+        }
+        _budgetRunningSince = now;
+        final failures = _mutateTimers(
+          remove: {_TimerSlot.activeBudget},
+          additions: [
+            _TimerEntry(
+              slot: _TimerSlot.activeBudget,
+              dueAt: now + Duration(milliseconds: active.remainingMs),
+              action: () => _onBudgetTimer(active.requestId, active.identity),
+            ),
+          ],
+        );
+        for (final failure in failures) {
+          if (failure.slot == _TimerSlot.activeBudget) {
+            _expireLocally('budget_schedule_failed');
+            return;
+          }
+        }
+      }
+      return;
+    }
+    if (_budgetRunningSince != null) {
+      final elapsed = now - _budgetRunningSince!;
+      final remaining = (active.remainingMs - elapsed.inMilliseconds).clamp(0, active.budgetMs);
+      _budgetRunningSince = null;
+      if (remaining <= 0) {
+        _expireLocally('clip_budget_expired');
+        return;
+      }
+      _state = active.copyWith(remainingMs: remaining);
+      _mutateTimers(remove: {_TimerSlot.activeBudget});
+    }
+  }
+
+  void _onBudgetTimer(int requestId, ClipIdentity identity) {
+    if (_disposed) return;
+    final state = _state;
+    if (state is! ActiveState || state.requestId != requestId || state.identity != identity || !state.startConfirmed) {
+      return;
+    }
+    final since = _budgetRunningSince;
+    if (since == null) return;
+    final now = _clock.now();
+    final elapsed = now - since;
+    if (elapsed.inMilliseconds >= state.remainingMs) {
+      _expireLocally('clip_budget_expired');
+      return;
+    }
+    // Early wake-up: keep the remaining absolute duration.
+    final remaining = state.remainingMs - elapsed.inMilliseconds;
+    _state = state.copyWith(remainingMs: remaining);
+    _budgetRunningSince = now;
+    final failures = _mutateTimers(
+      remove: {_TimerSlot.activeBudget},
+      additions: [
+        _TimerEntry(
+          slot: _TimerSlot.activeBudget,
+          dueAt: now + Duration(milliseconds: remaining),
+          action: () => _onBudgetTimer(requestId, identity),
+        ),
+      ],
+    );
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.activeBudget) {
+        _expireLocally('budget_schedule_failed');
+        return;
+      }
+    }
+  }
+
+  void _expireLocally(String diagnostic) {
+    _clearStateAndTimers(diagnostic: diagnostic);
+  }
+
+  void _maybeStartSuspectQuery() {
+    if (_disposed) return;
+    final state = _state;
+    if (state is! ActiveState || state.startConfirmed || !state.startSuspect) return;
+    if (!_startupFamilyActive) return;
+    final kind = _FamilyKind.startup;
+    final gen = _startupGen;
+    final deadline = _startupDeadlineAt;
+    if (deadline == null) return;
+    final now = _clock.now();
+    if (now >= deadline) return;
+    if (_suspectQueryInFlight) {
+      // A suspect query is already tracked for this episode; cadence may coalesce.
+      final active = _activeProcessor;
+      if (active == null) {
+        _suspectQueryInFlight = false;
+      } else {
+        return;
+      }
+    }
+    final waiter = _createOrJoin(
+      source: QuerySource.suspectImmediate,
+      role: _WaiterRole.scheduler,
+      joinKind: _JoinKind.joinByScheduler,
+      familyKind: kind,
+      familyGeneration: gen,
+      familyDeadlineAt: deadline,
+    );
+    if (waiter != null) {
+      _suspectQueryInFlight = true;
+      _suspectPending = true;
+    } else if (_activeProcessor == null && !_channel.hasInFlightRawQuery) {
+      // policy prevented creation (e.g. deadline reached); keep suspect until cadence/hard exit
+    }
+  }
+
+  // ---- timer registry (shared _timerSerial, absolute dueAt) ------------------------
+
+  int _slotOrder(_TimerSlot slot) => switch (slot) {
+    _TimerSlot.reconcileHardDeadline => 0,
+    _TimerSlot.startupHardDeadline => 1,
+    _TimerSlot.reconcileCadence => 2,
+    _TimerSlot.startupCadence => 3,
+    _TimerSlot.provisionalTtl => 4,
+    _TimerSlot.activeBudget => 5,
+    _TimerSlot.health => 6,
+  };
+
+  void _cancelHandle(ClipTimerHandle handle) {
+    try {
+      handle.cancel();
+    } catch (_) {
+      _recordCleanupError('timer_cancel_error');
+    }
+  }
+
+  /// One logical timer-set transaction: bump the global serial once, detach old
+  /// handles, rebuild all live entries with original absolute dueAt (hard
+  /// deadlines first), then cancel the detached old handles best-effort.
+  List<_TimerFailure> _mutateTimers({
+    Set<_TimerSlot> remove = const <_TimerSlot>{},
+    List<_TimerEntry> additions = const <_TimerEntry>[],
+  }) {
+    final serial = ++_timerSerial;
+    final oldHandles = <ClipTimerHandle>[];
+    for (final entry in _timers.values) {
+      final handle = entry.handle;
+      if (handle != null) oldHandles.add(handle);
+      entry.handle = null;
+    }
+    for (final slot in remove) {
+      _timers.remove(slot);
+    }
+    for (final entry in additions) {
+      _timers[entry.slot] = entry;
+    }
+    // Cancel detached handles after serial bump and logical removal; failures are diagnostics.
+    for (final handle in oldHandles) {
+      _cancelHandle(handle);
+    }
+    final failures = <_TimerFailure>[];
+    final entries = _timers.values.toList()..sort((a, b) => _slotOrder(a.slot).compareTo(_slotOrder(b.slot)));
+    for (final entry in entries) {
+      final delay = entry.dueAt - _clock.now();
+      try {
+        entry.handle = _timerScheduler.schedule(
+          delay.isNegative ? Duration.zero : delay,
+          () => _onTimerFire(serial, entry),
+        );
+      } catch (error) {
+        _timers.remove(entry.slot);
+        entry.handle = null;
+        failures.add(_TimerFailure(entry.slot, error));
+      }
+    }
+    return failures;
+  }
+
+  void _onTimerFire(int capturedSerial, _TimerEntry entry) {
+    if (_disposed || capturedSerial != _timerSerial) return;
+    if (!identical(_timers[entry.slot], entry)) return;
+    _timers.remove(entry.slot);
+    entry.handle = null;
+    entry.action();
+  }
+
+  List<ClipTimerHandle> _detachAllTimers() {
+    _timerSerial++;
+    final handles = <ClipTimerHandle>[];
+    for (final entry in _timers.values) {
+      final handle = entry.handle;
+      if (handle != null) handles.add(handle);
+      entry.handle = null;
+    }
+    _timers.clear();
+    return handles;
+  }
+
+  void _clearStateAndTimers({
+    String? diagnostic,
+    OverlayClipState nextState = const NoGrantState(),
+    bool clearOp = false,
+  }) {
+    final handles = _detachAllTimers();
+    _invalidateFamilies();
+    if (clearOp) _currentOp = null;
+    if (!_disposed) _state = nextState;
+    if (diagnostic != null) _diag(diagnostic);
+    for (final handle in handles) {
+      _cancelHandle(handle);
+    }
+  }
+
+  void _invalidateFamilies() {
+    _startupFamilyActive = false;
+    _reconcileFamilyActive = false;
+    _suspectPending = false;
+    _suspectQueryInFlight = false;
+    _budgetRunningSince = null;
+  }
+
+  // ---- TTL / Reconciliation ---------------------------------------------------------
+
+  bool _armTtlTimer(ProvisionalState provisional) {
+    _reconcileFamilyActive = false;
+    _startupFamilyActive = false;
+    _budgetRunningSince = null;
+    final gen = ++_familySeq;
+    final failures = _mutateTimers(
+      remove: {
+        _TimerSlot.provisionalTtl,
+        _TimerSlot.reconcileCadence,
+        _TimerSlot.reconcileHardDeadline,
+        _TimerSlot.startupCadence,
+        _TimerSlot.startupHardDeadline,
+        _TimerSlot.activeBudget,
+      },
+      additions: [
+        _TimerEntry(
+          slot: _TimerSlot.provisionalTtl,
+          dueAt: _clock.now() + clipGrantConfirmTtl,
+          action: () => _onTtlExpired(gen, provisional.requestId, provisional.identity),
+        ),
+      ],
+    );
+    for (final failure in failures) {
+      if (failure.slot == _TimerSlot.provisionalTtl) {
+        _clearStateAndTimers(diagnostic: 'ttl_schedule_failed');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _onTtlExpired(int gen, int requestId, ClipIdentity identity) {
+    if (_disposed) return;
+    final current = _state;
+    if (current is! ProvisionalState || current.requestId != requestId || current.identity != identity || _saturated) {
+      return;
+    }
+    _enterReconciliation(current);
+  }
+
+  void _enterReconciliation(ProvisionalState provisional) {
+    final now = _clock.now();
+    final baseline = _lastAppliedVersion ?? provisional.baselineVersion;
+    final reconcile = ReconciliationState(
+      requestId: provisional.requestId,
+      identity: provisional.identity,
+      durationMs: provisional.durationMs,
+      budgetMs: provisional.budgetMs,
+      baselineVersion: baseline,
+      createdAt: now,
+    );
+    _state = reconcile;
+    _budgetRunningSince = null;
+    _startupFamilyActive = false;
+    _suspectPending = false;
+    _suspectQueryInFlight = false;
+    final gen = ++_familySeq;
+    _reconcileGen = gen;
+    _reconcileFamilyActive = true;
+    _reconcileCadenceIndex = 0;
+    _diag('clip_reconcile_started');
+    final failures = _mutateTimers(
+      remove: {
+        _TimerSlot.provisionalTtl,
+        _TimerSlot.startupCadence,
+        _TimerSlot.startupHardDeadline,
+        _TimerSlot.activeBudget,
+        _TimerSlot.reconcileCadence,
+        _TimerSlot.reconcileHardDeadline,
+      },
+      additions: [
+        _TimerEntry(
+          slot: _TimerSlot.reconcileCadence,
+          dueAt: now,
+          action: () =>
+              _onReconcileCadence(gen, reconcile.requestId, reconcile.identity, now, now + clipReconcileWindow),
+        ),
+        _TimerEntry(
+          slot: _TimerSlot.reconcileHardDeadline,
+          dueAt: now + clipReconcileWindow,
+          action: () => _onReconcileHardDeadline(gen, reconcile.requestId, reconcile.identity),
+        ),
+      ],
+    );
+    _handleReconcileTimerFailures(failures);
+  }
+
+  void _onReconcileCadence(int gen, int requestId, ClipIdentity identity, Duration entryAt, Duration deadlineAt) {
+    if (_disposed) return;
+    if (!_reconcileFamilyActive || _reconcileGen != gen) return;
+    final state = _state;
+    if (state is! ReconciliationState || state.requestId != requestId || state.identity != identity) return;
+    final now = _clock.now();
+    if (now >= deadlineAt) return;
+    _cadenceTickCount++;
+    final index = _reconcileCadenceIndex;
+    _reconcileCadenceIndex = index + 1;
+    if (index + 1 < 4) {
+      final nextDue = entryAt + clipReconcileQueryInterval * (index + 1);
+      final failures = _mutateTimers(
+        additions: [
+          _TimerEntry(
+            slot: _TimerSlot.reconcileCadence,
+            dueAt: nextDue,
+            action: () => _onReconcileCadence(gen, requestId, identity, entryAt, deadlineAt),
+          ),
+        ],
+      );
+      for (final failure in failures) {
+        if (failure.slot == _TimerSlot.reconcileHardDeadline) {
+          _clearStateAndTimers(diagnostic: 'reconcile_deadline_schedule_failed');
+          return;
+        }
+      }
+      for (final failure in failures) {
+        if (failure.slot == _TimerSlot.reconcileCadence) {
+          _diag('reconcile_cadence_schedule_failed');
+        }
+      }
+    }
+    _createOrJoin(
+      source: QuerySource.reconcileTick,
+      role: _WaiterRole.scheduler,
+      joinKind: _JoinKind.joinByScheduler,
+      familyKind: _FamilyKind.reconcile,
+      familyGeneration: gen,
+      familyDeadlineAt: deadlineAt,
+    );
+  }
+
+  void _onReconcileHardDeadline(int gen, int requestId, ClipIdentity identity) {
+    if (_disposed) return;
+    if (!_reconcileFamilyActive || _reconcileGen != gen) return;
+    final state = _state;
+    if (state is! ReconciliationState || state.requestId != requestId || state.identity != identity) return;
+    _clearStateAndTimers(diagnostic: 'clip_reconcile_expired');
+  }
+
+  // ---- startup confirmation ---------------------------------------------------------
+
+  void _onStartupCadence(int gen, int requestId, ClipIdentity identity, Duration deadlineAt) {
+    if (_disposed) return;
+    if (!_startupFamilyActive || _startupGen != gen) return;
+    final state = _state;
+    if (state is! ActiveState || state.startConfirmed || state.requestId != requestId || state.identity != identity) {
+      return;
+    }
+    final now = _clock.now();
+    if (now >= deadlineAt) return;
+    _cadenceTickCount++;
+    final index = _startupCadenceIndex;
+    _startupCadenceIndex = index + 1;
+    if (index + 1 < 4) {
+      final entryAt = _startupEntryAt ?? now;
+      final nextDue = entryAt + clipStartupFirstCheck + clipStartupRetryCheck * (index + 1);
+      final failures = _mutateTimers(
+        additions: [
+          _TimerEntry(
+            slot: _TimerSlot.startupCadence,
+            dueAt: nextDue,
+            action: () => _onStartupCadence(gen, requestId, identity, deadlineAt),
+          ),
+        ],
+      );
+      for (final failure in failures) {
+        if (failure.slot == _TimerSlot.startupHardDeadline) {
+          _clearStateAndTimers(diagnostic: 'startup_deadline_schedule_failed');
+          return;
+        }
+      }
+      for (final failure in failures) {
+        if (failure.slot == _TimerSlot.startupCadence) {
+          _diag('startup_cadence_schedule_failed');
+        }
+      }
+    }
+    _createOrJoin(
+      source: QuerySource.startupTick,
+      role: _WaiterRole.scheduler,
+      joinKind: _JoinKind.joinByScheduler,
+      familyKind: _FamilyKind.startup,
+      familyGeneration: gen,
+      familyDeadlineAt: deadlineAt,
+    );
+  }
+
+  void _onStartupHardDeadline(int gen, int requestId, ClipIdentity identity) {
+    if (_disposed) return;
+    if (!_startupFamilyActive || _startupGen != gen) return;
+    final state = _state;
+    if (state is! ActiveState || state.startConfirmed || state.requestId != requestId || state.identity != identity) {
+      return;
+    }
+    _clearStateAndTimers(diagnostic: 'clip_start_unconfirmed');
   }
 
   /// Called by the binding when the chosen pack object actually changes.
@@ -623,79 +1902,95 @@ class OverlayClipRuntime {
     if (_disposed) return;
     _packGeneration++;
     _currentOp = null;
-    _clearStateAndTimers();
-    _lastDiagnostic = 'pack_changed';
+    _clearStateAndTimers(diagnostic: 'pack_changed');
   }
 
-  void _armTtlTimer(ProvisionalState provisional) {
-    _cancelTimers();
-    final serial = _timerSerial;
-    late final ClipTimerHandle handle;
-    handle = _timerScheduler.schedule(clipGrantConfirmTtl, () {
-      if (_disposed || serial != _timerSerial || !identical(_stateTimer, handle)) return;
-      _stateTimer = null;
-      final current = _state;
-      if (current is! ProvisionalState ||
-          current.requestId != provisional.requestId ||
-          current.identity != provisional.identity ||
-          _saturated) {
-        return;
-      }
-      _state = ReconciliationState(
-        requestId: current.requestId,
-        identity: current.identity,
-        durationMs: current.durationMs,
-        budgetMs: current.budgetMs,
-        baselineVersion: _lastAppliedVersion ?? current.baselineVersion,
-        createdAt: _clock.now(),
-      );
-      _lastDiagnostic = 'clip_reconcile_started';
-    });
-    _stateTimer = handle;
-  }
-
-  void _clearStateTimer() {
-    _timerSerial++;
-    _stateTimer?.cancel();
-    _stateTimer = null;
-  }
-
-  void _cancelTimers() => _clearStateTimer();
-
-  void _clearStateAndTimers() {
-    _cancelTimers();
-    if (!_disposed) _state = const NoGrantState();
-  }
-
-  /// Full teardown: cancels timers/subscriptions, clears state, unregisters
-  /// the channel handlers this runtime installed. Later callbacks are no-ops.
+  /// Full teardown: invalidates gates/timers, clears state, unregisters owned
+  /// handlers/subscriptions. Every cleanup step is best-effort and runs even if
+  /// an earlier cancel throws; later callbacks are no-ops.
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _requestSerial++;
-    _timerSerial++;
     _initialQuerySerial++;
-    _stateTimer?.cancel();
-    _stateTimer = null;
+    _invalidateFamilies();
+
+    // Detach timer entries/logical handles first; cancel them after state is safe.
+    final timerHandles = _detachAllTimers();
+
     _currentOp = null;
     _state = const DisposedState();
     _latestStatus = null;
     _lastAcceptedStatus = null;
     _legacyStatus = null;
     _statusAuthorized = false;
-    _activeStatusQuery = null;
+    _budgetRunningSince = null;
+
+    final processor = _activeProcessor;
+    _activeProcessor = null;
+    if (processor != null && !processor.processed) {
+      // Never cancel the underlying raw request; just fence all waiters.
+      for (final waiter in List<_QueryWaiter>.from(processor.waiters)) {
+        _finishWaiter(waiter, QueryWaiterOutcome.disposed());
+      }
+      processor.waiters.clear();
+    }
+
+    for (final handle in timerHandles) {
+      try {
+        handle.cancel();
+      } catch (_) {
+        _cleanupDiagnostics.add('timer_cancel_error');
+        _diagnosticJournal.add('timer_cancel_error');
+      }
+    }
+
     final statusSub = _statusSubscription;
     _statusSubscription = null;
+    if (statusSub != null) {
+      try {
+        unawaited(
+          statusSub.cancel().catchError((Object _) {
+            _cleanupDiagnostics.add('subscription_cancel_error');
+            _diagnosticJournal.add('subscription_cancel_error');
+          }),
+        );
+      } catch (_) {
+        _cleanupDiagnostics.add('subscription_cancel_error');
+        _diagnosticJournal.add('subscription_cancel_error');
+      }
+    }
     final doneSub = _doneSubscription;
     _doneSubscription = null;
-    if (statusSub != null) unawaited(statusSub.cancel());
-    if (doneSub != null) unawaited(doneSub.cancel());
+    if (doneSub != null) {
+      try {
+        unawaited(
+          doneSub.cancel().catchError((Object _) {
+            _cleanupDiagnostics.add('subscription_cancel_error');
+            _diagnosticJournal.add('subscription_cancel_error');
+          }),
+        );
+      } catch (_) {
+        _cleanupDiagnostics.add('subscription_cancel_error');
+        _diagnosticJournal.add('subscription_cancel_error');
+      }
+    }
     if (_ownsRequestHandler) {
-      _channel.setClipRequestHandler(null);
+      try {
+        _channel.setClipRequestHandler(null);
+      } catch (_) {
+        _cleanupDiagnostics.add('handler_cleanup_error');
+        _diagnosticJournal.add('handler_cleanup_error');
+      }
       _ownsRequestHandler = false;
     }
     if (_ownsSettledHandler) {
-      _channel.setClipSettledHandler(null);
+      try {
+        _channel.setClipSettledHandler(null);
+      } catch (_) {
+        _cleanupDiagnostics.add('handler_cleanup_error');
+        _diagnosticJournal.add('handler_cleanup_error');
+      }
       _ownsSettledHandler = false;
     }
     _lastDiagnostic = 'disposed';
