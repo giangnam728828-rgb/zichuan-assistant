@@ -8,6 +8,7 @@ import 'package:dsh_app/pets/clip_done.dart';
 import 'package:dsh_app/pets/clip_identity.dart';
 import 'package:dsh_app/pets/clip_protocol.dart';
 import 'package:dsh_app/pets/overlay_channel.dart';
+import 'package:dsh_app/src/pets/overlay_timeout_runner.dart';
 import 'package:dsh_app/pets/pet_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
