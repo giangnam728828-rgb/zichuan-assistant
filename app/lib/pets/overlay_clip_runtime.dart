@@ -1242,7 +1242,11 @@ class OverlayClipRuntime {
   }) {
     if (_disposed) return StatusApplyResult.rejectedStale;
     if (_saturated) return StatusApplyResult.rejectedStale;
-    if (!status.hasClipStatusFields) {
+
+    // Compute phase: cache all snapshot fields and comparisons before the first
+    // state mutation. A getter/equality failure therefore cannot half-apply status.
+    final hasClipStatusFields = status.hasClipStatusFields;
+    if (!hasClipStatusFields) {
       _legacyStatus = status;
       _statusAuthorized = false;
       _latestStatus = null;
@@ -1251,22 +1255,32 @@ class OverlayClipRuntime {
       _clearStateAndTimers(diagnostic: 'status_fields_missing');
       return StatusApplyResult.failClosedMissing;
     }
-    if (_isTerminal(status)) {
+
+    final statusVersion = status.statusVersion;
+    final windowEpoch = status.windowEpoch;
+    final windowAttached = status.windowAttached;
+    final companionRendering = status.companionRendering;
+    final activeClipToken = status.activeClipToken;
+    final clipClockRunning = status.clipClockRunning;
+    final terminal = statusVersion == clipCounterMax || windowEpoch == clipCounterMax;
+
+    if (terminal) {
       _saturated = true;
       _lastAppliedVersion = clipCounterMax;
-      _lastWindowEpoch = status.windowEpoch;
+      _lastWindowEpoch = windowEpoch;
       _latestStatus = status;
       _lastAcceptedStatus = status;
       _currentOp = null;
       _clearStateAndTimers(
-        diagnostic: status.statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated',
+        diagnostic: statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated',
       );
       return StatusApplyResult.terminalSaturated;
     }
+
     final applied = _lastAppliedVersion;
     if (applied != null) {
-      if (status.statusVersion < applied) return StatusApplyResult.rejectedStale;
-      if (status.statusVersion == applied) {
+      if (statusVersion < applied) return StatusApplyResult.rejectedStale;
+      if (statusVersion == applied) {
         final sameContent = _lastAcceptedStatus == status;
         if (!sameContent) {
           _diag('status_version_conflict');
@@ -1276,8 +1290,8 @@ class OverlayClipRuntime {
           final current = _state;
           if (current is ActiveState &&
               !current.startConfirmed &&
-              status.statusVersion > current.startBaselineVersion &&
-              status.activeClipToken != current.identity.clipToken) {
+              statusVersion > current.startBaselineVersion &&
+              activeClipToken != current.identity.clipToken) {
             _clearStateAndTimers(diagnostic: 'native_clip_not_started');
             return StatusApplyResult.accepted;
           }
@@ -1292,30 +1306,33 @@ class OverlayClipRuntime {
         return StatusApplyResult.ignoredDuplicate;
       }
     }
+
     final epoch = _lastWindowEpoch;
-    // Preflight the injected clock before epoch/version/authorization writes.
-    final Duration? applyNow = status.windowAttached && !status.companionRendering ? _clock.now() : null;
-    if (epoch != null) {
-      if (status.windowEpoch < epoch) {
-        _diag('window_epoch_regression');
-        return StatusApplyResult.rejectedEpochRegression;
-      }
-      if (status.windowEpoch > epoch) {
-        _clearStateAndTimers();
-        _diag('window_epoch_changed');
-      }
+    if (epoch != null && windowEpoch < epoch) {
+      _diag('window_epoch_regression');
+      return StatusApplyResult.rejectedEpochRegression;
     }
-    _lastAppliedVersion = status.statusVersion;
-    _lastWindowEpoch = status.windowEpoch;
+
+    // This clock read is the final apply-owned compute operation before writes.
+    final Duration? applyNow = windowAttached && !companionRendering ? _clock.now() : null;
+    final clockRunning = windowAttached && clipClockRunning && !companionRendering;
+
+    // Commit phase begins only after every status getter, comparison and clock read above succeeds.
+    if (epoch != null && windowEpoch > epoch) {
+      _clearStateAndTimers();
+      _diag('window_epoch_changed');
+    }
+    _lastAppliedVersion = statusVersion;
+    _lastWindowEpoch = windowEpoch;
     _latestStatus = status;
     _lastAcceptedStatus = status;
     _statusAuthorized = true;
 
-    if (!status.windowAttached) {
+    if (!windowAttached) {
       _clearStateAndTimers(diagnostic: 'window_detached');
       return StatusApplyResult.accepted;
     }
-    if (status.companionRendering) {
+    if (companionRendering) {
       _clearStateAndTimers(diagnostic: 'companion_takeover');
       return StatusApplyResult.accepted;
     }
@@ -1324,28 +1341,28 @@ class OverlayClipRuntime {
     if (!allowFamilyTransitions) return StatusApplyResult.accepted;
     final state = _state;
     if (state is ProvisionalState) {
-      if (status.activeClipToken == state.identity.clipToken) {
+      if (activeClipToken == state.identity.clipToken) {
         _activateConfirmed(
           requestId: state.requestId,
           identity: state.identity,
           durationMs: state.durationMs,
           budgetMs: state.budgetMs,
-          startBaselineVersion: status.statusVersion,
-          status: status,
+          startBaselineVersion: statusVersion,
+          clockRunning: clockRunning,
           diagnostic: 'clip_grant_confirmed_by_status',
           now: now,
         );
       }
     } else if (state is ActiveState) {
       if (state.startConfirmed) {
-        if (status.activeClipToken != state.identity.clipToken) {
+        if (activeClipToken != state.identity.clipToken) {
           _clearStateAndTimers(diagnostic: 'native_clip_cleared');
         } else {
-          _syncActiveBudget(state, status, now);
+          _syncActiveBudget(state, now, clockRunning: clockRunning);
         }
-      } else if (status.statusVersion > state.startBaselineVersion) {
-        if (status.activeClipToken == state.identity.clipToken) {
-          _confirmStartupActive(state, status, now);
+      } else if (statusVersion > state.startBaselineVersion) {
+        if (activeClipToken == state.identity.clipToken) {
+          _confirmStartupActive(state, now, clockRunning: clockRunning);
         } else if (fromQuery) {
           _clearStateAndTimers(diagnostic: 'native_clip_not_started');
         } else {
@@ -1357,16 +1374,16 @@ class OverlayClipRuntime {
       }
     } else if (state is ReconciliationState) {
       final baseline = state.baselineVersion;
-      final newer = baseline == null || status.statusVersion > baseline;
+      final newer = baseline == null || statusVersion > baseline;
       if (newer) {
-        if (status.activeClipToken == state.identity.clipToken) {
+        if (activeClipToken == state.identity.clipToken) {
           _activateConfirmed(
             requestId: state.requestId,
             identity: state.identity,
             durationMs: state.durationMs,
             budgetMs: state.budgetMs,
-            startBaselineVersion: status.statusVersion,
-            status: status,
+            startBaselineVersion: statusVersion,
+            clockRunning: clockRunning,
             diagnostic: 'clip_reconcile_adopted',
             now: now,
           );
@@ -1378,7 +1395,8 @@ class OverlayClipRuntime {
     return StatusApplyResult.accepted;
   }
 
-  void _confirmStartupActive(ActiveState state, PetOverlayStatus status, Duration now) {
+
+  void _confirmStartupActive(ActiveState state, Duration now, {required bool clockRunning}) {
     final confirmed = state.copyWith(startConfirmed: true, startSuspect: false, remainingMs: state.budgetMs);
     _state = confirmed;
     _budgetRunningSince = null;
@@ -1386,7 +1404,6 @@ class OverlayClipRuntime {
     _suspectPending = false;
     _suspectQueryInFlight = false;
     _diag('clip_start_confirmed');
-    final clockRunning = _clockForActive(confirmed, status);
     final additions = <_TimerEntry>[];
     if (clockRunning) {
       additions.add(
@@ -1419,7 +1436,7 @@ class OverlayClipRuntime {
     required int durationMs,
     required int budgetMs,
     required int startBaselineVersion,
-    required PetOverlayStatus status,
+    required bool clockRunning,
     required String diagnostic,
     required Duration now,
   }) {
@@ -1441,7 +1458,6 @@ class OverlayClipRuntime {
     _suspectPending = false;
     _suspectQueryInFlight = false;
     _diag(diagnostic);
-    final clockRunning = _clockForActive(active, status);
     final additions = <_TimerEntry>[];
     if (clockRunning) {
       additions.add(
@@ -1474,18 +1490,9 @@ class OverlayClipRuntime {
     if (clockRunning) _budgetRunningSince = now;
   }
 
-  bool _clockForActive(ActiveState active, PetOverlayStatus? status) {
-    final s = status ?? _latestStatus;
-    return s != null &&
-        s.hasClipStatusFields &&
-        s.activeClipToken == active.identity.clipToken &&
-        s.windowAttached &&
-        s.clipClockRunning &&
-        !s.companionRendering;
-  }
 
-  void _syncActiveBudget(ActiveState active, PetOverlayStatus status, Duration now) {
-    final running = _clockForActive(active, status);
+  void _syncActiveBudget(ActiveState active, Duration now, {required bool clockRunning}) {
+    final running = clockRunning;
     if (running) {
       if (_budgetRunningSince == null) {
         if (active.remainingMs <= 0) {

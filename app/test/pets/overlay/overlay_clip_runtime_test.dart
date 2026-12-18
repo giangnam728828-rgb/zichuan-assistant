@@ -2333,6 +2333,34 @@ void main() {
       expect(h.runtime.activeTimerSlots, {'activeBudget'});
       expect(h.clock.throwOnCalls, contains(h.clock.calls + 1));
     });
+
+    test('query apply clock exception becomes chainError with zero business writes', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      final countersBefore = h.runtime.queryCounters;
+      final timerSerialBefore = h.runtime.timerSerial;
+      final stateBefore = h.runtime.state;
+      final diagnosticBefore = h.runtime.diagnosticJournal;
+
+      // Processor entry reads once; the following apply compute clock read throws.
+      h.clock.throwOnCalls.add(h.clock.calls + 2);
+      h.native.statusVersion = 1;
+      h.native.windowAttached = true;
+      gate.complete();
+      await h.runtime.initialStatusQuery;
+
+      expect(identical(h.runtime.state, stateBefore), isTrue);
+      expect(h.runtime.latestStatus, isNull);
+      expect(h.runtime.lastAppliedVersion, isNull);
+      expect(h.runtime.statusAuthorized, isFalse);
+      expect(h.runtime.timerSerial, timerSerialBefore);
+      expect(h.runtime.queryCounters, countersBefore);
+      expect(h.runtime.diagnosticJournal.length, diagnosticBefore.length + 1);
+      expect(h.runtime.diagnosticJournal.last, startsWith('chain_error:apply_exception:'));
+    });
   });
 
 }
