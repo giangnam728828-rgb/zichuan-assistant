@@ -515,6 +515,19 @@ class OverlayClipRuntime {
   @visibleForTesting
   bool get hasActiveQueryProcessor => _activeProcessor != null;
 
+  /// Creates one ordinary caller-origin ensure query for the S25b integration test.
+  /// It deliberately goes through the production _createOrJoin path and changes
+  /// no state-machine or family fields directly.
+  @visibleForTesting
+  Future<QueryWaiterOutcome?> createOrdinaryEnsureQueryForTesting() {
+    final waiter = _createOrJoin(
+      source: QuerySource.ensure,
+      role: _WaiterRole.caller,
+      joinKind: _JoinKind.create,
+    );
+    return waiter?.completer.future;
+  }
+
   void _diag(String value) {
     _lastDiagnostic = value;
     _diagnosticJournal.add(value);
@@ -807,6 +820,7 @@ class OverlayClipRuntime {
       return;
     }
     final now = _clock.now();
+    final authorizedFamilyWaiters = <_QueryWaiter>{};
     ProcessedQueryResult result;
     final origin = processor.origin;
 
@@ -849,6 +863,16 @@ class OverlayClipRuntime {
       }
     } else {
       final allowFamily = _processorAllowsFamilyTransitions(processor, now);
+      if (allowFamily) {
+        for (final waiter in processor.waiters) {
+          if (waiter.role == _WaiterRole.scheduler &&
+              waiter.familyDeadlineAt != null &&
+              now < waiter.familyDeadlineAt! &&
+              _isFamilyWaiterCurrent(waiter)) {
+            authorizedFamilyWaiters.add(waiter);
+          }
+        }
+      }
       result = _applyQueryStatus(processor, status, allowFamily: allowFamily);
     }
 
@@ -861,6 +885,12 @@ class OverlayClipRuntime {
       }
       if (waiter.familyDeadlineAt != null && nowAfter >= waiter.familyDeadlineAt!) {
         return QueryWaiterOutcome.familyDeadline();
+      }
+      // A valid continuation consumed by a successful state transition is a value,
+      // not a superseded family waiter. Family invalidation before apply still skips it.
+      if (authorizedFamilyWaiters.contains(waiter) &&
+          (result.kind == ProcessedQueryKind.applied || result.kind == ProcessedQueryKind.stateChanged)) {
+        return QueryWaiterOutcome.value(result);
       }
       if (!_isFamilyWaiterCurrent(waiter)) {
         return QueryWaiterOutcome.familySuperseded();

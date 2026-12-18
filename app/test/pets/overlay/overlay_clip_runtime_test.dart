@@ -2363,6 +2363,145 @@ void main() {
     });
   });
 
+  group('T33-S25b ordinary-origin raw + reconcile scheduler waiter', () {
+    test('ordinary raw settles before its own deadline and consumes reconcile continuation', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+
+      h.clock.value = clipGrantConfirmTtl;
+      expect(h.scheduler.fireDelay(clipGrantConfirmTtl), isTrue);
+      expect(h.runtime.state, isA<ReconciliationState>());
+      final cadenceAtEntry = h.scheduler.pendingWithDelay(Duration.zero)!;
+      final hardAtEntry = h.scheduler.pendingWithDelay(clipReconcileWindow)!;
+
+      final rawGate = Completer<void>();
+      h.native.statusGateQueue.add(rawGate);
+      h.clock.value = const Duration(milliseconds: 1900);
+      final ordinaryWaiterFuture = h.runtime.createOrdinaryEnsureQueryForTesting();
+      expect(ordinaryWaiterFuture, isNotNull);
+      expect(h.runtime.hasActiveQueryProcessor, isTrue);
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+
+      h.clock.value = const Duration(milliseconds: 2150);
+      cadenceAtEntry.fire();
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['cadenceTickCount'], 1);
+      expect(h.runtime.queryCounters['runtimeJoins'], 1);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], 0);
+      expect(h.runtime.queryCounters['outboundCount'], 2);
+      final rearmedCadence = h.scheduler.pendingWithDelay(Duration.zero)!;
+      final rearmedHard = h.scheduler.pendingWithDelay(const Duration(milliseconds: 450))!;
+
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.windowAttached = true;
+      h.native.clipClockRunning = false;
+      h.clock.value = const Duration(milliseconds: 2300);
+      rawGate.complete();
+      final ordinaryOutcome = await ordinaryWaiterFuture!;
+      await pumpEventQueue();
+
+      expect(ordinaryOutcome.kind, QueryWaiterOutcomeKind.value);
+      expect(ordinaryOutcome.result?.kind, ProcessedQueryKind.applied);
+      expect(h.runtime.latestStatus?.statusVersion, 1);
+      expect(h.runtime.state, isA<ActiveState>());
+      expect((h.runtime.state as ActiveState).startConfirmed, isTrue);
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.channel.hasInFlightRawQuery, isFalse);
+      expect(h.runtime.queryCounters['runtimeSharedQueryCreates'], 2);
+      expect(h.runtime.queryCounters['channelWrapperCreates'], 2);
+      expect(h.runtime.queryCounters['rawSlotCreates'], 2);
+      expect(h.runtime.queryCounters['outboundCount'], 2);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], 3);
+      expect(h.runtime.queryCounters['runtimeJoins'], 1);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], 0);
+      expect(h.runtime.queryCounters['skipCount'], 0);
+      expect(h.runtime.queryCounters['rawReuses'], 0);
+      expect(h.runtime.queryCounters['waiterFamilyDeadlines'], 0);
+      expect(h.runtime.queryCounters['waiterFamilySuperseded'], 0);
+
+      cadenceAtEntry.forceFire();
+      hardAtEntry.forceFire();
+      rearmedCadence.forceFire();
+      rearmedHard.forceFire();
+      expect(h.runtime.state, isA<ActiveState>());
+      expect(h.runtime.queryCounters['outboundCount'], 2);
+      expect(h.runtime.activeTimerSlots, isEmpty);
+    });
+
+    test('ordinary raw returns after reconcile family deadline but before raw deadline', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+
+      h.clock.value = clipGrantConfirmTtl;
+      expect(h.scheduler.fireDelay(clipGrantConfirmTtl), isTrue);
+      expect(h.runtime.state, isA<ReconciliationState>());
+      final cadenceAtEntry = h.scheduler.pendingWithDelay(Duration.zero)!;
+      final hardAtEntry = h.scheduler.pendingWithDelay(clipReconcileWindow)!;
+
+      final rawGate = Completer<void>();
+      h.native.statusGateQueue.add(rawGate);
+      h.clock.value = const Duration(milliseconds: 2120);
+      final ordinaryWaiterFuture = h.runtime.createOrdinaryEnsureQueryForTesting();
+      expect(ordinaryWaiterFuture, isNotNull);
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+
+      h.clock.value = const Duration(milliseconds: 2150);
+      cadenceAtEntry.fire();
+      await pumpEventQueue();
+      expect(h.runtime.queryCounters['runtimeJoins'], 1);
+      final rearmedCadence = h.scheduler.pendingWithDelay(Duration.zero)!;
+      final rearmedHard = h.scheduler.pendingWithDelay(const Duration(milliseconds: 450))!;
+
+      h.clock.value = const Duration(milliseconds: 2600);
+      rearmedHard.fire();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+
+      h.native.statusVersion = 1;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.windowAttached = true;
+      h.clock.value = const Duration(milliseconds: 2610);
+      rawGate.complete();
+      final ordinaryOutcome = await ordinaryWaiterFuture!;
+      await pumpEventQueue();
+
+      expect(ordinaryOutcome.kind, QueryWaiterOutcomeKind.value);
+      expect(ordinaryOutcome.result?.kind, ProcessedQueryKind.applied);
+      expect(h.runtime.latestStatus?.statusVersion, 1);
+      expect(h.runtime.statusAuthorized, isTrue);
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.channel.hasInFlightRawQuery, isFalse);
+      expect(h.runtime.queryCounters['runtimeSharedQueryCreates'], 2);
+      expect(h.runtime.queryCounters['channelWrapperCreates'], 2);
+      expect(h.runtime.queryCounters['rawSlotCreates'], 2);
+      expect(h.runtime.queryCounters['outboundCount'], 2);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], 3);
+      expect(h.runtime.queryCounters['runtimeJoins'], 1);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], 0);
+      expect(h.runtime.queryCounters['skipCount'], 0);
+      expect(h.runtime.queryCounters['rawReuses'], 0);
+      expect(h.runtime.queryCounters['waiterFamilyDeadlines'], 1);
+      expect(h.runtime.queryCounters['waiterFamilySuperseded'], 0);
+      expect(
+        h.runtime.diagnosticJournal.any((entry) => entry.startsWith('family_waiter_deadline:reconcile:')),
+        isTrue,
+      );
+
+      cadenceAtEntry.forceFire();
+      hardAtEntry.forceFire();
+      rearmedCadence.forceFire();
+      rearmedHard.forceFire();
+      expect(h.runtime.state, isA<NoGrantState>());
+      expect(h.runtime.queryCounters['outboundCount'], 2);
+      expect(h.runtime.activeTimerSlots, isEmpty);
+    });
+  });
+
 }
 
 class _ShortTimeoutChannel extends PetOverlayChannel {
