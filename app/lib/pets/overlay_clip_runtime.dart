@@ -820,7 +820,18 @@ class OverlayClipRuntime {
       if (identical(_activeProcessor, processor)) _activeProcessor = null;
       return;
     }
-    final now = _clock.now();
+    Duration now;
+    try {
+      now = _clock.now();
+    } catch (clockError) {
+      if (identical(_activeProcessor, processor)) _activeProcessor = null;
+      final failed = ProcessedQueryResult.chainError('completion_clock_error');
+      _journal(
+        'chain_error:completion_clock_before:${clockError.runtimeType}:p${processor.seq}/r${processor.rawQuerySeq}',
+      );
+      _finishProcessorWaiters(processor, (waiter) => QueryWaiterOutcome.value(failed));
+      return;
+    }
     final authorizedFamilyWaiters = <_QueryWaiter>{};
     ProcessedQueryResult result;
     final origin = processor.origin;
@@ -879,12 +890,22 @@ class OverlayClipRuntime {
 
     if (identical(_activeProcessor, processor)) _activeProcessor = null;
 
-    final nowAfter = _clock.now();
+    var nowAfter = now;
+    var completionClockFailed = false;
+    try {
+      nowAfter = _clock.now();
+    } catch (clockError) {
+      completionClockFailed = true;
+      _journal(
+        'chain_error:completion_clock_after:${clockError.runtimeType}:p${processor.seq}/r${processor.rawQuerySeq}',
+      );
+    }
     _finishProcessorWaiters(processor, (waiter) {
       if (waiter.role == _WaiterRole.caller) {
         return QueryWaiterOutcome.value(result);
       }
-      if (waiter.familyDeadlineAt != null && nowAfter >= waiter.familyDeadlineAt!) {
+      if (waiter.familyDeadlineAt != null &&
+          (completionClockFailed || nowAfter >= waiter.familyDeadlineAt!)) {
         return QueryWaiterOutcome.familyDeadline();
       }
       // A valid continuation consumed by a successful state transition is a value,

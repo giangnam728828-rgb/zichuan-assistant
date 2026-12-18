@@ -2502,6 +2502,55 @@ void main() {
     });
   });
 
+  group('S14 processor completion clock failures', () {
+    test('processor entry clock exception completes caller waiter as chainError', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      final stateBefore = h.runtime.state;
+      final serialBefore = h.runtime.timerSerial;
+      final outboundBefore = h.runtime.queryCounters['outboundCount'];
+      h.clock.throwOnCalls.add(h.clock.calls + 1);
+      h.native.statusVersion = 1;
+      h.native.windowAttached = true;
+      gate.complete();
+
+      await h.runtime.initialStatusQuery;
+      expect(identical(h.runtime.state, stateBefore), isTrue);
+      expect(h.runtime.latestStatus, isNull);
+      expect(h.runtime.timerSerial, serialBefore);
+      expect(h.runtime.queryCounters['outboundCount'], outboundBefore);
+      expect(h.runtime.hasActiveQueryProcessor, isFalse);
+      expect(
+        h.runtime.diagnosticJournal.any((entry) => entry.startsWith('chain_error:completion_clock_before:')),
+        isTrue,
+      );
+    });
+
+    test('completion clock exception after apply does not strand waiter or undo snapshot', () async {
+      final h = _Harness();
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      h.runtime.start();
+      await pumpEventQueue();
+      h.clock.throwOnCalls.add(h.clock.calls + 3);
+      h.native.statusVersion = 1;
+      h.native.windowAttached = true;
+      gate.complete();
+
+      await h.runtime.initialStatusQuery;
+      expect(h.runtime.latestStatus?.statusVersion, 1);
+      expect(h.runtime.statusAuthorized, isTrue);
+      expect(h.runtime.hasActiveQueryProcessor, isFalse);
+      expect(
+        h.runtime.diagnosticJournal.any((entry) => entry.startsWith('chain_error:completion_clock_after:')),
+        isTrue,
+      );
+    });
+  });
+
 }
 
 class _ShortTimeoutChannel extends PetOverlayChannel {

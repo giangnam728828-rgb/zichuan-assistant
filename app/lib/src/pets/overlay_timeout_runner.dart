@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 /// Package-internal timeout composition helper. It is intentionally not exported
-/// from the public pets library surface.
+/// from the public pets library surface. Listeners are attached before the timer
+/// is created so a timer-creation failure cannot leave an unhandled late error.
+/// Completion is finish-once; timer creation/cancel failures and onTimeout throws
+/// never escape synchronously.
 @internal
-/// Runs [source] with one timeout timer. Listeners are attached before the timer is created so
-/// a timer-creation failure cannot leave an unhandled late error. Completion is finish-once;
-/// timer creation/cancel failures and onTimeout throws never escape synchronously.
 Future<T> petOverlayRunWithTimeout<T>(
   Future<T> source,
   Duration timeout,
