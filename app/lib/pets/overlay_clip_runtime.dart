@@ -7,6 +7,7 @@
 
 import 'dart:async';
 
+import 'package:dsh_app/src/pets/overlay_timeout_runner.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,6 @@ import 'clip_done.dart';
 import 'clip_identity.dart';
 import 'clip_protocol.dart';
 import 'overlay_channel.dart';
-import 'package:dsh_app/src/pets/overlay_timeout_runner.dart';
 import 'pet_pack.dart';
 import 'pet_signals.dart' show currentPetPackProvider;
 import 'run_generation.dart';
