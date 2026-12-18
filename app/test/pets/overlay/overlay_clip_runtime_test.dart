@@ -2612,6 +2612,46 @@ void main() {
     });
   });
 
+  test('S14 query apply failure is observable as QueryWaiterOutcome.value(chainError)', () async {
+    final capture = _CapturingTimeoutRunner();
+    final h = _Harness(timeoutRunner: capture.runner);
+    final gate = Completer<void>();
+    h.native.statusGateQueue.add(gate);
+    h.runtime.start();
+    await pumpEventQueue();
+
+    final request = h.runtime.handleRequest(h.req(1));
+    await pumpEventQueue();
+    // Raw processor entry reads once; apply preflight is the next read.
+    h.clock.throwOnCalls.add(h.clock.calls + 2);
+    h.native.statusVersion = 1;
+    h.native.windowAttached = true;
+    gate.complete();
+
+    await request;
+    await h.runtime.initialStatusQuery;
+    expect(capture.outcome?.kind, QueryWaiterOutcomeKind.value);
+    expect(capture.outcome?.result?.kind, ProcessedQueryKind.chainError);
+    expect(capture.outcome?.result?.code, 'apply_exception');
+    expect(h.runtime.latestStatus, isNull);
+    expect(h.runtime.lastAppliedVersion, isNull);
+    expect(h.runtime.statusAuthorized, isFalse);
+    expect(h.runtime.hasActiveQueryProcessor, isFalse);
+  });
+
+}
+
+class _CapturingTimeoutRunner {
+  QueryWaiterOutcome? outcome;
+
+  Future<T> call<T>(Future<T> source, Duration timeout, FutureOr<T> Function() onTimeout) async {
+    final value = await source;
+    if (value is QueryWaiterOutcome) outcome = value;
+    return value;
+  }
+
+  PetOverlayTimeoutRunner get runner =>
+      <T>(source, timeout, onTimeout) => call<T>(source, timeout, onTimeout);
 }
 
 class _ThrowingStatusVersion extends PetOverlayStatus {
