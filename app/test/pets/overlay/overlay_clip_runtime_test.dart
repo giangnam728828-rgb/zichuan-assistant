@@ -2267,7 +2267,7 @@ void main() {
     },
   );
   group('S14 applyStatus compute/commit boundary', () {
-    test('clock failure before apply leaves suspect state and all side effects unchanged', () async {
+    test('clock failure before apply leaves active unconfirmed state and all side effects unchanged', () async {
       final h = _Harness();
       await h.start();
       final identity = await h.grant(1);
@@ -2332,6 +2332,102 @@ void main() {
       expect((h.runtime.state as ActiveState).startConfirmed, isTrue);
       expect(h.runtime.activeTimerSlots, {'activeBudget'});
       expect(h.clock.throwOnCalls, contains(h.clock.calls + 1));
+    });
+
+    test('suspect transition starts one suspect query using the apply clock without a second read', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final activeBefore = h.runtime.state as ActiveState;
+      expect(activeBefore.startConfirmed, isFalse);
+      expect(activeBefore.startSuspect, isFalse);
+      expect(h.runtime.lastAppliedVersion, 0);
+
+      final gate = Completer<void>();
+      h.native.statusGateQueue.add(gate);
+      final clockCallsBefore = h.clock.calls;
+      final countersBefore = h.runtime.queryCounters;
+      final serialBefore = h.runtime.timerSerial;
+      final timersBefore = h.runtime.activeTimerSlots;
+      final nativeCallsBefore = h.native.calls.length;
+      final journalLengthBefore = h.runtime.diagnosticJournal.length;
+
+      // The apply compute read succeeds; any second clock read throws.
+      h.clock.throwOnCalls.add(clockCallsBefore + 2);
+
+      final status = PetOverlayStatus(
+        windowAttached: true,
+        statusVersion: 1,
+        windowEpoch: 0,
+        activeClipToken: 'ov-other',
+        hasClipStatusFields: true,
+      );
+      final result = h.runtime.applyStatus(status);
+      expect(result, StatusApplyResult.accepted);
+
+      // Exactly one clock read: the suspect query creation reused the apply clock.
+      expect(h.clock.calls, clockCallsBefore + 1);
+      expect(h.clock.throwOnCalls, contains(clockCallsBefore + 2));
+
+      final active = h.runtime.state as ActiveState;
+      expect(active.identity.clipToken, identity.clipToken);
+      expect(active.startConfirmed, isFalse);
+      expect(active.startSuspect, isTrue);
+      expect(h.runtime.latestStatus?.statusVersion, 1);
+      expect(h.runtime.lastAppliedVersion, 1);
+      expect(h.runtime.statusAuthorized, isTrue);
+      expect(h.runtime.lastDiagnostic, 'clip_start_suspect');
+      expect(h.runtime.diagnosticJournal.length, journalLengthBefore + 1);
+      expect(h.runtime.timerSerial, serialBefore);
+      expect(h.runtime.activeTimerSlots, timersBefore);
+
+      // Formal suspect scheduler create path: one processor, one waiter, one raw/outbound.
+      expect(h.runtime.hasActiveQueryProcessor, isTrue);
+      expect(h.channel.hasInFlightRawQuery, isTrue);
+      expect(h.native.calls.length, nativeCallsBefore + 1);
+      expect(h.native.methods.last, 'status');
+      expect(h.runtime.queryCounters['suspectPending'], 1);
+      expect(h.runtime.queryCounters['suspectResendCount'], countersBefore['suspectResendCount']! + 1);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], countersBefore['schedulerQueryAttemptCount']! + 1);
+      expect(h.runtime.queryCounters['runtimeSharedQueryCreates'], countersBefore['runtimeSharedQueryCreates']! + 1);
+      expect(h.runtime.queryCounters['channelWrapperCreates'], countersBefore['channelWrapperCreates']! + 1);
+      expect(h.runtime.queryCounters['rawSlotCreates'], countersBefore['rawSlotCreates']! + 1);
+      expect(h.runtime.queryCounters['outboundCount'], countersBefore['outboundCount']! + 1);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], countersBefore['queryWaiterEntryCount']! + 1);
+      expect(h.runtime.queryCounters['runtimeJoins'], countersBefore['runtimeJoins']);
+      expect(h.runtime.queryCounters['skipCount'], countersBefore['skipCount']);
+      expect(h.runtime.queryCounters['externalCallerCount'], countersBefore['externalCallerCount']);
+      expect(h.runtime.queryCounters['waiterFamilyDeadlines'], 0);
+      expect(h.runtime.queryCounters['waiterFamilySuperseded'], 0);
+
+      // Clear the unused throw sentinel; the suspect raw settles with a newer matching status.
+      expect(h.clock.throwOnCalls.remove(clockCallsBefore + 2), isTrue);
+      final outboundAfterSuspect = h.runtime.queryCounters['outboundCount'];
+      final createsAfterSuspect = h.runtime.queryCounters['runtimeSharedQueryCreates'];
+      final attemptsAfterSuspect = h.runtime.queryCounters['schedulerQueryAttemptCount'];
+      final waitersAfterSuspect = h.runtime.queryCounters['queryWaiterEntryCount'];
+      h.native.statusVersion = 2;
+      h.native.activeClipToken = identity.clipToken;
+      h.native.windowAttached = true;
+      h.clock.value = const Duration(milliseconds: 300);
+      gate.complete();
+      await pumpEventQueue();
+
+      final confirmed = h.runtime.state as ActiveState;
+      expect(confirmed.startConfirmed, isTrue);
+      expect(confirmed.startSuspect, isFalse);
+      expect(h.runtime.latestStatus?.statusVersion, 2);
+      expect(h.runtime.hasActiveQueryProcessor, isFalse);
+      expect(h.channel.hasInFlightRawQuery, isFalse);
+      expect(h.runtime.activeTimerSlots, isEmpty);
+      expect(h.runtime.queryCounters['suspectPending'], 0);
+      expect(h.runtime.queryCounters['outboundCount'], outboundAfterSuspect);
+      expect(h.runtime.queryCounters['runtimeSharedQueryCreates'], createsAfterSuspect);
+      expect(h.runtime.queryCounters['schedulerQueryAttemptCount'], attemptsAfterSuspect);
+      expect(h.runtime.queryCounters['queryWaiterEntryCount'], waitersAfterSuspect);
+      expect(h.runtime.queryCounters['waiterFamilyDeadlines'], 0);
+      expect(h.runtime.queryCounters['waiterFamilySuperseded'], 0);
     });
 
     test('query apply clock exception becomes chainError with zero business writes', () async {
