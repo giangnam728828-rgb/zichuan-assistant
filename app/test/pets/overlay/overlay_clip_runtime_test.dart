@@ -2487,10 +2487,7 @@ void main() {
       expect(h.runtime.queryCounters['rawReuses'], 0);
       expect(h.runtime.queryCounters['waiterFamilyDeadlines'], 1);
       expect(h.runtime.queryCounters['waiterFamilySuperseded'], 0);
-      expect(
-        h.runtime.diagnosticJournal.any((entry) => entry.startsWith('family_waiter_deadline:reconcile:')),
-        isTrue,
-      );
+      expect(h.runtime.diagnosticJournal.any((entry) => entry.startsWith('family_waiter_deadline:reconcile:')), isTrue);
 
       cadenceAtEntry.forceFire();
       hardAtEntry.forceFire();
@@ -2564,10 +2561,7 @@ void main() {
       final timersBefore = h.runtime.activeTimerSlots;
       final countersBefore = h.runtime.queryCounters;
 
-      expect(
-        () => h.runtime.applyStatus(_ThrowingStatusVersion()),
-        throwsA(isA<StateError>()),
-      );
+      expect(() => h.runtime.applyStatus(_ThrowingStatusVersion()), throwsA(isA<StateError>()));
       expect(identical(h.runtime.state, stateBefore), isTrue);
       expect(identical(h.runtime.latestStatus, latestBefore), isTrue);
       expect(h.runtime.lastAppliedVersion, versionBefore);
@@ -2593,12 +2587,7 @@ void main() {
 
       expect(
         () => h.runtime.applyStatus(
-          PetOverlayStatus(
-            windowAttached: true,
-            statusVersion: 1,
-            windowEpoch: 0,
-            hasClipStatusFields: true,
-          ),
+          PetOverlayStatus(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true),
         ),
         throwsA(isA<StateError>()),
       );
@@ -2638,7 +2627,6 @@ void main() {
     expect(h.runtime.statusAuthorized, isFalse);
     expect(h.runtime.hasActiveQueryProcessor, isFalse);
   });
-
 }
 
 class _CapturingTimeoutRunner {
@@ -2655,16 +2643,14 @@ class _CapturingTimeoutRunner {
 }
 
 class _ThrowingStatusVersion extends PetOverlayStatus {
-  _ThrowingStatusVersion()
-    : super(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true);
+  _ThrowingStatusVersion() : super(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true);
 
   @override
   int get statusVersion => throw StateError('injected statusVersion getter failure');
 }
 
 class _ThrowingEqualityStatus extends PetOverlayStatus {
-  _ThrowingEqualityStatus()
-    : super(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true);
+  _ThrowingEqualityStatus() : super(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true);
 
   @override
   bool operator ==(Object other) => throw StateError('injected status equality failure');

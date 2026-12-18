@@ -521,11 +521,7 @@ class OverlayClipRuntime {
   /// no state-machine or family fields directly.
   @visibleForTesting
   Future<QueryWaiterOutcome>? createOrdinaryEnsureQueryForTesting() {
-    final waiter = _createOrJoin(
-      source: QuerySource.ensure,
-      role: _WaiterRole.caller,
-      joinKind: _JoinKind.create,
-    );
+    final waiter = _createOrJoin(source: QuerySource.ensure, role: _WaiterRole.caller, joinKind: _JoinKind.create);
     return waiter?.completer.future;
   }
 
@@ -600,7 +596,13 @@ class OverlayClipRuntime {
     final active = _activeProcessor;
     if (active != null) {
       if (role == _WaiterRole.scheduler) {
-        final famOk = _canSchedulerJoin(active, familyKind, familyGeneration, familyDeadlineAt, nowOverride: nowOverride);
+        final famOk = _canSchedulerJoin(
+          active,
+          familyKind,
+          familyGeneration,
+          familyDeadlineAt,
+          nowOverride: nowOverride,
+        );
         if (!famOk) {
           _skipCount++;
           return null;
@@ -657,7 +659,13 @@ class OverlayClipRuntime {
     );
   }
 
-  bool _canSchedulerJoin(_QueryProcessor active, _FamilyKind? kind, int? gen, Duration? deadlineAt, {Duration? nowOverride}) {
+  bool _canSchedulerJoin(
+    _QueryProcessor active,
+    _FamilyKind? kind,
+    int? gen,
+    Duration? deadlineAt, {
+    Duration? nowOverride,
+  }) {
     if (kind == null || gen == null || deadlineAt == null) return false;
     final now = nowOverride ?? _clock.now();
     if (now >= deadlineAt) return false;
@@ -669,7 +677,13 @@ class OverlayClipRuntime {
     return true;
   }
 
-  bool _canStartSchedulerQuery(QuerySource source, _FamilyKind? kind, int? gen, Duration? deadlineAt, {Duration? nowOverride}) {
+  bool _canStartSchedulerQuery(
+    QuerySource source,
+    _FamilyKind? kind,
+    int? gen,
+    Duration? deadlineAt, {
+    Duration? nowOverride,
+  }) {
     if (kind == null || gen == null || deadlineAt == null) return false;
     final now = nowOverride ?? _clock.now();
     if (now >= deadlineAt) return false;
@@ -904,8 +918,7 @@ class OverlayClipRuntime {
       if (waiter.role == _WaiterRole.caller) {
         return QueryWaiterOutcome.value(result);
       }
-      if (waiter.familyDeadlineAt != null &&
-          (completionClockFailed || nowAfter >= waiter.familyDeadlineAt!)) {
+      if (waiter.familyDeadlineAt != null && (completionClockFailed || nowAfter >= waiter.familyDeadlineAt!)) {
         return QueryWaiterOutcome.familyDeadline();
       }
       // A valid continuation consumed by a successful state transition is a value,
@@ -1323,9 +1336,7 @@ class OverlayClipRuntime {
       _latestStatus = status;
       _lastAcceptedStatus = status;
       _currentOp = null;
-      _clearStateAndTimers(
-        diagnostic: statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated',
-      );
+      _clearStateAndTimers(diagnostic: statusVersion == clipCounterMax ? 'status_saturated' : 'window_epoch_saturated');
       return StatusApplyResult.terminalSaturated;
     }
 
@@ -1447,7 +1458,6 @@ class OverlayClipRuntime {
     return StatusApplyResult.accepted;
   }
 
-
   void _confirmStartupActive(ActiveState state, Duration now, {required bool clockRunning}) {
     final confirmed = state.copyWith(startConfirmed: true, startSuspect: false, remainingMs: state.budgetMs);
     _state = confirmed;
@@ -1541,7 +1551,6 @@ class OverlayClipRuntime {
     }
     if (clockRunning) _budgetRunningSince = now;
   }
-
 
   void _syncActiveBudget(ActiveState active, Duration now, {required bool clockRunning}) {
     final running = clockRunning;
