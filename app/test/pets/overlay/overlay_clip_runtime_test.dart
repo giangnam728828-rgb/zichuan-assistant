@@ -2551,6 +2551,86 @@ void main() {
     });
   });
 
+  group('S14 status input computation failures', () {
+    test('status getter exception occurs before version or authorization writes', () async {
+      final h = _Harness();
+      await h.start();
+      final stateBefore = h.runtime.state;
+      final latestBefore = h.runtime.latestStatus;
+      final versionBefore = h.runtime.lastAppliedVersion;
+      final epochBefore = h.runtime.lastWindowEpoch;
+      final authorizedBefore = h.runtime.statusAuthorized;
+      final timerSerialBefore = h.runtime.timerSerial;
+      final timersBefore = h.runtime.activeTimerSlots;
+      final countersBefore = h.runtime.queryCounters;
+
+      expect(
+        () => h.runtime.applyStatus(_ThrowingStatusVersion()),
+        throwsA(isA<StateError>()),
+      );
+      expect(identical(h.runtime.state, stateBefore), isTrue);
+      expect(identical(h.runtime.latestStatus, latestBefore), isTrue);
+      expect(h.runtime.lastAppliedVersion, versionBefore);
+      expect(h.runtime.lastWindowEpoch, epochBefore);
+      expect(h.runtime.statusAuthorized, authorizedBefore);
+      expect(h.runtime.timerSerial, timerSerialBefore);
+      expect(h.runtime.activeTimerSlots, timersBefore);
+      expect(h.runtime.queryCounters, countersBefore);
+    });
+
+    test('accepted snapshot equality exception occurs before duplicate handling writes', () async {
+      final h = _Harness();
+      await h.start();
+      final accepted = _ThrowingEqualityStatus();
+      expect(h.runtime.applyStatus(accepted), StatusApplyResult.accepted);
+      final latestBefore = h.runtime.latestStatus;
+      final versionBefore = h.runtime.lastAppliedVersion;
+      final epochBefore = h.runtime.lastWindowEpoch;
+      final authorizedBefore = h.runtime.statusAuthorized;
+      final timerSerialBefore = h.runtime.timerSerial;
+      final countersBefore = h.runtime.queryCounters;
+      final journalBefore = h.runtime.diagnosticJournal;
+
+      expect(
+        () => h.runtime.applyStatus(
+          PetOverlayStatus(
+            windowAttached: true,
+            statusVersion: 1,
+            windowEpoch: 0,
+            hasClipStatusFields: true,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(identical(h.runtime.latestStatus, latestBefore), isTrue);
+      expect(h.runtime.lastAppliedVersion, versionBefore);
+      expect(h.runtime.lastWindowEpoch, epochBefore);
+      expect(h.runtime.statusAuthorized, authorizedBefore);
+      expect(h.runtime.timerSerial, timerSerialBefore);
+      expect(h.runtime.queryCounters, countersBefore);
+      expect(h.runtime.diagnosticJournal, journalBefore);
+    });
+  });
+
+}
+
+class _ThrowingStatusVersion extends PetOverlayStatus {
+  _ThrowingStatusVersion()
+    : super(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true);
+
+  @override
+  int get statusVersion => throw StateError('injected statusVersion getter failure');
+}
+
+class _ThrowingEqualityStatus extends PetOverlayStatus {
+  _ThrowingEqualityStatus()
+    : super(windowAttached: true, statusVersion: 1, windowEpoch: 0, hasClipStatusFields: true);
+
+  @override
+  bool operator ==(Object other) => throw StateError('injected status equality failure');
+
+  @override
+  int get hashCode => 1;
 }
 
 class _ShortTimeoutChannel extends PetOverlayChannel {
