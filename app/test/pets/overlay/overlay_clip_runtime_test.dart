@@ -24,9 +24,15 @@ import 'fake_overlay_native.dart';
 
 class _FakeClock implements ClipClock {
   Duration value = Duration.zero;
+  int calls = 0;
+  final Set<int> throwOnCalls = <int>{};
 
   @override
-  Duration now() => value;
+  Duration now() {
+    calls++;
+    if (throwOnCalls.remove(calls)) throw StateError('injected clock failure #$calls');
+    return value;
+  }
 }
 
 class _FakeTimerHandle implements ClipTimerHandle {
@@ -2260,6 +2266,75 @@ void main() {
       expect(h.runtime.queryCounters['waiterFamilySuperseded'], greaterThanOrEqualTo(1));
     },
   );
+  group('S14 applyStatus compute/commit boundary', () {
+    test('clock failure before apply leaves suspect state and all side effects unchanged', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      final stateBefore = h.runtime.state;
+      final latestBefore = h.runtime.latestStatus;
+      final versionBefore = h.runtime.lastAppliedVersion;
+      final authBefore = h.runtime.statusAuthorized;
+      final serialBefore = h.runtime.timerSerial;
+      final timersBefore = h.runtime.activeTimerSlots;
+      final countersBefore = h.runtime.queryCounters;
+      final schedulesBefore = h.scheduler.scheduleCalls;
+      final cancelsBefore = h.scheduler.cancelCalls;
+      final nativeBefore = h.native.calls.length;
+      final journalBefore = h.runtime.diagnosticJournal;
+      h.clock.throwOnCalls.add(h.clock.calls + 1);
+
+      expect(
+        () => h.runtime.applyStatus(
+          PetOverlayStatus(
+            windowAttached: true,
+            statusVersion: 1,
+            windowEpoch: 0,
+            activeClipToken: 'ov-other',
+            hasClipStatusFields: true,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(identical(h.runtime.state, stateBefore), isTrue);
+      expect(identical(h.runtime.latestStatus, latestBefore), isTrue);
+      expect(h.runtime.lastAppliedVersion, versionBefore);
+      expect(h.runtime.statusAuthorized, authBefore);
+      expect(h.runtime.timerSerial, serialBefore);
+      expect(h.runtime.activeTimerSlots, timersBefore);
+      expect(h.runtime.queryCounters, countersBefore);
+      expect(h.scheduler.scheduleCalls, schedulesBefore);
+      expect(h.scheduler.cancelCalls, cancelsBefore);
+      expect(h.native.calls.length, nativeBefore);
+      expect(h.runtime.diagnosticJournal, journalBefore);
+      expect((h.runtime.state as ActiveState).identity.clipToken, identity.clipToken);
+      expect((h.runtime.state as ActiveState).startSuspect, isFalse);
+    });
+
+    test('apply-owned timer changes reuse preflight time rather than reading clock after writes', () async {
+      final h = _Harness();
+      await h.start();
+      final identity = await h.grant(1);
+      await h.runtime.handleSettled(const ClipSettled(requestId: 1, outcome: ClipSettledOutcome.started));
+      h.clock.throwOnCalls.add(h.clock.calls + 2);
+      final result = h.runtime.applyStatus(
+        PetOverlayStatus(
+          windowAttached: true,
+          statusVersion: 1,
+          windowEpoch: 0,
+          activeClipToken: identity.clipToken,
+          clipClockRunning: true,
+          hasClipStatusFields: true,
+        ),
+      );
+      expect(result, StatusApplyResult.accepted);
+      expect((h.runtime.state as ActiveState).startConfirmed, isTrue);
+      expect(h.runtime.activeTimerSlots, {'activeBudget'});
+      expect(h.clock.throwOnCalls, contains(h.clock.calls + 1));
+    });
+  });
+
 }
 
 class _ShortTimeoutChannel extends PetOverlayChannel {

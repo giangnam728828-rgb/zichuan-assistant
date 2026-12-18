@@ -580,12 +580,13 @@ class OverlayClipRuntime {
     _FamilyKind? familyKind,
     int? familyGeneration,
     Duration? familyDeadlineAt,
+    Duration? nowOverride,
   }) {
     if (_disposed) return null;
     final active = _activeProcessor;
     if (active != null) {
       if (role == _WaiterRole.scheduler) {
-        final famOk = _canSchedulerJoin(active, familyKind, familyGeneration, familyDeadlineAt);
+        final famOk = _canSchedulerJoin(active, familyKind, familyGeneration, familyDeadlineAt, nowOverride: nowOverride);
         if (!famOk) {
           _skipCount++;
           return null;
@@ -626,7 +627,7 @@ class OverlayClipRuntime {
     }
 
     if (role == _WaiterRole.scheduler &&
-        !_canStartSchedulerQuery(source, familyKind, familyGeneration, familyDeadlineAt)) {
+        !_canStartSchedulerQuery(source, familyKind, familyGeneration, familyDeadlineAt, nowOverride: nowOverride)) {
       _skipCount++;
       return null;
     }
@@ -638,12 +639,13 @@ class OverlayClipRuntime {
       familyKind: familyKind,
       familyGeneration: familyGeneration,
       familyDeadlineAt: familyDeadlineAt,
+      createdAtOverride: nowOverride,
     );
   }
 
-  bool _canSchedulerJoin(_QueryProcessor active, _FamilyKind? kind, int? gen, Duration? deadlineAt) {
+  bool _canSchedulerJoin(_QueryProcessor active, _FamilyKind? kind, int? gen, Duration? deadlineAt, {Duration? nowOverride}) {
     if (kind == null || gen == null || deadlineAt == null) return false;
-    final now = _clock.now();
+    final now = nowOverride ?? _clock.now();
     if (now >= deadlineAt) return false;
     if (!_isFamilyActive(kind, gen)) return false;
     final o = active.origin;
@@ -653,9 +655,9 @@ class OverlayClipRuntime {
     return true;
   }
 
-  bool _canStartSchedulerQuery(QuerySource source, _FamilyKind? kind, int? gen, Duration? deadlineAt) {
+  bool _canStartSchedulerQuery(QuerySource source, _FamilyKind? kind, int? gen, Duration? deadlineAt, {Duration? nowOverride}) {
     if (kind == null || gen == null || deadlineAt == null) return false;
-    final now = _clock.now();
+    final now = nowOverride ?? _clock.now();
     if (now >= deadlineAt) return false;
     if (!_isFamilyActive(kind, gen)) return false;
     if (source == QuerySource.suspectImmediate) {
@@ -726,10 +728,11 @@ class OverlayClipRuntime {
     _FamilyKind? familyKind,
     int? familyGeneration,
     Duration? familyDeadlineAt,
+    Duration? createdAtOverride,
   }) {
     final seq = ++_processorSeq;
     final rawSeq = ++_rawQuerySeq;
-    final now = _clock.now();
+    final now = createdAtOverride ?? _clock.now();
     final origin = _RawOrigin(
       rawQuerySeq: rawSeq,
       channelIdentity: _channel,
@@ -1290,6 +1293,8 @@ class OverlayClipRuntime {
       }
     }
     final epoch = _lastWindowEpoch;
+    // Preflight the injected clock before epoch/version/authorization writes.
+    final Duration? applyNow = status.windowAttached && !status.companionRendering ? _clock.now() : null;
     if (epoch != null) {
       if (status.windowEpoch < epoch) {
         _diag('window_epoch_regression');
@@ -1315,7 +1320,7 @@ class OverlayClipRuntime {
       return StatusApplyResult.accepted;
     }
 
-    final now = _clock.now();
+    final now = applyNow!;
     if (!allowFamilyTransitions) return StatusApplyResult.accepted;
     final state = _state;
     if (state is ProvisionalState) {
@@ -1347,7 +1352,7 @@ class OverlayClipRuntime {
           _state = state.copyWith(startSuspect: true);
           _suspectPending = true;
           _diag('clip_start_suspect');
-          _maybeStartSuspectQuery();
+          _maybeStartSuspectQuery(nowOverride: now);
         }
       }
     } else if (state is ReconciliationState) {
@@ -1395,6 +1400,7 @@ class OverlayClipRuntime {
     final failures = _mutateTimers(
       remove: {_TimerSlot.startupCadence, _TimerSlot.startupHardDeadline},
       additions: additions,
+      nowOverride: now,
     );
     var budgetFailed = false;
     for (final failure in failures) {
@@ -1455,6 +1461,7 @@ class OverlayClipRuntime {
         _TimerSlot.startupHardDeadline,
       },
       additions: additions,
+      nowOverride: now,
     );
     var budgetFailed = false;
     for (final failure in failures) {
@@ -1495,6 +1502,7 @@ class OverlayClipRuntime {
               action: () => _onBudgetTimer(active.requestId, active.identity),
             ),
           ],
+          nowOverride: now,
         );
         for (final failure in failures) {
           if (failure.slot == _TimerSlot.activeBudget) {
@@ -1514,7 +1522,7 @@ class OverlayClipRuntime {
         return;
       }
       _state = active.copyWith(remainingMs: remaining);
-      _mutateTimers(remove: {_TimerSlot.activeBudget});
+      _mutateTimers(remove: {_TimerSlot.activeBudget}, nowOverride: now);
     }
   }
 
@@ -1558,7 +1566,7 @@ class OverlayClipRuntime {
     _clearStateAndTimers(diagnostic: diagnostic);
   }
 
-  void _maybeStartSuspectQuery() {
+  void _maybeStartSuspectQuery({Duration? nowOverride}) {
     if (_disposed) return;
     final state = _state;
     if (state is! ActiveState || state.startConfirmed || !state.startSuspect) return;
@@ -1567,7 +1575,7 @@ class OverlayClipRuntime {
     final gen = _startupGen;
     final deadline = _startupDeadlineAt;
     if (deadline == null) return;
-    final now = _clock.now();
+    final now = nowOverride ?? _clock.now();
     if (now >= deadline) return;
     if (_suspectQueryInFlight) {
       // A suspect query is already tracked for this episode; cadence may coalesce.
@@ -1585,6 +1593,7 @@ class OverlayClipRuntime {
       familyKind: kind,
       familyGeneration: gen,
       familyDeadlineAt: deadline,
+      nowOverride: now,
     );
     if (waiter != null) {
       _suspectQueryInFlight = true;
@@ -1620,7 +1629,9 @@ class OverlayClipRuntime {
   List<_TimerFailure> _mutateTimers({
     Set<_TimerSlot> remove = const <_TimerSlot>{},
     List<_TimerEntry> additions = const <_TimerEntry>[],
+    Duration? nowOverride,
   }) {
+    final timerNow = nowOverride ?? _clock.now();
     final serial = ++_timerSerial;
     final oldHandles = <ClipTimerHandle>[];
     for (final entry in _timers.values) {
@@ -1641,7 +1652,7 @@ class OverlayClipRuntime {
     final failures = <_TimerFailure>[];
     final entries = _timers.values.toList()..sort((a, b) => _slotOrder(a.slot).compareTo(_slotOrder(b.slot)));
     for (final entry in entries) {
-      final delay = entry.dueAt - _clock.now();
+      final delay = entry.dueAt - timerNow;
       try {
         entry.handle = _timerScheduler.schedule(
           delay.isNegative ? Duration.zero : delay,
