@@ -520,7 +520,7 @@ class OverlayClipRuntime {
   /// It deliberately goes through the production _createOrJoin path and changes
   /// no state-machine or family fields directly.
   @visibleForTesting
-  Future<QueryWaiterOutcome?> createOrdinaryEnsureQueryForTesting() {
+  Future<QueryWaiterOutcome>? createOrdinaryEnsureQueryForTesting() {
     final waiter = _createOrJoin(
       source: QuerySource.ensure,
       role: _WaiterRole.caller,
@@ -1690,7 +1690,23 @@ class OverlayClipRuntime {
     List<_TimerEntry> additions = const <_TimerEntry>[],
     Duration? nowOverride,
   }) {
-    final timerNow = nowOverride ?? _clock.now();
+    final prospective = Map<_TimerSlot, _TimerEntry>.of(_timers);
+    for (final slot in remove) {
+      prospective.remove(slot);
+    }
+    for (final entry in additions) {
+      prospective[entry.slot] = entry;
+    }
+    final entries = prospective.values.toList()..sort((a, b) => _slotOrder(a.slot).compareTo(_slotOrder(b.slot)));
+
+    // Pre-read one clock sample per timer, preserving the previous relative
+    // scheduling semantics while guaranteeing no clock can throw after mutation.
+    final delays = <Duration>[];
+    for (final entry in entries) {
+      final timerNow = nowOverride ?? _clock.now();
+      delays.add(entry.dueAt - timerNow);
+    }
+
     final serial = ++_timerSerial;
     final oldHandles = <ClipTimerHandle>[];
     for (final entry in _timers.values) {
@@ -1709,9 +1725,9 @@ class OverlayClipRuntime {
       _cancelHandle(handle);
     }
     final failures = <_TimerFailure>[];
-    final entries = _timers.values.toList()..sort((a, b) => _slotOrder(a.slot).compareTo(_slotOrder(b.slot)));
-    for (final entry in entries) {
-      final delay = entry.dueAt - timerNow;
+    for (var i = 0; i < entries.length; i++) {
+      final entry = entries[i];
+      final delay = delays[i];
       try {
         entry.handle = _timerScheduler.schedule(
           delay.isNegative ? Duration.zero : delay,
