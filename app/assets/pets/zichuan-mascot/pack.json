@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "zichuan-mascot",
+  "name": "知川桌宠",
+  "author": null,
+  "license": null,
+  "source": null,
+  "pixelArt": false,
+  "scale": 1,
+  "canvas": {"w": 144, "h": 144},
+  "anchor": {"x": 72, "baseline": 142},
+  "contentBox": {"x": 36, "y": 1, "w": 72, "h": 141},
+  "hitBoxes": {
+    "default": {"x": 36, "y": 1, "w": 72, "h": 141},
+    "wide": {"x": 36, "y": 1, "w": 72, "h": 141},
+    "sleeping": {"x": 36, "y": 1, "w": 72, "h": 141},
+    "byAnim": {},
+    "wideAnims": [],
+    "sleepingAnims": []
+  },
+  "animations": {
+    "idle": {
+      "sheet": "idle.png",
+      "frameW": 88,
+      "frameH": 144,
+      "cols": 1,
+      "box": {"x": 28, "y": 0, "w": 88, "h": 144},
+      "loop": true,
+      "ms": 100,
+      "frames": [{"i": 0, "ms": 100}]
+    }
+  },
+  "idlePool": {"everyMs": {"mean": 120000, "min": 45000, "max": 300000}, "anims": []},
+  "states": {"idle": ["idle"]},
+  "bonus": {},
+  "tiers": {},
+  "timings": {},
+  "reactions": {},
+  "sleep": {"afterMs": 60000}
+}

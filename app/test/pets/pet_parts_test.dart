@@ -3,6 +3,7 @@
 // (the pet's bubble replaces the glass banner while it is on screen), the
 // empty state's whale, and 宠物设置.
 
+import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/pets/pet_state.dart';
@@ -210,6 +211,13 @@ void main() {
   });
 
   group('宠物设置', () {
+    // The built-in mascot, read from the bundle once (a real async read).
+    late PetPack mascot;
+
+    setUpAll(() async {
+      mascot = await PetPack.load(defaultPetId);
+    });
+
     Future<ProviderContainer> page(WidgetTester tester) async {
       usePhoneView(tester);
       final clock = TestClock();
@@ -219,7 +227,7 @@ void main() {
           overrides: [
             broughtPetsOverride,
             petClockProvider.overrideWithValue(clock.call),
-            petPackProvider.overrideWith((ref, id) async => diskPack(id)),
+            petPackProvider.overrideWith((ref, id) async => id == defaultPetId ? mascot : diskPack(id)),
             petPrefsProvider.overrideWith(() => FixedPetPrefs(PetPrefs(loaded: true, packId: deepy.id))),
           ],
         ),
@@ -233,6 +241,7 @@ void main() {
       testWidgets('golden (${brightness.name})', (tester) async {
         await warmSheets(tester, deepy, [deepy.animFor(PetStateName.idle)]);
         await warmSheets(tester, girl, [girl.animFor(PetStateName.idle)]);
+        await warmSheets(tester, mascot, [mascot.animFor(PetStateName.idle)]);
         usePhoneView(tester);
         await tester.pumpWidget(
           testApp(
@@ -241,7 +250,7 @@ void main() {
             overrides: [
               broughtPetsOverride,
               petClockProvider.overrideWithValue(TestClock().call),
-              petPackProvider.overrideWith((ref, id) async => diskPack(id)),
+              petPackProvider.overrideWith((ref, id) async => id == defaultPetId ? mascot : diskPack(id)),
               petPrefsProvider.overrideWith(() => FixedPetPrefs(PetPrefs(loaded: true, packId: deepy.id))),
             ],
           ),
@@ -262,6 +271,7 @@ void main() {
       useEnglish();
       await warmSheets(tester, deepy, [deepy.animFor(PetStateName.idle)]);
       await warmSheets(tester, girl, [girl.animFor(PetStateName.idle)]);
+      await warmSheets(tester, mascot, [mascot.animFor(PetStateName.idle)]);
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -269,7 +279,7 @@ void main() {
           overrides: [
             broughtPetsOverride,
             petClockProvider.overrideWithValue(TestClock().call),
-            petPackProvider.overrideWith((ref, id) async => diskPack(id)),
+            petPackProvider.overrideWith((ref, id) async => id == defaultPetId ? mascot : diskPack(id)),
             petPrefsProvider.overrideWith(() => FixedPetPrefs(PetPrefs(loaded: true, packId: deepy.id))),
           ],
         ),
@@ -320,8 +330,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(petPrefsProvider).packId, noPetId);
       expect(find.text('安静模式'), findsNothing);
-      // 不显示 + 两个导入夹具（无内置宠物）。
-      expect(find.byType(PetPreview), findsNWidgets(3));
+      // 不显示 + 内置的知川桌宠 + 两个导入夹具。
+      expect(find.byType(PetPreview), findsNWidgets(4));
     });
 
     testWidgets('自定义: a slider under the sizes, saved on release, the pet at that height', (tester) async {

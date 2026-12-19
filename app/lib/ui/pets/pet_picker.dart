@@ -27,7 +27,7 @@ import '../theme/theme.dart';
 import 'pet_sprite.dart';
 
 /// Names for the picker before a pack has loaded (and for 不显示).
-/// There are no built-in pets: imported packs show their own `name`.
+/// A built-in pet shows its pack's own `name` once it loads, like an imported one.
 Map<String, String> get petNames => {noPetId: appL10n.botsPetNone};
 
 /// Picks a pack zip: a file the importer can read. Null when cancelled.

@@ -9,6 +9,15 @@ frame merging, body measurement, hit boxes, sheet writing and preview rendering.
 Run from app/ (needs Pillow and numpy).
 """
 
+import json
+import math
+import os
+import struct
+from collections import Counter
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
 SCHEMA = 1
 MAX_SHEET = 4096          # px per sheet side
 OPAQUE = 128              # alpha at or above which a pixel counts as body

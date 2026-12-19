@@ -12,11 +12,16 @@ import '../performance/performance_state.dart';
 import 'pet_library.dart';
 import 'pet_state.dart';
 
-/// No mascot artwork ships with 知川助手; imported packs remain available.
-const builtInPets = <String>[];
+/// The mascot that ships with 知川助手 (`assets/pets/zichuan-mascot/`); imported
+/// packs remain available alongside it.
+const builtInPets = <String>['zichuan-mascot'];
 
-/// No pet is selected until the user imports one.
-const defaultPetId = noPetId;
+/// The built-in mascot, until the user picks another pet (or 「不显示」).
+const defaultPetId = 'zichuan-mascot';
+
+/// Ids of the two upstream mascots earlier versions bundled. Their art is gone,
+/// so a selection still pointing at one moves to [defaultPetId].
+const _retiredBuiltInPets = <String>['deepy-whale', 'whale-girl'];
 
 /// Explicit choice for the existing Android overlay. Pixel remains the default.
 enum PetOverlayRenderer {
@@ -183,11 +188,14 @@ class PetPrefsController extends Notifier<PetPrefs> {
       await performanceReady(ref);
       if (!ref.mounted) return;
       final storedPack = prefs.getString(keys.pack);
-      // Earlier versions bundled two upstream mascots. Retire their saved
-      // selections during upgrade; imported user packs remain untouched.
-      final legacyBundledPack = storedPack == 'deepy-whale' || storedPack == 'whale-girl';
-      final pack = legacyBundledPack ? noPetId : storedPack;
-      if (legacyBundledPack) await prefs.setString(keys.pack, noPetId);
+      // Earlier versions bundled two upstream mascots whose art is gone: a saved
+      // selection still pointing at one moves to the mascot that ships now.
+      // An explicit 「不显示」 stays 「不显示」 — including the one an earlier
+      // version wrote when it retired those ids, which cannot be told apart
+      // from one the user chose — and imported user packs are left alone.
+      final retired = storedPack != null && _retiredBuiltInPets.contains(storedPack);
+      final pack = retired ? defaultPetId : storedPack;
+      if (retired) await prefs.setString(keys.pack, defaultPetId);
       // A brought pet stays chosen; removing it here picks the default
       // (UserPetsController.remove).
       final explicit = pack == noPetId || builtInPets.contains(pack) || (pack != null && isUserPet(pack));

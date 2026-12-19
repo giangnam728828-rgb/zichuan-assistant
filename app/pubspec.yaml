@@ -186,6 +186,8 @@ flutter:
     - assets/skills/dsh-go-support/
     - assets/skills/companion-adapt/
     - assets/skills/pet-theme/
+    # 内置桌宠「知川桌宠」：pack.json + idle.png（tool/pet_theme_convert.py 生成）。
+    - assets/pets/zichuan-mascot/
 
 
   # To add assets to your application, add an assets section, like this:
