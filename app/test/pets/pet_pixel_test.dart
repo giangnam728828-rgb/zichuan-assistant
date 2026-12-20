@@ -19,6 +19,21 @@ import 'support.dart';
 
 const ratios = [2.0, 2.625, 2.75, 3.0, 3.5];
 
+/// What the out-of-app overlay draws: Kotlin's own table (`PetPack.kt`'s
+/// `PetSize`), still 22 / 30 / 40 dp, with the same whole-pixel rule as
+/// [petDevicePixels]. In-app 大 is 64 dp — the two differ on purpose.
+int overlayDevicePixels(PetPack pack, PetSize size, double dpr) {
+  int at(double dp) => math.max(1, (dp * dpr / pack.contentBox.height).round());
+  final small = at(22);
+  final medium = math.max(small + 1, at(30));
+  final large = math.max(medium + 1, at(40));
+  return switch (size) {
+    PetSize.small => small,
+    PetSize.medium => medium,
+    PetSize.large || PetSize.custom => large,
+  };
+}
+
 /// Renders [anim]'s first frame at [size] on a [dpr] view, at the origin of a
 /// repaint boundary (a device-pixel corner), and returns its RGBA bytes.
 Future<(Uint8List, int, int, int)> render(
@@ -144,12 +159,15 @@ void main() {
     }
   });
 
-  test('the out-of-app overlay uses the same k: pinned here and in PetPackTest.kt', () {
-    // The floating pet (Kotlin PetPack.screenScale / devicePixels) must draw
-    // at these numbers too, else it is a size off from the chat page. The
-    // same table is asserted in
+  test('the out-of-app overlay keeps its own table: 22 / 30 / 40 dp', () {
+    // The floating pet (Kotlin PetPack.screenScale / devicePixels) is drawn at
+    // these numbers, and the same table is asserted in
     // app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPackTest.kt
-    // (`screenScaleMatchesTheAppForTheShippedPacks`): change one, change both.
+    // (`screenScaleMatchesTheAppForTheShippedPacks`).
+    //
+    // In-app 大 is 64 dp and out-of-app 大 stays 40 dp **on purpose** (see
+    // docs/design/pets.md §2.10): the two surfaces are sized separately. Do
+    // not "fix" Kotlin's 40 to match the app.
     const expected = [
       ('whale-girl', 2.0, [1, 2, 3]),
       ('whale-girl', 2.625, [1, 2, 3]),
@@ -165,7 +183,36 @@ void main() {
     final packs = {'whale-girl': girl, 'deepy-whale': deepy};
     for (final (id, dpr, ks) in expected) {
       final pack = packs[id]!;
-      expect([for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)], ks, reason: '$id at $dpr×');
+      expect([for (final s in PetSize.presets) overlayDevicePixels(pack, s, dpr)], ks, reason: '$id at $dpr×');
+    }
+  });
+
+  test('in-app: 小 and 标准 match the overlay, 大 is never smaller', () {
+    for (final dpr in ratios) {
+      for (final pack in [deepy, girl]) {
+        final inside = [for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)];
+        final outside = [for (final s in PetSize.presets) overlayDevicePixels(pack, s, dpr)];
+        expect(inside[0], outside[0], reason: '${pack.id} at $dpr×: 小');
+        expect(inside[1], outside[1], reason: '${pack.id} at $dpr×: 标准');
+        // Pixel art snaps to whole device pixels per art pixel, so a 64 dp
+        // target can land on the same k as a 40 dp one; it is never smaller.
+        expect(inside[2], greaterThanOrEqualTo(outside[2]), reason: '${pack.id} at $dpr×: 大');
+      }
+    }
+  });
+
+  test('in-app heights are 22 / 30 / 64 dp, 自定义 still spans 15–90', () {
+    expect(PetSize.small.bodyHeight, 22);
+    expect(PetSize.medium.bodyHeight, 30);
+    expect(PetSize.large.bodyHeight, 64);
+    expect(PetSize.customMin, 15.0);
+    expect(PetSize.customMax, 90.0);
+    // And the three presets still differ at every ratio.
+    for (final dpr in ratios) {
+      for (final pack in [deepy, girl]) {
+        final ks = [for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)];
+        expect(ks[0] < ks[1] && ks[1] < ks[2], isTrue, reason: '${pack.id} at $dpr×: $ks');
+      }
     }
   });
 }

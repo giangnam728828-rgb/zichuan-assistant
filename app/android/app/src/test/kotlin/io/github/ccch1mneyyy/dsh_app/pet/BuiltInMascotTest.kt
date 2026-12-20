@@ -131,8 +131,26 @@ class BuiltInMascotTest {
         assertTrue(pack.reactions.isEmpty())
         assertTrue(pack.tiers.isEmpty())
         assertTrue(pack.idlePool.isEmpty())
-        // No `visual` block: an old-style pack that may roam, as the converter writes it.
-        assertNull(pack.visual)
+        // A minimal `visual` block: standing layout, idleBreath on it, no roam.
+        val visual = pack.visual
+        assertNotNull("visual block was read (a broken one would be null)", visual)
+        assertEquals(1, visual!!.schemaVersion)
+        assertEquals(PetLayoutId.STANDING, visual.defaultLayout)
+        assertTrue(visual.usable)
+        val standing = visual.layouts[PetLayoutId.STANDING]
+        assertNotNull("standing layout", standing)
+        assertEquals(144.0, standing!!.canvasW, 0.001)
+        assertEquals(144.0, standing.canvasH, 0.001)
+        assertEquals(72.0, standing.anchorX, 0.001)
+        assertEquals(142.0, standing.baseline, 0.001)
+        val breath = visual.clips[PetVisual.IDLE_BREATH]
+        assertNotNull("idleBreath clip", breath)
+        assertEquals("idle", breath!!.anim)
+        assertEquals(PetLayoutId.STANDING, breath.layout)
+        assertFalse(breath.overlay)
+        // It does not roam: the overlay leaves it where it was put.
+        assertFalse(visual.roam)
+        assertFalse(pack.roamEnabled)
     }
 
     @Test fun theIdleAnimationIsOneCellOfTheStatedSize() {

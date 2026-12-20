@@ -53,10 +53,15 @@ enum PetSize {
   /// Target height of the pet's body (its pack's `contentBox`), dp. The
   /// drawn size snaps to a whole number of device pixels per art pixel.
   /// [custom] has none of its own: [PetPrefs.bodyHeight] holds it.
+  ///
+  /// These are the **in-app** heights (the chat page). The out-of-app overlay
+  /// has its own table in Kotlin — `PetPack.kt`'s `PetSize` — and still draws
+  /// 大 at 40 dp. The two surfaces differ on purpose: see
+  /// docs/design/pets.md §2.10「应用内与应用外的尺寸」.
   double get bodyHeight => switch (this) {
     small => 22,
     medium || custom => 30,
-    large => 40,
+    large => 64,
   };
 
   static PetSize fromName(String? name) => values.asNameMap()[name] ?? medium;

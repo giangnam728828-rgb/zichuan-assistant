@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import '../../pets/pet_pack.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_state.dart';
+import '../../pets/pet_visual.dart';
 import '../theme/motion.dart';
 
 /// Device pixels per art pixel for [size]: whole numbers, one apart at
@@ -58,6 +59,7 @@ class PetSprite extends StatefulWidget {
     this.bundle,
     this.still = false,
     this.paused = false,
+    this.holdBreath = false,
   });
 
   final PetPack pack;
@@ -83,13 +85,32 @@ class PetSprite extends StatefulWidget {
   /// Unlike [still], this does not reset the frame or restart the animation.
   final bool paused;
 
+  /// The pet is being moved (dragged, dropping, hopping, walking) or is
+  /// playing something over its idle: the breath holds still, so the two never
+  /// stack. It resumes from the phase it stopped at.
+  final bool holdBreath;
+
+  /// One breath, start to start.
+  static const breathPeriod = Duration(milliseconds: 2400);
+
+  /// How far the body contracts at the bottom of a breath: 1 %.
+  ///
+  /// The body only ever gets *smaller* than its drawn size, anchored on the
+  /// foot line, so nothing grows past the canvas at any size.
+  static const breathAmplitude = 0.01;
+
   @override
   State<PetSprite> createState() => PetSpriteState();
 }
 
-class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
+class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _repaint = ValueNotifier<int>(0);
   ui.Image? _image;
+
+  /// The breath's phase, 0 → 1, one turn per [PetSprite.breathPeriod].
+  late final AnimationController _breath = AnimationController(vsync: this, duration: PetSprite.breathPeriod)
+    ..addListener(() => _repaint.value++)
+    ..addStatusListener(_breathEnded);
 
   /// The animation [_image] belongs to (the previous one while the new
   /// sheet decodes).
@@ -114,6 +135,46 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
   @visibleForTesting
   PetAnimation? get shown => _shown;
 
+  /// Whether this pack asked for an idle breath (its `visual` block names an
+  /// `idleBreath` clip). Only a character that declares one breathes.
+  bool get _declaresBreath => widget.pack.visual?.clips.containsKey(PetOverlayClip.idleBreath) ?? false;
+
+  /// The breath is wanted right now: declared, not held, not reduced, ticking,
+  /// and the app has a visible view.
+  bool get _breathWanted => _declaresBreath && !widget.holdBreath && !_still && !_paused && _shown != null;
+
+  /// The breath's phase (tests).
+  @visibleForTesting
+  double get breathPhase => _breath.value;
+
+  /// Whether the breath is running (tests).
+  @visibleForTesting
+  bool get breathing => _breath.isAnimating;
+
+  /// This frame's vertical scale: 1.0 at the top of a breath, down to
+  /// 1 − [PetSprite.breathAmplitude] at the bottom, and exactly 1 when the
+  /// breath is not running. Never above 1, so nothing leaves the canvas.
+  @visibleForTesting
+  double get breathScale =>
+      _breath.isAnimating ? 1 - PetSprite.breathAmplitude * (0.5 - 0.5 * math.cos(2 * math.pi * _breath.value)) : 1;
+
+  void _breathEnded(AnimationStatus status) {
+    // A breath is a loop; at both ends the scale is 1, so the turn is seamless.
+    if (status == AnimationStatus.completed && _breathWanted) _breath.repeat();
+  }
+
+  void _syncBreath() {
+    if (!mounted) return;
+    if (_breathWanted) {
+      if (!_breath.isAnimating) {
+        // Carry on from where it stopped: no catch-up, no jump.
+        unawaited(_breath.forward(from: _breath.value));
+      }
+    } else if (_breath.isAnimating) {
+      _breath.stop();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -133,6 +194,7 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
     final wasPaused = _paused;
     _appVisible = _visibleIn(state);
     if (_paused != wasPaused) _pauseChanged();
+    _syncBreath();
   }
 
   @override
@@ -150,6 +212,7 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
         _schedule();
       }
     }
+    _syncBreath();
   }
 
   @override
@@ -160,12 +223,14 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
     } else if (oldWidget.paused != widget.paused) {
       _pauseChanged();
     }
+    _syncBreath();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cancelTimer();
+    _breath.dispose();
     _clock.stop();
     _image?.dispose();
     _repaint.dispose();
@@ -200,6 +265,7 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
     _frame = 0;
     _repaint.value++;
     _schedule();
+    _syncBreath();
     widget.onShown?.call();
   }
 
@@ -261,6 +327,7 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver {
       final callback = _pending;
       if (delay != null && callback != null) _arm(delay, callback);
     }
+    _syncBreath();
   }
 
   void _advance() {
@@ -324,6 +391,16 @@ class _SpritePainter extends CustomPainter {
     final frame = anim.frames[state._frame.clamp(0, anim.frames.length - 1)];
     final box = anim.box;
     final dst = Rect.fromLTWH(box.left * scale, box.top * scale, box.width * scale, box.height * scale);
+    // The breath contracts the body about the foot line, so the foot stays
+    // exactly where it was put. It only ever gets smaller, so nothing leaves
+    // the canvas at any size.
+    final breath = state.breathScale;
+    if (breath != 1) {
+      canvas.save();
+      canvas.translate(0, pack.baseline * scale);
+      canvas.scale(1, breath);
+      canvas.translate(0, -pack.baseline * scale);
+    }
     if (flip) {
       canvas.save();
       canvas.translate(2 * pack.anchorX * scale, 0);
@@ -338,6 +415,7 @@ class _SpritePainter extends CustomPainter {
         ..filterQuality = pack.pixelArt ? FilterQuality.none : FilterQuality.medium,
     );
     if (flip) canvas.restore();
+    if (breath != 1) canvas.restore();
   }
 
   @override

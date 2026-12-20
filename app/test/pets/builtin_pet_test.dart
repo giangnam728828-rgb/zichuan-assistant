@@ -13,6 +13,7 @@ import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_sheets.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/pets/pet_state.dart';
+import 'package:dsh_app/pets/pet_visual.dart';
 import 'package:dsh_app/ui/pets/pet_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,6 +64,34 @@ void main() {
       expect(pack.reactions, isEmpty);
       // The built-in pack has no dir: its sheets come from the bundle.
       expect(pack.dir, isNull);
+    });
+
+    test('it carries a visual block that keeps it where it is put', () async {
+      final pack = await builtIn();
+      expect(pack.visualProblem, isNull, reason: 'the block was read, not left alone');
+      final visual = pack.visual!;
+      expect(visual.schemaVersion, 1);
+      expect(visual.defaultLayout.name, 'standing');
+      final standing = visual.layouts[PetLayoutId.standing];
+      expect(standing, isNotNull);
+      expect(standing!.canvas, const Size(144, 144));
+      expect(standing.anchorX, 72);
+      expect(standing.baseline, 142);
+      expect(standing.contentBox, const Rect.fromLTWH(36, 1, 72, 141));
+      // idleBreath points at the one still there is, on standing. It is a
+      // protocol declaration, not a second animation.
+      final breath = visual.clips[PetOverlayClip.idleBreath];
+      expect(breath, isNotNull);
+      expect(breath!.anim, 'idle');
+      expect(breath.layout, PetLayoutId.standing);
+      expect(breath.overlay, isFalse);
+      expect(visual.usable, isTrue);
+      // Nothing is faked: still the single idle frame.
+      expect(pack.animations.keys, ['idle']);
+      expect(pack.animations['idle']!.frames, hasLength(1));
+      // And it does not roam.
+      expect(visual.roam, isFalse);
+      expect(pack.roamEnabled, isFalse);
     });
 
     test('pack.json on disk is the one that loads, and it sits where pubspec declares it', () {

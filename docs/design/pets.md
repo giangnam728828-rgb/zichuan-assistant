@@ -180,18 +180,25 @@
 
 - 尺寸按**身体高度**定档，不按画布大小，这样两只宠物看起来一样大：
 
-  | 档位 | 身体目标高度 |
-  |---|---|
-  | 小 | 22dp |
-  | 标准 | 30dp |
-  | 大 | 40dp |
+  | 档位 | 应用内身体目标高度 | 应用外（悬浮窗） |
+  |---|---:|---:|
+  | 小 | 22dp | 22dp |
+  | 标准 | 30dp | 30dp |
+  | 大 | **64dp** | 40dp |
 
   身体高度取 `contentBox.h`。
+
+  **应用内与应用外的尺寸是有意区分的，不是同步遗漏。** 应用内（聊天页）的大档是 64dp，
+  见 `pet_state.dart` 的 `PetSize.bodyHeight`；应用外（原生悬浮窗）仍用
+  Kotlin `PetPack.kt` 的 `PetSize.LARGE(40f)`，以及 `PetOverlay.kt` 的
+  `CompanionFloatGeometry`。两个显示表面各自定档：聊天页上桌宠可以更大，
+  悬浮窗贴在别的应用之上，40dp 已经够用。**不要**为了「两边一致」去改 Kotlin 的 40dp
+  ——那是扩大修改范围，不属于任何已授权的任务。小、标准两档两边仍然相同。
 - 缩放倍数 `k` 的定义是：每个美术像素占多少个**物理像素**。像素画包要求 `k` 为整数：先算 `max(1, round(目标dp × devicePixelRatio ÷ contentBox.h))`，再让小、标准、大**至少各差 1**（`medium = max(small + 1, …)`，`large = max(medium + 1, …)`）。不加这一步的话，dpr 2.75 的手机上 22/30/40dp 会同时落成 1/2/2，三档分不出大小，悬浮窗还会比 App 内小一档。
 - 「自定义」（2026-11-15）：身体高度 15–90dp，即标准的 50%–300%，滑条按标准的 5% 一格，显示为百分比。它单独取整 `max(1, round(高度 × dpr ÷ contentBox.h))`，不参与三档的「至少差 1」。拖动时只重画设置页里的预览，松手才保存（`pet.custom_height`），聊天页和悬浮窗随之更新；切回三档时这个高度留着，下次选自定义还在。悬浮窗收到 `size: custom` 和 `bodyHeight`，在原生侧变成 `custom:<dp>` 这个尺寸键，高度变了就重新载入贴图。用处是有的宠物包按 `contentBox` 定档后看起来还是偏小或偏大。
 - 非像素画包（`pixelArt: false`）的 `k` 不限整数：`k = 目标dp × devicePixelRatio ÷ contentBox.h`。
 - 宠物的左上角和脚线都对齐到物理像素。
-- 悬浮窗和 App 内用同一档位，也就是同一套 `k`：App 内是 `pet_sprite.dart` 的 `petDevicePixels`，悬浮窗是 Kotlin `PetPack.devicePixels`，两边各有一份逐值对齐的单测（`pet_pixel_test.dart`、`PetPackTest.kt`）。
+- 小、标准两档悬浮窗和 App 内用同一套 `k`：App 内是 `pet_sprite.dart` 的 `petDevicePixels`，悬浮窗是 Kotlin `PetPack.devicePixels`。大档两边不同（见上）。单测各有一份：`pet_pixel_test.dart` 钉住应用外那张表（22/30/40dp）并断言应用内大档不小于它，`PetPackTest.kt` 钉住原生侧自己的数值。
 
 ## 3. 宠物包格式
 

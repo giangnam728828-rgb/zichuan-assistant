@@ -81,7 +81,13 @@ class _PetCustomSizePanelState extends ConsumerState<PetCustomSizePanel> {
                         left: (left * dpr).roundToDouble() / dpr,
                         top: (top * dpr).roundToDouble() / dpr,
                         child: ExcludeSemantics(
-                          child: PetSprite(pack: pack, anim: pack.animFor(PetStateName.idle), scale: s),
+                          // A thumbnail stands still: the breath belongs to the pet on the page.
+                          child: PetSprite(
+                            pack: pack,
+                            anim: pack.animFor(PetStateName.idle),
+                            scale: s,
+                            holdBreath: true,
+                          ),
                         ),
                       ),
                     ],

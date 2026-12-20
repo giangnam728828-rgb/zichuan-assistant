@@ -9,6 +9,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../pets/pet_pointer_claims.dart';
+
 /// 抽屉拖动手势识别器:**同一根手指全程由抽屉持有,右滑拉开、左滑推回**。
 ///
 /// 为什么要自己写而不用 `Scaffold.drawer` 那套:
@@ -92,6 +94,20 @@ class DrawerDragRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   String get debugDescription => 'drawer drag';
+
+  /// A pointer that went down on the pet's own body belongs to the pet.
+  ///
+  /// The body's `Listener` sits deeper in the hit-test path than the shell's
+  /// detector, so it has already claimed the pointer by the time this runs. We
+  /// then stay out of its arena completely — no arena entry, no tracking — and
+  /// the pet's pan gets the finger to itself. Nothing else is excluded: the
+  /// canvas around the body, its transparent corners, the bubble and the
+  /// buttons beside it all reach us exactly as before.
+  @override
+  void addPointer(PointerDownEvent event) {
+    if (PetPointerClaims.instance.claims(event.pointer)) return;
+    super.addPointer(event);
+  }
 
   @override
   void addAllowedPointer(PointerDownEvent event) {

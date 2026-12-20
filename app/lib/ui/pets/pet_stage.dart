@@ -23,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
 import '../../pets/pet_pack.dart';
+import '../../pets/pet_pointer_claims.dart';
 import '../../pets/pet_prefs.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_signals.dart';
@@ -327,6 +328,16 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   late final AnimationController _drop = AnimationController(vsync: this, value: 1)..addListener(_tick);
   double _dropFrom = 0;
 
+  /// The system took this pointer away (an edge gesture, palm rejection) while
+  /// it was held. The pan may still report a normal end; this mark is what
+  /// tells the save that was already scheduled to stand down.
+  bool _dragCancelled = false;
+
+  /// Where a finished drag is about to be saved, as a share of the perch; null
+  /// when nothing is pending. The foot reads it until the save lands, so what
+  /// is drawn and what is stored never disagree.
+  double? _pendingShare;
+
   // ── One-offs ──
   PetAnimation? _reaction;
   Timer? _reactionTimer;
@@ -360,6 +371,17 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   @visibleForTesting
   PetAnimation? get playing => _anim;
   PetAnimation? _anim;
+
+  /// What the touch layer just did, in order, for the gesture tests and a
+  /// debug log: `pointerDown`, `panStart`, `panUpdate`, `panEnd`, `panCancel`,
+  /// `pointerCancel`. Nothing in the app reads this.
+  @visibleForTesting
+  final List<String> touchEvents = [];
+
+  void _note(String event) {
+    if (touchEvents.length > 400) touchEvents.removeAt(0);
+    touchEvents.add(event);
+  }
 
   /// In the tree (not parked by a moving global key or a closing route).
   bool _active = true;
@@ -397,6 +419,8 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   void dispose() {
     widget.registry.removeListener(_schedulePoll);
     widget.registry.occupied.value = null;
+    // A stage that is going away cannot still be holding a pointer.
+    PetPointerClaims.instance.clear();
     _reactionTimer?.cancel();
     _variantTimer?.cancel();
     _idleTimer?.cancel();
@@ -559,8 +583,23 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final (lo, hi) = _range(spot);
     if (_dragging) return _dragFoot.clamp(lo, hi);
     final prefs = ref.read(petPrefsProvider);
-    final share = _walking ? _walkFrom + (_walkTo - _walkFrom) * _walk.value : (_roamed ?? prefs.position);
-    return _clear(spot, (share * spot.rect.width).clamp(lo, hi));
+    final share = _walking
+        ? _walkFrom + (_walkTo - _walkFrom) * _walk.value
+        : (_roamed ?? _pendingShare ?? prefs.position);
+    return _settle(spot, (share * spot.rect.width).clamp(lo, hi));
+  }
+
+  /// A pack with a `visual` block (the new protocol) keeps its foot where it
+  /// was let go, clamped to the perch. Only a legacy pack is pushed sideways
+  /// out of the areas it avoids — that push is what made the new character
+  /// spring away from the finger on release.
+  bool get _stepsAside => _pack?.visual == null;
+
+  /// [x] as the foot comes to rest on [spot].
+  double _settle(PerchSpot spot, double x) {
+    if (_stepsAside) return _clear(spot, x);
+    final (lo, hi) = _range(spot);
+    return x.clamp(lo, hi);
   }
 
   bool get _visible {
@@ -625,7 +664,9 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final pack = _pack;
     if (_reduced || pack == null) return;
     _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
-    _armRoam();
+    // A character that does not roam (a pack with a `visual` block that does
+    // not ask for it) is never walked: it stays where it was put.
+    if (pack.roamEnabled) _armRoam();
   }
 
   void _armRoam() {
@@ -677,6 +718,12 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final spot = _spot;
     final pack = _pack;
     if (spot == null || pack == null || _lastState != PetStateName.idle) return;
+    // Belt and braces: nothing arms this for a character that does not roam,
+    // and nothing here moves one either.
+    if (!pack.roamEnabled) {
+      _roamTimer?.cancel();
+      return;
+    }
     final bubbleUp = ref.read(petScopedStateProvider(_scope)).bubble != null;
     if (_dragging || _reaction != null || _typing || (widget.scrolling?.value ?? false) || bubbleUp || !_visible) {
       _armRoam();
@@ -783,6 +830,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   }
 
   void _onDragStart(DragStartDetails details) {
+    _note('panStart');
     final spot = _spot;
     if (spot == null) return;
     HapticFeedback.selectionClick();
@@ -800,9 +848,13 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
       _lift = -PetMetrics.dragLift;
       _drop.value = 1;
     });
+    // A fresh hold starts clean: only a cancel that happens from here on
+    // counts against this drag.
+    _dragCancelled = false;
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
+    _note('panUpdate');
     final spot = _spot;
     if (spot == null || !_dragging) return;
     final (lo, hi) = _range(spot);
@@ -813,17 +865,62 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     });
   }
 
+  /// Let go: it settles on the perch and the place is saved.
   void _onDragEnd([DragEndDetails? _]) {
+    _note('panEnd');
     final spot = _spot;
     if (!_dragging || spot == null) return;
-    // Let go: it settles on the perch, out of any area it keeps out of.
-    final x = _clear(spot, _dragFoot);
+    // Where it comes to rest: out of any area it keeps out of (a legacy pack)
+    // or right where it was let go (a new one).
+    final x = _settle(spot, _dragFoot);
     setState(() {
       _dragging = false;
       _dropFrom = _lift;
       _lift = 0;
     });
-    unawaited(ref.read(petPrefsProvider.notifier).setPosition(x / spot.rect.width));
+    // Drawn from here on at the place being saved, until the save lands.
+    _pendingShare = x / spot.rect.width;
+    _settleDrop();
+    if (_lastState == PetStateName.idle) _armIdle();
+    // Saved after the frame, not here: the system can still take this pointer
+    // away (an edge gesture, palm rejection) between the pan's end and the
+    // commit, and a drag that was cancelled must leave the saved position be.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final share = _pendingShare;
+      if (_dragCancelled) {
+        // Cancelled meanwhile: back to the last saved position, nothing stored.
+        _pendingShare = null;
+        return;
+      }
+      if (share == null) return;
+      _pendingShare = null;
+      unawaited(ref.read(petPrefsProvider.notifier).setPosition(share));
+    });
+  }
+
+  /// The gesture was taken away — another recogniser won the arena, or the
+  /// system cancelled the pointer. Nothing is saved, and the foot goes back to
+  /// the last saved position.
+  ///
+  /// A pan that never started never gets here; when it does, [_dragging] is
+  /// false and this returns without touching anything.
+  void _onDragCancel() {
+    _note('panCancel');
+    if (!_dragging) return;
+    setState(() {
+      _dragging = false;
+      _dropFrom = _lift;
+      _lift = 0;
+      _roamed = null;
+    });
+    _pendingShare = null;
+    _settleDrop();
+    if (_lastState == PetStateName.idle) _armIdle();
+  }
+
+  /// Lets it down from the held height.
+  void _settleDrop() {
     final drop = AppMotion.of(context, AppMotion.standard);
     if (drop == Duration.zero) {
       _drop.value = 1;
@@ -831,7 +928,15 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
       _drop.duration = drop;
       unawaited(_drop.forward(from: 0));
     }
-    if (_lastState == PetStateName.idle) _armIdle();
+  }
+
+  /// The system took the pointer away (an edge gesture, palm rejection). The
+  /// shell gets it back at once, and the drag that was holding it is marked so
+  /// a save already scheduled stands down.
+  void _onPointerCancel(PointerCancelEvent event) {
+    _note('pointerCancel');
+    PetPointerClaims.instance.release(event.pointer);
+    _dragCancelled = true;
   }
 
   Future<void> _menu() async {
@@ -945,26 +1050,47 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
               onPanStart: _onDragStart,
               onPanUpdate: _onDragUpdate,
               onPanEnd: _onDragEnd,
-              onPanCancel: _onDragEnd,
-              child: _HitRect(
-                rect: hitRect,
-                child: RepaintBoundary(
-                  child: SizedBox.fromSize(
-                    key: const ValueKey('pet-body'),
-                    size: canvas,
-                    child: PetSprite(
-                      pack: pack,
-                      anim: anim,
-                      scale: s,
-                      flip: flip,
-                      paused: pauseSprite,
-                      onShown: () {
-                        if (_ready) return;
-                        // Shown during a frame: ready right after it.
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted && !_ready) setState(() => _ready = true);
-                        });
-                      },
+              // A cancelled pan is not a release: it must never save a place.
+              onPanCancel: _onDragCancel,
+              child: Listener(
+                // Only what the body hit reaches this: the canvas around it,
+                // its transparent corners and the bubble stay unclaimed.
+                behavior: HitTestBehavior.deferToChild,
+                onPointerDown: (event) {
+                  _note('pointerDown');
+                  PetPointerClaims.instance.claim(event.pointer);
+                },
+                onPointerUp: (event) => PetPointerClaims.instance.release(event.pointer),
+                onPointerCancel: _onPointerCancel,
+                child: _HitRect(
+                  rect: hitRect,
+                  child: RepaintBoundary(
+                    child: SizedBox.fromSize(
+                      key: const ValueKey('pet-body'),
+                      size: canvas,
+                      child: PetSprite(
+                        pack: pack,
+                        anim: anim,
+                        scale: s,
+                        flip: flip,
+                        paused: pauseSprite,
+                        // Moving, or playing something over its idle: the
+                        // breath holds still so the two never stack.
+                        holdBreath:
+                            _dragging ||
+                            _drop.isAnimating ||
+                            _hop.isAnimating ||
+                            _walking ||
+                            _reaction != null ||
+                            _variant != null,
+                        onShown: () {
+                          if (_ready) return;
+                          // Shown during a frame: ready right after it.
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && !_ready) setState(() => _ready = true);
+                          });
+                        },
+                      ),
                     ),
                   ),
                 ),

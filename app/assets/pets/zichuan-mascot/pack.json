@@ -36,5 +36,19 @@
   "tiers": {},
   "timings": {},
   "reactions": {},
-  "sleep": {"afterMs": 60000}
+  "sleep": {"afterMs": 60000},
+  "visual": {
+    "schemaVersion": 1,
+    "defaultLayout": "standing",
+    "layouts": {
+      "standing": {
+        "canvas": {"w": 144, "h": 144},
+        "anchor": {"x": 72, "baseline": 142},
+        "contentBox": {"x": 36, "y": 1, "w": 72, "h": 141},
+        "hitBox": {"x": 36, "y": 1, "w": 72, "h": 141}
+      }
+    },
+    "clips": {"idleBreath": {"anim": "idle", "layout": "standing", "loop": true, "overlay": false}},
+    "roam": false
+  }
 }
