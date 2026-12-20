@@ -7,13 +7,39 @@
   "source": null,
   "pixelArt": false,
   "scale": 1,
-  "canvas": {"w": 144, "h": 144},
-  "anchor": {"x": 72, "baseline": 142},
-  "contentBox": {"x": 36, "y": 1, "w": 72, "h": 141},
+  "canvas": {
+    "w": 256,
+    "h": 256
+  },
+  "anchor": {
+    "x": 128,
+    "baseline": 244
+  },
+  "contentBox": {
+    "x": 24,
+    "y": 20,
+    "w": 208,
+    "h": 224
+  },
   "hitBoxes": {
-    "default": {"x": 36, "y": 1, "w": 72, "h": 141},
-    "wide": {"x": 36, "y": 1, "w": 72, "h": 141},
-    "sleeping": {"x": 36, "y": 1, "w": 72, "h": 141},
+    "default": {
+      "x": 24,
+      "y": 20,
+      "w": 208,
+      "h": 224
+    },
+    "wide": {
+      "x": 24,
+      "y": 20,
+      "w": 208,
+      "h": 224
+    },
+    "sleeping": {
+      "x": 24,
+      "y": 20,
+      "w": 208,
+      "h": 224
+    },
     "byAnim": {},
     "wideAnims": [],
     "sleepingAnims": []
@@ -21,34 +47,388 @@
   "animations": {
     "idle": {
       "sheet": "idle.png",
-      "frameW": 88,
-      "frameH": 144,
-      "cols": 1,
-      "box": {"x": 28, "y": 0, "w": 88, "h": 144},
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
       "loop": true,
-      "ms": 100,
-      "frames": [{"i": 0, "ms": 100}]
+      "ms": 1500,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 250
+        },
+        {
+          "i": 1,
+          "ms": 250
+        },
+        {
+          "i": 2,
+          "ms": 250
+        },
+        {
+          "i": 3,
+          "ms": 250
+        },
+        {
+          "i": 4,
+          "ms": 250
+        },
+        {
+          "i": 5,
+          "ms": 250
+        }
+      ]
+    },
+    "click": {
+      "sheet": "click.png",
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "loop": false,
+      "ms": 572,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 143
+        },
+        {
+          "i": 1,
+          "ms": 143
+        },
+        {
+          "i": 2,
+          "ms": 143
+        },
+        {
+          "i": 3,
+          "ms": 143
+        }
+      ]
+    },
+    "drag_follow": {
+      "sheet": "drag_follow.png",
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "loop": true,
+      "ms": 750,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 125
+        },
+        {
+          "i": 1,
+          "ms": 125
+        },
+        {
+          "i": 2,
+          "ms": 125
+        },
+        {
+          "i": 3,
+          "ms": 125
+        },
+        {
+          "i": 4,
+          "ms": 125
+        },
+        {
+          "i": 5,
+          "ms": 125
+        }
+      ]
+    },
+    "thinking": {
+      "sheet": "thinking.png",
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "loop": true,
+      "ms": 1250,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 250
+        },
+        {
+          "i": 1,
+          "ms": 250
+        },
+        {
+          "i": 2,
+          "ms": 250
+        },
+        {
+          "i": 3,
+          "ms": 250
+        },
+        {
+          "i": 4,
+          "ms": 250
+        }
+      ]
+    },
+    "working": {
+      "sheet": "working.png",
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "loop": true,
+      "ms": 1000,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 200
+        },
+        {
+          "i": 1,
+          "ms": 200
+        },
+        {
+          "i": 2,
+          "ms": 200
+        },
+        {
+          "i": 3,
+          "ms": 200
+        },
+        {
+          "i": 4,
+          "ms": 200
+        }
+      ]
+    },
+    "success": {
+      "sheet": "success.png",
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "loop": false,
+      "ms": 625,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 125
+        },
+        {
+          "i": 1,
+          "ms": 125
+        },
+        {
+          "i": 2,
+          "ms": 125
+        },
+        {
+          "i": 3,
+          "ms": 125
+        },
+        {
+          "i": 4,
+          "ms": 125
+        }
+      ]
+    },
+    "error": {
+      "sheet": "error.png",
+      "frameW": 256,
+      "frameH": 256,
+      "cols": 3,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "loop": true,
+      "ms": 1250,
+      "frames": [
+        {
+          "i": 0,
+          "ms": 250
+        },
+        {
+          "i": 1,
+          "ms": 250
+        },
+        {
+          "i": 2,
+          "ms": 250
+        },
+        {
+          "i": 3,
+          "ms": 250
+        },
+        {
+          "i": 4,
+          "ms": 250
+        }
+      ]
     }
   },
-  "idlePool": {"everyMs": {"mean": 120000, "min": 45000, "max": 300000}, "anims": []},
-  "states": {"idle": ["idle"]},
+  "idlePool": {
+    "everyMs": {
+      "mean": 120000,
+      "min": 45000,
+      "max": 300000
+    },
+    "anims": []
+  },
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "thinking": [
+      "thinking"
+    ],
+    "working": [
+      "working"
+    ],
+    "error": [
+      "error"
+    ],
+    "attention": [
+      "success"
+    ]
+  },
   "bonus": {},
   "tiers": {},
-  "timings": {},
-  "reactions": {},
-  "sleep": {"afterMs": 60000},
+  "timings": {
+    "minDisplay": {
+      "attention": 625
+    },
+    "autoReturn": {
+      "attention": 625
+    }
+  },
+  "reactions": {
+    "tapLeft": "click",
+    "tapRight": "click",
+    "tickle": "click",
+    "drag": "drag_follow"
+  },
+  "sleep": {
+    "afterMs": 60000
+  },
   "visual": {
     "schemaVersion": 1,
     "defaultLayout": "standing",
     "layouts": {
       "standing": {
-        "canvas": {"w": 144, "h": 144},
-        "anchor": {"x": 72, "baseline": 142},
-        "contentBox": {"x": 36, "y": 1, "w": 72, "h": 141},
-        "hitBox": {"x": 36, "y": 1, "w": 72, "h": 141}
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "anchor": {
+          "x": 128,
+          "baseline": 244
+        },
+        "contentBox": {
+          "x": 24,
+          "y": 20,
+          "w": 208,
+          "h": 224
+        },
+        "hitBox": {
+          "x": 24,
+          "y": 20,
+          "w": 208,
+          "h": 224
+        }
       }
     },
-    "clips": {"idleBreath": {"anim": "idle", "layout": "standing", "loop": true, "overlay": false}},
+    "clips": {
+      "idleBreath": {
+        "anim": "idle",
+        "layout": "standing",
+        "loop": true,
+        "overlay": false
+      },
+      "tap": {
+        "anim": "click",
+        "layout": "standing",
+        "loop": false,
+        "overlay": false
+      },
+      "typingScene": {
+        "anim": "working",
+        "layout": "standing",
+        "loop": true,
+        "overlay": false
+      },
+      "successEntry": {
+        "anim": "success",
+        "layout": "standing",
+        "loop": false,
+        "overlay": false
+      },
+      "errorEntry": {
+        "anim": "error",
+        "layout": "standing",
+        "loop": true,
+        "overlay": false
+      }
+    },
+    "stateMapping": {
+      "idle": {
+        "layout": "standing",
+        "clip": "idleBreath",
+        "mood": "neutral"
+      },
+      "working": {
+        "default": {
+          "layout": "standing",
+          "clip": "typingScene",
+          "mood": "focused"
+        }
+      },
+      "success": {
+        "layout": "standing",
+        "clip": "successEntry",
+        "mood": "happy"
+      },
+      "error": {
+        "layout": "standing",
+        "clip": "errorEntry",
+        "mood": "troubled"
+      }
+    },
     "roam": false
   }
 }

@@ -120,18 +120,38 @@ class BuiltInMascotTest {
         assertFalse(pack.pixelArt)
         assertFalse(pack.crisp)
         assertEquals(1, pack.scale)
-        assertEquals(144, pack.canvasW)
-        assertEquals(144, pack.canvasH)
-        assertEquals(72f, pack.anchorX, 0.001f)
-        assertEquals(142f, pack.baseline, 0.001f)
-        assertEquals(PetBox(36f, 1f, 72f, 141f), pack.contentBox)
-        // Only idle: nothing to pick from, nothing to merge.
-        assertEquals(listOf("idle"), pack.animations.keys.toList())
-        assertEquals(listOf("idle"), pack.states["idle"])
-        assertTrue(pack.reactions.isEmpty())
+        assertEquals(256, pack.canvasW)
+        assertEquals(256, pack.canvasH)
+        assertEquals(128f, pack.anchorX, 0.001f)
+        assertEquals(244f, pack.baseline, 0.001f)
+        assertEquals(PetBox(24f, 20f, 208f, 224f), pack.contentBox)
+        // Seven state animations: the manifest's frame counts and loop policy.
+        assertEquals(
+            listOf("idle", "click", "drag_follow", "thinking", "working", "success", "error"),
+            pack.animations.keys.toList(),
+        )
+        assertEquals(
+            mapOf(
+                "idle" to listOf("idle"),
+                "thinking" to listOf("thinking"),
+                "working" to listOf("working"),
+                "error" to listOf("error"),
+                "attention" to listOf("success"),
+            ),
+            pack.states,
+        )
+        assertEquals(
+            mapOf(
+                "tapLeft" to listOf("click"),
+                "tapRight" to listOf("click"),
+                "tickle" to listOf("click"),
+                "drag" to listOf("drag_follow"),
+            ),
+            pack.reactions,
+        )
         assertTrue(pack.tiers.isEmpty())
         assertTrue(pack.idlePool.isEmpty())
-        // A minimal `visual` block: standing layout, idleBreath on it, no roam.
+        // A `visual` block: standing layout, idleBreath on it, no roam.
         val visual = pack.visual
         assertNotNull("visual block was read (a broken one would be null)", visual)
         assertEquals(1, visual!!.schemaVersion)
@@ -139,49 +159,77 @@ class BuiltInMascotTest {
         assertTrue(visual.usable)
         val standing = visual.layouts[PetLayoutId.STANDING]
         assertNotNull("standing layout", standing)
-        assertEquals(144.0, standing!!.canvasW, 0.001)
-        assertEquals(144.0, standing.canvasH, 0.001)
-        assertEquals(72.0, standing.anchorX, 0.001)
-        assertEquals(142.0, standing.baseline, 0.001)
+        assertEquals(256.0, standing!!.canvasW, 0.001)
+        assertEquals(256.0, standing.canvasH, 0.001)
+        assertEquals(128.0, standing.anchorX, 0.001)
+        assertEquals(244.0, standing.baseline, 0.001)
         val breath = visual.clips[PetVisual.IDLE_BREATH]
         assertNotNull("idleBreath clip", breath)
         assertEquals("idle", breath!!.anim)
         assertEquals(PetLayoutId.STANDING, breath.layout)
         assertFalse(breath.overlay)
+        assertEquals("click", visual.clips["tap"]?.anim)
+        assertFalse(visual.clips["tap"]!!.loop)
+        assertEquals("success", visual.clips["successEntry"]?.anim)
+        assertEquals("error", visual.clips["errorEntry"]?.anim)
         // It does not roam: the overlay leaves it where it was put.
         assertFalse(visual.roam)
         assertFalse(pack.roamEnabled)
     }
 
-    @Test fun theIdleAnimationIsOneCellOfTheStatedSize() {
-        val a = pack.animations.getValue("idle")
-        assertEquals("idle.png", a.sheet)
-        assertEquals(1, a.cols)
-        assertEquals(1, a.cells)
-        assertEquals(1, a.rows)
-        assertEquals(1, a.frames.size)
-        assertEquals(0, a.frames.first().cell)
-        assertEquals(100, a.frames.first().ms)
-        assertEquals(100L, a.totalMs)
-        assertTrue(a.loop)
-        // A cell is its box at the pack's scale: what parse insists on, restated.
-        assertEquals((a.box.w * pack.scale).toInt(), a.frameW)
-        assertEquals((a.box.h * pack.scale).toInt(), a.frameH)
-        assertEquals(PetBox(28f, 0f, 88f, 144f), a.box)
+    @Test fun eachAnimationIsItsManifestFrameGrid() {
+        // name → (frames, cell ms, loop)
+        val expected = mapOf(
+            "idle" to Triple(6, 250, true),
+            "click" to Triple(4, 143, false),
+            "drag_follow" to Triple(6, 125, true),
+            "thinking" to Triple(5, 250, true),
+            "working" to Triple(5, 200, true),
+            "success" to Triple(5, 125, false),
+            "error" to Triple(5, 250, true),
+        )
+        for ((name, spec) in expected) {
+            val a = pack.animations.getValue(name)
+            val (count, ms, loop) = spec
+            assertEquals("$name.png", a.sheet)
+            assertEquals(3, a.cols)
+            assertEquals(name, a.cells, count)
+            assertEquals(2, a.rows)
+            assertEquals(count, a.frames.size)
+            assertEquals((0 until count).toList(), a.frames.map { it.cell })
+            assertTrue(a.frames.all { it.ms == ms })
+            assertEquals(count.toLong() * ms, a.totalMs)
+            assertEquals(loop, a.loop)
+            assertEquals(256, a.frameW)
+            assertEquals(256, a.frameH)
+            assertEquals((a.box.w * pack.scale).toInt(), a.frameW)
+            assertEquals((a.box.h * pack.scale).toInt(), a.frameH)
+            assertEquals(PetBox(0f, 0f, 256f, 256f), a.box)
+        }
+        // `extras` is optional and has no coherent sequence: it is not shipped.
+        assertFalse(pack.animations.containsKey("extras"))
     }
 
-    @Test fun everyStateAndReactionFallsBackToIdle() {
+    @Test fun mappedStatesPlayTheirOwnAnimationsAndTheRestFallBackToIdle() {
         val idle = pack.animations.getValue("idle")
-        for (state in PetPack.STATES) {
+        assertEquals("thinking", pack.primary("thinking", 0).name)
+        assertEquals("working", pack.primary("working", 0).name)
+        assertEquals("error", pack.primary("error", 0).name)
+        assertEquals("success", pack.primary("attention", 0).name)
+        for (state in listOf("idle", "notification", "juggling", "sweeping", "carrying", "sleeping", "waking", "roam")) {
             assertEquals(state, idle, pack.primary(state, 0))
             assertEquals(state, idle, pack.primary(state, 3))
-            assertNull("$state bonus", pack.bonusOf(state, 0))
         }
-        for (kind in listOf("tapLeft", "tapRight", "tickle", "annoyed", "drag")) {
-            assertNull(kind, pack.reaction(kind))
-        }
-        // Only idle is ever drawn.
-        assertEquals(setOf("idle"), pack.usedAnimations())
+        for (state in PetPack.STATES) assertNull("$state bonus", pack.bonusOf(state, 0))
+        assertEquals("click", pack.reaction("tapLeft")?.name)
+        assertEquals("click", pack.reaction("tapRight")?.name)
+        assertEquals("click", pack.reaction("tickle")?.name)
+        assertEquals("drag_follow", pack.reaction("drag")?.name)
+        assertNull(pack.reaction("annoyed"))
+        assertEquals(
+            setOf("idle", "thinking", "working", "error", "success", "click", "drag_follow"),
+            pack.usedAnimations(),
+        )
         // The window at rest covers the idle cell: nothing to grow to.
         assertTrue(pack.windowBox().w >= idle.box.w)
         assertTrue(pack.windowBox().h >= idle.box.h)
@@ -192,30 +240,36 @@ class BuiltInMascotTest {
         assertEquals(pack.contentBox, pack.hitBoxFor(idle))
     }
 
-    @Test fun theSheetIsThereAndFitsEverySizeTheOverlayDraws() {
-        val idle = pack.animations.getValue("idle")
-        val file = File(dir, idle.sheet)
-        assertTrue("assets/pets/zichuan-mascot/${idle.sheet}", file.isFile)
-        val sheet = Sheet.read(file)
-        // The cell sits inside the sheet.
-        assertEquals(idle.frameW, sheet.width)
-        assertEquals(idle.frameH, sheet.height)
-        // It decodes to something: opaque body, and transparent corners (no black or white fill).
-        var opaque = 0
-        for (y in 0 until sheet.height) for (x in 0 until sheet.width) {
-            if (sheet.alpha(x, y) >= 128) opaque++
-        }
-        assertTrue("the sheet draws a body", opaque > sheet.width * sheet.height / 4)
-        assertEquals("top-left corner is transparent", 0, sheet.alpha(0, 0))
-        assertEquals("bottom-right corner is transparent", 0, sheet.alpha(sheet.width - 1, sheet.height - 1))
+    @Test fun everySheetIsThereAndFitsEverySizeTheOverlayDraws() {
+        for (anim in pack.animations.values) {
+            val file = File(dir, anim.sheet)
+            assertTrue("assets/pets/zichuan-mascot/${anim.sheet}", file.isFile)
+            val sheet = Sheet.read(file)
+            // The 3-column, 2-row grid sits inside the sheet.
+            assertEquals(anim.cols * anim.frameW, sheet.width)
+            assertEquals(anim.rows * anim.frameH, sheet.height)
+            // Every frame cell decodes to a body, and the sheet's corners stay
+            // transparent (no black or white fill behind the art).
+            for (cell in anim.frames.map { it.cell }.toSet()) {
+                val ox = (cell % anim.cols) * anim.frameW
+                val oy = (cell / anim.cols) * anim.frameH
+                var opaque = 0
+                for (y in 0 until anim.frameH) for (x in 0 until anim.frameW) {
+                    if (sheet.alpha(ox + x, oy + y) >= 128) opaque++
+                }
+                assertTrue("${anim.name} cell $cell draws a body ($opaque px)", opaque > anim.frameW * anim.frameH / 8)
+            }
+            assertEquals("${anim.name} top-left corner is transparent", 0, sheet.alpha(0, 0))
+            assertEquals("${anim.name} bottom-right corner is transparent", 0, sheet.alpha(sheet.width - 1, sheet.height - 1))
 
-        // At every size and density the overlay picks a decode that fits its budget.
-        for (size in PetSize.values()) {
-            for (density in listOf(1.5f, 2.0f, 2.75f, 3.5f)) {
-                val k = pack.screenScale(size, density)
-                assertTrue("$size@$density scale", k > 0f)
-                val r = PetSprites.perLogicalFor(pack.scale, k, idle, PetSprites.SHEET_BYTES)
-                assertTrue("$size@$density r=$r", r in 1..pack.scale)
+            // At every size and density the overlay picks a decode that fits its budget.
+            for (size in PetSize.values()) {
+                for (density in listOf(1.5f, 2.0f, 2.75f, 3.5f)) {
+                    val k = pack.screenScale(size, density)
+                    assertTrue("${anim.name} $size@$density scale", k > 0f)
+                    val r = PetSprites.perLogicalFor(pack.scale, k, anim, PetSprites.SHEET_BYTES)
+                    assertTrue("${anim.name} $size@$density r=$r", r in 1..pack.scale)
+                }
             }
         }
         // 自定义's range, as the app's slider allows it.

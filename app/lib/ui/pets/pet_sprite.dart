@@ -135,13 +135,17 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver, Singl
   @visibleForTesting
   PetAnimation? get shown => _shown;
 
-  /// Whether this pack asked for an idle breath (its `visual` block names an
-  /// `idleBreath` clip). Only a character that declares one breathes.
-  bool get _declaresBreath => widget.pack.visual?.clips.containsKey(PetOverlayClip.idleBreath) ?? false;
+  /// The animation the pack's `visual` names as its `idleBreath` clip, if any.
+  /// Only a character that declares one breathes.
+  String? get _breathAnim => widget.pack.visual?.clips[PetOverlayClip.idleBreath]?.anim;
 
-  /// The breath is wanted right now: declared, not held, not reduced, ticking,
-  /// and the app has a visible view.
-  bool get _breathWanted => _declaresBreath && !widget.holdBreath && !_still && !_paused && _shown != null;
+  bool get _declaresBreath => _breathAnim != null;
+
+  /// The breath is wanted right now: the idle clip is what is showing, and it
+  /// is not held, reduced, still or hidden. A real multi-frame state (thinking,
+  /// working, a reaction) keeps its own motion to itself.
+  bool get _breathWanted =>
+      _declaresBreath && _shown != null && _shown!.name == _breathAnim && !widget.holdBreath && !_still && !_paused;
 
   /// The breath's phase (tests).
   @visibleForTesting

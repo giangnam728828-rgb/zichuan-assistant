@@ -244,8 +244,10 @@ void main() {
       expect(bubble, findsOneWidget);
       final r = tester.getRect(bubble);
       final s = scaleAt(tester, pack, PetSize.large);
-      // Over the head, at this size.
-      final head = canvasRect(tester).top + pack.contentBox.top * s;
+      // Over the head: as the stage computes it, the higher of the body box
+      // and the state's own cell (which here is the full 256 cell).
+      final top = math.min(pack.contentBox.top, pack.animFor(PetStateName.error).box.top);
+      final head = canvasRect(tester).top + top * s;
       expect((r.bottom - (head - PetBubbleMetrics.lift)).abs(), lessThanOrEqualTo(0.5));
       // And inside the page.
       expect(r.left, greaterThanOrEqualTo(PetMetrics.bubbleMargin - 0.01));

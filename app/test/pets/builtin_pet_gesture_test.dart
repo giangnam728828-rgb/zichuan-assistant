@@ -185,9 +185,9 @@ void main() {
       expect(pack.visual!.clips[PetOverlayClip.idleBreath]?.layout?.name, 'standing');
       expect(pack.visual!.roam, isFalse);
       expect(pack.roamEnabled, isFalse);
-      // Only the one still: idleBreath points at it, nothing is faked.
-      expect(pack.animations.keys, ['idle']);
-      expect(pack.animations['idle']!.frames, hasLength(1));
+      // Real frames: six idle cells, one per manifest frame.
+      expect(pack.animations['idle']!.frames, hasLength(6));
+      expect(pack.states['idle'], ['idle']);
     });
 
     test('an old pack still roams', () {
