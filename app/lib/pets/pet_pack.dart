@@ -105,6 +105,7 @@ class PetPack {
     this.hitBoxByAnim = const {},
     this.idlePool = const [],
     this.idleEvery = const PetEvery(),
+    this.idleContinuous = false,
     this.bonus = const {},
     this.visual,
     this.visualProblem,
@@ -181,6 +182,10 @@ class PetPack {
 
   /// How often an idle extra plays.
   final PetEvery idleEvery;
+
+  /// True when idle rotates through [idlePool] at each full loop boundary instead
+  /// of holding a still frame between occasional extras (`idlePool.continuous`).
+  final bool idleContinuous;
 
   /// State name → an occasional alternative (attention's extras).
   final Map<String, PetBonus> bonus;
@@ -393,6 +398,7 @@ class PetPack {
           ),
     ];
     final every = _map(poolMap['everyMs']);
+    final idleContinuous = poolMap['continuous'] == true;
     final bonus = <String, PetBonus>{
       for (final MapEntry(:key, :value) in _map(json['bonus']).entries)
         key: PetBonus([
@@ -433,6 +439,7 @@ class PetPack {
         min: (_num(every['min']) ?? 45000).round(),
         max: (_num(every['max']) ?? 300000).round(),
       ),
+      idleContinuous: idleContinuous,
       bonus: bonus,
       visual: visualParse.visual,
       visualProblem: visualParse.problem,

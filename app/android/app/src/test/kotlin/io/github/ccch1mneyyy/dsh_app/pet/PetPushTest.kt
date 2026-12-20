@@ -72,7 +72,7 @@ class PetPushTest {
         assertEquals("medium", PetPush.fromMap(mapOf("state" to "idle", "size" to "custom"), now).size)
         assertEquals("medium", PetPush.fromMap(mapOf("state" to "idle", "size" to "custom:45"), now).size)
         assertEquals(45f, PetSize.dpOf("custom:45.0"))
-        assertEquals(40f, PetSize.dpOf("large"))
+        assertEquals(64f, PetSize.dpOf("large"))
     }
 
     @Test fun theLineIsDartsTextVerbatim() {

@@ -145,7 +145,15 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver, Singl
   /// is not held, reduced, still or hidden. A real multi-frame state (thinking,
   /// working, a reaction) keeps its own motion to itself.
   bool get _breathWanted =>
-      _declaresBreath && _shown != null && _shown!.name == _breathAnim && !widget.holdBreath && !_still && !_paused;
+      _declaresBreath &&
+      _shown != null &&
+      _shown!.name == _breathAnim &&
+      // Real multi-frame idle art carries its own breathing; the procedural
+      // contraction is only for a still that has no motion of its own.
+      _shown!.frames.length == 1 &&
+      !widget.holdBreath &&
+      !_still &&
+      !_paused;
 
   /// The breath's phase (tests).
   @visibleForTesting

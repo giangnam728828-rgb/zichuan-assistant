@@ -111,49 +111,55 @@ class BuiltInMascotTest {
         }
     }
 
+    private val animNames = listOf(
+        "idle", "click", "drag_follow", "thinking", "working", "success", "error",
+        "acknowledge", "welcome", "idle_b_double_blink", "idle_c_daydream_sway",
+        "click_b_wink", "thinking_b_deep_pause", "working_b_inspect", "success_b_gentle_relief",
+        "trans_idle_to_thinking", "error_b_confused", "drag_follow_b_lean",
+        "trans_thinking_to_working", "trans_working_to_success",
+    )
+
     @Test fun parsesTheShippedManifest() {
-        // The id is the folder name, as PetSprites.sourceFor asks for it.
         assertEquals(dir.name, pack.id)
         assertEquals("zichuan-mascot", pack.id)
         assertEquals("知川桌宠", pack.name)
-        // Smooth art: not pixel art, one sheet pixel per canvas pixel.
         assertFalse(pack.pixelArt)
         assertFalse(pack.crisp)
         assertEquals(1, pack.scale)
         assertEquals(256, pack.canvasW)
         assertEquals(256, pack.canvasH)
         assertEquals(128f, pack.anchorX, 0.001f)
-        assertEquals(244f, pack.baseline, 0.001f)
-        assertEquals(PetBox(24f, 20f, 208f, 224f), pack.contentBox)
-        // Seven state animations: the manifest's frame counts and loop policy.
-        assertEquals(
-            listOf("idle", "click", "drag_follow", "thinking", "working", "success", "error"),
-            pack.animations.keys.toList(),
-        )
+        assertEquals(236f, pack.baseline, 0.001f)
+        assertEquals(PetBox(55f, 21f, 146f, 215f), pack.contentBox)
+        assertEquals(animNames, pack.animations.keys.toList())
         assertEquals(
             mapOf(
                 "idle" to listOf("idle"),
-                "thinking" to listOf("thinking"),
-                "working" to listOf("working"),
-                "error" to listOf("error"),
-                "attention" to listOf("success"),
+                "thinking" to listOf("thinking", "thinking_b_deep_pause"),
+                "working" to listOf("working", "working_b_inspect"),
+                "attention" to listOf("success", "success_b_gentle_relief"),
+                "error" to listOf("error", "error_b_confused"),
+                "waking" to listOf("welcome"),
             ),
             pack.states,
         )
         assertEquals(
             mapOf(
-                "tapLeft" to listOf("click"),
-                "tapRight" to listOf("click"),
-                "tickle" to listOf("click"),
+                "tapLeft" to listOf("click", "click_b_wink"),
+                "tapRight" to listOf("click", "click_b_wink"),
+                "tickle" to listOf("click", "click_b_wink"),
                 "drag" to listOf("drag_follow"),
             ),
             pack.reactions,
         )
         assertTrue(pack.tiers.isEmpty())
-        assertTrue(pack.idlePool.isEmpty())
-        // A `visual` block: standing layout, idleBreath on it, no roam.
+        assertTrue(pack.bonus == null)
+        assertTrue(pack.idleContinuous)
+        assertEquals(listOf("idle", "idle_b_double_blink", "idle_c_daydream_sway"), pack.idlePool.map { it.anim.name })
+        assertEquals(listOf(4000L, 4000L, 4400L), pack.idlePool.map { it.ms })
+        assertEquals(listOf(60, 25, 15), pack.idlePool.map { it.weight })
         val visual = pack.visual
-        assertNotNull("visual block was read (a broken one would be null)", visual)
+        assertNotNull("visual block was read", visual)
         assertEquals(1, visual!!.schemaVersion)
         assertEquals(PetLayoutId.STANDING, visual.defaultLayout)
         assertTrue(visual.usable)
@@ -162,7 +168,7 @@ class BuiltInMascotTest {
         assertEquals(256.0, standing!!.canvasW, 0.001)
         assertEquals(256.0, standing.canvasH, 0.001)
         assertEquals(128.0, standing.anchorX, 0.001)
-        assertEquals(244.0, standing.baseline, 0.001)
+        assertEquals(236.0, standing.baseline, 0.001)
         val breath = visual.clips[PetVisual.IDLE_BREATH]
         assertNotNull("idleBreath clip", breath)
         assertEquals("idle", breath!!.anim)
@@ -171,30 +177,45 @@ class BuiltInMascotTest {
         assertEquals("click", visual.clips["tap"]?.anim)
         assertFalse(visual.clips["tap"]!!.loop)
         assertEquals("success", visual.clips["successEntry"]?.anim)
+        assertFalse(visual.clips["successEntry"]!!.loop)
         assertEquals("error", visual.clips["errorEntry"]?.anim)
-        // It does not roam: the overlay leaves it where it was put.
+        assertFalse(visual.clips["errorEntry"]!!.loop)
         assertFalse(visual.roam)
         assertFalse(pack.roamEnabled)
     }
 
     @Test fun eachAnimationIsItsManifestFrameGrid() {
-        // name → (frames, cell ms, loop)
+        // name -> (frames, cell ms, loop)
         val expected = mapOf(
-            "idle" to Triple(6, 250, true),
-            "click" to Triple(4, 143, false),
-            "drag_follow" to Triple(6, 125, true),
-            "thinking" to Triple(5, 250, true),
-            "working" to Triple(5, 200, true),
-            "success" to Triple(5, 125, false),
-            "error" to Triple(5, 250, true),
+            "idle" to Triple(40, 100, true),
+            "click" to Triple(18, 67, false),
+            "drag_follow" to Triple(16, 83, true),
+            "thinking" to Triple(32, 100, true),
+            "working" to Triple(24, 100, true),
+            "success" to Triple(20, 83, false),
+            "error" to Triple(20, 100, false),
+            "acknowledge" to Triple(14, 83, false),
+            "welcome" to Triple(18, 83, false),
+            "idle_b_double_blink" to Triple(40, 100, true),
+            "idle_c_daydream_sway" to Triple(44, 100, true),
+            "click_b_wink" to Triple(16, 83, false),
+            "thinking_b_deep_pause" to Triple(32, 100, true),
+            "working_b_inspect" to Triple(28, 100, true),
+            "success_b_gentle_relief" to Triple(18, 83, false),
+            "trans_idle_to_thinking" to Triple(10, 83, false),
+            "error_b_confused" to Triple(20, 100, false),
+            "drag_follow_b_lean" to Triple(16, 83, true),
+            "trans_thinking_to_working" to Triple(10, 83, false),
+            "trans_working_to_success" to Triple(10, 83, false),
         )
+        assertEquals(expected.keys, pack.animations.keys)
         for ((name, spec) in expected) {
             val a = pack.animations.getValue(name)
             val (count, ms, loop) = spec
             assertEquals("$name.png", a.sheet)
             assertEquals(3, a.cols)
             assertEquals(name, a.cells, count)
-            assertEquals(2, a.rows)
+            assertEquals((count + 2) / 3, a.rows)
             assertEquals(count, a.frames.size)
             assertEquals((0 until count).toList(), a.frames.map { it.cell })
             assertTrue(a.frames.all { it.ms == ms })
@@ -206,8 +227,6 @@ class BuiltInMascotTest {
             assertEquals((a.box.h * pack.scale).toInt(), a.frameH)
             assertEquals(PetBox(0f, 0f, 256f, 256f), a.box)
         }
-        // `extras` is optional and has no coherent sequence: it is not shipped.
-        assertFalse(pack.animations.containsKey("extras"))
     }
 
     @Test fun mappedStatesPlayTheirOwnAnimationsAndTheRestFallBackToIdle() {
@@ -216,28 +235,47 @@ class BuiltInMascotTest {
         assertEquals("working", pack.primary("working", 0).name)
         assertEquals("error", pack.primary("error", 0).name)
         assertEquals("success", pack.primary("attention", 0).name)
-        for (state in listOf("idle", "notification", "juggling", "sweeping", "carrying", "sleeping", "waking", "roam")) {
+        assertEquals("welcome", pack.primary("waking", 0).name)
+        for (state in listOf("idle", "notification", "juggling", "sweeping", "carrying", "sleeping", "roam")) {
             assertEquals(state, idle, pack.primary(state, 0))
             assertEquals(state, idle, pack.primary(state, 3))
         }
-        for (state in PetPack.STATES) assertNull("$state bonus", pack.bonusOf(state, 0))
+        assertNull(pack.bonusOf("idle", 0))
+        val thinkBonus = pack.bonusOf("thinking", 0)
+        assertNotNull(thinkBonus)
+        assertEquals(listOf("thinking_b_deep_pause"), thinkBonus!!.anims.map { it.name })
+        assertEquals(1f / 3, thinkBonus.chance, 1e-6f)
+        assertNull(pack.bonusOf("working", 0)?.takeIf { it.anims.isEmpty() })
+        assertEquals(listOf("working_b_inspect"), pack.bonusOf("working", 0)!!.anims.map { it.name })
+        assertEquals(listOf("success_b_gentle_relief"), pack.bonusOf("attention", 0)!!.anims.map { it.name })
+        assertEquals(listOf("error_b_confused"), pack.bonusOf("error", 0)!!.anims.map { it.name })
+        assertNull(pack.bonusOf("sleeping", 0))
         assertEquals("click", pack.reaction("tapLeft")?.name)
         assertEquals("click", pack.reaction("tapRight")?.name)
         assertEquals("click", pack.reaction("tickle")?.name)
         assertEquals("drag_follow", pack.reaction("drag")?.name)
         assertNull(pack.reaction("annoyed"))
+        assertEquals(setOf("click", "click_b_wink"), pack.reactions.getValue("tapLeft").mapNotNull { pack.animations[it]?.name }.toSet())
         assertEquals(
-            setOf("idle", "thinking", "working", "error", "success", "click", "drag_follow"),
+            setOf(
+                "idle", "idle_b_double_blink", "idle_c_daydream_sway",
+                "thinking", "thinking_b_deep_pause", "working", "working_b_inspect",
+                "error", "error_b_confused", "success", "success_b_gentle_relief",
+                "welcome", "click", "click_b_wink", "drag_follow",
+            ),
             pack.usedAnimations(),
         )
-        // The window at rest covers the idle cell: nothing to grow to.
-        assertTrue(pack.windowBox().w >= idle.box.w)
-        assertTrue(pack.windowBox().h >= idle.box.h)
+        for (inactive in listOf("acknowledge", "trans_idle_to_thinking", "trans_thinking_to_working", "trans_working_to_success", "drag_follow_b_lean")) {
+            assertFalse(inactive, inactive in pack.usedAnimations())
+        }
+        assertEquals(PetBox(0f, 0f, 256f, 256f), pack.windowBox())
     }
 
     @Test fun theHitBoxIsTheBody() {
         val idle = pack.animations.getValue("idle")
-        assertEquals(pack.contentBox, pack.hitBoxFor(idle))
+        assertEquals(PetBox(58f, 21f, 140f, 215f), pack.hitBoxFor(idle))
+        assertEquals(PetBox(55f, 21f, 146f, 215f), pack.wideBox)
+        assertEquals(PetBox(58f, 21f, 140f, 215f), pack.hitBoxFor(pack.animations.getValue("success")))
     }
 
     @Test fun everySheetIsThereAndFitsEverySizeTheOverlayDraws() {
@@ -245,11 +283,8 @@ class BuiltInMascotTest {
             val file = File(dir, anim.sheet)
             assertTrue("assets/pets/zichuan-mascot/${anim.sheet}", file.isFile)
             val sheet = Sheet.read(file)
-            // The 3-column, 2-row grid sits inside the sheet.
             assertEquals(anim.cols * anim.frameW, sheet.width)
             assertEquals(anim.rows * anim.frameH, sheet.height)
-            // Every frame cell decodes to a body, and the sheet's corners stay
-            // transparent (no black or white fill behind the art).
             for (cell in anim.frames.map { it.cell }.toSet()) {
                 val ox = (cell % anim.cols) * anim.frameW
                 val oy = (cell / anim.cols) * anim.frameH
@@ -261,8 +296,6 @@ class BuiltInMascotTest {
             }
             assertEquals("${anim.name} top-left corner is transparent", 0, sheet.alpha(0, 0))
             assertEquals("${anim.name} bottom-right corner is transparent", 0, sheet.alpha(sheet.width - 1, sheet.height - 1))
-
-            // At every size and density the overlay picks a decode that fits its budget.
             for (size in PetSize.values()) {
                 for (density in listOf(1.5f, 2.0f, 2.75f, 3.5f)) {
                     val k = pack.screenScale(size, density)
@@ -271,11 +304,24 @@ class BuiltInMascotTest {
                     assertTrue("${anim.name} $size@$density r=$r", r in 1..pack.scale)
                 }
             }
+            // The largest decoded sheet stays within the 16 MiB LRU budget on its own.
+            val decoded = 4L * anim.cols * anim.frameW * anim.rows * anim.frameH
+            assertTrue("${anim.name} $decoded bytes", decoded <= 16L * 1024 * 1024)
         }
-        // 自定义's range, as the app's slider allows it.
         for (dp in listOf(PetSize.CUSTOM_MIN, 30f, 60f, PetSize.CUSTOM_MAX)) {
             val k = pack.screenScale("custom:$dp", 2.75f)
             assertTrue("custom:$dp", k > 0f)
+        }
+    }
+
+    @Test fun screenScaleMatchesTheAppTargetForEverySizeAndCustomHeight() {
+        for (density in listOf(1.5f, 2.0f, 2.625f, 2.75f, 3.0f, 3.5f)) {
+            for ((size, dp) in listOf(PetSize.SMALL to 22f, PetSize.MEDIUM to 30f, PetSize.LARGE to 64f)) {
+                assertEquals("$size@$density", dp, pack.contentBox.h * pack.screenScale(size, density) / density, 0.01f)
+            }
+            for (dp in listOf(15f, 22f, 30f, 64f, 90f)) {
+                assertEquals("custom:$dp@$density", dp, pack.contentBox.h * pack.screenScale("custom:$dp", density) / density, 0.01f)
+            }
         }
     }
 

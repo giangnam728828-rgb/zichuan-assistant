@@ -5,8 +5,8 @@
 // hit box, taps falling through the transparent corners, the foot line, the
 // keep-out range, the headroom and the bubble.
 //
-// The out-of-app overlay keeps its own 22 / 30 / 40 dp table in Kotlin. That
-// split is deliberate; see docs/design/pets.md §2.10.
+// The out-of-app overlay uses the same 22 / 30 / 64 dp table in Kotlin
+// (PetPack.kt's PetSize), checked against the same expectation there.
 
 import 'dart:math' as math;
 

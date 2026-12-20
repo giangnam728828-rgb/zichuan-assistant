@@ -54,10 +54,9 @@ enum PetSize {
   /// drawn size snaps to a whole number of device pixels per art pixel.
   /// [custom] has none of its own: [PetPrefs.bodyHeight] holds it.
   ///
-  /// These are the **in-app** heights (the chat page). The out-of-app overlay
-  /// has its own table in Kotlin — `PetPack.kt`'s `PetSize` — and still draws
-  /// 大 at 40 dp. The two surfaces differ on purpose: see
-  /// docs/design/pets.md §2.10「应用内与应用外的尺寸」.
+  /// The app and the out-of-app overlay (Kotlin `PetPack.kt`'s `PetSize`)
+  /// use the same 22 / 30 / 64 dp table, so one preset shows the same visible
+  /// body height on both surfaces (docs/design/pets.md §2.10).
   double get bodyHeight => switch (this) {
     small => 22,
     medium || custom => 30,

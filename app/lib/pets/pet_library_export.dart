@@ -72,6 +72,7 @@ Map<String, Object?> _petExportJson(Map<String, Object?> raw) {
   }
   if (pack.idlePool.isNotEmpty) {
     out['idlePool'] = {
+      if (pack.idleContinuous) 'continuous': true,
       'anims': [
         for (final item in pack.idlePool) {'anim': item.anim, 'ms': item.ms, 'weight': item.weight},
       ],

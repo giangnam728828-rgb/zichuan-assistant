@@ -369,7 +369,7 @@ class PetPreview extends StatelessWidget {
           left: (left * dpr).roundToDouble() / dpr,
           top: (top * dpr).roundToDouble() / dpr,
           // A thumbnail stands still: the breath belongs to the pet on the page.
-          child: PetSprite(pack: pack, anim: pack.animFor(PetStateName.idle), scale: s, holdBreath: true),
+          child: PetSprite(pack: pack, anim: pack.animFor(PetStateName.idle), scale: s, still: true, holdBreath: true),
         ),
       ],
     );

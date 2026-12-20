@@ -344,6 +344,10 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   PetAnimation? _variant;
   Timer? _variantTimer;
   Timer? _idleTimer;
+
+  /// Last idle-loop action shown when the pack rotates idle continuously
+  /// (`idlePool.continuous`): the next full loop picks another, never the same.
+  String? _idleRotationLast;
   Timer? _roamTimer;
   Timer? _unhideTimer;
   final List<DateTime> _taps = [];
@@ -636,7 +640,11 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     // ultrathink while thinking, one of the working-day scenes.
     final bonus = next == PetStateName.idle ? null : pack.bonusOf(next);
     if (bonus != null && PetLayer.random.nextDouble() < bonus.chance) {
-      _startVariant(pack.animations[bonus.anims[PetLayer.random.nextInt(bonus.anims.length)]]);
+      final chosen = pack.animations[bonus.anims[PetLayer.random.nextInt(bonus.anims.length)]];
+      // A one-shot state (attention's success, error) plays the chosen variant
+      // for the whole state; a looping state (thinking, working) shows one pass
+      // of the variant and then its primary again.
+      _startVariant(chosen, hold: !pack.animFor(next).loop);
     }
     // Touching a sleeper only wakes it.
     if (next == PetStateName.sleeping || next == PetStateName.waking) _clearReaction();
@@ -645,11 +653,14 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   }
 
   /// Plays [anim] over the state's own animation for one pass, then back.
-  void _startVariant(PetAnimation? anim) {
+  /// With [hold] a one-shot state's variant stays until the state changes.
+  void _startVariant(PetAnimation? anim, {bool hold = false}) {
     if (anim == null) return;
     final pack = _pack;
     _variant = anim;
     _variantTimer?.cancel();
+    _variantTimer = null;
+    if (hold) return;
     _variantTimer = Timer(Duration(milliseconds: pack?.playOf(anim) ?? anim.durationMs), () {
       if (mounted) setState(() => _variant = null);
     });
@@ -657,16 +668,57 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
 
   bool get _reduced => AppMotion.reduced(context);
 
-  /// Idle: now and then an idle extra, now and then a walk.
+  /// Idle: now and then an idle extra, now and then a walk. A pack whose
+  /// `idlePool.continuous` is true instead loops its idle actions back to back,
+  /// each full cycle handing over to the next (the V2 mascot's three idles).
   void _armIdle() {
     _idleTimer?.cancel();
     _roamTimer?.cancel();
     final pack = _pack;
     if (_reduced || pack == null) return;
-    _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
+    if (pack.idleContinuous && pack.idles.isNotEmpty) {
+      final primary = pack.animFor(PetStateName.idle);
+      _idleRotationLast = primary.name;
+      _idleTimer = Timer(Duration(milliseconds: primary.durationMs), () => _idleLoopTick(pack));
+    } else {
+      _idleTimer = Timer(pack.idleEvery.draw(PetLayer.random.nextDouble()), _idleTick);
+    }
     // A character that does not roam (a pack with a `visual` block that does
     // not ask for it) is never walked: it stays where it was put.
     if (pack.roamEnabled) _armRoam();
+  }
+
+  /// One idle cycle finished: hand over to another idle action, by weight,
+  /// never the one that just played. Waits while something else has the pet.
+  void _idleLoopTick(PetPack pack) {
+    if (!mounted || !_active || _lastState != PetStateName.idle) return;
+    if (_dragging || _reaction != null || _walking || !_visible) {
+      _idleTimer = Timer(const Duration(milliseconds: 250), () {
+        if (mounted) _idleLoopTick(pack);
+      });
+      return;
+    }
+    final pool = pack.idles;
+    if (pool.isEmpty) return;
+    var candidates = pool.where((e) => e.anim != _idleRotationLast).toList();
+    if (candidates.isEmpty) candidates = pool.toList();
+    final total = candidates.fold<double>(0, (sum, e) => sum + e.weight);
+    if (total <= 0) return;
+    var pick = PetLayer.random.nextDouble() * total;
+    var chosen = candidates.last;
+    for (final entry in candidates) {
+      pick -= entry.weight;
+      if (pick <= 0) {
+        chosen = entry;
+        break;
+      }
+    }
+    final anim = pack.animations[chosen.anim];
+    if (anim == null) return;
+    setState(() => _variant = anim);
+    _idleRotationLast = anim.name;
+    final ms = chosen.ms > 0 ? chosen.ms : anim.durationMs;
+    _idleTimer = Timer(Duration(milliseconds: ms), () => _idleLoopTick(pack));
   }
 
   void _armRoam() {
@@ -772,12 +824,16 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final pack = _pack;
     if (anim == null || pack == null) return;
     _reactionTimer?.cancel();
+    // A reaction takes the stage from idle's rotation until it is done.
+    _idleTimer?.cancel();
     setState(() {
       _reaction = anim;
       _variant = null;
     });
     _reactionTimer = Timer(Duration(milliseconds: pack.playOf(anim)), () {
-      if (mounted) setState(() => _reaction = null);
+      if (!mounted) return;
+      setState(() => _reaction = null);
+      if (_lastState == PetStateName.idle && !_dragging) _armIdle();
     });
   }
 

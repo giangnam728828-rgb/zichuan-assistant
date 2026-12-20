@@ -185,8 +185,8 @@ void main() {
       expect(pack.visual!.clips[PetOverlayClip.idleBreath]?.layout?.name, 'standing');
       expect(pack.visual!.roam, isFalse);
       expect(pack.roamEnabled, isFalse);
-      // Real frames: six idle cells, one per manifest frame.
-      expect(pack.animations['idle']!.frames, hasLength(6));
+      // Real frames: the V2 idle's forty cells.
+      expect(pack.animations['idle']!.frames, hasLength(40));
       expect(pack.states['idle'], ['idle']);
     });
 

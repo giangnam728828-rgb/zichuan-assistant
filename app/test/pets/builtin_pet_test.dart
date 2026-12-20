@@ -50,29 +50,61 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('the shipped pack', () {
+    const animNames = [
+      'idle',
+      'click',
+      'drag_follow',
+      'thinking',
+      'working',
+      'success',
+      'error',
+      'acknowledge',
+      'welcome',
+      'idle_b_double_blink',
+      'idle_c_daydream_sway',
+      'click_b_wink',
+      'thinking_b_deep_pause',
+      'working_b_inspect',
+      'success_b_gentle_relief',
+      'trans_idle_to_thinking',
+      'error_b_confused',
+      'drag_follow_b_lean',
+      'trans_thinking_to_working',
+      'trans_working_to_success',
+    ];
+
     test('loads from rootBundle with the folder name as its id', () async {
       final pack = await builtIn();
       expect(pack.id, 'zichuan-mascot');
       expect(pack.id, defaultPetId);
       expect(pack.name, '知川桌宠');
       expect(pack.canvas, const Size(256, 256));
-      // Smooth art: not pixel art, one sheet pixel per canvas pixel.
       expect(pack.pixelArt, isFalse);
       expect(pack.scale, 1);
-      expect(pack.animations.keys, ['idle', 'click', 'drag_follow', 'thinking', 'working', 'success', 'error']);
+      expect(pack.anchorX, 128);
+      expect(pack.baseline, 236);
+      expect(pack.contentBox, const Rect.fromLTWH(55, 21, 146, 215));
+      expect(pack.animations.keys, animNames);
       expect(pack.states, {
         'idle': ['idle'],
-        'thinking': ['thinking'],
-        'working': ['working'],
-        'error': ['error'],
-        'attention': ['success'],
+        'thinking': ['thinking', 'thinking_b_deep_pause'],
+        'working': ['working', 'working_b_inspect'],
+        'attention': ['success', 'success_b_gentle_relief'],
+        'error': ['error', 'error_b_confused'],
+        'waking': ['welcome'],
       });
+      // Numbered reaction keys merge into the base: a tap can play either click pose.
       expect(pack.reactions, {
-        'tapLeft': ['click'],
-        'tapRight': ['click'],
-        'tickle': ['click'],
+        'tapLeft': ['click', 'click_b_wink'],
+        'tapRight': ['click', 'click_b_wink'],
+        'tickle': ['click', 'click_b_wink'],
         'drag': ['drag_follow'],
       });
+      // Continuous idle rotation, weights 60 / 25 / 15, full loops.
+      expect(pack.idleContinuous, isTrue);
+      expect(pack.idles.map((i) => i.anim).toList(), ['idle', 'idle_b_double_blink', 'idle_c_daydream_sway']);
+      expect(pack.idles.map((i) => i.ms).toList(), [4000, 4000, 4400]);
+      expect(pack.idles.map((i) => i.weight).toList(), [60, 25, 15]);
       // The built-in pack has no dir: its sheets come from the bundle.
       expect(pack.dir, isNull);
     });
@@ -87,9 +119,9 @@ void main() {
       expect(standing, isNotNull);
       expect(standing!.canvas, const Size(256, 256));
       expect(standing.anchorX, 128);
-      expect(standing.baseline, 244);
-      expect(standing.contentBox, const Rect.fromLTWH(24, 20, 208, 224));
-      // idleBreath points at the six-frame idle on standing.
+      expect(standing.baseline, 236);
+      expect(standing.contentBox, const Rect.fromLTWH(55, 21, 146, 215));
+      expect(standing.hitBox, const Rect.fromLTWH(58, 21, 140, 215));
       final breath = visual.clips[PetOverlayClip.idleBreath];
       expect(breath, isNotNull);
       expect(breath!.anim, 'idle');
@@ -99,28 +131,44 @@ void main() {
       expect(visual.clips[PetOverlayClip.tap]?.anim, 'click');
       expect(visual.clips[PetOverlayClip.tap]?.loop, isFalse);
       expect(visual.clips[PetOverlayClip.successEntry]?.anim, 'success');
+      expect(visual.clips[PetOverlayClip.successEntry]?.loop, isFalse);
       expect(visual.clips[PetOverlayClip.errorEntry]?.anim, 'error');
+      expect(visual.clips[PetOverlayClip.errorEntry]?.loop, isFalse);
       expect(visual.states.length, greaterThanOrEqualTo(4));
-      // Real frames now: six idle frames on a 3-column sheet.
-      expect(pack.animations['idle']!.frames, hasLength(6));
+      // Real frames: a 40-frame idle on a 3-column sheet (14 rows).
+      expect(pack.animations['idle']!.frames, hasLength(40));
       expect(pack.animations['idle']!.cols, 3);
-      // And it does not roam.
+      expect((pack.animations['idle']!.frames.length + 2) ~/ 3, 14);
       expect(visual.roam, isFalse);
       expect(pack.roamEnabled, isFalse);
     });
 
-    test('every state plays its own sheet with the manifest frame count, fps and loop policy', () async {
+    test('all twenty animations match the V2 manifest: frames, grid, ms, loop policy', () async {
       final pack = await builtIn();
-      // frame count, frame ms, loop — from the supplied manifest.json.
+      // name → (frames, frame ms, loop), from V2 asset_manifest.json.
       const expected = {
-        'idle': (6, 250, true),
-        'click': (4, 143, false),
-        'drag_follow': (6, 125, true),
-        'thinking': (5, 250, true),
-        'working': (5, 200, true),
-        'success': (5, 125, false),
-        'error': (5, 250, true),
+        'idle': (40, 100, true),
+        'click': (18, 67, false),
+        'drag_follow': (16, 83, true),
+        'thinking': (32, 100, true),
+        'working': (24, 100, true),
+        'success': (20, 83, false),
+        'error': (20, 100, false),
+        'acknowledge': (14, 83, false),
+        'welcome': (18, 83, false),
+        'idle_b_double_blink': (40, 100, true),
+        'idle_c_daydream_sway': (44, 100, true),
+        'click_b_wink': (16, 83, false),
+        'thinking_b_deep_pause': (32, 100, true),
+        'working_b_inspect': (28, 100, true),
+        'success_b_gentle_relief': (18, 83, false),
+        'trans_idle_to_thinking': (10, 83, false),
+        'error_b_confused': (20, 100, false),
+        'drag_follow_b_lean': (16, 83, true),
+        'trans_thinking_to_working': (10, 83, false),
+        'trans_working_to_success': (10, 83, false),
       };
+      expect(pack.animations.keys.toSet(), expected.keys.toSet());
       for (final MapEntry(key: name, value: (count, ms, loop)) in expected.entries) {
         final anim = pack.animations[name]!;
         expect(anim.sheet, '$name.png');
@@ -133,10 +181,8 @@ void main() {
         expect([for (final f in anim.frames) f.ms], everyElement(ms), reason: name);
         expect(anim.loop, loop, reason: name);
         expect(anim.durationMs, count * ms, reason: name);
+        expect((anim.frames.length + 2) ~/ 3, (count + 2) ~/ 3, reason: name);
       }
-      // No fake extras animation, no random idle pool, no bonus/roam.
-      expect(pack.animations.containsKey('extras'), isFalse);
-      expect(pack.idles, isEmpty);
       expect(pack.tiers, isEmpty);
       expect(pack.bonus, isEmpty);
       expect(pack.roamAnim, isNull);
@@ -145,11 +191,19 @@ void main() {
     test('pack.json on disk is the one that loads, and it sits where pubspec declares it', () {
       final raw = File('assets/pets/zichuan-mascot/pack.json').readAsStringSync();
       expect((jsonDecode(raw) as Map)['id'], 'zichuan-mascot');
-      const sheets = ['idle', 'click', 'drag_follow', 'thinking', 'working', 'success', 'error'];
-      for (final sheet in sheets) {
+      final root = jsonDecode(raw) as Map;
+      expect((root['animations'] as Map).keys.toSet(), animNames.toSet());
+      for (final sheet in animNames) {
         expect(File('assets/pets/zichuan-mascot/$sheet.png').existsSync(), isTrue, reason: sheet);
       }
       expect(File('assets/pets/zichuan-mascot/extras.png').existsSync(), isFalse);
+      expect(
+        Directory('assets/pets/zichuan-mascot')
+            .listSync()
+            .whereType<File>()
+            .every((f) => f.path.endsWith('.png') || f.path.endsWith('pack.json')),
+        isTrue,
+      );
       expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/pets/zichuan-mascot/'));
     });
 
@@ -163,13 +217,12 @@ void main() {
         final rows = (last ~/ anim.cols) + 1;
         expect(frame.image.width, anim.frameWidth * anim.cols, reason: anim.name);
         expect(frame.image.height, anim.frameHeight * rows, reason: anim.name);
-        expect(frame.image.height, 512, reason: 'two rows for every state');
         frame.image.dispose();
         codec.dispose();
       }
     });
 
-    test('the sheet goes through PetSheets, and it keeps its transparency', () async {
+    test('the idle sheet goes through PetSheets, and it keeps its transparency', () async {
       final pack = await builtIn();
       final anim = pack.animFor(PetStateName.idle);
       PetSheets.enabled = true;
@@ -178,11 +231,12 @@ void main() {
         PetSheets.enabled = false;
       });
       final image = await PetSheets.instance.load(pack, anim, rootBundle);
+      final rows = (anim.frames.map((f) => f.i).reduce((a, b) => a > b ? a : b) ~/ anim.cols) + 1;
       expect(image.width, anim.frameWidth * anim.cols);
-      expect(image.height, anim.frameHeight * 2);
-      // Alpha survives the decode: the corner of every cell is transparent.
+      expect(image.height, anim.frameHeight * rows);
+      expect(image.height, 3584);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      expect(bytes!.lengthInBytes, anim.frameWidth * anim.cols * anim.frameHeight * 2 * 4);
+      expect(bytes!.lengthInBytes, anim.frameWidth * anim.cols * anim.frameHeight * rows * 4);
       expect(bytes.getUint8(3), 0, reason: 'top-left alpha of cell 0 is 0');
       image.dispose();
     });
@@ -194,57 +248,94 @@ void main() {
       expect(pack.animFor(PetStateName.thinking).name, 'thinking');
       expect(pack.animFor(PetStateName.working).name, 'working');
       expect(pack.animFor(PetStateName.error).name, 'error');
-      // A finished turn is attention; its success plays once at the state.
       expect(pack.animFor(PetStateName.attention).name, 'success');
+      expect(pack.animFor(PetStateName.waking).name, 'welcome');
       for (final state in [
         PetStateName.notification,
         PetStateName.juggling,
         PetStateName.sweeping,
         PetStateName.carrying,
         PetStateName.sleeping,
-        PetStateName.waking,
       ]) {
         expect(pack.animFor(state), same(idle), reason: state.name);
       }
+      // Variants: one pass of the alternative at a third, over the primary.
+      expect(pack.variants(PetStateName.thinking).map((a) => a.name), ['thinking_b_deep_pause']);
+      expect(pack.variants(PetStateName.working).map((a) => a.name), ['working_b_inspect']);
+      expect(pack.variants(PetStateName.attention).map((a) => a.name), ['success_b_gentle_relief']);
+      expect(pack.variants(PetStateName.error).map((a) => a.name), ['error_b_confused']);
+      expect(pack.bonusOf(PetStateName.thinking)!.chance, closeTo(1 / 3, 1e-9));
       for (final state in PetStateName.values) {
         expect(pack.animFor(state, tier: 3), same(pack.animFor(state)), reason: '${state.name} tier 3');
-        expect(pack.variants(state), isEmpty, reason: state.name);
-        expect(pack.bonusOf(state), isNull, reason: state.name);
       }
-      expect(pack.idles, isEmpty);
-      // Click and drag reactions exist; annoyed does not.
       expect(pack.reaction('tapLeft')?.name, 'click');
       expect(pack.reaction('tapRight')?.name, 'click');
       expect(pack.reaction('tickle')?.name, 'click');
       expect(pack.reaction('drag')?.name, 'drag_follow');
       expect(pack.reaction('annoyed'), isNull);
-      // Only the mapped states ever draw; extras is never selected.
       expect(pack.roam, same(idle));
-      expect(
-        {...pack.states.values.expand((v) => v), ...pack.reactions.values.expand((v) => v)},
-        {'idle', 'thinking', 'working', 'error', 'success', 'click', 'drag_follow'},
-      );
-      // Waking has no animation of its own: the documented 1.5 s stands in.
-      expect(pack.wakeDuration, 1500);
+      // Only the mapped animations draw; acknowledge, transitions and drag_follow_b_lean stay inactive.
+      final used = {
+        ...pack.states.values.expand((v) => v),
+        ...pack.reactions.values.expand((v) => v),
+        ...pack.idles.map((i) => i.anim),
+      };
+      expect(used, {
+        'idle',
+        'idle_b_double_blink',
+        'idle_c_daydream_sway',
+        'thinking',
+        'thinking_b_deep_pause',
+        'working',
+        'working_b_inspect',
+        'error',
+        'error_b_confused',
+        'success',
+        'success_b_gentle_relief',
+        'welcome',
+        'click',
+        'click_b_wink',
+        'drag_follow',
+      });
+      for (final inactive in [
+        'acknowledge',
+        'trans_idle_to_thinking',
+        'trans_thinking_to_working',
+        'trans_working_to_success',
+        'drag_follow_b_lean',
+      ]) {
+        expect(used, isNot(contains(inactive)), reason: inactive);
+      }
+      // Wake length comes from the welcome animation: 18 × 83 ms = 1494 ms.
+      expect(pack.wakeDuration, 1494);
+      // Success is held long enough to finish (1.66 s); error keeps its 4.8 s default.
+      expect(pack.minDisplay['attention'], 1800);
+      expect(pack.autoReturn['attention'], 1800);
+      expect(pack.minDisplay['error'], isNull);
+      expect(pack.autoReturn['error'], isNull);
     });
 
-    test('the hit box covers the body, and the body stands on the baseline', () async {
+    test('the body box and hit box are measured from the V2 art, standing on its baseline', () async {
       final pack = await builtIn();
       final idle = pack.animFor(PetStateName.idle);
       final hit = pack.hitBoxFor(idle);
-      expect(hit, pack.contentBox);
-      expect(hit, const Rect.fromLTWH(24, 20, 208, 224));
+      expect(hit, const Rect.fromLTWH(58, 21, 140, 215));
+      expect(pack.contentBox, const Rect.fromLTWH(55, 21, 146, 215));
+      expect(pack.hitBoxes['wide'], const Rect.fromLTWH(55, 21, 146, 215));
+      expect(pack.hitBoxes['sleeping'], hit);
       expect(hit.height, greaterThan(100));
+      expect(pack.baseline, 236);
       expect(pack.baseline, lessThanOrEqualTo(pack.canvas.height));
-      expect(pack.baseline, 244);
       expect(pack.anchorX, 128);
       expect(pack.anchorX, inInclusiveRange(pack.contentBox.left, pack.contentBox.right));
-      // The same fixed hit box is used for every animation: no jump on state change.
-      for (final anim in [
-        for (final n in ['click', 'drag_follow', 'thinking', 'working', 'success', 'error']) pack.animations[n]!,
-      ]) {
+      // One fixed hit box for every animation: no jump on state change.
+      for (final anim in pack.animations.values) {
         expect(pack.hitBoxFor(anim), hit, reason: anim.name);
       }
+      expect(
+        pack.animations.values.map((a) => a.box).reduce((a, b) => a.expandToInclude(b)),
+        const Rect.fromLTWH(0, 0, 256, 256),
+      );
     });
   });
 

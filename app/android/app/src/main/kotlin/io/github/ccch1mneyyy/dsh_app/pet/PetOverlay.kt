@@ -877,12 +877,16 @@ internal object PetOverlay {
         val pack = l.pack
         // Calm states hold a still frame and play one action every 8–15 s: for idle,
         // a cycle of the plain idle (blink, breath) or now and then one from the pack's idle pool.
-        val calmPool = when (state) {
-            PetPack.IDLE -> pack.primary(state, 0).let { base -> listOf(PetIdleItem(base, base.totalMs, 3)) } + pack.idlePool
-            PetPush.SLEEPING -> pack.primary(state, 0).let { listOf(PetIdleItem(it, it.totalMs, 1)) }
+        // A pack with `idlePool.continuous` (the V2 mascot) instead loops its idle
+        // actions back to back, with the same pause-free handover as the chat page.
+        val idleLoop = if (state == PetPack.IDLE && pack.idleContinuous && pack.idlePool.isNotEmpty()) pack.idlePool else null
+        val calmPool = when {
+            idleLoop != null -> null
+            state == PetPack.IDLE -> pack.primary(state, 0).let { base -> listOf(PetIdleItem(base, base.totalMs, 3)) } + pack.idlePool
+            state == PetPush.SLEEPING -> pack.primary(state, 0).let { listOf(PetIdleItem(it, it.totalMs, 1)) }
             else -> null
         }
-        player.setState(pack.primary(state, p.tier), calmPool, pack.bonusOf(state, p.tier), SystemClock.uptimeMillis())
+        player.setState(pack.primary(state, p.tier), calmPool, pack.bonusOf(state, p.tier), SystemClock.uptimeMillis(), idleLoop = idleLoop)
         if (looping) restartLoop() else petView?.let { drawStill() }
     }
 

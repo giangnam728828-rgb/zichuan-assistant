@@ -11,7 +11,7 @@ data class PetFrame(val cell: Int, val ms: Int)
 enum class PetSize(val dp: Float) {
     SMALL(22f),
     MEDIUM(30f),
-    LARGE(40f);
+    LARGE(64f);
 
     companion object {
         /** The channel's name (`small` / `medium` / `large`); anything else reads as medium. */
@@ -100,7 +100,7 @@ class PetPack(
     val playMs: Map<String, Long>,
     /** `hitBoxes.wide`: the out-of-app window's size. Null when the pack has none. */
     val wideBox: PetBox?,
-    /** Idle actions played now and then over `states.idle[0]` (`idlePool.anims`). */
+    /** Idle actions: extras over `states.idle[0]`, or the continuous rotation when [idleContinuous]. */
     val idlePool: List<PetIdleItem>,
     /** `bonus`; null when the pack has no such key (format v1: a state's extra animations). */
     val bonus: Map<String, PetBonus>?,
@@ -110,6 +110,12 @@ class PetPack(
     private val defaultHitBox: PetBox? = null,
     /** By animation: `hitBoxes.byAnim`, else `sleeping` for `sleepingAnims`, `wide` for `wideAnims`. */
     private val hitBoxByAnim: Map<String, PetBox> = emptyMap(),
+    /**
+     * `idlePool.continuous`: idle loops its actions back to back at each full cycle boundary
+     * (the V2 mascot's three idles) instead of holding a still frame between extras. Other
+     * packs keep the calm rhythm.
+     */
+    val idleContinuous: Boolean = false,
 ) {
     /**
      * Where [anim]'s body is (logical px), the touch target: as the chat page's hitBoxFor
@@ -196,7 +202,7 @@ class PetPack(
 
     /**
      * Whole physical pixels per art pixel for [size]: `round(dp × density ÷ body)`, then small /
-     * medium / large at least one apart — on a 2.75× phone 22/30/40 dp over a 49 px body round to
+     * medium / large at least one apart — on a 2.75× phone 22/30/64 dp over a 49 px body round to
      * 1/2/2, and two of the three sizes would otherwise draw alike.
      */
     fun devicePixels(size: PetSize, density: Float): Int {
@@ -303,6 +309,7 @@ class PetPack(
             if (sleepingBox != null) (hits?.get("sleepingAnims") as? List<*>).orEmpty().filterIsInstance<String>().forEach { hitBoxByAnim[it] = sleepingBox }
             (hits?.get("byAnim") as? Map<*, *>)?.forEach { (k, v) -> box(v)?.let { b -> if (k is String) hitBoxByAnim[k] = b } }
             // `idlePool: {everyMs, anims: [...]}`; a bare list is read too.
+            val idleContinuous = ((root["idlePool"] as? Map<*, *>)?.get("continuous") == true)
             val poolRaw = root["idlePool"].let { (it as? Map<*, *>)?.get("anims") ?: it } as? List<*>
             val idlePool = poolRaw?.map { item ->
                 val m = item as? Map<*, *> ?: bad("idlePool")
@@ -343,6 +350,7 @@ class PetPack(
                 visual = visual,
                 defaultHitBox = box(hits?.get("default")),
                 hitBoxByAnim = hitBoxByAnim,
+                idleContinuous = idleContinuous,
             )
         }
 

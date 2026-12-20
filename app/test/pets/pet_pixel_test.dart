@@ -20,13 +20,14 @@ import 'support.dart';
 const ratios = [2.0, 2.625, 2.75, 3.0, 3.5];
 
 /// What the out-of-app overlay draws: Kotlin's own table (`PetPack.kt`'s
-/// `PetSize`), still 22 / 30 / 40 dp, with the same whole-pixel rule as
-/// [petDevicePixels]. In-app 大 is 64 dp — the two differ on purpose.
-int overlayDevicePixels(PetPack pack, PetSize size, double dpr) {
+/// `PetSize`), the same 22 / 30 / 64 dp and the same whole-pixel rule as
+/// [petDevicePixels]. The two surfaces are sized alike.
+int overlayDevicePixels(PetPack pack, PetSize size, double dpr, {double customHeight = 30}) {
   int at(double dp) => math.max(1, (dp * dpr / pack.contentBox.height).round());
+  if (size == PetSize.custom) return at(customHeight);
   final small = at(22);
   final medium = math.max(small + 1, at(30));
-  final large = math.max(medium + 1, at(40));
+  final large = math.max(medium + 1, at(64));
   return switch (size) {
     PetSize.small => small,
     PetSize.medium => medium,
@@ -159,44 +160,48 @@ void main() {
     }
   });
 
-  test('the out-of-app overlay keeps its own table: 22 / 30 / 40 dp', () {
+  test('the out-of-app overlay uses the same table: 22 / 30 / 64 dp', () {
     // The floating pet (Kotlin PetPack.screenScale / devicePixels) is drawn at
     // these numbers, and the same table is asserted in
     // app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPackTest.kt
     // (`screenScaleMatchesTheAppForTheShippedPacks`).
-    //
-    // In-app 大 is 64 dp and out-of-app 大 stays 40 dp **on purpose** (see
-    // docs/design/pets.md §2.10): the two surfaces are sized separately. Do
-    // not "fix" Kotlin's 40 to match the app.
     const expected = [
       ('whale-girl', 2.0, [1, 2, 3]),
       ('whale-girl', 2.625, [1, 2, 3]),
-      ('whale-girl', 2.75, [1, 2, 3]),
-      ('whale-girl', 3.0, [1, 2, 3]),
-      ('whale-girl', 3.5, [2, 3, 4]),
-      ('deepy-whale', 2.0, [2, 3, 4]),
-      ('deepy-whale', 2.625, [3, 4, 5]),
-      ('deepy-whale', 2.75, [3, 4, 5]),
-      ('deepy-whale', 3.0, [3, 4, 5]),
-      ('deepy-whale', 3.5, [4, 5, 6]),
+      ('whale-girl', 2.75, [1, 2, 4]),
+      ('whale-girl', 3.0, [1, 2, 4]),
+      ('whale-girl', 3.5, [2, 3, 5]),
+      ('deepy-whale', 2.0, [2, 3, 6]),
+      ('deepy-whale', 2.625, [3, 4, 8]),
+      ('deepy-whale', 2.75, [3, 4, 8]),
+      ('deepy-whale', 3.0, [3, 4, 9]),
+      ('deepy-whale', 3.5, [4, 5, 10]),
     ];
     final packs = {'whale-girl': girl, 'deepy-whale': deepy};
     for (final (id, dpr, ks) in expected) {
       final pack = packs[id]!;
       expect([for (final s in PetSize.presets) overlayDevicePixels(pack, s, dpr)], ks, reason: '$id at $dpr×');
+      expect([for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)], ks, reason: '$id in-app at $dpr×');
     }
   });
 
-  test('in-app: 小 and 标准 match the overlay, 大 is never smaller', () {
+  test('in-app and out-of-app agree for every preset and 自定义 height', () {
     for (final dpr in ratios) {
       for (final pack in [deepy, girl]) {
-        final inside = [for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)];
-        final outside = [for (final s in PetSize.presets) overlayDevicePixels(pack, s, dpr)];
-        expect(inside[0], outside[0], reason: '${pack.id} at $dpr×: 小');
-        expect(inside[1], outside[1], reason: '${pack.id} at $dpr×: 标准');
-        // Pixel art snaps to whole device pixels per art pixel, so a 64 dp
-        // target can land on the same k as a 40 dp one; it is never smaller.
-        expect(inside[2], greaterThanOrEqualTo(outside[2]), reason: '${pack.id} at $dpr×: 大');
+        for (final size in PetSize.presets) {
+          expect(
+            petDevicePixels(pack, size, dpr),
+            overlayDevicePixels(pack, size, dpr),
+            reason: '${pack.id} at $dpr×: ${size.name}',
+          );
+        }
+        for (final dp in [15.0, 22.0, 30.0, 45.0, 64.0, 90.0]) {
+          expect(
+            petDevicePixels(pack, PetSize.custom, dpr, customHeight: dp),
+            overlayDevicePixels(pack, PetSize.custom, dpr, customHeight: dp),
+            reason: '${pack.id} at $dpr× custom $dp',
+          );
+        }
       }
     }
   });

@@ -1,6 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.pet
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -86,6 +87,40 @@ class FrameClockTest {
         val after = p.frame(wait + 1_000)!!
         assertEquals(0, after.index)
         assertTrue(after.nextInMs!! in 8_000L..15_000L)
+    }
+
+    @Test fun continuousIdleLoopsAndRotatesAtBoundaries() {
+        val idle = anim(100, 100, name = "idle")
+        val blink = anim(100, 100, name = "idle_b")
+        val sway = anim(100, 100, name = "idle_c")
+        val pool = listOf(PetIdleItem(idle, 200, 60), PetIdleItem(blink, 200, 25), PetIdleItem(sway, 200, 15))
+        val p = PetPlayer(Random(3))
+        p.setState(idle, null, null, now = 0, idleLoop = pool)
+        assertEquals("idle", p.frame(0)!!.anim.name)
+        assertEquals("idle", p.frame(199)!!.anim.name)
+        val next = p.frame(200)!!
+        assertNotEquals("idle", next.anim.name)
+        var last = next.anim.name
+        val seen = mutableSetOf("idle", last)
+        var now = 200L
+        // Walk boundaries only: each frame() call lands just after the next handover.
+        repeat(40) {
+            val f = p.frame(now + 200)!!
+            assertNotEquals("same twice", last, f.anim.name)
+            last = f.anim.name
+            seen += last
+            now += 200
+        }
+        assertEquals(setOf("idle", "idle_b", "idle_c"), seen)
+
+        // Reduce motion: the primary first frame, no schedule.
+        p.still = true
+        val still = p.frame(now)!!
+        assertEquals("idle", still.anim.name)
+        assertEquals(0, still.index)
+        assertNull(still.nextInMs)
+        p.still = false
+        assertNotNull(p.frame(now)!!.nextInMs)
     }
 
     @Test fun busyStatesPlayAtFullSpeed() {

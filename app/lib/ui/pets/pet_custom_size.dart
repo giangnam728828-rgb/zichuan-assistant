@@ -86,6 +86,7 @@ class _PetCustomSizePanelState extends ConsumerState<PetCustomSizePanel> {
                             pack: pack,
                             anim: pack.animFor(PetStateName.idle),
                             scale: s,
+                            still: true,
                             holdBreath: true,
                           ),
                         ),

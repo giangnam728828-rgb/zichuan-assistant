@@ -5,7 +5,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dsh_app/pets/pet_pack.dart';
+import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_sheets.dart';
+import 'package:dsh_app/pets/pet_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -128,6 +130,53 @@ void main() {
         expect(image.width, 8);
         image.dispose();
       }
+    });
+  });
+
+  testWidgets('V2 sheets decode on demand: idle pinned plus the 3-sheet LRU evict and reload', (tester) async {
+    await tester.runAsync(() async {
+      final pack = await PetPack.load(defaultPetId);
+      final sheets = PetSheets.instance;
+      final idle = pack.animFor(PetStateName.idle);
+      final variants = [
+        pack.animations['idle_b_double_blink']!,
+        pack.animations['idle_c_daydream_sway']!,
+        pack.animations['thinking']!,
+        pack.animations['working']!,
+      ];
+      // The largest decoded V2 sheet (768x3840 RGBA) is 11.25 MiB; nothing
+      // decodes all twenty at once: only idle + what is asked for.
+      expect(PetSheets.capacity, 3);
+      final pinned = await sheets.load(pack, idle, rootBundle);
+      expect(pinned.width, 768);
+      expect(pinned.height, 3584);
+      sheets.pin(pack, idle);
+      pinned.dispose();
+
+      for (final anim in variants) {
+        final image = await sheets.load(pack, anim, rootBundle);
+        expect(image.width, 768);
+        expect(
+          image.height,
+          anim.frameHeight * ((anim.frames.map((f) => f.i).reduce((a, b) => a > b ? a : b) ~/ anim.cols) + 1),
+        );
+        image.dispose();
+      }
+      // idle stays pinned; the oldest unpinned sheet was evicted for the newer ones.
+      final pinnedPeek = sheets.peek(pack, idle);
+      expect(pinnedPeek, isNotNull, reason: 'idle stays resident');
+      pinnedPeek!.dispose();
+      expect(sheets.peek(pack, variants[0]), isNull, reason: 'oldest unpinned evicted');
+      expect(sheets.peek(pack, variants[3]), isNotNull);
+      // A sheet evicted by the LRU decodes again on the next request.
+      final again = await sheets.load(pack, variants[0], rootBundle);
+      expect(again.width, 768);
+      expect(
+        again.height,
+        variants[0].frameHeight *
+            ((variants[0].frames.map((f) => f.i).reduce((a, b) => a > b ? a : b) ~/ variants[0].cols) + 1),
+      );
+      again.dispose();
     });
   });
 }

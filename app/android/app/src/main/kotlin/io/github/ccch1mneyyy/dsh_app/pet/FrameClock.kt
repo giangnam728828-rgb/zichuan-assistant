@@ -97,6 +97,9 @@ class PetPlayer(private val random: Random = Random.Default) {
     private var primary: PetAnimation? = null
     private var calm = false
     private var calmPool: List<PetIdleItem> = emptyList()
+    /** Continuous idle rotation (`idlePool.continuous`): full cycles handed over by weight. */
+    private var idleLoopPool: List<PetIdleItem> = emptyList()
+    private var idleLoopLast: String? = null
     private var playing: PetAnimation? = null
     private var playStart = 0L
     private var playUntil = Long.MAX_VALUE
@@ -136,20 +139,49 @@ class PetPlayer(private val random: Random = Random.Default) {
         }
     }
 
-    /** Starts [primary] for a state; [calmPool] non-null makes it a calm state. */
-    fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long) {
+    /**
+     * Starts [primary] for a state; [calmPool] non-null makes it a calm state.
+     * [idleLoop] non-null (and non-empty) plays idle continuously: [primary]'s full
+     * loop first, then another [PetIdleItem] by weight at each cycle boundary,
+     * never the same twice in a row. Other states ignore it and keep [bonus].
+     */
+    fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long, idleLoop: List<PetIdleItem>? = null) {
         this.primary = primary
         calm = calmPool != null
         this.calmPool = calmPool.orEmpty()
+        idleLoopPool = if (!calm && idleLoop != null && idleLoop.isNotEmpty()) idleLoop else emptyList()
         if (calm) {
             playing = null
+            idleLoopLast = null
             nextPlayAt = now + rhythm.nextDelayMs()
+        } else if (idleLoopPool.isNotEmpty()) {
+            val baseMs = idleLoopPool.firstOrNull { it.anim.name == primary.name }?.ms?.takeIf { it > 0 } ?: primary.totalMs
+            playing = primary
+            playStart = now
+            playUntil = now + baseMs.coerceAtLeast(1)
+            idleLoopLast = primary.name
         } else {
+            idleLoopLast = null
             val b = bonus?.takeIf { it.anims.isNotEmpty() && random.nextFloat() < it.chance }
             playing = b?.anims?.get(random.nextInt(b.anims.size)) ?: primary
             playStart = now
             playUntil = Long.MAX_VALUE
         }
+    }
+
+    /** The next continuous-idle action: by weight, never [lastName] when another exists. */
+    private fun nextIdleLoop(lastName: String?): PetIdleItem? {
+        val pool = idleLoopPool
+        if (pool.isEmpty()) return null
+        val candidates = pool.filter { it.anim.name != lastName }.ifEmpty { pool }
+        val total = candidates.sumOf { it.weight }
+        if (total <= 0) return candidates.first()
+        var r = random.nextInt(total)
+        for (item in candidates) {
+            if (r < item.weight) return item
+            r -= item.weight
+        }
+        return candidates.last()
     }
 
     /**
@@ -270,6 +302,25 @@ class PetPlayer(private val random: Random = Random.Default) {
         }
         val p = primary ?: return null
         if (!calm) {
+            if (idleLoopPool.isNotEmpty()) {
+                if (still) return Frame(p, 0, null)
+                var a = playing ?: p
+                if (now >= playUntil) {
+                    val next = nextIdleLoop(idleLoopLast)
+                    if (next != null) {
+                        playing = next.anim
+                        idleLoopLast = next.anim.name
+                        playStart = now
+                        val ms = next.ms.takeIf { it > 0 } ?: next.anim.totalMs
+                        playUntil = now + ms.coerceAtLeast(1)
+                        a = next.anim
+                    }
+                }
+                val e = (now - playStart).coerceAtLeast(0)
+                val next = FrameClock.nextChange(a, e)
+                val end = (playUntil - now).takeIf { it > 0 }
+                return Frame(a, FrameClock.frameAt(a, e), listOfNotNull(next, end).minOrNull())
+            }
             val a = playing ?: p
             if (still) return Frame(a, 0, null)
             val e = now - playStart

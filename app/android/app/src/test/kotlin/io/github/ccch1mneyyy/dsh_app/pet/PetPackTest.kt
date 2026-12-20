@@ -177,13 +177,13 @@ class PetPackTest {
     @Test fun screenScaleMatchesTheAppForEverySize() {
         val p = PetPack.parse(json)
         // The app's petDevicePixels (pet_sprite.dart, and pet_pixel_test.dart's ratio list): whole
-        // physical px per art px, 22/30/40 dp over a 49 px body, the three sizes at least one apart.
+        // physical px per art px, 22/30/64 dp over a 49 px body, the three sizes at least one apart.
         val expected = mapOf(
             2.0f to listOf(1, 2, 3),
             2.625f to listOf(1, 2, 3),
-            2.75f to listOf(1, 2, 3),
-            3.0f to listOf(1, 2, 3),
-            3.5f to listOf(2, 3, 4),
+            2.75f to listOf(1, 2, 4),
+            3.0f to listOf(1, 2, 4),
+            3.5f to listOf(2, 3, 5),
         )
         for ((density, ks) in expected) {
             assertEquals("at $density", ks.map { it.toFloat() }, PetSize.values().map { p.screenScale(it, density) })
@@ -202,7 +202,7 @@ class PetPackTest {
         assertEquals(30 * 2.625f / 49, smooth.screenScale(PetSize.MEDIUM, 2.625f), 1e-4f)
         assertEquals(22f, PetSize.SMALL.dp)
         assertEquals(30f, PetSize.MEDIUM.dp)
-        assertEquals(40f, PetSize.LARGE.dp)
+        assertEquals(64f, PetSize.LARGE.dp)
         assertEquals(PetSize.MEDIUM, PetSize.fromName(null))
         assertEquals(PetSize.LARGE, PetSize.fromName("large"))
         assertEquals(PetSize.SMALL, PetSize.fromName("small"))
@@ -216,22 +216,38 @@ class PetPackTest {
             "test-pet-b" to mapOf(
                 2.0f to listOf(1, 2, 3),
                 2.625f to listOf(1, 2, 3),
-                2.75f to listOf(1, 2, 3),
-                3.0f to listOf(1, 2, 3),
-                3.5f to listOf(2, 3, 4),
+                2.75f to listOf(1, 2, 4),
+                3.0f to listOf(1, 2, 4),
+                3.5f to listOf(2, 3, 5),
             ),
             "test-pet-a" to mapOf(
-                2.0f to listOf(2, 3, 4),
-                2.625f to listOf(3, 4, 5),
-                2.75f to listOf(3, 4, 5),
-                3.0f to listOf(3, 4, 5),
-                3.5f to listOf(4, 5, 6),
+                2.0f to listOf(2, 3, 6),
+                2.625f to listOf(3, 4, 8),
+                2.75f to listOf(3, 4, 8),
+                3.0f to listOf(3, 4, 9),
+                3.5f to listOf(4, 5, 10),
             ),
         )
         for ((id, byDensity) in expected) {
             val p = packs.getValue(id)
             for ((density, ks) in byDensity) {
                 assertEquals("$id at $density", ks.map { it.toFloat() }, PetSize.values().map { p.screenScale(it, density) })
+            }
+        }
+    }
+
+    @Test fun customHeightAgreesWithTheSmoothFormulaAndStaysInRange() {
+        val smooth = PetPack.parse(json.replace("\"pixelArt\": true", "\"pixelArt\": false"))
+        for (density in listOf(1.5f, 2.0f, 2.625f, 2.75f, 3.0f, 3.5f)) {
+            for (dp in listOf(15f, 22f, 30f, 45f, 64f, 90f)) {
+                assertEquals("$dp@$density", dp * density / smooth.contentBox.h, smooth.screenScale("custom:$dp", density), 1e-5f)
+            }
+        }
+        val pixel = PetPack.parse(json)
+        for (dp in PetSize.values()) {
+            for (density in listOf(2.0f, 2.75f, 3.5f)) {
+                // The pixel-art presets use whole device pixels one apart.
+                assertTrue(pixel.screenScale(dp, density) >= 1f)
             }
         }
     }
