@@ -37,6 +37,7 @@ import '../chat/widgets/question_card.dart';
 import '../common/discard_guard.dart';
 import '../theme/theme.dart';
 import 'pet_bubble.dart';
+import 'pet_drag_direction.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
 import 'pet_sprite.dart';
@@ -341,9 +342,33 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
   // ── One-offs ──
   PetAnimation? _reaction;
   Timer? _reactionTimer;
+
+  /// Idle's rotation shows its current action here (see [_armIdle]).
   PetAnimation? _variant;
-  Timer? _variantTimer;
   Timer? _idleTimer;
+
+  /// The state director's current animation: a transition, a rotation pool's
+  /// loop, a one-shot chain's step, a bonus, or the state's primary. Null while
+  /// idle (the idle rotation owns [_variant]) and while reduced motion is on.
+  PetAnimation? _base;
+  Timer? _baseTimer;
+
+  /// Bumped at every state change / drag: a stale timer callback does nothing.
+  int _baseGen = 0;
+
+  /// A state change that must wait for the running loop to reach its safe
+  /// boundary before its transition clip plays (thinking → working, working →
+  /// attention / idle).
+  ({String from, String to, String anim})? _pendingTransition;
+
+  /// The pet's tier while the state was entered.
+  int _tier = 0;
+
+  // Drag direction: cumulative horizontal travel of this gesture, the side
+  // shown (-1 left, 0 none yet, 1 right), and the state when it went down.
+  double _dragSum = 0;
+  int _dragDir = 0;
+  PetStateName? _stateBeforeDrag;
 
   /// Last idle-loop action shown when the pack rotates idle continuously
   /// (`idlePool.continuous`): the next full loop picks another, never the same.
@@ -426,7 +451,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     // A stage that is going away cannot still be holding a pointer.
     PetPointerClaims.instance.clear();
     _reactionTimer?.cancel();
-    _variantTimer?.cancel();
+    _baseTimer?.cancel();
     _idleTimer?.cancel();
     _roamTimer?.cancel();
     _unhideTimer?.cancel();
@@ -621,12 +646,11 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
 
   // ── Play ───────────────────────────────────────────────────────────────────
 
-  void _onState(PetStateName next) {
+  /// [prev] → [next]: arm what goes with the new state.
+  void _onState(PetStateName? prev, PetStateName next) {
     if (!mounted || !_active) return;
     final pack = _pack;
     if (pack == null) return;
-    _variantTimer?.cancel();
-    _variant = null;
     if (next != PetStateName.idle) {
       _idleTimer?.cancel();
       _roamTimer?.cancel();
@@ -636,37 +660,146 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         _walking = false;
       }
     }
-    // Now and then a state plays one of its extras: a celebration's confetti,
-    // ultrathink while thinking, one of the working-day scenes.
-    final bonus = next == PetStateName.idle ? null : pack.bonusOf(next);
-    if (bonus != null && PetLayer.random.nextDouble() < bonus.chance) {
-      final chosen = pack.animations[bonus.anims[PetLayer.random.nextInt(bonus.anims.length)]];
-      // A one-shot state (attention's success, error) plays the chosen variant
-      // for the whole state; a looping state (thinking, working) shows one pass
-      // of the variant and then its primary again.
-      _startVariant(chosen, hold: !pack.animFor(next).loop);
-    }
     // Touching a sleeper only wakes it.
     if (next == PetStateName.sleeping || next == PetStateName.waking) _clearReaction();
-    if (next == PetStateName.idle) _armIdle();
+    _enterState(pack, prev, next);
     setState(() {});
   }
 
-  /// Plays [anim] over the state's own animation for one pass, then back.
-  /// With [hold] a one-shot state's variant stays until the state changes.
-  void _startVariant(PetAnimation? anim, {bool hold = false}) {
-    if (anim == null) return;
-    final pack = _pack;
-    _variant = anim;
-    _variantTimer?.cancel();
-    _variantTimer = null;
-    if (hold) return;
-    _variantTimer = Timer(Duration(milliseconds: pack?.playOf(anim) ?? anim.durationMs), () {
-      if (mounted) setState(() => _variant = null);
+  bool get _reduced => AppMotion.reduced(context);
+
+  /// Starts the presentation for [next] coming from business state [prev]
+  /// (null on first load / pack swap: no transition).
+  void _enterState(PetPack pack, PetStateName? prev, PetStateName next) {
+    _idleTimer?.cancel();
+    _idleTimer = null;
+    _variant = null;
+    // Held: nothing runs; letting go resumes the latest business state.
+    if (_dragging) {
+      _baseGen++;
+      _baseTimer?.cancel();
+      _baseTimer = null;
+      _pendingTransition = null;
+      _base = null;
+      return;
+    }
+    final from = prev?.name;
+    final transition = from == null ? null : pack.transitionFor(from, next.name);
+    final waitsAtBoundary = transition != null && (prev == PetStateName.thinking || prev == PetStateName.working);
+    // Let the running loop reach its shared neutral pose; its own timer hands over.
+    if (waitsAtBoundary && _baseTimer != null) {
+      _pendingTransition = (from: from!, to: next.name, anim: transition);
+      return;
+    }
+    _baseGen++;
+    final gen = _baseGen;
+    _baseTimer?.cancel();
+    _baseTimer = null;
+    _pendingTransition = null;
+    _base = null;
+    if (_reduced) {
+      // Reduced motion: one static pose, no timers and no rotation.
+      _base = next == PetStateName.idle ? null : pack.animFor(next, tier: _tier);
+      return;
+    }
+    if (transition != null) {
+      _playTransition(pack, transition, next, gen);
+      return;
+    }
+    _startState(pack, next, gen);
+  }
+
+  void _armBaseTimer(int ms, int gen, VoidCallback then) {
+    _baseTimer?.cancel();
+    _baseTimer = Timer(Duration(milliseconds: ms < 1 ? 1 : ms), () {
+      if (!mounted || gen != _baseGen) return;
+      _baseTimer = null;
+      then();
+      // Timers only change presentation fields: rebuild so the sprite follows them.
+      if (mounted) setState(() {});
     });
   }
 
-  bool get _reduced => AppMotion.reduced(context);
+  /// The running animation reached its end / loop boundary: a pending
+  /// transition (if any) plays now, else [otherwise].
+  void _continueBase(PetPack pack, int gen, VoidCallback otherwise) {
+    if (!mounted || gen != _baseGen) return;
+    final pending = _pendingTransition;
+    if (pending != null) {
+      _pendingTransition = null;
+      _playTransition(pack, pending.anim, PetStateName.fromName(pending.to), gen);
+      return;
+    }
+    otherwise();
+  }
+
+  void _playTransition(PetPack pack, String animName, PetStateName to, int gen) {
+    final anim = pack.animations[animName];
+    if (anim == null) {
+      _startState(pack, to, gen);
+      return;
+    }
+    _base = anim;
+    _armBaseTimer(anim.durationMs, gen, () => _startState(pack, to, gen));
+  }
+
+  void _startState(PetPack pack, PetStateName state, int gen) {
+    if (!mounted || gen != _baseGen) return;
+    if (state == PetStateName.idle) {
+      _base = null;
+      _variant = null;
+      _armIdle();
+      return;
+    }
+    final primary = pack.animFor(state, tier: _tier);
+    final sequence = pack.sequenceOf(state.name);
+    if (sequence.isNotEmpty) {
+      _startSequence(pack, state, sequence, 0, gen);
+      return;
+    }
+    final bonus = pack.bonusOf(state);
+    if (bonus != null && PetLayer.random.nextDouble() < bonus.chance) {
+      final chosen = pack.animations[bonus.anims[PetLayer.random.nextInt(bonus.anims.length)]];
+      if (chosen != null) {
+        _base = chosen;
+        // A one-shot state keeps the alternative it drew until it changes.
+        if (!primary.loop) return;
+        _armBaseTimer(pack.playOf(chosen), gen, () {
+          _continueBase(pack, gen, () => _startMain(pack, state, gen, primary));
+        });
+        return;
+      }
+    }
+    _startMain(pack, state, gen, primary);
+  }
+
+  void _startSequence(PetPack pack, PetStateName state, List<PetAnimation> sequence, int index, int gen) {
+    final anim = sequence[index];
+    _base = anim;
+    if (index + 1 >= sequence.length) return; // holds its last frame
+    _armBaseTimer(anim.durationMs, gen, () {
+      _continueBase(pack, gen, () => _startSequence(pack, state, sequence, index + 1, gen));
+    });
+  }
+
+  void _startMain(PetPack pack, PetStateName state, int gen, PetAnimation primary) {
+    final pool = pack.rotationOf(state.name);
+    if (pool != null && pool.anims.isNotEmpty) {
+      _playRotation(pack, pool, gen, null);
+      return;
+    }
+    _base = primary;
+  }
+
+  void _playRotation(PetPack pack, PetRotationPool pool, int gen, String? lastName) {
+    final item = pool.pick(lastName, PetLayer.random);
+    final anim = pack.animations[item.anim];
+    if (anim == null) return;
+    _base = anim;
+    _armBaseTimer(anim.durationMs, gen, () {
+      _continueBase(pack, gen, () => _playRotation(pack, pool, gen, anim.name));
+    });
+  }
 
   /// Idle: now and then an idle extra, now and then a walk. A pack whose
   /// `idlePool.continuous` is true instead loops its idle actions back to back,
@@ -842,6 +975,20 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     _reaction = null;
   }
 
+  /// The drag pose for the side the gesture is going: a pack with `dragLeft` /
+  /// `dragRight` clips picks by direction (null under the dead zone, so the
+  /// pose showing at the start of the hold stays); an older pack keeps `drag`.
+  PetAnimation? _dragAnimation(PetPack pack) {
+    final left = pack.reaction('dragLeft');
+    final right = pack.reaction('dragRight');
+    if (left != null || right != null) {
+      if (_dragDir < 0) return left ?? pack.reaction('drag');
+      if (_dragDir > 0) return right ?? pack.reaction('drag');
+      return null;
+    }
+    return pack.reaction('drag');
+  }
+
   // ── Touch ──────────────────────────────────────────────────────────────────
 
   void _onTapUp(TapUpDetails details) {
@@ -893,6 +1040,14 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     ref.read(petInteractionProvider.notifier).touch();
     _roamTimer?.cancel();
     _idleTimer?.cancel();
+    // The state director waits while the pet is held; the release resumes it.
+    _baseGen++;
+    _baseTimer?.cancel();
+    _baseTimer = null;
+    _pendingTransition = null;
+    _stateBeforeDrag = _lastState;
+    _dragSum = 0;
+    _dragDir = 0;
     _walk.stop();
     setState(() {
       _dragFoot = _footX(spot);
@@ -914,7 +1069,15 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final spot = _spot;
     if (spot == null || !_dragging) return;
     final (lo, hi) = _range(spot);
+    _dragSum += details.delta.dx;
+    final pack = _pack;
+    // A pack with left / right drag clips follows this gesture's cumulative
+    // sideways travel (dead zone + hysteresis); an older one keeps one pose.
+    final directed =
+        pack != null && (pack.reactions.containsKey('dragLeft') || pack.reactions.containsKey('dragRight'));
+    final dir = directed ? petDragDirection(_dragSum, _dragDir) : 0;
     setState(() {
+      _dragDir = dir;
       _dragFoot = (_dragFoot + details.delta.dx).clamp(lo, hi);
       // Held up a little; pulling up lifts it further, with some give.
       _lift = (_lift + details.delta.dy * 0.4).clamp(-PetMetrics.dragLift * 4, -PetMetrics.dragLift * 0.5);
@@ -937,7 +1100,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     // Drawn from here on at the place being saved, until the save lands.
     _pendingShare = x / spot.rect.width;
     _settleDrop();
-    if (_lastState == PetStateName.idle) _armIdle();
+    _resumeAfterDrag();
     // Saved after the frame, not here: the system can still take this pointer
     // away (an edge gesture, palm rejection) between the pan's end and the
     // commit, and a drag that was cancelled must leave the saved position be.
@@ -972,7 +1135,37 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     });
     _pendingShare = null;
     _settleDrop();
-    if (_lastState == PetStateName.idle) _armIdle();
+    _resumeAfterDrag();
+  }
+
+  /// Let go (or the gesture was taken away): hand the stage back to the
+  /// business state that holds now — not the one the drag began in.
+  void _resumeAfterDrag() {
+    final pack = _pack;
+    _dragSum = 0;
+    _dragDir = 0;
+    final prev = _stateBeforeDrag;
+    _stateBeforeDrag = null;
+    if (pack == null || !mounted) return;
+    final next = _lastState ?? PetStateName.idle;
+    _baseGen++;
+    final gen = _baseGen;
+    _baseTimer?.cancel();
+    _baseTimer = null;
+    _pendingTransition = null;
+    _base = null;
+    if (_reduced) {
+      _base = next == PetStateName.idle ? null : pack.animFor(next, tier: _tier);
+      setState(() {});
+      return;
+    }
+    final transition = prev != null && prev != next ? pack.transitionFor(prev.name, next.name) : null;
+    if (transition != null) {
+      _playTransition(pack, transition, next, gen);
+    } else {
+      _startState(pack, next, gen);
+    }
+    setState(() {});
   }
 
   /// Lets it down from the held height.
@@ -1019,11 +1212,13 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     final pet = ref.watch(petScopedStateProvider(_scope));
     ref.watch(uiModeProvider.select((m) => m.web));
     // A new state (or the pack just arrived): arm what goes with it.
+    _tier = pet.tier;
     if (pet.state != _lastState || !identical(pack, _statePack)) {
+      final prev = identical(pack, _statePack) ? _lastState : null;
       _lastState = pet.state;
       _statePack = pack;
       final next = pet.state;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _onState(next));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onState(prev, next));
     }
     if (pack != null && !identical(pack, _pinned)) {
       _pinned = pack;
@@ -1052,8 +1247,8 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     if (!_dragging && !_hop.isAnimating && !_walking && !_drop.isAnimating) origin = _snap(spot, origin);
 
     final anim = _dragging
-        ? (pack.reaction('drag') ?? pack.animFor(pet.state, tier: pet.tier))
-        : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
+        ? (_dragAnimation(pack) ?? _base ?? _variant ?? pack.animFor(pet.state, tier: pet.tier))
+        : _reaction ?? (_walking ? pack.roam : null) ?? _base ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
     _anim = anim;
     final flip = _walking && pack.mirrorWalking(right: _walkRight);
 
@@ -1138,7 +1333,8 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                             _hop.isAnimating ||
                             _walking ||
                             _reaction != null ||
-                            _variant != null,
+                            _variant != null ||
+                            _base != null,
                         onShown: () {
                           if (_ready) return;
                           // Shown during a frame: ready right after it.
@@ -1161,7 +1357,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     const room = 160.0;
     // Over the head, and over what the state holds up (Deepy's 「!」, a
     // thought cloud): the higher of the body and the state's own art.
-    final stateAnim = _variant ?? pack.animFor(pet.state, tier: pet.tier);
+    final stateAnim = _base ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
     final headArt = math.min(pack.contentBox.top, stateAnim.box.top) * s;
     final bubbleBox = Size(math.max(0, _stage.width - 2 * PetMetrics.bubbleMargin), room);
     final centre = spot.rect.left + origin.dx + pack.anchorX * s - PetMetrics.bubbleMargin;

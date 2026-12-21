@@ -17,25 +17,33 @@ void main() {
   });
   tearDown(() => temp.deleteSync(recursive: true));
 
-  File input({String id = 'cat'}) => workshopZip(temp, {
-    'pack.json': utf8.encode(jsonEncode(workshopPet(id: id))), 'idle.png': workshopPng(),
-  });
-  WorkshopReceipt receipt({String id = 'cat', String version = '1.0.0', String? hash}) => WorkshopReceipt(kind: 'pet', id: id,
-    version: version, sha256: hash ?? 'a' * 64, origin: workshopTestOrigin);
+  File input({String id = 'cat'}) =>
+      workshopZip(temp, {'pack.json': utf8.encode(jsonEncode(workshopPet(id: id))), 'idle.png': workshopPng()});
+  WorkshopReceipt receipt({String id = 'cat', String version = '1.0.0', String? hash}) =>
+      WorkshopReceipt(kind: 'pet', id: id, version: version, sha256: hash ?? 'a' * 64, origin: workshopTestOrigin);
 
   test('export strips unknown fields and only referenced sheets round-trip', () async {
     final json = workshopPet();
     json['key'] = 'PRIVATE_TOP_KEY';
     json['sleep'] = {'afterMs': 12345, 'key': 'PRIVATE_SLEEP_KEY'};
-    json['timings'] = {'playMs': {'idle': 500}, 'key': 'PRIVATE_TIMING_KEY'};
+    json['timings'] = {
+      'playMs': {'idle': 500},
+      'key': 'PRIVATE_TIMING_KEY',
+    };
     final idle = (json['animations'] as Map)['idle'] as Map;
     idle['key'] = 'PRIVATE_ANIMATION_KEY';
     idle['box'] = {...idle['box'] as Map, 'key': 'PRIVATE_BOX_KEY'};
     await library.install(workshopZip(temp, {'pack.json': utf8.encode(jsonEncode(json)), 'idle.png': workshopPng()}));
     final dir = await library.folder('user-cat');
     File('${dir.path}/unrelated.json').writeAsStringSync('{"key":"PRIVATE_FILE_KEY"}');
-    final exported = await library.exportZip('user-cat', File('${temp.path}/out.zip'), publicId: 'cat',
-      author: 'Public author', license: 'CC-BY-4.0', source: 'https://source.example/pet');
+    final exported = await library.exportZip(
+      'user-cat',
+      File('${temp.path}/out.zip'),
+      publicId: 'cat',
+      author: 'Public author',
+      license: 'CC-BY-4.0',
+      source: 'https://source.example/pet',
+    );
     final members = workshopUnzip(exported);
     expect(members.keys.toSet(), {'pack.json', 'idle.png'});
     final manifest = utf8.decode(members['pack.json']!);
@@ -56,11 +64,15 @@ void main() {
     final animations = json['animations'] as Map;
     animations['idle-look'] = <String, Object>{
       ...animations['idle'] as Map<String, Object>,
-      'frames': [{'i': 1, 'ms': 200}],
+      'frames': [
+        {'i': 1, 'ms': 200},
+      ],
     };
     animations['idle-spout'] = <String, Object>{
       ...animations['idle'] as Map<String, Object>,
-      'frames': [{'i': 0, 'ms': 200}],
+      'frames': [
+        {'i': 0, 'ms': 200},
+      ],
     };
     json['reactions'] = {
       'tickle': ['idle-look', 'idle', 'idle-spout'],
@@ -81,7 +93,11 @@ void main() {
       reason: 'older apps reject a list: the export keeps the plain-string form',
     );
     final checked = PetPackValidator.validateArchive(exported.readAsBytesSync());
-    expect(checked.pack.reactions['tickle'], ['idle-look', 'idle', 'idle-spout'], reason: 'the numbered keys merge back');
+    expect(checked.pack.reactions['tickle'], [
+      'idle-look',
+      'idle',
+      'idle-spout',
+    ], reason: 'the numbered keys merge back');
   });
 
   test('source receipt is installed with the directory but never exported', () async {
@@ -91,22 +107,41 @@ void main() {
     final zip = await library.exportZip('user-cat', File('${temp.path}/out.zip'));
     expect(workshopUnzip(zip).keys, isNot(contains(workshopReceiptName)));
     await library.install(input());
-    expect(await library.workshopReceipt('user-cat'), isNull, reason: 'a manual replacement is not the old workshop version');
+    expect(
+      await library.workshopReceipt('user-cat'),
+      isNull,
+      reason: 'a manual replacement is not the old workshop version',
+    );
   });
 
   test('two public ids that normalize to one folder require explicit replacement', () async {
     await library.install(input(), workshop: receipt());
-    await expectLater(library.install(input(id: 'user-cat'), workshop: receipt(id: 'user-cat')),
-      workshopError('workshop_install_conflict'));
+    await expectLater(
+      library.install(
+        input(id: 'user-cat'),
+        workshop: receipt(id: 'user-cat'),
+      ),
+      workshopError('workshop_install_conflict'),
+    );
     expect((await library.workshopReceipt('user-cat'))!.id, 'cat');
-    await library.install(input(id: 'user-cat'), workshop: receipt(id: 'user-cat'), replaceExisting: true);
+    await library.install(
+      input(id: 'user-cat'),
+      workshop: receipt(id: 'user-cat'),
+      replaceExisting: true,
+    );
     expect((await library.workshopReceipt('user-cat'))!.id, 'user-cat');
   });
 
   test('same version cannot change its hash; older versions cannot overwrite newer ones', () async {
     await library.install(input(), workshop: receipt());
-    await expectLater(library.install(input(), workshop: receipt(hash: 'b' * 64)), workshopError('workshop_version_rewritten'));
-    await library.install(input(), workshop: receipt(version: '1.1.0', hash: 'b' * 64));
+    await expectLater(
+      library.install(input(), workshop: receipt(hash: 'b' * 64)),
+      workshopError('workshop_version_rewritten'),
+    );
+    await library.install(
+      input(),
+      workshop: receipt(version: '1.1.0', hash: 'b' * 64),
+    );
     await expectLater(library.install(input(), workshop: receipt()), workshopError('workshop_downgrade'));
     expect((await library.workshopReceipt('user-cat'))!.version, '1.1.0');
   });
@@ -130,7 +165,10 @@ void main() {
     await expectLater(library.exportZip('user-cat', newManagedFile), throwsA(isA<PetImportException>()));
     expect(newManagedFile.existsSync(), isFalse);
     final alias = Link('${temp.path}/alias')..createSync(Directory('${temp.path}/pets').path);
-    await expectLater(library.exportZip('user-cat', File('${alias.path}/new-export.zip')), throwsA(isA<PetImportException>()));
+    await expectLater(
+      library.exportZip('user-cat', File('${alias.path}/new-export.zip')),
+      throwsA(isA<PetImportException>()),
+    );
     final target = File('${temp.path}/saved.zip')..writeAsStringSync('keep');
     await expectLater(library.exportZip('user-cat', target), workshopError('workshop_export_exists'));
     expect(target.readAsStringSync(), 'keep');
@@ -145,5 +183,57 @@ void main() {
     final target = File('${temp.path}/linked.zip');
     await expectLater(library.exportZip('user-cat', target), throwsA(isA<PetImportException>()));
     expect(target.existsSync(), isFalse);
+  });
+
+  test('V3 extensions survive export -> import: rotationPools, transitions, sequences', () async {
+    final json = workshopPet();
+    final animations = json['animations'] as Map;
+    final idle = animations['idle'] as Map;
+    animations['blink'] = <String, Object>{
+      ...idle.cast<String, Object>(),
+      'frames': [
+        {'i': 1, 'ms': 100},
+      ],
+    };
+    animations['nod'] = <String, Object>{
+      ...idle.cast<String, Object>(),
+      'loop': false,
+      'frames': [
+        {'i': 0, 'ms': 200},
+      ],
+    };
+    json['rotationPools'] = {
+      'thinking': {
+        'continuous': true,
+        'handoff': 'loop_boundary',
+        'avoidImmediateRepeat': true,
+        'anims': [
+          {'anim': 'idle', 'weight': 2},
+          {'anim': 'blink', 'weight': 1},
+        ],
+      },
+    };
+    json['transitions'] = {'idle->thinking': 'nod'};
+    json['sequences'] = {
+      'attention': ['nod', 'nod'],
+    };
+    await library.install(workshopZip(temp, {'pack.json': utf8.encode(jsonEncode(json)), 'idle.png': workshopPng()}));
+    final exported = await library.exportZip('user-cat', File('${temp.path}/ext.zip'));
+    final manifest = jsonDecode(utf8.decode(workshopUnzip(exported)['pack.json']!)) as Map<String, Object?>;
+    expect((manifest['rotationPools'] as Map)['thinking'], isNotNull);
+    expect(manifest['transitions'], {'idle->thinking': 'nod'});
+    expect(manifest['sequences'], {
+      'attention': ['nod', 'nod'],
+    });
+    final other = PetLibrary(() async => Directory('${temp.path}/other'));
+    await other.install(exported);
+    final pack = await other.load('user-cat');
+    final pool = pack.rotationOf('thinking')!;
+    expect(pool.anims.map((e) => e.anim), ['idle', 'blink']);
+    expect(pool.anims.map((e) => e.weight), [2, 1]);
+    expect(pool.handoff, 'loop_boundary');
+    expect(pool.avoidImmediateRepeat, isTrue);
+    expect(pack.transitionFor('idle', 'thinking'), 'nod');
+    expect(pack.sequenceOf('attention').map((a) => a.name), ['nod', 'nod']);
   });
 }

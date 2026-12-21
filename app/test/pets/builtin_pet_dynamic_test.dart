@@ -1,6 +1,5 @@
-// The V2 知川桌宠 pack: twenty state animations driven by the app's own state,
-// clicks and drags from the real gesture layer, continuous idle rotation, and
-// frame playback that obeys reduced motion, TickerMode and the app lifecycle.
+// The V3 mascot pack (24 clips): state transitions, rotation pools, the
+// success chain, drag direction, continuous idle and frame playback.
 
 import 'dart:math' as math;
 
@@ -11,6 +10,7 @@ import 'package:dsh_app/pets/pet_sheets.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/pets/pet_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/ui/pets/pet_drag_direction.dart';
 import 'package:dsh_app/ui/pets/pet_sprite.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +30,7 @@ double scaleOn(WidgetTester tester, PetPack pack, [PetSize size = PetSize.medium
 
 Rect bodyRect(WidgetTester tester, PetPack pack) {
   final s = scaleOn(tester, pack);
-  final box = pack.hitBoxFor(pack.animations['idle']!);
+  final box = pack.hitBoxFor(pack.animFor(PetStateName.idle));
   final canvas = petCanvas(tester);
   return Rect.fromLTRB(
     canvas.left + box.left * s,
@@ -46,7 +46,24 @@ void setSignals({PetFocus? focus, List<PetRun> runs = const [], List<PetPending>
       .set(PetSignals(lastInteraction: clock.now, focus: focus, runs: runs, pending: pending));
 }
 
-/// The stage with the sheets a test actually draws warmed ahead (real decode).
+/// A random source fixed to one double and one index: 0.99 never rolls a bonus
+/// and picks the last weighted candidate; 0.0 always rolls a bonus and the first.
+class FixedRandom implements math.Random {
+  FixedRandom({this.value = 0.99, this.index = 0});
+
+  final double value;
+  final int index;
+
+  @override
+  double nextDouble() => value;
+
+  @override
+  int nextInt(int max) => max <= 0 ? 0 : index % max;
+
+  @override
+  bool nextBool() => false;
+}
+
 Future<void> pumpStage(
   WidgetTester tester, {
   required PetPack pack,
@@ -55,7 +72,7 @@ Future<void> pumpStage(
   List<String> warm = const [],
 }) async {
   usePhoneView(tester);
-  await warmSheets(tester, pack, [pack.animFor(PetStateName.idle), for (final name in warm) pack.animations[name]!]);
+  await warmSheets(tester, pack, [pack.animFor(PetStateName.idle), for (final n in warm) pack.animations[n]!]);
   await tester.pumpWidget(
     testApp(
       const ChatBottomHarness(),
@@ -105,6 +122,27 @@ Future<PetSpriteState> pumpSprite(
   return tester.state<PetSpriteState>(find.byType(PetSprite));
 }
 
+/// Lets the post-frame state callback and its rebuild happen.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+  await tester.pump();
+}
+
+/// Advances the test clock and the fake-async timers together.
+Future<void> advance(WidgetTester tester, int ms) async {
+  clock.advance(Duration(milliseconds: ms));
+  await tester.pump(Duration(milliseconds: ms));
+  await tester.pump(const Duration(milliseconds: 3));
+  await tester.pump();
+}
+
+String nameOf(WidgetTester tester) => petLayer(tester).playing?.name ?? 'none';
+
+const thinkingNames = ['thinking_cheek_focus', 'thinking_look_up', 'thinking_side_glance', 'thinking_deep_pause'];
+const workingNames = ['working_tablet_type', 'working_tablet_review'];
+const idleNames = ['idle_breath_blink', 'idle_look_around', 'idle_soft_sway'];
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
@@ -116,40 +154,56 @@ void main() {
   setUpAll(() async => pack = await mascot());
   setUp(() {
     clock = TestClock();
-    PetLayer.random = math.Random(7);
+    PetLayer.random = FixedRandom();
   });
 
-  group('real state events drive the real animations', () {
-    testWidgets('idle → thinking → working → attention (success, full 1.66 s) → idle', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['thinking', 'thinking_b_deep_pause', 'working', 'working_b_inspect']);
-      expect(petLayer(tester).playing?.name, 'idle');
-      expect(pack.minDisplay['attention'], 1800);
-      expect(pack.autoReturn['attention'], 1800);
-      expect(pack.animations['success']!.durationMs, 1660);
-      expect(pack.animations['success']!.loop, isFalse);
-      expect(pack.animations['success_b_gentle_relief']!.durationMs, 1494);
+  group('state director', () {
+    testWidgets('idle -> transition -> thinking -> boundary -> transition -> working -> success chain', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      expect(nameOf(tester), 'idle_breath_blink');
+      expect(pack.animations['trans_idle_to_thinking']!.durationMs, 1232);
+      expect(pack.animations['trans_thinking_to_working']!.durationMs, 1232);
+      expect(pack.animations['trans_working_to_success']!.durationMs, 1232);
+      expect(pack.animations['success_celebrate']!.durationMs, 2075);
+      expect(pack.animations['success_small_nod']!.durationMs, 2075);
+      expect(pack.minDisplay['attention'], 8600);
+      expect(pack.autoReturn['attention'], 8600);
 
       setSignals(
         focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.thinking),
       );
-      await tester.pump();
-      await tester.pump();
-      expect(petLayer(tester).playing?.name, anyOf('thinking', 'thinking_b_deep_pause'));
+      await settle(tester);
+      expect(nameOf(tester), 'trans_idle_to_thinking');
 
+      await advance(tester, 1232);
+      expect(nameOf(tester), anyOf(thinkingNames));
+      final thinkingStarted = nameOf(tester);
+
+      // working arrives mid-loop: the thinking loop finishes at its neutral pose first.
       setSignals(
         focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.working),
       );
-      await tester.pump();
-      await tester.pump();
-      expect(petLayer(tester).playing?.name, anyOf('working', 'working_b_inspect'));
+      await settle(tester);
+      expect(nameOf(tester), thinkingStarted, reason: 'waits for the loop boundary');
+      await advance(tester, 3700);
+      expect(nameOf(tester), thinkingStarted);
+      await advance(tester, 120);
+      expect(nameOf(tester), 'trans_thinking_to_working');
 
-      // Workings hold their minDisplay (1 s) before stepping down to idle.
-      setSignals();
-      await tester.pump();
-      clock.advance(const Duration(milliseconds: 1000));
-      await tester.pump(const Duration(milliseconds: 1001));
-      await tester.pump();
-      expect(petLayer(tester).playing?.name, 'idle');
+      await advance(tester, 1232);
+      expect(nameOf(tester), anyOf(workingNames));
+    });
+
+    testWidgets('success waits for working boundary, plays the full chain, and holds 8600 ms', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      setSignals(
+        focus: const PetFocus(host: HostRef.local, sessionId: 'b', activity: PetActivity.working),
+      );
+      await settle(tester);
+      expect(nameOf(tester), anyOf(workingNames));
+      final workingStarted = nameOf(tester);
 
       container
           .read(petEventBusProvider)
@@ -159,38 +213,71 @@ void main() {
               host: HostRef.local,
               sessionId: 'a',
               key: 'turn',
-              title: '修复登录重复提交',
+              title: 'ok',
               at: clock.now,
               bubble: false,
             ),
           );
       await tester.pump();
-      // doneHold is 1.5 s before a finish celebrates.
-      clock.advance(const Duration(milliseconds: 1500));
-      await tester.pump(const Duration(milliseconds: 1501));
+      clock.advance(const Duration(milliseconds: 1400));
+      await tester.pump(const Duration(milliseconds: 1401));
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, isNot(PetStateName.attention));
+      clock.advance(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 151));
       await tester.pump();
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.attention);
-      expect(petLayer(tester).playing?.name, anyOf('success', 'success_b_gentle_relief'));
-
-      // 1.2 s in: still the finish, not cut back to idle (the old 625 ms did cut it).
-      clock.advance(const Duration(milliseconds: 1200));
-      await tester.pump(const Duration(milliseconds: 1201));
-      await tester.pump();
+      expect(nameOf(tester), workingStarted, reason: 'waits for the working loop boundary');
+      await advance(tester, 1130);
+      expect(nameOf(tester), workingStarted);
+      await advance(tester, 60);
+      expect(nameOf(tester), 'trans_working_to_success');
+      await advance(tester, 1232);
+      expect(nameOf(tester), 'success_celebrate');
+      await advance(tester, 2075);
+      expect(nameOf(tester), 'success_small_nod');
+      await advance(tester, 2075);
+      expect(nameOf(tester), 'success_small_nod');
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.attention);
-      expect(petLayer(tester).playing?.name, anyOf('success', 'success_b_gentle_relief'));
-
-      // After its 1.8 s hold the finish is over and the idle loop is back.
-      clock.advance(const Duration(milliseconds: 601));
-      await tester.pump(const Duration(milliseconds: 602));
-      await tester.pump();
-      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.idle);
-      expect(petLayer(tester).playing?.name, 'idle');
+      // attention needs 8600 ms from its entry (working set at t=0).
+      await advance(tester, 1700);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.attention);
+      await advance(tester, 400);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.working);
+      expect(nameOf(tester), anyOf(workingNames));
     });
 
-    testWidgets('a failed turn: error plays 2 s and holds its last frame until cleared', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['error', 'error_b_confused']);
-      expect(pack.animations['error']!.durationMs, 2000);
-      expect(pack.animations['error']!.loop, isFalse);
+    testWidgets('attention from idle skips the working transition and plays the chain only', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      container
+          .read(petEventBusProvider)
+          .add(
+            PetEvent(
+              kind: PetEventKind.done,
+              host: HostRef.local,
+              sessionId: 'a',
+              key: 'turn',
+              at: clock.now,
+              bubble: false,
+            ),
+          );
+      await tester.pump();
+      await advance(tester, 1500);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.attention);
+      expect(nameOf(tester), 'success_celebrate', reason: 'no trans_working_to_success from a standing pose');
+      await advance(tester, 2075);
+      expect(nameOf(tester), 'success_small_nod');
+      await advance(tester, 2075);
+      expect(nameOf(tester), 'success_small_nod');
+      await advance(tester, 3000);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.attention);
+    });
+
+    testWidgets('error plays one 2075 ms reaction, holds its last frame, and clears to idle', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      expect(pack.animations['error_oops']!.durationMs, 2075);
+      expect(pack.animations['error_oops']!.loop, isFalse);
       container
           .read(petEventBusProvider)
           .add(
@@ -199,84 +286,89 @@ void main() {
               host: HostRef.local,
               sessionId: 'a',
               key: 'turn',
-              title: '修复登录重复提交',
               at: clock.now,
               bubble: false,
             ),
           );
-      await tester.pump();
-      await tester.pump();
+      await settle(tester);
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.error);
-      final shown = petLayer(tester).playing?.name;
-      expect(shown, anyOf('error', 'error_b_confused'));
-
-      // Past the 2 s animation: the error state is still here, holding the same pose.
-      clock.advance(const Duration(milliseconds: 2200));
-      await tester.pump(const Duration(milliseconds: 2201));
-      await tester.pump();
+      final shown = nameOf(tester);
+      expect(shown, 'error_oops');
+      await advance(tester, 2200);
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.error);
-      expect(petLayer(tester).playing?.name, shown);
-
-      // The reducer's 4.8 s autoReturn clears the real error state; then idle is back.
-      clock.advance(const Duration(milliseconds: 2601));
-      await tester.pump(const Duration(milliseconds: 2602));
-      await tester.pump();
+      expect(nameOf(tester), shown, reason: 'holds the last frame until the state clears');
+      await advance(tester, 2601);
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.idle);
-      expect(petLayer(tester).playing?.name, 'idle');
+      expect(nameOf(tester), 'idle_breath_blink');
     });
 
-    testWidgets('waking plays welcome once (1.494 s) and then returns to idle', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['welcome']);
-      expect(pack.animFor(PetStateName.waking).name, 'welcome');
-      expect(pack.animations['welcome']!.loop, isFalse);
-      expect(pack.wakeDuration, 1494);
-
+    testWidgets('waking plays wake_up_stretch once (2490 ms) and returns to idle', (tester) async {
+      await pumpStage(tester, pack: pack);
+      expect(pack.animFor(PetStateName.waking).name, 'wake_up_stretch');
+      expect(pack.animations['wake_up_stretch']!.loop, isFalse);
+      expect(pack.wakeDuration, 2490);
       clock.advance(const Duration(seconds: 61));
       container.read(petMoodProvider(PetScope.global).notifier).refresh();
       await tester.pump();
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.sleeping);
-
       await tester.tapAt(bodyRect(tester, pack).center);
       container.read(petMoodProvider(PetScope.global).notifier).refresh();
-      await tester.pump();
+      await settle(tester);
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.waking);
-      expect(petLayer(tester).playing?.name, 'welcome');
-
-      clock.advance(const Duration(milliseconds: 1494));
-      container.read(petMoodProvider(PetScope.global).notifier).refresh();
-      await tester.pump();
-      await tester.pump();
+      expect(nameOf(tester), 'wake_up_stretch');
+      await advance(tester, 2490);
       expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.idle);
-      expect(petLayer(tester).playing?.name, 'idle');
+      expect(nameOf(tester), 'idle_breath_blink');
     });
 
-    testWidgets('switching every state keeps the canvas, foot line, hit box and saved place still', (tester) async {
+    testWidgets('switching states keeps canvas, foot line and saved place still', (tester) async {
       await pumpStage(tester, pack: pack, position: 0.35);
       final canvas = petCanvas(tester);
       final saved = container.read(petPrefsProvider).position;
-      final s = scaleOn(tester, pack);
       final body = bodyRect(tester, pack);
-
       setSignals(
         focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.thinking),
       );
-      await tester.pump();
-      await tester.pump();
+      await settle(tester);
       expect(petCanvas(tester), canvas);
       expect(container.read(petPrefsProvider).position, saved);
       expect(bodyRect(tester, pack), body);
-      expect(petLayer(tester).playing?.name, anyOf('thinking', 'thinking_b_deep_pause'));
-
+      expect(nameOf(tester), 'trans_idle_to_thinking');
+      await advance(tester, 1232);
+      expect(nameOf(tester), anyOf(thinkingNames));
+      expect(petCanvas(tester), canvas);
+      expect(container.read(petPrefsProvider).position, saved);
+      expect(bodyRect(tester, pack), body);
       setSignals(
         focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.working),
       );
-      await tester.pump();
-      await tester.pump();
+      await settle(tester);
+      await advance(tester, 3800);
+      await advance(tester, 1232);
+      expect(nameOf(tester), anyOf(workingNames));
       expect(petCanvas(tester), canvas);
-      expect(container.read(petPrefsProvider).position, saved);
       expect(bodyRect(tester, pack), body);
-      expect(petLayer(tester).playing?.name, anyOf('working', 'working_b_inspect'));
+    });
 
+    testWidgets('error preempts the success chain and stale chain timers never write it back', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      container
+          .read(petEventBusProvider)
+          .add(
+            PetEvent(
+              kind: PetEventKind.done,
+              host: HostRef.local,
+              sessionId: 'a',
+              key: 'turn',
+              at: clock.now,
+              bubble: false,
+            ),
+          );
+      await tester.pump();
+      await advance(tester, 1500);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.attention);
+      expect(nameOf(tester), 'success_celebrate');
       container
           .read(petEventBusProvider)
           .add(
@@ -289,103 +381,151 @@ void main() {
               bubble: false,
             ),
           );
-      await tester.pump();
-      await tester.pump();
-      expect(petCanvas(tester), canvas);
-      expect(container.read(petPrefsProvider).position, saved);
-      expect(bodyRect(tester, pack), body);
-      expect(petLayer(tester).playing?.name, anyOf('error', 'error_b_confused'));
-      expect((canvas.top + pack.baseline * s - body.bottom).abs(), lessThanOrEqualTo(0.5));
+      await settle(tester);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.error);
+      expect(nameOf(tester), 'error_oops');
+      // Past the old celebrate / nod timers: still the error, never a late success step.
+      await advance(tester, 2200);
+      expect(container.read(petScopedStateProvider(PetScope.global)).state, PetStateName.error);
+      expect(nameOf(tester), 'error_oops');
+    });
+  });
+
+  group('rotation pools', () {
+    testWidgets('thinking rotates its four poses at loop boundaries, never repeating', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = math.Random(1);
+      setSignals(
+        focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.thinking),
+      );
+      await settle(tester);
+      await advance(tester, 1232);
+      var current = nameOf(tester);
+      final seen = <String>{current};
+      expect(thinkingNames, contains(current));
+      var loops = 0;
+      while (seen.length < 4 && loops < 16) {
+        await advance(tester, 3800);
+        final next = nameOf(tester);
+        expect(next, isNot(current), reason: 'loop $loops changes the pose');
+        expect(thinkingNames, contains(next));
+        seen.add(next);
+        current = next;
+        loops++;
+      }
+      expect(loops, lessThanOrEqualTo(16));
+      expect(seen, thinkingNames.toSet(), reason: 'all four poses appear in 3+ rounds');
+    });
+
+    testWidgets('working alternates its two loops at loop boundaries', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      setSignals(
+        focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.working),
+      );
+      await settle(tester);
+      final first = nameOf(tester);
+      expect(workingNames, contains(first));
+      await advance(tester, 2730);
+      final second = nameOf(tester);
+      expect(workingNames, contains(second));
+      expect(second, isNot(first));
+      await advance(tester, 2730);
+      expect(nameOf(tester), first);
+    });
+
+    testWidgets('a one-shot confirm bonus returns to the working loop', (tester) async {
+      await pumpStage(tester, pack: pack);
+      // 0.0 always rolls the bonus and picks the first candidate.
+      PetLayer.random = FixedRandom(value: 0.0);
+      setSignals(
+        focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.working),
+      );
+      await settle(tester);
+      expect(nameOf(tester), 'working_tablet_confirm');
+      expect(pack.animations['working_tablet_confirm']!.durationMs, 2730);
+      await advance(tester, 2730);
+      expect(nameOf(tester), 'working_tablet_type', reason: 'one-shot bonus ends and the pool takes over');
+      await advance(tester, 2730);
+      expect(nameOf(tester), 'working_tablet_review');
     });
   });
 
   group('click and drag', () {
-    testWidgets('a tap plays click once and returns to idle', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['click', 'click_b_wink']);
+    testWidgets('a tap plays one click once and returns to idle', (tester) async {
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
       await tester.tapAt(bodyRect(tester, pack).center);
       await tester.pump();
-      final name = petLayer(tester).playing?.name;
-      expect(name, anyOf('click', 'click_b_wink'));
-      // One pass (18×67 = 1206 ms / 16×83 = 1328 ms), then back to the state animation.
-      await tester.pump(const Duration(milliseconds: 1400));
-      expect(petLayer(tester).playing?.name, 'idle');
+      expect(nameOf(tester), 'click_wave_hello');
+      expect(pack.animations['click_wave_hello']!.durationMs, 1743);
+      await advance(tester, 1800);
+      expect(nameOf(tester), 'idle_breath_blink');
     });
 
-    testWidgets('a drag plays drag_follow, never click, and returns to idle on release', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['drag_follow', 'click', 'click_b_wink']);
-      expect(petLayer(tester).playing?.name, 'idle');
+    testWidgets('drag right plays drag_follow_right one-shot, holds its last frame, releases to idle', (tester) async {
+      await pumpStage(tester, pack: pack);
+      final duration = pack.animations['drag_follow_right']!.durationMs;
+      expect(duration, 2158);
+      expect(pack.animations['drag_follow_right']!.loop, isFalse);
       final gesture = await tester.startGesture(bodyRect(tester, pack).center);
       await tester.pump();
-      // No click at panStart.
-      expect(petLayer(tester).playing?.name, 'idle');
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < 3; i++) {
         await gesture.moveBy(const Offset(12, 0));
         await tester.pump();
       }
-      expect(petLayer(tester).playing?.name, 'drag_follow');
+      expect(nameOf(tester), 'drag_follow_right');
+      await advance(tester, 2500);
+      expect(nameOf(tester), 'drag_follow_right', reason: 'held on the last frame while the finger stays');
       await gesture.up();
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(petLayer(tester).playing?.name, 'idle', reason: 'no click after a drag');
+      await settle(tester);
+      expect(nameOf(tester), 'idle_breath_blink');
     });
 
-    testWidgets('fast drag starts at once and holds drag_follow to the left too', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['drag_follow']);
+    testWidgets('drag left plays drag_follow_left and flips only past the hysteresis', (tester) async {
+      await pumpStage(tester, pack: pack);
       final gesture = await tester.startGesture(bodyRect(tester, pack).center);
       await tester.pump();
-      await gesture.moveBy(const Offset(-70, 0));
+      await gesture.moveBy(const Offset(-40, 0));
       await tester.pump();
-      expect(petLayer(tester).playing?.name, 'drag_follow');
+      await gesture.moveBy(const Offset(-1, 0));
+      await tester.pump();
+      expect(nameOf(tester), 'drag_follow_left');
+      // Back to +4: past zero but inside the hysteresis (8 dp), still left.
+      await gesture.moveBy(const Offset(45, 0));
+      await tester.pump();
+      expect(nameOf(tester), 'drag_follow_left');
+      await gesture.moveBy(const Offset(20, 0));
+      await tester.pump();
+      expect(nameOf(tester), 'drag_follow_right');
       await gesture.up();
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(petLayer(tester).playing?.name, 'idle');
+      await settle(tester);
+      expect(nameOf(tester), 'idle_breath_blink');
     });
 
-    testWidgets('dragging wins over thinking and working, and hands back to the state on release', (tester) async {
-      await pumpStage(
-        tester,
-        pack: pack,
-        warm: ['drag_follow', 'thinking', 'thinking_b_deep_pause', 'working', 'working_b_inspect'],
-      );
+    testWidgets('dragging wins over a new state and release resumes the latest state', (tester) async {
+      await pumpStage(tester, pack: pack);
+      final gesture = await tester.startGesture(bodyRect(tester, pack).center);
+      await tester.pump();
+      await gesture.moveBy(const Offset(36, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(1, 0));
+      await tester.pump();
+      expect(nameOf(tester), 'drag_follow_right');
       setSignals(
         focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.thinking),
       );
-      await tester.pump();
-      await tester.pump();
-      expect(petLayer(tester).playing?.name, anyOf('thinking', 'thinking_b_deep_pause'));
-
-      final gesture = await tester.startGesture(bodyRect(tester, pack).center);
-      await tester.pump();
-      for (var i = 0; i < 4; i++) {
-        await gesture.moveBy(const Offset(12, 0));
-        await tester.pump();
-      }
-      expect(petLayer(tester).playing?.name, 'drag_follow');
-
-      // The state moves to working mid-drag: the drag still holds the hand.
-      setSignals(
-        focus: const PetFocus(host: HostRef.local, sessionId: 'a', activity: PetActivity.working),
-      );
-      await tester.pump();
-      await tester.pump();
-      expect(petLayer(tester).playing?.name, 'drag_follow');
-
+      await settle(tester);
+      expect(nameOf(tester), 'drag_follow_right', reason: 'the hold outranks the state');
       await gesture.up();
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(
-        petLayer(tester).playing?.name,
-        anyOf('working', 'working_b_inspect'),
-        reason: 'release returns to the real task state',
-      );
+      await settle(tester);
+      expect(nameOf(tester), 'trans_idle_to_thinking', reason: 'resumes the state that holds now, not the drag start');
+      await advance(tester, 1232);
+      expect(nameOf(tester), anyOf(thinkingNames));
     });
 
-    testWidgets('a pointer cancel leaves drag_follow and saves nothing', (tester) async {
-      await pumpStage(tester, pack: pack, position: 0.5, warm: ['drag_follow']);
+    testWidgets('a pointer cancel leaves the drag and saves nothing', (tester) async {
+      await pumpStage(tester, pack: pack, position: 0.5);
       final before = container.read(petPrefsProvider).position;
       final gesture = await tester.startGesture(bodyRect(tester, pack).center);
       await tester.pump();
@@ -393,79 +533,73 @@ void main() {
         await gesture.moveBy(const Offset(15, 0));
         await tester.pump();
       }
-      expect(petLayer(tester).playing?.name, 'drag_follow');
+      expect(nameOf(tester), 'drag_follow_right');
       await gesture.cancel();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await settle(tester);
       expect(container.read(petPrefsProvider).position, before);
-      expect(petLayer(tester).playing?.name, 'idle');
+      expect(nameOf(tester), 'idle_breath_blink');
     });
   });
 
   group('continuous idle rotation', () {
     testWidgets('every full loop hands over to another idle, never the same twice', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['idle_b_double_blink', 'idle_c_daydream_sway']);
-      expect(petLayer(tester).playing?.name, 'idle');
-      // Still the first loop before its 4 s boundary.
-      await tester.pump(const Duration(milliseconds: 3000));
-      expect(petLayer(tester).playing?.name, 'idle');
-      await tester.pump(const Duration(milliseconds: 1100));
-      expect(petLayer(tester).playing?.name, anyOf('idle_b_double_blink', 'idle_c_daydream_sway'));
-
-      var current = petLayer(tester).playing!.name;
-      final seen = <String>['idle', current];
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      expect(nameOf(tester), 'idle_breath_blink');
+      await advance(tester, 3000);
+      expect(nameOf(tester), 'idle_breath_blink');
+      await advance(tester, 1000);
+      expect(nameOf(tester), anyOf('idle_look_around', 'idle_soft_sway'));
+      var current = nameOf(tester);
+      final seen = <String>['idle_breath_blink', current];
       final changes = <(int, String)>[];
       var elapsed = 0;
       for (var step = 1; step <= 200; step++) {
         await tester.pump(const Duration(milliseconds: 100));
         elapsed += 100;
-        final name = petLayer(tester).playing!.name;
-        if (name != current) {
-          expect(name, isNot(seen.last), reason: 'no immediate repeat at $elapsed ms');
-          changes.add((elapsed, name));
-          seen.add(name);
-          current = name;
+        final n = nameOf(tester);
+        if (n != current) {
+          expect(n, isNot(seen.last), reason: 'no immediate repeat at $elapsed ms');
+          changes.add((elapsed, n));
+          seen.add(n);
+          current = n;
         }
       }
-      expect(seen.toSet(), {'idle', 'idle_b_double_blink', 'idle_c_daydream_sway'});
+      expect(seen.toSet(), idleNames.toSet());
       expect(changes.length, greaterThanOrEqualTo(3));
-      // Every change comes after a whole loop of the previous action (4 000 / 4 400 ms).
       for (var i = 1; i < changes.length; i++) {
         final delta = changes[i].$1 - changes[i - 1].$1;
-        expect(
-          delta,
-          anyOf(inInclusiveRange(3900, 4000), inInclusiveRange(4300, 4400)),
-          reason: 'change $i at ${changes[i].$1}',
-        );
+        expect(delta, inInclusiveRange(3800, 4000), reason: 'change $i at ${changes[i].$1}');
       }
-      expect(seen.toSet(), {'idle', 'idle_b_double_blink', 'idle_c_daydream_sway'});
     });
 
     testWidgets('the rotation stops while a drag owns the pet and resumes after', (tester) async {
-      await pumpStage(tester, pack: pack, warm: ['idle_b_double_blink', 'idle_c_daydream_sway', 'drag_follow']);
-      await tester.pump(const Duration(milliseconds: 4010));
-      expect(petLayer(tester).playing?.name, anyOf('idle_b_double_blink', 'idle_c_daydream_sway'));
-
-      // Holding it pauses the idle rotation at the drag pose.
+      await pumpStage(tester, pack: pack);
+      PetLayer.random = FixedRandom();
+      await advance(tester, 3910);
+      expect(nameOf(tester), anyOf('idle_look_around', 'idle_soft_sway'));
       final gesture = await tester.startGesture(bodyRect(tester, pack).center);
       await tester.pump();
-      await gesture.moveBy(const Offset(20, 0));
+      await gesture.moveBy(const Offset(30, 0));
       await tester.pump();
-      expect(petLayer(tester).playing?.name, 'drag_follow');
+      await gesture.moveBy(const Offset(1, 0));
+      await tester.pump();
+      expect(nameOf(tester), 'drag_follow_right');
+      await advance(tester, 500);
+      expect(nameOf(tester), 'drag_follow_right');
       await gesture.up();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(petLayer(tester).playing?.name, 'idle', reason: 'restart from the neutral idle at rest');
+      await settle(tester);
+      expect(nameOf(tester), 'idle_breath_blink', reason: 'restart from the neutral idle at rest');
     });
   });
 
   group('frame playback and lifecycle', () {
-    testWidgets('idle plays 40 cells at 10 fps and loops', (tester) async {
+    testWidgets('idle plays 39 cells at 10 fps and loops', (tester) async {
       final anim = pack.animFor(PetStateName.idle);
       final sprite = await pumpSprite(tester, pack: pack, anim: anim);
-      expect(sprite.shown?.name, 'idle');
+      expect(sprite.shown?.name, 'idle_breath_blink');
       expect(sprite.frame, 0);
-      for (var i = 1; i <= 39; i++) {
+      for (var i = 1; i <= 38; i++) {
         await tester.pump(const Duration(milliseconds: 100));
         expect(sprite.frame, i);
       }
@@ -473,33 +607,33 @@ void main() {
       expect(sprite.frame, 0, reason: 'loop wraps back to the first cell');
     });
 
-    testWidgets('success plays once (1.66 s) and holds its last cell, then reports its end', (tester) async {
+    testWidgets('success_celebrate plays once (2075 ms) and holds its last cell, then reports its end', (tester) async {
       var ended = 0;
-      final anim = pack.animations['success']!;
+      final anim = pack.animations['success_celebrate']!;
       final sprite = await pumpSprite(tester, pack: pack, anim: anim, onEnd: () => ended++);
-      for (var i = 0; i < 19; i++) {
+      for (var i = 0; i < 24; i++) {
         await tester.pump(const Duration(milliseconds: 83));
       }
-      expect(sprite.frame, 19, reason: 'the last of twenty cells');
+      expect(sprite.frame, 24, reason: 'the last of twenty-five cells');
       await tester.pump(const Duration(milliseconds: 83));
-      expect(sprite.frame, 19, reason: 'a one-shot holds its last frame');
+      expect(sprite.frame, 24, reason: 'a one-shot holds its last frame');
       expect(ended, 1);
       await tester.pump(const Duration(seconds: 2));
       expect(ended, 1, reason: 'it does not restart');
     });
 
-    testWidgets('error holds its last cell for as long as it is shown', (tester) async {
+    testWidgets('error_oops holds its last cell for as long as it is shown', (tester) async {
       var ended = 0;
-      final anim = pack.animations['error']!;
+      final anim = pack.animations['error_oops']!;
       final sprite = await pumpSprite(tester, pack: pack, anim: anim, onEnd: () => ended++);
-      for (var i = 0; i < 19; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 83));
       }
-      expect(sprite.frame, 19);
-      await tester.pump(const Duration(milliseconds: 100));
+      expect(sprite.frame, 24);
+      await tester.pump(const Duration(milliseconds: 83));
       expect(ended, 1);
       await tester.pump(const Duration(seconds: 5));
-      expect(sprite.frame, 19, reason: 'still the last frame until the state changes');
+      expect(sprite.frame, 24, reason: 'still the last frame until the state changes');
       expect(ended, 1, reason: 'never replayed');
     });
 
@@ -541,6 +675,20 @@ void main() {
       final sprite = await pumpSprite(tester, pack: pack, anim: pack.animFor(PetStateName.idle), paused: true);
       await tester.pump(const Duration(seconds: 2));
       expect(sprite.frame, 0);
+    });
+  });
+
+  group('drag direction rule', () {
+    test('dead zone then hysteresis', () {
+      expect(petDragDirection(0, 0), 0);
+      expect(petDragDirection(11.9, 0), 0);
+      expect(petDragDirection(12, 0), 1);
+      expect(petDragDirection(-12, 0), -1);
+      expect(petDragDirection(5, 1), 1);
+      expect(petDragDirection(-7.9, 1), 1);
+      expect(petDragDirection(-8, 1), -1);
+      expect(petDragDirection(7.9, -1), -1);
+      expect(petDragDirection(8, -1), 1);
     });
   });
 }

@@ -194,6 +194,8 @@ internal object PetOverlay {
     private var dock = Dock.DEFAULT
     private var dimmed = false
     private var dragStart: WindowPos? = null
+    /** The side this drag has turned to (-1 left, 0 none yet, 1 right), logical px rule. */
+    private var dragDirection = 0
     /** Where the finger puts the rest frame, kept on screen as before the window grew: release and 「×」 read it. */
     private var dropAt: WindowPos? = null
     private var dragging = false
@@ -235,8 +237,29 @@ internal object PetOverlay {
 
     private val dragReactions = DragReactionSequence(
         cancelAndPublish = { cancelReaction(notify = true) },
-        startDragReaction = { react("drag", loop = true, random = false) },
+        startDragReaction = { dir -> startDragAnimation(dir) },
     )
+
+    /**
+     * The drag pose for this gesture: a pack with `dragLeft` / `dragRight` clips plays the side
+     * it is going to (nothing under the dead zone, so the pose showing at the start stays); an
+     * older pack keeps its plain `drag` pose. One-shot, holding its last frame while held.
+     */
+    private fun startDragAnimation(dir: Int) {
+        if (petView?.companionGeometry != null) return
+        val pack = loaded?.pack ?: return
+        val directed = "dragLeft" in pack.reactions || "dragRight" in pack.reactions
+        when {
+            dir < 0 -> if (!react("dragLeft", loop = false, random = false, holdLast = true)) {
+                react("drag", loop = false, random = false, holdLast = true)
+            }
+            dir > 0 -> if (!react("dragRight", loop = false, random = false, holdLast = true)) {
+                react("drag", loop = false, random = false, holdLast = true)
+            }
+            directed -> Unit
+            else -> react("drag", loop = false, random = false, holdLast = true)
+        }
+    }
 
     /** Native window lifecycle epoch; only [removeWindows] advances it (see [WindowEpoch]). */
     private val windowEpochState = WindowEpoch()
@@ -278,6 +301,9 @@ internal object PetOverlay {
     }
 
     private var stateKey: String? = null
+
+    /** The business state last shown (for the next state change's transition). */
+    private var lastDisplayState: String? = null
     private var looping = false
 
     // ---- app state ----
@@ -344,6 +370,7 @@ internal object PetOverlay {
 
     private fun resetProducer() {
         capture.invalidate()
+        lastDisplayState = null
         loadRequest++
         loadingKey = null
         pendingSettings = false
@@ -886,7 +913,27 @@ internal object PetOverlay {
             state == PetPush.SLEEPING -> pack.primary(state, 0).let { listOf(PetIdleItem(it, it.totalMs, 1)) }
             else -> null
         }
-        player.setState(pack.primary(state, p.tier), calmPool, pack.bonusOf(state, p.tier), SystemClock.uptimeMillis(), idleLoop = idleLoop)
+        // V3 presentation: a transition from the business state before this one (waiting for
+        // the running loop's neutral pose for thinking->working and working->attention/idle),
+        // the state's rotation pool, and its ordered one-shot chain.
+        val prevState = lastDisplayState
+        lastDisplayState = state
+        val transition = pack.transitionFor(prevState, state)
+        val waitBoundary = transition != null && (prevState == "thinking" || prevState == "working")
+        val rotationPool = pack.rotationOf(state)
+        val rotation = rotationPool?.let { pool -> pool.anims.map { PetIdleItem(it.anim, it.anim.totalMs, it.weight) } }
+        player.setState(
+            pack.primary(state, p.tier),
+            calmPool,
+            pack.bonusOf(state, p.tier),
+            SystemClock.uptimeMillis(),
+            idleLoop = idleLoop,
+            rotationPool = rotation,
+            rotationAvoidRepeat = rotationPool?.avoidImmediateRepeat ?: true,
+            sequence = pack.sequenceOf(state),
+            transition = transition,
+            waitBoundary = waitBoundary,
+        )
         if (looping) restartLoop() else petView?.let { drawStill() }
     }
 
@@ -894,12 +941,13 @@ internal object PetOverlay {
      * Plays [kind]'s reaction. A tap picks one at random among the pack's alternatives; the drag
      * pose stays the one first named (the window is rebuilt around it, so it must not change).
      */
-    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null) {
-        if (petView?.companionGeometry != null) return
-        val pack = loaded?.pack ?: return
-        val a = (if (random) pack.reaction(kind, Random.Default) else pack.reaction(kind)) ?: return
-        player.react(a, loop, SystemClock.uptimeMillis(), clip)
+    private fun react(kind: String, loop: Boolean, random: Boolean = true, clip: ActiveClip? = null, holdLast: Boolean = false): Boolean {
+        if (petView?.companionGeometry != null) return false
+        val pack = loaded?.pack ?: return false
+        val a = (if (random) pack.reaction(kind, Random.Default) else pack.reaction(kind)) ?: return false
+        player.react(a, loop, SystemClock.uptimeMillis(), clip, holdLast)
         restartLoop()
+        return true
     }
 
     /** Pure lifecycle validation for a pending clip request; never substitutes a newer animation. */
@@ -1327,6 +1375,7 @@ internal object PetOverlay {
             dragStart = restPos(v, p)
             dropAt = dragStart
             dragging = true
+            dragDirection = 0
             setDimmed(false)
             machine.onTouch(now())
             dismissMenu()
@@ -1353,6 +1402,17 @@ internal object PetOverlay {
             val drop = EdgeSnap.clampDrag(s.x + dx, s.y + dy, v.pixelWidth, v.pixelHeight, area)
             dropAt = drop
             updateTargetArmed(v)
+            // A pack with left / right drag clips follows this gesture's cumulative travel
+            // (dx is from where the finger went down), with the app's dead zone and hysteresis.
+            val pack = loaded?.pack
+            if (pack != null && ("dragLeft" in pack.reactions || "dragRight" in pack.reactions)) {
+                val density = app.resources.displayMetrics.density.coerceAtLeast(0.1f)
+                val nextDir = PetDragDirection.pick(dx / density.toDouble(), dragDirection)
+                if (nextDir != dragDirection) {
+                    dragDirection = nextDir
+                    dragReactions.turn(nextDir)
+                }
+            }
         }
 
         override fun onDragEnd(velocityX: Float) {

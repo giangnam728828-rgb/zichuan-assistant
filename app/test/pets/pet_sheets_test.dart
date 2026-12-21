@@ -133,23 +133,23 @@ void main() {
     });
   });
 
-  testWidgets('V2 sheets decode on demand: idle pinned plus the 3-sheet LRU evict and reload', (tester) async {
+  testWidgets('V3 sheets decode on demand: idle pinned plus the 3-sheet LRU evict and reload', (tester) async {
     await tester.runAsync(() async {
       final pack = await PetPack.load(defaultPetId);
       final sheets = PetSheets.instance;
       final idle = pack.animFor(PetStateName.idle);
       final variants = [
-        pack.animations['idle_b_double_blink']!,
-        pack.animations['idle_c_daydream_sway']!,
-        pack.animations['thinking']!,
-        pack.animations['working']!,
+        pack.animations['idle_look_around']!,
+        pack.animations['idle_soft_sway']!,
+        pack.animations['thinking_deep_pause']!,
+        pack.animations['working_tablet_review']!,
       ];
-      // The largest decoded V2 sheet (768x3840 RGBA) is 11.25 MiB; nothing
-      // decodes all twenty at once: only idle + what is asked for.
+      // The largest decoded V3 sheet (768x3328 RGBA) is 9.75 MiB; nothing
+      // decodes all twenty-four at once: only idle + what is asked for.
       expect(PetSheets.capacity, 3);
       final pinned = await sheets.load(pack, idle, rootBundle);
       expect(pinned.width, 768);
-      expect(pinned.height, 3584);
+      expect(pinned.height, 3328);
       sheets.pin(pack, idle);
       pinned.dispose();
 

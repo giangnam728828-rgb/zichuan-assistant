@@ -111,6 +111,39 @@ class PetPlayer(private val random: Random = Random.Default) {
     /** Identity of the current reaction, if Dart gave one. Tokenless reactions keep the old timing. */
     private var reactionClip: ActiveClip? = null
 
+    /** A tokenless gesture reaction (drag) holds its last frame until [endReaction]. */
+    private var reactionHoldLast = false
+
+    /** Rotation pool of the current non-calm state (thinking / working). */
+    private var rotationPool: List<PetIdleItem> = emptyList()
+    private var rotationAvoidRepeat = true
+    private var rotationAnim: PetAnimation? = null
+    private var rotationStart = 0L
+    private var rotationUntil = 0L
+    private var rotationLast: String? = null
+
+    /** Ordered one-shot chain of the current state (attention's success chain). */
+    private var sequence: List<PetAnimation> = emptyList()
+    private var sequenceIndex = 0
+    private var sequenceStart = 0L
+
+    /** One-shot bonus of a looping state: plays once, then the main loop. */
+    private var onceAnim: PetAnimation? = null
+    private var onceStart = 0L
+
+    /** The bonus the new state rolled (used when its body begins). */
+    private var stateBonus: PetBonus? = null
+
+    /** A transition waiting for the running animation's loop boundary. */
+    private var waitingAnim: PetAnimation? = null
+    private var waitingStart = 0L
+    private var waitingUntil = 0L
+    private var pendingTransition: PetAnimation? = null
+
+    /** The transition playing now. */
+    private var transitionAnim: PetAnimation? = null
+    private var transitionStart = 0L
+
     /** Set only by [frame] when the tokenized last frame was handed to the host. */
     private var reactionPending: ActiveClip? = null
 
@@ -145,28 +178,140 @@ class PetPlayer(private val random: Random = Random.Default) {
      * loop first, then another [PetIdleItem] by weight at each cycle boundary,
      * never the same twice in a row. Other states ignore it and keep [bonus].
      */
-    fun setState(primary: PetAnimation, calmPool: List<PetIdleItem>?, bonus: PetBonus?, now: Long, idleLoop: List<PetIdleItem>? = null) {
+    /**
+     * Starts a state. [calmPool] non-null makes it a calm state. [idleLoop] plays idle
+     * continuously; [rotationPool] rotates a non-calm state's loops at each loop boundary;
+     * [sequence] plays one-shot animations in order; [bonus] is its occasional alternative.
+     * [transition] plays once before the state's own body; with [waitBoundary] the animation
+     * showing now first reaches its loop boundary (its shared neutral pose).
+     */
+    fun setState(
+        primary: PetAnimation,
+        calmPool: List<PetIdleItem>?,
+        bonus: PetBonus?,
+        now: Long,
+        idleLoop: List<PetIdleItem>? = null,
+        rotationPool: List<PetIdleItem>? = null,
+        rotationAvoidRepeat: Boolean = true,
+        sequence: List<PetAnimation>? = null,
+        transition: PetAnimation? = null,
+        waitBoundary: Boolean = false,
+    ) {
+        var boundaryAt = now
+        val oldAnim = playing ?: this.primary
+        if (waitBoundary && transition != null && oldAnim != null) {
+            val total = oldAnim.totalMs.coerceAtLeast(1)
+            val elapsed = (now - playStart).coerceAtLeast(0)
+            val remaining = if (oldAnim.loop) total - elapsed % total else (total - elapsed).coerceAtLeast(0)
+            boundaryAt = now + remaining
+            waitingAnim = oldAnim
+            waitingStart = playStart
+            waitingUntil = boundaryAt
+        } else {
+            waitingAnim = null
+        }
         this.primary = primary
         calm = calmPool != null
         this.calmPool = calmPool.orEmpty()
         idleLoopPool = if (!calm && idleLoop != null && idleLoop.isNotEmpty()) idleLoop else emptyList()
-        if (calm) {
+        this.rotationPool = if (!calm && rotationPool != null && rotationPool.isNotEmpty()) rotationPool else emptyList()
+        this.rotationAvoidRepeat = rotationAvoidRepeat
+        this.sequence = if (!calm && sequence != null) sequence else emptyList()
+        stateBonus = bonus
+        pendingTransition = transition
+        transitionAnim = null
+        rotationAnim = null
+        rotationLast = null
+        onceAnim = null
+        if (waitingAnim != null) return
+        if (transition != null) {
+            pendingTransition = null
+            startTransition(transition, now)
             playing = null
-            idleLoopLast = null
-            nextPlayAt = now + rhythm.nextDelayMs()
-        } else if (idleLoopPool.isNotEmpty()) {
-            val baseMs = idleLoopPool.firstOrNull { it.anim.name == primary.name }?.ms?.takeIf { it > 0 } ?: primary.totalMs
-            playing = primary
-            playStart = now
-            playUntil = now + baseMs.coerceAtLeast(1)
-            idleLoopLast = primary.name
-        } else {
-            idleLoopLast = null
-            val b = bonus?.takeIf { it.anims.isNotEmpty() && random.nextFloat() < it.chance }
-            playing = b?.anims?.get(random.nextInt(b.anims.size)) ?: primary
             playStart = now
             playUntil = Long.MAX_VALUE
+            return
         }
+        beginBody(now)
+    }
+
+    private fun startTransition(anim: PetAnimation, at: Long) {
+        transitionAnim = anim
+        transitionStart = at
+        pendingTransition = null
+    }
+
+    /** Sets up the state's own loop / sequence / bonus / still frame from [now]. */
+    private fun beginBody(now: Long) {
+        sequenceIndex = 0
+        sequenceStart = now
+        onceAnim = null
+        idleLoopLast = null
+        playing = null
+        if (calm) {
+            playing = null
+            nextPlayAt = now + rhythm.nextDelayMs()
+            return
+        }
+        initBase(now)
+        val bonus = stateBonus
+        if (bonus != null && bonus.anims.isNotEmpty() && random.nextFloat() < bonus.chance) {
+            val chosen = bonus.anims[random.nextInt(bonus.anims.size)]
+            // Legacy looping bonus with no loop machinery keeps playing for the whole state.
+            if (chosen.loop && sequence.isEmpty() && rotationPool.isEmpty() && idleLoopPool.isEmpty()) {
+                playing = chosen
+                playStart = now
+                playUntil = Long.MAX_VALUE
+            } else {
+                onceAnim = chosen
+                onceStart = now
+            }
+        }
+    }
+
+    /** Sets up the state's own loop / sequence / still frame from [now]. */
+    private fun initBase(now: Long) {
+        val p = primary ?: return
+        when {
+            sequence.isNotEmpty() -> {
+                sequenceIndex = 0
+                sequenceStart = now
+            }
+            rotationPool.isNotEmpty() -> {
+                val first = pickRotation(null)
+                rotationAnim = first?.anim ?: p
+                rotationLast = rotationAnim?.name
+                rotationStart = now
+                rotationUntil = now + (rotationAnim?.totalMs ?: 1L).coerceAtLeast(1)
+            }
+            idleLoopPool.isNotEmpty() -> {
+                val baseMs = idleLoopPool.firstOrNull { it.anim.name == p.name }?.ms?.takeIf { it > 0 } ?: p.totalMs
+                playing = p
+                playStart = now
+                playUntil = now + baseMs.coerceAtLeast(1)
+                idleLoopLast = p.name
+            }
+            else -> {
+                playing = p
+                playStart = now
+                playUntil = Long.MAX_VALUE
+            }
+        }
+    }
+
+    /** A rotation pick by weight, never [lastName] when another exists. */
+    private fun pickRotation(lastName: String?): PetIdleItem? {
+        val pool = rotationPool
+        if (pool.isEmpty()) return null
+        val candidates = if (rotationAvoidRepeat) pool.filter { it.anim.name != lastName }.ifEmpty { pool } else pool
+        val total = candidates.sumOf { it.weight }
+        if (total <= 0) return candidates.first()
+        var r = random.nextInt(total)
+        for (item in candidates) {
+            if (r < item.weight) return item
+            r -= item.weight
+        }
+        return candidates.last()
     }
 
     /** The next continuous-idle action: by weight, never [lastName] when another exists. */
@@ -188,11 +333,12 @@ class PetPlayer(private val random: Random = Random.Default) {
      * Plays [anim] over the state. [clip] is Dart's identity for this instance: null keeps the old
      * tokenless timing, a valid identity adds the pending/confirm lifecycle for one-shots.
      */
-    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null) {
+    fun react(anim: PetAnimation, loop: Boolean, now: Long, clip: ActiveClip? = null, holdLast: Boolean = false) {
         reaction = anim
         reactionStart = now
         reactionLoops = loop
         reactionClip = clip
+        reactionHoldLast = holdLast && clip == null
         reactionPending = null
         // A tokenized reaction created while the host is still starts frozen at now so the
         // paused period before the loop resumes is not counted.
@@ -208,6 +354,7 @@ class PetPlayer(private val random: Random = Random.Default) {
         val ended = if (reaction != null) reactionClip?.let { ClipEnd(it, ClipEndReason.CANCELLED) } else null
         reaction = null
         reactionClip = null
+        reactionHoldLast = false
         reactionPending = null
         reactionStillAt = null
         reactionFrozenMs = 0
@@ -229,6 +376,7 @@ class PetPlayer(private val random: Random = Random.Default) {
         if (index != r.frames.lastIndex) return null
         reaction = null
         reactionClip = null
+        reactionHoldLast = false
         reactionPending = null
         reactionStillAt = null
         reactionFrozenMs = 0
@@ -298,10 +446,87 @@ class PetPlayer(private val random: Random = Random.Default) {
                 val end = if (reactionLoops) null else r.totalMs - e
                 return Frame(r, FrameClock.frameAt(r, e), listOfNotNull(next, end).minOrNull())
             }
+            // A gesture reaction (drag) holds its last frame until the hold ends.
+            if (reactionHoldLast && !reactionLoops && e >= r.totalMs) {
+                if (still) return Frame(r, 0, null)
+                return Frame(r, r.frames.lastIndex, null)
+            }
             reaction = null
         }
         val p = primary ?: return null
+        // Waiting for the showing animation's loop boundary before a transition plays.
+        waitingAnim?.let { a ->
+            if (now < waitingUntil) {
+                if (still) return Frame(a, 0, null)
+                val e = (now - waitingStart).coerceAtLeast(0)
+                val next = FrameClock.nextChange(a, e)
+                return Frame(a, FrameClock.frameAt(a, e), listOfNotNull(next, waitingUntil - now).minOrNull())
+            }
+            waitingAnim = null
+            val tr = pendingTransition
+            pendingTransition = null
+            if (tr != null) startTransition(tr, waitingUntil) else beginBody(waitingUntil)
+        }
+        // The transition clip playing now; its end starts the state's own body.
+        transitionAnim?.let { tr ->
+            val e = (now - transitionStart).coerceAtLeast(0)
+            if (e >= tr.totalMs) {
+                transitionAnim = null
+                beginBody(transitionStart + tr.totalMs)
+            } else {
+                if (still) return Frame(tr, 0, null)
+                val next = FrameClock.nextChange(tr, e)
+                val end = tr.totalMs - e
+                return Frame(tr, FrameClock.frameAt(tr, e), listOfNotNull(next, end).minOrNull())
+            }
+        }
         if (!calm) {
+            onceAnim?.let { a ->
+                val e = (now - onceStart).coerceAtLeast(0)
+                if (e >= a.totalMs) {
+                    onceAnim = null
+                } else {
+                    if (still) return Frame(a, 0, null)
+                    val next = FrameClock.nextChange(a, e)
+                    val end = a.totalMs - e
+                    return Frame(a, FrameClock.frameAt(a, e), listOfNotNull(next, end).minOrNull())
+                }
+            }
+            if (sequence.isNotEmpty()) {
+                if (still) return Frame(sequence.first(), 0, null)
+                var idx = sequenceIndex.coerceIn(0, sequence.lastIndex)
+                var a = sequence[idx]
+                while (true) {
+                    val e = now - sequenceStart
+                    if (e < a.totalMs) {
+                        val next = FrameClock.nextChange(a, e)
+                        val end = a.totalMs - e
+                        return Frame(a, FrameClock.frameAt(a, e), listOfNotNull(next, end).minOrNull())
+                    }
+                    if (idx >= sequence.lastIndex) return Frame(a, a.frames.lastIndex, null)
+                    sequenceStart += a.totalMs
+                    idx++
+                    sequenceIndex = idx
+                    a = sequence[idx]
+                }
+            }
+            if (rotationPool.isNotEmpty()) {
+                if (now >= rotationUntil) {
+                    val nextItem = pickRotation(rotationLast)
+                    if (nextItem != null) {
+                        rotationAnim = nextItem.anim
+                        rotationLast = nextItem.anim.name
+                        rotationStart = now
+                        rotationUntil = now + nextItem.anim.totalMs.coerceAtLeast(1)
+                    }
+                }
+                val a = rotationAnim ?: p
+                if (still) return Frame(a, 0, null)
+                val e = (now - rotationStart).coerceAtLeast(0)
+                val next = FrameClock.nextChange(a, e)
+                val end = (rotationUntil - now).takeIf { it > 0 }
+                return Frame(a, FrameClock.frameAt(a, e), listOfNotNull(next, end).minOrNull())
+            }
             if (idleLoopPool.isNotEmpty()) {
                 if (still) return Frame(p, 0, null)
                 var a = playing ?: p

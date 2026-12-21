@@ -352,5 +352,124 @@ void main() {
         throwsFormatException,
       );
     });
+
+    test('a rotation pool must name looping animations with whole positive weights', () {
+      Map<String, Object?> pool(Object? anims) => {
+        ...base(),
+        'rotationPools': {
+          'thinking': {'anims': anims},
+        },
+      };
+      expect(
+        () => PetPack.parse(
+          pool([
+            {'anim': 'nope'},
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => PetPack.parse(
+          pool([
+            {'anim': 'waking'},
+          ]),
+        ),
+        throwsFormatException,
+        reason: 'one-shot',
+      );
+      expect(
+        () => PetPack.parse(
+          pool([
+            {'anim': 'thinking', 'weight': 0},
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => PetPack.parse(
+          pool([
+            {'anim': 'thinking', 'weight': 1.5},
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(() => PetPack.parse(pool(<Object>[])), throwsFormatException);
+      expect(
+        () => PetPack.parse({
+          ...base(),
+          'rotationPools': {
+            'thinking': {
+              'handoff': 'crossfade',
+              'anims': [
+                {'anim': 'thinking'},
+              ],
+            },
+          },
+        }),
+        throwsFormatException,
+      );
+      expect(() => PetPack.parse({...base(), 'rotationPools': <Object>[]}), throwsFormatException);
+    });
+
+    test('transitions and sequences must name known states and one-shot animations', () {
+      final json = base();
+      expect(
+        () => PetPack.parse({
+          ...json,
+          'transitions': {'idle->nowhere': 'waking'},
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => PetPack.parse({
+          ...json,
+          'transitions': {'idle->thinking': 'idle'},
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => PetPack.parse({
+          ...json,
+          'transitions': {'idle->idle': 'waking'},
+        }),
+        throwsFormatException,
+      );
+      expect(() => PetPack.parse({...json, 'transitions': 'idle->thinking'}), throwsFormatException);
+      expect(
+        () => PetPack.parse({
+          ...json,
+          'sequences': {
+            'attention': ['idle'],
+          },
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => PetPack.parse({
+          ...json,
+          'sequences': {'attention': <String>[]},
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => PetPack.parse({
+          ...json,
+          'sequences': {
+            'nope': ['waking'],
+          },
+        }),
+        throwsFormatException,
+      );
+      // Valid extensions parse (the same fixture has no such fields).
+      final ok = PetPack.parse({
+        ...json,
+        'transitions': {'idle->thinking': 'waking'},
+        'sequences': {
+          'attention': ['waking'],
+        },
+      });
+      expect(ok.transitionFor('idle', 'thinking'), 'waking');
+      expect(ok.sequenceOf('attention').single.name, 'waking');
+    });
   });
 }

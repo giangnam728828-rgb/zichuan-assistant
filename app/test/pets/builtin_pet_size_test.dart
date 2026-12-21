@@ -99,7 +99,7 @@ Rect canvasRect(WidgetTester tester) => petCanvas(tester);
 /// The body's hit box on screen, as the stage computes it.
 Rect bodyRect(WidgetTester tester, PetPack pack, PetSize size, {double customHeight = 30}) {
   final s = scaleAt(tester, pack, size, customHeight: customHeight);
-  final box = pack.hitBoxFor(pack.animations['idle']!);
+  final box = pack.hitBoxFor(pack.animFor(PetStateName.idle));
   final canvas = canvasRect(tester);
   return Rect.fromLTRB(
     canvas.left + box.left * s,

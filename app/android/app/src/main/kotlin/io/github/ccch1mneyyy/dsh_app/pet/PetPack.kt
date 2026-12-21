@@ -74,6 +74,20 @@ data class PetIdleItem(val anim: PetAnimation, val ms: Long, val weight: Int)
 /** A state's occasional replacement animation (`bonus`, e.g. a pack's attention extras). */
 data class PetBonus(val anims: List<PetAnimation>, val chance: Float)
 
+/** One entry of a rotation pool: [anim] at [weight]. */
+data class PetRotationItem(val anim: PetAnimation, val weight: Int)
+
+/**
+ * A state's loop-boundary rotation (`rotationPools`): each animation plays one full loop, then
+ * the next is handed over at the shared neutral pose. Only `loop_boundary` is supported.
+ */
+data class PetRotationPool(
+    val anims: List<PetRotationItem>,
+    val continuous: Boolean,
+    val handoff: String,
+    val avoidImmediateRepeat: Boolean,
+)
+
 /**
  * A runtime pet pack (`assets/pets/<id>/pack.json`):
  * Clawd on Desk state names mapped to animations, busy tiers, reactions, timings. Parsing only;
@@ -116,6 +130,12 @@ class PetPack(
      * packs keep the calm rhythm.
      */
     val idleContinuous: Boolean = false,
+    /** `rotationPools`: state → its loop-boundary rotation pool. Empty in older packs. */
+    val rotationPools: Map<String, PetRotationPool> = emptyMap(),
+    /** `transitions`: `"from->to"` → one-shot transition animation name. */
+    val transitions: Map<String, String> = emptyMap(),
+    /** `sequences`: state → one-shot animations played in order (attention's success chain). */
+    val sequences: Map<String, List<String>> = emptyMap(),
 ) {
     /**
      * Where [anim]'s body is (logical px), the touch target: as the chat page's hitBoxFor
@@ -125,6 +145,16 @@ class PetPack(
 
     /** Old packs roam; a pack with a `visual` block stays put unless it says `roam: true`. */
     val roamEnabled: Boolean get() = visual?.roam ?: true
+
+    /** [state]'s active rotation pool, or null when it has none (or `continuous` is off). */
+    fun rotationOf(state: String): PetRotationPool? = rotationPools[state]?.takeIf { it.continuous }
+
+    /** The one-shot transition when [from] becomes [to], or null. */
+    fun transitionFor(from: String?, to: String): PetAnimation? =
+        if (from == null || from == to) null else transitions["$from->$to"]?.let { animations[it] }
+
+    /** [state]'s ordered one-shot chain, empty when it has none. */
+    fun sequenceOf(state: String): List<PetAnimation> = sequences[state].orEmpty().mapNotNull { animations[it] }
 
     /** The animation [state] plays: the first tier reached, else the state's primary. Unknown → idle's. */
     fun primary(state: String, tier: Int): PetAnimation {
@@ -170,6 +200,9 @@ class PetPack(
         reactions.values.forEach { names += it }
         if (IDLE !in skipStates) idlePool.forEach { names += it.anim.name }
         bonus.orEmpty().filterKeys { it !in skipStates }.values.forEach { b -> b.anims.forEach { names += it.name } }
+        rotationPools.filterKeys { it !in skipStates }.values.forEach { pool -> pool.anims.forEach { names += it.anim.name } }
+        transitions.values.forEach { names += it }
+        sequences.filterKeys { it !in skipStates }.values.forEach { names::addAll }
         return names
     }
 
@@ -319,6 +352,53 @@ class PetPack(
                 val anim = animations.getValue(name)
                 PetIdleItem(anim, playMs[name] ?: (2 * anim.totalMs), 1)
             }
+            if ("rotationPools" in root.keys && root["rotationPools"] !is Map<*, *>) bad("rotationPools")
+            val rotationPools = LinkedHashMap<String, PetRotationPool>()
+            (root["rotationPools"] as? Map<*, *>)?.forEach { (k, v) ->
+                val key = k as? String ?: bad("rotationPools")
+                val m = v as? Map<*, *> ?: bad("rotationPools.$key")
+                val rawItems = (m["anims"] as? List<*>)?.takeIf { it.isNotEmpty() } ?: bad("rotationPools.$key: anims")
+                val items = rawItems.map { raw ->
+                    val im = raw as? Map<*, *> ?: bad("rotationPools.$key")
+                    val anim = animations.getValue(ref(im["anim"], "rotationPools.$key"))
+                    if (!anim.loop) bad("rotationPools.$key: ${anim.name} is not a loop")
+                    val w = im["weight"]?.let { rawW ->
+                        val n = num(rawW)?.toDouble() ?: bad("rotationPools.$key: weight")
+                        if (n < 1.0 || n % 1.0 != 0.0) bad("rotationPools.$key: weight")
+                        n.toInt()
+                    } ?: 1
+                    PetRotationItem(anim, w)
+                }
+                val handoff = m["handoff"]?.let { it as? String ?: bad("rotationPools.$key: handoff") } ?: "loop_boundary"
+                if (handoff != "loop_boundary") bad("rotationPools.$key: handoff")
+                val continuous = m["continuous"]?.let {
+                    it as? Boolean ?: bad("rotationPools.$key: continuous")
+                } ?: true
+                val avoid = m["avoidImmediateRepeat"]?.let {
+                    it as? Boolean ?: bad("rotationPools.$key: avoidImmediateRepeat")
+                } ?: true
+                rotationPools[key] = PetRotationPool(items, continuous, handoff, avoid)
+            }
+            if ("transitions" in root.keys && root["transitions"] !is Map<*, *>) bad("transitions")
+            val transitions = LinkedHashMap<String, String>()
+            (root["transitions"] as? Map<*, *>)?.forEach { (k, v) ->
+                val key = k as? String ?: bad("transitions")
+                val parts = key.split("->")
+                if (parts.size != 2 || parts[0] !in STATES || parts[1] !in STATES || parts[0] == parts[1]) bad("transitions.$key")
+                val animName = ref(v, "transitions.$key")
+                if (animations.getValue(animName).loop) bad("transitions.$key is not a one-shot")
+                transitions[key] = animName
+            }
+            if ("sequences" in root.keys && root["sequences"] !is Map<*, *>) bad("sequences")
+            val sequences = LinkedHashMap<String, List<String>>()
+            (root["sequences"] as? Map<*, *>)?.forEach { (k, v) ->
+                val key = k as? String ?: bad("sequences")
+                val rawList = v as? List<*> ?: bad("sequences.$key")
+                if (key !in STATES || rawList.isEmpty()) bad("sequences.$key")
+                val names = rawList.map { ref(it, "sequences.$key") }
+                names.forEach { if (animations.getValue(it).loop) bad("sequences.$key is not a one-shot") }
+                sequences[key] = names
+            }
             val bonus = if ("bonus" in root.keys) LinkedHashMap<String, PetBonus>() else null
             (root["bonus"] as? Map<*, *>)?.forEach { (k, v) ->
                 val m = v as? Map<*, *> ?: return@forEach
@@ -351,6 +431,9 @@ class PetPack(
                 defaultHitBox = box(hits?.get("default")),
                 hitBoxByAnim = hitBoxByAnim,
                 idleContinuous = idleContinuous,
+                rotationPools = rotationPools,
+                transitions = transitions,
+                sequences = sequences,
             )
         }
 

@@ -287,7 +287,11 @@ app/assets/pets/<id>/<anim>.png     # 序列帧图，默认单行横条；帧多
   - 每段动画查到的框至少框住它 90 % 的身体。
   - 查找顺序：`byAnim` → `sleepingAnims` → `wideAnims` → `default`。
 - ★ **`idlePool`**：随机待机，是对象：
-  `idlePool.continuous: true` 时待机不做「静止等待 + 偶尔小动作」：每个循环完整播完再按权重换下一段（不连续重复上一段）；其他包保持原有省电节奏，目前仅 V2 知川桌宠使用（60/25/15）。
+  `idlePool.continuous: true` 时待机不做「静止等待 + 偶尔小动作」：每个循环完整播完再按权重换下一段（不连续重复上一段）；其他包保持原有省电节奏。V3 知川桌宠使用（40/35/25，每段 3900 ms）。
+  - `rotationPools`（V3，可选）：状态 → `{continuous, handoff:"loop_boundary", avoidImmediateRepeat, anims:[{anim, weight}]}`。非 idle 状态在每段循环完整播完后于共同中性姿势按权重换下一段，不连续重复上一段；只接受 `loop: true` 的动画与正整数权重。`continuous: false` 时不启用，退回 `states` 列表。知川桌宠：thinking 四套、working 两套。
+  - `transitions`（V3，可选）：`"from->to"` → 一次性过渡动画（必须 `loop: false`，状态名取 `states` 的词表）。`thinking->working`、`working->attention`、`working->idle` 等当前循环走到安全边界后再播过渡；`idle->thinking` 立即播。过渡 ID 不写进 `visual.clips`。
+  - `sequences`（V3，可选）：状态 → 顺序播放的一次性动画列表（attention：`success_celebrate`、`success_small_nod`），播完停在末帧；不随机跳过。
+  - `reactions.dragLeft` / `dragRight`（V3，可选）：拖动按本次手势累计水平位移选左右（死区 12 dp、回摆滞回 8 dp，两端同一规则）；旧包仍用 `drag`。拖动片段为一次性、按住时停在末帧，松手/取消回到当前业务状态。
   - `everyMs` 是插播间隔：平均 120 秒，最短 45 秒，最长 300 秒，只在空闲且可见时计时；
   - `anims` 是待机池，每项带时长和权重。
   - 基础待机循环在 `states.idle[0]`，不放进池子。

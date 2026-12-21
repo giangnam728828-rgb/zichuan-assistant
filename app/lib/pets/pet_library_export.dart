@@ -79,6 +79,23 @@ Map<String, Object?> _petExportJson(Map<String, Object?> raw) {
       'everyMs': {'mean': pack.idleEvery.mean, 'min': pack.idleEvery.min, 'max': pack.idleEvery.max},
     };
   }
+  if (pack.rotationPools.isNotEmpty) {
+    out['rotationPools'] = {
+      for (final entry in pack.rotationPools.entries)
+        entry.key: {
+          'continuous': entry.value.continuous,
+          'handoff': entry.value.handoff,
+          'avoidImmediateRepeat': entry.value.avoidImmediateRepeat,
+          'anims': [
+            for (final item in entry.value.anims) {'anim': item.anim, 'weight': item.weight},
+          ],
+        },
+    };
+  }
+  if (pack.transitions.isNotEmpty) out['transitions'] = Map<String, String>.of(pack.transitions);
+  if (pack.sequences.isNotEmpty) {
+    out['sequences'] = {for (final entry in pack.sequences.entries) entry.key: List<String>.of(entry.value)};
+  }
   if (pack.bonus.isNotEmpty) {
     out['bonus'] = {
       for (final entry in pack.bonus.entries) entry.key: {'anims': entry.value.anims, 'chance': entry.value.chance},

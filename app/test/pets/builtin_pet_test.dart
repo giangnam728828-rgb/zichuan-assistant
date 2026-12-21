@@ -51,26 +51,30 @@ void main() {
 
   group('the shipped pack', () {
     const animNames = [
-      'idle',
-      'click',
-      'drag_follow',
-      'thinking',
-      'working',
-      'success',
-      'error',
-      'acknowledge',
-      'welcome',
-      'idle_b_double_blink',
-      'idle_c_daydream_sway',
-      'click_b_wink',
-      'thinking_b_deep_pause',
-      'working_b_inspect',
-      'success_b_gentle_relief',
+      'idle_breath_blink',
+      'idle_look_around',
+      'idle_soft_sway',
+      'thinking_cheek_focus',
+      'thinking_look_up',
+      'thinking_side_glance',
+      'thinking_deep_pause',
+      'working_tablet_type',
+      'working_tablet_review',
+      'working_tablet_confirm',
+      'success_celebrate',
+      'success_small_nod',
+      'error_oops',
+      'error_confused_recover',
+      'click_wave_hello',
+      'click_wink_nod',
+      'drag_follow_left',
+      'drag_follow_right',
+      'wake_up_stretch',
       'trans_idle_to_thinking',
-      'error_b_confused',
-      'drag_follow_b_lean',
       'trans_thinking_to_working',
       'trans_working_to_success',
+      'trans_working_to_idle',
+      'acknowledge_gentle',
     ];
 
     test('loads from rootBundle with the folder name as its id', () async {
@@ -86,25 +90,28 @@ void main() {
       expect(pack.contentBox, const Rect.fromLTWH(55, 21, 146, 215));
       expect(pack.animations.keys, animNames);
       expect(pack.states, {
-        'idle': ['idle'],
-        'thinking': ['thinking', 'thinking_b_deep_pause'],
-        'working': ['working', 'working_b_inspect'],
-        'attention': ['success', 'success_b_gentle_relief'],
-        'error': ['error', 'error_b_confused'],
-        'waking': ['welcome'],
+        'idle': ['idle_breath_blink', 'idle_look_around', 'idle_soft_sway'],
+        'thinking': ['thinking_cheek_focus'],
+        'working': ['working_tablet_type'],
+        'attention': ['success_celebrate', 'success_small_nod'],
+        'error': ['error_oops', 'error_confused_recover'],
+        'waking': ['wake_up_stretch'],
       });
       // Numbered reaction keys merge into the base: a tap can play either click pose.
       expect(pack.reactions, {
-        'tapLeft': ['click', 'click_b_wink'],
-        'tapRight': ['click', 'click_b_wink'],
-        'tickle': ['click', 'click_b_wink'],
-        'drag': ['drag_follow'],
+        'tapLeft': ['click_wave_hello', 'click_wink_nod'],
+        'tapRight': ['click_wave_hello', 'click_wink_nod'],
+        'tickle': ['click_wave_hello', 'click_wink_nod'],
+        'dragLeft': ['drag_follow_left'],
+        'dragRight': ['drag_follow_right'],
+        'drag': ['drag_follow_left'],
+        'acknowledge': ['acknowledge_gentle'],
       });
-      // Continuous idle rotation, weights 60 / 25 / 15, full loops.
+      // Continuous idle rotation, weights 40 / 35 / 25, full loops.
       expect(pack.idleContinuous, isTrue);
-      expect(pack.idles.map((i) => i.anim).toList(), ['idle', 'idle_b_double_blink', 'idle_c_daydream_sway']);
-      expect(pack.idles.map((i) => i.ms).toList(), [4000, 4000, 4400]);
-      expect(pack.idles.map((i) => i.weight).toList(), [60, 25, 15]);
+      expect(pack.idles.map((i) => i.anim).toList(), ['idle_breath_blink', 'idle_look_around', 'idle_soft_sway']);
+      expect(pack.idles.map((i) => i.ms).toList(), [3900, 3900, 3900]);
+      expect(pack.idles.map((i) => i.weight).toList(), [40, 35, 25]);
       // The built-in pack has no dir: its sheets come from the bundle.
       expect(pack.dir, isNull);
     });
@@ -124,49 +131,53 @@ void main() {
       expect(standing.hitBox, const Rect.fromLTWH(58, 21, 140, 215));
       final breath = visual.clips[PetOverlayClip.idleBreath];
       expect(breath, isNotNull);
-      expect(breath!.anim, 'idle');
+      expect(breath!.anim, 'idle_breath_blink');
       expect(breath.layout, PetLayoutId.standing);
       expect(breath.overlay, isFalse);
       expect(visual.usable, isTrue);
-      expect(visual.clips[PetOverlayClip.tap]?.anim, 'click');
+      expect(visual.clips[PetOverlayClip.tap]?.anim, 'click_wave_hello');
       expect(visual.clips[PetOverlayClip.tap]?.loop, isFalse);
-      expect(visual.clips[PetOverlayClip.successEntry]?.anim, 'success');
+      expect(visual.clips[PetOverlayClip.successEntry]?.anim, 'success_celebrate');
       expect(visual.clips[PetOverlayClip.successEntry]?.loop, isFalse);
-      expect(visual.clips[PetOverlayClip.errorEntry]?.anim, 'error');
+      expect(visual.clips[PetOverlayClip.errorEntry]?.anim, 'error_oops');
       expect(visual.clips[PetOverlayClip.errorEntry]?.loop, isFalse);
       expect(visual.states.length, greaterThanOrEqualTo(4));
-      // Real frames: a 40-frame idle on a 3-column sheet (14 rows).
-      expect(pack.animations['idle']!.frames, hasLength(40));
-      expect(pack.animations['idle']!.cols, 3);
-      expect((pack.animations['idle']!.frames.length + 2) ~/ 3, 14);
+      // Real frames: a 39-frame idle on a 3-column sheet (13 rows).
+      expect(pack.animations['idle_breath_blink']!.frames, hasLength(39));
+      expect(pack.animations['idle_breath_blink']!.cols, 3);
+      expect((pack.animations['idle_breath_blink']!.frames.length + 2) ~/ 3, 13);
       expect(visual.roam, isFalse);
       expect(pack.roamEnabled, isFalse);
     });
 
-    test('all twenty animations match the V2 manifest: frames, grid, ms, loop policy', () async {
+    test('all twenty-four animations match the V3 manifest: frames, grid, ms, loop policy', () async {
       final pack = await builtIn();
-      // name → (frames, frame ms, loop), from V2 asset_manifest.json.
+      // name → (frames, frame ms, loop), from V3 asset_manifest.json.
       const expected = {
-        'idle': (40, 100, true),
-        'click': (18, 67, false),
-        'drag_follow': (16, 83, true),
-        'thinking': (32, 100, true),
-        'working': (24, 100, true),
-        'success': (20, 83, false),
-        'error': (20, 100, false),
-        'acknowledge': (14, 83, false),
-        'welcome': (18, 83, false),
-        'idle_b_double_blink': (40, 100, true),
-        'idle_c_daydream_sway': (44, 100, true),
-        'click_b_wink': (16, 83, false),
-        'thinking_b_deep_pause': (32, 100, true),
-        'working_b_inspect': (28, 100, true),
-        'success_b_gentle_relief': (18, 83, false),
-        'trans_idle_to_thinking': (10, 83, false),
-        'error_b_confused': (20, 100, false),
-        'drag_follow_b_lean': (16, 83, true),
-        'trans_thinking_to_working': (10, 83, false),
-        'trans_working_to_success': (10, 83, false),
+        'idle_breath_blink': (39, 100, true),
+        'idle_look_around': (39, 100, true),
+        'idle_soft_sway': (39, 100, true),
+        'thinking_cheek_focus': (38, 100, true),
+        'thinking_look_up': (38, 100, true),
+        'thinking_side_glance': (38, 100, true),
+        'thinking_deep_pause': (38, 100, true),
+        'working_tablet_type': (30, 91, true),
+        'working_tablet_review': (30, 91, true),
+        'working_tablet_confirm': (30, 91, false),
+        'success_celebrate': (25, 83, false),
+        'success_small_nod': (25, 83, false),
+        'error_oops': (25, 83, false),
+        'error_confused_recover': (25, 83, false),
+        'click_wave_hello': (21, 83, false),
+        'click_wink_nod': (21, 83, false),
+        'drag_follow_left': (26, 83, false),
+        'drag_follow_right': (26, 83, false),
+        'wake_up_stretch': (30, 83, false),
+        'trans_idle_to_thinking': (16, 77, false),
+        'trans_thinking_to_working': (16, 77, false),
+        'trans_working_to_success': (16, 77, false),
+        'trans_working_to_idle': (16, 77, false),
+        'acknowledge_gentle': (22, 77, false),
       };
       expect(pack.animations.keys.toSet(), expected.keys.toSet());
       for (final MapEntry(key: name, value: (count, ms, loop)) in expected.entries) {
@@ -183,9 +194,28 @@ void main() {
         expect(anim.durationMs, count * ms, reason: name);
         expect((anim.frames.length + 2) ~/ 3, (count + 2) ~/ 3, reason: name);
       }
+      expect([for (final a in pack.animations.values) a.frames.length].fold<int>(0, (s, n) => s + n), 669);
       expect(pack.tiers, isEmpty);
-      expect(pack.bonus, isEmpty);
       expect(pack.roamAnim, isNull);
+      expect(pack.rotationPools.keys, ['thinking', 'working']);
+      expect(pack.rotationPools['thinking']!.anims.map((e) => e.anim), [
+        'thinking_cheek_focus',
+        'thinking_look_up',
+        'thinking_side_glance',
+        'thinking_deep_pause',
+      ]);
+      expect(pack.rotationPools['working']!.anims.map((e) => e.anim), ['working_tablet_type', 'working_tablet_review']);
+      expect(pack.transitions, {
+        'idle->thinking': 'trans_idle_to_thinking',
+        'thinking->working': 'trans_thinking_to_working',
+        'working->attention': 'trans_working_to_success',
+        'working->idle': 'trans_working_to_idle',
+      });
+      expect(pack.sequences, {
+        'attention': ['success_celebrate', 'success_small_nod'],
+      });
+      expect(pack.bonus['working']!.anims, ['working_tablet_confirm']);
+      expect(pack.bonus['error']!.anims, ['error_confused_recover']);
     });
 
     test('pack.json on disk is the one that loads, and it sits where pubspec declares it', () {
@@ -234,7 +264,7 @@ void main() {
       final rows = (anim.frames.map((f) => f.i).reduce((a, b) => a > b ? a : b) ~/ anim.cols) + 1;
       expect(image.width, anim.frameWidth * anim.cols);
       expect(image.height, anim.frameHeight * rows);
-      expect(image.height, 3584);
+      expect(image.height, 3328);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       expect(bytes!.lengthInBytes, anim.frameWidth * anim.cols * anim.frameHeight * rows * 4);
       expect(bytes.getUint8(3), 0, reason: 'top-left alpha of cell 0 is 0');
@@ -244,12 +274,12 @@ void main() {
     test('the mapped states play their own animations, and the rest fall back to idle', () async {
       final pack = await builtIn();
       final idle = pack.animFor(PetStateName.idle);
-      expect(idle.name, 'idle');
-      expect(pack.animFor(PetStateName.thinking).name, 'thinking');
-      expect(pack.animFor(PetStateName.working).name, 'working');
-      expect(pack.animFor(PetStateName.error).name, 'error');
-      expect(pack.animFor(PetStateName.attention).name, 'success');
-      expect(pack.animFor(PetStateName.waking).name, 'welcome');
+      expect(idle.name, 'idle_breath_blink');
+      expect(pack.animFor(PetStateName.thinking).name, 'thinking_cheek_focus');
+      expect(pack.animFor(PetStateName.working).name, 'working_tablet_type');
+      expect(pack.animFor(PetStateName.error).name, 'error_oops');
+      expect(pack.animFor(PetStateName.attention).name, 'success_celebrate');
+      expect(pack.animFor(PetStateName.waking).name, 'wake_up_stretch');
       for (final state in [
         PetStateName.notification,
         PetStateName.juggling,
@@ -259,58 +289,79 @@ void main() {
       ]) {
         expect(pack.animFor(state), same(idle), reason: state.name);
       }
-      // Variants: one pass of the alternative at a third, over the primary.
-      expect(pack.variants(PetStateName.thinking).map((a) => a.name), ['thinking_b_deep_pause']);
-      expect(pack.variants(PetStateName.working).map((a) => a.name), ['working_b_inspect']);
-      expect(pack.variants(PetStateName.attention).map((a) => a.name), ['success_b_gentle_relief']);
-      expect(pack.variants(PetStateName.error).map((a) => a.name), ['error_b_confused']);
-      expect(pack.bonusOf(PetStateName.thinking)!.chance, closeTo(1 / 3, 1e-9));
+      // Variants and pools.
+      expect(pack.variants(PetStateName.thinking), isEmpty);
+      expect(pack.variants(PetStateName.working), isEmpty);
+      expect(pack.variants(PetStateName.attention).map((a) => a.name), ['success_small_nod']);
+      expect(pack.variants(PetStateName.error).map((a) => a.name), ['error_confused_recover']);
+      expect(pack.bonusOf(PetStateName.working)!.anims, ['working_tablet_confirm']);
+      expect(pack.bonusOf(PetStateName.error)!.chance, 0.5);
+      expect(pack.rotationOf('thinking')!.anims, hasLength(4));
+      expect(pack.rotationOf('working')!.anims, hasLength(2));
+      expect(pack.rotationOf('idle'), isNull);
+      expect(pack.sequenceOf('attention').map((a) => a.name), ['success_celebrate', 'success_small_nod']);
+      expect(pack.transitionFor('idle', 'thinking'), 'trans_idle_to_thinking');
+      expect(pack.transitionFor('thinking', 'working'), 'trans_thinking_to_working');
+      expect(pack.transitionFor('working', 'attention'), 'trans_working_to_success');
+      expect(pack.transitionFor('working', 'idle'), 'trans_working_to_idle');
+      expect(pack.transitionFor('idle', 'idle'), isNull);
+      expect(pack.transitionFor('error', 'attention'), isNull);
       for (final state in PetStateName.values) {
         expect(pack.animFor(state, tier: 3), same(pack.animFor(state)), reason: '${state.name} tier 3');
       }
-      expect(pack.reaction('tapLeft')?.name, 'click');
-      expect(pack.reaction('tapRight')?.name, 'click');
-      expect(pack.reaction('tickle')?.name, 'click');
-      expect(pack.reaction('drag')?.name, 'drag_follow');
+      expect(pack.reaction('tapLeft')?.name, 'click_wave_hello');
+      expect(pack.reaction('tapRight')?.name, 'click_wave_hello');
+      expect(pack.reaction('tickle')?.name, 'click_wave_hello');
+      expect(pack.reaction('drag')?.name, 'drag_follow_left');
+      expect(pack.reaction('dragLeft')?.name, 'drag_follow_left');
+      expect(pack.reaction('dragRight')?.name, 'drag_follow_right');
+      expect(pack.reaction('acknowledge')?.name, 'acknowledge_gentle');
       expect(pack.reaction('annoyed'), isNull);
       expect(pack.roam, same(idle));
-      // Only the mapped animations draw; acknowledge, transitions and drag_follow_b_lean stay inactive.
+      // Every V3 animation has a live use: states, reactions, pools, transitions, sequences, bonus.
       final used = {
         ...pack.states.values.expand((v) => v),
         ...pack.reactions.values.expand((v) => v),
         ...pack.idles.map((i) => i.anim),
+        ...pack.rotationPools.values.expand((p) => p.anims.map((e) => e.anim)),
+        ...pack.transitions.values,
+        ...pack.sequences.values.expand((v) => v),
+        ...pack.bonus.values.expand((b) => b.anims),
       };
       expect(used, {
-        'idle',
-        'idle_b_double_blink',
-        'idle_c_daydream_sway',
-        'thinking',
-        'thinking_b_deep_pause',
-        'working',
-        'working_b_inspect',
-        'error',
-        'error_b_confused',
-        'success',
-        'success_b_gentle_relief',
-        'welcome',
-        'click',
-        'click_b_wink',
-        'drag_follow',
-      });
-      for (final inactive in [
-        'acknowledge',
+        'idle_breath_blink',
+        'idle_look_around',
+        'idle_soft_sway',
+        'thinking_cheek_focus',
+        'thinking_look_up',
+        'thinking_side_glance',
+        'thinking_deep_pause',
+        'working_tablet_type',
+        'working_tablet_review',
+        'working_tablet_confirm',
+        'success_celebrate',
+        'success_small_nod',
+        'error_oops',
+        'error_confused_recover',
+        'click_wave_hello',
+        'click_wink_nod',
+        'drag_follow_left',
+        'drag_follow_right',
+        'wake_up_stretch',
         'trans_idle_to_thinking',
         'trans_thinking_to_working',
         'trans_working_to_success',
-        'drag_follow_b_lean',
-      ]) {
-        expect(used, isNot(contains(inactive)), reason: inactive);
-      }
-      // Wake length comes from the welcome animation: 18 × 83 ms = 1494 ms.
-      expect(pack.wakeDuration, 1494);
-      // Success is held long enough to finish (1.66 s); error keeps its 4.8 s default.
-      expect(pack.minDisplay['attention'], 1800);
-      expect(pack.autoReturn['attention'], 1800);
+        'trans_working_to_idle',
+        'acknowledge_gentle',
+      });
+      // acknowledge_gentle is a callable reaction only: no business event matches it yet.
+      expect(pack.reactions.keys, contains('acknowledge'));
+      // Wake length comes from wake_up_stretch: 30 × 83 ms = 2490 ms.
+      expect(pack.wakeDuration, 2490);
+      // Success chain (1232 + 2075 + 2075 = 5382 ms) behind a boundary wait of up to one working loop
+      // (2730 ms) needs 8112 ms worst case: 8600 ms (>= the 5800 floor).
+      expect(pack.minDisplay['attention'], 8600);
+      expect(pack.autoReturn['attention'], 8600);
       expect(pack.minDisplay['error'], isNull);
       expect(pack.autoReturn['error'], isNull);
     });

@@ -405,4 +405,61 @@ class PetPackTest {
             }
         }
     }
+
+    private fun extended(extra: String): PetPack {
+        val body = json.trimEnd().removeSuffix("}")
+        return PetPack.parse("$body, $extra }")
+    }
+
+    @Test fun v3ExtensionsParseAndLookUp() {
+        val p = extended(
+            """"rotationPools": {"working": {"continuous": true, "handoff": "loop_boundary", "avoidImmediateRepeat": true,
+                "anims": [{"anim": "typing", "weight": 2}, {"anim": "music", "weight": 1}]},
+                "juggling": {"continuous": false, "anims": [{"anim": "music"}]}},
+               "transitions": {"idle->working": "waking"},
+               "sequences": {"attention": ["waking", "waking"]}""",
+        )
+        val pool = p.rotationOf("working")!!
+        assertEquals(listOf("typing", "music"), pool.anims.map { it.anim.name })
+        assertEquals(listOf(2, 1), pool.anims.map { it.weight })
+        assertTrue(pool.avoidImmediateRepeat)
+        assertEquals("loop_boundary", pool.handoff)
+        assertNull("continuous: false keeps the legacy state list", p.rotationOf("juggling"))
+        assertEquals("waking", p.transitionFor("idle", "working")?.name)
+        assertNull(p.transitionFor(null, "working"))
+        assertNull(p.transitionFor("working", "working"))
+        assertNull(p.transitionFor("working", "idle"))
+        assertEquals(listOf("waking", "waking"), p.sequenceOf("attention").map { it.name })
+        // An old pack has none of them.
+        val old = PetPack.parse(json)
+        assertTrue(old.rotationPools.isEmpty())
+        assertTrue(old.transitions.isEmpty())
+        assertTrue(old.sequences.isEmpty())
+    }
+
+    @Test fun brokenV3ExtensionsAreRejected() {
+        val bads = listOf(
+            """"rotationPools": {"working": {"anims": [{"anim": "nope"}]}}""",
+            """"rotationPools": {"working": {"anims": [{"anim": "waking"}]}}""",
+            """"rotationPools": {"working": {"anims": [{"anim": "typing", "weight": 0}]}}""",
+            """"rotationPools": {"working": {"anims": [{"anim": "typing", "weight": 1.5}]}}""",
+            """"rotationPools": {"working": {"anims": []}}""",
+            """"rotationPools": {"working": {"handoff": "crossfade", "anims": [{"anim": "typing"}]}}""",
+            """"rotationPools": []""",
+            """"transitions": {"idle->nowhere": "waking"}""",
+            """"transitions": {"idle->working": "idle"}""",
+            """"transitions": {"idle->idle": "waking"}""",
+            """"transitions": "idle->working"""",
+            """"sequences": {"attention": ["idle"]}""",
+            """"sequences": {"attention": []}""",
+            """"sequences": {"nope": ["waking"]}""",
+        )
+        for (bad in bads) {
+            try {
+                extended(bad)
+                fail("accepted: $bad")
+            } catch (_: PetPackException) {
+            }
+        }
+    }
 }

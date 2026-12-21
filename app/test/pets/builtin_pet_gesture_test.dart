@@ -128,7 +128,7 @@ double scaleOn(WidgetTester tester, PetPack pack, [PetSize size = PetSize.medium
 /// The body's hit box on screen.
 Rect bodyRect(WidgetTester tester, PetPack pack) {
   final s = scaleOn(tester, pack);
-  final box = pack.hitBoxFor(pack.animations['idle']!);
+  final box = pack.hitBoxFor(pack.animFor(PetStateName.idle));
   final canvas = petCanvas(tester);
   return Rect.fromLTRB(
     canvas.left + box.left * s,
@@ -181,13 +181,13 @@ void main() {
       expect(pack.visual!.schemaVersion, 1);
       expect(pack.visual!.defaultLayout.name, 'standing');
       expect(pack.visual!.layouts.keys.map((e) => e.name), contains('standing'));
-      expect(pack.visual!.clips[PetOverlayClip.idleBreath]?.anim, 'idle');
+      expect(pack.visual!.clips[PetOverlayClip.idleBreath]?.anim, 'idle_breath_blink');
       expect(pack.visual!.clips[PetOverlayClip.idleBreath]?.layout?.name, 'standing');
       expect(pack.visual!.roam, isFalse);
       expect(pack.roamEnabled, isFalse);
       // Real frames: the V2 idle's forty cells.
-      expect(pack.animations['idle']!.frames, hasLength(40));
-      expect(pack.states['idle'], ['idle']);
+      expect(pack.animations['idle_breath_blink']!.frames, hasLength(39));
+      expect(pack.states['idle'], ['idle_breath_blink', 'idle_look_around', 'idle_soft_sway']);
     });
 
     test('an old pack still roams', () {

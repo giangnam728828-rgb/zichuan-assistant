@@ -446,6 +446,7 @@ void main() {
       await tester.tapAt(hitBox(tester, deepy, 'sleeping').center);
       container.read(petMoodProvider(PetScope.global).notifier).refresh();
       await tester.pump();
+      await tester.pump();
       expect(petLayer(tester).playing!.name, 'waking', reason: 'a tap only wakes it');
     });
 

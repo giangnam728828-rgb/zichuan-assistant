@@ -112,11 +112,13 @@ class BuiltInMascotTest {
     }
 
     private val animNames = listOf(
-        "idle", "click", "drag_follow", "thinking", "working", "success", "error",
-        "acknowledge", "welcome", "idle_b_double_blink", "idle_c_daydream_sway",
-        "click_b_wink", "thinking_b_deep_pause", "working_b_inspect", "success_b_gentle_relief",
-        "trans_idle_to_thinking", "error_b_confused", "drag_follow_b_lean",
-        "trans_thinking_to_working", "trans_working_to_success",
+        "idle_breath_blink", "idle_look_around", "idle_soft_sway",
+        "thinking_cheek_focus", "thinking_look_up", "thinking_side_glance", "thinking_deep_pause",
+        "working_tablet_type", "working_tablet_review", "working_tablet_confirm",
+        "success_celebrate", "success_small_nod", "error_oops", "error_confused_recover",
+        "click_wave_hello", "click_wink_nod", "drag_follow_left", "drag_follow_right",
+        "wake_up_stretch", "trans_idle_to_thinking", "trans_thinking_to_working",
+        "trans_working_to_success", "trans_working_to_idle", "acknowledge_gentle",
     )
 
     @Test fun parsesTheShippedManifest() {
@@ -134,30 +136,35 @@ class BuiltInMascotTest {
         assertEquals(animNames, pack.animations.keys.toList())
         assertEquals(
             mapOf(
-                "idle" to listOf("idle"),
-                "thinking" to listOf("thinking", "thinking_b_deep_pause"),
-                "working" to listOf("working", "working_b_inspect"),
-                "attention" to listOf("success", "success_b_gentle_relief"),
-                "error" to listOf("error", "error_b_confused"),
-                "waking" to listOf("welcome"),
+                "idle" to listOf("idle_breath_blink", "idle_look_around", "idle_soft_sway"),
+                "thinking" to listOf("thinking_cheek_focus"),
+                "working" to listOf("working_tablet_type"),
+                "attention" to listOf("success_celebrate", "success_small_nod"),
+                "error" to listOf("error_oops", "error_confused_recover"),
+                "waking" to listOf("wake_up_stretch"),
             ),
             pack.states,
         )
         assertEquals(
             mapOf(
-                "tapLeft" to listOf("click", "click_b_wink"),
-                "tapRight" to listOf("click", "click_b_wink"),
-                "tickle" to listOf("click", "click_b_wink"),
-                "drag" to listOf("drag_follow"),
+                "tapLeft" to listOf("click_wave_hello", "click_wink_nod"),
+                "tapRight" to listOf("click_wave_hello", "click_wink_nod"),
+                "tickle" to listOf("click_wave_hello", "click_wink_nod"),
+                "dragLeft" to listOf("drag_follow_left"),
+                "dragRight" to listOf("drag_follow_right"),
+                "drag" to listOf("drag_follow_left"),
+                "acknowledge" to listOf("acknowledge_gentle"),
             ),
             pack.reactions,
         )
         assertTrue(pack.tiers.isEmpty())
-        assertTrue(pack.bonus == null)
+        assertEquals(listOf("working_tablet_confirm"), pack.bonusOf("working", 0)!!.anims.map { it.name })
+        assertEquals(0.34f, pack.bonusOf("working", 0)!!.chance, 1e-6f)
+        assertEquals(listOf("error_confused_recover"), pack.bonusOf("error", 0)!!.anims.map { it.name })
         assertTrue(pack.idleContinuous)
-        assertEquals(listOf("idle", "idle_b_double_blink", "idle_c_daydream_sway"), pack.idlePool.map { it.anim.name })
-        assertEquals(listOf(4000L, 4000L, 4400L), pack.idlePool.map { it.ms })
-        assertEquals(listOf(60, 25, 15), pack.idlePool.map { it.weight })
+        assertEquals(listOf("idle_breath_blink", "idle_look_around", "idle_soft_sway"), pack.idlePool.map { it.anim.name })
+        assertEquals(listOf(3900L, 3900L, 3900L), pack.idlePool.map { it.ms })
+        assertEquals(listOf(40, 35, 25), pack.idlePool.map { it.weight })
         val visual = pack.visual
         assertNotNull("visual block was read", visual)
         assertEquals(1, visual!!.schemaVersion)
@@ -171,42 +178,60 @@ class BuiltInMascotTest {
         assertEquals(236.0, standing.baseline, 0.001)
         val breath = visual.clips[PetVisual.IDLE_BREATH]
         assertNotNull("idleBreath clip", breath)
-        assertEquals("idle", breath!!.anim)
+        assertEquals("idle_breath_blink", breath!!.anim)
         assertEquals(PetLayoutId.STANDING, breath.layout)
         assertFalse(breath.overlay)
-        assertEquals("click", visual.clips["tap"]?.anim)
+        assertEquals("click_wave_hello", visual.clips["tap"]?.anim)
         assertFalse(visual.clips["tap"]!!.loop)
-        assertEquals("success", visual.clips["successEntry"]?.anim)
+        assertEquals("success_celebrate", visual.clips["successEntry"]?.anim)
         assertFalse(visual.clips["successEntry"]!!.loop)
-        assertEquals("error", visual.clips["errorEntry"]?.anim)
+        assertEquals("error_oops", visual.clips["errorEntry"]?.anim)
         assertFalse(visual.clips["errorEntry"]!!.loop)
+        assertTrue(visual.clips.values.none { it.anim.startsWith("trans_") })
         assertFalse(visual.roam)
         assertFalse(pack.roamEnabled)
+        // V3 extensions: rotation pools, transitions and the success chain.
+        assertEquals(
+            listOf("thinking_cheek_focus", "thinking_look_up", "thinking_side_glance", "thinking_deep_pause"),
+            pack.rotationOf("thinking")!!.anims.map { it.anim.name },
+        )
+        assertEquals(listOf("working_tablet_type", "working_tablet_review"), pack.rotationOf("working")!!.anims.map { it.anim.name })
+        assertEquals("trans_idle_to_thinking", pack.transitionFor("idle", "thinking")?.name)
+        assertEquals("trans_thinking_to_working", pack.transitionFor("thinking", "working")?.name)
+        assertEquals("trans_working_to_success", pack.transitionFor("working", "attention")?.name)
+        assertEquals("trans_working_to_idle", pack.transitionFor("working", "idle")?.name)
+        assertNull(pack.transitionFor("idle", "idle"))
+        assertEquals(listOf("success_celebrate", "success_small_nod"), pack.sequenceOf("attention").map { it.name })
+        assertEquals(669, pack.animations.values.sumOf { it.frames.size })
     }
 
     @Test fun eachAnimationIsItsManifestFrameGrid() {
         // name -> (frames, cell ms, loop)
         val expected = mapOf(
-            "idle" to Triple(40, 100, true),
-            "click" to Triple(18, 67, false),
-            "drag_follow" to Triple(16, 83, true),
-            "thinking" to Triple(32, 100, true),
-            "working" to Triple(24, 100, true),
-            "success" to Triple(20, 83, false),
-            "error" to Triple(20, 100, false),
-            "acknowledge" to Triple(14, 83, false),
-            "welcome" to Triple(18, 83, false),
-            "idle_b_double_blink" to Triple(40, 100, true),
-            "idle_c_daydream_sway" to Triple(44, 100, true),
-            "click_b_wink" to Triple(16, 83, false),
-            "thinking_b_deep_pause" to Triple(32, 100, true),
-            "working_b_inspect" to Triple(28, 100, true),
-            "success_b_gentle_relief" to Triple(18, 83, false),
-            "trans_idle_to_thinking" to Triple(10, 83, false),
-            "error_b_confused" to Triple(20, 100, false),
-            "drag_follow_b_lean" to Triple(16, 83, true),
-            "trans_thinking_to_working" to Triple(10, 83, false),
-            "trans_working_to_success" to Triple(10, 83, false),
+            "idle_breath_blink" to Triple(39, 100, true),
+            "idle_look_around" to Triple(39, 100, true),
+            "idle_soft_sway" to Triple(39, 100, true),
+            "thinking_cheek_focus" to Triple(38, 100, true),
+            "thinking_look_up" to Triple(38, 100, true),
+            "thinking_side_glance" to Triple(38, 100, true),
+            "thinking_deep_pause" to Triple(38, 100, true),
+            "working_tablet_type" to Triple(30, 91, true),
+            "working_tablet_review" to Triple(30, 91, true),
+            "working_tablet_confirm" to Triple(30, 91, false),
+            "success_celebrate" to Triple(25, 83, false),
+            "success_small_nod" to Triple(25, 83, false),
+            "error_oops" to Triple(25, 83, false),
+            "error_confused_recover" to Triple(25, 83, false),
+            "click_wave_hello" to Triple(21, 83, false),
+            "click_wink_nod" to Triple(21, 83, false),
+            "drag_follow_left" to Triple(26, 83, false),
+            "drag_follow_right" to Triple(26, 83, false),
+            "wake_up_stretch" to Triple(30, 83, false),
+            "trans_idle_to_thinking" to Triple(16, 77, false),
+            "trans_thinking_to_working" to Triple(16, 77, false),
+            "trans_working_to_success" to Triple(16, 77, false),
+            "trans_working_to_idle" to Triple(16, 77, false),
+            "acknowledge_gentle" to Triple(22, 77, false),
         )
         assertEquals(expected.keys, pack.animations.keys)
         for ((name, spec) in expected) {
@@ -230,52 +255,43 @@ class BuiltInMascotTest {
     }
 
     @Test fun mappedStatesPlayTheirOwnAnimationsAndTheRestFallBackToIdle() {
-        val idle = pack.animations.getValue("idle")
-        assertEquals("thinking", pack.primary("thinking", 0).name)
-        assertEquals("working", pack.primary("working", 0).name)
-        assertEquals("error", pack.primary("error", 0).name)
-        assertEquals("success", pack.primary("attention", 0).name)
-        assertEquals("welcome", pack.primary("waking", 0).name)
-        for (state in listOf("idle", "notification", "juggling", "sweeping", "carrying", "sleeping", "roam")) {
+        val idle = pack.animations.getValue("idle_breath_blink")
+        assertEquals("thinking_cheek_focus", pack.primary("thinking", 0).name)
+        assertEquals("working_tablet_type", pack.primary("working", 0).name)
+        assertEquals("error_oops", pack.primary("error", 0).name)
+        assertEquals("success_celebrate", pack.primary("attention", 0).name)
+        assertEquals("wake_up_stretch", pack.primary("waking", 0).name)
+        for (state in listOf("notification", "juggling", "sweeping", "carrying", "sleeping", "roam")) {
             assertEquals(state, idle, pack.primary(state, 0))
             assertEquals(state, idle, pack.primary(state, 3))
         }
         assertNull(pack.bonusOf("idle", 0))
-        val thinkBonus = pack.bonusOf("thinking", 0)
-        assertNotNull(thinkBonus)
-        assertEquals(listOf("thinking_b_deep_pause"), thinkBonus!!.anims.map { it.name })
-        assertEquals(1f / 3, thinkBonus.chance, 1e-6f)
-        assertNull(pack.bonusOf("working", 0)?.takeIf { it.anims.isEmpty() })
-        assertEquals(listOf("working_b_inspect"), pack.bonusOf("working", 0)!!.anims.map { it.name })
-        assertEquals(listOf("success_b_gentle_relief"), pack.bonusOf("attention", 0)!!.anims.map { it.name })
-        assertEquals(listOf("error_b_confused"), pack.bonusOf("error", 0)!!.anims.map { it.name })
+        assertNull(pack.bonusOf("thinking", 0))
+        assertEquals(listOf("working_tablet_confirm"), pack.bonusOf("working", 0)!!.anims.map { it.name })
+        assertEquals(0.34f, pack.bonusOf("working", 0)!!.chance, 1e-6f)
+        assertNull(pack.bonusOf("attention", 0))
+        assertEquals(listOf("error_confused_recover"), pack.bonusOf("error", 0)!!.anims.map { it.name })
+        assertEquals(0.5f, pack.bonusOf("error", 0)!!.chance, 1e-6f)
         assertNull(pack.bonusOf("sleeping", 0))
-        assertEquals("click", pack.reaction("tapLeft")?.name)
-        assertEquals("click", pack.reaction("tapRight")?.name)
-        assertEquals("click", pack.reaction("tickle")?.name)
-        assertEquals("drag_follow", pack.reaction("drag")?.name)
+        assertEquals("click_wave_hello", pack.reaction("tapLeft")?.name)
+        assertEquals("click_wave_hello", pack.reaction("tapRight")?.name)
+        assertEquals("click_wave_hello", pack.reaction("tickle")?.name)
+        assertEquals("drag_follow_left", pack.reaction("drag")?.name)
+        assertEquals("drag_follow_left", pack.reaction("dragLeft")?.name)
+        assertEquals("drag_follow_right", pack.reaction("dragRight")?.name)
+        assertEquals("acknowledge_gentle", pack.reaction("acknowledge")?.name)
         assertNull(pack.reaction("annoyed"))
-        assertEquals(setOf("click", "click_b_wink"), pack.reactions.getValue("tapLeft").mapNotNull { pack.animations[it]?.name }.toSet())
-        assertEquals(
-            setOf(
-                "idle", "idle_b_double_blink", "idle_c_daydream_sway",
-                "thinking", "thinking_b_deep_pause", "working", "working_b_inspect",
-                "error", "error_b_confused", "success", "success_b_gentle_relief",
-                "welcome", "click", "click_b_wink", "drag_follow",
-            ),
-            pack.usedAnimations(),
-        )
-        for (inactive in listOf("acknowledge", "trans_idle_to_thinking", "trans_thinking_to_working", "trans_working_to_success", "drag_follow_b_lean")) {
-            assertFalse(inactive, inactive in pack.usedAnimations())
-        }
+        assertEquals(setOf("click_wave_hello", "click_wink_nod"), pack.reactions.getValue("tapLeft").mapNotNull { pack.animations[it]?.name }.toSet())
+        // Every V3 animation has a live use (reactions, pools, transitions, sequences, bonus).
+        assertEquals(pack.animations.keys, pack.usedAnimations())
         assertEquals(PetBox(0f, 0f, 256f, 256f), pack.windowBox())
     }
 
     @Test fun theHitBoxIsTheBody() {
-        val idle = pack.animations.getValue("idle")
+        val idle = pack.animations.getValue("idle_breath_blink")
         assertEquals(PetBox(58f, 21f, 140f, 215f), pack.hitBoxFor(idle))
         assertEquals(PetBox(55f, 21f, 146f, 215f), pack.wideBox)
-        assertEquals(PetBox(58f, 21f, 140f, 215f), pack.hitBoxFor(pack.animations.getValue("success")))
+        assertEquals(PetBox(58f, 21f, 140f, 215f), pack.hitBoxFor(pack.animations.getValue("success_celebrate")))
     }
 
     @Test fun everySheetIsThereAndFitsEverySizeTheOverlayDraws() {
@@ -326,7 +342,7 @@ class BuiltInMascotTest {
     }
 
     @Test fun theBodyStandsOnTheCanvasWithoutBeingCut() {
-        val idle = pack.animations.getValue("idle")
+        val idle = pack.animations.getValue("idle_breath_blink")
         // The cell starts at the canvas top and ends at its bottom: nothing is cropped.
         assertEquals(0f, idle.box.y, 0.001f)
         assertEquals(pack.canvasH.toFloat(), idle.box.bottom, 0.001f)

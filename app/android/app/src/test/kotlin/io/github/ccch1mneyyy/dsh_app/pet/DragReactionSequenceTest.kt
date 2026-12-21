@@ -274,4 +274,29 @@ class DragReactionSequenceTest {
         assertTrue(outbound.sent.none { it["reason"] != "cancelled" })
         assertEquals(1, outbound.sent.size)
     }
+
+    @Test fun directionTurnsRestartWithTheNewSideOnlyWhenItChanges() {
+        val started = mutableListOf<Int>()
+        var cancels = 0
+        val seq = DragReactionSequence(
+            cancelAndPublish = { cancels++ },
+            startDragReaction = { started += it },
+        )
+        seq.turn(1)
+        assertTrue(started.isEmpty())
+        seq.begin()
+        assertEquals(listOf(0), started)
+        seq.turn(0)
+        assertEquals(listOf(0), started)
+        seq.turn(1)
+        seq.turn(1)
+        assertEquals(listOf(0, 1), started)
+        seq.turn(-1)
+        assertEquals(listOf(0, 1, -1), started)
+        assertEquals(3, cancels)
+        seq.end()
+        assertEquals(4, cancels)
+        seq.turn(1)
+        assertEquals("after end a turn does nothing", listOf(0, 1, -1), started)
+    }
 }

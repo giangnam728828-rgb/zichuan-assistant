@@ -89,7 +89,7 @@ void main() {
   group('V2 idle replaces the procedural breath', () {
     test('the clip is declared, the art is multi-frame, old characters stay out', () {
       expect(pack.visual?.clips.containsKey(PetOverlayClip.idleBreath), isTrue);
-      expect(pack.animFor(PetStateName.idle).frames, hasLength(40));
+      expect(pack.animFor(PetStateName.idle).frames, hasLength(39));
       expect(deepy.visual, isNull);
       expect(girl.visual, isNull);
       expect(girl.visual, isNull);
@@ -108,17 +108,17 @@ void main() {
       expect(frames, [for (var i = 0; i <= 8; i++) i]);
     });
 
-    testWidgets('the idle loops through all 40 cells (4 s per cycle) without a procedural scale', (tester) async {
+    testWidgets('the idle loops through all 39 cells (3.9 s per cycle) without a procedural scale', (tester) async {
       final state = await pumpSprite(tester, pack: pack);
       final anim = pack.animFor(PetStateName.idle);
-      expect(anim.durationMs, 4000);
-      // Walk one full cycle in 100 ms steps; the 40th step wraps to cell 0.
-      for (var i = 0; i < 39; i++) {
+      expect(anim.durationMs, 3900);
+      // Walk one full cycle in 100 ms steps; the 39th step wraps to cell 0.
+      for (var i = 0; i < 38; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(state.frame, 39);
+      expect(state.frame, 38);
       await tester.pump(const Duration(milliseconds: 100));
-      expect(state.frame, 0, reason: 'one full loop wraps at 4 s');
+      expect(state.frame, 0, reason: 'one full loop wraps at 3.9 s');
       expect(state.breathing, isFalse);
     });
   });
@@ -182,22 +182,22 @@ void main() {
       await pumpStage(tester, pack: pack, position: 0.4);
       final sprite = tester.state<PetSpriteState>(find.byType(PetSprite));
       expect(sprite.breathing, isFalse);
-      expect(petLayer(tester).playing?.name, 'idle');
+      expect(petLayer(tester).playing?.name, 'idle_breath_blink');
 
       final before = container.read(petPrefsProvider).position;
       final perchBefore = petLayer(tester).perch;
       final canvasBefore = petCanvas(tester);
-      final boxBefore = pack.hitBoxFor(pack.animations['idle']!);
+      final boxBefore = pack.hitBoxFor(pack.animations['idle_breath_blink']!);
 
-      // Through one full idle loop (4 s): frame 0 → 39 → 0, nothing moved.
-      for (var i = 0; i < 40; i++) {
+      // Through one full idle loop (3.9 s): frame 0 → 38 → 0, nothing moved.
+      for (var i = 0; i < 39; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(sprite.frame, 0);
       expect(container.read(petPrefsProvider).position, before);
       expect(petLayer(tester).perch, perchBefore);
       expect(petCanvas(tester), canvasBefore);
-      expect(pack.hitBoxFor(pack.animations['idle']!), boxBefore);
+      expect(pack.hitBoxFor(pack.animations['idle_breath_blink']!), boxBefore);
     });
 
     testWidgets('a drag plays drag_follow, then returns to the idle loop at rest', (tester) async {
@@ -209,7 +209,7 @@ void main() {
         await gesture.moveBy(const Offset(12, 0));
         await tester.pump();
       }
-      expect(petLayer(tester).playing?.name, 'drag_follow');
+      expect(petLayer(tester).playing?.name, 'drag_follow_right');
       final held = tester.state<PetSpriteState>(find.byType(PetSprite));
       expect(held.breathing, isFalse);
       expect(held.breathScale, 1.0);
@@ -219,7 +219,7 @@ void main() {
       for (var droplet = 0; droplet < 12; droplet++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(petLayer(tester).playing?.name, 'idle');
+      expect(petLayer(tester).playing?.name, 'idle_breath_blink');
     });
   });
 }

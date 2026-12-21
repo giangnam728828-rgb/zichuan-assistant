@@ -186,4 +186,92 @@ class FrameClockTest {
         assertNull(PetPlayer().frame(0))
         assertNotNull(PetPlayer().apply { setState(anim(100), null, null, 0) }.frame(0))
     }
+
+    @Test fun rotationPoolRotatesAtLoopBoundaries() {
+        val a = anim(100, 100, name = "a")
+        val b = anim(100, 100, name = "b")
+        val c = anim(100, 100, name = "c")
+        val pool = listOf(PetIdleItem(a, 200, 1), PetIdleItem(b, 200, 1), PetIdleItem(c, 200, 1))
+        val p = PetPlayer(Random(5))
+        p.setState(a, null, null, 0, rotationPool = pool)
+        val first = p.frame(0)!!.anim.name
+        var current = first
+        val seen = mutableSetOf(first)
+        var t = 0L
+        repeat(6) {
+            assertEquals(current, p.frame(t + 199)!!.anim.name)
+            val next = p.frame(t + 200)!!.anim.name
+            assertNotEquals(current, next)
+            current = next
+            seen += current
+            t += 200
+        }
+        assertEquals(setOf("a", "b", "c"), seen)
+    }
+
+    @Test fun transitionWaitsForTheLoopBoundaryThenPlaysBeforeTheState() {
+        val thinking = anim(100, 100, name = "thinking")
+        val tr = anim(50, 50, loop = false, name = "tr")
+        val a = anim(100, 100, name = "work_a")
+        val b = anim(100, 100, name = "work_b")
+        val p = PetPlayer(Random(1))
+        p.setState(thinking, null, null, 0)
+        val pool = listOf(PetIdleItem(a, 200, 1), PetIdleItem(b, 200, 1))
+        p.setState(a, null, null, 50, rotationPool = pool, transition = tr, waitBoundary = true)
+        assertEquals("thinking", p.frame(100)!!.anim.name)
+        assertEquals("thinking", p.frame(199)!!.anim.name)
+        assertEquals("tr", p.frame(200)!!.anim.name)
+        assertEquals(0, p.frame(200)!!.index)
+        assertEquals(1, p.frame(250)!!.index)
+        assertEquals("tr", p.frame(299)!!.anim.name)
+        val body = p.frame(300)!!
+        assertTrue(body.anim.name == "work_a" || body.anim.name == "work_b")
+        assertEquals(0, body.index)
+        assertNotNull(body.nextInMs)
+    }
+
+    @Test fun sequencePlaysInOrderAndHoldsItsLastFrame() {
+        val s1 = anim(100, loop = false, name = "s1")
+        val s2 = anim(100, loop = false, name = "s2")
+        val p = PetPlayer(Random(1))
+        p.setState(s2, null, null, 0, sequence = listOf(s1, s2))
+        assertEquals("s1", p.frame(0)!!.anim.name)
+        assertEquals("s1", p.frame(99)!!.anim.name)
+        assertEquals("s2", p.frame(100)!!.anim.name)
+        val held = p.frame(10_000)!!
+        assertEquals("s2", held.anim.name)
+        assertEquals(0, held.index)
+        assertNull(held.nextInMs)
+    }
+
+    @Test fun oneShotBonusReturnsToTheRotationLoop() {
+        val type = anim(100, 100, name = "type")
+        val review = anim(100, 100, name = "review")
+        val confirm = anim(90, 90, loop = false, name = "confirm")
+        val p = PetPlayer(Random(1))
+        val pool = listOf(PetIdleItem(type, 200, 1), PetIdleItem(review, 200, 1))
+        p.setState(type, null, PetBonus(listOf(confirm), 1f), 0, rotationPool = pool)
+        assertEquals("confirm", p.frame(0)!!.anim.name)
+        assertEquals(1, p.frame(91)!!.index)
+        val after = p.frame(180)!!
+        assertTrue(after.anim.name == "type" || after.anim.name == "review")
+        assertTrue("bonus ended and the loop took over", p.frame(400)!!.nextInMs != null)
+    }
+
+    @Test fun gestureDragHoldsItsLastFrameUntilEnded() {
+        val idle = anim(100, name = "idle")
+        val drag = anim(90, 90, loop = false, name = "drag")
+        val p = PetPlayer(Random(2))
+        p.setState(idle, emptyList(), null, 0)
+        p.react(drag, loop = false, now = 0, holdLast = true)
+        assertEquals("drag", p.frame(50)!!.anim.name)
+        assertEquals(0, p.frame(50)!!.index)
+        val held = p.frame(10_000)!!
+        assertEquals("drag", held.anim.name)
+        assertEquals(1, held.index)
+        assertNull(held.nextInMs)
+        assertTrue(p.reacting)
+        p.endReaction()
+        assertEquals("idle", p.frame(10_001)!!.anim.name)
+    }
 }

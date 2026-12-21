@@ -106,6 +106,9 @@ class PetPack {
     this.idlePool = const [],
     this.idleEvery = const PetEvery(),
     this.idleContinuous = false,
+    this.rotationPools = const {},
+    this.transitions = const {},
+    this.sequences = const {},
     this.bonus = const {},
     this.visual,
     this.visualProblem,
@@ -187,6 +190,17 @@ class PetPack {
   /// of holding a still frame between occasional extras (`idlePool.continuous`).
   final bool idleContinuous;
 
+  /// State name → its loop-boundary rotation pool (`rotationPools`: thinking's four
+  /// poses, working's two scenes). Absent in older packs.
+  final Map<String, PetRotationPool> rotationPools;
+
+  /// `"from->to"` → one-shot transition animation (`transitions`). Absent in older packs.
+  final Map<String, String> transitions;
+
+  /// State name → the one-shot animations played in order when the state is entered
+  /// (`sequences`: attention's celebrate then nod). Absent in older packs.
+  final Map<String, List<String>> sequences;
+
   /// State name → an occasional alternative (attention's extras).
   final Map<String, PetBonus> bonus;
 
@@ -203,6 +217,22 @@ class PetPack {
   bool get roamEnabled => visual?.roam ?? true;
 
   static const schema = 1;
+
+  /// State names a transition or sequence may name (the overlay's `PetPack.STATES`).
+  static const stateNames = {
+    'idle',
+    'thinking',
+    'working',
+    'juggling',
+    'sweeping',
+    'notification',
+    'attention',
+    'error',
+    'carrying',
+    'sleeping',
+    'waking',
+    'roam',
+  };
 
   /// Asset path of the pack's folder.
   static String folder(String id) => 'assets/pets/$id';
@@ -228,11 +258,28 @@ class PetPack {
     ];
   }
 
+  /// The rotation pool active for [state], or null when it has none (or its
+  /// `continuous` flag is off: the pool is then left to the legacy `states` list).
+  PetRotationPool? rotationOf(String state) {
+    final pool = rotationPools[state];
+    return pool != null && pool.continuous ? pool : null;
+  }
+
+  /// The one-shot transition animation when [from] becomes [to], or null.
+  String? transitionFor(String from, String to) => from == to ? null : transitions['$from->$to'];
+
+  /// [state]'s ordered one-shot chain (`sequences`), empty when it has none.
+  List<PetAnimation> sequenceOf(String state) => [
+    for (final name in sequences[state] ?? const <String>[]) animations[name]!,
+  ];
+
   /// [state]'s occasional alternative: its `bonus`, else its other
   /// animations at one in three.
   PetBonus? bonusOf(PetStateName state) {
     if (bonus[state.name] case final b?) return b;
-    if (state == PetStateName.idle) return null;
+    // An explicit `bonus` block (even one that lists only some states) decides;
+    // only a pack with none falls back to the state list's extras.
+    if (bonus.isNotEmpty || state == PetStateName.idle) return null;
     final names = (states[state.name] ?? const <String>[]).skip(1).toList();
     return names.isEmpty ? null : PetBonus(names, chance: 1 / 3);
   }
@@ -399,6 +446,76 @@ class PetPack {
     ];
     final every = _map(poolMap['everyMs']);
     final idleContinuous = poolMap['continuous'] == true;
+
+    // Optional V3 extensions: rotation pools, state transitions and one-shot
+    // sequences. Every reference must name an animation the pack has; a looping
+    // rotation entry and a one-shot transition/sequence are enforced here so
+    // Dart and Kotlin refuse the same broken packs.
+    if (json.containsKey('rotationPools') && json['rotationPools'] is! Map) {
+      throw const FormatException('pack.json: rotationPools');
+    }
+    final rotationPools = <String, PetRotationPool>{};
+    for (final MapEntry(:key, :value) in _map(json['rotationPools']).entries) {
+      final m = _map(value);
+      final items = <PetRotationItem>[];
+      for (final item in _list(m['anims'])) {
+        final im = _map(item);
+        final name = known(im['anim'], 'rotationPools.$key');
+        final weight = _num(im['weight']) ?? 1;
+        if (weight < 1 || weight != weight.roundToDouble()) {
+          throw FormatException('pack.json: rotationPools.$key weight');
+        }
+        if (!animations[name]!.loop) throw FormatException('pack.json: rotationPools.$key → $name is not a loop');
+        items.add(PetRotationItem(name, weight: weight));
+      }
+      if (items.isEmpty) throw FormatException('pack.json: rotationPools.$key');
+      final handoff = m['handoff'] == null ? 'loop_boundary' : _string(m['handoff']);
+      if (handoff != 'loop_boundary') throw FormatException('pack.json: rotationPools.$key handoff');
+      if (m['continuous'] != null && m['continuous'] is! bool) {
+        throw FormatException('pack.json: rotationPools.$key continuous');
+      }
+      if (m['avoidImmediateRepeat'] != null && m['avoidImmediateRepeat'] is! bool) {
+        throw FormatException('pack.json: rotationPools.$key avoidImmediateRepeat');
+      }
+      rotationPools[key] = PetRotationPool(
+        anims: items,
+        continuous: m['continuous'] != false,
+        handoff: handoff!,
+        avoidImmediateRepeat: m['avoidImmediateRepeat'] != false,
+      );
+    }
+    if (json.containsKey('transitions') && json['transitions'] is! Map) {
+      throw const FormatException('pack.json: transitions');
+    }
+    final transitions = <String, String>{};
+    for (final MapEntry(:key, :value) in _map(json['transitions']).entries) {
+      final parts = key.split('->');
+      if (parts.length != 2 ||
+          !PetPack.stateNames.contains(parts[0]) ||
+          !PetPack.stateNames.contains(parts[1]) ||
+          parts[0] == parts[1]) {
+        throw FormatException('pack.json: transitions.$key');
+      }
+      final anim = known(value, 'transitions.$key');
+      if (animations[anim]!.loop) throw FormatException('pack.json: transitions.$key is not a one-shot');
+      transitions[key] = anim;
+    }
+    if (json.containsKey('sequences') && json['sequences'] is! Map) {
+      throw const FormatException('pack.json: sequences');
+    }
+    final sequences = <String, List<String>>{};
+    for (final MapEntry(:key, :value) in _map(json['sequences']).entries) {
+      if (!PetPack.stateNames.contains(key) || value is! List) throw FormatException('pack.json: sequences.$key');
+      final names = <String>[];
+      for (final raw in value) {
+        final name = known(raw, 'sequences.$key');
+        if (animations[name]!.loop) throw FormatException('pack.json: sequences.$key → $name is not a one-shot');
+        names.add(name);
+      }
+      if (names.isEmpty) throw FormatException('pack.json: sequences.$key');
+      sequences[key] = names;
+    }
+
     final bonus = <String, PetBonus>{
       for (final MapEntry(:key, :value) in _map(json['bonus']).entries)
         key: PetBonus([
@@ -440,6 +557,9 @@ class PetPack {
         max: (_num(every['max']) ?? 300000).round(),
       ),
       idleContinuous: idleContinuous,
+      rotationPools: rotationPools,
+      transitions: transitions,
+      sequences: sequences,
       bonus: bonus,
       visual: visualParse.visual,
       visualProblem: visualParse.problem,
@@ -484,6 +604,52 @@ class PetIdle {
   /// How long it plays when picked, ms (0: one pass).
   final int ms;
   final double weight;
+}
+
+/// One entry of a rotation pool: [anim] at [weight].
+@immutable
+class PetRotationItem {
+  const PetRotationItem(this.anim, {this.weight = 1});
+
+  final String anim;
+  final double weight;
+}
+
+/// A state's loop-boundary rotation (`rotationPools`): each animation plays one
+/// full loop, then the next is handed over at the shared neutral pose.
+@immutable
+class PetRotationPool {
+  const PetRotationPool({
+    required this.anims,
+    this.continuous = true,
+    this.handoff = 'loop_boundary',
+    this.avoidImmediateRepeat = true,
+  });
+
+  final List<PetRotationItem> anims;
+
+  /// False: the pool is not run; the state keeps its legacy `states` list.
+  final bool continuous;
+
+  /// Only `loop_boundary` is supported (never an alpha crossfade).
+  final String handoff;
+
+  /// Never pick the animation that just finished when another one is in the pool.
+  final bool avoidImmediateRepeat;
+
+  /// One weighted pick ([last] is what just played, when [avoidImmediateRepeat]).
+  PetRotationItem pick(String? last, math.Random random) {
+    final candidates = avoidImmediateRepeat ? anims.where((e) => e.anim != last).toList() : anims.toList();
+    final pool = candidates.isEmpty ? anims : candidates;
+    final total = pool.fold<double>(0, (sum, e) => sum + e.weight);
+    if (total <= 0) return pool.last;
+    var r = random.nextDouble() * total;
+    for (final item in pool) {
+      r -= item.weight;
+      if (r < 0) return item;
+    }
+    return pool.last;
+  }
 }
 
 /// An occasional alternative for a state (`bonus`): [anims] at [chance].
