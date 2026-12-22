@@ -7,6 +7,7 @@ import '../phone/phone_channel.dart';
 import '../l10n/l10n.dart';
 import '../runtime/runtime_bridge.dart';
 import '../runtime/runtime_state.dart';
+import 'bounded_timeouts.dart';
 import 'connection_state.dart';
 import 'engine_control.dart';
 import 'hosts_state.dart';
@@ -87,11 +88,28 @@ class PhoneController extends Notifier<PhoneState> {
   Future<bool>? _applying;
   int? _statusRevision;
 
+  // Bounded waits for first-run's background application. These are explicit
+  // per-operation limits, not a blanket timeout on every phone channel call.
+  static const _statusTimeout = Duration(milliseconds: 2200);
+  static const _writeTimeout = Duration(seconds: 4);
+  final _timeouts = BoundedTimeouts();
+
   PhoneChannel get _channel => ref.read(phoneChannelProvider);
+
+  Future<PhonePolicies?> _getPoliciesBounded() async {
+    try {
+      return await _timeouts.run(() => _channel.getPolicies(), _statusTimeout, () => null);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   PhoneState build() {
-    ref.onDispose(() => _sub?.cancel());
+    ref.onDispose(() {
+      _timeouts.cancelAll();
+      _sub?.cancel();
+    });
     unawaited(_loadDisclosure());
     unawaited(refresh());
     return const PhoneState();
@@ -120,7 +138,16 @@ class PhoneController extends Notifier<PhoneState> {
   /// True only when this read supplies an accepted, ready native snapshot.
   Future<bool> refreshStatus() async {
     final revisionAtRequest = _statusRevision;
-    final status = await _channel.status();
+    PhoneStatus status;
+    try {
+      status = await _timeouts.run(
+        () => _channel.status(),
+        _statusTimeout,
+        () => const PhoneStatus.notReady('timeout'),
+      );
+    } catch (_) {
+      status = const PhoneStatus.notReady();
+    }
     if (!ref.mounted) return false;
     if (!status.ready) {
       if (_statusRevision != revisionAtRequest) return false;
@@ -154,7 +181,7 @@ class PhoneController extends Notifier<PhoneState> {
   }
 
   Future<void> refreshPolicies() async {
-    final policies = await _channel.getPolicies();
+    final policies = await _getPoliciesBounded();
     if (!ref.mounted) return;
     if (policies == null) {
       final current = state.policies;
@@ -198,22 +225,43 @@ class PhoneController extends Notifier<PhoneState> {
       return const PhoneToggleResult(ok: false);
     }
     state = state.copyWith(toggling: true);
-    var restarting = false;
     try {
-      final ok = await _channel.setEnabled(enabled);
-      if (!ref.mounted) return PhoneToggleResult(ok: ok);
-      if (!ok) return const PhoneToggleResult(ok: false);
-      state = state.copyWith(status: state.status.copyWith(enabled: enabled));
-      final now = ref.read(localRuntimeProvider).status;
-      if (!now.inSafeMode && (now.phase == RuntimePhase.running || now.phase == RuntimePhase.starting)) {
-        restarting = true;
-        unawaited(EngineControl.restart(ref.container));
+      bool ok;
+      try {
+        ok = await _timeouts.run(
+          () => _channel.setEnabled(enabled),
+          _writeTimeout,
+          () => throw TimeoutException('phone_enable'),
+        );
+      } on TimeoutException {
+        // The native switch may still land. Read the real status before
+        // deciding; never replay blindly from here.
+        await refreshStatus();
+        if (!ref.mounted) return const PhoneToggleResult(ok: false);
+        final s = state.status;
+        if (s.ready && s.enabled == enabled) return _acceptToggle(enabled);
+        return const PhoneToggleResult(ok: false);
+      } catch (_) {
+        ok = false;
       }
-      unawaited(refreshStatus());
-      return PhoneToggleResult(ok: true, restarting: restarting);
+      if (!ok) return const PhoneToggleResult(ok: false);
+      if (!ref.mounted) return const PhoneToggleResult(ok: true);
+      return _acceptToggle(enabled);
     } finally {
       if (ref.mounted) state = state.copyWith(toggling: false);
     }
+  }
+
+  PhoneToggleResult _acceptToggle(bool enabled) {
+    state = state.copyWith(status: state.status.copyWith(enabled: enabled));
+    var restarting = false;
+    final now = ref.read(localRuntimeProvider).status;
+    if (!now.inSafeMode && (now.phase == RuntimePhase.running || now.phase == RuntimePhase.starting)) {
+      restarting = true;
+      unawaited(EngineControl.restart(ref.container));
+    }
+    unawaited(refreshStatus());
+    return PhoneToggleResult(ok: true, restarting: restarting);
   }
 
   Future<bool> openAccessibilitySettings() => _channel.openAccessibilitySettings();
@@ -341,7 +389,23 @@ class PhoneController extends Notifier<PhoneState> {
     final current = state.policies;
     if (current == null) return false;
     final next = current.withConfirmMode(mode);
-    final ok = await _channel.setPolicies(next);
+    bool ok;
+    try {
+      ok = await _timeouts.run(
+        () => _channel.setPolicies(next),
+        _writeTimeout,
+        () => throw TimeoutException('phone_confirm'),
+      );
+    } on TimeoutException {
+      // The native write may still have landed: read policies back once.
+      final readback = await _getPoliciesBounded();
+      if (!ref.mounted || readback == null || readback.confirmMode != mode) return false;
+      state = state.copyWith(policies: _acceptedPolicyWrite(next));
+      await _clearPendingConfirmMode();
+      return true;
+    } catch (_) {
+      return false;
+    }
     if (!ok || !ref.mounted) return false;
     state = state.copyWith(policies: _acceptedPolicyWrite(next));
     await _clearPendingConfirmMode();
@@ -399,21 +463,34 @@ class PhoneController extends Notifier<PhoneState> {
   }
 
   /// Writes a pending first-run choice; true when none is left. One attempt
-  /// at a time.
-  Future<bool> applyPendingConfirmMode() => _applying ??= () async {
+  /// at a time; the in-flight slot is released on every completion, including
+  /// timeouts, so a hung native call can never poison later attempts.
+  Future<bool> applyPendingConfirmMode() {
+    final active = _applying;
+    if (active != null) return active;
+    late final Future<bool> run;
+    run = _applyPendingConfirmMode().whenComplete(() {
+      if (identical(_applying, run)) _applying = null;
+    });
+    _applying = run;
+    return run;
+  }
+
+  Future<bool> _applyPendingConfirmMode() async {
     try {
       final mode = await _pendingConfirmMode();
-      return mode == null || await _applyPending(mode);
-    } finally {
-      _applying = null;
+      if (mode == null) return true;
+      return await _applyPending(mode);
+    } catch (_) {
+      return false;
     }
-  }();
+  }
 
   Future<bool> _applyPending(PhoneConfirmMode mode) async {
     if (state.policies == null) {
       await refreshStatus();
       if (!ref.mounted || !state.status.ready) return false;
-      final policies = await _channel.getPolicies();
+      final policies = await _getPoliciesBounded();
       if (!ref.mounted || policies == null) return false;
       state = state.copyWith(policies: policies);
     }

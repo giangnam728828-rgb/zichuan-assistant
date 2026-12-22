@@ -14,6 +14,7 @@ import '../../diagnostics/automatic_diagnostics.dart';
 import '../../runtime/runtime_bridge.dart';
 import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
+import '../../state/access_apply_state.dart';
 import '../../state/android_features.dart';
 import '../../state/engine_control.dart';
 import '../../state/hosts_state.dart';
@@ -102,6 +103,22 @@ class RootGate extends ConsumerStatefulWidget {
 }
 
 class _RootGateState extends ConsumerState<RootGate> {
+  late final AppLifecycleListener _applyLifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyLifecycle = AppLifecycleListener(
+      onResume: () => unawaited(ref.read(accessApplyProvider.notifier).resumePending()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _applyLifecycle.dispose();
+    super.dispose();
+  }
+
   bool _decided = false;
 
   /// Published this engine run's diagnostics snapshot (the agent reads it on demand).

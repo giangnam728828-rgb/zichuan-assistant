@@ -137,7 +137,10 @@ class AccessFeatureRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(feature.title(l10n), style: settingsTitleStyle(context)?.copyWith(color: scheme.onSurface)),
+                        Text(
+                          feature.title(l10n),
+                          style: settingsTitleStyle(context)?.copyWith(color: scheme.onSurface),
+                        ),
                         for (final line in under) ...[
                           const SizedBox(height: 1),
                           Text(
@@ -189,6 +192,8 @@ class AccessItemTile extends StatelessWidget {
       key: ValueKey('access-item-${item.name}'),
       icon: item.icon,
       tinted: false,
+      constrainValueWidth: false,
+      titleMaxLines: null,
       title: item.title(l10n, vendor: vendor),
       value: Text(
         state.label(l10n),

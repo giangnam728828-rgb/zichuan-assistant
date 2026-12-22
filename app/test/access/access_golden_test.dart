@@ -31,7 +31,9 @@ Widget _beside(Widget page) => OnboardingProgress(step: 3, steps: 4, runtime: tr
 /// Overrides built inside each test (fakes made at load time would live
 /// outside the test's zone).
 List<Override> Function() _with(AccessReadings readings, {Answer? answer, Set<String> visited = const {}}) => () {
-  SharedPreferences.setMockInitialValues({if (visited.isNotEmpty) AccessVisitedController.prefsKey: [...visited]});
+  SharedPreferences.setMockInitialValues({
+    if (visited.isNotEmpty) AccessVisitedController.prefsKey: [...visited],
+  });
   return [
     localRuntimeProvider.overrideWith(() => UnpackingRuntime(unpackingState(0.55))),
     settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
@@ -81,7 +83,8 @@ final _vivoWalk = accessWalk({AccessFeature.voice, AccessFeature.background}, 'v
 
 final _summaryReadings = readingsWith(offPhone, mic: true, notifications: true, battery: true, accessibility: true);
 
-Widget _summary() => _beside(AccessSummaryPage(items: accessWalk(AccessFeature.values, 'vivo'), voice: true, onDone: () {}));
+Widget _summary() =>
+    _beside(AccessSummaryPage(items: accessWalk(AccessFeature.values, 'vivo'), voice: true, onDone: () {}));
 
 void main() {
   goldenBoth('access_pick', _pick, overrides: _with(offPhone));
@@ -128,19 +131,17 @@ void main() {
     brightness: Brightness.dark,
   );
 
-  // 继续 failed (the readings could not be taken): the notice with 重试.
-  late FlakyAccessDriver flaky;
+  // 继续 failed to navigate (a broken onDone): the notice with 重试.
   goldenBoth(
     'access_summary_finish_failed',
-    () => _beside(AccessStepPage(onDone: () {})),
+    () => _beside(AccessStepPage(onDone: () => throw StateError('navigation failed'))),
     overrides: () {
       SharedPreferences.setMockInitialValues({});
-      flaky = FlakyAccessDriver(readingsWith(offPhone, mic: true));
       return [
         localRuntimeProvider.overrideWith(() => UnpackingRuntime(unpackingState(0.55))),
         settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
         ...notifications(enabled: true),
-        ...accessOverrides(flaky),
+        ...accessOverrides(FakeAccessDriver(readingsWith(offPhone, mic: true))),
       ];
     },
     before: (tester) async {
@@ -149,7 +150,6 @@ void main() {
       for (var i = 0; i < 20 && find.byKey(const ValueKey('access-summary-done')).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      flaky.failures = 1;
       await _tap(tester, find.byKey(const ValueKey('access-summary-done')));
     },
   );

@@ -114,7 +114,11 @@ void main() {
           final icon = tester.getRect(find.descendant(of: row, matching: find.byType(SettingsLineIcon)));
           final check = tester.getRect(find.byKey(ValueKey('access-check-${feature.name}')));
           expect(icon.left - card.left, moreOrLessEquals(SettingsMetrics.inset, epsilon: 0.01), reason: feature.name);
-          expect(card.right - check.right, moreOrLessEquals(SettingsMetrics.inset, epsilon: 0.01), reason: feature.name);
+          expect(
+            card.right - check.right,
+            moreOrLessEquals(SettingsMetrics.inset, epsilon: 0.01),
+            reason: feature.name,
+          );
           expect(icon.center.dy, moreOrLessEquals(rowRect.center.dy, epsilon: 0.01), reason: feature.name);
           expect(check.center.dy, moreOrLessEquals(rowRect.center.dy, epsilon: 0.01), reason: feature.name);
         }
@@ -174,11 +178,7 @@ void main() {
     });
 
     testWidgets('the status line keeps its room: the keys don\'t move when it appears', (tester) async {
-      await _pump(
-        tester,
-        _walk([AccessItem.battery]),
-        FakeAccessDriver(offPhone, answer: (_, r) => r),
-      );
+      await _pump(tester, _walk([AccessItem.battery]), FakeAccessDriver(offPhone, answer: (_, r) => r));
       final before = tester.getRect(find.byKey(const ValueKey('access-primary')));
       await tester.tap(find.byKey(const ValueKey('access-primary')));
       for (var i = 0; i < 6; i++) {

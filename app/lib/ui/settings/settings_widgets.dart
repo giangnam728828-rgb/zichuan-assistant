@@ -155,6 +155,8 @@ class SettingsTile extends StatelessWidget {
     this.tinted = true,
     this.valueMaxLines = 1,
     this.valueOverflow = TextOverflow.ellipsis,
+    this.constrainValueWidth = true,
+    this.titleMaxLines = 1,
   }) : assert(title != null || spot != null);
 
   /// Null for a plain row that lines up with [InfoRow]s.
@@ -191,6 +193,13 @@ class SettingsTile extends StatelessWidget {
   final int? valueMaxLines;
   final TextOverflow? valueOverflow;
 
+  /// False for short access labels inside onboarding's intrinsic-height
+  /// layout, where a LayoutBuilder descendant cannot be measured.
+  final bool constrainValueWidth;
+
+  /// Lines the title may take; 1 by default, null for no limit.
+  final int? titleMaxLines;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -200,6 +209,79 @@ class SettingsTile extends StatelessWidget {
     final endsInGlyph = showChevron || trailing != null;
     final icon = this.icon;
     final title = this.title ?? spot!.title(context.l10n);
+    Widget content(double? valueMax) => InkWell(
+      onTap: onTap,
+      splashFactory: rowSplash(context),
+      highlightColor: scheme.onSurface.withValues(alpha: 0.05),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: subtitle == null ? SettingsRowHeight.of(context) : SettingsRowHeight.twoLineOf(context),
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            SettingsMetrics.inset,
+            6,
+            endsInGlyph ? SettingsMetrics.trailingPad : SettingsMetrics.inset,
+            6,
+          ),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                tinted
+                    ? SettingsIcon(
+                        icon,
+                        tint: tint,
+                        danger: danger,
+                        monochrome: SettingsRowHeight.monochromeOf(context),
+                      )
+                    : SettingsLineIcon(icon, danger: danger),
+                const SizedBox(width: SettingsMetrics.iconGap),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: titleMaxLines,
+                      overflow: titleMaxLines == null ? TextOverflow.visible : TextOverflow.ellipsis,
+                      style: settingsTitleStyle(context)?.copyWith(color: danger ? colors.danger : scheme.onSurface),
+                    ),
+                    if (subtitle case final sub?) ...[
+                      const SizedBox(height: 1),
+                      Text(sub, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
+                    ],
+                  ],
+                ),
+              ),
+              if (value case final value?) ...[
+                const SizedBox(width: 12),
+                ConstrainedBox(
+                  constraints: valueMax == null ? const BoxConstraints() : BoxConstraints(maxWidth: valueMax),
+                  child: DefaultTextStyle.merge(
+                    maxLines: valueMaxLines,
+                    overflow: valueOverflow,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    child: value,
+                  ),
+                ),
+              ],
+              if (trailing case final trailing?) ...[
+                const SizedBox(width: 8),
+                SwitchTheme(
+                  data: SwitchTheme.of(context).copyWith(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  child: trailing,
+                ),
+              ],
+              if (showChevron) ...[const SizedBox(width: 4), const OverviewChevron()],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!constrainValueWidth) return anchorSpot(spot, content(null));
     return anchorSpot(
       spot,
       LayoutBuilder(
@@ -208,80 +290,7 @@ class SettingsTile extends StatelessWidget {
           // 范围内省略。用 ConstrainedBox 而不是 Flexible：短值仍然只占自然
           // 宽度，左边的标题能多拿空间，只有长值才会被卡住。
           final valueMax = (constraints.maxWidth * 0.58).clamp(96.0, constraints.maxWidth);
-          return InkWell(
-        onTap: onTap,
-        splashFactory: rowSplash(context),
-        highlightColor: scheme.onSurface.withValues(alpha: 0.05),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: subtitle == null
-                ? SettingsRowHeight.of(context)
-                : SettingsRowHeight.twoLineOf(context),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              SettingsMetrics.inset,
-              6,
-              endsInGlyph ? SettingsMetrics.trailingPad : SettingsMetrics.inset,
-              6,
-            ),
-            child: Row(
-              children: [
-                if (icon != null) ...[
-                  tinted
-                      ? SettingsIcon(
-                          icon,
-                          tint: tint,
-                          danger: danger,
-                          monochrome: SettingsRowHeight.monochromeOf(context),
-                        )
-                      : SettingsLineIcon(icon, danger: danger),
-                  const SizedBox(width: SettingsMetrics.iconGap),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: settingsTitleStyle(context)?.copyWith(color: danger ? colors.danger : scheme.onSurface),
-                      ),
-                      if (subtitle case final sub?) ...[
-                        const SizedBox(height: 1),
-                        Text(sub, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
-                      ],
-                    ],
-                  ),
-                ),
-                if (value case final value?) ...[
-                  const SizedBox(width: 12),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: valueMax),
-                    child: DefaultTextStyle.merge(
-                      maxLines: valueMaxLines,
-                      overflow: valueOverflow,
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                      child: value,
-                    ),
-                  ),
-                ],
-                if (trailing case final trailing?) ...[
-                  const SizedBox(width: 8),
-                  SwitchTheme(
-                    data: SwitchTheme.of(context).copyWith(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                    child: trailing,
-                  ),
-                ],
-                if (showChevron) ...[const SizedBox(width: 4), const OverviewChevron()],
-              ],
-            ),
-          ),
-        ),
-          );
+          return content(valueMax);
         },
       ),
     );

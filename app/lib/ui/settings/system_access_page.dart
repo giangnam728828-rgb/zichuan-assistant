@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/access_apply_state.dart';
 import '../../state/access_state.dart';
 import '../../state/android_features.dart';
 import '../access/access_text.dart';
@@ -41,8 +42,14 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
   @override
   void initState() {
     super.initState();
-    // Back from system settings: read everything again.
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(ref.read(accessReadingsProvider.notifier).refresh()));
+    // Back from system settings: read everything again and settle any
+    // first-run operation that was waiting on a grant.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        unawaited(ref.read(accessReadingsProvider.notifier).refresh());
+        unawaited(ref.read(accessApplyProvider.notifier).resumePending());
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(ref.read(accessReadingsProvider.notifier).refresh());
     });
@@ -60,6 +67,8 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
     final readings = ref.watch(accessReadingsProvider).value;
     final visited = ref.watch(accessVisitedProvider);
     final os = ref.watch(operatingSystemProvider);
+    final apply = ref.watch(accessApplyProvider);
+    final pendingOps = apply.pendingOps;
     return AppPage.list(
       title: l10n.accessPageTitle,
       subtitle: Text(
@@ -70,6 +79,20 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
             : l10n.accessPageSubtitle,
       ),
       children: [
+        if (pendingOps.isNotEmpty)
+          SettingsSection(
+            key: const ValueKey('access-apply-pending'),
+            children: [
+              SettingsTile(
+                key: const ValueKey('access-apply-retry'),
+                title: l10n.accessFinishFailed,
+                subtitle: _pendingApplyLabel(pendingOps, l10n),
+                value: Text(l10n.commonRetry),
+                chevron: false,
+                onTap: apply.running ? null : () => unawaited(ref.read(accessApplyProvider.notifier).retryNow()),
+              ),
+            ],
+          ),
         if (readings != null)
           for (final feature in accessFeaturesFor(os))
             if ([
@@ -90,5 +113,18 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
               ),
       ],
     );
+  }
+
+  String _pendingApplyLabel(List<AccessApplyOp> ops, L10n l10n) {
+    final features = <AccessFeature>{
+      for (final op in ops)
+        switch (op.kind) {
+          AccessApplyOpKind.files => AccessFeature.files,
+          AccessApplyOpKind.phoneEnable || AccessApplyOpKind.phoneConfirmMode => AccessFeature.phone,
+          AccessApplyOpKind.systemActions => AccessFeature.systemActions,
+          AccessApplyOpKind.petDefault || AccessApplyOpKind.petOverlay => AccessFeature.pet,
+        },
+    };
+    return [for (final f in features) f.title(l10n)].join(' · ');
   }
 }

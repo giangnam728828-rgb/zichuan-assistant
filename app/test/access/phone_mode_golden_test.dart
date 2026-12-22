@@ -47,7 +47,9 @@ void main() {
             overrides: [
               ...accessOverrides(FakeAccessDriver(offPhone)),
               localRuntimeProvider.overrideWith(
-                () => FakeRuntime(const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.installing))),
+                () => FakeRuntime(
+                  const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.installing)),
+                ),
               ),
               settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
             ],

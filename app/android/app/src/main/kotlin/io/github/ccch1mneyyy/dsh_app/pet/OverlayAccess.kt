@@ -16,7 +16,12 @@ enum class OverlayPermission(val wire: String) {
     ACCESSIBILITY("accessibility"),
     GRANTED("granted"),
     BLOCKED("blocked"),
-    DENIED("denied");
+    DENIED("denied"),
+
+    /** The system claims the permission, but no window has been tried yet on a
+     *  vendor build known to report it inaccurately. Never treated as usable and
+     *  never worth blocking the main thread to resolve actively. */
+    UNKNOWN("unknown");
 
     /** A window can be hosted with this one: no further grant is needed. */
     val usable: Boolean get() = this == ACCESSIBILITY || this == GRANTED
@@ -30,12 +35,24 @@ enum class OverlayPermission(val wire: String) {
 enum class AddResult { OK, FAILED }
 
 object OverlayAccess {
-    fun permission(a11yConnected: Boolean, canDraw: Boolean, lastAdd: AddResult?): OverlayPermission = when {
+    fun permission(
+        a11yConnected: Boolean,
+        canDraw: Boolean,
+        lastAdd: AddResult?,
+        unverifiedMayLie: Boolean = false,
+    ): OverlayPermission = when {
         a11yConnected -> OverlayPermission.ACCESSIBILITY
         lastAdd == AddResult.OK -> OverlayPermission.GRANTED
         lastAdd == AddResult.FAILED -> if (canDraw) OverlayPermission.BLOCKED else OverlayPermission.DENIED
-        canDraw -> OverlayPermission.GRANTED
+        canDraw -> if (unverifiedMayLie) OverlayPermission.UNKNOWN else OverlayPermission.GRANTED
         else -> OverlayPermission.DENIED
+    }
+
+    /** Builds whose `canDrawOverlays` is known to claim success while a vendor
+     *  switch still rejects the window (vivo and related builds). */
+    fun vendorMayReportPermissionWithoutWindow(manufacturer: String?, brand: String?): Boolean {
+        fun vivo(value: String?) = value?.lowercase()?.contains("vivo") == true || value?.lowercase()?.contains("iqoo") == true
+        return vivo(manufacturer) || vivo(brand)
     }
 
     /**

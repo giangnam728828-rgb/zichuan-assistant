@@ -9,6 +9,8 @@ import 'dart:convert';
 
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
+import 'package:dsh_app/state/access_apply_journal.dart';
+import 'package:dsh_app/state/access_apply_state.dart';
 import 'package:dsh_app/state/access_state.dart';
 import 'package:dsh_app/state/phone_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
@@ -46,8 +48,7 @@ Future<ProviderContainer> _pump(
   return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
 }
 
-String _primaryLabel(WidgetTester tester) =>
-    (tester.widget<FilledButton>(find.byKey(_primary)).child! as Text).data!;
+String _primaryLabel(WidgetTester tester) => (tester.widget<FilledButton>(find.byKey(_primary)).child! as Text).data!;
 
 Future<void> _tapPrimary(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(_primary));
@@ -68,7 +69,7 @@ void main() {
     testWidgets('nothing picked to begin with; 跳过 goes on and writes nothing', (tester) async {
       var done = 0;
       await _pump(tester, AccessStepPage(onDone: () => done++), FakeAccessDriver(offPhone));
-      expect(find.text('想让 DSH Go 帮你做哪些事'), findsOneWidget);
+      expect(find.text('想让知川助手帮你做哪些事'), findsOneWidget);
       for (final name in ['读写手机里的文件', '桌宠与悬浮窗', '手机操控', '后台持续运行', '语音输入']) {
         expect(find.text(name), findsOneWidget);
         expect(tester.getSemantics(find.text(name)), isSemantics(isChecked: false, hasCheckedState: true));
@@ -193,7 +194,7 @@ void main() {
 
       // Where everything ended up, and what voice does next.
       expect(find.text('还有 1 项没开'), findsOneWidget);
-      expect(find.text('随时可在「设置 › 通用 › 系统权限」补开'), findsOneWidget);
+      expect(find.text('随时可在「设置 › 通用与帮助 › 系统权限」补开'), findsOneWidget);
       for (final (title, state) in [
         ('允许使用麦克风', '已开启'),
         ('允许通知', '已开启'),
@@ -202,12 +203,15 @@ void main() {
         ('允许自启动', '去设置'),
       ]) {
         expect(
-          find.descendant(of: find.ancestor(of: find.text(title), matching: find.byType(InkWell)), matching: find.text(state)),
+          find.descendant(
+            of: find.ancestor(of: find.text(title), matching: find.byType(InkWell)),
+            matching: find.text(state),
+          ),
           findsOneWidget,
           reason: title,
         );
       }
-      expect(find.text('语音模型（约 241 MB）会在引擎就绪后开始下载，进度在「设置 › 通用 › 语音输入」里查看'), findsOneWidget);
+      expect(find.text('语音模型（约 241 MB）会在引擎就绪后开始下载，进度在「设置 › 通用与帮助 › 语音输入」里查看'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('access-summary-done')));
       await _frames(tester);
@@ -366,7 +370,7 @@ void main() {
       expect(engine.storageMounted, isTrue);
     });
 
-    testWidgets('the step is over only once what it turns on is written', (tester) async {
+    testWidgets('继续 leaves at once; the picked setting is written in the background', (tester) async {
       final settings = StorageSettings()..hold = Completer<void>();
       var done = 0;
       final c = await _pump(
@@ -382,17 +386,23 @@ void main() {
       expect(find.text('都开好了'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('access-summary-done')));
+      // Left on this event / next frame even while the setting write is held.
+      expect(done, 1);
       await _frames(tester);
-      // 访问手机文件 not written yet: killed now, the next launch comes back here.
-      expect(done, 0);
+      expect(done, 1);
+      expect(c.read(settingsProvider).phoneStorage, isFalse);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.containsKey(AccessSetupController.prefsKey), isTrue);
+      // The journal is durable, so the original selection may be dropped; the
+      // pending operation stays recorded until it really lands.
+      expect(prefs.containsKey(AccessApplyJournal.prefsKey), isTrue);
+      expect(prefs.containsKey(AccessSetupController.prefsKey), isFalse);
+      expect(c.read(accessApplyProvider).hasPending, isTrue);
 
       settings.hold!.complete();
       await _frames(tester);
       expect(c.read(settingsProvider).phoneStorage, isTrue);
-      expect(prefs.containsKey(AccessSetupController.prefsKey), isFalse);
-      expect(done, 1);
+      expect(c.read(accessApplyProvider).hasPending, isFalse);
+      expect(prefs.containsKey(AccessApplyJournal.prefsKey), isFalse);
     });
   });
 

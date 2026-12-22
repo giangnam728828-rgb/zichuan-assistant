@@ -30,29 +30,45 @@ class AccessStepPage extends ConsumerStatefulWidget {
 class _AccessStepPageState extends ConsumerState<AccessStepPage> {
   bool _summary = false;
   bool _walkedOnce = false;
-  bool _finishing = false;
+  bool _navigated = false;
 
   Future<void> _walked() async {
     if (_walkedOnce) return;
     _walkedOnce = true;
-    final readings = await ref.read(accessReadingsProvider.notifier).refresh();
+    AccessReadings readings;
+    try {
+      // Bounded inside the controller: a silent channel degrades to unknown
+      // instead of leaving the walk on a loading scaffold forever.
+      readings = await ref.read(accessReadingsProvider.notifier).refresh();
+    } catch (_) {
+      readings = ref.read(accessReadingsProvider).value ?? const AccessReadings();
+    }
     if (!mounted) return;
+    final features = ref.read(accessSetupProvider).features ?? const <AccessFeature>{};
     // Nothing to sum up: 系统操作 alone asks the phone for nothing.
-    if (accessWalk(ref.read(accessSetupProvider).features ?? const {}, readings.vendor).isEmpty) return _finish();
+    if (accessWalk(features, readings.vendor).isEmpty) return _finish();
     setState(() => _summary = true);
   }
 
-  /// 继续: what was picked goes on as the summary is left, so an item turned
-  /// on from it counts ([AccessSetupController.finish]). If that fails (the
-  /// readings could not be taken) the step is not over and nothing is lost:
-  /// it says so with 重试 (over 继续 while it shows), and 继续 works again.
-  Future<void> _finish() async {
-    if (_finishing) return;
-    _finishing = true;
+  /// 继续: what was picked is accepted for background application, then the
+  /// page leaves on this event/frame. Navigation never waits for permission
+  /// reads, setting writes or cleanup; failures stay observable in the journal
+  /// and in 设置 › 系统权限, never on this button.
+  void _finish() {
+    if (_navigated) return;
+    // Capture acceptance before navigation, but never let it block leaving.
     try {
-      await ref.read(accessSetupProvider.notifier).finish();
-    } catch (_) {
-      _finishing = false;
+      ref.read(accessSetupProvider.notifier).beginFinish();
+    } catch (error, stack) {
+      debugPrint('access setup: beginFinish failed: $error\n$stack');
+    }
+    _navigated = true;
+    try {
+      widget.onDone();
+    } catch (error, stack) {
+      // A broken navigation callback must not lock the button for good.
+      _navigated = false;
+      debugPrint('access setup: onDone failed: $error\n$stack');
       if (mounted) {
         final l10n = context.l10n;
         ScaffoldMessenger.maybeOf(context)
@@ -60,16 +76,13 @@ class _AccessStepPageState extends ConsumerState<AccessStepPage> {
           ..showSnackBar(
             SnackBar(
               content: Text(l10n.accessFinishFailed),
-              // Goes by itself: 继续 underneath does the same.
               persist: false,
-              duration: const Duration(seconds: 6),
-              action: SnackBarAction(label: l10n.commonRetry, onPressed: () => unawaited(_finish())),
+              duration: const Duration(seconds: 4),
+              action: SnackBarAction(label: l10n.commonRetry, onPressed: _finish),
             ),
           );
       }
-      return;
     }
-    widget.onDone();
   }
 
   @override
@@ -78,7 +91,7 @@ class _AccessStepPageState extends ConsumerState<AccessStepPage> {
     final readings = ref.watch(accessReadingsProvider).value;
     final features = setup.features;
     final Widget page;
-    if (setup.loaded && features == null) {
+    if (setup.loaded && features == null && !_navigated) {
       // The pick needs nothing from the phone (mobile data, if known, shows when read).
       page = AccessPickPage(
         key: const ValueKey('pick'),
@@ -95,7 +108,7 @@ class _AccessStepPageState extends ConsumerState<AccessStepPage> {
               key: const ValueKey('summary'),
               items: items,
               voice: features.contains(AccessFeature.voice) && accessVoiceDownloads(ref.watch(operatingSystemProvider)),
-              onDone: () => unawaited(_finish()),
+              onDone: _finish,
             )
           : AccessWalk(
               key: const ValueKey('walk'),

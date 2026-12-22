@@ -37,7 +37,9 @@ class RuntimePlugin :
     private lateinit var appContext: android.content.Context
     private var sink: RuntimeController.EventSink? = null
     private var activity: ActivityPluginBinding? = null
-    private var pendingStorageResult: MethodChannel.Result? = null
+    private val storageRequest = PendingStorageResult { PhoneStorage.status(appContext) }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val storageTimeout = Runnable { storageRequest.fail("storage_timeout", "permission request timed out") }
     private var managedSkillOwner: ManagedSkillOwner? = null
     @Volatile private var diagnosticsAttached = false
     private val diagnosticsRefresh: () -> Boolean = { refreshDiagnostics() }
@@ -53,6 +55,8 @@ class RuntimePlugin :
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        clearStorageTimeout()
+        storageRequest.fail("engine_detached", "engine detached before permission result")
         diagnosticsAttached = false
         controller.detachDiagnosticsRefresh(diagnosticsRefresh)
         managedSkillOwner?.let { owner ->
@@ -99,8 +103,14 @@ class RuntimePlugin :
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
 
     override fun onDetachedFromActivity() {
+        clearStorageTimeout()
+        storageRequest.fail("activity_lost", "activity detached before permission result")
         activity?.removeRequestPermissionsResultListener(this)
         activity = null
+    }
+
+    private fun clearStorageTimeout() {
+        mainHandler.removeCallbacks(storageTimeout)
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -293,8 +303,10 @@ class RuntimePlugin :
     private fun requestStorage(result: MethodChannel.Result) {
         if (PhoneStorage.isGranted(appContext)) return result.success(PhoneStorage.status(appContext))
         val host: Activity = activity?.activity ?: return result.error("no_activity", "no foreground activity", null)
-        pendingStorageResult?.success(PhoneStorage.status(appContext))
-        pendingStorageResult = result
+        // A newer ask answers an older still-pending call first (single reply).
+        storageRequest.park(result)
+        clearStorageTimeout()
+        mainHandler.postDelayed(storageTimeout, STORAGE_TIMEOUT_MS)
         host.requestPermissions(
             arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE),
             STORAGE_REQUEST,
@@ -303,8 +315,8 @@ class RuntimePlugin :
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
         if (requestCode != STORAGE_REQUEST) return false
-        pendingStorageResult?.success(PhoneStorage.status(appContext))
-        pendingStorageResult = null
+        clearStorageTimeout()
+        storageRequest.complete()
         return true
     }
 
@@ -323,5 +335,6 @@ class RuntimePlugin :
 
     companion object {
         private const val STORAGE_REQUEST = 0x5d5
+        private const val STORAGE_TIMEOUT_MS = 60_000L
     }
 }

@@ -11,6 +11,9 @@
 import 'dart:async';
 
 import 'package:dsh_app/src/pets/overlay_timeout_runner.dart';
+
+import '../state/bounded_timeouts.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,7 +45,11 @@ enum PetOverlayPermission {
   blocked,
 
   /// Not allowed.
-  denied;
+  denied,
+
+  /// The system reports permission but the window has not been proven either
+  /// way (some vendor builds). Never blocks a read or a first-run step.
+  unknown;
 
   static PetOverlayPermission fromName(Object? name) => values.asNameMap()[name is String ? name : null] ?? denied;
 
@@ -549,29 +556,44 @@ class PetOverlayChannel {
     });
   }
 
+  static const _callTimeout = Duration(seconds: 4);
+  final BoundedTimeouts _timeouts = BoundedTimeouts();
+
+  /// Cancels pending timeout timers when the provider is disposed.
+  void dispose() => _timeouts.cancelAll();
+
   Future<PetOverlayStatus> _call(String method, [Map<String, Object?>? args]) async {
     try {
-      final raw = await channel.invokeMethod<Object?>(method, args);
+      final raw = await _timeouts.run(() => channel.invokeMethod<Object?>(method, args), _callTimeout, () => null);
       return raw is Map ? PetOverlayStatus.fromMap(raw) : const PetOverlayStatus.unavailable();
     } on MissingPluginException {
       return const PetOverlayStatus.unavailable();
     } on PlatformException {
+      return const PetOverlayStatus.unavailable();
+    } catch (_) {
       return const PetOverlayStatus.unavailable();
     }
   }
 
   Future<bool> _bool(String method) async {
     try {
-      return await channel.invokeMethod<bool>(method) ?? false;
+      final value = await _timeouts.run(() => channel.invokeMethod<bool>(method), _callTimeout, () => false);
+      return value ?? false;
     } on MissingPluginException {
       return false;
     } on PlatformException {
+      return false;
+    } catch (_) {
       return false;
     }
   }
 }
 
-final petOverlayChannelProvider = Provider<PetOverlayChannel>((ref) => PetOverlayChannel());
+final petOverlayChannelProvider = Provider<PetOverlayChannel>((ref) {
+  final channel = PetOverlayChannel();
+  ref.onDispose(channel.dispose);
+  return channel;
+});
 
 /// 「宠物设置」 from the floating pet's menu. Whoever owns navigation listens
 /// and opens `PetSettingsPage`.
@@ -613,7 +635,8 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
     final s = await _channel.permissionStatus();
     if (_asked) {
       _asked = false;
-      if (s.native && s.enabled && !s.permission.usable) {
+      // `unknown` is not a refusal: the vendor build simply couldn't confirm.
+      if (s.native && s.enabled && s.permission != PetOverlayPermission.unknown && !s.permission.usable) {
         _set(await _channel.setEnabled(false), refused: true);
         return state;
       }
@@ -630,7 +653,7 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
     if (!s.native || s.permission.usable) return;
     final checked = await _channel.permissionStatus();
     _set(checked);
-    if (checked.permission.usable) return;
+    if (checked.permission.usable || checked.permission == PetOverlayPermission.unknown) return;
     // Refused although the system says granted: a vendor switch (vivo) lives on the app's own page.
     _asked = checked.permission == PetOverlayPermission.blocked
         ? await _channel.openAppDetails()

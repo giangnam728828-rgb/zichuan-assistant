@@ -33,6 +33,17 @@ class OverlayAccessTest {
         assertEquals(OverlayHost.APPLICATION, OverlayAccess.host(false, null))
     }
 
+    @Test fun vendorBuildWithoutAWindowAttemptIsUnknownNotGranted() {
+        assertEquals(OverlayPermission.UNKNOWN, OverlayAccess.permission(false, true, null, unverifiedMayLie = true))
+        assertFalse(OverlayPermission.UNKNOWN.usable)
+        assertEquals(OverlayPermission.GRANTED, OverlayAccess.permission(false, true, AddResult.OK, unverifiedMayLie = true))
+        assertEquals(OverlayPermission.BLOCKED, OverlayAccess.permission(false, true, AddResult.FAILED, unverifiedMayLie = true))
+        assertEquals(OverlayPermission.GRANTED, OverlayAccess.permission(false, true, null, unverifiedMayLie = false))
+        assertTrue(OverlayAccess.vendorMayReportPermissionWithoutWindow("vivo", "vivo"))
+        assertTrue(OverlayAccess.vendorMayReportPermissionWithoutWindow("iQOO", "vivo"))
+        assertFalse(OverlayAccess.vendorMayReportPermissionWithoutWindow("Google", "google"))
+    }
+
     @Test fun retriesAfterAFailure() {
         val failedAt = 1_000L
         // Nothing failed: nothing to forget.
@@ -47,7 +58,7 @@ class OverlayAccessTest {
     }
 
     @Test fun wireNamesMatchDart() {
-        assertEquals(listOf("accessibility", "granted", "blocked", "denied"), OverlayPermission.values().map { it.wire })
+        assertEquals(listOf("accessibility", "granted", "blocked", "denied", "unknown"), OverlayPermission.values().map { it.wire })
     }
 
     @Test fun accessibilityFailureOnlyFallsBackWithExplicitPermission() {

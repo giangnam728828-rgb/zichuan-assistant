@@ -35,7 +35,9 @@ void main() {
       overrides: [
         settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
         localRuntimeProvider.overrideWith(
-          () => FakeRuntime(const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.notInstalled))),
+          () => FakeRuntime(
+            const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.notInstalled)),
+          ),
         ),
         accessDriverProvider.overrideWithValue(FakeAccessDriver(offPhone)),
         performanceChannelProvider.overrideWithValue(FakePerformanceChannel(Future.value(snapshot(tier)))),
@@ -78,7 +80,7 @@ void main() {
     expect(c.read(petPrefsProvider).packId, defaultPetId);
   });
 
-  for (final chosen in [noPetId, 'whale-girl']) {
+  for (final chosen in [noPetId, defaultPetId]) {
     test('a pet choice already made stays: $chosen', () async {
       final c = await container(prefs: {PetPrefsController.keys.pack: chosen});
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.pet});

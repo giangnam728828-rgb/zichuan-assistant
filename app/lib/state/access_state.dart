@@ -24,17 +24,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../pets/overlay_channel.dart';
-import '../pets/pet_prefs.dart';
 import '../runtime/background_net.dart' show backgroundSettingsProvider;
-import '../runtime/runtime_bridge.dart' show RuntimePhase;
 import '../runtime/runtime_state.dart';
 import '../ui/chat/voice/voice_bridge.dart' show VoicePermission;
+import 'access_apply_state.dart';
+import 'bounded_timeouts.dart';
 import 'android_features.dart';
-import 'engine_control.dart';
 import 'notify_state.dart';
 import 'phone_state.dart';
-import 'settings_state.dart';
-import 'system_actions_state.dart';
 import 'voice_model_state.dart' show VoiceModelController, voiceModelDefaultBytes;
 import 'voice_state.dart';
 
@@ -284,11 +281,19 @@ class SystemAccessDriver implements AccessDriver {
 
   static const _voice = MethodChannel('dsh/voice');
 
-  static Future<T?> _safe<T>(Future<T?> Function() read) async {
+  /// Permission reads must never hold up the walk or the summary. A timeout is
+  /// "unknown" (null), never an error or an off state.
+  static const readTimeout = Duration(milliseconds: 2200);
+
+  /// An interactive trip to a system dialog/page may legitimately stay open
+  /// for a while; the bound only stops a never-returning call from hanging.
+  static const openTimeout = Duration(minutes: 5);
+
+  static Future<T?> _safe<T>(Future<T?> Function() read, {Duration timeout = readTimeout}) async {
     try {
-      return await read();
+      return await read().timeout(timeout);
     } catch (_) {
-      // No native side (tests, desktop), or it failed: unknown.
+      // No native side (tests, desktop), timed out, or it failed: unknown.
       return null;
     }
   }
@@ -347,7 +352,9 @@ class SystemAccessDriver implements AccessDriver {
       notifications: await notify,
       battery: await battery,
       accessibility: status.ready ? status.a11y.enabled : null,
-      overlay: petStatus == null || !petStatus.native ? null : petStatus.permission.usable,
+      overlay: petStatus == null || !petStatus.native
+          ? null
+          : (petStatus.permission == PetOverlayPermission.unknown ? null : petStatus.permission.usable),
       overlayBlocked: petStatus?.permission == PetOverlayPermission.blocked,
       restricted: status.device.restricted,
       sdk: status.device.sdkInt ?? (petStatus?.sdk == 0 ? null : petStatus?.sdk),
@@ -394,12 +401,13 @@ class SystemAccessDriver implements AccessDriver {
           await ref.read(petOverlayProvider.notifier).turnOn();
           return true;
       }
-    });
+    }, timeout: openTimeout);
     return opened ?? false;
   }
 
   @override
-  Future<bool> openAppInfo() async => await _safe(ref.read(phoneProvider.notifier).openAppDetails) ?? false;
+  Future<bool> openAppInfo() async =>
+      await _safe(ref.read(phoneProvider.notifier).openAppDetails, timeout: openTimeout) ?? false;
 }
 
 final accessDriverProvider = Provider<AccessDriver>((ref) => SystemAccessDriver(ref));
@@ -411,14 +419,55 @@ final accessReadingsProvider = AsyncNotifierProvider<AccessReadingsController, A
 );
 
 class AccessReadingsController extends AsyncNotifier<AccessReadings> {
-  @override
-  Future<AccessReadings> build() => ref.read(accessDriverProvider).read();
+  Future<AccessReadings>? _inFlight;
+  int _ticket = 0;
+  final _timeouts = BoundedTimeouts();
 
-  /// Reads again, keeping the last readings on screen meanwhile.
-  Future<AccessReadings> refresh() async {
-    final readings = await ref.read(accessDriverProvider).read();
-    if (ref.mounted) state = AsyncData(readings);
-    return readings;
+  @override
+  Future<AccessReadings> build() async {
+    ref.onDispose(_timeouts.cancelAll);
+    try {
+      return await _timeouts.run(
+        () => ref.read(accessDriverProvider).read(),
+        SystemAccessDriver.readTimeout,
+        () => throw TimeoutException('access_read'),
+      );
+    } catch (_) {
+      // Unknown, not off: the walk and summary can still go on.
+      return const AccessReadings();
+    }
+  }
+
+  /// Reads again, keeping the last readings on screen meanwhile. Bounded by
+  /// [SystemAccessDriver.readTimeout]; a timeout degrades to the last known
+  /// readings (or all unknown), and an older reply cannot overwrite a newer one.
+  Future<AccessReadings> refresh() {
+    final active = _inFlight;
+    if (active != null) return active;
+    final ticket = ++_ticket;
+    late final Future<AccessReadings> run;
+    run = () async {
+      AccessReadings? readings;
+      try {
+        readings = await _timeouts.run(
+          () => ref.read(accessDriverProvider).read(),
+          SystemAccessDriver.readTimeout,
+          () => throw TimeoutException('access_read'),
+        );
+      } catch (_) {
+        readings = null;
+      }
+      final settled = readings ?? state.value ?? const AccessReadings();
+      if (ref.mounted && ticket == _ticket) state = AsyncData(settled);
+      return settled;
+    }();
+    _inFlight = run;
+    unawaited(
+      run.whenComplete(() {
+        if (identical(_inFlight, run)) _inFlight = null;
+      }),
+    );
+    return run;
   }
 }
 
@@ -475,7 +524,7 @@ final accessSetupProvider = NotifierProvider<AccessSetupController, AccessSetup>
 class AccessSetupController extends Notifier<AccessSetup> {
   static const prefsKey = 'onboarding_access';
 
-  Future<void>? _finishing;
+  bool _finishRequested = false;
 
   @override
   AccessSetup build() {
@@ -486,6 +535,26 @@ class AccessSetupController extends Notifier<AccessSetup> {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final rawJournal = prefs.getString(AccessApplyJournal.prefsKey);
+      final journal = AccessApplyJournal.decode(rawJournal);
+      if (journal != null) {
+        // A persisted batch owns the step: do not walk the picker again or
+        // create a second operation. A stale original selection is cleared.
+        if (prefs.containsKey(prefsKey)) {
+          try {
+            await prefs.remove(prefsKey);
+          } catch (_) {}
+        }
+        if (ref.mounted) state = const AccessSetup(loaded: true);
+        return;
+      }
+      if (rawJournal != null) {
+        // A corrupt journal must not strand the step: drop it and fall back to
+        // the original selection (which was kept until a durable write).
+        try {
+          await prefs.remove(AccessApplyJournal.prefsKey);
+        } catch (_) {}
+      }
       final raw = prefs.getString(prefsKey);
       if (!ref.mounted) return;
       if (raw == null) {
@@ -552,72 +621,54 @@ class AccessSetupController extends Notifier<AccessSetup> {
     await _save();
   }
 
-  /// The step is over.
+  /// The step is over (used by tests and direct callers).
   Future<void> clear() async {
     state = const AccessSetup(loaded: true);
     await _save();
   }
 
-  /// 「继续」 on the summary: what was picked is turned on from readings taken
-  /// now (an item turned on from the summary counts), and the step is over
-  /// only once the settings that changes are written — killed before then,
-  /// the next launch comes back to the step. Asked again meanwhile, it is the
-  /// same run.
-  Future<void> finish() => _finishing ??= _finish().whenComplete(() => _finishing = null);
-
-  Future<void> _finish() async {
-    final readings = await ref.read(accessReadingsProvider.notifier).refresh();
-    await apply(readings);
-    await clear();
+  /// 「继续」 on the summary: accepted synchronously and the batch runs in the
+  /// background. The caller navigates immediately; nothing here is awaited by
+  /// the page. The original `onboarding_access` selection stays until the
+  /// journal write confirms, so a kill before that still resumes the step.
+  void beginFinish() {
+    if (_finishRequested) return;
+    _finishRequested = true;
+    final features = {...?state.features};
+    final skipped = {...state.skipped};
+    final apply = ref.read(accessApplyProvider.notifier);
+    final acceptance = apply.begin(features: features, skipped: skipped);
+    unawaited(_afterAccepted(acceptance));
   }
 
-  /// Turns on what was picked, as far as the phone allows: 访问手机文件 once
-  /// files may be reached, 手机操控 (its disclosure was accepted on the pick),
-  /// the default pet unless one was chosen, its floating window once it can
-  /// be drawn. An engine running or starting restarts once
-  /// so its mounts and tools follow: one starting already took the old
-  /// settings with it.
+  /// Compatibility for direct callers/tests: accepts like the page and waits
+  /// for the background batch to settle (navigation itself never awaits this).
+  Future<void> finish() {
+    beginFinish();
+    final journal = ref.read(accessApplyProvider).journal;
+    if (journal == null) return Future<void>.value();
+    return ref.read(accessApplyProvider.notifier).whenIdle(journal.operationId);
+  }
+
+  Future<void> _afterAccepted(AccessApplyAcceptance acceptance) async {
+    final durable = await acceptance.durable;
+    if (!durable) return; // Keep the original selection: next launch retries.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(prefsKey).timeout(AccessApplyController.writeTimeout);
+    } catch (_) {}
+    // Memory keeps `features` so a still-mounted page never flashes back to
+    // the picker while clearing persisted state.
+  }
+
+  /// Runs the picked settings now (tests and programmatic callers). The page's
+  /// 继续 does not use this: it accepts the batch without awaiting it.
   Future<void> apply(AccessReadings readings) async {
     final features = state.features ?? const <AccessFeature>{};
-    // Each on its own: one that fails (no native side) leaves the others.
-    Future<T?> attempt<T>(Future<T> Function() step) async {
-      try {
-        return await step();
-      } catch (_) {
-        return null;
-      }
-    }
-
-    var restart = false;
-    if (features.contains(AccessFeature.files) &&
-        readings.storage == true &&
-        !ref.read(settingsProvider).phoneStorage) {
-      await attempt(() => ref.read(settingsProvider.notifier).setPhoneStorage(true));
-      restart = true;
-    }
-    var restarting = false;
-    if (features.contains(AccessFeature.phone) && !ref.read(phoneProvider).status.enabled) {
-      restarting = (await attempt(() => ref.read(phoneProvider.notifier).setEnabled(true)))?.restarting ?? false;
-    }
-    if (features.contains(AccessFeature.phone)) {
-      // The pick's 确认方式, if it didn't go in then; still pending after this,
-      // it goes in on the next read of the policies.
-      await attempt(ref.read(phoneProvider.notifier).applyPendingConfirmMode);
-    }
-    if (features.contains(AccessFeature.systemActions)) {
-      await attempt(() => ref.read(systemActionsProvider.notifier).setEnabled(true));
-    }
-    final phase = ref.read(localRuntimeProvider).status.phase;
-    if (restart && !restarting && (phase == RuntimePhase.running || phase == RuntimePhase.starting)) {
-      unawaited(EngineControl.restart(ref.container));
-    }
-    if (features.contains(AccessFeature.pet)) {
-      // The pet itself, or the floating window has nothing to show (a light
-      // phone starts without one). Also in the app when the window stays off.
-      await attempt(ref.read(petPrefsProvider.notifier).adoptDefault);
-      if (readings.overlay == true && !ref.read(petOverlayProvider).working) {
-        await attempt(ref.read(petOverlayProvider.notifier).turnOn);
-      }
-    }
+    if (features.isEmpty) return;
+    final apply = ref.read(accessApplyProvider.notifier);
+    final acceptance = apply.begin(features: features, skipped: state.skipped, readings: readings);
+    await acceptance.durable;
+    await apply.whenIdle(acceptance.journal.operationId);
   }
 }

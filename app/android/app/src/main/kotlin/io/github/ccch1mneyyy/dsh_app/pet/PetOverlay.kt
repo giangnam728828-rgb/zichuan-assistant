@@ -486,10 +486,14 @@ internal object PetOverlay {
     /** 通知动作进入时 Flutter 可能尚未初始化：未初始化就什么都不动。 */
     val ready: Boolean get() = initialized
 
-    /** Status after a real check: adds (and removes) an invisible window unless the pet's own proves it. */
+    /**
+     * Status after a real check. Reads system permission and known window
+     * outcomes only: it never adds/removes a probe window on the main thread.
+     * A vendor build that reports permission but has not proven it yet comes
+     * back as `unknown`, which callers treat as not blocking navigation.
+     */
     fun permissionStatus(): Map<String, Any?> {
         refreshCanDraw()
-        if (!a11yConnected() && !(host == OverlayHost.APPLICATION && petView?.isAttachedToWindow == true)) probe()
         evaluate()
         return status()
     }
@@ -497,7 +501,12 @@ internal object PetOverlay {
     fun status(): Map<String, Any?> {
         val canDraw = canDraw()
         val a11y = a11yConnected()
-        val permission = OverlayAccess.permission(a11y, canDraw, lastAdd)
+        val permission = OverlayAccess.permission(
+            a11y,
+            canDraw,
+            lastAdd,
+            unverifiedMayLie = OverlayAccess.vendorMayReportPermissionWithoutWindow(Build.MANUFACTURER, Build.BRAND),
+        )
         val usable = machine.enabled && permission.usable
         // `why` is the exact gate the last evaluate() stopped at; `errorCode` turns the same fact
         // into a stable code the app can show next to the switch instead of guessing.
@@ -814,27 +823,6 @@ internal object PetOverlay {
         val changed = lastCanDraw != null && lastCanDraw != cd
         lastCanDraw = cd
         if (lastAdd == AddResult.FAILED && OverlayAccess.retry(lastAdd, failedAt, now(), cd, changed)) lastAdd = null
-    }
-
-    /** Adds a 1×1 invisible application overlay and removes it again; the result is the permission. */
-    private fun probe() {
-        val ctx = appWindowContext()
-        val w = ctx.getSystemService(WindowManager::class.java) ?: return
-        val v = View(ctx)
-        val p = WindowManager.LayoutParams(
-            1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
-            PixelFormat.TRANSLUCENT,
-        ).apply { alpha = 0f; gravity = Gravity.TOP or Gravity.START; title = AppStrings.get(app, R.string.pet_window_title) }
-        lastAdd = try {
-            w.addView(v, p)
-            try { w.removeViewImmediate(v) } catch (_: Exception) {}
-            AddResult.OK
-        } catch (e: Exception) {
-            Log.i(TAG, "overlay permission probe failed: ${e.javaClass.simpleName}")
-            failedAt = now()
-            AddResult.FAILED
-        }
     }
 
     // ---- pack -----------------------------------------------------------------------------------
