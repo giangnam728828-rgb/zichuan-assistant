@@ -277,13 +277,8 @@ export default class FilesMediaPlugin implements FlutterPlugin, AbilityAware {
   }
 
   private async outputs(depth: number, generation: number): Promise<Map<string, Any>[]> {
-    const root = this.paths!.outputs;
+    const roots = [this.paths!.outputs, this.paths!.legacyOutputs];
     const result: Map<string, Any>[] = [];
-    if (!await fs.access(root)) return result;
-    const rootStat = await fs.lstat(root);
-    if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
-      throw new FileChannelError('outside_workspace', '输出目录必须是本机工作区内的普通目录。');
-    }
     const walk = async (directory: string, level: number): Promise<void> => {
       this.active(generation);
       const names = (await fs.listFile(directory, { recursion: false })).sort();
@@ -304,7 +299,14 @@ export default class FilesMediaPlugin implements FlutterPlugin, AbilityAware {
         }
       }
     };
-    await walk(root, 1);
+    for (const root of roots) {
+      if (!await fs.access(root)) continue;
+      const rootStat = await fs.lstat(root);
+      if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
+        throw new FileChannelError('outside_workspace', '输出目录必须是本机工作区内的普通目录。');
+      }
+      await walk(root, 1);
+    }
     return result;
   }
 

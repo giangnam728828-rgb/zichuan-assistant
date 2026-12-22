@@ -411,13 +411,13 @@ private struct LocalEngineFiles {
   /// carry engine-visible absolute paths and epoch milliseconds, as Dart expects.
   func outputs(depth: Int) -> [[String: Any]] {
     guard let root = canonical(guestRoot.path) else { return [] }
-    let expected = root + "/root/workspace/DSH-Go"
-    guard canonical(expected) == expected else { return [] }
+    // New output folder plus the older DSH-Go folder: earlier chats stay visible.
+    let roots = [root + "/root/workspace/知川助手", root + "/root/workspace/DSH-Go"]
     let manager = FileManager.default
     let maxDepth = min(max(depth, 1), 8)
     var rows: [[String: Any]] = []
     var visited = 0
-    func walk(_ folder: URL, level: Int) {
+    func walk(_ folder: URL, level: Int, expected: String) {
       guard let entries = try? manager.contentsOfDirectory(
         at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
       else { return }
@@ -429,7 +429,7 @@ private struct LocalEngineFiles {
         let type = values[.type] as? FileAttributeType
         // Never recurse into or publish a symlink from the output scan.
         if type == .typeDirectory {
-          if level < maxDepth { walk(entry, level: level + 1) }
+          if level < maxDepth { walk(entry, level: level + 1, expected: expected) }
         } else if type == .typeRegular, let path = resolve(entry.path),
           path.hasPrefix(expected + "/"),
           let size = values[.size] as? NSNumber, let modified = values[.modificationDate] as? Date
@@ -438,7 +438,10 @@ private struct LocalEngineFiles {
         }
       }
     }
-    walk(URL(fileURLWithPath: expected, isDirectory: true), level: 1)
+    for expected in roots {
+      guard canonical(expected) == expected else { continue }
+      walk(URL(fileURLWithPath: expected, isDirectory: true), level: 1, expected: expected)
+    }
     return rows
   }
 }
@@ -556,10 +559,13 @@ private final class FilesChannel: NSObject, QLPreviewControllerDataSource {
       }
       do {
         let documents = try manager.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        let folder = documents.appendingPathComponent("知川助手", isDirectory: true)
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
         let wanted = name?.isEmpty == false ? name! : URL(fileURLWithPath: path).lastPathComponent
-        let target = Self.free(in: documents, name: (wanted as NSString).lastPathComponent)
+        let target = Self.free(in: folder, name: (wanted as NSString).lastPathComponent)
         try manager.copyItem(at: URL(fileURLWithPath: path), to: target)
-        onMain { result("DSH Go/\(target.lastPathComponent)") }
+        // The Files app shows this under the app's Documents/知川助手.
+        onMain { result("知川助手/\(target.lastPathComponent)") }
       } catch {
         onMain { result(FlutterError(code: "failed", message: error.localizedDescription, details: nil)) }
       }

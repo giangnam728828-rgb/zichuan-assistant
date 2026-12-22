@@ -6,6 +6,7 @@ export class RuntimePaths {
   readonly agentsHome: string;
   readonly workspace: string;
   readonly outputs: string;
+  readonly legacyOutputs: string;
   readonly linuxDirectory: string;
 
   constructor(filesDir: string) {
@@ -14,7 +15,8 @@ export class RuntimePaths {
     this.dshHome = this.home + '/.dsh';
     this.agentsHome = this.home + '/.agents';
     this.workspace = this.home + '/workspace';
-    this.outputs = this.workspace + '/DSH-Go';
+    this.outputs = this.workspace + '/知川助手';
+    this.legacyOutputs = this.workspace + '/DSH-Go';
     this.linuxDirectory = filesDir + '/linux-tools';
   }
 }

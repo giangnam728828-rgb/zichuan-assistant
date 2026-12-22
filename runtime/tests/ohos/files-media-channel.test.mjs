@@ -234,8 +234,9 @@ test('detach during copying cancels, closes descriptors and removes the uncommit
 
 test('listOutputs depth, hidden files, symlink exclusion and seconds to milliseconds match Dart', async t => {
   const f = await fixture(t);
-  const path = await f.file('DSH-Go/top.txt', '1234');
-  await f.file('DSH-Go/.private.txt'); await f.file('DSH-Go/one/two/three.txt');
+  const path = await f.file('知川助手/top.txt', '1234');
+  await f.file('知川助手/.private.txt'); await f.file('知川助手/one/two/three.txt');
+  await f.file('DSH-Go/legacy.txt', 'old');
   await fsp.symlink(path, join(f.paths.outputs, 'link.txt'));
   await f.file('package.json', '{"name":"project"}');
   await f.file('node_modules/package/index.js', 'project dependency');
@@ -243,7 +244,7 @@ test('listOutputs depth, hidden files, symlink exclusion and seconds to millisec
   const r = await f.call('dsh/files', 'listOutputs', { depth: 1 });
   assert.deepEqual(r.value, [{ path, bytes: 4, modified: Math.floor((await fsp.stat(path)).mtimeMs / 1000) * 1000 }]);
   const all = await f.call('dsh/files', 'listOutputs', { depth: 3 });
-  assert.equal(all.value.length, 2);
+  assert.equal(all.value.length, 3);
   assert.equal(f.fds.size, 0);
 });
 
