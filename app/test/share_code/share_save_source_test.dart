@@ -43,7 +43,7 @@ void main() {
       } else {
         secondDone.complete();
       }
-      return 'Download/DSH-Go/$name';
+      return 'Download/知川助手/$name';
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
     final out = ShareOut(

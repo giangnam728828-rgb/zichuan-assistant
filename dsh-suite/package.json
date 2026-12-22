@@ -44,7 +44,7 @@
           "icon": "archive",
           "effect": {
             "type": "insert",
-            "text": "请选择最近一次验证成功的 APK 或归档文件，使用 zichuan_deliver 将文件复制到 /sdcard/Download/DSH-Go/，并核对返回的绝对路径、字节数及源文件 SHA-256；报告核验结果。"
+            "text": "请选择最近一次验证成功的 APK 或归档文件，使用 zichuan_deliver 将文件复制到 /sdcard/Download/知川助手/，并核对返回的绝对路径、字节数及源文件 SHA-256；报告核验结果。"
           }
         }
       ]

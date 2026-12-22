@@ -14,22 +14,22 @@ class GuestAgentsModeTest {
             val file = File(root, "root/.dsh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true)
             val original = file.readBytes()
-            assertTrue(file.readText().contains("# 运行环境（DSH 手机版）"))
+            assertTrue(file.readText().contains("# 运行环境（知川助手）"))
 
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, nativeLocale = "en")
             val english = file.readText()
-            assertTrue(english.contains("# Runtime environment (DSH mobile app)"))
+            assertTrue(english.contains("# Runtime environment (Zhichuan Assistant)"))
             assertTrue(english.contains("## Interface and skills"))
             assertTrue(english.contains("## Visual replies (dsh-ui)"))
             assertTrue(english.contains("## Phone control"))
             assertTrue(english.contains("## Local diagnostics"))
             assertTrue(english.contains("Ubuntu 24.04 environment (proot, no root required)"))
-            assertTrue(english.contains("`/sdcard/Download/DSH-Go/`"))
+            assertTrue(english.contains("`/sdcard/Download/知川助手/`"))
             assertFalse(english.contains("# 运行环境（DSH 手机版）"))
 
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, directEngine = true, nativeLocale = "en")
             val direct = file.readText()
-            assertTrue(direct.contains("the engine starts directly; bash/git/python/apt tools still run through proot"))
+            assertTrue(direct.contains("the engine starts directly; shell, Git, Python"))
             assertTrue(direct.contains("`${root.canonicalPath}/root/workspace`"))
             assertTrue(direct.contains("`${root.canonicalPath}/root/.dsh/dsh-app/diagnostics.md`"))
 
@@ -110,7 +110,7 @@ class GuestAgentsModeTest {
             assertEquals(modified, obj.lastModified())
             GuestSetup.writeAgentsMd(root, phoneStorage = true)
             assertFalse(Files.isSymbolicLink(file.toPath()))
-            assertTrue(file.readText().contains("`/sdcard/Download/DSH-Go/`"))
+            assertTrue(file.readText().contains("`/sdcard/Download/知川助手/`"))
             assertArrayEquals(original, obj.readBytes())
             assertEquals("tawcroot:link:123", Files.readSymbolicLink(File(root, "root/agents-backup.md").toPath()).toString())
         } finally { base.deleteRecursively() }
@@ -167,7 +167,7 @@ class GuestAgentsModeTest {
             GuestSetup.writeAgentsMd(root, phoneStorage = true)
             val text = File(root, "root/.dsh/AGENTS.md").readText()
             // The folder FilesPlugin saves into and lists, with no space to quote in shell commands.
-            assertTrue(text.contains("给用户的产出文件放到 `/sdcard/Download/DSH-Go/`。"))
+            assertTrue(text.contains("给用户的产出文件放到 `/sdcard/Download/知川助手/`。"))
             assertFalse(text.contains("/sdcard/Download/DSH/"))
         } finally { root.deleteRecursively() }
     }

@@ -39,7 +39,7 @@ internal object LegacyDownloads {
     }
 
     /** Bound the first exclusive-open candidate as well as every numbered retry. */
-    private fun boundedName(name: String, suffix: String): String {
+    internal fun boundedName(name: String, suffix: String): String {
         val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
         val stem = name.substring(0, dot)
         val extension = name.substring(dot)

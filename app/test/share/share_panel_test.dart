@@ -65,7 +65,7 @@ class _Exporter extends ShareExporter {
   Future<String> save(File image) async {
     if (saveError case final error?) throw error;
     saved.add(image);
-    return 'Download/DSH-Go/${image.uri.pathSegments.last}';
+    return 'Download/知川助手/${image.uri.pathSegments.last}';
   }
 }
 
@@ -88,7 +88,7 @@ class _Out extends ConversationOut {
     if (saveError case final error?) throw error;
     final file = await write(name, content);
     saved.add((file, format));
-    return 'Download/DSH-Go/${file.uri.pathSegments.last}';
+    return 'Download/知川助手/${file.uri.pathSegments.last}';
   }
 }
 
@@ -166,8 +166,10 @@ Future<_Panel> _open(
   double textScale = 1,
   Size? size,
   String? operatingSystem,
+  bool settleFonts = false,
 }) async {
   await tester.runAsync(loadTestFonts);
+  await tester.pump();
   usePhoneView(tester);
   if (size != null) tester.view.physicalSize = size * 2;
   if (textScale != 1) {
@@ -226,6 +228,11 @@ Future<_Panel> _open(
   );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
+  if (settleFonts) {
+    // Consume the one-shot system-fonts frame callback from loadTestFonts.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
   return panel;
 }
 
@@ -309,12 +316,12 @@ void main() {
   for (final brightness in Brightness.values) {
     final mode = brightness.name;
     testWidgets('golden: the first page ($mode)', (tester) async {
-      await _open(tester, brightness: brightness);
+      await _open(tester, brightness: brightness, settleFonts: true);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_panel_$mode.png'));
     });
 
     testWidgets('golden: 图片 ($mode)', (tester) async {
-      await _open(tester, brightness: brightness);
+      await _open(tester, brightness: brightness, settleFonts: true);
       await _key(tester, 'share-to-image');
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_image_$mode.png'));
     });
@@ -322,12 +329,12 @@ void main() {
 
   testWidgets('golden: the first page (en)', (tester) async {
     useEnglish();
-    await _open(tester);
+    await _open(tester, settleFonts: true);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/en_share_panel_light.png'));
   });
 
   testWidgets('golden: 链接 before and after it is made', (tester) async {
-    await _open(tester, state: _fixture(), reply: 'a6');
+    await _open(tester, state: _fixture(), reply: 'a6', settleFonts: true);
     await _key(tester, 'share-to-link');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_link_light.png'));
     await _key(tester, 'share-link-make');
@@ -335,7 +342,7 @@ void main() {
   });
 
   testWidgets('golden: 文件', (tester) async {
-    await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
+    await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole, settleFonts: true);
     await _key(tester, 'share-to-file');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_file_light.png'));
   });

@@ -120,7 +120,7 @@ void main() {
       nativeEntered[index].complete(args);
       try {
         await nativeRelease[index].future;
-        return 'Download/DSH-Go/${args['name']}';
+        return 'Download/知川助手/${args['name']}';
       } finally {
         nativeFinished[index].complete();
       }

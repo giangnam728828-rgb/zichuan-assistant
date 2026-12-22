@@ -112,7 +112,7 @@ window.__ModuleLoader__.load({
       { key: "research", title: "深度调研", hint: "多来源 + 引用 + 落盘", text: "调研 <主题>：至少找 5 个来源，做成带链接引用的对比表，写清楚共识与分歧，最后用 zichuan_deliver 把报告存到手机下载目录。" },
       { key: "reverse", title: "逆向分析", hint: "craft-anything 证据化分析", text: "用 craft-anything 打开 <目标 APK / 二进制 / 站点>，先给摘要，再定位关键函数或接口，结论要带 evidence id，观察与推断分开写。" },
       { key: "team", title: "多智能体", hint: "拆分子任务并行", text: "把这件事拆成 3 个互不依赖的子任务，用 subagent 并行执行（各自独立上下文），汇总后统一验证一遍再给我结论。\n任务：<目标>" },
-      { key: "ship", title: "交付报告", hint: "Markdown 落到下载目录", text: "把这轮做过的事整理成一份 Markdown 报告（结论、改动清单、验证命令与结果、未解决的问题），用 zichuan_deliver 存到 /sdcard/Download/DSH-Go/。" }
+      { key: "ship", title: "交付报告", hint: "Markdown 落到下载目录", text: "把这轮做过的事整理成一份 Markdown 报告（结论、改动清单、验证命令与结果、未解决的问题），用 zichuan_deliver 存到 /sdcard/Download/知川助手/。" }
     ];
 
     var QUICK = [

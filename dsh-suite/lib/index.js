@@ -4,7 +4,7 @@
  * 三件事：
  *  1) 两个模型可见工具：`zichuan_build`（跑构建/测试并把输出尾部带回来）、
  *     `zichuan_deliver`（把产物直接投递到手机下载目录）
- *  2) 一段系统提示词：把「先动手、构建验证、产物落 /sdcard/Download/DSH-Go/、手机操控走 mcp__phone__*」
+ *  2) 一段系统提示词：把「先动手、构建验证、产物落 /sdcard/Download/知川助手/、手机操控走 mcp__phone__*」
  *     变成这个 profile 的默认工作流
  *  3) 两条本地 HTTP 接口给浏览器面板用：/zichuan/api/status、/zichuan/api/build
  *
@@ -29,7 +29,7 @@ export const Config = z.object({
   /** 是否对浏览器面板开放 /zichuan/api/build（默认开，仅回环地址监听时才有意义）。 */
   allowHttpBuild: z.boolean().default(true),
   /** 交付目录，默认手机下载目录。 */
-  deliverDir: z.string().default('/sdcard/Download/DSH-Go'),
+  deliverDir: z.string().default('/sdcard/Download/知川助手'),
   /** 单条构建命令的超时上限（毫秒）。 */
   maxTimeoutMs: z.number().default(900000)
 })
@@ -62,7 +62,7 @@ const WORKFLOW = `## 子川工作流（本机装配）
 
 - 目标优先：用户给了任务就直接动手，先给可执行结果，再补解释。缺少参数用占位符继续，不反问。
 - 改代码后必须验证：跑一次构建/测试（优先 \`zichuan_build\`），把失败原文贴回来，再修到达成。
-- 产物落盘：给用户的文件写成**绝对路径**放进 /sdcard/Download/DSH-Go/（可用 \`zichuan_deliver\`），别只写在聊天里。
+- 产物落盘：给用户的文件写成**绝对路径**放进 /sdcard/Download/知川助手/（可用 \`zichuan_deliver\`），别只写在聊天里。
 - 手机操控：读屏 → 点按 → 再读屏核对；优先 \`mcp__phone__intent\` 走系统意图，登录/验证码/支付用 handoff。
 - 长任务：先用 todo 列表拆步，构建与安装类命令放后台跑，不要空转等待。
 - 汇报时区分「观察到的」与「推断的」，命令原文与报错保持原样。`
@@ -125,7 +125,7 @@ export function apply(ctx, config) {
   const settings = {
     injectWorkflow: config?.injectWorkflow ?? true,
     allowHttpBuild: config?.allowHttpBuild ?? true,
-    deliverDir: config?.deliverDir ?? '/sdcard/Download/DSH-Go',
+    deliverDir: config?.deliverDir ?? '/sdcard/Download/知川助手',
     maxTimeoutMs: config?.maxTimeoutMs ?? 900000
   }
   const bootCwd = process.cwd()

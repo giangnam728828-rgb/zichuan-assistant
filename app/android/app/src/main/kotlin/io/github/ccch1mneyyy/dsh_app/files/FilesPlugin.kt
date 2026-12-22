@@ -30,6 +30,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
@@ -38,10 +39,11 @@ import kotlin.concurrent.thread
  *
  * - `resolveGuest {path}` → host path of a local-engine file, or null.
  * - `listOutputs {depth}` → up to 500 most recently modified `[{path, bytes, modified}]` from
- *   `/sdcard/Download/DSH-Go` and the old `/sdcard/Download/DSH`
- *   (guest paths; empty without phone storage).
+ *   `/sdcard/Download/知川助手`, the older `/sdcard/Download/DSH-Go` and
+ *   `/sdcard/Download/DSH` (guest paths; empty without phone storage), with
+ *   verified copies advancing a rate-limited background migration.
  * - `open {path, mime, name, chooser}` → ACTION_VIEW through this app's FileProvider.
- * - `saveToDownloads {path, name, mime}` → shown location (`Download/DSH-Go/x.pdf`):
+ * - `saveToDownloads {path, name, mime}` → shown location (`Download/知川助手/x.pdf`):
  *   MediaStore Downloads on API 29+, the public Downloads directory before
  *   (asks for the storage permission when needed).
  *
@@ -61,6 +63,7 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private var pendingDenied: (() -> Unit)? = null
     private val main = Handler(Looper.getMainLooper())
     private val pdfPages = PdfPages()
+    private val migrating = AtomicBoolean(false)
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -282,26 +285,23 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     private fun listOutputs(depth: Int): List<Map<String, Any>> {
         if (!PhoneStorage.isGranted(context)) return emptyList()
-        val hostRoot = PhoneStorage.hostRoot()
-        val out = ArrayList<Map<String, Any>>()
-        fun walk(dir: File, level: Int) {
-            val children = dir.listFiles() ?: return
-            for (child in children.sortedBy { it.name }) {
-                if (child.name.startsWith(".")) continue
-                if (child.isDirectory) {
-                    if (level < depth) walk(child, level + 1)
-                } else if (child.isFile) {
-                    out += mapOf(
-                        "path" to PhoneStorage.GUEST_PATH + child.absolutePath.removePrefix(hostRoot),
-                        "bytes" to child.length(),
-                        "modified" to child.lastModified(),
-                    )
+        val migration = DownloadMigration(
+            root = File(PhoneStorage.hostRoot()),
+            ledgerFile = File(context.filesDir, "access-migration/downloads.json"),
+        )
+        val result = migration.listOutputs(depth)
+        // Advance one rate-limited batch off the caller's path. Never blocks the
+        // first screen or the output listing, and never deletes a source file.
+        if (migrating.compareAndSet(false, true)) {
+            thread(name = "dsh-files-migrate", isDaemon = true) {
+                try {
+                    migration.runBatch()
+                } finally {
+                    migrating.set(false)
                 }
             }
         }
-        // The old folder too: earlier chats' files, and a user's own AGENTS.md that still names it.
-        for (folder in listOf(SUBDIR, LEGACY_SUBDIR)) walk(File(hostRoot, "${Environment.DIRECTORY_DOWNLOADS}/$folder"), 1)
-        return out.sortedByDescending { it["modified"] as Long }.take(MAX_OUTPUTS)
+        return result
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -338,13 +338,10 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     companion object {
         const val CHANNEL = "dsh/files"
-        /** `Download/DSH-Go`: saved files, and the local engine's output folder (GuestSetup). No
+        /** `Download/知川助手`: saved files, and the local engine's output folder (GuestSetup). No
          *  space: the agent types this path into shell commands. */
-        private const val SUBDIR = "DSH-Go"
-        /** The folder before the app was called DSH Go; nothing is written there any more. */
-        private const val LEGACY_SUBDIR = "DSH"
+        private const val SUBDIR = DownloadOutputs.NEW_SUBDIR
         private const val STORAGE_REQUEST = 0x5d6
-        private const val MAX_OUTPUTS = 500
 
         /** [given] unless it is missing or generic, else the platform's guess from [name]'s extension. */
         fun mimeOf(given: String?, name: String): String {

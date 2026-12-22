@@ -297,7 +297,7 @@ class MediaPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     companion object {
         const val CHANNEL = "dsh/media"
 
-        /** The gallery album uses the app's name; downloads keep the stable `Download/DSH-Go` path. */
+        /** The gallery album uses the app's name; downloads keep the stable `Download/知川助手` path. */
         private const val ALBUM = "知川助手"
         private const val STORAGE_REQUEST = 0x5d7
 
