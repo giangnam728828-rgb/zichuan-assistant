@@ -78,6 +78,53 @@ class PhoneToggleResult {
   final bool restarting;
 }
 
+enum PendingConfirmStatus { pending, absent, unavailable }
+
+/// Tri-state read of [PhoneController.confirmPendingKey]: never collapses
+/// read errors/timeouts or unknown values into [absent].
+class PendingConfirmValue {
+  const PendingConfirmValue._(this.status, {this.mode, this.reason});
+
+  const PendingConfirmValue.pending(PhoneConfirmMode mode) : this._(PendingConfirmStatus.pending, mode: mode);
+
+  const PendingConfirmValue.absent() : this._(PendingConfirmStatus.absent);
+
+  const PendingConfirmValue.unavailable(String reason) : this._(PendingConfirmStatus.unavailable, reason: reason);
+
+  final PendingConfirmStatus status;
+  final PhoneConfirmMode? mode;
+  final String? reason;
+}
+
+enum PendingConfirmApplyStatus {
+  /// Nothing left pending: explicit absent or verified side effect + verified cleanup.
+  completed,
+
+  /// Native policy is confirmed at the desired mode, but removing/confirming
+  /// removal of the pending key failed or timed out; retry cleanup only.
+  sideEffectAppliedCleanupPending,
+
+  /// Pending/policy state unavailable (read error, timeout, unknown enum value).
+  unavailable,
+
+  /// Underlying native setPolicies Future is still in flight; never replay it.
+  inFlight,
+
+  /// Native write completed/refused and readback proves target mode is not active.
+  failed,
+}
+
+class PendingConfirmApplyResult {
+  const PendingConfirmApplyResult(this.status, {this.mode, this.reason, this.sideEffectApplied = false});
+
+  final PendingConfirmApplyStatus status;
+  final PhoneConfirmMode? mode;
+  final String? reason;
+  final bool sideEffectApplied;
+
+  bool get completed => status == PendingConfirmApplyStatus.completed;
+}
+
 class PhoneController extends Notifier<PhoneState> {
   static const disclosureKey = 'phone_disclosure_v1';
 
@@ -85,7 +132,12 @@ class PhoneController extends Notifier<PhoneState> {
   static const confirmPendingKey = 'phone_confirm_pending';
 
   StreamSubscription<PhoneStatus>? _sub;
-  Future<bool>? _applying;
+  Future<PendingConfirmApplyResult>? _applyingDetailed;
+  Future<bool>? _nativeWriteFuture;
+
+  /// Modes whose native write this controller already attempted; bounds cleanup
+  /// retries so an already-applied policy is not rewritten. At most 3 enum values.
+  final Set<String> _attemptedNativeWrites = <String>{};
   int? _statusRevision;
 
   // Bounded waits for first-run's background application. These are explicit
@@ -192,7 +244,8 @@ class PhoneController extends Notifier<PhoneState> {
     }
     state = state.copyWith(policies: policies);
     // A first-run choice the native side didn't take yet goes in now.
-    if (await _pendingConfirmMode() != null && ref.mounted) {
+    final pending = await _pendingConfirmMode();
+    if (pending.status == PendingConfirmStatus.pending && ref.mounted) {
       unawaited(applyPendingConfirmMode());
     }
   }
@@ -452,37 +505,243 @@ class PhoneController extends Notifier<PhoneState> {
   Future<bool> chooseConfirmMode(PhoneConfirmMode mode) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(confirmPendingKey, mode.name);
+      final stored = await prefs.setString(confirmPendingKey, mode.name);
+      if (!stored) return false;
     } catch (_) {
       // No preferences backend: this one attempt is all there is.
       return _applyPending(mode);
     }
-    // One in flight read the choice before this one: let it land, then write this.
-    await _applying;
+    // Let an earlier in-flight apply settle, then read the latest pending choice.
+    final earlier = _applyingDetailed;
+    if (earlier != null) {
+      try {
+        await earlier;
+      } catch (_) {}
+    }
     return applyPendingConfirmMode();
   }
 
-  /// Writes a pending first-run choice; true when none is left. One attempt
-  /// at a time; the in-flight slot is released on every completion, including
-  /// timeouts, so a hung native call can never poison later attempts.
-  Future<bool> applyPendingConfirmMode() {
-    final active = _applying;
+  /// True only when this completes with explicit [PendingConfirmStatus.absent]
+  /// or after native policy readback AND pending-key removal both verified.
+  Future<bool> applyPendingConfirmMode() async {
+    final result = await applyPendingConfirmModeDetailed();
+    return result.completed;
+  }
+
+  /// Detailed tri-state-aware apply with native policy readback and recoverable
+  /// pending-cleanup semantics. Concurrent callers share one coordination slot;
+  /// native setPolicies has its own underlying-in-flight slot that is NOT
+  /// released on a caller timeout (only when the native Future settles).
+  Future<PendingConfirmApplyResult> applyPendingConfirmModeDetailed() {
+    final active = _applyingDetailed;
     if (active != null) return active;
-    late final Future<bool> run;
-    run = _applyPendingConfirmMode().whenComplete(() {
-      if (identical(_applying, run)) _applying = null;
+    late final Future<PendingConfirmApplyResult> run;
+    run = _applyPendingConfirmModeGuarded().whenComplete(() {
+      if (identical(_applyingDetailed, run)) _applyingDetailed = null;
     });
-    _applying = run;
+    _applyingDetailed = run;
     return run;
   }
 
-  Future<bool> _applyPendingConfirmMode() async {
+  bool get hasConfirmNativeWriteInFlight => _nativeWriteFuture != null;
+  bool get isApplyingConfirmPending => _applyingDetailed != null;
+
+  Future<PendingConfirmApplyResult> _applyPendingConfirmModeGuarded() async {
     try {
-      final mode = await _pendingConfirmMode();
-      if (mode == null) return true;
-      return await _applyPending(mode);
+      final pending = await _pendingConfirmMode();
+      if (pending.status == PendingConfirmStatus.absent) {
+        return const PendingConfirmApplyResult(PendingConfirmApplyStatus.completed, reason: 'explicit_absent');
+      }
+      if (pending.status == PendingConfirmStatus.unavailable) {
+        return PendingConfirmApplyResult(
+          PendingConfirmApplyStatus.unavailable,
+          reason: pending.reason ?? 'pending_read_unavailable',
+        );
+      }
+      final mode = pending.mode!;
+      if (ref.mounted && (!state.status.ready || state.policies == null)) {
+        await refreshStatus();
+        if (!ref.mounted || !state.status.ready) {
+          return const PendingConfirmApplyResult(
+            PendingConfirmApplyStatus.unavailable,
+            reason: 'phone_policy_not_ready',
+          );
+        }
+      }
+      if (!ref.mounted) {
+        return const PendingConfirmApplyResult(PendingConfirmApplyStatus.unavailable, reason: 'controller_disposed');
+      }
+
+      // Always read native policy from channel before deciding whether to write.
+      var policies = await _getPoliciesBounded();
+      if (!ref.mounted || policies == null) {
+        return PendingConfirmApplyResult(
+          PendingConfirmApplyStatus.unavailable,
+          mode: mode,
+          reason: 'policy_read_unavailable',
+        );
+      }
+      state = state.copyWith(policies: policies);
+
+      // Never replay while a previous native write Future is still unsettled and
+      // readback cannot yet confirm the target policy. If readback already equals
+      // target, side effect is verified and we only finish cleanup below.
+      if (policies.confirmMode != mode && _nativeWriteFuture != null) {
+        return PendingConfirmApplyResult(
+          PendingConfirmApplyStatus.inFlight,
+          mode: mode,
+          reason: 'native_write_in_flight',
+        );
+      }
+
+      // Fresh explicit user choice writes once even if native default happens to
+      // equal it (e.g. default ask). After a write was attempted for this choice
+      // and cleanup failed, subsequent retries only retry cleanup (policy is
+      // re-verified on every pass above).
+      final shouldWrite = policies.confirmMode != mode || !_attemptedNativeWrites.contains(mode.name);
+      if (shouldWrite && _nativeWriteFuture == null) {
+        _attemptedNativeWrites.add(mode.name);
+        final next = policies.withConfirmMode(mode);
+        final call = _startNativeWrite(next);
+        bool ok;
+        try {
+          ok = await _timeouts.run(() => call, _writeTimeout, () => throw TimeoutException('pending_confirm_write'));
+        } on TimeoutException {
+          // Caller stops waiting, but _nativeWriteFuture stays until underlying settles.
+          return PendingConfirmApplyResult(
+            PendingConfirmApplyStatus.inFlight,
+            mode: mode,
+            reason: 'phone_confirm_write_timeout',
+          );
+        } catch (_) {
+          ok = false;
+        }
+
+        // Underlying settled (ok or false): read back native policy to decide.
+        final readback = await _getPoliciesBounded();
+        if (!ref.mounted || readback == null) {
+          return PendingConfirmApplyResult(
+            PendingConfirmApplyStatus.unavailable,
+            mode: mode,
+            reason: 'policy_readback_unavailable',
+          );
+        }
+        state = state.copyWith(policies: readback);
+        policies = readback;
+        if (policies.confirmMode != mode) {
+          return PendingConfirmApplyResult(
+            PendingConfirmApplyStatus.failed,
+            mode: mode,
+            reason: ok ? 'policy_readback_mismatch' : 'phone_confirm_write_refused',
+          );
+        }
+      }
+
+      // Native policy verified at desired mode: finish/confirm pending cleanup
+      // without repeating the native side effect on later retries.
+      final cleaned = await _clearPendingForModeVerified(mode);
+      if (cleaned.completed) _attemptedNativeWrites.remove(mode.name);
+      return cleaned;
     } catch (_) {
-      return false;
+      return const PendingConfirmApplyResult(PendingConfirmApplyStatus.unavailable, reason: 'pending_apply_exception');
+    }
+  }
+
+  Future<bool> _startNativeWrite(PhonePolicies next) {
+    final existing = _nativeWriteFuture;
+    if (existing != null) return existing;
+    late final Future<bool> tracked;
+    final raw = Future<bool>.sync(() => _channel.setPolicies(next))
+        .then<bool>((value) => value, onError: (Object error, StackTrace stack) => false);
+    tracked = raw.whenComplete(() {
+      if (identical(_nativeWriteFuture, tracked)) _nativeWriteFuture = null;
+    });
+    _nativeWriteFuture = tracked;
+    return tracked;
+  }
+
+  /// Removes confirmPendingKey only when current value is still [mode.name]
+  /// (a newer choice must never be deleted), checking remove bool and reload.
+  Future<PendingConfirmApplyResult> _clearPendingForModeVerified(PhoneConfirmMode mode) async {
+    try {
+      return await _timeouts.run(
+        () => _clearPendingForModeBody(mode),
+        _writeTimeout,
+        () => PendingConfirmApplyResult(
+          PendingConfirmApplyStatus.sideEffectAppliedCleanupPending,
+          mode: mode,
+          sideEffectApplied: true,
+          reason: 'pending_clear_timeout',
+        ),
+      );
+    } catch (_) {
+      return PendingConfirmApplyResult(
+        PendingConfirmApplyStatus.sideEffectAppliedCleanupPending,
+        mode: mode,
+        sideEffectApplied: true,
+        reason: 'pending_clear_exception',
+      );
+    }
+  }
+
+  Future<PendingConfirmApplyResult> _clearPendingForModeBody(PhoneConfirmMode mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final current = prefs.getString(confirmPendingKey);
+    if (current == null) {
+      return PendingConfirmApplyResult(
+        PendingConfirmApplyStatus.completed,
+        mode: mode,
+        sideEffectApplied: true,
+        reason: 'policy_verified_pending_absent',
+      );
+    }
+    if (current != mode.name) {
+      return PendingConfirmApplyResult(
+        PendingConfirmApplyStatus.sideEffectAppliedCleanupPending,
+        mode: mode,
+        sideEffectApplied: true,
+        reason: 'pending_choice_changed',
+      );
+    }
+    bool removed;
+    try {
+      removed = await prefs.remove(confirmPendingKey);
+    } catch (_) {
+      try {
+        await prefs.reload();
+      } catch (_) {}
+      return PendingConfirmApplyResult(
+        PendingConfirmApplyStatus.sideEffectAppliedCleanupPending,
+        mode: mode,
+        sideEffectApplied: true,
+        reason: 'pending_clear_exception',
+      );
+    }
+    try {
+      await prefs.reload();
+      final after = prefs.getString(confirmPendingKey);
+      if (removed && after == null) {
+        return PendingConfirmApplyResult(
+          PendingConfirmApplyStatus.completed,
+          mode: mode,
+          sideEffectApplied: true,
+          reason: 'applied_and_cleaned_verified',
+        );
+      }
+      return PendingConfirmApplyResult(
+        PendingConfirmApplyStatus.sideEffectAppliedCleanupPending,
+        mode: mode,
+        sideEffectApplied: true,
+        reason: removed ? 'pending_clear_readback_mismatch' : 'pending_clear_false',
+      );
+    } catch (_) {
+      return PendingConfirmApplyResult(
+        PendingConfirmApplyStatus.sideEffectAppliedCleanupPending,
+        mode: mode,
+        sideEffectApplied: true,
+        reason: 'pending_clear_readback_failed',
+      );
     }
   }
 
@@ -497,12 +756,26 @@ class PhoneController extends Notifier<PhoneState> {
     return setConfirmMode(mode);
   }
 
-  Future<PhoneConfirmMode?> _pendingConfirmMode() async {
+  /// Public tri-state pending reader for the batch controller and tests.
+  Future<PendingConfirmValue> readPendingConfirmMode() => _pendingConfirmMode();
+
+  Future<PendingConfirmValue> _pendingConfirmMode() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return PhoneConfirmMode.values.asNameMap()[prefs.getString(confirmPendingKey)];
+      return await _timeouts.run(
+        () async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.reload();
+          final raw = prefs.getString(confirmPendingKey);
+          if (raw == null) return const PendingConfirmValue.absent();
+          final mode = PhoneConfirmMode.values.asNameMap()[raw];
+          if (mode == null) return const PendingConfirmValue.unavailable('pending_unknown_value');
+          return PendingConfirmValue.pending(mode);
+        },
+        _statusTimeout,
+        () => const PendingConfirmValue.unavailable('pending_read_timeout'),
+      );
     } catch (_) {
-      return null;
+      return const PendingConfirmValue.unavailable('pending_read_failed');
     }
   }
 

@@ -337,43 +337,82 @@ void main() {
     expect(prefs.containsKey(AccessApplyJournal.prefsKey), isFalse);
   });
 
-  testWidgets('a hung pending-confirm write releases its slot and can succeed on a later attempt', (tester) async {
-    SharedPreferences.setMockInitialValues({PhoneController.confirmPendingKey: 'always'});
-    final phone = FakePhoneNative(status: phoneStatus(enabled: true))..install();
-    final gate = Completer<bool>();
-    phone.onSetPolicies = (args) => gate.future;
-    usePhoneSurface(tester);
-    await tester.pumpWidget(
-      goldenApp(
-        home: const SizedBox(),
-        brightness: Brightness.light,
-        overrides: [
-          settingsProvider.overrideWith(() => _ToggleSettings()),
-          localRuntimeProvider.overrideWith(
-            () => FakeRuntime(
-              const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.notInstalled)),
+  testWidgets(
+    'a hung pending-confirm write never replays while native Future is in flight; readback + cleanup settles once',
+    (tester) async {
+      const target = PhoneConfirmMode.always;
+      SharedPreferences.setMockInitialValues({PhoneController.confirmPendingKey: target.name});
+      final phone = FakePhoneNative(
+        status: phoneStatus(enabled: true),
+        policies: {...defaultPolicies(), 'confirmMode': PhoneConfirmMode.ask.name},
+      )..install();
+      final gate = Completer<bool>();
+      var setPoliciesCalls = 0;
+      phone.onSetPolicies = (args) async {
+        setPoliciesCalls++;
+        final ok = await gate.future;
+        if (ok) phone.policies = {...phone.policies, ...args};
+        return ok;
+      };
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        goldenApp(
+          home: const SizedBox(),
+          brightness: Brightness.light,
+          overrides: [
+            settingsProvider.overrideWith(() => _ToggleSettings()),
+            localRuntimeProvider.overrideWith(
+              () => FakeRuntime(
+                const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.notInstalled)),
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-    final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    final phoneState = c.read(phoneProvider.notifier);
-    var finished = false;
-    var result = true;
-    unawaited(
+          ],
+        ),
+      );
+      final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final phoneState = c.read(phoneProvider.notifier);
+
+      var firstDone = false;
+      bool? firstResult;
       phoneState.applyPendingConfirmMode().then((v) {
-        finished = true;
-        result = v;
-      }),
-    );
-    // Past the policy write bound and the readback bound.
-    await _frames(tester, 80);
-    expect(finished, isTrue);
-    expect(result, isFalse);
-    // The next attempt is not blocked by a cached hung future.
-    phone.onSetPolicies = null;
-    final retried = await phoneState.applyPendingConfirmMode();
-    expect(retried, isTrue);
-  });
+        firstDone = true;
+        firstResult = v;
+      });
+      await _frames(tester, 50); // beyond the 4s native write bound
+      expect(firstDone, isTrue);
+      expect(firstResult, isFalse, reason: 'unconfirmed side effect is not complete');
+      expect(setPoliciesCalls, 1);
+      expect(phoneState.hasConfirmNativeWriteInFlight, isTrue, reason: 'underlying native write is still pending');
+
+      PendingConfirmApplyResult? secondResult;
+      phoneState.applyPendingConfirmModeDetailed().then((r) => secondResult = r);
+      await _frames(tester, 10);
+      expect(secondResult, isNotNull);
+      expect(secondResult!.status, PendingConfirmApplyStatus.inFlight);
+      expect(secondResult!.completed, isFalse);
+      expect(setPoliciesCalls, 1, reason: 'never replay native setPolicies while original Future is in flight');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(PhoneController.confirmPendingKey), target.name, reason: 'pending key kept');
+
+      // The original native write finally lands: readback now proves side effect.
+      gate.complete(true);
+      await _frames(tester, 15);
+      expect(phoneState.hasConfirmNativeWriteInFlight, isFalse);
+
+      var thirdDone = false;
+      bool? thirdResult;
+      phoneState.applyPendingConfirmMode().then((v) {
+        thirdDone = true;
+        thirdResult = v;
+      });
+      await _frames(tester, 20);
+      expect(thirdDone, isTrue);
+      expect(thirdResult, isTrue, reason: 'readback confirmed side effect and verified pending cleanup');
+      expect(setPoliciesCalls, 1, reason: 'already effective policy is never written twice');
+      await prefs.reload();
+      expect(prefs.getString(PhoneController.confirmPendingKey), isNull);
+      expect(phone.policies['confirmMode'], target.name);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

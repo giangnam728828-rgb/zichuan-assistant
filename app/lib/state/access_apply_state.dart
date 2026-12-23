@@ -8,7 +8,6 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../pets/overlay_channel.dart';
 import '../pets/pet_prefs.dart';
@@ -147,7 +146,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
   /// Native calls that outlived their bounded wait; retries reconcile from real
   /// state and never replay while one of these is still running.
   Future<void>? _storageInFlight;
-  Future<bool>? _confirmInFlight;
+  Future<Object>? _confirmInFlight;
   Future<bool>? _systemActionsInFlight;
   Future<void>? _petDefaultInFlight;
   Future<void>? _petOverlayInFlight;
@@ -853,10 +852,17 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         if (after.toggling || !after.status.ready) return null;
         return const _Outcome(AccessApplyOpState.pending);
       case AccessApplyOpKind.phoneConfirmMode:
-        if (_confirmInFlight != null) return null;
-        final pending = await _pendingConfirmModeName();
-        if (pending == null) return const _Outcome(AccessApplyOpState.applied);
-        return const _Outcome(AccessApplyOpState.pending);
+        if (_confirmInFlight != null || ref.read(phoneProvider.notifier).hasConfirmNativeWriteInFlight) return null;
+        final pending = await _readPendingConfirmValue();
+        if (!ref.mounted) return null;
+        switch (pending.status) {
+          case PendingConfirmStatus.absent:
+            return const _Outcome(AccessApplyOpState.applied);
+          case PendingConfirmStatus.unavailable:
+            return _Outcome(AccessApplyOpState.outcomeUnknown, error: pending.reason ?? 'phone_confirm_unavailable');
+          case PendingConfirmStatus.pending:
+            return const _Outcome(AccessApplyOpState.pending);
+        }
       case AccessApplyOpKind.systemActions:
         if (_systemActionsInFlight != null) return null;
         if (ref.read(systemActionsProvider).enabled) return const _Outcome(AccessApplyOpState.applied);
@@ -905,12 +911,15 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     }
   }
 
-  Future<String?> _pendingConfirmModeName() async {
+  Future<PendingConfirmValue> _readPendingConfirmValue() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(PhoneController.confirmPendingKey);
+      return await _timeouts.run(
+        () => ref.read(phoneProvider.notifier).readPendingConfirmMode(),
+        readTimeout,
+        () => const PendingConfirmValue.unavailable('pending_read_timeout'),
+      );
     } catch (_) {
-      return null;
+      return const PendingConfirmValue.unavailable('pending_read_failed');
     }
   }
 
@@ -989,23 +998,34 @@ class AccessApplyController extends Notifier<AccessApplyState> {
   }
 
   Future<_Outcome> _applyPhoneConfirmMode() async {
-    final pending = await _pendingConfirmModeName();
-    if (pending == null) return const _Outcome(AccessApplyOpState.applied);
-    if (_confirmInFlight != null) {
+    final phone = ref.read(phoneProvider.notifier);
+    if (_confirmInFlight != null || phone.hasConfirmNativeWriteInFlight) {
       return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'phone_confirm_in_flight');
     }
-    late final Future<bool> call;
-    call = ref.read(phoneProvider.notifier).applyPendingConfirmMode().whenComplete(() {
+    late final Future<PendingConfirmApplyResult> call;
+    call = Future<PendingConfirmApplyResult>.sync(phone.applyPendingConfirmModeDetailed).whenComplete(() {
       if (identical(_confirmInFlight, call)) _confirmInFlight = null;
     });
     _confirmInFlight = call;
-    final (ok, timedOut, _) = await _attempt<bool>(() => call, writeTimeout * 2);
-    if (await _pendingConfirmModeName() == null) return const _Outcome(AccessApplyOpState.applied);
-    if (ok == true) return const _Outcome(AccessApplyOpState.applied);
-    if (timedOut || _confirmInFlight != null) {
-      return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'phone_confirm_timeout');
+    final (result, timedOut, failed) = await _attempt<PendingConfirmApplyResult>(() => call, writeTimeout * 2);
+    if (result != null) {
+      switch (result.status) {
+        case PendingConfirmApplyStatus.completed:
+          return const _Outcome(AccessApplyOpState.applied);
+        case PendingConfirmApplyStatus.unavailable:
+        case PendingConfirmApplyStatus.inFlight:
+          return _Outcome(AccessApplyOpState.outcomeUnknown, error: result.reason ?? 'phone_confirm_unavailable');
+        case PendingConfirmApplyStatus.sideEffectAppliedCleanupPending:
+          return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'phone_confirm_cleanup_pending');
+        case PendingConfirmApplyStatus.failed:
+          return _Outcome(AccessApplyOpState.failed, error: result.reason ?? 'phone_confirm_failed');
+      }
     }
-    return const _Outcome(AccessApplyOpState.failed, error: 'phone_confirm_failed');
+    // Bounded timeout/exception never falls back to "pending==null => applied".
+    return _Outcome(
+      AccessApplyOpState.outcomeUnknown,
+      error: failed ? 'phone_confirm_exception' : (timedOut ? 'phone_confirm_timeout' : 'phone_confirm_unknown'),
+    );
   }
 
   Future<_Outcome> _applySystemActions() async {
