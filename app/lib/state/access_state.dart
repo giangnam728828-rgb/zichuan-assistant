@@ -550,14 +550,26 @@ class AccessSetupController extends Notifier<AccessSetup> {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final rawJournal = prefs.getString(AccessApplyJournal.prefsKey);
-      final record = AccessApplyJournal.read(rawJournal);
+      final record = await PrefsAccessApplyStore().readRecord().timeout(
+        const Duration(seconds: 4),
+        onTimeout: () => const JournalRecord.timeout(),
+      );
       if (record.status == JournalRecordStatus.valid) {
         // A valid persisted batch owns the step: do not walk the picker again or
-        // create a second operation. A stale original selection is cleared.
+        // create a second operation. Only drop the duplicate selection if the
+        // platform confirms removal.
         if (prefs.containsKey(prefsKey)) {
           try {
-            await prefs.remove(prefsKey);
+            final removed = await prefs.remove(prefsKey);
+            if (!removed) {
+              final raw = prefs.getString(prefsKey);
+              if (ref.mounted && raw != null) {
+                state = _decodeSelectionRaw(raw);
+              } else if (ref.mounted) {
+                state = const AccessSetup(loaded: true);
+              }
+              return;
+            }
           } catch (_) {}
         }
         if (ref.mounted) state = const AccessSetup(loaded: true);
@@ -572,19 +584,24 @@ class AccessSetupController extends Notifier<AccessSetup> {
         state = const AccessSetup(loaded: true);
         return;
       }
-      final map = jsonDecode(raw) as Map<String, Object?>;
-      Set<T> names<T extends Enum>(Object? list, List<T> values) => {
-        if (list is List)
-          for (final n in list) ?values.asNameMap()[n],
-      };
-      state = AccessSetup(
-        loaded: true,
-        features: names(map['features'], AccessFeature.values),
-        skipped: names(map['skipped'], AccessItem.values),
-      );
+      state = _decodeSelectionRaw(raw);
     } catch (_) {
       if (ref.mounted) state = const AccessSetup(loaded: true);
     }
+  }
+
+  static AccessSetup _decodeSelectionRaw(String raw) {
+    final map = jsonDecode(raw);
+    if (map is! Map) throw const FormatException('onboarding_access root');
+    Set<T> names<T extends Enum>(Object? list, List<T> values) => {
+      if (list is List)
+        for (final n in list) ?values.asNameMap()[n],
+    };
+    return AccessSetup(
+      loaded: true,
+      features: names(map['features'], AccessFeature.values),
+      skipped: names(map['skipped'], AccessItem.values),
+    );
   }
 
   Future<bool> _save() async {

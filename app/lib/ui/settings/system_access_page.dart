@@ -79,14 +79,24 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
             : l10n.accessPageSubtitle,
       ),
       children: [
-        if (pendingOps.isNotEmpty || apply.corrupt)
+        if (apply.needsRecoveryAttention)
           SettingsSection(
             key: const ValueKey('access-apply-pending'),
             children: [
               SettingsTile(
                 key: const ValueKey('access-apply-retry'),
-                title: apply.corrupt ? l10n.accessJournalCorrupt : l10n.accessFinishFailed,
-                subtitle: apply.corrupt ? l10n.accessJournalCorruptHint : _pendingApplyLabel(pendingOps, l10n),
+                title: apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt
+                    ? l10n.accessJournalCorrupt
+                    : (apply.journalStatus == JournalRecordStatus.readFailure ||
+                          apply.journalStatus == JournalRecordStatus.timeout)
+                    ? l10n.accessJournalReadUnknown
+                    : l10n.accessFinishFailed,
+                subtitle: apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt
+                    ? (apply.backupProtected ? l10n.accessJournalCorruptHint : l10n.accessJournalUnprotectedHint)
+                    : (apply.journalStatus == JournalRecordStatus.readFailure ||
+                          apply.journalStatus == JournalRecordStatus.timeout)
+                    ? l10n.accessJournalReadUnknownHint
+                    : (pendingOps.isEmpty ? l10n.accessFinishFailed : _pendingApplyLabel(pendingOps, l10n)),
                 value: Text(l10n.commonRetry),
                 chevron: false,
                 onTap: apply.running ? null : () => unawaited(ref.read(accessApplyProvider.notifier).retryNow()),

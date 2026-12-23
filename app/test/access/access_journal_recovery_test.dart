@@ -48,11 +48,14 @@ class _Settings extends FakeSettings {
   }
 }
 
-class _Store implements AccessApplyRawStore {
+class _Store implements AccessApplyProtectedStore, AccessApplyRawStore {
   String? raw;
   String? backup;
+  final backups = <String, String>{};
   int writes = 0;
   bool fail = false;
+  bool failClear = false;
+  bool failBackup = false;
   bool Function(AccessApplyJournal journal)? failWhen;
 
   @override
@@ -62,41 +65,135 @@ class _Store implements AccessApplyRawStore {
   Future<AccessApplyJournal?> read() async => AccessApplyJournal.decode(raw);
 
   @override
-  Future<bool> write(AccessApplyJournal journal) async {
+  Future<JournalRecord> readRecord() async => AccessApplyJournal.read(raw);
+
+  @override
+  Future<StoreMutationResult> writeOwned(
+    AccessApplyJournal journal, {
+    String? expectedRaw,
+    bool createIfMissing = false,
+  }) async {
     writes++;
-    if (fail || (failWhen?.call(journal) ?? false)) return false;
+    if (fail || (failWhen?.call(journal) ?? false)) {
+      return StoreMutationResult.failure('write_false', raw);
+    }
+    if (createIfMissing && raw != null) return StoreMutationResult.failure('active_not_missing', raw);
+    if (!createIfMissing && raw != expectedRaw) return StoreMutationResult.failure('active_changed', raw);
+    final current = AccessApplyJournal.read(raw);
+    if (current.status == JournalRecordStatus.corrupt) {
+      return StoreMutationResult.failure('active_corrupt_unprotected', raw);
+    }
+    if (current.status == JournalRecordStatus.valid && current.journal!.operationId != journal.operationId) {
+      return StoreMutationResult.failure('other_operation_owns_slot', raw);
+    }
     raw = jsonEncode(journal.toJson());
-    return true;
+    return StoreMutationResult.success('verified', raw);
+  }
+
+  @override
+  Future<bool> write(AccessApplyJournal journal) async =>
+      (await writeOwned(journal, expectedRaw: raw, createIfMissing: raw == null)).ok;
+
+  @override
+  Future<StoreMutationResult> clearOwned({required String operationId, required String expectedRaw}) async {
+    final current = AccessApplyJournal.read(raw);
+    if (current.status == JournalRecordStatus.missing) return StoreMutationResult.success('already_missing', null);
+    if (failClear) return StoreMutationResult.failure('clear_false', raw);
+    if (current.status != JournalRecordStatus.valid ||
+        current.journal!.operationId != operationId ||
+        raw != expectedRaw) {
+      return StoreMutationResult.failure('active_changed', raw);
+    }
+    raw = null;
+    return StoreMutationResult.success('cleared_verified', null);
   }
 
   @override
   Future<bool> clear() async {
+    if (raw != null && AccessApplyJournal.read(raw).status == JournalRecordStatus.corrupt) return false;
     raw = null;
     return true;
   }
 
   @override
-  Future<bool> clearIfOperation(String operationId) async {
-    final record = AccessApplyJournal.read(raw);
-    if (record.status == JournalRecordStatus.missing) return true;
-    if (record.status != JournalRecordStatus.valid) return false;
-    if (record.journal!.operationId != operationId) return false;
-    raw = null;
-    return true;
+  Future<bool> clearIfOperation(String operationId) async =>
+      (await clearOwned(operationId: operationId, expectedRaw: raw ?? '')).ok || raw == null;
+
+  @override
+  Future<BackupOutcome> backupCorruptRaw(String expectedRaw, {String reason = 'journal_corrupt'}) async {
+    if (failBackup) return const BackupOutcome(ok: false, reason: 'backup_write_false', backupCount: 0);
+    final hash = AccessApplyJournal.sha256Hex(expectedRaw);
+    for (final entry in backups.entries) {
+      if (entry.value == expectedRaw) {
+        backup ??= entry.value;
+        return BackupOutcome(
+          ok: true,
+          reason: 'already_backed_up',
+          backupKey: entry.key,
+          sha256: hash,
+          alreadyPresent: true,
+          backupCount: backups.length,
+        );
+      }
+    }
+    final key = backups.isEmpty ? AccessApplyJournal.corruptBackupKey : 'item-$hash';
+    backups[key] = expectedRaw;
+    backup ??= expectedRaw;
+    return BackupOutcome(
+      ok: true,
+      reason: 'backed_up_and_verified',
+      backupKey: key,
+      sha256: hash,
+      backupCount: backups.length,
+    );
   }
 
   @override
   Future<void> backupCorrupt() async {
-    if (raw != null && AccessApplyJournal.read(raw).status == JournalRecordStatus.corrupt) backup = raw;
+    if (raw != null && AccessApplyJournal.read(raw).status == JournalRecordStatus.corrupt) {
+      await backupCorruptRaw(raw!);
+    }
+  }
+
+  @override
+  Future<StoreMutationResult> clearProtectedCorrupt({
+    required String expectedRaw,
+    required String backupKey,
+    required String expectedSha256,
+  }) async {
+    if (raw == null) return StoreMutationResult.success('already_missing', null);
+    if (failClear) return StoreMutationResult.failure('clear_false', raw);
+    if (raw != expectedRaw || backupKey.isEmpty || backups[backupKey] != expectedRaw) {
+      return StoreMutationResult.failure('backup_or_raw_mismatch', raw);
+    }
+    if (AccessApplyJournal.sha256Hex(backups[backupKey]!) != expectedSha256) {
+      return StoreMutationResult.failure('backup_hash_mismatch', raw);
+    }
+    raw = null;
+    return StoreMutationResult.success('cleared_verified', null);
   }
 
   @override
   Future<bool> clearCorrupt() async {
-    if (AccessApplyJournal.read(raw).status != JournalRecordStatus.corrupt) return false;
-    backup = raw;
-    raw = null;
-    return true;
+    final current = AccessApplyJournal.read(raw);
+    if (current.status != JournalRecordStatus.corrupt || raw == null) return false;
+    final b = await backupCorruptRaw(raw!);
+    if (!b.ok) return false;
+    return (await clearProtectedCorrupt(expectedRaw: raw!, backupKey: b.backupKey!, expectedSha256: b.sha256!)).ok;
   }
+
+  @override
+  Future<List<CorruptBackupEntry>> listCorruptBackups() async => [
+    for (final e in backups.entries)
+      CorruptBackupEntry(
+        key: e.key,
+        sourceKey: AccessApplyJournal.prefsKey,
+        backedUpAt: 1,
+        reason: 'test',
+        sha256: AccessApplyJournal.sha256Hex(e.value),
+        length: utf8.encode(e.value).length,
+      ),
+  ];
 }
 
 class _GatedStore extends _Store {
@@ -104,12 +201,18 @@ class _GatedStore extends _Store {
   bool _first = true;
 
   @override
-  Future<String?> readRaw() async {
+  Future<JournalRecord> readRecord() async {
     if (_first) {
       _first = false;
       await gate.future;
     }
-    return raw;
+    return super.readRecord();
+  }
+
+  @override
+  Future<String?> readRaw() async {
+    final record = await readRecord();
+    return record.raw;
   }
 }
 

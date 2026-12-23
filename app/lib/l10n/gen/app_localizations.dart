@@ -584,6 +584,24 @@ abstract class L10n {
   /// **'已保留你的原始选择，点重试可重新开始'**
   String get accessJournalCorruptHint;
 
+  /// No description provided for @accessJournalUnprotectedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未完成保护，原记录仍保留，请重试'**
+  String get accessJournalUnprotectedHint;
+
+  /// No description provided for @accessJournalReadUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法读取设置记录'**
+  String get accessJournalReadUnknown;
+
+  /// No description provided for @accessJournalReadUnknownHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复状态未知，原记录仍保留，请重试'**
+  String get accessJournalReadUnknownHint;
+
   /// No description provided for @accessSummaryAllSet.
   ///
   /// In zh, this message translates to:

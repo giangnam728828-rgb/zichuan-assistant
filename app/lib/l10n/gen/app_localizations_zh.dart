@@ -270,6 +270,15 @@ class L10nZh extends L10n {
   String get accessJournalCorruptHint => '已保留你的原始选择，点重试可重新开始';
 
   @override
+  String get accessJournalUnprotectedHint => '尚未完成保护，原记录仍保留，请重试';
+
+  @override
+  String get accessJournalReadUnknown => '暂时无法读取设置记录';
+
+  @override
+  String get accessJournalReadUnknownHint => '恢复状态未知，原记录仍保留，请重试';
+
+  @override
   String get accessSummaryAllSet => '都开好了';
 
   @override

@@ -118,6 +118,9 @@
   "accessStateUnconfirmed": "Can't confirm yet",
   "accessJournalCorrupt": "Setup record is damaged",
   "accessJournalCorruptHint": "Your original picks are kept; retry to start again",
+  "accessJournalUnprotectedHint": "Protection is not complete yet. The original record is still kept; please retry",
+  "accessJournalReadUnknown": "Setup record cannot be read yet",
+  "accessJournalReadUnknownHint": "Recovery state is unknown; the original record is still kept. Please retry",
   "accessSummaryAllSet": "All set",
   "accessSummaryLeft": "{count, plural, =1{1 still off} other{{count} still off}}",
   "@accessSummaryLeft": {

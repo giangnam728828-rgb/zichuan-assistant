@@ -275,6 +275,17 @@ class L10nEn extends L10n {
   String get accessJournalCorruptHint => 'Your original picks are kept; retry to start again';
 
   @override
+  String get accessJournalUnprotectedHint =>
+      'Protection is not complete yet. The original record is still kept; please retry';
+
+  @override
+  String get accessJournalReadUnknown => 'Setup record cannot be read yet';
+
+  @override
+  String get accessJournalReadUnknownHint =>
+      'Recovery state is unknown; the original record is still kept. Please retry';
+
+  @override
   String get accessSummaryAllSet => 'All set';
 
   @override

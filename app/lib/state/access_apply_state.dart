@@ -24,19 +24,44 @@ import 'system_actions_state.dart';
 
 export 'access_apply_journal.dart';
 
+const Object _unsetValue = Object();
+
 class AccessApplyState {
-  const AccessApplyState({this.journal, this.running = false, this.corrupt = false, this.recoverError});
+  const AccessApplyState({
+    this.journal,
+    this.running = false,
+    this.corrupt = false,
+    this.recoverError,
+    this.backupProtected = false,
+    this.backupKey,
+    this.backupSha256,
+    JournalRecordStatus? journalStatus,
+  }) : journalStatus = journalStatus ?? (journal != null ? JournalRecordStatus.valid : JournalRecordStatus.missing);
 
   final AccessApplyJournal? journal;
   final bool running;
 
-  /// The stored journal is damaged or unreadable. It is not "done": the raw
-  /// record and the original onboarding selection are kept for recovery.
+  /// True only for an actually decoded-corrupt active record. Read failures
+  /// and timeouts use [journalStatus] so callers never confuse them.
   final bool corrupt;
   final String? recoverError;
 
-  bool get hasPending => corrupt || (journal?.unfinished ?? false);
+  /// True only after a corrupt backup's platform bool AND reload/readback hash
+  /// check succeeded. Never set merely because a backup attempt ran.
+  final bool backupProtected;
+  final String? backupKey;
+  final String? backupSha256;
+  final JournalRecordStatus journalStatus;
+
+  bool get hasJournalIssue =>
+      corrupt ||
+      journalStatus == JournalRecordStatus.corrupt ||
+      journalStatus == JournalRecordStatus.readFailure ||
+      journalStatus == JournalRecordStatus.timeout;
+
+  bool get hasPending => hasJournalIssue || (journal?.unfinished ?? false);
   bool get hasProblems => journal?.hasProblems ?? false;
+  bool get needsRecoveryAttention => hasPending;
 
   /// Operations still needing the person: a permission to grant or a retry.
   List<AccessApplyOp> get pendingOps => [
@@ -45,13 +70,25 @@ class AccessApplyState {
         if (op.state != AccessApplyOpState.applied && op.state != AccessApplyOpState.unsupported) op,
   ];
 
-  AccessApplyState copyWith({AccessApplyJournal? journal, bool? running, bool? corrupt, String? recoverError}) =>
-      AccessApplyState(
-        journal: journal ?? this.journal,
-        running: running ?? this.running,
-        corrupt: corrupt ?? this.corrupt,
-        recoverError: recoverError ?? this.recoverError,
-      );
+  AccessApplyState copyWith({
+    Object? journal = _unsetValue,
+    bool? running,
+    bool? corrupt,
+    Object? recoverError = _unsetValue,
+    bool? backupProtected,
+    Object? backupKey = _unsetValue,
+    Object? backupSha256 = _unsetValue,
+    JournalRecordStatus? journalStatus,
+  }) => AccessApplyState(
+    journal: identical(journal, _unsetValue) ? this.journal : journal as AccessApplyJournal?,
+    running: running ?? this.running,
+    corrupt: corrupt ?? this.corrupt,
+    recoverError: identical(recoverError, _unsetValue) ? this.recoverError : recoverError as String?,
+    backupProtected: backupProtected ?? this.backupProtected,
+    backupKey: identical(backupKey, _unsetValue) ? this.backupKey : backupKey as String?,
+    backupSha256: identical(backupSha256, _unsetValue) ? this.backupSha256 : backupSha256 as String?,
+    journalStatus: journalStatus ?? this.journalStatus,
+  );
 }
 
 /// A journal accepted synchronously by [AccessApplyController.begin]. [durable]
@@ -141,15 +178,35 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       case JournalRecordStatus.missing:
         return;
       case JournalRecordStatus.corrupt:
-        await _backupCorrupt();
+        // Protect first; only report backupProtected after store readback + hash
+        // verification succeeded. Active raw and original selection stay put
+        // until the explicit recovery confirms conditional clear.
+        final backup = await _backupRaw(record.raw, record.error ?? 'journal_corrupt');
         if (!ref.mounted || state.journal != null) return;
-        state = AccessApplyState(corrupt: true, recoverError: record.error ?? 'journal_corrupt');
+        state = AccessApplyState(
+          corrupt: true,
+          journalStatus: JournalRecordStatus.corrupt,
+          backupProtected: backup.ok,
+          backupKey: backup.backupKey,
+          backupSha256: backup.sha256,
+          recoverError: backup.ok ? (record.error ?? 'journal_corrupt') : backup.reason,
+        );
+        return;
+      case JournalRecordStatus.readFailure:
+      case JournalRecordStatus.timeout:
+        // Unknown stored state: never back up a guessed value, never delete or
+        // write over active data. Surface an explicit retryable unknown state.
+        state = AccessApplyState(journalStatus: record.status, recoverError: record.error ?? 'journal_read_failed');
         return;
       case JournalRecordStatus.valid:
         final journal = record.journal!;
         if (state.journal != null) return;
         if (!journal.unfinished) {
-          await _clearIfOwned(journal.operationId);
+          final cleared = await _clearIfOwned(journal.operationId);
+          if (!ref.mounted) return;
+          if (!cleared) {
+            state = AccessApplyState(journal: journal, recoverError: 'journal_clear_failed');
+          }
           return;
         }
         state = AccessApplyState(journal: journal);
@@ -157,81 +214,144 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     }
   }
 
-  /// Reads the stored record, distinguishing a missing record from a damaged
-  /// one. A failed read is treated as damaged (recoverable), never as done.
+  /// Reads the stored record with explicit status. A caller-side timeout is a
+  /// `timeout` record and an exception/read error is `readFailure`, never missing.
   Future<JournalRecord> _readRecord() async {
     final store = _store;
+    if (store is AccessApplyProtectedStore) {
+      try {
+        return await _timeouts.run(() => store.readRecord(), writeTimeout, () => const JournalRecord.timeout());
+      } on TimeoutException {
+        return const JournalRecord.timeout();
+      } catch (_) {
+        return const JournalRecord.readFailure('journal_read_failed');
+      }
+    }
     if (store is AccessApplyRawStore) {
       try {
         final raw = await _timeouts.run(store.readRaw, writeTimeout, () => throw TimeoutException('journal_read'));
         return AccessApplyJournal.read(raw);
+      } on TimeoutException {
+        return const JournalRecord.timeout();
       } catch (_) {
-        return const JournalRecord.corrupt(null, 'journal_read_failed');
+        return const JournalRecord.readFailure('journal_read_failed');
       }
     }
     try {
       final journal = await _timeouts.run(store.read, writeTimeout, () => throw TimeoutException('journal_read'));
       return journal == null ? const JournalRecord.missing() : JournalRecord.valid(journal);
+    } on TimeoutException {
+      return const JournalRecord.timeout();
     } catch (_) {
-      return const JournalRecord.corrupt(null, 'journal_read_failed');
+      return const JournalRecord.readFailure('journal_read_failed');
     }
   }
 
-  Future<void> _backupCorrupt() async {
+  Future<BackupOutcome> _backupRaw(String? raw, String reason) async {
+    if (raw == null) return const BackupOutcome(ok: false, reason: 'no_raw_to_backup');
     final store = _store;
-    if (store is AccessApplyRawStore) {
+    if (store is AccessApplyProtectedStore) {
       try {
-        await store.backupCorrupt();
-      } catch (_) {}
-    }
-  }
-
-  Future<JournalRecord?> _rereadForCorruptRetry() async {
-    final store = _store;
-    if (store is AccessApplyRawStore) {
-      try {
-        final raw = await _timeouts.run(store.readRaw, writeTimeout, () => throw TimeoutException('journal_read'));
-        return AccessApplyJournal.read(raw);
+        return await _timeouts.run(
+          () => store.backupCorruptRaw(raw, reason: reason),
+          writeTimeout,
+          () => const BackupOutcome(ok: false, reason: 'backup_timeout'),
+        );
       } catch (_) {
-        return const JournalRecord.corrupt(null, 'journal_read_failed');
+        return const BackupOutcome(ok: false, reason: 'backup_exception');
       }
     }
-    return null;
+    // A legacy void backup API cannot prove persistence/readback: never trust it
+    // as a gate for clearing the active record.
+    return const BackupOutcome(ok: false, reason: 'legacy_backup_unverified');
   }
 
-  /// Explicit recovery after the person presses 重试 on a damaged record: first
-  /// re-check the raw record, keep a copy, and only then release the slot so
-  /// the preserved original selection can create a fresh batch.
+  /// Explicit recovery after the person presses 重试: re-read with typed status,
+  /// back up + verify exact bytes, then conditionally clear while proving active
+  /// has not changed and the backup is still intact. Every failure retains active.
   Future<void> _recoverCorrupt() async {
     final store = _store;
-    final record = await _rereadForCorruptRetry();
-    if (!ref.mounted) return;
-    if (record != null && record.status == JournalRecordStatus.valid && record.journal != null) {
-      final journal = record.journal!;
-      if (!journal.unfinished) {
-        await _clearIfOwned(journal.operationId);
-        if (ref.mounted) state = const AccessApplyState();
-        return;
-      }
-      state = AccessApplyState(journal: journal);
-      _launch(journal, auto: false, durable: Future<bool>.value(true));
-      return;
-    }
-    if (store is AccessApplyRawStore) {
-      final raw = await store.readRaw().catchError((_) => null);
-      if (raw != null) await _backupCorrupt();
-      final cleared = await store.clearCorrupt().catchError((_) => false);
+    if (store is! AccessApplyProtectedStore) {
       if (!ref.mounted) return;
-      state = cleared
-          ? const AccessApplyState()
-          : const AccessApplyState(corrupt: true, recoverError: 'journal_clear_failed');
+      state = state.copyWith(
+        corrupt: true,
+        journalStatus: state.corrupt ? JournalRecordStatus.corrupt : state.journalStatus,
+        backupProtected: false,
+        recoverError: 'legacy_store_unverified',
+      );
       return;
     }
-    try {
-      await store.clear();
-      if (ref.mounted) state = const AccessApplyState();
-    } catch (_) {
-      if (ref.mounted) state = const AccessApplyState(corrupt: true, recoverError: 'journal_clear_failed');
+    final record = await _readRecord();
+    if (!ref.mounted) return;
+    switch (record.status) {
+      case JournalRecordStatus.readFailure:
+      case JournalRecordStatus.timeout:
+        state = AccessApplyState(journalStatus: record.status, recoverError: record.error ?? 'journal_read_failed');
+        return;
+      case JournalRecordStatus.missing:
+        if (state.journal == null) {
+          state = const AccessApplyState();
+        } else {
+          state = state.copyWith(running: false, recoverError: 'active_missing_externally');
+        }
+        return;
+      case JournalRecordStatus.valid:
+        final journal = record.journal!;
+        if (!journal.unfinished) {
+          final cleared = await _clearIfOwned(journal.operationId);
+          if (!ref.mounted) return;
+          state = cleared
+              ? const AccessApplyState()
+              : AccessApplyState(journal: journal, recoverError: 'journal_clear_failed');
+          return;
+        }
+        state = AccessApplyState(journal: journal);
+        _launch(journal, auto: false, durable: Future<bool>.value(true));
+        return;
+      case JournalRecordStatus.corrupt:
+        final raw = record.raw;
+        if (raw == null) {
+          state = const AccessApplyState(corrupt: true, recoverError: 'journal_raw_missing');
+          return;
+        }
+        final backup = await _backupRaw(raw, record.error ?? 'journal_corrupt');
+        if (!ref.mounted) return;
+        if (!backup.ok || backup.backupKey == null || backup.sha256 == null) {
+          state = AccessApplyState(
+            corrupt: true,
+            journalStatus: JournalRecordStatus.corrupt,
+            backupProtected: false,
+            recoverError: backup.reason,
+          );
+          return;
+        }
+        StoreMutationResult cleared;
+        try {
+          cleared = await _timeouts.run(
+            () => store.clearProtectedCorrupt(
+              expectedRaw: raw,
+              backupKey: backup.backupKey!,
+              expectedSha256: backup.sha256!,
+            ),
+            writeTimeout,
+            () => StoreMutationResult.failure('clear_timeout', null, knownActiveState: false),
+          );
+        } catch (_) {
+          cleared = StoreMutationResult.failure('clear_exception', null, knownActiveState: false);
+        }
+        if (!ref.mounted) return;
+        state = cleared.ok
+            ? const AccessApplyState()
+            : AccessApplyState(
+                corrupt: true,
+                journalStatus: JournalRecordStatus.corrupt,
+                // Backup itself was verified; clear failed or is unconfirmed.
+                backupProtected: true,
+                backupKey: backup.backupKey,
+                backupSha256: backup.sha256,
+                recoverError: cleared.reason,
+              );
+        return;
     }
   }
 
@@ -283,8 +403,29 @@ class AccessApplyController extends Notifier<AccessApplyState> {
   }
 
   Future<bool> _writeStore(AccessApplyJournal journal) async {
+    final store = _store;
+    if (store is AccessApplyProtectedStore) {
+      try {
+        final current = await _timeouts.run(() => store.readRecord(), readTimeout, () => const JournalRecord.timeout());
+        if (current.status != JournalRecordStatus.missing && current.status != JournalRecordStatus.valid) {
+          return false;
+        }
+        final result = await _timeouts.run(
+          () => store.writeOwned(
+            journal,
+            expectedRaw: current.raw,
+            createIfMissing: current.status == JournalRecordStatus.missing,
+          ),
+          writeTimeout,
+          () => StoreMutationResult.failure('write_timeout', null, knownActiveState: false),
+        );
+        return result.ok;
+      } catch (_) {
+        return false;
+      }
+    }
     try {
-      return await _timeouts.run(() => _store.write(journal), writeTimeout, () => false);
+      return await _timeouts.run(() => store.write(journal), writeTimeout, () => false);
     } catch (_) {
       return false;
     }
@@ -292,6 +433,25 @@ class AccessApplyController extends Notifier<AccessApplyState> {
 
   Future<bool> _clearIfOwned(String operationId) async {
     final store = _store;
+    if (store is AccessApplyProtectedStore) {
+      try {
+        final current = await _timeouts.run(() => store.readRecord(), readTimeout, () => const JournalRecord.timeout());
+        if (current.status == JournalRecordStatus.missing) return true;
+        if (current.status != JournalRecordStatus.valid ||
+            current.journal!.operationId != operationId ||
+            current.raw == null) {
+          return false;
+        }
+        final result = await _timeouts.run(
+          () => store.clearOwned(operationId: operationId, expectedRaw: current.raw!),
+          writeTimeout,
+          () => StoreMutationResult.failure('clear_timeout', null, knownActiveState: false),
+        );
+        return result.ok;
+      } catch (_) {
+        return false;
+      }
+    }
     if (store is AccessApplyRawStore) {
       try {
         return await _timeouts.run(() => store.clearIfOperation(operationId), writeTimeout, () => false);
@@ -299,23 +459,27 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         return false;
       }
     }
-    try {
-      final current = await _timeouts.run(() => store.read(), writeTimeout, () => null);
-      if (current != null && current.operationId != operationId) return false;
-      return await _timeouts.run(() => store.clear(), writeTimeout, () => false);
-    } catch (_) {
-      return false;
-    }
+    // A bare AccessApplyStore cannot verify raw ownership atomically: refuse
+    // unconditional clear() on the active slot.
+    return false;
   }
 
   // ── Acceptance and coordination ──────────────────────────────────────────────
 
   /// Accepts the batch synchronously. Navigation never awaits anything here.
+  int _batchSeq = 0;
+
   AccessApplyAcceptance begin({
     required Set<AccessFeature> features,
     required Set<AccessItem> skipped,
     AccessReadings? readings,
   }) {
+    if (state.hasJournalIssue) {
+      // Corrupt/readFailure/timeout never allow a new batch to replace memory or
+      // active storage. A non-persisted placeholder keeps the sync return type.
+      final placeholder = _newJournal(features, skipped);
+      return AccessApplyAcceptance(placeholder, Future<bool>.value(false));
+    }
     final existing = state.journal;
     if (existing != null && existing.unfinished) {
       final durable = _persist(existing);
@@ -331,6 +495,12 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       );
       return AccessApplyAcceptance(existing, durable);
     }
+    final journal = _newJournal(features, skipped);
+    final durable = _startNew(journal, readings: readings);
+    return AccessApplyAcceptance(journal, durable);
+  }
+
+  AccessApplyJournal _newJournal(Set<AccessFeature> features, Set<AccessItem> skipped) {
     final now = _now;
     final featureNames = [for (final f in features) f.name];
     final kinds = AccessApplyJournal.kindsForFeatures(featureNames);
@@ -338,16 +508,14 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       for (final kind in AccessApplyOpKind.values)
         if (kinds.contains(kind)) kind: AccessApplyOp(kind: kind, updatedAt: now),
     };
-    final journal = AccessApplyJournal(
-      operationId: '$now-${features.length}-${skipped.length}-${identityHashCode(this)}',
+    return AccessApplyJournal(
+      operationId: '$now-${features.length}-${skipped.length}-${identityHashCode(this)}-${++_batchSeq}',
       createdAt: now,
       updatedAt: now,
       features: featureNames,
       skipped: [for (final i in skipped) i.name],
       ops: ops,
     );
-    final durable = _startNew(journal, readings: readings);
-    return AccessApplyAcceptance(journal, durable);
   }
 
   Future<bool> _startNew(AccessApplyJournal journal, {AccessReadings? readings}) {
@@ -359,6 +527,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         } catch (_) {}
       }
       if (!ref.mounted) return false;
+      if (state.hasJournalIssue) return false;
       final current = state.journal;
       if (current != null && current.operationId != journal.operationId) {
         // A recovered/older journal owns the slot: never overwrite it.
@@ -433,7 +602,10 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     }
     await _serial(() async {
       if (!ref.mounted) return;
-      if (state.corrupt) {
+      if (state.corrupt ||
+          state.journalStatus == JournalRecordStatus.corrupt ||
+          state.journalStatus == JournalRecordStatus.readFailure ||
+          state.journalStatus == JournalRecordStatus.timeout) {
         await _recoverCorrupt();
         return;
       }
