@@ -7,6 +7,7 @@ import '../phone/phone_channel.dart';
 import '../l10n/l10n.dart';
 import '../runtime/runtime_bridge.dart';
 import '../runtime/runtime_state.dart';
+import 'access_apply_journal.dart';
 import 'bounded_timeouts.dart';
 import 'connection_state.dart';
 import 'engine_control.dart';
@@ -245,7 +246,7 @@ class PhoneController extends Notifier<PhoneState> {
     state = state.copyWith(policies: policies);
     // A first-run choice the native side didn't take yet goes in now.
     final pending = await _pendingConfirmMode();
-    if (pending.status == PendingConfirmStatus.pending && ref.mounted) {
+    if (pending.status == PendingConfirmStatus.pending && ref.mounted && !isConfirmPendingOwnedByBatch) {
       unawaited(applyPendingConfirmMode());
     }
   }
@@ -523,8 +524,8 @@ class PhoneController extends Notifier<PhoneState> {
 
   /// True only when this completes with explicit [PendingConfirmStatus.absent]
   /// or after native policy readback AND pending-key removal both verified.
-  Future<bool> applyPendingConfirmMode() async {
-    final result = await applyPendingConfirmModeDetailed();
+  Future<bool> applyPendingConfirmMode({bool fromBatchCoordinator = false}) async {
+    final result = await applyPendingConfirmModeDetailed(fromBatchCoordinator: fromBatchCoordinator);
     return result.completed;
   }
 
@@ -532,21 +533,26 @@ class PhoneController extends Notifier<PhoneState> {
   /// pending-cleanup semantics. Concurrent callers share one coordination slot;
   /// native setPolicies has its own underlying-in-flight slot that is NOT
   /// released on a caller timeout (only when the native Future settles).
-  Future<PendingConfirmApplyResult> applyPendingConfirmModeDetailed() {
+  Future<PendingConfirmApplyResult> applyPendingConfirmModeDetailed({bool fromBatchCoordinator = false}) {
     final active = _applyingDetailed;
     if (active != null) return active;
     late final Future<PendingConfirmApplyResult> run;
-    run = _applyPendingConfirmModeGuarded().whenComplete(() {
+    run = _applyPendingConfirmModeGuarded(fromBatchCoordinator: fromBatchCoordinator).whenComplete(() {
       if (identical(_applyingDetailed, run)) _applyingDetailed = null;
     });
     _applyingDetailed = run;
     return run;
   }
 
+  /// True when AccessApplyController currently owns an unfinished
+  /// phoneConfirmMode (or unresolved Journal issue). Container-local lease, so
+  /// custom/non-prefs Journal stores and races are all respected.
+  bool get isConfirmPendingOwnedByBatch => ref.read(accessBatchCoordinationLeaseProvider).batchOwnsPhoneConfirm;
+
   bool get hasConfirmNativeWriteInFlight => _nativeWriteFuture != null;
   bool get isApplyingConfirmPending => _applyingDetailed != null;
 
-  Future<PendingConfirmApplyResult> _applyPendingConfirmModeGuarded() async {
+  Future<PendingConfirmApplyResult> _applyPendingConfirmModeGuarded({required bool fromBatchCoordinator}) async {
     try {
       final pending = await _pendingConfirmMode();
       if (pending.status == PendingConfirmStatus.absent) {
@@ -559,6 +565,12 @@ class PhoneController extends Notifier<PhoneState> {
         );
       }
       final mode = pending.mode!;
+      if (!fromBatchCoordinator && ref.read(accessBatchCoordinationLeaseProvider).batchOwnsPhoneConfirm) {
+        return const PendingConfirmApplyResult(
+          PendingConfirmApplyStatus.unavailable,
+          reason: 'owned_by_batch_coordinator',
+        );
+      }
       if (ref.mounted && (!state.status.ready || state.policies == null)) {
         await refreshStatus();
         if (!ref.mounted || !state.status.ready) {
@@ -847,6 +859,7 @@ final phoneConfirmPendingProvider = Provider<void>((ref) {
       return;
     }
     if (!ref.mounted) return;
+    if (ref.read(accessBatchCoordinationLeaseProvider).batchOwnsPhoneConfirm) return;
     await ref.read(phoneProvider.notifier).applyPendingConfirmMode();
   }());
 });

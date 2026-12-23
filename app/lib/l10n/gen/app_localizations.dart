@@ -602,6 +602,24 @@ abstract class L10n {
   /// **'恢复状态未知，原记录仍保留，请重试'**
   String get accessJournalReadUnknownHint;
 
+  /// No description provided for @accessJournalCoordinationBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台设置协调尚未完成'**
+  String get accessJournalCoordinationBlocked;
+
+  /// No description provided for @accessJournalCoordinationBlockedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'原记录仍保留；如长时间未恢复，请重试或重启应用后恢复'**
+  String get accessJournalCoordinationBlockedHint;
+
+  /// No description provided for @accessJournalClearPendingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'记录清理尚未确认完成，请重试；不会重复执行已完成设置'**
+  String get accessJournalClearPendingHint;
+
   /// No description provided for @accessSummaryAllSet.
   ///
   /// In zh, this message translates to:

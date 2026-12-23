@@ -107,7 +107,7 @@ class _StubPhoneController extends PhoneController {
   Future<PendingConfirmValue> readPendingConfirmMode() => Future.sync(() => onReadPending!());
 
   @override
-  Future<PendingConfirmApplyResult> applyPendingConfirmModeDetailed() {
+  Future<PendingConfirmApplyResult> applyPendingConfirmModeDetailed({bool fromBatchCoordinator = false}) {
     detailedCalls++;
     return Future.sync(() => onDetailed!());
   }

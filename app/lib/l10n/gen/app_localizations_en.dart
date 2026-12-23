@@ -286,6 +286,17 @@ class L10nEn extends L10n {
       'Recovery state is unknown; the original record is still kept. Please retry';
 
   @override
+  String get accessJournalCoordinationBlocked => 'Background setup coordination is not finished';
+
+  @override
+  String get accessJournalCoordinationBlockedHint =>
+      'The stored record is kept. Retry, or restart the app to resume if it does not recover';
+
+  @override
+  String get accessJournalClearPendingHint =>
+      'Record cleanup is not confirmed yet. Retry will not repeat completed settings';
+
+  @override
   String get accessSummaryAllSet => 'All set';
 
   @override

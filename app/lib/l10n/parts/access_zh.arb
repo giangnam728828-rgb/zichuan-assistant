@@ -121,6 +121,9 @@
   "accessJournalUnprotectedHint": "尚未完成保护，原记录仍保留，请重试",
   "accessJournalReadUnknown": "暂时无法读取设置记录",
   "accessJournalReadUnknownHint": "恢复状态未知，原记录仍保留，请重试",
+  "accessJournalCoordinationBlocked": "后台设置协调尚未完成",
+  "accessJournalCoordinationBlockedHint": "原记录仍保留；如长时间未恢复，请重试或重启应用后恢复",
+  "accessJournalClearPendingHint": "记录清理尚未确认完成，请重试；不会重复执行已完成设置",
   "accessSummaryAllSet": "都开好了",
   "accessSummaryLeft": "还有 {count} 项没开",
   "@accessSummaryLeft": {

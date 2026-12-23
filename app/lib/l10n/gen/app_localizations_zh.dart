@@ -279,6 +279,15 @@ class L10nZh extends L10n {
   String get accessJournalReadUnknownHint => '恢复状态未知，原记录仍保留，请重试';
 
   @override
+  String get accessJournalCoordinationBlocked => '后台设置协调尚未完成';
+
+  @override
+  String get accessJournalCoordinationBlockedHint => '原记录仍保留；如长时间未恢复，请重试或重启应用后恢复';
+
+  @override
+  String get accessJournalClearPendingHint => '记录清理尚未确认完成，请重试；不会重复执行已完成设置';
+
+  @override
   String get accessSummaryAllSet => '都开好了';
 
   @override

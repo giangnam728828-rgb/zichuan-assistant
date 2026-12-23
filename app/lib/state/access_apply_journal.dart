@@ -988,3 +988,13 @@ class PrefsAccessApplyStore implements AccessApplyRawStore, AccessApplyProtected
 }
 
 final accessApplyStoreProvider = Provider<AccessApplyStore>((ref) => const PrefsAccessApplyStore());
+
+/// Container-local lease ensuring only ONE coordinator applies a batch-owned
+/// phoneConfirmMode: either AccessApplyController or legacy background refresh.
+class AccessBatchCoordinationLease {
+  bool batchOwnsPhoneConfirm = false;
+}
+
+final accessBatchCoordinationLeaseProvider = Provider<AccessBatchCoordinationLease>(
+  (ref) => AccessBatchCoordinationLease(),
+);

@@ -85,18 +85,26 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
             children: [
               SettingsTile(
                 key: const ValueKey('access-apply-retry'),
-                title: apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt
-                    ? l10n.accessJournalCorrupt
-                    : (apply.journalStatus == JournalRecordStatus.readFailure ||
-                          apply.journalStatus == JournalRecordStatus.timeout)
+                title:
+                    apply.journalStatus == JournalRecordStatus.readFailure ||
+                        apply.journalStatus == JournalRecordStatus.timeout
                     ? l10n.accessJournalReadUnknown
+                    : apply.coordinationBlocked
+                    ? l10n.accessJournalCoordinationBlocked
+                    : (apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt)
+                    ? l10n.accessJournalCorrupt
                     : l10n.accessFinishFailed,
-                subtitle: apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt
-                    ? (apply.backupProtected ? l10n.accessJournalCorruptHint : l10n.accessJournalUnprotectedHint)
-                    : (apply.journalStatus == JournalRecordStatus.readFailure ||
-                          apply.journalStatus == JournalRecordStatus.timeout)
+                subtitle:
+                    apply.journalStatus == JournalRecordStatus.readFailure ||
+                        apply.journalStatus == JournalRecordStatus.timeout
                     ? l10n.accessJournalReadUnknownHint
-                    : (pendingOps.isEmpty ? l10n.accessFinishFailed : _pendingApplyLabel(pendingOps, l10n)),
+                    : apply.coordinationBlocked
+                    ? l10n.accessJournalCoordinationBlockedHint
+                    : (apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt)
+                    ? (apply.backupProtected ? l10n.accessJournalCorruptHint : l10n.accessJournalUnprotectedHint)
+                    : (apply.clearPending
+                          ? l10n.accessJournalClearPendingHint
+                          : (pendingOps.isEmpty ? l10n.accessFinishFailed : _pendingApplyLabel(pendingOps, l10n))),
                 value: Text(l10n.commonRetry),
                 chevron: false,
                 onTap: apply.running ? null : () => unawaited(ref.read(accessApplyProvider.notifier).retryNow()),

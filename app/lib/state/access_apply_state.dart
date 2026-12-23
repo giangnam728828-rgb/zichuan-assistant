@@ -35,6 +35,7 @@ class AccessApplyState {
     this.backupKey,
     this.backupSha256,
     this.clearPending = false,
+    this.coordinationBlocked = false,
     JournalRecordStatus? journalStatus,
   }) : journalStatus = journalStatus ?? (journal != null ? JournalRecordStatus.valid : JournalRecordStatus.missing);
 
@@ -55,6 +56,10 @@ class AccessApplyState {
   /// All operations settled, but removing the owned Journal could not be
   /// confirmed. Never presented as completely finished.
   final bool clearPending;
+
+  /// Bounded caller wait expired while a store Future is still unsettled. The
+  /// serial owner queue is NOT released until that Future settles + readback.
+  final bool coordinationBlocked;
   final JournalRecordStatus journalStatus;
 
   bool get hasJournalIssue =>
@@ -63,7 +68,7 @@ class AccessApplyState {
       journalStatus == JournalRecordStatus.readFailure ||
       journalStatus == JournalRecordStatus.timeout;
 
-  bool get hasPending => hasJournalIssue || clearPending || (journal?.unfinished ?? false);
+  bool get hasPending => hasJournalIssue || clearPending || coordinationBlocked || (journal?.unfinished ?? false);
   bool get hasProblems => journal?.hasProblems ?? false;
   bool get needsRecoveryAttention => hasPending;
 
@@ -83,6 +88,7 @@ class AccessApplyState {
     Object? backupKey = _unsetValue,
     Object? backupSha256 = _unsetValue,
     bool? clearPending,
+    bool? coordinationBlocked,
     JournalRecordStatus? journalStatus,
   }) => AccessApplyState(
     journal: identical(journal, _unsetValue) ? this.journal : journal as AccessApplyJournal?,
@@ -93,6 +99,7 @@ class AccessApplyState {
     backupKey: identical(backupKey, _unsetValue) ? this.backupKey : backupKey as String?,
     backupSha256: identical(backupSha256, _unsetValue) ? this.backupSha256 : backupSha256 as String?,
     clearPending: clearPending ?? this.clearPending,
+    coordinationBlocked: coordinationBlocked ?? this.coordinationBlocked,
     journalStatus: journalStatus ?? this.journalStatus,
   );
 }
@@ -118,393 +125,870 @@ class _Outcome {
 
 final accessApplyProvider = NotifierProvider<AccessApplyController, AccessApplyState>(AccessApplyController.new);
 
+class _TimerRegistration {
+  _TimerRegistration(this.timer, this.onDisposeCancel);
+  final Timer timer;
+  final void Function() onDisposeCancel;
+}
+
+/// Caller-side timers only: cancelling a timer never cancels the underlying
+/// Future. Queue tasks await underlying Futures in [_drainStoresAndReconcile].
+class _OwnerBounds {
+  final Set<_TimerRegistration> _entries = <_TimerRegistration>{};
+
+  _TimerRegistration register(Duration limit, void Function() fire, void Function() disposeCancel) {
+    late _TimerRegistration entry;
+    final timer = Timer(limit, () {
+      _entries.remove(entry);
+      fire();
+    });
+    entry = _TimerRegistration(timer, disposeCancel);
+    _entries.add(entry);
+    return entry;
+  }
+
+  void cancel(_TimerRegistration? entry) {
+    if (entry == null) return;
+    entry.timer.cancel();
+    _entries.remove(entry);
+  }
+
+  void cancelAll() {
+    final copy = List<_TimerRegistration>.of(_entries);
+    _entries.clear();
+    for (final e in copy) {
+      e.timer.cancel();
+      e.onDisposeCancel();
+    }
+  }
+}
+
+class _TaskContext {
+  final Completer<Object?> caller = Completer<Object?>();
+  final List<Future<void>> underlyingStores = <Future<void>>[];
+  final List<_TimerRegistration> storeTimers = <_TimerRegistration>[];
+  _TimerRegistration? outerTimer;
+  void Function()? abortActiveStoreWait;
+  bool timedOut = false;
+  bool aborted = false;
+  bool hadStoreTimeout = false;
+  bool unconfirmedStore = false;
+  final Set<String> touchedOperations = <String>{};
+}
+
+class _StoreStep<T> {
+  const _StoreStep._({this.value, this.timedOut = false, this.failed = false, this.error});
+  const _StoreStep.ok(T value) : this._(value: value);
+  const _StoreStep.timeout() : this._(timedOut: true);
+  const _StoreStep.failed(Object error) : this._(failed: true, error: error);
+
+  final T? value;
+  final bool timedOut;
+  final bool failed;
+  final Object? error;
+}
+
+class _RunHandle {
+  _RunHandle(this.operationId, this.token, this.auto);
+
+  final String operationId;
+  final int token;
+  bool auto;
+  bool cancelled = false;
+  bool started = false;
+  final Completer<void> done = Completer<void>();
+}
+
+class _RunPlan {
+  const _RunPlan(this.run, this.ok);
+  final _RunHandle? run;
+  final bool ok;
+}
+
 class AccessApplyController extends Notifier<AccessApplyState> {
-  /// Reads (permission/state checks) get a short bound.
   static const readTimeout = Duration(milliseconds: 2200);
-
-  /// Writes and native switches get a little longer.
   static const writeTimeout = Duration(seconds: 4);
-
   static const _maxBackoffMs = 5 * 60 * 1000;
+
+  /// Explicit batch dependency graph (not enum-order coupling): only
+  /// phoneConfirmMode requires phoneEnable, and petOverlay requires petDefault.
+  /// Independent modules may proceed after unrelated failures, but a non-settled
+  /// prerequisite always blocks its dependents.
+  static const dependencyGraph = <AccessApplyOpKind, Set<AccessApplyOpKind>>{
+    AccessApplyOpKind.files: <AccessApplyOpKind>{},
+    AccessApplyOpKind.phoneEnable: <AccessApplyOpKind>{},
+    AccessApplyOpKind.phoneConfirmMode: <AccessApplyOpKind>{AccessApplyOpKind.phoneEnable},
+    AccessApplyOpKind.systemActions: <AccessApplyOpKind>{},
+    AccessApplyOpKind.petDefault: <AccessApplyOpKind>{},
+    AccessApplyOpKind.petOverlay: <AccessApplyOpKind>{AccessApplyOpKind.petDefault},
+  };
 
   AccessApplyStore get _store => ref.read(accessApplyStoreProvider);
 
-  Future<void>? _recovery;
-  Future<void>? _run;
-  String? _runningId;
-  AccessReadings? _providedReadings;
+  /// THE single ordered coordination boundary for all batch state changes and
+  /// Journal read/write/clear/recover/begin/retry/resume operations. Internal
+  /// bodies run directly on this queue and never call `_owner.enqueue` again.
+  final AccessSerialExecutor _owner = AccessSerialExecutor();
+  final _OwnerBounds _bounds = _OwnerBounds();
   final _timeouts = BoundedTimeouts();
 
-  /// Serializes control-plane actions (begin after recovery, retry, resume).
-  Future<void> _controlTail = Future<void>.value();
+  /// Per-operationId handles accessed ONLY on `_owner` (single isolate owner).
+  /// Different operationIds can never overwrite each other's entry or completer.
+  final Map<String, _RunHandle> _scheduledRuns = <String, _RunHandle>{};
+  int _runSeq = 0;
 
-  /// Serializes journal writes; a failed snapshot is never cached as durable.
-  Future<void> _writeTail = Future<void>.value();
-  final Map<String, Future<bool>> _inflightWrites = {};
-  String? _persistedKey;
+  /// 0 or 1: incremented before starting a store Future and decremented only when
+  /// that underlying Future settles (never decremented merely by caller timeout).
+  int _storeIoInFlight = 0;
 
-  /// Native calls that outlived their bounded wait; retries reconcile from real
-  /// state and never replay while one of these is still running.
+  /// Last backend-verified exact active raw and its operationId; CAS input to all
+  /// subsequent writes/clears on that operation.
+  String? _ownedRaw;
+  String? _ownedOperationId;
+  final Map<String, String> _persistedByOperation = <String, String>{};
+  AccessBatchCoordinationLease? _lease;
+
+  AccessReadings? _providedReadings;
+  int _batchSeq = 0;
+
   Future<void>? _storageInFlight;
   Future<Object>? _confirmInFlight;
   Future<bool>? _systemActionsInFlight;
   Future<void>? _petDefaultInFlight;
   Future<void>? _petOverlayInFlight;
 
-  /// One necessary engine restart per batch, ever.
-  final Set<String> _restartedBatches = {};
+  /// Batches for which engine restart was requested and whose active Journal has
+  /// NOT been verified cleared yet. Entries are removed ONLY at verified clear
+  /// (slot release), so lifecycle is bounded by unfinished batches and a batch
+  /// never restarts twice before clearing.
+  final Set<String> _restartedBatches = <String>{};
+
+  /// Read-only diagnostic count for lifecycle tests.
+  int get trackedRestartedBatchesForTest => _restartedBatches.length;
 
   @override
   AccessApplyState build() {
-    ref.onDispose(_timeouts.cancelAll);
-    _recovery = _recover();
+    final lease = ref.read(accessBatchCoordinationLeaseProvider)..batchOwnsPhoneConfirm = true;
+    _lease = lease;
+    ref.onDispose(() {
+      lease.batchOwnsPhoneConfirm = false;
+      _bounds.cancelAll();
+      _timeouts.cancelAll();
+    });
+    // Initial recovery is the first task on `_owner`; every public entry point
+    // is also enqueued on `_owner`, so FIFO gives exact causal ordering without
+    // awaiting another `_owner` future from inside `_owner`.
+    final initial = _submitOnOwner<bool>(
+      callerLimit: writeTimeout,
+      timeoutValue: () => false,
+      onCallerTimeout: () => _markJournalReadTimeoutUi(),
+      body: (ctx, completeEarly) async {
+        await _recoverStartupBody(ctx);
+        return true;
+      },
+    );
+    initial.ignore();
     return const AccessApplyState();
   }
 
   int get _now => DateTime.now().millisecondsSinceEpoch;
 
-  Future<T> _serial<T>(Future<T> Function() action) {
-    final completer = Completer<T>();
-    _controlTail = _controlTail.then((_) async {
+  // ── Single-owner submission and bounded-store machinery ─────────────────────
+
+  Future<T> _submitOnOwner<T>({
+    required Duration callerLimit,
+    required T Function() timeoutValue,
+    required void Function() onCallerTimeout,
+    required Future<T> Function(_TaskContext ctx, void Function(T value) completeEarly) body,
+  }) {
+    final ctx = _TaskContext();
+    final outerReg = _bounds.register(
+      callerLimit,
+      () {
+        ctx.timedOut = true;
+        ctx.aborted = true;
+        ctx.abortActiveStoreWait?.call();
+        onCallerTimeout();
+        if (!ctx.caller.isCompleted) ctx.caller.complete(timeoutValue());
+      },
+      () {
+        ctx.aborted = true;
+        ctx.abortActiveStoreWait?.call();
+        if (!ctx.caller.isCompleted) ctx.caller.complete(timeoutValue());
+      },
+    );
+    ctx.outerTimer = outerReg;
+
+    final task = _owner.enqueue(() async {
+      T? result;
+      Object? error;
       try {
-        completer.complete(await action());
-      } catch (error, stack) {
-        completer.completeError(error, stack);
-      }
-    });
-    return completer.future;
-  }
-
-  // ── Recovery ─────────────────────────────────────────────────────────────────
-
-  Future<void> _recover() async {
-    final record = await _readRecord();
-    if (!ref.mounted) return;
-    switch (record.status) {
-      case JournalRecordStatus.missing:
-        return;
-      case JournalRecordStatus.corrupt:
-        // Protect first; only report backupProtected after store readback + hash
-        // verification succeeded. Active raw and original selection stay put
-        // until the explicit recovery confirms conditional clear.
-        final backup = await _backupRaw(record.raw, record.error ?? 'journal_corrupt');
-        if (!ref.mounted || state.journal != null) return;
-        state = AccessApplyState(
-          corrupt: true,
-          journalStatus: JournalRecordStatus.corrupt,
-          backupProtected: backup.ok,
-          backupKey: backup.backupKey,
-          backupSha256: backup.sha256,
-          recoverError: backup.ok ? (record.error ?? 'journal_corrupt') : backup.reason,
-        );
-        return;
-      case JournalRecordStatus.readFailure:
-      case JournalRecordStatus.timeout:
-        // Unknown stored state: never back up a guessed value, never delete or
-        // write over active data. Surface an explicit retryable unknown state.
-        state = AccessApplyState(journalStatus: record.status, recoverError: record.error ?? 'journal_read_failed');
-        return;
-      case JournalRecordStatus.valid:
-        final journal = record.journal!;
-        if (state.journal != null) return;
-        if (!journal.unfinished) {
-          final cleared = await _clearIfOwned(journal.operationId);
-          if (!ref.mounted) return;
-          if (!cleared) {
-            state = AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
-          }
-          return;
+        if (!ctx.timedOut && ref.mounted) {
+          result = await body(ctx, (value) {
+            if (!ctx.caller.isCompleted) ctx.caller.complete(value);
+          });
         }
-        state = AccessApplyState(journal: journal);
-        _launch(journal, auto: true, durable: Future<bool>.value(true));
-    }
+      } catch (e) {
+        error = e;
+      }
+
+      _bounds.cancel(outerReg);
+      if (!ctx.caller.isCompleted) {
+        if (error != null || result == null) {
+          onCallerTimeout();
+          if (!ctx.caller.isCompleted) ctx.caller.complete(timeoutValue());
+        } else {
+          ctx.caller.complete(result);
+        }
+      }
+      // Logical result already delivered to caller. The `_owner` queue itself
+      // remains occupied until every started underlying store Future settles.
+      _syncConfirmLease();
+      await _drainStoresAndReconcile(ctx);
+      _syncConfirmLease();
+    });
+    task.ignore();
+    return ctx.caller.future.then<T>((value) => value as T);
   }
 
-  /// Reads the stored record with explicit status. A caller-side timeout is a
-  /// `timeout` record and an exception/read error is `readFailure`, never missing.
-  Future<JournalRecord> _readRecord() async {
-    final store = _store;
-    if (store is AccessApplyProtectedStore) {
-      try {
-        return await _timeouts.run(() => store.readRecord(), writeTimeout, () => const JournalRecord.timeout());
-      } on TimeoutException {
-        return const JournalRecord.timeout();
-      } catch (_) {
-        return const JournalRecord.readFailure('journal_read_failed');
-      }
+  Future<_StoreStep<T>> _storeCall<T>(
+    _TaskContext ctx,
+    Duration limit,
+    Future<T> Function() action, {
+    required void Function() onTimeoutUi,
+  }) {
+    final view = Completer<_StoreStep<T>>();
+    late final void Function() abortWait;
+    late _TimerRegistration reg;
+    var settled = false;
+    abortWait = () {
+      // A caller timed out while this store Future is still pending: queue drain
+      // MUST wait for underlying settle and do a fresh readback reconcile.
+      ctx.hadStoreTimeout = true;
+      if (!view.isCompleted) view.complete(_StoreStep<T>.timeout());
+    };
+
+    reg = _bounds.register(
+      limit,
+      () {
+        ctx.hadStoreTimeout = true;
+        ctx.aborted = true;
+        onTimeoutUi();
+        if (!view.isCompleted) view.complete(_StoreStep<T>.timeout());
+      },
+      () {
+        if (!view.isCompleted) view.complete(_StoreStep<T>.timeout());
+      },
+    );
+    ctx.storeTimers.add(reg);
+    ctx.abortActiveStoreWait = abortWait;
+
+    final source = Future<T>.sync(action);
+    _storeIoInFlight++;
+    ctx.underlyingStores.add(source.then<void>((_) {}, onError: (Object _, StackTrace stack) {}));
+    source.then(
+      (value) {
+        if (settled) return;
+        settled = true;
+        _storeIoInFlight--;
+        _bounds.cancel(reg);
+        ctx.storeTimers.remove(reg);
+        if (identical(ctx.abortActiveStoreWait, abortWait)) ctx.abortActiveStoreWait = null;
+        if (!view.isCompleted) view.complete(_StoreStep<T>.ok(value));
+      },
+      onError: (Object error, StackTrace stack) {
+        if (settled) return;
+        settled = true;
+        _storeIoInFlight--;
+        _bounds.cancel(reg);
+        ctx.storeTimers.remove(reg);
+        if (identical(ctx.abortActiveStoreWait, abortWait)) ctx.abortActiveStoreWait = null;
+        if (!view.isCompleted) view.complete(_StoreStep<T>.failed(error));
+      },
+    );
+    return view.future;
+  }
+
+  Future<void> _drainStoresAndReconcile(_TaskContext ctx) async {
+    for (final timer in List<_TimerRegistration>.of(ctx.storeTimers)) {
+      _bounds.cancel(timer);
     }
-    if (store is AccessApplyRawStore) {
-      try {
-        final raw = await _timeouts.run(store.readRaw, writeTimeout, () => throw TimeoutException('journal_read'));
-        return AccessApplyJournal.read(raw);
-      } on TimeoutException {
-        return const JournalRecord.timeout();
-      } catch (_) {
-        return const JournalRecord.readFailure('journal_read_failed');
-      }
+    ctx.storeTimers.clear();
+    ctx.abortActiveStoreWait = null;
+    // Non-throwing wrappers: complete only when underlying store Futures settle.
+    // This await is INSIDE the `_owner` task, so queue release waits for settle.
+    await Future.wait(List<Future<void>>.of(ctx.underlyingStores));
+
+    if (ctx.hadStoreTimeout || ctx.unconfirmedStore) {
+      final fresh = await _readStoreUnboundedAfterSettle();
+      if (!ref.mounted) return;
+      _reconcileSnapshotAfterLateIo(ctx, fresh);
     }
+    _syncConfirmLease();
+  }
+
+  void _syncConfirmLease() {
+    final lease = _lease;
+    if (lease == null) return;
+    final j = state.journal;
+    final confirmOp = j?.ops[AccessApplyOpKind.phoneConfirmMode];
+    lease.batchOwnsPhoneConfirm = state.hasJournalIssue || (confirmOp != null && !confirmOp.reconciled);
+  }
+
+  Future<JournalRecord> _readStoreUnboundedAfterSettle() async {
     try {
-      final journal = await _timeouts.run(store.read, writeTimeout, () => throw TimeoutException('journal_read'));
+      final store = _store;
+      if (store is AccessApplyProtectedStore) return await store.readRecord();
+      if (store is AccessApplyRawStore) {
+        final raw = await store.readRaw();
+        return AccessApplyJournal.read(raw);
+      }
+      final journal = await store.read();
       return journal == null ? const JournalRecord.missing() : JournalRecord.valid(journal);
-    } on TimeoutException {
-      return const JournalRecord.timeout();
     } catch (_) {
       return const JournalRecord.readFailure('journal_read_failed');
     }
   }
 
-  Future<BackupOutcome> _backupRaw(String? raw, String reason) async {
-    if (raw == null) return const BackupOutcome(ok: false, reason: 'no_raw_to_backup');
-    final store = _store;
-    if (store is AccessApplyProtectedStore) {
-      try {
-        return await _timeouts.run(
-          () => store.backupCorruptRaw(raw, reason: reason),
-          writeTimeout,
-          () => const BackupOutcome(ok: false, reason: 'backup_timeout'),
-        );
-      } catch (_) {
-        return const BackupOutcome(ok: false, reason: 'backup_exception');
-      }
+  void _reconcileSnapshotAfterLateIo(_TaskContext ctx, JournalRecord fresh) {
+    switch (fresh.status) {
+      case JournalRecordStatus.valid:
+        final j = fresh.journal!;
+        _ownedRaw = fresh.raw;
+        _ownedOperationId = j.operationId;
+        _persistedByOperation[j.operationId] = _fingerprint(j);
+        if (ctx.touchedOperations.contains(j.operationId) || state.journal?.operationId == j.operationId) {
+          state = AccessApplyState(
+            journal: j,
+            running: false,
+            journalStatus: JournalRecordStatus.valid,
+            clearPending: !j.unfinished,
+            recoverError: j.unfinished ? 'journal_settled_after_timeout' : 'journal_clear_pending',
+          );
+        }
+        return;
+      case JournalRecordStatus.missing:
+        for (final opId in ctx.touchedOperations) {
+          _persistedByOperation.remove(opId);
+          _restartedBatches.remove(opId);
+        }
+        if (_ownedOperationId == null || ctx.touchedOperations.contains(_ownedOperationId)) {
+          _ownedRaw = null;
+          _ownedOperationId = null;
+        }
+        if (state.journal == null || ctx.touchedOperations.contains(state.journal!.operationId)) {
+          state = const AccessApplyState();
+        }
+        return;
+      case JournalRecordStatus.corrupt:
+        for (final opId in ctx.touchedOperations) {
+          _persistedByOperation.remove(opId);
+        }
+        _ownedRaw = null;
+        if (state.journal == null || ctx.touchedOperations.contains(state.journal!.operationId)) {
+          state = const AccessApplyState(corrupt: true, journalStatus: JournalRecordStatus.corrupt);
+        }
+        return;
+      case JournalRecordStatus.readFailure:
+      case JournalRecordStatus.timeout:
+        for (final opId in ctx.touchedOperations) {
+          _persistedByOperation.remove(opId);
+        }
+        _ownedRaw = null;
+        if (state.journal == null || ctx.touchedOperations.contains(state.journal!.operationId)) {
+          state = AccessApplyState(journalStatus: fresh.status, recoverError: fresh.error ?? 'journal_read_failed');
+        }
+        return;
     }
-    // A legacy void backup API cannot prove persistence/readback: never trust it
-    // as a gate for clearing the active record.
-    return const BackupOutcome(ok: false, reason: 'legacy_backup_unverified');
   }
 
-  /// Explicit recovery after the person presses 重试: re-read with typed status,
-  /// back up + verify exact bytes, then conditionally clear while proving active
-  /// has not changed and the backup is still intact. Every failure retains active.
-  Future<void> _recoverCorrupt() async {
-    final store = _store;
-    if (store is! AccessApplyProtectedStore) {
-      if (!ref.mounted) return;
-      state = state.copyWith(
-        corrupt: true,
-        journalStatus: state.corrupt ? JournalRecordStatus.corrupt : state.journalStatus,
-        backupProtected: false,
-        recoverError: 'legacy_store_unverified',
-      );
-      return;
+  String _fingerprint(AccessApplyJournal journal) => jsonEncode(journal.toJson());
+
+  // ── Store primitives (all called directly on `_owner`) ──────────────────────
+
+  Future<JournalRecord> _readStoreInOwner(_TaskContext ctx) async {
+    final step = await _storeCall<JournalRecord>(
+      ctx,
+      writeTimeout,
+      _readStoreUnboundedAfterSettle,
+      onTimeoutUi: _markJournalReadTimeoutUi,
+    );
+    if (step.timedOut) return const JournalRecord.timeout();
+    if (step.failed || step.value == null) return const JournalRecord.readFailure('journal_read_failed');
+    return step.value!;
+  }
+
+  Future<bool> _persistInOwner(_TaskContext ctx, AccessApplyJournal journal, {required bool createIfMissing}) async {
+    if (ctx.aborted || !ref.mounted) return false;
+    if (state.hasJournalIssue) return false;
+    ctx.touchedOperations.add(journal.operationId);
+
+    var allowCreate = createIfMissing;
+    String? expectedRaw = createIfMissing ? null : (_ownedOperationId == journal.operationId ? _ownedRaw : null);
+    if (!allowCreate && expectedRaw == null) {
+      final current = await _readStoreInOwner(ctx);
+      if (ctx.aborted) return false;
+      if (current.status == JournalRecordStatus.missing) {
+        allowCreate = true;
+        expectedRaw = null;
+      } else if (current.status == JournalRecordStatus.valid &&
+          current.journal!.operationId == journal.operationId &&
+          current.raw != null) {
+        expectedRaw = current.raw;
+      } else {
+        return false;
+      }
     }
-    final record = await _readRecord();
+
+    final store = _store;
+    final step = await _storeCall<StoreMutationResult>(ctx, writeTimeout, () {
+      if (store is AccessApplyProtectedStore) {
+        return store.writeOwned(journal, expectedRaw: expectedRaw, createIfMissing: allowCreate);
+      }
+      return store
+          .write(journal)
+          .then(
+            (ok) => StoreMutationResult(
+              ok: ok,
+              reason: ok ? 'legacy_write' : 'write_false',
+              activeRaw: ok ? jsonEncode(journal.toJson()) : null,
+              knownActiveState: ok,
+            ),
+          );
+    }, onTimeoutUi: () => _markWriteBlockedUi(journal.operationId));
+
+    if (step.timedOut) return false;
+    if (step.failed || step.value == null) {
+      _persistedByOperation.remove(journal.operationId);
+      if (state.journal?.operationId == journal.operationId) {
+        state = state.copyWith(running: false, recoverError: 'journal_write_exception');
+      }
+      return false;
+    }
+
+    final res = step.value!;
+    if (!res.knownActiveState) ctx.unconfirmedStore = true;
+    final actualRaw = res.knownActiveState ? res.activeRaw : null;
+    if (res.knownActiveState) {
+      final actualRecord = AccessApplyJournal.read(actualRaw);
+      if (actualRecord.status == JournalRecordStatus.valid && actualRaw != null) {
+        _ownedRaw = actualRaw;
+        _ownedOperationId = actualRecord.journal!.operationId;
+      } else if (actualRaw == null && _ownedOperationId == journal.operationId) {
+        _ownedRaw = null;
+        _ownedOperationId = null;
+      }
+    }
+
+    if (res.ok) {
+      _persistedByOperation[journal.operationId] = _fingerprint(journal);
+      return true;
+    }
+
+    // Never cache a failed snapshot as durable; adopt actual store ownership when
+    // conflict shows another active/corrupt record so memory never masks it.
+    _persistedByOperation.remove(journal.operationId);
+    final rawAfter = res.knownActiveState ? res.activeRaw : null;
+    if (rawAfter != null) {
+      final recAfter = AccessApplyJournal.read(rawAfter);
+      if (recAfter.status == JournalRecordStatus.corrupt) {
+        state = const AccessApplyState(
+          corrupt: true,
+          journalStatus: JournalRecordStatus.corrupt,
+          recoverError: 'journal_corrupt',
+        );
+        return false;
+      }
+      if (recAfter.status == JournalRecordStatus.valid &&
+          (res.reason == 'other_operation_owns_slot' ||
+              res.reason == 'active_not_missing' ||
+              res.reason == 'active_changed' ||
+              res.reason == 'active_corrupt_unprotected')) {
+        if (state.journal == null || state.journal!.operationId != recAfter.journal!.operationId) {
+          state = AccessApplyState(
+            journal: recAfter.journal,
+            running: false,
+            clearPending: !recAfter.journal!.unfinished,
+            recoverError: res.reason,
+          );
+        }
+        return false;
+      }
+    }
+    if (state.journal?.operationId == journal.operationId) {
+      state = state.copyWith(running: false, recoverError: res.reason);
+    }
+    return false;
+  }
+
+  Future<bool> _clearOwnedInOwner(_TaskContext ctx, String operationId, {String? expectedRaw}) async {
+    if (ctx.aborted || !ref.mounted) return false;
+    ctx.touchedOperations.add(operationId);
+    var raw = expectedRaw ?? (_ownedOperationId == operationId ? _ownedRaw : null);
+    if (raw == null) {
+      final current = await _readStoreInOwner(ctx);
+      if (ctx.aborted || current.status == JournalRecordStatus.missing) {
+        if (current.status == JournalRecordStatus.missing) {
+          _persistedByOperation.remove(operationId);
+          _restartedBatches.remove(operationId);
+          return true;
+        }
+        return false;
+      }
+      if (current.status != JournalRecordStatus.valid ||
+          current.journal!.operationId != operationId ||
+          current.raw == null) {
+        return false;
+      }
+      raw = current.raw;
+    }
+
+    final store = _store;
+    final step = await _storeCall<StoreMutationResult>(ctx, writeTimeout, () {
+      if (store is AccessApplyProtectedStore) {
+        return store.clearOwned(operationId: operationId, expectedRaw: raw!);
+      }
+      if (store is AccessApplyRawStore) {
+        return store
+            .clearIfOperation(operationId)
+            .then(
+              (ok) => StoreMutationResult(
+                ok: ok,
+                reason: ok ? 'legacy_conditional_clear' : 'clear_false',
+                activeRaw: ok ? null : raw,
+              ),
+            );
+      }
+      return Future<StoreMutationResult>.value(StoreMutationResult.failure('legacy_clear_unsupported', raw));
+    }, onTimeoutUi: () => _markClearBlockedUi(operationId));
+
+    if (step.timedOut || step.failed || step.value == null) return false;
+    final res = step.value!;
+    if (!res.knownActiveState) ctx.unconfirmedStore = true;
+    if (res.ok) {
+      _persistedByOperation.remove(operationId);
+      _restartedBatches.remove(operationId);
+      if (_ownedOperationId == operationId || res.activeRaw == null) {
+        _ownedRaw = res.activeRaw;
+        if (res.activeRaw == null) _ownedOperationId = null;
+      }
+      return true;
+    }
+    if (res.knownActiveState) {
+      final rec = AccessApplyJournal.read(res.activeRaw);
+      if (rec.status == JournalRecordStatus.valid) {
+        _ownedRaw = res.activeRaw;
+        _ownedOperationId = rec.journal!.operationId;
+        if (rec.journal!.operationId != operationId && ref.mounted) {
+          state = AccessApplyState(journal: rec.journal, running: false, recoverError: 'other_operation_owns_slot');
+        }
+      }
+    }
+    return false;
+  }
+
+  // ── Timeout UI markers (pure state, never touch store) ──────────────────────
+
+  void _markJournalReadTimeoutUi() {
     if (!ref.mounted) return;
+    if (state.hasJournalIssue && state.journalStatus != JournalRecordStatus.timeout) return;
+    state = AccessApplyState(
+      journal: state.journal,
+      running: false,
+      journalStatus: JournalRecordStatus.timeout,
+      recoverError: 'journal_read_timeout',
+    );
+  }
+
+  void _markWriteBlockedUi(String operationId) {
+    if (!ref.mounted) return;
+    if (state.journal != null && state.journal!.operationId != operationId) return;
+    state = AccessApplyState(
+      journal: state.journal,
+      running: false,
+      journalStatus: state.journalStatus,
+      corrupt: state.corrupt,
+      backupProtected: state.backupProtected,
+      backupKey: state.backupKey,
+      backupSha256: state.backupSha256,
+      clearPending: state.clearPending,
+      coordinationBlocked: true,
+      recoverError: 'journal_write_timeout',
+    );
+  }
+
+  void _markClearBlockedUi(String operationId) {
+    if (!ref.mounted) return;
+    if (state.journal != null && state.journal!.operationId != operationId) return;
+    state = state.copyWith(
+      running: false,
+      clearPending: true,
+      coordinationBlocked: true,
+      recoverError: 'journal_clear_timeout',
+    );
+  }
+
+  void _markControlTimeoutUi() {
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      running: false,
+      coordinationBlocked: _storeIoInFlight > 0,
+      recoverError: _storeIoInFlight > 0 ? 'coordination_blocked' : 'coordination_timeout',
+    );
+  }
+
+  // ── Startup and corrupt recovery (bodies run on `_owner`) ────────────────────
+
+  Future<void> _recoverStartupBody(_TaskContext ctx) async {
+    final record = await _readStoreInOwner(ctx);
+    if (!ref.mounted || ctx.aborted) return;
+    switch (record.status) {
+      case JournalRecordStatus.missing:
+        _ownedRaw = null;
+        _ownedOperationId = null;
+        if (state.journal == null && !state.hasJournalIssue) {
+          state = const AccessApplyState();
+        }
+        return;
+      case JournalRecordStatus.corrupt:
+        final store = _store;
+        BackupOutcome? backup;
+        if (store is AccessApplyProtectedStore && record.raw != null) {
+          final raw = record.raw!;
+          final step = await _storeCall<BackupOutcome>(
+            ctx,
+            writeTimeout,
+            () => store.backupCorruptRaw(raw, reason: record.error ?? 'journal_corrupt'),
+            onTimeoutUi: () => _markWriteBlockedUi(''),
+          );
+          if (step.value != null && !step.failed) backup = step.value;
+        } else {
+          backup = const BackupOutcome(ok: false, reason: 'legacy_backup_unverified');
+        }
+        if (!ref.mounted || ctx.aborted) return;
+        final b = backup ?? const BackupOutcome(ok: false, reason: 'backup_failed');
+        state = AccessApplyState(
+          corrupt: true,
+          journalStatus: JournalRecordStatus.corrupt,
+          backupProtected: b.ok,
+          backupKey: b.backupKey,
+          backupSha256: b.sha256,
+          recoverError: b.ok ? (record.error ?? 'journal_corrupt') : b.reason,
+        );
+        return;
+      case JournalRecordStatus.readFailure:
+      case JournalRecordStatus.timeout:
+        if (!state.hasJournalIssue || state.journalStatus == record.status) {
+          state = AccessApplyState(journalStatus: record.status, recoverError: record.error ?? 'journal_read_failed');
+        }
+        return;
+      case JournalRecordStatus.valid:
+        final journal = record.journal!;
+        if (state.journal != null && state.journal!.operationId != journal.operationId) return;
+        _ownedRaw = record.raw;
+        _ownedOperationId = journal.operationId;
+        if (!journal.unfinished) {
+          state = AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_pending');
+          final cleared = await _clearOwnedInOwner(ctx, journal.operationId, expectedRaw: record.raw);
+          if (!ref.mounted) return;
+          state = cleared
+              ? const AccessApplyState()
+              : AccessApplyState(
+                  journal: journal,
+                  clearPending: true,
+                  coordinationBlocked: ctx.hadStoreTimeout,
+                  recoverError: ctx.hadStoreTimeout ? 'journal_clear_timeout' : 'journal_clear_failed',
+                );
+          return;
+        }
+        state = AccessApplyState(journal: journal);
+        _scheduleRunInOwner(journal, auto: true);
+        return;
+    }
+  }
+
+  Future<void> _recoverCorruptBody(_TaskContext ctx) async {
+    if (ctx.aborted || !ref.mounted) return;
+    final store = _store;
+    final record = await _readStoreInOwner(ctx);
+    if (!ref.mounted || ctx.aborted) return;
     switch (record.status) {
       case JournalRecordStatus.readFailure:
       case JournalRecordStatus.timeout:
         state = AccessApplyState(journalStatus: record.status, recoverError: record.error ?? 'journal_read_failed');
         return;
       case JournalRecordStatus.missing:
-        if (state.journal == null) {
-          state = const AccessApplyState();
-        } else {
-          state = state.copyWith(running: false, recoverError: 'active_missing_externally');
-        }
+        state = state.journal == null
+            ? const AccessApplyState()
+            : state.copyWith(running: false, clearPending: false, recoverError: 'active_missing_externally');
         return;
       case JournalRecordStatus.valid:
         final journal = record.journal!;
+        _ownedRaw = record.raw;
+        _ownedOperationId = journal.operationId;
         if (!journal.unfinished) {
-          final cleared = await _clearIfOwned(journal.operationId);
+          state = AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_pending');
+          final cleared = await _clearOwnedInOwner(ctx, journal.operationId, expectedRaw: record.raw);
           if (!ref.mounted) return;
           state = cleared
               ? const AccessApplyState()
-              : AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
+              : AccessApplyState(
+                  journal: journal,
+                  clearPending: true,
+                  coordinationBlocked: ctx.hadStoreTimeout,
+                  recoverError: ctx.hadStoreTimeout ? 'journal_clear_timeout' : 'journal_clear_failed',
+                );
           return;
         }
         state = AccessApplyState(journal: journal);
-        _launch(journal, auto: false, durable: Future<bool>.value(true));
+        _scheduleRunInOwner(journal, auto: false);
         return;
       case JournalRecordStatus.corrupt:
-        final raw = record.raw;
-        if (raw == null) {
-          state = const AccessApplyState(corrupt: true, recoverError: 'journal_raw_missing');
+        if (store is! AccessApplyProtectedStore || record.raw == null) {
+          state = const AccessApplyState(corrupt: true, recoverError: 'legacy_store_unverified');
           return;
         }
-        final backup = await _backupRaw(raw, record.error ?? 'journal_corrupt');
-        if (!ref.mounted) return;
-        if (!backup.ok || backup.backupKey == null || backup.sha256 == null) {
+        final raw = record.raw!;
+        final backupStep = await _storeCall<BackupOutcome>(
+          ctx,
+          writeTimeout,
+          () => store.backupCorruptRaw(raw, reason: record.error ?? 'journal_corrupt'),
+          onTimeoutUi: () => _markWriteBlockedUi(''),
+        );
+        if (!ref.mounted || ctx.aborted) return;
+        final backup = backupStep.value;
+        if (backupStep.timedOut ||
+            backupStep.failed ||
+            backup == null ||
+            !backup.ok ||
+            backup.backupKey == null ||
+            backup.sha256 == null) {
           state = AccessApplyState(
             corrupt: true,
             journalStatus: JournalRecordStatus.corrupt,
             backupProtected: false,
-            recoverError: backup.reason,
+            recoverError: backup?.reason ?? 'backup_failed',
           );
           return;
         }
-        StoreMutationResult cleared;
-        try {
-          cleared = await _timeouts.run(
-            () => store.clearProtectedCorrupt(
-              expectedRaw: raw,
-              backupKey: backup.backupKey!,
-              expectedSha256: backup.sha256!,
-            ),
-            writeTimeout,
-            () => StoreMutationResult.failure('clear_timeout', null, knownActiveState: false),
-          );
-        } catch (_) {
-          cleared = StoreMutationResult.failure('clear_exception', null, knownActiveState: false);
+        final clearStep = await _storeCall<StoreMutationResult>(
+          ctx,
+          writeTimeout,
+          () => store.clearProtectedCorrupt(
+            expectedRaw: raw,
+            backupKey: backup.backupKey!,
+            expectedSha256: backup.sha256!,
+          ),
+          onTimeoutUi: _markCorruptClearTimeoutUi,
+        );
+        if (!ref.mounted || ctx.aborted) return;
+        final cleared = clearStep.value;
+        if (!clearStep.timedOut && !clearStep.failed && cleared != null && cleared.ok) {
+          state = const AccessApplyState();
+          return;
         }
-        if (!ref.mounted) return;
-        state = cleared.ok
-            ? const AccessApplyState()
-            : AccessApplyState(
-                corrupt: true,
-                journalStatus: JournalRecordStatus.corrupt,
-                // Backup itself was verified; clear failed or is unconfirmed.
-                backupProtected: true,
-                backupKey: backup.backupKey,
-                backupSha256: backup.sha256,
-                clearPending: true,
-                recoverError: cleared.reason,
-              );
+        state = AccessApplyState(
+          corrupt: true,
+          journalStatus: JournalRecordStatus.corrupt,
+          backupProtected: true,
+          backupKey: backup.backupKey,
+          backupSha256: backup.sha256,
+          clearPending: true,
+          recoverError: cleared?.reason ?? 'journal_clear_failed',
+        );
         return;
     }
   }
 
-  // ── Persistence ──────────────────────────────────────────────────────────────
-
-  String _fingerprint(AccessApplyJournal journal) => jsonEncode(journal.toJson());
-
-  /// Persists [journal] in call order. A failed or timed-out write is never
-  /// cached: the next attempt queues a real write for the current snapshot,
-  /// while an unchanged snapshot that really landed is not written twice.
-  Future<bool> _persist(AccessApplyJournal journal) {
-    final key = _fingerprint(journal);
-    final active = _inflightWrites[key];
-    if (active != null) return active;
-    if (_persistedKey == key) return Future<bool>.value(true);
-    final previous = _writeTail;
-    final completer = Completer<bool>();
-    final future = completer.future;
-    _inflightWrites[key] = future;
-    late final Future<void> run;
-    run = () async {
-      try {
-        await previous;
-      } catch (_) {}
-      var ok = false;
-      if (_persistedKey == key) {
-        ok = true;
-      } else {
-        try {
-          ok = await _writeStore(journal);
-        } catch (_) {
-          ok = false;
-        }
-        if (ok) {
-          _persistedKey = key;
-        } else if (_persistedKey == key) {
-          _persistedKey = null;
-        }
-      }
-      if (!completer.isCompleted) completer.complete(ok);
-    }();
-    _writeTail = run;
-    unawaited(
-      run.whenComplete(() {
-        if (identical(_inflightWrites[key], future)) _inflightWrites.remove(key);
-      }),
+  void _markCorruptClearTimeoutUi() {
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      corrupt: true,
+      journalStatus: JournalRecordStatus.corrupt,
+      running: false,
+      clearPending: true,
+      coordinationBlocked: true,
+      recoverError: 'journal_clear_timeout',
     );
-    return future;
   }
 
-  Future<bool> _writeStore(AccessApplyJournal journal) async {
-    final store = _store;
-    if (store is AccessApplyProtectedStore) {
-      try {
-        final current = await _timeouts.run(() => store.readRecord(), readTimeout, () => const JournalRecord.timeout());
-        if (current.status != JournalRecordStatus.missing && current.status != JournalRecordStatus.valid) {
-          return false;
-        }
-        final result = await _timeouts.run(
-          () => store.writeOwned(
-            journal,
-            expectedRaw: current.raw,
-            createIfMissing: current.status == JournalRecordStatus.missing,
-          ),
-          writeTimeout,
-          () => StoreMutationResult.failure('write_timeout', null, knownActiveState: false),
-        );
-        return result.ok;
-      } catch (_) {
-        return false;
-      }
-    }
-    try {
-      return await _timeouts.run(() => store.write(journal), writeTimeout, () => false);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<bool> _clearIfOwned(String operationId) async {
-    final store = _store;
-    if (store is AccessApplyProtectedStore) {
-      try {
-        final current = await _timeouts.run(() => store.readRecord(), readTimeout, () => const JournalRecord.timeout());
-        if (current.status == JournalRecordStatus.missing) return true;
-        if (current.status != JournalRecordStatus.valid ||
-            current.journal!.operationId != operationId ||
-            current.raw == null) {
-          return false;
-        }
-        final result = await _timeouts.run(
-          () => store.clearOwned(operationId: operationId, expectedRaw: current.raw!),
-          writeTimeout,
-          () => StoreMutationResult.failure('clear_timeout', null, knownActiveState: false),
-        );
-        return result.ok;
-      } catch (_) {
-        return false;
-      }
-    }
-    if (store is AccessApplyRawStore) {
-      try {
-        return await _timeouts.run(() => store.clearIfOperation(operationId), writeTimeout, () => false);
-      } catch (_) {
-        return false;
-      }
-    }
-    // A bare AccessApplyStore cannot verify raw ownership atomically: refuse
-    // unconditional clear() on the active slot.
-    return false;
-  }
-
-  // ── Acceptance and coordination ──────────────────────────────────────────────
-
-  /// Accepts the batch synchronously. Navigation never awaits anything here.
-  int _batchSeq = 0;
+  // ── Public entry points (all enqueue onto the single `_owner` queue) ─────────
 
   AccessApplyAcceptance begin({
     required Set<AccessFeature> features,
     required Set<AccessItem> skipped,
     AccessReadings? readings,
   }) {
-    if (state.hasJournalIssue) {
-      // Corrupt/readFailure/timeout never allow a new batch to replace memory or
-      // active storage. A non-persisted placeholder keeps the sync return type.
-      final placeholder = _newJournal(features, skipped);
+    final placeholder = _newJournal(features, skipped);
+    // Fast fail for already-known unresolved corruption/coordination block.
+    if (state.hasJournalIssue || state.coordinationBlocked) {
       return AccessApplyAcceptance(placeholder, Future<bool>.value(false));
     }
     final existing = state.journal;
     if (existing != null && existing.unfinished) {
-      final durable = _persist(existing);
-      // A failed first write stopped the launch; once a retry lands, resume
-      // the same batch instead of creating a duplicate operation.
-      unawaited(
-        durable.then((ok) {
-          if (!ok || !ref.mounted) return;
-          if (state.journal?.operationId != existing.operationId) return;
-          if (_run != null) return;
-          _launch(existing, auto: false, durable: Future<bool>.value(true));
-        }),
+      // Already known unfinished batch: return it and coordinate/resume the SAME
+      // batch on `_owner`, never create a new operationId.
+      final durable = _submitOnOwner<bool>(
+        callerLimit: writeTimeout,
+        timeoutValue: () => false,
+        onCallerTimeout: _markControlTimeoutUi,
+        body: (ctx, completeEarly) async {
+          if (ctx.aborted || !ref.mounted) return false;
+          final current = state.journal;
+          if (current == null || state.hasJournalIssue) return false;
+          final ok = await _persistInOwner(ctx, current, createIfMissing: false);
+          if (!ref.mounted || ctx.aborted) return false;
+          if (ok) {
+            state = state.copyWith(running: true, coordinationBlocked: false, recoverError: null);
+            _scheduleRunInOwner(current, auto: false);
+          }
+          return ok;
+        },
       );
       return AccessApplyAcceptance(existing, durable);
     }
-    final journal = _newJournal(features, skipped);
-    final durable = _startNew(journal, readings: readings);
-    return AccessApplyAcceptance(journal, durable);
+
+    final durable = _submitOnOwner<bool>(
+      callerLimit: writeTimeout,
+      timeoutValue: () => false,
+      onCallerTimeout: () => _markWriteBlockedUi(placeholder.operationId),
+      body: (ctx, completeEarly) async {
+        if (ctx.aborted || !ref.mounted || state.hasJournalIssue || state.coordinationBlocked) return false;
+        final current = state.journal;
+        if (state.clearPending && current != null && !current.unfinished) {
+          return false; // previous completed journal clear must confirm first
+        }
+        if (current != null && current.unfinished && current.operationId != placeholder.operationId) {
+          // An older/recovered unfinished batch owns state: refuse new placeholder
+          // and coordinate that existing batch (same operationId dedup).
+          final ok = await _persistInOwner(ctx, current, createIfMissing: false);
+          if (ok && ref.mounted && !ctx.aborted) {
+            _scheduleRunInOwner(current, auto: false);
+          }
+          return false;
+        }
+        if (current != null && current.operationId == placeholder.operationId && current.unfinished) {
+          return false;
+        }
+
+        _providedReadings = readings;
+        // Optimistically show this candidate in memory while persisting; store CAS
+        // createIfMissing prevents overwriting any active record and adopts truth
+        // on conflict. durable=true is completed ONLY after verified persistence.
+        state = AccessApplyState(journal: placeholder, running: true);
+        final ok = await _persistInOwner(ctx, placeholder, createIfMissing: true);
+        if (!ref.mounted || ctx.aborted) return false;
+        if (!ok) {
+          state = state.copyWith(running: false, coordinationBlocked: ctx.hadStoreTimeout);
+          return false;
+        }
+        state = AccessApplyState(journal: placeholder, running: true);
+        completeEarly(true); // durable resolves at persistence, navigation/run continues after
+        _scheduleRunInOwner(placeholder, auto: false);
+        return true;
+      },
+    );
+    return AccessApplyAcceptance(placeholder, durable);
   }
 
   AccessApplyJournal _newJournal(Set<AccessFeature> features, Set<AccessItem> skipped) {
@@ -525,151 +1009,131 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     );
   }
 
-  Future<bool> _startNew(AccessApplyJournal journal, {AccessReadings? readings}) {
-    return _serial(() async {
-      final recovery = _recovery;
-      if (recovery != null) {
-        try {
-          await recovery;
-        } catch (_) {}
-      }
-      if (!ref.mounted) return false;
-      if (state.hasJournalIssue) return false;
-      final current = state.journal;
-      if (current != null && current.operationId != journal.operationId) {
-        // A recovered/older journal owns the slot: never overwrite it.
-        return false;
-      }
-      _providedReadings = readings;
-      state = AccessApplyState(journal: journal, running: true);
-      final durable = _persist(journal);
-      _launch(journal, auto: false, durable: durable);
-      return await durable;
-    });
-  }
-
-  void _launch(AccessApplyJournal journal, {required bool auto, Future<bool>? durable}) {
-    final existing = _run;
+  _RunHandle _scheduleRunInOwner(AccessApplyJournal journal, {required bool auto}) {
+    // Called ONLY on `_owner`. Same operationId joins its existing scheduled or
+    // running handle (and upgrades auto to manual when explicitly retried).
+    final existing = _scheduledRuns[journal.operationId];
     if (existing != null) {
-      if (_runningId == journal.operationId) {
-        if (durable != null) {
-          unawaited(durable.then((_) => existing));
-        }
-        return;
-      }
-      // Different batch already active: never run two journals at once.
-      unawaited(
-        existing.catchError((Object _) {}).whenComplete(() {
-          if (!ref.mounted) return;
-          if (state.journal?.operationId == journal.operationId) {
-            _launch(journal, auto: auto);
-          }
-        }),
-      );
-      return;
+      if (!auto) existing.auto = false;
+      return existing;
     }
-    final ready = durable ?? Future<bool>.value(true);
-    late final Future<void> completion;
-    completion = ready.then((ok) async {
-      if (!ok) {
-        if (ref.mounted && state.journal?.operationId == journal.operationId) {
-          state = state.copyWith(running: false);
-        }
-        return;
-      }
-      await _runJournal(journal, auto: auto);
-    });
-    _run = completion;
-    _runningId = journal.operationId;
-    unawaited(
-      completion.whenComplete(() {
-        if (identical(_run, completion)) {
-          _run = null;
-          _runningId = null;
-        }
-      }),
-    );
-  }
-
-  /// Waits until the batch with [operationId] finishes its current run.
-  Future<void> whenIdle(String operationId) async {
-    if (_runningId == operationId && _run != null) {
-      await _run!.catchError((Object _) {});
-    }
-  }
-
-  /// Explicit retry from 系统权限 (or a test): ignores backoff, reconciles each
-  /// operation from real state before replaying anything.
-  /// Explicit public corrupt-record recovery entry (serialized with retryNow).
-  Future<void> recoverCorrupt() async {
-    final recovery = _recovery;
-    if (recovery != null) {
+    final handle = _RunHandle(journal.operationId, ++_runSeq, auto);
+    _scheduledRuns[handle.operationId] = handle;
+    final task = _owner.enqueue(() async {
+      final ctx = _TaskContext();
       try {
-        await recovery;
-      } catch (_) {}
-    }
-    await _serial(() async {
-      if (!ref.mounted) return;
-      await _recoverCorrupt();
+        if (!handle.cancelled &&
+            ref.mounted &&
+            !ctx.aborted &&
+            state.journal?.operationId == handle.operationId &&
+            !state.hasJournalIssue &&
+            !state.clearPending) {
+          handle.started = true;
+          state = state.copyWith(running: true, coordinationBlocked: false);
+          await _runJournalInOwner(ctx, handle, auto: handle.auto);
+        }
+      } catch (e) {
+        if (ref.mounted && state.journal?.operationId == handle.operationId) {
+          state = state.copyWith(running: false, recoverError: 'journal_run_exception');
+        }
+      } finally {
+        // Publish logical run completion BEFORE draining any timed-out underlying
+        // store futures; _owner stays held for drain until actual settle.
+        handle.cancelled = true;
+        if (!handle.done.isCompleted) handle.done.complete();
+        if (identical(_scheduledRuns[handle.operationId], handle)) {
+          _scheduledRuns.remove(handle.operationId);
+        }
+        await _drainStoresAndReconcile(ctx);
+        _syncConfirmLease();
+        if (ref.mounted && state.journal?.operationId == handle.operationId && state.running) {
+          state = state.copyWith(running: false, coordinationBlocked: _storeIoInFlight > 0);
+        }
+      }
     });
+    task.ignore();
+    return handle;
+  }
+
+  /// Waits behind previously queued `_owner` tasks (including their runs and
+  /// post-timeout drains). Since `_runJournal` runs as an `_owner` task, reaching
+  /// this lookup on `_owner` proves earlier scheduled runs for the batch finished.
+  Future<void> whenIdle(String operationId) async {
+    await _owner.enqueue<void>(() async {});
   }
 
   Future<void> retryNow() async {
-    final recovery = _recovery;
-    if (recovery != null) {
-      try {
-        await recovery;
-      } catch (_) {}
+    final plan = await _submitOnOwner<_RunPlan>(
+      callerLimit: writeTimeout * 2,
+      timeoutValue: () => const _RunPlan(null, false),
+      onCallerTimeout: _markControlTimeoutUi,
+      body: (ctx, completeEarly) async {
+        if (!ref.mounted || ctx.aborted) return const _RunPlan(null, false);
+        if (state.hasJournalIssue) {
+          await _recoverCorruptBody(ctx);
+          return _RunPlan(null, !state.hasJournalIssue || !ctx.aborted);
+        }
+        final journal = state.journal;
+        if (journal == null || (!journal.unfinished && !state.clearPending)) {
+          return const _RunPlan(null, true);
+        }
+        if (!journal.unfinished && state.clearPending) {
+          final cleared = await _clearOwnedInOwner(ctx, journal.operationId);
+          if (!ref.mounted || ctx.aborted) return const _RunPlan(null, false);
+          state = cleared
+              ? const AccessApplyState()
+              : AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
+          return _RunPlan(null, cleared);
+        }
+        final durable = await _persistInOwner(ctx, journal, createIfMissing: false);
+        if (!ref.mounted || ctx.aborted || !durable) {
+          if (ref.mounted && state.journal?.operationId == journal.operationId && !state.coordinationBlocked) {
+            state = state.copyWith(running: false, recoverError: 'journal_write_failed');
+          }
+          return _RunPlan(null, false);
+        }
+        state = state.copyWith(running: true, coordinationBlocked: false, recoverError: null);
+        final handle = _scheduleRunInOwner(journal, auto: false);
+        return _RunPlan(handle, true);
+      },
+    );
+    final handle = plan.run;
+    if (handle != null) {
+      await handle.done.future.catchError((Object _) {});
     }
-    await _serial(() async {
-      if (!ref.mounted) return;
-      if (state.corrupt ||
-          state.journalStatus == JournalRecordStatus.corrupt ||
-          state.journalStatus == JournalRecordStatus.readFailure ||
-          state.journalStatus == JournalRecordStatus.timeout) {
-        await _recoverCorrupt();
-        return;
-      }
-      final journal = state.journal;
-      if (journal == null || (!journal.unfinished && !state.clearPending)) return;
-      if (!journal.unfinished && state.clearPending) {
-        final cleared = await _clearIfOwned(journal.operationId);
-        if (!ref.mounted) return;
-        state = cleared
-            ? const AccessApplyState()
-            : AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
-        return;
-      }
-      if (_run != null) return;
-      state = state.copyWith(running: true);
-      final durable = await _persist(journal);
-      if (!durable || !ref.mounted) {
-        if (ref.mounted) state = state.copyWith(running: false);
-        return;
-      }
-      _launch(journal, auto: false, durable: Future<bool>.value(true));
-    });
-    final journal = state.journal;
-    if (journal != null) await whenIdle(journal.operationId);
   }
 
-  /// App resume / startup check: only runs operations whose backoff elapsed.
   Future<void> resumePending() async {
-    final recovery = _recovery;
-    if (recovery != null) {
-      try {
-        await recovery;
-      } catch (_) {}
+    final plan = await _submitOnOwner<_RunPlan>(
+      callerLimit: writeTimeout * 2,
+      timeoutValue: () => const _RunPlan(null, false),
+      onCallerTimeout: _markControlTimeoutUi,
+      body: (ctx, completeEarly) async {
+        if (!ref.mounted || ctx.aborted || state.hasJournalIssue || state.clearPending) {
+          return const _RunPlan(null, false);
+        }
+        final journal = state.journal;
+        if (journal == null || !journal.unfinished) return const _RunPlan(null, true);
+        final handle = _scheduleRunInOwner(journal, auto: true);
+        return _RunPlan(handle, true);
+      },
+    );
+    final handle = plan.run;
+    if (handle != null) {
+      await handle.done.future.catchError((Object _) {});
     }
-    await _serial(() async {
-      if (!ref.mounted) return;
-      final journal = state.journal;
-      if (journal == null || !journal.unfinished) return;
-      if (_run != null && _runningId == journal.operationId) return;
-      _launch(journal, auto: true);
-    });
-    final journal = state.journal;
-    if (journal != null) await whenIdle(journal.operationId);
+  }
+
+  Future<void> recoverCorrupt() async {
+    await _submitOnOwner<bool>(
+      callerLimit: writeTimeout * 3,
+      timeoutValue: () => false,
+      onCallerTimeout: _markControlTimeoutUi,
+      body: (ctx, completeEarly) async {
+        await _recoverCorruptBody(ctx);
+        return true;
+      },
+    );
   }
 
   int _backoffMs(int attempts) {
@@ -691,18 +1155,25 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     state = AccessApplyState(journal: journal, running: running);
   }
 
-  // ── Journal execution ────────────────────────────────────────────────────────
+  // ── Journal execution (runs inside one `_owner` task per scheduled handle) ──
 
-  Future<void> _runJournal(AccessApplyJournal initial, {required bool auto}) async {
+  Future<void> _runJournalInOwner(_TaskContext ctx, _RunHandle handle, {required bool auto}) async {
     if (!ref.mounted) return;
-    // Take the provided readings once for the immediate run only (tests/callers
-    // passing the snapshot); recovery reads state fresh.
     final provided = _providedReadings;
     _providedReadings = null;
-    var journal = state.journal?.operationId == initial.operationId ? state.journal! : initial;
+    final initialJournal = state.journal?.operationId == handle.operationId ? state.journal : null;
+    if (initialJournal == null) return;
+    var journal = initialJournal;
 
-    // A leftover `running` means the previous process died mid-operation: read
-    // the real state before deciding anything, and persist that decision.
+    bool alive() =>
+        ref.mounted &&
+        !ctx.aborted &&
+        !handle.cancelled &&
+        identical(_scheduledRuns[handle.operationId], handle) &&
+        state.journal?.operationId == handle.operationId &&
+        !state.hasJournalIssue;
+
+    // Leftover `running` from killed process -> outcomeUnknown, persisted with CAS.
     var normalized = journal;
     for (final op in journal.ops.values) {
       if (op.state == AccessApplyOpState.running) {
@@ -714,8 +1185,8 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     if (!identical(normalized, journal)) {
       journal = normalized;
       _setJournal(journal, running: true);
-      final ok = await _persist(journal);
-      if (!ref.mounted) return;
+      final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
+      if (!alive()) return;
       if (!ok) {
         _setJournal(journal, running: false);
         return;
@@ -726,21 +1197,24 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     var phoneRestarted = false;
     final startedAt = _now;
     for (final kind in AccessApplyOpKind.values) {
-      if (!ref.mounted) return;
+      if (!alive()) return;
       var op = journal.ops[kind];
       if (op == null || op.reconciled) continue;
-      if (auto && !_mayRunAuto(op, startedAt)) continue;
 
-      // A previously unknown outcome is reconciled from real state first.
-      if (op.state == AccessApplyOpState.outcomeUnknown) {
+      // Reconcile unknown/failed real outcomes BEFORE any backoff decision or
+      // replay so auto backoff never skips state verification.
+      final shouldReconcile =
+          op.state == AccessApplyOpState.outcomeUnknown ||
+          (!auto && (op.state == AccessApplyOpState.failed || op.state == AccessApplyOpState.needsUserAction));
+      if (shouldReconcile) {
         final reconciled = await _reconcile(op, provided);
-        if (!ref.mounted) return;
+        if (!alive()) return;
         if (reconciled == null) {
-          // Still unknown or the original call is in flight: never replay.
-          journal = journal.withOp(op.copyWith(updatedAt: _now));
+          // Still unknown/in-flight: retain outcomeUnknown and do not replay.
+          journal = journal.withOp(op.copyWith(state: AccessApplyOpState.outcomeUnknown, updatedAt: op.updatedAt));
           _setJournal(journal, running: true);
-          final ok = await _persist(journal);
-          if (!ref.mounted) return;
+          final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
+          if (!alive()) return;
           if (!ok) {
             _setJournal(journal, running: false);
             return;
@@ -751,8 +1225,8 @@ class AccessApplyController extends Notifier<AccessApplyState> {
           final settled = op.copyWith(state: reconciled.state, error: reconciled.error, updatedAt: _now);
           journal = journal.withOp(settled);
           _setJournal(journal, running: true);
-          final ok = await _persist(journal);
-          if (!ref.mounted) return;
+          final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
+          if (!alive()) return;
           if (!ok) {
             _setJournal(journal, running: false);
             return;
@@ -764,16 +1238,25 @@ class AccessApplyController extends Notifier<AccessApplyState> {
           }
           continue;
         }
-        // Definitively not applied: replaying is safe below.
       }
+
+      if (auto && !_mayRunAuto(op, startedAt)) continue;
+
+      // Explicit dependency graph: never advance a dependent operation while a
+      // prerequisite is unknown/failed/not yet applied.
+      final deps = dependencyGraph[kind] ?? const <AccessApplyOpKind>{};
+      final blocked = deps.any((dep) {
+        final d = journal.ops[dep];
+        return d != null && d.state != AccessApplyOpState.applied && d.state != AccessApplyOpState.unsupported;
+      });
+      if (blocked) continue;
 
       final previousAttempts = op.attempts;
       final running = op.copyWith(state: AccessApplyOpState.running, attempts: op.attempts + 1, updatedAt: _now);
       journal = journal.withOp(running);
       _setJournal(journal, running: true);
-      // The running intent must be durable before any side effect.
-      final intentOk = await _persist(journal);
-      if (!ref.mounted) return;
+      final intentOk = await _persistInOwner(ctx, journal, createIfMissing: false);
+      if (!alive()) return;
       if (!intentOk) {
         journal = journal.withOp(
           running.copyWith(state: AccessApplyOpState.failed, error: 'journal_intent_write_failed', updatedAt: _now),
@@ -781,14 +1264,14 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         _setJournal(journal, running: false);
         return;
       }
+
       final outcome = await _applyOne(op, provided, previousAttempts);
-      if (!ref.mounted) return;
+      if (!alive()) return;
       final updated = running.copyWith(state: outcome.state, error: outcome.error, updatedAt: _now);
       journal = journal.withOp(updated);
       _setJournal(journal, running: true);
-      // The result must be durable before the next operation starts.
-      final resultOk = await _persist(journal);
-      if (!ref.mounted) return;
+      final resultOk = await _persistInOwner(ctx, journal, createIfMissing: false);
+      if (!alive()) return;
       if (!resultOk) {
         journal = journal.withOp(updated.copyWith(error: 'journal_result_write_failed'));
         _setJournal(journal, running: false);
@@ -800,7 +1283,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         restartEngine = false;
       }
     }
-    if (!ref.mounted) return;
+    if (!alive()) return;
     if (restartEngine && !phoneRestarted && !_restartedBatches.contains(journal.operationId)) {
       final phase = ref.read(localRuntimeProvider).status.phase;
       if (phase == RuntimePhase.running || phase == RuntimePhase.starting) {
@@ -809,15 +1292,16 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       }
     }
     if (!journal.unfinished) {
-      final cleared = await _clearIfOwned(journal.operationId);
-      if (!ref.mounted) return;
+      final cleared = await _clearOwnedInOwner(ctx, journal.operationId);
+      if (!ref.mounted || ctx.aborted) return;
       if (!cleared) {
         if (state.journal?.operationId == journal.operationId) {
           state = AccessApplyState(
             journal: journal,
             running: false,
             clearPending: true,
-            recoverError: 'journal_clear_failed',
+            coordinationBlocked: ctx.hadStoreTimeout,
+            recoverError: ctx.hadStoreTimeout ? 'journal_clear_timeout' : 'journal_clear_failed',
           );
         }
         return;
@@ -826,7 +1310,9 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         state = const AccessApplyState();
       }
     } else {
-      _setJournal(journal, running: false);
+      if (state.journal?.operationId == journal.operationId) {
+        _setJournal(journal, running: false);
+      }
     }
   }
 
@@ -1003,9 +1489,11 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'phone_confirm_in_flight');
     }
     late final Future<PendingConfirmApplyResult> call;
-    call = Future<PendingConfirmApplyResult>.sync(phone.applyPendingConfirmModeDetailed).whenComplete(() {
-      if (identical(_confirmInFlight, call)) _confirmInFlight = null;
-    });
+    call =
+        Future<PendingConfirmApplyResult>.sync(() => phone.applyPendingConfirmModeDetailed(fromBatchCoordinator: true))
+            .whenComplete(() {
+              if (identical(_confirmInFlight, call)) _confirmInFlight = null;
+            });
     _confirmInFlight = call;
     final (result, timedOut, failed) = await _attempt<PendingConfirmApplyResult>(() => call, writeTimeout * 2);
     if (result != null) {
