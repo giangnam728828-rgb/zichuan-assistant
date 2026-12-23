@@ -131,6 +131,9 @@
   "accessStateOff": "未开启",
   "accessStateVisited": "已去设置",
   "accessStateUnknown": "去设置",
+  "accessStateUnconfirmed": "暂无法确认",
+  "accessJournalCorrupt": "设置记录异常",
+  "accessJournalCorruptHint": "已保留你的原始选择，点重试可重新开始",
   "accessSummaryAllSet": "都开好了",
   "accessSummaryLeft": "还有 {count} 项没开",
   "@accessSummaryLeft": {

@@ -112,5 +112,6 @@ extension AccessStateText on AccessState {
     AccessState.off => l10n.accessStateOff,
     AccessState.visited => l10n.accessStateVisited,
     AccessState.unknown => l10n.accessStateUnknown,
+    AccessState.unconfirmed => l10n.accessStateUnconfirmed,
   };
 }

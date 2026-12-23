@@ -115,7 +115,11 @@ enum AccessState {
   visited,
 
   /// A maker's switch not visited yet.
-  unknown;
+  unknown,
+
+  /// The phone could not confirm it (e.g. vivo's unverified floating window).
+  /// Neither on nor off: shown as 「暂无法确认」.
+  unconfirmed;
 
   /// Nothing left to do for it.
   bool get settled => this == on || this == visited;
@@ -178,6 +182,7 @@ class AccessReadings {
     this.accessibility,
     this.overlay,
     this.overlayBlocked = false,
+    this.overlayUnknown = false,
     this.restricted,
     this.sdk,
     this.manufacturer,
@@ -203,6 +208,10 @@ class AccessReadings {
   /// maker's own floating-window switch (vivo), on the app's details page.
   final bool overlayBlocked;
 
+  /// The native side reports UNKNOWN (vivo iQOO builds cannot confirm the
+  /// window without opening it). Shown as 「暂无法确认」, never as on or off.
+  final bool overlayUnknown;
+
   final RestrictedSettingsState? restricted;
   final int? sdk;
   final String? manufacturer;
@@ -217,7 +226,7 @@ class AccessReadings {
     AccessItem.notifications => notifications,
     AccessItem.battery => battery,
     AccessItem.accessibility => accessibility,
-    AccessItem.overlay => overlay,
+    AccessItem.overlay => overlayUnknown ? null : overlay,
     AccessItem.vendorBackground || AccessItem.autostart || AccessItem.popup => null,
   };
 
@@ -231,6 +240,7 @@ class AccessReadings {
 /// person said so, whatever the phone.
 AccessState? accessStateOf(AccessItem item, AccessReadings readings, Set<AccessItem> visited) {
   if (item.vendor) return visited.contains(item) ? AccessState.visited : AccessState.unknown;
+  if (item == AccessItem.overlay && readings.overlayUnknown) return AccessState.unconfirmed;
   return switch (readings.granted(item)) {
     true => AccessState.on,
     false => AccessState.off,
@@ -355,6 +365,7 @@ class SystemAccessDriver implements AccessDriver {
       overlay: petStatus == null || !petStatus.native
           ? null
           : (petStatus.permission == PetOverlayPermission.unknown ? null : petStatus.permission.usable),
+      overlayUnknown: petStatus != null && petStatus.native && petStatus.permission == PetOverlayPermission.unknown,
       overlayBlocked: petStatus?.permission == PetOverlayPermission.blocked,
       restricted: status.device.restricted,
       sdk: status.device.sdkInt ?? (petStatus?.sdk == 0 ? null : petStatus?.sdk),
@@ -455,9 +466,12 @@ class AccessReadingsController extends AsyncNotifier<AccessReadings> {
           () => throw TimeoutException('access_read'),
         );
       } catch (_) {
-        readings = null;
+        // A failed read is unknown, never the previous off state: the UI must
+        // not tell the person a permission is off when the phone did not answer.
+        if (ref.mounted && ticket == _ticket) state = const AsyncData(AccessReadings());
+        return const AccessReadings();
       }
-      final settled = readings ?? state.value ?? const AccessReadings();
+      final settled = readings ?? const AccessReadings();
       if (ref.mounted && ticket == _ticket) state = AsyncData(settled);
       return settled;
     }();
@@ -525,6 +539,7 @@ class AccessSetupController extends Notifier<AccessSetup> {
   static const prefsKey = 'onboarding_access';
 
   bool _finishRequested = false;
+  Future<void>? _finishRun;
 
   @override
   AccessSetup build() {
@@ -536,9 +551,9 @@ class AccessSetupController extends Notifier<AccessSetup> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final rawJournal = prefs.getString(AccessApplyJournal.prefsKey);
-      final journal = AccessApplyJournal.decode(rawJournal);
-      if (journal != null) {
-        // A persisted batch owns the step: do not walk the picker again or
+      final record = AccessApplyJournal.read(rawJournal);
+      if (record.status == JournalRecordStatus.valid) {
+        // A valid persisted batch owns the step: do not walk the picker again or
         // create a second operation. A stale original selection is cleared.
         if (prefs.containsKey(prefsKey)) {
           try {
@@ -548,13 +563,9 @@ class AccessSetupController extends Notifier<AccessSetup> {
         if (ref.mounted) state = const AccessSetup(loaded: true);
         return;
       }
-      if (rawJournal != null) {
-        // A corrupt journal must not strand the step: drop it and fall back to
-        // the original selection (which was kept until a durable write).
-        try {
-          await prefs.remove(AccessApplyJournal.prefsKey);
-        } catch (_) {}
-      }
+      // Missing or damaged: keep the raw record (AccessApply surfaces the
+      // recoverable state) and keep the original selection so it can be used
+      // again. Nothing is deleted before recovery succeeds.
       final raw = prefs.getString(prefsKey);
       if (!ref.mounted) return;
       if (raw == null) {
@@ -576,22 +587,26 @@ class AccessSetupController extends Notifier<AccessSetup> {
     }
   }
 
-  Future<void> _save() async {
+  Future<bool> _save() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final features = state.features;
       if (features == null) {
         await prefs.remove(prefsKey);
       } else {
-        await prefs.setString(
+        final ok = await prefs.setString(
           prefsKey,
           jsonEncode({
             'features': [for (final f in features) f.name],
             'skipped': [for (final i in state.skipped) i.name],
           }),
         );
+        if (!ok) return false;
       }
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// 「开启所选」: the walk starts, and the voice answer is written for the
@@ -600,8 +615,13 @@ class AccessSetupController extends Notifier<AccessSetup> {
   /// phone's policies now, or as soon as they can be written
   /// ([PhoneController.chooseConfirmMode]).
   Future<void> choose(Set<AccessFeature> features, {PhoneConfirmMode? phoneMode}) async {
+    final previous = state;
     state = AccessSetup(loaded: true, features: {...features});
-    await _save();
+    if (!await _save()) {
+      // Never pretend the choice was stored: keep the previous recoverable one.
+      state = previous;
+      return;
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       final os = ref.read(operatingSystemProvider);
@@ -617,14 +637,16 @@ class AccessSetupController extends Notifier<AccessSetup> {
   }
 
   Future<void> skip(AccessItem item) async {
+    final previous = state;
     state = AccessSetup(loaded: true, features: state.features, skipped: {...state.skipped, item});
-    await _save();
+    if (!await _save()) state = previous;
   }
 
   /// The step is over (used by tests and direct callers).
   Future<void> clear() async {
+    final previous = state;
     state = const AccessSetup(loaded: true);
-    await _save();
+    if (!await _save()) state = previous;
   }
 
   /// 「继续」 on the summary: accepted synchronously and the batch runs in the
@@ -637,22 +659,41 @@ class AccessSetupController extends Notifier<AccessSetup> {
     final features = {...?state.features};
     final skipped = {...state.skipped};
     final apply = ref.read(accessApplyProvider.notifier);
-    final acceptance = apply.begin(features: features, skipped: skipped);
-    unawaited(_afterAccepted(acceptance));
+    final AccessApplyAcceptance acceptance;
+    try {
+      acceptance = apply.begin(features: features, skipped: skipped);
+    } catch (error) {
+      _finishRequested = false;
+      rethrow;
+    }
+    final run = _afterAccepted(acceptance);
+    _finishRun = run;
+    unawaited(
+      run.whenComplete(() {
+        if (identical(_finishRun, run)) _finishRun = null;
+      }),
+    );
   }
 
   /// Compatibility for direct callers/tests: accepts like the page and waits
   /// for the background batch to settle (navigation itself never awaits this).
-  Future<void> finish() {
+  Future<void> finish() async {
     beginFinish();
+    final run = _finishRun;
+    if (run != null) await run.catchError((Object _) {});
     final journal = ref.read(accessApplyProvider).journal;
-    if (journal == null) return Future<void>.value();
-    return ref.read(accessApplyProvider.notifier).whenIdle(journal.operationId);
+    if (journal == null) return;
+    await ref.read(accessApplyProvider.notifier).whenIdle(journal.operationId);
   }
 
   Future<void> _afterAccepted(AccessApplyAcceptance acceptance) async {
     final durable = await acceptance.durable;
-    if (!durable) return; // Keep the original selection: next launch retries.
+    if (!durable) {
+      // A failed or timed-out write releases the latch: the person may submit
+      // again and retry the same journal (no second batch is created).
+      _finishRequested = false;
+      return;
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(prefsKey).timeout(AccessApplyController.writeTimeout);

@@ -115,6 +115,9 @@
   "accessStateOff": "Off",
   "accessStateVisited": "Visited",
   "accessStateUnknown": "Set up",
+  "accessStateUnconfirmed": "Can't confirm yet",
+  "accessJournalCorrupt": "Setup record is damaged",
+  "accessJournalCorruptHint": "Your original picks are kept; retry to start again",
   "accessSummaryAllSet": "All set",
   "accessSummaryLeft": "{count, plural, =1{1 still off} other{{count} still off}}",
   "@accessSummaryLeft": {

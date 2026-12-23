@@ -266,6 +266,15 @@ class L10nEn extends L10n {
   String get accessStateUnknown => 'Set up';
 
   @override
+  String get accessStateUnconfirmed => 'Can\'t confirm yet';
+
+  @override
+  String get accessJournalCorrupt => 'Setup record is damaged';
+
+  @override
+  String get accessJournalCorruptHint => 'Your original picks are kept; retry to start again';
+
+  @override
   String get accessSummaryAllSet => 'All set';
 
   @override

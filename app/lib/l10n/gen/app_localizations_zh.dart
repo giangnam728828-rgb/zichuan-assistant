@@ -261,6 +261,15 @@ class L10nZh extends L10n {
   String get accessStateUnknown => '去设置';
 
   @override
+  String get accessStateUnconfirmed => '暂无法确认';
+
+  @override
+  String get accessJournalCorrupt => '设置记录异常';
+
+  @override
+  String get accessJournalCorruptHint => '已保留你的原始选择，点重试可重新开始';
+
+  @override
   String get accessSummaryAllSet => '都开好了';
 
   @override

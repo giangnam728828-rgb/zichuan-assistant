@@ -566,6 +566,24 @@ abstract class L10n {
   /// **'去设置'**
   String get accessStateUnknown;
 
+  /// No description provided for @accessStateUnconfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无法确认'**
+  String get accessStateUnconfirmed;
+
+  /// No description provided for @accessJournalCorrupt.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置记录异常'**
+  String get accessJournalCorrupt;
+
+  /// No description provided for @accessJournalCorruptHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保留你的原始选择，点重试可重新开始'**
+  String get accessJournalCorruptHint;
+
   /// No description provided for @accessSummaryAllSet.
   ///
   /// In zh, this message translates to:

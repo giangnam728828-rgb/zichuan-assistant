@@ -275,19 +275,25 @@ void main() {
     expect(c.read(accessApplyProvider).hasPending, isFalse);
   });
 
-  testWidgets('a corrupt journal falls back to the original selection and is dropped', (tester) async {
+  testWidgets('a corrupt journal is kept as recoverable state; the original selection stays', (tester) async {
+    const broken = '{not valid json';
     SharedPreferences.setMockInitialValues({
       AccessSetupController.prefsKey: jsonEncode({
         'features': ['voice'],
         'skipped': [],
       }),
-      AccessApplyJournal.prefsKey: '{not valid json',
+      AccessApplyJournal.prefsKey: broken,
     });
     await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(readingsWith(offPhone, mic: true)));
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    c.read(accessApplyProvider);
+    await _frames(tester, 4);
     expect(c.read(accessSetupProvider).features, {AccessFeature.voice});
+    expect(c.read(accessApplyProvider).corrupt, isTrue, reason: 'must not be treated as done');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.containsKey(AccessApplyJournal.prefsKey), isFalse);
+    expect(prefs.getString(AccessApplyJournal.prefsKey), broken);
+    expect(prefs.getString(AccessApplyJournal.corruptBackupKey), broken);
+    expect(prefs.containsKey(AccessSetupController.prefsKey), isTrue);
   });
 
   testWidgets('background failures are visible in 系统权限 with a retry that applies', (tester) async {

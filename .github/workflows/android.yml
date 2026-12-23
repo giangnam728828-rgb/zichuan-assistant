@@ -246,6 +246,17 @@ jobs:
       working-directory: app
       run: flutter analyze --no-fatal-infos lib/ui/engine lib/state/app_info.dart
 
+    - name: Access module analyze and tests
+      timeout-minutes: 30
+      working-directory: app
+      run: |
+        set -euo pipefail
+        flutter analyze --no-fatal-infos lib/state lib/ui/access lib/ui/onboarding lib/ui/settings/system_access_page.dart
+        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
+        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
+        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
+        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test test/access --reporter expanded
+
     - name: Pet module analyze and tests
       # 桌宠模块（通用宠物包 + 状态机 + 舞台）是硬门槛：
       # analyze 只挡 error；golden 对比对平台敏感，不进这个门。
@@ -326,24 +337,539 @@ jobs:
           dist/SHA256SUMS.txt
         if-no-files-found: error
 
-    # 手动 dispatch 出一版预览包：挂到 prerelease，不占 artifact 配额
-    # （600MB 的单包很容易把免费额度撑满）。测试完删 release/tag 即可。
-    - name: Publish preview APK
-      # 内部预览默认只上传 artifact；创建 prerelease 必须显式勾选 publish_preview。
+    # Preview release: create a draft pinned to this build SHA, verify the
+    # final tag commit, upload and verify assets, then publish only if all pass.
+    - name: Prepare preview release gate
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
+      run: |
+        set -euo pipefail
+        cat > "$RUNNER_TEMP/preview_release_gate.py" <<'PY'
+        #!/usr/bin/env python3
+        """Fail-closed gate for preview releases (used inline by android.yml)."""
+
+        import argparse
+        import hashlib
+        import json
+        import os
+        import subprocess
+        import sys
+        import urllib.error
+        import urllib.parse
+        import urllib.request
+        from pathlib import Path
+
+
+        class GateError(Exception):
+            pass
+
+
+        def sha256_file(path):
+            h = hashlib.sha256()
+            with open(path, "rb") as f:
+                for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                    h.update(chunk)
+            return h.hexdigest()
+
+
+        def load_local_assets(dist):
+            dist = Path(dist)
+            sums = dist / "SHA256SUMS.txt"
+            if not sums.is_file():
+                raise GateError("SHA256SUMS.txt is missing")
+            entries = {}
+            for line in sums.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                parts = line.split()
+                if len(parts) != 2:
+                    raise GateError("bad SHA256SUMS line")
+                digest, name = parts
+                if len(digest) != 64 or any(c not in "0123456789abcdefABCDEF" for c in digest):
+                    raise GateError("bad digest in SHA256SUMS for " + name)
+                if "/" in name or "\\" in name or name in (".", ".."):
+                    raise GateError("unsafe asset name in SHA256SUMS")
+                if name in entries:
+                    raise GateError("duplicate asset in SHA256SUMS: " + name)
+                entries[name] = digest.lower()
+            apks = [n for n in entries if n.endswith(".apk")]
+            zips = [n for n in entries if n.endswith(".zip")]
+            if len(apks) != 1 or len(zips) != 1:
+                raise GateError("need exactly one apk and one zip in SHA256SUMS")
+            if any(not (n.endswith(".apk") or n.endswith(".zip")) for n in entries):
+                raise GateError("unexpected entry in SHA256SUMS")
+            assets = {}
+            for name, digest in entries.items():
+                p = dist / name
+                if not p.is_file():
+                    raise GateError("asset missing: " + name)
+                actual = sha256_file(p)
+                if actual != digest:
+                    raise GateError("local digest mismatch: " + name)
+                assets[name] = {"path": str(p), "size": p.stat().st_size, "sha256": actual}
+            for p in dist.iterdir():
+                if p.is_file() and p.suffix in (".apk", ".zip") and p.name not in entries:
+                    raise GateError("unlisted artifact: " + p.name)
+            assets["SHA256SUMS.txt"] = {
+                "path": str(sums),
+                "size": sums.stat().st_size,
+                "sha256": sha256_file(sums),
+            }
+            return assets
+
+
+        def peel_tag_object(obj, fetch_tag):
+            """Resolve a lightweight or (possibly nested) annotated tag to a commit SHA."""
+            seen = set()
+            for _ in range(10):
+                if not isinstance(obj, dict):
+                    raise GateError("tag object is malformed")
+                kind = obj.get("type")
+                sha = obj.get("sha")
+                if not isinstance(sha, str) or not sha:
+                    raise GateError("tag object has no sha")
+                if kind == "commit":
+                    return sha
+                if kind == "tag":
+                    if sha in seen:
+                        raise GateError("tag cycle detected")
+                    seen.add(sha)
+                    obj = fetch_tag(sha)
+                    continue
+                raise GateError("tag does not resolve to a commit")
+            raise GateError("tag chain too deep")
+
+
+        def precheck(client, tag, build_sha, dist, log=print):
+            load_local_assets(dist)
+            if client.tag_commit(tag) is not None:
+                raise GateError("tag already exists: " + tag)
+            if client.find_release(tag) is not None:
+                raise GateError("release already exists for tag: " + tag)
+            log("precheck ok: tag %s is new, local assets match SHA256SUMS.txt" % tag)
+            return True
+
+
+        def finalize(client, tag, build_sha, dist, log=print):
+            assets = load_local_assets(dist)
+            release = client.find_release(tag)
+            if release is None:
+                raise GateError("draft release missing for tag: " + tag)
+            if release.get("draft") is not True:
+                raise GateError("release is not a draft; refusing to touch it")
+            if release.get("tag_name") != tag:
+                raise GateError("release tag mismatch")
+            release_id = release.get("id")
+            if not isinstance(release_id, int):
+                raise GateError("release id missing")
+
+            commit = client.tag_commit(tag)
+            if commit is None:
+                log("tag not materialized by draft; creating %s at %s" % (tag, build_sha))
+                commit = client.create_tag(tag, build_sha)
+            if commit != build_sha:
+                raise GateError("tag %s points to %s, expected %s" % (tag, commit, build_sha))
+            log("tag verified: %s -> %s" % (tag, commit))
+
+            existing = client.list_assets(release_id)
+            if existing:
+                raise GateError("draft already has assets; refusing to overwrite")
+
+            for name in sorted(assets):
+                client.upload_asset(release, assets[name]["path"], name)
+                log("uploaded " + name)
+
+            remote = client.list_assets(release_id)
+            by_name = {}
+            for item in remote:
+                name = item.get("name")
+                if not isinstance(name, str) or name in by_name:
+                    raise GateError("duplicate or unnamed remote asset")
+                by_name[name] = item
+            if set(by_name) != set(assets):
+                raise GateError("remote assets do not match local assets")
+            for name, local in assets.items():
+                item = by_name[name]
+                if item.get("size") != local["size"]:
+                    raise GateError("size mismatch for " + name)
+                digest = item.get("digest")
+                if not isinstance(digest, str) or not digest:
+                    raise GateError("remote digest missing for " + name)
+                want = "sha256:" + local["sha256"]
+                if digest.lower() != want:
+                    raise GateError("remote digest mismatch for " + name)
+            log("remote assets verified: names, sizes and sha256 digests match")
+
+            published = client.publish_release(release_id)
+            if published.get("draft") is not False:
+                raise GateError("release is still a draft after publish")
+            if published.get("tag_name") != tag:
+                raise GateError("published release tag mismatch")
+            if published.get("prerelease") is not True:
+                raise GateError("published release is not a prerelease")
+            log("published preview release %s at %s" % (tag, build_sha))
+            return published
+
+
+        class ApiError(Exception):
+            def __init__(self, status, body):
+                super().__init__("GitHub API HTTP %s: %s" % (status, body[:300]))
+                self.status = status
+
+
+        class GitHubClient:
+            def __init__(self, repo, token, api="https://api.github.com"):
+                if not token:
+                    raise GateError("GITHUB_TOKEN is missing")
+                self.repo = repo
+                self.token = token
+                self.api = api
+
+            def _request(self, method, path, body=None):
+                data = None
+                headers = {
+                    "Accept": "application/vnd.github+json",
+                    "Authorization": "Bearer " + self.token,
+                    "X-GitHub-Api-Version": "2022-11-28",
+                    "User-Agent": "zichuan-preview-gate",
+                }
+                if body is not None:
+                    data = json.dumps(body).encode("utf-8")
+                    headers["Content-Type"] = "application/json"
+                req = urllib.request.Request(self.api + path, data=data, headers=headers, method=method)
+                try:
+                    with urllib.request.urlopen(req, timeout=120) as resp:
+                        raw = resp.read().decode("utf-8")
+                        return json.loads(raw) if raw else None
+                except urllib.error.HTTPError as e:
+                    text = e.read().decode("utf-8", "replace")
+                    raise ApiError(e.code, text)
+
+            def tag_commit(self, tag):
+                try:
+                    ref = self._request("GET", "/repos/%s/git/ref/tags/%s" % (self.repo, urllib.parse.quote(tag)))
+                except ApiError as e:
+                    if e.status == 404:
+                        return None
+                    raise
+                obj = ref.get("object") if isinstance(ref, dict) else None
+                def fetch_tag(sha):
+                    return self._request("GET", "/repos/%s/git/tags/%s" % (self.repo, sha)).get("object")
+                return peel_tag_object(obj, fetch_tag)
+
+            def create_tag(self, tag, sha):
+                try:
+                    data = self._request("POST", "/repos/%s/git/refs" % self.repo, {"ref": "refs/tags/" + tag, "sha": sha})
+                except ApiError as e:
+                    raise GateError("could not create tag %s: HTTP %s" % (tag, e.status))
+                obj = data.get("object") if isinstance(data, dict) else None
+                if not isinstance(obj, dict) or obj.get("type") != "commit" or obj.get("sha") != sha:
+                    raise GateError("created tag does not point at build sha")
+                return sha
+
+            def find_release(self, tag):
+                for page in range(1, 11):
+                    items = self._request("GET", "/repos/%s/releases?per_page=100&page=%d" % (self.repo, page))
+                    if not isinstance(items, list):
+                        raise GateError("unexpected releases response")
+                    for item in items:
+                        if isinstance(item, dict) and item.get("tag_name") == tag:
+                            return item
+                    if len(items) < 100:
+                        break
+                return None
+
+            def list_assets(self, release_id):
+                out = []
+                for page in range(1, 11):
+                    items = self._request("GET", "/repos/%s/releases/%d/assets?per_page=100&page=%d" % (self.repo, release_id, page))
+                    if not isinstance(items, list):
+                        raise GateError("unexpected assets response")
+                    out.extend(items)
+                    if len(items) < 100:
+                        break
+                return out
+
+            def upload_asset(self, release, path, name):
+                upload_url = release.get("upload_url")
+                if not isinstance(upload_url, str) or not upload_url:
+                    raise GateError("release upload_url missing")
+                url = upload_url.split("{")[0] + "?name=" + urllib.parse.quote(name)
+                cmd = [
+                    "curl", "-sS", "-f", "--max-time", "1800", "-X", "POST",
+                    "-H", "Authorization: Bearer " + self.token,
+                    "-H", "Accept: application/vnd.github+json",
+                    "-H", "X-GitHub-Api-Version: 2022-11-28",
+                    "-H", "Content-Type: application/octet-stream",
+                    "--data-binary", "@" + path, url,
+                ]
+                res = subprocess.run(cmd, capture_output=True, text=True)
+                if res.returncode != 0:
+                    raise GateError("upload failed for %s: %s" % (name, res.stderr.strip()[:300]))
+                try:
+                    data = json.loads(res.stdout)
+                except Exception:
+                    raise GateError("upload response unreadable for " + name)
+                if data.get("name") != name:
+                    raise GateError("uploaded asset name changed for " + name)
+
+            def publish_release(self, release_id):
+                data = self._request("PATCH", "/repos/%s/releases/%d" % (self.repo, release_id), {"draft": False})
+                if not isinstance(data, dict):
+                    raise GateError("publish response unreadable")
+                return data
+
+
+        BUILD_SHA = "a" * 40
+        TAG = "preview-51127509784"
+
+
+        class FakeClient:
+            def __init__(self):
+                self.tags = {}
+                self.release = {
+                    "id": 7,
+                    "draft": True,
+                    "prerelease": True,
+                    "tag_name": TAG,
+                    "upload_url": "https://uploads.github.com/x/releases/7/assets{?name,label}",
+                }
+                self.assets = {}
+                self.events = []
+                self.fail_upload = set()
+                self.drop_assets = set()
+                self.tamper_digest = {}
+                self.missing_digest = set()
+                self.publish_fails = False
+
+            def tag_commit(self, tag):
+                return self.tags.get(tag)
+
+            def create_tag(self, tag, sha):
+                if tag in self.tags:
+                    raise GateError("tag already exists")
+                self.tags[tag] = sha
+                self.events.append("create_tag")
+                return sha
+
+            def find_release(self, tag):
+                if self.release and self.release.get("tag_name") == tag:
+                    return self.release
+                return None
+
+            def list_assets(self, release_id):
+                self.events.append("list_assets")
+                return [dict(v) for k, v in self.assets.items() if k not in self.drop_assets]
+
+            def upload_asset(self, release, path, name):
+                self.events.append("upload:" + name)
+                if name in self.fail_upload:
+                    raise GateError("upload failed: " + name)
+                item = {"name": name, "size": os.path.getsize(path)}
+                digest = "sha256:" + sha256_file(path)
+                if name in self.tamper_digest:
+                    digest = self.tamper_digest[name]
+                if name not in self.missing_digest:
+                    item["digest"] = digest
+                self.assets[name] = item
+
+            def publish_release(self, release_id):
+                self.events.append("publish")
+                if self.publish_fails:
+                    raise GateError("publish failed")
+                self.release["draft"] = False
+                return self.release
+
+
+        def _make_dist(version="2.6.0"):
+            import tempfile
+            d = Path(tempfile.mkdtemp())
+            apk = d / ("zichuan-assistant-" + version + ".apk")
+            zippy = d / ("zichuan-assistant-" + version + ".zip")
+            apk.write_bytes(b"apk-bytes")
+            zippy.write_bytes(b"zip-bytes")
+            sums = d / "SHA256SUMS.txt"
+            sums.write_text(sha256_file(apk) + "  " + apk.name + "\n" + sha256_file(zippy) + "  " + zippy.name + "\n")
+            return d, apk.name, zippy.name
+
+
+        def _expect_fail(fn):
+            try:
+                fn()
+            except GateError:
+                return
+            raise AssertionError("GateError was not raised")
+
+
+        def _selftest():
+            passed = []
+            d, apk, zippy = _make_dist()
+            names = ["SHA256SUMS.txt", apk, zippy]
+
+            # 1. correct new tag (materialized by draft) publishes only after upload/verify.
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            result = finalize(c, TAG, BUILD_SHA, d, log=lambda m: None)
+            assert result["draft"] is False and c.release["draft"] is False
+            assert c.events[-1] == "publish"
+            assert c.events.index("publish") > max(i for i, e in enumerate(c.events) if e.startswith("upload:"))
+            assert set(c.assets) == set(names)
+            passed.append("new tag to build sha publishes after verify")
+
+            # 2. wrong commit on new/draft tag: no upload and no publish.
+            c = FakeClient()
+            c.tags[TAG] = "b" * 40
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.assets == {} and c.release["draft"] is True and "publish" not in c.events
+
+            # 3. tag missing after draft -> created at build sha, then verified/published.
+            c = FakeClient()
+            finalize(c, TAG, BUILD_SHA, d, log=lambda m: None)
+            assert c.tags[TAG] == BUILD_SHA and c.release["draft"] is False
+
+            # 4. lightweight and annotated tags resolve to commits.
+            commit = {"type": "commit", "sha": BUILD_SHA}
+            assert peel_tag_object(commit, lambda s: (_ for _ in ()).throw(AssertionError())) == BUILD_SHA
+            tag_obj = {"type": "tag", "sha": "t1"}
+            nested = {"type": "tag", "sha": "t2"}
+            leaf = {"type": "commit", "sha": BUILD_SHA}
+            assert peel_tag_object(tag_obj, lambda s: nested if s == "t1" else leaf) == BUILD_SHA
+            loop = {"type": "tag", "sha": "t1"}
+            _expect_fail(lambda: peel_tag_object(loop, lambda s: loop))
+
+            # 5. precheck refuses an existing tag (wrong or right) and existing release.
+            c = FakeClient()
+            c.tags[TAG] = "b" * 40
+            _expect_fail(lambda: precheck(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            _expect_fail(lambda: precheck(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            c = FakeClient()
+            _expect_fail(lambda: precheck(c, TAG, BUILD_SHA, d, log=lambda m: None))
+
+            # 6. missing draft or non-draft is never touched.
+            c = FakeClient()
+            c.release = None
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            c = FakeClient()
+            c.release["draft"] = False
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.assets == {} and "publish" not in c.events
+
+            # 7. missing remote asset after upload fails before publish.
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            c.drop_assets.add(zippy)
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.release["draft"] is True and "publish" not in c.events
+
+            # 8. remote digest mismatch fails before publish.
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            c.tamper_digest[apk] = "sha256:" + "0" * 64
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.release["draft"] is True and "publish" not in c.events
+
+            # 9. upload failure leaves the draft unpublished.
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            c.fail_upload.add(zippy)
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.release["draft"] is True and "publish" not in c.events
+
+            # 10. missing API digest fails before publish.
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            c.missing_digest.add(apk)
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.release["draft"] is True and "publish" not in c.events
+
+            # 11. publish API failure keeps the release as a draft.
+            c = FakeClient()
+            c.tags[TAG] = BUILD_SHA
+            c.publish_fails = True
+            _expect_fail(lambda: finalize(c, TAG, BUILD_SHA, d, log=lambda m: None))
+            assert c.release["draft"] is True
+
+            # 12. local manifest integrity: tampered file or extra artifact is rejected.
+            d2, apk2, zippy2 = _make_dist()
+            (d2 / apk2).write_bytes(b"tampered")
+            _expect_fail(lambda: load_local_assets(d2))
+            d3, apk3, zippy3 = _make_dist()
+            (d3 / "extra.apk").write_bytes(b"x")
+            _expect_fail(lambda: load_local_assets(d3))
+
+            assert passed
+            print("CI-06 self-test: 12 groups, all checks passed")
+
+
+        def main():
+            if len(sys.argv) > 1 and sys.argv[1] == "--self-test":
+                _selftest()
+                return 0
+            parser = argparse.ArgumentParser()
+            parser.add_argument("mode", choices=["precheck", "finalize"])
+            parser.add_argument("--repo", required=True)
+            parser.add_argument("--tag", required=True)
+            parser.add_argument("--build-sha", required=True)
+            parser.add_argument("--dist", required=True)
+            args = parser.parse_args()
+            token = os.environ.get("GITHUB_TOKEN", "")
+            client = GitHubClient(args.repo, token)
+            if args.mode == "precheck":
+                precheck(client, args.tag, args.build_sha, args.dist, log=lambda m: print(m, flush=True))
+            else:
+                published = finalize(client, args.tag, args.build_sha, args.dist, log=lambda m: print(m, flush=True))
+                print(json.dumps({"tag": published.get("tag_name"), "id": published.get("id"),
+                                  "draft": published.get("draft"), "prerelease": published.get("prerelease")}), flush=True)
+            return 0
+
+
+        if __name__ == "__main__":
+            try:
+                sys.exit(main())
+            except (GateError, ApiError) as error:
+                print("PREVIEW RELEASE GATE FAILED: " + str(error), flush=True)
+                sys.exit(1)
+        PY
+        python3 -m py_compile "$RUNNER_TEMP/preview_release_gate.py"
+
+    - name: Self-test preview release gate
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
+      run: |
+        set -euo pipefail
+        python3 "$RUNNER_TEMP/preview_release_gate.py" --self-test | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - name: Precheck preview release
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        python3 "$RUNNER_TEMP/preview_release_gate.py" precheck --repo "${{ github.repository }}" --tag "preview-${{ github.run_id }}" --build-sha "${{ github.sha }}" --dist dist | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - name: Publish preview APK (draft)
       if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
       uses: softprops/action-gh-release@v2
       with:
-        # run_id 全局唯一：run_number 会撞已有 release（如重跑时 preview-40
-        # 已存在，同名资产上传被拒，新包就丢了）。
         tag_name: preview-${{ github.run_id }}
         name: 预览包 #${{ github.run_id }}
         prerelease: true
-        files: |
-          dist/zichuan-assistant-*.apk
-          dist/zichuan-assistant-*.zip
-          dist/SHA256SUMS.txt
+        draft: true
+        target_commitish: ${{ github.sha }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Finalize preview release
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        log="$RUNNER_TEMP/preview-release-verification.log"
+        echo "run_id=${{ github.run_id }} build=${{ github.sha }} tag=preview-${{ github.run_id }}" | tee "$log"
+        python3 "$RUNNER_TEMP/preview_release_gate.py" finalize --repo "${{ github.repository }}" --tag "preview-${{ github.run_id }}" --build-sha "${{ github.sha }}" --dist dist | tee -a "$log"
+        cat "$log" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Create Release
       if: startsWith(github.ref, 'refs/tags/v')
