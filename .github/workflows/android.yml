@@ -327,17 +327,11 @@ jobs:
       working-directory: app
       run: flutter analyze --no-fatal-infos lib/ui/engine lib/state/app_info.dart
 
-    - name: Access module analyze and tests
-      timeout-minutes: 30
-      working-directory: app
-      run: |
-        set -euo pipefail
-        flutter analyze --no-fatal-infos lib/state lib/ui/access lib/ui/onboarding lib/ui/settings/system_access_page.dart
-        sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
-        font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
-        [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
-        DSH_TEST_FONT_DIR="$(dirname "$font")" flutter test test/access --reporter expanded
-
+    # A module hard gate (analyze + full test/access --reporter expanded) is NOT
+    # duplicated here: it runs in the dedicated read-only `access_gate` job on exact
+    # github.sha (with apt-get update and strict font checks) and this job `needs`
+    # it. Previously this duplicate step's un-updated apt-get install hung for
+    # 30 min on a stale mirror index and blocked APK verification/upload.
     - name: Pet module analyze and tests
       # 桌宠模块（通用宠物包 + 状态机 + 舞台）是硬门槛：
       # analyze 只挡 error；golden 对比对平台敏感，不进这个门。
@@ -346,6 +340,7 @@ jobs:
       run: |
         flutter analyze --no-fatal-infos lib/pets lib/ui/pets test/pets
         # Light 面在 fonts-noto-cjk-extra（test_fonts.dart 严格需要）；新 runner 镜像不再预装。
+        sudo apt-get update -qq
         sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
         font=$(sudo find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit 2>/dev/null || true)
         [ -n "$font" ] || { echo "Noto CJK font missing" >&2; exit 1; }
