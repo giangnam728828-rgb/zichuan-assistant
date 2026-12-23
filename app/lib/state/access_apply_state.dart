@@ -35,6 +35,7 @@ class AccessApplyState {
     this.backupProtected = false,
     this.backupKey,
     this.backupSha256,
+    this.clearPending = false,
     JournalRecordStatus? journalStatus,
   }) : journalStatus = journalStatus ?? (journal != null ? JournalRecordStatus.valid : JournalRecordStatus.missing);
 
@@ -51,6 +52,10 @@ class AccessApplyState {
   final bool backupProtected;
   final String? backupKey;
   final String? backupSha256;
+
+  /// All operations settled, but removing the owned Journal could not be
+  /// confirmed. Never presented as completely finished.
+  final bool clearPending;
   final JournalRecordStatus journalStatus;
 
   bool get hasJournalIssue =>
@@ -59,7 +64,7 @@ class AccessApplyState {
       journalStatus == JournalRecordStatus.readFailure ||
       journalStatus == JournalRecordStatus.timeout;
 
-  bool get hasPending => hasJournalIssue || (journal?.unfinished ?? false);
+  bool get hasPending => hasJournalIssue || clearPending || (journal?.unfinished ?? false);
   bool get hasProblems => journal?.hasProblems ?? false;
   bool get needsRecoveryAttention => hasPending;
 
@@ -78,6 +83,7 @@ class AccessApplyState {
     bool? backupProtected,
     Object? backupKey = _unsetValue,
     Object? backupSha256 = _unsetValue,
+    bool? clearPending,
     JournalRecordStatus? journalStatus,
   }) => AccessApplyState(
     journal: identical(journal, _unsetValue) ? this.journal : journal as AccessApplyJournal?,
@@ -87,6 +93,7 @@ class AccessApplyState {
     backupProtected: backupProtected ?? this.backupProtected,
     backupKey: identical(backupKey, _unsetValue) ? this.backupKey : backupKey as String?,
     backupSha256: identical(backupSha256, _unsetValue) ? this.backupSha256 : backupSha256 as String?,
+    clearPending: clearPending ?? this.clearPending,
     journalStatus: journalStatus ?? this.journalStatus,
   );
 }
@@ -205,7 +212,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
           final cleared = await _clearIfOwned(journal.operationId);
           if (!ref.mounted) return;
           if (!cleared) {
-            state = AccessApplyState(journal: journal, recoverError: 'journal_clear_failed');
+            state = AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
           }
           return;
         }
@@ -302,7 +309,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
           if (!ref.mounted) return;
           state = cleared
               ? const AccessApplyState()
-              : AccessApplyState(journal: journal, recoverError: 'journal_clear_failed');
+              : AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
           return;
         }
         state = AccessApplyState(journal: journal);
@@ -349,6 +356,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
                 backupProtected: true,
                 backupKey: backup.backupKey,
                 backupSha256: backup.sha256,
+                clearPending: true,
                 recoverError: cleared.reason,
               );
         return;
@@ -593,6 +601,20 @@ class AccessApplyController extends Notifier<AccessApplyState> {
 
   /// Explicit retry from 系统权限 (or a test): ignores backoff, reconciles each
   /// operation from real state before replaying anything.
+  /// Explicit public corrupt-record recovery entry (serialized with retryNow).
+  Future<void> recoverCorrupt() async {
+    final recovery = _recovery;
+    if (recovery != null) {
+      try {
+        await recovery;
+      } catch (_) {}
+    }
+    await _serial(() async {
+      if (!ref.mounted) return;
+      await _recoverCorrupt();
+    });
+  }
+
   Future<void> retryNow() async {
     final recovery = _recovery;
     if (recovery != null) {
@@ -610,7 +632,15 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         return;
       }
       final journal = state.journal;
-      if (journal == null || !journal.unfinished) return;
+      if (journal == null || (!journal.unfinished && !state.clearPending)) return;
+      if (!journal.unfinished && state.clearPending) {
+        final cleared = await _clearIfOwned(journal.operationId);
+        if (!ref.mounted) return;
+        state = cleared
+            ? const AccessApplyState()
+            : AccessApplyState(journal: journal, clearPending: true, recoverError: 'journal_clear_failed');
+        return;
+      }
       if (_run != null) return;
       state = state.copyWith(running: true);
       final durable = await _persist(journal);
@@ -783,7 +813,14 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       final cleared = await _clearIfOwned(journal.operationId);
       if (!ref.mounted) return;
       if (!cleared) {
-        _setJournal(journal, running: false);
+        if (state.journal?.operationId == journal.operationId) {
+          state = AccessApplyState(
+            journal: journal,
+            running: false,
+            clearPending: true,
+            recoverError: 'journal_clear_failed',
+          );
+        }
         return;
       }
       if (state.journal?.operationId == journal.operationId) {
