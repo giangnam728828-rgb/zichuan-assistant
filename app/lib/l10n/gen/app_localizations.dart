@@ -620,6 +620,18 @@ abstract class L10n {
   /// **'记录清理尚未确认完成，请重试；不会重复执行已完成设置'**
   String get accessJournalClearPendingHint;
 
+  /// No description provided for @accessEngineRestartRetryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'引擎重启尚未确认完成，原记录仍保留；点重试继续，不会重复已完成设置'**
+  String get accessEngineRestartRetryHint;
+
+  /// No description provided for @accessSelectionSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'这次选择尚未保存成功，已显示当前实际保存的选择，请重试'**
+  String get accessSelectionSaveFailed;
+
   /// No description provided for @accessSummaryAllSet.
   ///
   /// In zh, this message translates to:

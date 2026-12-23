@@ -87,6 +87,16 @@ class _AccessStepPageState extends ConsumerState<AccessStepPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Surface unconfirmed selection persistence honestly; layout stays unchanged.
+    ref.listen<String?>(accessSetupProvider.select((s) => s.persistError), (previous, next) {
+      if (next != null && next != previous && context.mounted) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(context.l10n.accessSelectionSaveFailed), duration: const Duration(seconds: 4)),
+          );
+      }
+    });
     final setup = ref.watch(accessSetupProvider);
     final readings = ref.watch(accessReadingsProvider).value;
     final features = setup.features;

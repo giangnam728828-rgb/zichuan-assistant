@@ -140,6 +140,8 @@
   "accessJournalCoordinationBlocked": "后台设置协调尚未完成",
   "accessJournalCoordinationBlockedHint": "原记录仍保留；如长时间未恢复，请重试或重启应用后恢复",
   "accessJournalClearPendingHint": "记录清理尚未确认完成，请重试；不会重复执行已完成设置",
+  "accessEngineRestartRetryHint": "引擎重启尚未确认完成，原记录仍保留；点重试继续，不会重复已完成设置",
+  "accessSelectionSaveFailed": "这次选择尚未保存成功，已显示当前实际保存的选择，请重试",
   "accessSummaryAllSet": "都开好了",
   "accessSummaryLeft": "还有 {count} 项没开",
   "@accessSummaryLeft": {

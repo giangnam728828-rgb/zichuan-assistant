@@ -297,6 +297,14 @@ class L10nEn extends L10n {
       'Record cleanup is not confirmed yet. Retry will not repeat completed settings';
 
   @override
+  String get accessEngineRestartRetryHint =>
+      'Engine restart is not confirmed yet. Original record kept; retry without repeating applied settings';
+
+  @override
+  String get accessSelectionSaveFailed =>
+      'This selection change could not be confirmed. Showing the saved selection; please retry';
+
+  @override
   String get accessSummaryAllSet => 'All set';
 
   @override

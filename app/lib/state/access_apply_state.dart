@@ -125,6 +125,10 @@ class _Outcome {
 
 final accessApplyProvider = NotifierProvider<AccessApplyController, AccessApplyState>(AccessApplyController.new);
 
+/// Injectable seam for EngineControl.restart so tests can verify result/timeout/
+/// exception/late-settle behavior; production delegates unchanged.
+final engineRestartProvider = Provider<Future<bool> Function(ProviderContainer)>((ref) => EngineControl.restart);
+
 class _TimerRegistration {
   _TimerRegistration(this.timer, this.onDisposeCancel);
   final Timer timer;
@@ -262,6 +266,11 @@ class AccessApplyController extends Notifier<AccessApplyState> {
   /// (slot release), so lifecycle is bounded by unfinished batches and a batch
   /// never restarts twice before clearing.
   final Set<String> _restartedBatches = <String>{};
+
+  /// Underlying restart Future slots: NOT removed on caller timeout, only on settle.
+  final Map<String, Future<bool>> _restartInFlight = <String, Future<bool>>{};
+  final Map<String, bool> _restartKnownOutcome = <String, bool>{};
+  static const restartTimeout = Duration(seconds: 20);
 
   /// Read-only diagnostic count for lifecycle tests.
   int get trackedRestartedBatchesForTest => _restartedBatches.length;
@@ -668,6 +677,7 @@ class AccessApplyController extends Notifier<AccessApplyState> {
     if (res.ok) {
       _persistedByOperation.remove(operationId);
       _restartedBatches.remove(operationId);
+      _restartKnownOutcome.remove(operationId);
       if (_ownedOperationId == operationId || res.activeRaw == null) {
         _ownedRaw = res.activeRaw;
         if (res.activeRaw == null) _ownedOperationId = null;
@@ -1157,6 +1167,23 @@ class AccessApplyController extends Notifier<AccessApplyState> {
 
   // ── Journal execution (runs inside one `_owner` task per scheduled handle) ──
 
+  ({Future<bool> future, void Function() close}) _startPhoneRestartObserver() {
+    final container = ref.container;
+    final done = Completer<bool>();
+    var sawStopped = false;
+    final sub = container.listen<RuntimePhase>(localRuntimeProvider.select((s) => s.status.phase), (_, next) {
+      if (done.isCompleted) return;
+      if (next != RuntimePhase.running && next != RuntimePhase.starting && next != RuntimePhase.stopping) {
+        sawStopped = true;
+      } else if (sawStopped && (next == RuntimePhase.running || next == RuntimePhase.starting)) {
+        Future<void>.microtask(() {
+          if (!done.isCompleted) done.complete(true);
+        });
+      }
+    });
+    return (future: done.future, close: sub.close);
+  }
+
   Future<void> _runJournalInOwner(_TaskContext ctx, _RunHandle handle, {required bool auto}) async {
     if (!ref.mounted) return;
     final provided = _providedReadings;
@@ -1173,7 +1200,6 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         state.journal?.operationId == handle.operationId &&
         !state.hasJournalIssue;
 
-    // Leftover `running` from killed process -> outcomeUnknown, persisted with CAS.
     var normalized = journal;
     for (final op in journal.ops.values) {
       if (op.state == AccessApplyOpState.running) {
@@ -1193,127 +1219,357 @@ class AccessApplyController extends Notifier<AccessApplyState> {
       }
     }
 
-    var restartEngine = false;
-    var phoneRestarted = false;
-    final startedAt = _now;
-    for (final kind in AccessApplyOpKind.values) {
-      if (!alive()) return;
-      var op = journal.ops[kind];
-      if (op == null || op.reconciled) continue;
-
-      // Reconcile unknown/failed real outcomes BEFORE any backoff decision or
-      // replay so auto backoff never skips state verification.
-      final shouldReconcile =
-          op.state == AccessApplyOpState.outcomeUnknown ||
-          (!auto && (op.state == AccessApplyOpState.failed || op.state == AccessApplyOpState.needsUserAction));
-      if (shouldReconcile) {
-        final reconciled = await _reconcile(op, provided);
+    ({Future<bool> future, void Function() close})? phoneObserver;
+    try {
+      var restartEngine = false;
+      var phoneRestarted = false;
+      final startedAt = _now;
+      for (final kind in AccessApplyOpKind.values) {
         if (!alive()) return;
-        if (reconciled == null) {
-          // Still unknown/in-flight: retain outcomeUnknown and do not replay.
-          journal = journal.withOp(op.copyWith(state: AccessApplyOpState.outcomeUnknown, updatedAt: op.updatedAt));
-          _setJournal(journal, running: true);
-          final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
+        var op = journal.ops[kind];
+        if (op == null || op.reconciled) continue;
+
+        final shouldReconcile =
+            op.state == AccessApplyOpState.outcomeUnknown ||
+            (!auto && (op.state == AccessApplyOpState.failed || op.state == AccessApplyOpState.needsUserAction));
+        if (shouldReconcile) {
+          final reconciled = await _reconcile(op, provided);
           if (!alive()) return;
-          if (!ok) {
-            _setJournal(journal, running: false);
-            return;
+          if (reconciled == null) {
+            journal = journal.withOp(op.copyWith(state: AccessApplyOpState.outcomeUnknown, updatedAt: op.updatedAt));
+            _setJournal(journal, running: true);
+            final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
+            if (!alive()) return;
+            if (!ok) {
+              _setJournal(journal, running: false);
+              return;
+            }
+            continue;
           }
-          continue;
+          if (reconciled.state != AccessApplyOpState.pending) {
+            final settled = op.copyWith(state: reconciled.state, error: reconciled.error, updatedAt: _now);
+            journal = journal.withOp(settled);
+            _setJournal(journal, running: true);
+            final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
+            if (!alive()) return;
+            if (!ok) {
+              _setJournal(journal, running: false);
+              return;
+            }
+            if (reconciled.restartNeeded) restartEngine = true;
+            if (reconciled.engineRestartedElsewhere) {
+              phoneRestarted = true;
+              restartEngine = false;
+            }
+            continue;
+          }
         }
-        if (reconciled.state != AccessApplyOpState.pending) {
-          final settled = op.copyWith(state: reconciled.state, error: reconciled.error, updatedAt: _now);
-          journal = journal.withOp(settled);
-          _setJournal(journal, running: true);
-          final ok = await _persistInOwner(ctx, journal, createIfMissing: false);
-          if (!alive()) return;
-          if (!ok) {
-            _setJournal(journal, running: false);
-            return;
-          }
-          if (reconciled.restartNeeded) restartEngine = true;
-          if (reconciled.engineRestartedElsewhere) {
-            phoneRestarted = true;
-            restartEngine = false;
-          }
-          continue;
-        }
-      }
 
-      if (auto && !_mayRunAuto(op, startedAt)) continue;
+        if (auto && !_mayRunAuto(op, startedAt)) continue;
 
-      // Explicit dependency graph: never advance a dependent operation while a
-      // prerequisite is unknown/failed/not yet applied.
-      final deps = dependencyGraph[kind] ?? const <AccessApplyOpKind>{};
-      final blocked = deps.any((dep) {
-        final d = journal.ops[dep];
-        return d != null && d.state != AccessApplyOpState.applied && d.state != AccessApplyOpState.unsupported;
-      });
-      if (blocked) continue;
+        final deps = dependencyGraph[kind] ?? const <AccessApplyOpKind>{};
+        final blocked = deps.any((dep) {
+          final d = journal.ops[dep];
+          return d != null && d.state != AccessApplyOpState.applied && d.state != AccessApplyOpState.unsupported;
+        });
+        if (blocked) continue;
 
-      final previousAttempts = op.attempts;
-      final running = op.copyWith(state: AccessApplyOpState.running, attempts: op.attempts + 1, updatedAt: _now);
-      journal = journal.withOp(running);
-      _setJournal(journal, running: true);
-      final intentOk = await _persistInOwner(ctx, journal, createIfMissing: false);
-      if (!alive()) return;
-      if (!intentOk) {
-        journal = journal.withOp(
-          running.copyWith(state: AccessApplyOpState.failed, error: 'journal_intent_write_failed', updatedAt: _now),
-        );
-        _setJournal(journal, running: false);
-        return;
-      }
-
-      final outcome = await _applyOne(op, provided, previousAttempts);
-      if (!alive()) return;
-      final updated = running.copyWith(state: outcome.state, error: outcome.error, updatedAt: _now);
-      journal = journal.withOp(updated);
-      _setJournal(journal, running: true);
-      final resultOk = await _persistInOwner(ctx, journal, createIfMissing: false);
-      if (!alive()) return;
-      if (!resultOk) {
-        journal = journal.withOp(updated.copyWith(error: 'journal_result_write_failed'));
-        _setJournal(journal, running: false);
-        return;
-      }
-      if (outcome.restartNeeded) restartEngine = true;
-      if (outcome.engineRestartedElsewhere) {
-        phoneRestarted = true;
-        restartEngine = false;
-      }
-    }
-    if (!alive()) return;
-    if (restartEngine && !phoneRestarted && !_restartedBatches.contains(journal.operationId)) {
-      final phase = ref.read(localRuntimeProvider).status.phase;
-      if (phase == RuntimePhase.running || phase == RuntimePhase.starting) {
-        _restartedBatches.add(journal.operationId);
-        unawaited(EngineControl.restart(ref.container));
-      }
-    }
-    if (!journal.unfinished) {
-      final cleared = await _clearOwnedInOwner(ctx, journal.operationId);
-      if (!ref.mounted || ctx.aborted) return;
-      if (!cleared) {
-        if (state.journal?.operationId == journal.operationId) {
-          state = AccessApplyState(
-            journal: journal,
-            running: false,
-            clearPending: true,
-            coordinationBlocked: ctx.hadStoreTimeout,
-            recoverError: ctx.hadStoreTimeout ? 'journal_clear_timeout' : 'journal_clear_failed',
+        final previousAttempts = op.attempts;
+        final running = op.copyWith(state: AccessApplyOpState.running, attempts: op.attempts + 1, updatedAt: _now);
+        journal = journal.withOp(running);
+        _setJournal(journal, running: true);
+        final intentOk = await _persistInOwner(ctx, journal, createIfMissing: false);
+        if (!alive()) return;
+        if (!intentOk) {
+          journal = journal.withOp(
+            running.copyWith(state: AccessApplyOpState.failed, error: 'journal_intent_write_failed', updatedAt: _now),
           );
+          _setJournal(journal, running: false);
+          return;
         }
-        return;
+
+        if (kind == AccessApplyOpKind.phoneEnable && phoneObserver == null) {
+          final rt = ref.read(localRuntimeProvider).status;
+          final ph = ref.read(phoneProvider);
+          if ((rt.phase == RuntimePhase.running || rt.phase == RuntimePhase.starting) &&
+              !rt.inSafeMode &&
+              !(ph.status.ready && ph.status.enabled)) {
+            phoneObserver = _startPhoneRestartObserver();
+          }
+        }
+
+        final outcome = await _applyOne(op, provided, previousAttempts);
+        if (!alive()) return;
+        final updated = running.copyWith(state: outcome.state, error: outcome.error, updatedAt: _now);
+        journal = journal.withOp(updated);
+        _setJournal(journal, running: true);
+        final resultOk = await _persistInOwner(ctx, journal, createIfMissing: false);
+        if (!alive()) return;
+        if (!resultOk) {
+          journal = journal.withOp(updated.copyWith(error: 'journal_result_write_failed'));
+          _setJournal(journal, running: false);
+          return;
+        }
+        if (outcome.restartNeeded) restartEngine = true;
+        if (outcome.engineRestartedElsewhere) {
+          phoneRestarted = true;
+          restartEngine = false;
+        }
       }
-      if (state.journal?.operationId == journal.operationId) {
-        state = const AccessApplyState();
+      if (!alive()) return;
+
+      // A-07: NEVER clear Journal or report complete before restart is confirmed.
+      final afterRestart = await _handleBatchRestartInOwner(
+        ctx,
+        journal,
+        restartEngine: restartEngine,
+        phoneRestarted: phoneRestarted,
+        phoneObserver: phoneObserver,
+        auto: auto,
+      );
+      if (afterRestart == null || !ref.mounted || handle.cancelled) return;
+      journal = afterRestart;
+
+      if (!journal.unfinished) {
+        final cleared = await _clearOwnedInOwner(ctx, journal.operationId);
+        if (!ref.mounted) return;
+        if (!cleared) {
+          if (state.journal?.operationId == journal.operationId) {
+            state = AccessApplyState(
+              journal: journal,
+              running: false,
+              clearPending: true,
+              coordinationBlocked: ctx.hadStoreTimeout,
+              recoverError: ctx.hadStoreTimeout ? 'journal_clear_timeout' : 'journal_clear_failed',
+            );
+          }
+          return;
+        }
+        if (state.journal?.operationId == journal.operationId) {
+          state = const AccessApplyState();
+        }
+      } else {
+        if (state.journal?.operationId == journal.operationId) {
+          final keepError = journal.engineRestart == 'failed'
+              ? (state.recoverError ?? 'engine_restart_failed')
+              : (journal.engineRestart == 'pending' ? (state.recoverError ?? 'engine_restart_pending') : null);
+          state = AccessApplyState(journal: journal, running: false, recoverError: keepError);
+        }
       }
-    } else {
-      if (state.journal?.operationId == journal.operationId) {
-        _setJournal(journal, running: false);
-      }
+    } finally {
+      phoneObserver?.close();
     }
+  }
+
+  Future<AccessApplyJournal?> _handleBatchRestartInOwner(
+    _TaskContext ctx,
+    AccessApplyJournal journal, {
+    required bool restartEngine,
+    required bool phoneRestarted,
+    required ({Future<bool> future, void Function() close})? phoneObserver,
+    required bool auto,
+  }) async {
+    if (journal.engineRestart == 'succeeded') return journal;
+
+    // Path 1: PhoneController's own setEnabled already initiated a restart. Do NOT
+    // fire a second restart; verify its stop->start cycle with phase observation.
+    if (phoneRestarted) {
+      final pendingJ = journal.copyWith(engineRestart: 'pending');
+      _setJournal(pendingJ, running: true);
+      final okPending = await _persistInOwner(ctx, pendingJ, createIfMissing: false);
+      if (!ref.mounted || ctx.aborted || !okPending) {
+        if (ref.mounted) _setJournal(pendingJ, running: false);
+        return null;
+      }
+      var confirmed = false;
+      if (phoneObserver != null) {
+        confirmed = await _timeouts.run(() => phoneObserver.future, restartTimeout, () => false);
+      } else {
+        final phase = ref.read(localRuntimeProvider).status.phase;
+        confirmed = phase == RuntimePhase.running || phase == RuntimePhase.starting;
+      }
+      if (!ref.mounted || ctx.aborted) return null;
+      if (!confirmed) {
+        final failedJ = pendingJ.copyWith(engineRestart: 'failed');
+        await _persistInOwner(ctx, failedJ, createIfMissing: false);
+        if (!ref.mounted) return null;
+        state = AccessApplyState(journal: failedJ, running: false, recoverError: 'engine_restart_timeout');
+        return null;
+      }
+      final okJ = pendingJ.copyWith(engineRestart: 'succeeded');
+      final okPersist = await _persistInOwner(ctx, okJ, createIfMissing: false);
+      if (!ref.mounted || ctx.aborted || !okPersist) {
+        if (ref.mounted) _setJournal(okJ, running: false);
+        return null;
+      }
+      _restartedBatches.add(okJ.operationId);
+      return okJ;
+    }
+
+    final pendingOrFailed = journal.engineRestart == 'pending' || journal.engineRestart == 'failed';
+    if (!restartEngine && !pendingOrFailed) return journal;
+    final runtime = ref.read(localRuntimeProvider).status;
+
+    // Safe mode rescue profile is never restarted by background settings batch;
+    // persisted settings apply on the next normal start.
+    if (runtime.inSafeMode) {
+      if (journal.engineRestart != null) {
+        journal = journal.copyWith(engineRestart: null);
+        final okClearMarker = await _persistInOwner(ctx, journal, createIfMissing: false);
+        if (!ref.mounted || ctx.aborted || !okClearMarker) return null;
+      }
+      return journal;
+    }
+
+    if (!pendingOrFailed &&
+        runtime.phase != RuntimePhase.running &&
+        runtime.phase != RuntimePhase.starting &&
+        runtime.phase != RuntimePhase.stopping) {
+      return journal;
+    }
+
+    final opId = journal.operationId;
+    // If an earlier restart is still starting/stopping (or underlying Future is
+    // still unsettled), never issue a second kill while its outcome is in flight.
+    if (pendingOrFailed &&
+        (runtime.phase == RuntimePhase.starting || runtime.phase == RuntimePhase.stopping) &&
+        !restartEngine) {
+      final pendingJ = journal.copyWith(engineRestart: 'pending');
+      state = AccessApplyState(journal: pendingJ, running: false, recoverError: 'engine_restart_in_progress');
+      return null;
+    }
+
+    bool? known; // Never reuse an already consumed settled outcome for a new attempt.
+    var timedOut = false;
+
+    // Cross-process recovery: persisted pending from an earlier process with engine
+    // now running and no tracked call in this process -> phase readback confirms.
+    if (_restartInFlight[opId] == null &&
+        journal.engineRestart == 'pending' &&
+        runtime.phase == RuntimePhase.running &&
+        !restartEngine) {
+      known = true;
+    }
+
+    if (known == null) {
+      final existing = _restartInFlight[opId];
+      Future<bool> call;
+      if (existing != null) {
+        call = existing;
+      } else {
+        // Persist pending intent before invoking restart; never restart without a
+        // durable pending marker.
+        final pendingJ = journal.copyWith(engineRestart: 'pending');
+        _setJournal(pendingJ, running: true);
+        final okIntent = await _persistInOwner(ctx, pendingJ, createIfMissing: false);
+        if (!ref.mounted || ctx.aborted || !okIntent) return null;
+        journal = pendingJ;
+
+        final restartFn = ref.read(engineRestartProvider);
+        late final Future<bool> tracked;
+        final rawCall = Future<bool>.sync(() => restartFn(ref.container))
+            .then<bool>((v) => v, onError: (Object _, StackTrace stack) => false);
+        tracked = rawCall.whenComplete(() {
+          if (identical(_restartInFlight[opId], tracked)) _restartInFlight.remove(opId);
+        });
+        _restartInFlight[opId] = tracked;
+        tracked.then((value) {
+          _restartKnownOutcome[opId] = value;
+          // Late settle after caller timeout: reconcile via `_owner` queue.
+          if (ref.mounted) unawaited(_applyLateRestartSettle(opId, value));
+        });
+        call = tracked;
+      }
+      final (value, didTimeout, _) = await _attempt<bool>(() => call, restartTimeout);
+      known = value;
+      timedOut = didTimeout;
+    }
+
+    if (!ref.mounted || ctx.aborted) return null;
+    if (timedOut || (known == null && _restartInFlight[opId] != null)) {
+      final pendingJ = journal.copyWith(engineRestart: 'pending');
+      state = AccessApplyState(journal: pendingJ, running: false, recoverError: 'engine_restart_timeout');
+      return null;
+    }
+
+    if (known != true) {
+      _restartKnownOutcome.remove(opId); // allow an explicit user retry after a settled failure
+      final failedJ = journal.copyWith(engineRestart: 'failed');
+      final okPersist = await _persistInOwner(ctx, failedJ, createIfMissing: false);
+      if (!ref.mounted) return null;
+      state = AccessApplyState(
+        journal: okPersist ? failedJ : journal.copyWith(engineRestart: 'pending'),
+        running: false,
+        recoverError: okPersist ? 'engine_restart_failed' : 'journal_restart_state_write_failed',
+      );
+      return null;
+    }
+
+    final succeededJ = journal.copyWith(engineRestart: 'succeeded');
+    final okPersist = await _persistInOwner(ctx, succeededJ, createIfMissing: false);
+    if (!ref.mounted || ctx.aborted || !okPersist) {
+      if (ref.mounted) {
+        state = AccessApplyState(
+          journal: succeededJ,
+          running: false,
+          recoverError: 'journal_restart_state_write_failed',
+        );
+      }
+      return null;
+    }
+    _restartedBatches.add(opId);
+    _restartKnownOutcome.remove(opId);
+    return succeededJ;
+  }
+
+  Future<void> _applyLateRestartSettle(String operationId, bool succeeded) async {
+    await _submitOnOwner<bool>(
+      callerLimit: writeTimeout * 2,
+      timeoutValue: () => false,
+      onCallerTimeout: _markControlTimeoutUi,
+      body: (ctx, completeEarly) async {
+        if (!ref.mounted || ctx.aborted) return false;
+        final record = await _readStoreInOwner(ctx);
+        if (!ref.mounted || ctx.aborted) return false;
+        // Never touch a newer operation or non-valid active record.
+        if (record.status != JournalRecordStatus.valid ||
+            record.journal == null ||
+            record.journal!.operationId != operationId) {
+          _restartKnownOutcome.remove(operationId);
+          return false;
+        }
+        _ownedRaw = record.raw;
+        _ownedOperationId = operationId;
+        var j = record.journal!;
+        if (j.engineRestart == (succeeded ? 'succeeded' : 'failed')) return false; // already recorded
+
+        if (!succeeded) {
+          j = j.copyWith(engineRestart: 'failed');
+          await _persistInOwner(ctx, j, createIfMissing: false);
+          if (ref.mounted && state.journal?.operationId == operationId) {
+            state = AccessApplyState(journal: j, running: false, recoverError: 'engine_restart_failed');
+          }
+          return false;
+        }
+
+        if (j.engineRestart != 'succeeded') {
+          j = j.copyWith(engineRestart: 'succeeded');
+          final okPersist = await _persistInOwner(ctx, j, createIfMissing: false);
+          if (!ref.mounted || ctx.aborted || !okPersist) return false;
+        }
+        _restartedBatches.add(operationId);
+        if (state.journal?.operationId == operationId || state.journal == null) {
+          state = AccessApplyState(journal: j, running: false, clearPending: !j.unfinished);
+        }
+        if (!j.unfinished) {
+          final cleared = await _clearOwnedInOwner(ctx, operationId);
+          if (ref.mounted && cleared && state.journal?.operationId == operationId) {
+            state = const AccessApplyState();
+          }
+        }
+        return true;
+      },
+    );
   }
 
   // ── Reconciliation ───────────────────────────────────────────────────────────
@@ -1359,16 +1615,21 @@ class AccessApplyController extends Notifier<AccessApplyState> {
         return const _Outcome(AccessApplyOpState.pending);
       case AccessApplyOpKind.petOverlay:
         final overlay = ref.read(petOverlayProvider);
-        if (overlay.working) return const _Outcome(AccessApplyOpState.applied);
-        if (_petOverlayInFlight != null) return null;
+        if (_petOverlayInFlight != null) return null; // still in-flight: never replay
         final readings = await _readings(provided);
-        if (readings?.overlay == false && readings?.overlayUnknown != true) {
+        if (readings?.overlayUnknown == true ||
+            overlay.permission == PetOverlayPermission.unknown && readings?.overlay == null) {
+          // UNKNOWN is neither granted nor explicitly denied: keep retryable unknown.
+          return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_permission_unknown');
+        }
+        if (readings != null && readings.overlay == null && readings.overlayUnknown != true) {
+          return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_permission_unavailable');
+        }
+        if (readings?.overlay == false) {
           return const _Outcome(AccessApplyOpState.needsUserAction, error: 'overlay_permission_off');
         }
+        if (overlay.working) return const _Outcome(AccessApplyOpState.applied);
         if (readings?.overlay == true) return const _Outcome(AccessApplyOpState.pending);
-        if (overlay.enabled && overlay.permission == PetOverlayPermission.unknown) {
-          return const _Outcome(AccessApplyOpState.applied);
-        }
         return null;
     }
   }
@@ -1558,39 +1819,43 @@ class AccessApplyController extends Notifier<AccessApplyState> {
 
   Future<_Outcome> _applyPetOverlay(AccessReadings? provided) async {
     final overlay = ref.read(petOverlayProvider);
-    if (overlay.working) return const _Outcome(AccessApplyOpState.applied);
     final readings = await _readings(provided);
     final unknown = readings?.overlayUnknown ?? false;
     final permitted = readings?.overlay;
-    if (permitted == false && !unknown) {
-      return const _Outcome(AccessApplyOpState.needsUserAction, error: 'overlay_permission_off');
-    }
-    if (permitted == null && !unknown) {
-      if (overlay.enabled && (overlay.permission.usable || overlay.permission == PetOverlayPermission.unknown)) {
-        return const _Outcome(AccessApplyOpState.applied);
-      }
+
+    if (unknown) {
       return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_permission_unknown');
     }
-    // Unknown vendor status: turning on is enough to enable; the UI still says
-    // 「暂无法确认」 until the window is verified.
-    if (overlay.enabled && (overlay.permission.usable || overlay.permission == PetOverlayPermission.unknown)) {
-      return const _Outcome(AccessApplyOpState.applied);
+    if (permitted == null) {
+      // Native null / unavailable / throw / timeout: never assume granted even if
+      // a switch flag says enabled.
+      return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_permission_unavailable');
     }
+    if (permitted == false) {
+      return const _Outcome(AccessApplyOpState.needsUserAction, error: 'overlay_permission_off');
+    }
+    if (overlay.working) return const _Outcome(AccessApplyOpState.applied);
     if (_petOverlayInFlight != null) {
       return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_enable_in_flight');
     }
+
     late final Future<void> call;
     call = ref.read(petOverlayProvider.notifier).turnOn().whenComplete(() {
       if (identical(_petOverlayInFlight, call)) _petOverlayInFlight = null;
     });
     _petOverlayInFlight = call;
-    final (_, timedOut, _) = await _attempt<void>(() => call, writeTimeout * 2);
+    final (_, timedOut, failed) = await _attempt<void>(() => call, writeTimeout * 2);
+    if (!ref.mounted) return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_disposed');
     final now = ref.read(petOverlayProvider);
-    if (now.working) return const _Outcome(AccessApplyOpState.applied);
-    if (now.enabled && now.permission == PetOverlayPermission.unknown) {
+    final afterReadings = await _readings(null);
+    if (!ref.mounted) return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_disposed');
+    if (afterReadings?.overlayUnknown == true || now.permission == PetOverlayPermission.unknown) {
+      return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_permission_unknown');
+    }
+    if (now.working && afterReadings?.overlay != false) {
       return const _Outcome(AccessApplyOpState.applied);
     }
-    if (timedOut || _petOverlayInFlight != null) {
+    if (timedOut || _petOverlayInFlight != null || failed) {
       return const _Outcome(AccessApplyOpState.outcomeUnknown, error: 'overlay_enable_timeout');
     }
     return const _Outcome(AccessApplyOpState.failed, error: 'overlay_enable_failed');

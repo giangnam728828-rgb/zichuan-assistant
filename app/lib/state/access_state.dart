@@ -522,7 +522,13 @@ class AccessVisitedController extends Notifier<Set<AccessItem>> {
 /// First run's picks while it walks them (`onboarding_access`), so a launch
 /// after the app was killed in system settings comes back to the same walk.
 class AccessSetup {
-  const AccessSetup({this.loaded = false, this.features, this.skipped = const {}});
+  const AccessSetup({
+    this.loaded = false,
+    this.features,
+    this.skipped = const {},
+    this.persistError,
+    this.selectionCleanupPending = false,
+  });
 
   final bool loaded;
 
@@ -531,6 +537,11 @@ class AccessSetup {
 
   /// Items passed over with 「跳过」.
   final Set<AccessItem> skipped;
+
+  /// Safe error code for the last unconfirmed selection persistence attempt
+  /// (null after verified save). UI surfaces an honest retry notice from this.
+  final String? persistError;
+  final bool selectionCleanupPending;
 }
 
 final accessSetupProvider = NotifierProvider<AccessSetupController, AccessSetup>(AccessSetupController.new);
@@ -541,53 +552,78 @@ class AccessSetupController extends Notifier<AccessSetup> {
   bool _finishRequested = false;
   Future<void>? _finishRun;
 
+  /// Single serial queue for ALL onboarding selection loads/writes/removes.
+  /// Underlying platform Futures are awaited to settle inside the queue task;
+  /// caller futures are bounded by separate timers so timeouts never release
+  /// the persistence queue early.
+  final AccessSerialExecutor _selectionOwner = AccessSerialExecutor();
+  final Set<Timer> _selectionTimers = <Timer>{};
+  final Set<Completer<bool>> _pendingSelectionCallers = <Completer<bool>>{};
+
   @override
   AccessSetup build() {
-    unawaited(_load());
+    ref.onDispose(() {
+      for (final timer in _selectionTimers) {
+        timer.cancel();
+      }
+      _selectionTimers.clear();
+      for (final c in _pendingSelectionCallers) {
+        if (!c.isCompleted) c.complete(false);
+      }
+      _pendingSelectionCallers.clear();
+    });
+    unawaited(_enqueueSelectionTask((_) => _loadBody()).catchError((Object _, StackTrace stack) => false));
     return const AccessSetup();
   }
 
-  Future<void> _load() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final record = await PrefsAccessApplyStore().readRecord().timeout(
-        const Duration(seconds: 4),
-        onTimeout: () => const JournalRecord.timeout(),
-      );
-      if (record.status == JournalRecordStatus.valid) {
-        // A valid persisted batch owns the step: do not walk the picker again or
-        // create a second operation. Only drop the duplicate selection if the
-        // platform confirms removal.
-        if (prefs.containsKey(prefsKey)) {
-          try {
-            final removed = await prefs.remove(prefsKey);
-            if (!removed) {
-              final raw = prefs.getString(prefsKey);
-              if (ref.mounted && raw != null) {
-                state = _decodeSelectionRaw(raw);
-              } else if (ref.mounted) {
-                state = const AccessSetup(loaded: true);
-              }
-              return;
-            }
-          } catch (_) {}
+  Future<bool> _enqueueSelectionTask(Future<bool> Function(bool Function() timedOut) body) async {
+    final caller = Completer<bool>();
+    _pendingSelectionCallers.add(caller);
+    var callerTimedOut = false;
+    late final Timer timer;
+    timer = Timer(AccessApplyController.writeTimeout, () {
+      callerTimedOut = true;
+      _selectionTimers.remove(timer);
+      if (!caller.isCompleted) caller.complete(false);
+    });
+    _selectionTimers.add(timer);
+
+    final task = _selectionOwner.enqueue(() async {
+      try {
+        // A task that timed out while queued behind an unsettled write NEVER
+        // starts its platform write later (no stale overwrite after timeout).
+        if (callerTimedOut || !ref.mounted) {
+          if (!caller.isCompleted) caller.complete(false);
+          return;
         }
-        if (ref.mounted) state = const AccessSetup(loaded: true);
-        return;
+        final ok = await body(() => callerTimedOut);
+        if (!caller.isCompleted) caller.complete(ok);
+      } catch (_) {
+        if (ref.mounted) {
+          state = AccessSetup(
+            loaded: true,
+            features: state.features,
+            skipped: state.skipped,
+            persistError: 'selection_persist_exception',
+          );
+        }
+        if (!caller.isCompleted) caller.complete(false);
+      } finally {
+        timer.cancel();
+        _selectionTimers.remove(timer);
+        _pendingSelectionCallers.remove(caller);
       }
-      // Missing or damaged: keep the raw record (AccessApply surfaces the
-      // recoverable state) and keep the original selection so it can be used
-      // again. Nothing is deleted before recovery succeeds.
-      final raw = prefs.getString(prefsKey);
-      if (!ref.mounted) return;
-      if (raw == null) {
-        state = const AccessSetup(loaded: true);
-        return;
-      }
-      state = _decodeSelectionRaw(raw);
-    } catch (_) {
-      if (ref.mounted) state = const AccessSetup(loaded: true);
-    }
+    });
+    unawaited(task.catchError((Object _, StackTrace stack) {}));
+    return caller.future;
+  }
+
+  static String? _encodeSelection(Set<AccessFeature>? features, Set<AccessItem> skipped) {
+    if (features == null) return null;
+    return jsonEncode({
+      'features': [for (final f in features) f.name],
+      'skipped': [for (final i in skipped) i.name],
+    });
   }
 
   static AccessSetup _decodeSelectionRaw(String raw) {
@@ -604,72 +640,261 @@ class AccessSetupController extends Notifier<AccessSetup> {
     );
   }
 
-  Future<bool> _save() async {
+  AccessSetup _decodeOrFallback(String? raw, AccessSetup fallback) {
+    if (raw == null) return const AccessSetup(loaded: true);
+    try {
+      return _decodeSelectionRaw(raw);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  Future<bool> _loadBody() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final features = state.features;
-      if (features == null) {
-        await prefs.remove(prefsKey);
-      } else {
-        final ok = await prefs.setString(
-          prefsKey,
-          jsonEncode({
-            'features': [for (final f in features) f.name],
-            'skipped': [for (final i in state.skipped) i.name],
-          }),
-        );
-        if (!ok) return false;
+      final record = await PrefsAccessApplyStore().readRecord().timeout(
+        const Duration(seconds: 4),
+        onTimeout: () => const JournalRecord.timeout(),
+      );
+      if (record.status == JournalRecordStatus.valid) {
+        // Valid persisted batch owns the step; only drop duplicate selection
+        // after verified removal.
+        await prefs.reload();
+        if (prefs.containsKey(prefsKey)) {
+          final removed = await prefs.remove(prefsKey).catchError((Object _) => false);
+          await prefs.reload();
+          final after = prefs.getString(prefsKey);
+          if (!removed || after != null || prefs.containsKey(prefsKey)) {
+            if (!ref.mounted) return false;
+            state = AccessSetup(
+              loaded: true,
+              features: after == null ? null : _decodeSelectionRaw(after).features,
+              skipped: after == null ? const {} : _decodeSelectionRaw(after).skipped,
+              persistError: 'selection_remove_unconfirmed',
+            );
+            return false;
+          }
+        }
+        if (ref.mounted) state = const AccessSetup(loaded: true);
+        return true;
       }
+      // Missing / corrupt / unreadable Journal: never touch active Journal and
+      // keep original onboarding selection.
+      await prefs.reload();
+      final raw = prefs.getString(prefsKey);
+      if (!ref.mounted) return false;
+      state = raw == null ? const AccessSetup(loaded: true) : _decodeSelectionRaw(raw);
       return true;
     } catch (_) {
+      if (ref.mounted) {
+        state = const AccessSetup(loaded: true, persistError: 'selection_load_failed');
+      }
       return false;
     }
   }
 
-  /// 「开启所选」: the walk starts, and the voice answer is written for the
-  /// voice feature to pick up (never yes where there is no model to fetch,
-  /// [accessVoiceDownloads]). [phoneMode], picked with 手机操控, goes to the
-  /// phone's policies now, or as soon as they can be written
-  /// ([PhoneController.chooseConfirmMode]).
-  Future<void> choose(Set<AccessFeature> features, {PhoneConfirmMode? phoneMode}) async {
-    final previous = state;
-    state = AccessSetup(loaded: true, features: {...features});
-    if (!await _save()) {
-      // Never pretend the choice was stored: keep the previous recoverable one.
-      state = previous;
-      return;
-    }
+  /// Runs on `_selectionOwner`. Computes target from freshly reloaded backend
+  /// state, checks setString/remove bool, reloads backend and compares exact raw
+  /// (or confirmed absence). Never mutates `state` to an unverified target.
+  Future<bool> _persistSelectionBody({
+    required AccessSetup Function(AccessSetup current) buildNext,
+    required bool Function() timedOut,
+    bool writeVoiceFlag = false,
+    bool keepMemoryOnRemoveSuccess = false,
+  }) async {
+    final SharedPreferences prefs;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final os = ref.read(operatingSystemProvider);
-      await prefs.setBool(onboardingWantsVoiceKey, features.contains(AccessFeature.voice) && accessVoiceDownloads(os));
-    } catch (_) {}
-    if (phoneMode != null && features.contains(AccessFeature.phone)) {
+      prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+    } catch (_) {
+      if (ref.mounted) {
+        state = AccessSetup(
+          loaded: true,
+          features: state.features,
+          skipped: state.skipped,
+          persistError: 'selection_read_failed',
+        );
+      }
+      return false;
+    }
+    final memoryBefore = state;
+    String? beforeRaw;
+    try {
+      beforeRaw = prefs.getString(prefsKey);
+    } catch (_) {
+      if (ref.mounted) {
+        state = AccessSetup(
+          loaded: true,
+          features: state.features,
+          skipped: state.skipped,
+          persistError: 'selection_read_failed',
+        );
+      }
+      return false;
+    }
+    final current = _decodeOrFallback(beforeRaw, memoryBefore);
+    final next = buildNext(current);
+    // When features==null the storage contract is key removal, so skipped must
+    // also be empty in memory to match an absent key.
+    final normalizedNext = AccessSetup(
+      loaded: true,
+      features: next.features == null ? null : {...next.features!},
+      skipped: next.features == null ? const {} : {...next.skipped},
+    );
+    final targetRaw = _encodeSelection(normalizedNext.features, normalizedNext.skipped);
+
+    bool ok = false;
+    var threw = false;
+    try {
+      ok = targetRaw == null ? await prefs.remove(prefsKey) : await prefs.setString(prefsKey, targetRaw);
+    } catch (_) {
+      threw = true;
+      ok = false;
+    }
+
+    var reloadOk = true;
+    String? afterRaw;
+    var absentAfter = false;
+    try {
+      await prefs.reload();
+      afterRaw = prefs.getString(prefsKey);
+      absentAfter = !prefs.containsKey(prefsKey);
+    } catch (_) {
+      reloadOk = false;
+    }
+
+    final actualFromBackend = reloadOk ? _decodeOrFallback(afterRaw, memoryBefore) : memoryBefore;
+    if (!ref.mounted) return false;
+
+    if (timedOut()) {
+      // Caller already got bounded timeout: never apply unverified target over
+      // actual backend; display what is actually persisted with timeout code.
+      state = AccessSetup(
+        loaded: true,
+        features: actualFromBackend.features,
+        skipped: actualFromBackend.skipped,
+        persistError: 'selection_save_timeout',
+        selectionCleanupPending: targetRaw == null,
+      );
+      return false;
+    }
+
+    final verified =
+        ok && !threw && reloadOk && (targetRaw != null ? afterRaw == targetRaw : (afterRaw == null && absentAfter));
+
+    if (verified) {
+      if (targetRaw == null && keepMemoryOnRemoveSuccess) {
+        state = AccessSetup(
+          loaded: true,
+          features: memoryBefore.features,
+          skipped: memoryBefore.skipped,
+          selectionCleanupPending: false,
+        );
+      } else {
+        state = normalizedNext;
+      }
+      if (writeVoiceFlag) {
+        try {
+          final os = ref.read(operatingSystemProvider);
+          final voiceWants = normalizedNext.features!.contains(AccessFeature.voice) && accessVoiceDownloads(os);
+          final voiceOk = await prefs.setBool(onboardingWantsVoiceKey, voiceWants);
+          await prefs.reload();
+          if (!voiceOk || prefs.getBool(onboardingWantsVoiceKey) != voiceWants) {
+            if (ref.mounted) {
+              state = AccessSetup(
+                loaded: true,
+                features: state.features,
+                skipped: state.skipped,
+                persistError: 'selection_voice_pref_unconfirmed',
+              );
+            }
+          }
+        } catch (_) {
+          if (ref.mounted) {
+            state = AccessSetup(
+              loaded: true,
+              features: state.features,
+              skipped: state.skipped,
+              persistError: 'selection_voice_pref_unconfirmed',
+            );
+          }
+        }
+      }
+      return ref.mounted;
+    }
+
+    final reason = threw
+        ? 'selection_save_exception'
+        : !reloadOk
+        ? 'selection_readback_unconfirmed'
+        : (targetRaw == null
+              ? (ok ? 'selection_remove_unconfirmed' : 'selection_remove_false')
+              : (ok ? 'selection_readback_mismatch' : 'selection_save_false'));
+    // Restore state to ACTUAL backend content so memory, raw prefs and UI agree.
+    state = AccessSetup(
+      loaded: true,
+      features: actualFromBackend.features,
+      skipped: actualFromBackend.skipped,
+      persistError: reason,
+      selectionCleanupPending: targetRaw == null,
+    );
+    return false;
+  }
+
+  /// 「开启所选」: serialized and verified before memory/UI shows the new pick.
+  Future<void> choose(Set<AccessFeature> features, {PhoneConfirmMode? phoneMode}) async {
+    final saved = await _enqueueSelectionTask(
+      (timedOut) => _persistSelectionBody(
+        buildNext: (_) => AccessSetup(loaded: true, features: {...features}),
+        timedOut: timedOut,
+        writeVoiceFlag: true,
+      ),
+    );
+    if (saved && phoneMode != null && features.contains(AccessFeature.phone) && ref.mounted) {
       try {
         await ref.read(phoneProvider.notifier).chooseConfirmMode(phoneMode);
       } catch (_) {
-        // Kept pending: the next read of the policies writes it.
+        // Kept pending for policy read retry.
       }
     }
   }
 
   Future<void> skip(AccessItem item) async {
-    final previous = state;
-    state = AccessSetup(loaded: true, features: state.features, skipped: {...state.skipped, item});
-    if (!await _save()) state = previous;
+    await _enqueueSelectionTask(
+      (timedOut) => _persistSelectionBody(
+        buildNext: (current) => AccessSetup(
+          loaded: true,
+          features: current.features == null ? null : {...current.features!},
+          skipped: {...current.skipped, item},
+        ),
+        timedOut: timedOut,
+      ),
+    );
   }
 
-  /// The step is over (used by tests and direct callers).
+  /// The step is over: verifies remove() bool and backend absence before
+  /// reporting cleared; on failure restores memory to actual persisted choice.
   Future<void> clear() async {
-    final previous = state;
-    state = const AccessSetup(loaded: true);
-    if (!await _save()) state = previous;
+    await _enqueueSelectionTask(
+      (timedOut) => _persistSelectionBody(buildNext: (_) => const AccessSetup(loaded: true), timedOut: timedOut),
+    );
+  }
+
+  /// Retries ONLY a previously unconfirmed post-acceptance selection removal;
+  /// never creates or restarts a batch.
+  Future<void> retryPendingSelectionCleanup() async {
+    if (!state.selectionCleanupPending) return;
+    await _enqueueSelectionTask(
+      (timedOut) => _persistSelectionBody(
+        buildNext: (_) => const AccessSetup(loaded: true),
+        timedOut: timedOut,
+        keepMemoryOnRemoveSuccess: true,
+      ),
+    );
   }
 
   /// 「继续」 on the summary: accepted synchronously and the batch runs in the
-  /// background. The caller navigates immediately; nothing here is awaited by
-  /// the page. The original `onboarding_access` selection stays until the
-  /// journal write confirms, so a kill before that still resumes the step.
+  /// background. Navigation never awaits this.
   void beginFinish() {
     if (_finishRequested) return;
     _finishRequested = true;
@@ -695,6 +920,10 @@ class AccessSetupController extends Notifier<AccessSetup> {
   /// Compatibility for direct callers/tests: accepts like the page and waits
   /// for the background batch to settle (navigation itself never awaits this).
   Future<void> finish() async {
+    if (_finishRequested && state.selectionCleanupPending) {
+      await retryPendingSelectionCleanup();
+      return;
+    }
     beginFinish();
     final run = _finishRun;
     if (run != null) await run.catchError((Object _) {});
@@ -705,22 +934,24 @@ class AccessSetupController extends Notifier<AccessSetup> {
 
   Future<void> _afterAccepted(AccessApplyAcceptance acceptance) async {
     final durable = await acceptance.durable;
-    if (!durable) {
-      // A failed or timed-out write releases the latch: the person may submit
-      // again and retry the same journal (no second batch is created).
+    if (!durable || !ref.mounted) {
       _finishRequested = false;
       return;
     }
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(prefsKey).timeout(AccessApplyController.writeTimeout);
-    } catch (_) {}
+    // Original selection stays until Journal write confirmed durable. Only
+    // remove it when platform remove() AND backend readback confirm absence.
+    await _enqueueSelectionTask(
+      (timedOut) => _persistSelectionBody(
+        buildNext: (_) => const AccessSetup(loaded: true),
+        timedOut: timedOut,
+        keepMemoryOnRemoveSuccess: true,
+      ),
+    );
     // Memory keeps `features` so a still-mounted page never flashes back to
-    // the picker while clearing persisted state.
+    // the picker while the accepted Journal owns background execution.
   }
 
-  /// Runs the picked settings now (tests and programmatic callers). The page's
-  /// 继续 does not use this: it accepts the batch without awaiting it.
+  /// Runs the picked settings now (tests and programmatic callers).
   Future<void> apply(AccessReadings readings) async {
     final features = state.features ?? const <AccessFeature>{};
     if (features.isEmpty) return;

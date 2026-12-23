@@ -102,6 +102,8 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
                     ? l10n.accessJournalCoordinationBlockedHint
                     : (apply.corrupt || apply.journalStatus == JournalRecordStatus.corrupt)
                     ? (apply.backupProtected ? l10n.accessJournalCorruptHint : l10n.accessJournalUnprotectedHint)
+                    : (apply.journal?.engineRestart != null && apply.journal!.engineRestart != 'succeeded')
+                    ? l10n.accessEngineRestartRetryHint
                     : (apply.clearPending
                           ? l10n.accessJournalClearPendingHint
                           : (pendingOps.isEmpty ? l10n.accessFinishFailed : _pendingApplyLabel(pendingOps, l10n))),

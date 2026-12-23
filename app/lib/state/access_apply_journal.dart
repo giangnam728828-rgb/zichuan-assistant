@@ -85,6 +85,7 @@ class AccessApplyJournal {
     required this.features,
     required this.skipped,
     required this.ops,
+    this.engineRestart,
   });
 
   static const schemaVersion = 1;
@@ -120,22 +121,33 @@ class AccessApplyJournal {
   final List<String> skipped;
   final Map<AccessApplyOpKind, AccessApplyOp> ops;
 
+  /// Optional backward-compatible engine restart marker for schema v1:
+  /// pending / succeeded / failed. Absent means no restart owed/tracked.
+  final String? engineRestart;
+
   /// Every operation that still needs another look. `needsUserAction` is kept
-  /// so a later permission grant is picked up on resume/retry.
-  bool get unfinished => ops.values.any((o) => !o.reconciled);
+  /// so a later permission grant is picked up on resume/retry. An unconfirmed or
+  /// failed engine restart also keeps the batch active (never claim done).
+  bool get unfinished =>
+      ops.values.any((o) => !o.reconciled) || engineRestart == 'pending' || engineRestart == 'failed';
 
   bool get hasProblems =>
       ops.values.any((o) => o.state == AccessApplyOpState.failed || o.state == AccessApplyOpState.outcomeUnknown);
 
   bool get running => ops.values.any((o) => o.state == AccessApplyOpState.running);
 
-  AccessApplyJournal copyWith({int? updatedAt, Map<AccessApplyOpKind, AccessApplyOp>? ops}) => AccessApplyJournal(
+  AccessApplyJournal copyWith({
+    int? updatedAt,
+    Map<AccessApplyOpKind, AccessApplyOp>? ops,
+    Object? engineRestart = _keep,
+  }) => AccessApplyJournal(
     operationId: operationId,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     features: features,
     skipped: skipped,
     ops: ops ?? this.ops,
+    engineRestart: identical(engineRestart, _keep) ? this.engineRestart : engineRestart as String?,
   );
 
   AccessApplyJournal withOp(AccessApplyOp op) => copyWith(ops: {...ops, op.kind: op});
@@ -148,6 +160,7 @@ class AccessApplyJournal {
     'selectedFeatures': List<String>.unmodifiable(features),
     'skippedItems': List<String>.unmodifiable(skipped),
     'ops': {for (final entry in ops.entries) entry.key.name: entry.value.toJson()},
+    if (engineRestart != null) 'engineRestart': engineRestart,
   };
 
   /// Operations a valid journal for [features] must carry.
@@ -178,6 +191,11 @@ class AccessApplyJournal {
     final updatedAt = raw['updatedAt'];
     if (updatedAt is! int || updatedAt < 0) {
       throw const FormatException('access_apply_pending_v1: updatedAt');
+    }
+    final restartState = raw['engineRestart'];
+    if (restartState != null &&
+        (restartState is! String || const {'pending', 'succeeded', 'failed'}.contains(restartState) == false)) {
+      throw const FormatException('access_apply_pending_v1: engineRestart');
     }
 
     List<String> names(String key, Set<String> allowed) {
@@ -218,6 +236,7 @@ class AccessApplyJournal {
       features: features,
       skipped: skipped,
       ops: ops,
+      engineRestart: restartState as String?,
     );
   }
 

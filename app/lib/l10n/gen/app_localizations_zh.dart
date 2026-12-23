@@ -288,6 +288,12 @@ class L10nZh extends L10n {
   String get accessJournalClearPendingHint => '记录清理尚未确认完成，请重试；不会重复执行已完成设置';
 
   @override
+  String get accessEngineRestartRetryHint => '引擎重启尚未确认完成，原记录仍保留；点重试继续，不会重复已完成设置';
+
+  @override
+  String get accessSelectionSaveFailed => '这次选择尚未保存成功，已显示当前实际保存的选择，请重试';
+
+  @override
   String get accessSummaryAllSet => '都开好了';
 
   @override

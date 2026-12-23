@@ -88,6 +88,8 @@
   "accessJournalCoordinationBlocked": "Background setup coordination is not finished",
   "accessJournalCoordinationBlockedHint": "The stored record is kept. Retry, or restart the app to resume if it does not recover",
   "accessJournalClearPendingHint": "Record cleanup is not confirmed yet. Retry will not repeat completed settings",
+  "accessEngineRestartRetryHint": "Engine restart is not confirmed yet. Original record kept; retry without repeating applied settings",
+  "accessSelectionSaveFailed": "This selection change could not be confirmed. Showing the saved selection; please retry",
   "accessSummaryAllSet": "All set",
   "accessSummaryLeft": "{count, plural, =1{1 still off} other{{count} still off}}",
   "accessSummaryMessage": "Turn on the rest anytime in Settings › General & help › System permissions",
