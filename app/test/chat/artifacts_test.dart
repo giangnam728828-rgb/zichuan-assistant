@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:dsh_app/state/artifacts.dart';
 import 'package:dsh_app/ui/chat/chat_rows.dart';
 import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ChatTranscript _load(String path) {
@@ -248,6 +249,86 @@ void main() {
       // Each turn closes on its own: its card right after its reply.
       expect(_types(all), [UserRow, AssistantRow, ArtifactCardRow, AssistantRow, ArtifactCardRow]);
       expect(all.whereType<ArtifactCardRow>().map((c) => c.group.turn), [1, 2]);
+    });
+  });
+
+  group('B1 output path contracts (artifacts.dart)', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+
+    test('phoneOutputDir and inPhoneDownloads cover new and legacy public Download paths', () {
+      expect(phoneOutputDir, '/sdcard/Download/知川助手');
+      for (final p in const [
+        '/sdcard/Download/知川助手/a.pdf',
+        '/sdcard/Download/DSH-Go/old.pdf',
+        '/sdcard/Download/DSH/legacy.pdf',
+      ]) {
+        final a = Artifact(path: p, origin: ArtifactOrigin.phoneOutput, turn: 1);
+        expect(a.inPhoneDownloads, isTrue, reason: p);
+      }
+      for (final p in const ['/root/workspace/a.pdf', '/sdcard/DCIM/Camera/x.jpg', 'Download/知川助手/a.pdf']) {
+        expect(Artifact(path: p, origin: ArtifactOrigin.phoneOutput, turn: 1).inPhoneDownloads, isFalse, reason: p);
+      }
+    });
+
+    test('saveToDownloads fallback and native return values', () async {
+      const nativeChannel = MethodChannel('dsh/files_test_b1');
+      final files = FilesChannel(nativeChannel);
+      Object? reply = 'Download/知川助手/from-native.pdf';
+      Object? errorToThrow;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(nativeChannel, (call) async {
+        if (errorToThrow != null) throw errorToThrow!;
+        return reply;
+      });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(nativeChannel, null);
+      });
+
+      expect(
+        await files.saveToDownloads('/w/a.pdf', name: 'a.pdf', mime: 'application/pdf'),
+        'Download/知川助手/from-native.pdf',
+      );
+      reply = null; // native null -> fallback string
+      expect(
+        await files.saveToDownloads('/w/a.pdf', name: 'a.pdf', mime: 'application/pdf'),
+        'Download/知川助手/a.pdf',
+      );
+      final uriReply = 'content://picker/selected/1';
+      reply = uriReply; // HarmonyOS user-chosen URI
+      final where = await files.saveToDownloads('/w/a.pdf', name: 'a.pdf', mime: 'application/pdf');
+      expect(where, uriReply);
+      expect(savedInChosenPlace(where), isTrue);
+
+      reply = null;
+      errorToThrow = PlatformException(code: 'permission', message: 'denied');
+      expect(
+        () => files.saveToDownloads('/w/a.pdf', name: 'a.pdf', mime: 'application/pdf'),
+        throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'permission')),
+      );
+    });
+
+    test('deriveArtifacts discovers legacy DSH-Go and DSH phone outputs in the turn window', () {
+      final t = _load(_fixture);
+      final trace3 = t.turns.firstWhere((tr) => tr.turn == 3);
+      final ts = trace3.start.add(const Duration(seconds: 2));
+      final outputs = [
+        PhoneOutput(path: '$phoneOutputDir/new.pdf', modified: ts, bytes: 10),
+        PhoneOutput(path: '/sdcard/Download/DSH-Go/legacy-go.pdf', modified: ts, bytes: 20),
+        PhoneOutput(path: '/sdcard/Download/DSH/legacy-dsh.pdf', modified: ts, bytes: 30),
+        PhoneOutput(path: '/sdcard/Download/DSH-Go/outside-window.pdf', modified: t.turns.first.start.subtract(const Duration(days: 1)), bytes: 1),
+      ];
+      final groups = _derive(t, outputs: outputs);
+      final turn3 = groups.firstWhere((g) => g.turn == 3);
+      final paths = turn3.files.map((f) => f.path).toSet();
+      expect(paths, contains('$phoneOutputDir/new.pdf'));
+      expect(paths, contains('/sdcard/Download/DSH-Go/legacy-go.pdf'));
+      expect(paths, contains('/sdcard/Download/DSH/legacy-dsh.pdf'));
+      expect(paths.where((p) => p.endsWith('outside-window.pdf')), isEmpty);
+      final legacyGo = turn3.files.firstWhere((f) => f.path.endsWith('legacy-go.pdf'));
+      expect(legacyGo.origin, ArtifactOrigin.phoneOutput);
+      expect(legacyGo.bytes, 20);
+      expect(legacyGo.inPhoneDownloads, isTrue);
     });
   });
 }

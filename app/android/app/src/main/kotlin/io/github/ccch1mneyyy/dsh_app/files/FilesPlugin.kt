@@ -26,11 +26,11 @@ import io.flutter.plugin.common.PluginRegistry
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneStorage
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.security.MessageDigest
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
@@ -63,7 +63,20 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private var pendingDenied: (() -> Unit)? = null
     private val main = Handler(Looper.getMainLooper())
     private val pdfPages = PdfPages()
-    private val migrating = AtomicBoolean(false)
+    private val migrationScheduler = MigrationScheduler(minIntervalMs = MIGRATION_MIN_INTERVAL_MS) { onFinished ->
+        thread(name = "dsh-files-migrate", isDaemon = true) {
+            try {
+                if (!PhoneStorage.isGranted(context)) return@thread
+                val migration = newDownloadMigration()
+                migration.cleanupStalePartFiles()
+                migration.runBatch(DownloadOutputs.DEFAULT_BATCH)
+            } catch (_: Exception) {
+                // Background migration failures never toast or interrupt the user.
+            } finally {
+                onFinished()
+            }
+        }
+    }
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -79,6 +92,8 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding
         binding.addRequestPermissionsResultListener(this)
+        // App foreground / start path: non-blocking, single-flight, rate-limited batch.
+        triggerMigrationIfAllowed()
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
@@ -215,13 +230,15 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
-        if (requestCode != STORAGE_REQUEST) return false
         val granted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+        if (granted) triggerMigrationIfAllowed()
+        if (requestCode != STORAGE_REQUEST) return false
         finishPermission(granted)
         return true
     }
 
     private fun finishPermission(granted: Boolean) {
+        if (granted) triggerMigrationIfAllowed()
         val next = if (granted) pendingSave else pendingDenied
         pendingSave = null
         pendingDenied = null
@@ -240,37 +257,93 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         }
         if (!canWriteShared()) throw FilesError("permission", "storage permission denied")
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val dir = File(downloads, SUBDIR).apply { mkdirs() }
-        val target = file.inputStream().use { LegacyDownloads.copy(it, dir, name) }
-        MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mime), null)
+        val target = try {
+            DownloadSaveLogic.saveToLegacyDirectory(
+                source = file,
+                downloadsPublicDir = downloads,
+                subdir = SUBDIR,
+                name = name,
+                onScanned = { saved ->
+                    MediaScannerConnection.scanFile(context, arrayOf(saved.absolutePath), arrayOf(mime), null)
+                },
+            )
+        } catch (e: DownloadSaveException) {
+            throw FilesError(e.code, e.message)
+        }
         return "${Environment.DIRECTORY_DOWNLOADS}/$SUBDIR/${target.name}"
     }
 
     private fun saveToMediaStore(file: File, name: String, mime: String): String {
-        val resolver = context.contentResolver
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-            put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/$SUBDIR")
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-        val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val uri = resolver.insert(collection, values) ?: throw IOException("MediaStore refused the file")
+        val gateway = contentResolverGateway()
         try {
-            resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-                ?: throw IOException("cannot write $uri")
-            if (resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) <= 0) {
-                throw IOException("cannot publish file")
-            }
-        } catch (e: Exception) {
-            resolver.delete(uri, null, null)
-            throw e
+            return DownloadSaveLogic.saveToMediaStoreViaGateway(file, name, mime, gateway, "${Environment.DIRECTORY_DOWNLOADS}/$SUBDIR")
+        } catch (e: DownloadSaveException) {
+            throw FilesError(e.code, e.message)
         }
-        // MediaStore renames on collision ("report (1).pdf"): report the name it kept.
-        val shown = resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        } ?: name
-        return "${Environment.DIRECTORY_DOWNLOADS}/$SUBDIR/$shown"
+    }
+
+    /** Thin ContentResolver adapter; security policy lives in [DownloadSaveLogic] (pure JVM tested). */
+    private fun contentResolverGateway(): MediaStoreSaveGateway {
+        val resolver = context.contentResolver
+        val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        return object : MediaStoreSaveGateway {
+            override fun insert(displayName: String, mime: String, relativePath: String): String? {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+                    put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                return resolver.insert(collection, values)?.toString()
+            }
+
+            override fun writeTo(handle: String, source: File): Long {
+                val uri = Uri.parse(handle)
+                var total = 0L
+                resolver.openOutputStream(uri)?.use { out ->
+                    source.inputStream().use { input ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            out.write(buffer, 0, read)
+                            total += read
+                        }
+                    }
+                    out.flush()
+                } ?: throw IOException("cannot write $uri")
+                return total
+            }
+
+            override fun sha256Of(handle: String): String {
+                val uri = Uri.parse(handle)
+                val digest = MessageDigest.getInstance("SHA-256")
+                resolver.openInputStream(uri)?.use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        digest.update(buffer, 0, read)
+                    }
+                } ?: throw IOException("cannot read back $uri for verification")
+                return digest.digest().joinToString("") { "%02x".format(it) }
+            }
+
+            override fun publishPendingToZero(handle: String): Boolean {
+                val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                return resolver.update(Uri.parse(handle), values, null, null) > 0
+            }
+
+            override fun actualDisplayName(handle: String): String? {
+                return resolver.query(Uri.parse(handle), arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                }
+            }
+
+            override fun delete(handle: String): Boolean {
+                return resolver.delete(Uri.parse(handle), null, null) > 0
+            }
+        }
     }
 
     private fun canWriteShared(): Boolean {
@@ -283,28 +356,29 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     // ---------------------------------------------------------------------------------------------
     // The phone's output folder
 
-    private fun listOutputs(depth: Int): List<Map<String, Any>> {
-        if (!PhoneStorage.isGranted(context)) return emptyList()
-        val migration = DownloadMigration(
-            root = File(PhoneStorage.hostRoot()),
-            ledgerFile = File(context.filesDir, "access-migration/downloads.json"),
-        )
-        val result = migration.listOutputs(depth)
-        // Advance one rate-limited batch off the caller's path. Never blocks the
-        // first screen or the output listing, and never deletes a source file.
-        if (migrating.compareAndSet(false, true)) {
-            thread(name = "dsh-files-migrate", isDaemon = true) {
-                try {
-                    migration.runBatch()
-                } finally {
-                    migrating.set(false)
-                }
-            }
+    private fun newDownloadMigration(): DownloadMigration = DownloadMigration(
+        root = File(PhoneStorage.hostRoot()),
+        ledgerFile = File(context.filesDir, "access-migration/downloads.json"),
+        permissionGranted = { PhoneStorage.isGranted(context) },
+    )
+
+    private fun triggerMigrationIfAllowed() {
+        try {
+            if (!PhoneStorage.isGranted(context)) return // Never run or nag when permission is missing.
+            migrationScheduler.trigger(true)
+        } catch (_: Exception) {
+            // Triggering background migration is best-effort and never affects foreground UX.
         }
-        return result
     }
 
-    // ---------------------------------------------------------------------------------------------
+    private fun listOutputs(depth: Int): List<Map<String, Any>> {
+        if (!PhoneStorage.isGranted(context)) return emptyList()
+        // Compute visible list first and return immediately; migration advances asynchronously
+        // on a rate-limited single-flight scheduler, never on the list response's critical path.
+        val result = newDownloadMigration().listOutputs(depth)
+        triggerMigrationIfAllowed()
+        return result
+    }
 
     private fun <T> background(result: MethodChannel.Result, work: () -> T) {
         thread(name = "dsh-files", isDaemon = true) {
@@ -342,6 +416,7 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
          *  space: the agent types this path into shell commands. */
         private const val SUBDIR = DownloadOutputs.NEW_SUBDIR
         private const val STORAGE_REQUEST = 0x5d6
+        const val MIGRATION_MIN_INTERVAL_MS = 30_000L
 
         /** [given] unless it is missing or generic, else the platform's guess from [name]'s extension. */
         fun mimeOf(given: String?, name: String): String {
