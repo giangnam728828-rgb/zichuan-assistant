@@ -872,8 +872,62 @@ jobs:
 
     - name: Test build and release helpers
       run: |
+        set -euo pipefail
         python3 -m unittest discover -s tooling -p 'test_release_assets.py'
         python3 -m unittest discover -s tooling -p 'test_build_apk_runtime.py'
+
+        # B1 / ZA-B1-VERIFY-FIX-001: execute both HarmonyOS Node test files on real Linux FS.
+        # Never silently skip: fixture compile/npm/test failures exit non-zero and emit counts.
+        OHOS_FIXTURE_DIR="$RUNNER_TEMP/b1-ohos-fixture"
+        mkdir -p "$OHOS_FIXTURE_DIR/ts" "$OHOS_FIXTURE_DIR/addons"
+        printf '{"name":"b1-ohos-ts","private":true}\n' > "$OHOS_FIXTURE_DIR/ts/package.json"
+        npm install --prefix "$OHOS_FIXTURE_DIR/ts" --registry=https://registry.npmjs.org \
+          --save-exact --no-audit --no-fund typescript@5.9.3
+        export OHOS_TYPESCRIPT_PREFIX="$OHOS_FIXTURE_DIR/ts"
+        export OHOS_USER_FILE_ADDON="$OHOS_FIXTURE_DIR/addons/user-file-access.node"
+        export OHOS_TEST_ZLIB_ADDON="$OHOS_FIXTURE_DIR/addons/zlib.node"
+        NODE_INCLUDE_DIR="$(node -p 'require("path").resolve(process.execPath, "../../include/node")')"
+        if [ ! -f "$NODE_INCLUDE_DIR/node.h" ]; then
+          echo "OHOS fixture error: Node headers missing at $NODE_INCLUDE_DIR (refusing to skip)" >&2
+          exit 1
+        fi
+        g++ -std=c++17 -shared -fPIC -Wall -Wextra -Werror -I "$NODE_INCLUDE_DIR" \
+          runtime/tests/ohos/user-file-access-addon.cc -o "$OHOS_USER_FILE_ADDON"
+        g++ -std=c++17 -shared -fPIC -I "$NODE_INCLUDE_DIR" \
+          tooling/ohos/tests/runtime-zip-zlib.cc -lz -o "$OHOS_TEST_ZLIB_ADDON"
+
+        cat > "$OHOS_FIXTURE_DIR/summarize_tap.py" <<'PY'
+        import re, sys
+        label, script, tap, rc = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+        text = open(tap, encoding='utf-8', errors='replace').read()
+        def num(key):
+            m = re.findall(r'^# ' + key + r' (\d+)\s*$', text, re.M)
+            return int(m[-1]) if m else -1
+        tests, passed, failed = num('tests'), num('pass'), num('fail')
+        print(f'OHOS Node summary [{label}]: file={script} tests={tests} pass={passed} fail={failed} exit_code={rc}', flush=True)
+        ok = (rc == 0 and tests > 0 and passed == tests and failed == 0)
+        sys.exit(0 if ok else 1)
+        PY
+
+        set +e
+        node --test runtime/tests/ohos/files-media-channel.test.mjs > "$OHOS_FIXTURE_DIR/files-media.tap" 2>&1
+        RC1=$?
+        node --test tooling/ohos/tests/runtime-channel.test.mjs > "$OHOS_FIXTURE_DIR/runtime-channel.tap" 2>&1
+        RC2=$?
+        set -e
+        cat "$OHOS_FIXTURE_DIR/files-media.tap"
+        cat "$OHOS_FIXTURE_DIR/runtime-channel.tap"
+        set +e
+        python3 "$OHOS_FIXTURE_DIR/summarize_tap.py" files-media runtime/tests/ohos/files-media-channel.test.mjs "$OHOS_FIXTURE_DIR/files-media.tap" "$RC1"
+        SUM1=$?
+        python3 "$OHOS_FIXTURE_DIR/summarize_tap.py" runtime-channel tooling/ohos/tests/runtime-channel.test.mjs "$OHOS_FIXTURE_DIR/runtime-channel.tap" "$RC2"
+        SUM2=$?
+        set -e
+        echo "B1 OHOS combined exit checks: files-media=RC${RC1}/SUM${SUM1}, runtime-channel=RC${RC2}/SUM${SUM2}"
+        if [ "$SUM1" -ne 0 ] || [ "$SUM2" -ne 0 ] || [ "$RC1" -ne 0 ] || [ "$RC2" -ne 0 ]; then
+          echo "B1 OHOS Node tests FAILED or invalid counts" >&2
+          exit 1
+        fi
 
 
     - name: Free disk space
@@ -1062,6 +1116,7 @@ jobs:
           --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ActiveWorkLedgerTest' \
           --tests 'io.github.ccch1mneyyy.dsh_app.pet.*' \
           --tests 'io.github.ccch1mneyyy.dsh_app.launch.*' \
+          --tests 'io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest' \
           --console=plain
         # BUILD SUCCESSFUL alone proves nothing about coverage: count the
         # cases from the XML the run just wrote and fail on any red.
@@ -1076,7 +1131,16 @@ jobs:
             total += int(root.get('tests', 0))
             failed += int(root.get('failures', 0)) + int(root.get('errors', 0))
         print(f'JVM tests: {total} total, {failed} failed, {len(files)} classes')
-        sys.exit(1 if failed or total == 0 else 0)
+        # B1 migration tests must be present and non-empty in this run's XML report.
+        dm_files = [f for f in files if 'io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest' in f]
+        dm_total = dm_failed = 0
+        for f in dm_files:
+            r = ET.parse(f).getroot()
+            dm_total += int(r.get('tests', 0))
+            dm_failed += int(r.get('failures', 0)) + int(r.get('errors', 0))
+        print(f'DownloadMigrationTest XML summary: tests={dm_total} failed={dm_failed} xml_files={len(dm_files)}')
+        dm_ok = len(dm_files) >= 1 and dm_total > 0 and dm_failed == 0
+        sys.exit(0 if (not failed and total > 0 and dm_ok) else 1)
         PY
 
     - name: Flutter analyze
