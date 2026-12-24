@@ -901,7 +901,7 @@ jobs:
         label, script, tap, rc = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
         text = open(tap, encoding='utf-8', errors='replace').read()
         def num(key):
-            m = re.findall(r'^# ' + key + r' (\d+)\s*$', text, re.M)
+            m = re.findall(r'^(?:#|ℹ)\s*' + key + r'\s+(\d+)\s*$', text, re.M)
             return int(m[-1]) if m else -1
         tests, passed, failed = num('tests'), num('pass'), num('fail')
         print(f'OHOS Node summary [{label}]: file={script} tests={tests} pass={passed} fail={failed} exit_code={rc}', flush=True)
