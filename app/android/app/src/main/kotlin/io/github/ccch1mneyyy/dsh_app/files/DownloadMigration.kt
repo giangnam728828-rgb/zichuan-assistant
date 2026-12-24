@@ -32,8 +32,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - Part files are owned only when recorded in a private pending-part journal
  *   BEFORE the public temporary file is created; unknown `.part` files are kept.
  * - Part data is fsynced (`FileChannel.force(true)`), re-hashed, then published
- *   with a same-directory atomic, non-overwriting move. If atomic non-overwrite
- *   publish is unavailable, we fail closed and keep the source and evidence.
+ *   with a same-directory atomic, non-overwriting POSIX hard link (`link(2)`).
+ *   If that primitive is unavailable, we fail closed (never fall back to a plain
+ *   Files.move) and keep the source and owned `.part` evidence.
+ * - Every path component under `Download/知川助手` is checked for symlinks and
+ *   canonical containment before it is read, written or cleaned.
  * - Ledger writes fsync + atomically replace; NEVER delete the old ledger first.
  */
 internal object DownloadOutputs {
@@ -359,33 +362,50 @@ internal class PendingPartJournal(
 /** Testable seams; defaults are the strict production implementations. */
 
 /**
- * Strictly non-overwriting publish on the same filesystem (same directory):
- * POSIX link(2) via Files.createLink fails atomically with EEXIST when `to`
- * exists (unlike rename(2)/ATOMIC_MOVE which overwrites on Linux!). After linking,
- * only our own temporary directory entry `from` is removed. If hard links are
- * unsupported by the filesystem, falls back to NIO move WITHOUT REPLACE_EXISTING
- * and WITHOUT ATOMIC_MOVE (JDK refuses to replace an existing target).
+ * Strictly non-overwriting, same-directory ATOMIC publish on Android/Linux
+ * target filesystems (ext4, f2fs, and the emulated FUSE view of `/sdcard`):
+ *
+ * - Uses POSIX `link(2)` via `Files.createLink(to, from)` on an already fsynced
+ *   `.part` inode in the same directory. `link(2)` atomically creates `to` only
+ *   when `to` does not exist; when `to` exists the kernel fails atomically with
+ *   EEXIST (`FileAlreadyExistsException`), never truncating, renaming or
+ *   replacing the existing directory entry (unlike `rename(2)` / `ATOMIC_MOVE`).
+ * - Two concurrent publishers racing for the same `to` are serialized by the
+ *   kernel: at most one `link(2)` succeeds and the loser gets EEXIST, so it must
+ *   choose a unique suffix or fail; neither can overwrite the other.
+ * - Only AFTER the link succeeds do we unlink our own temporary directory entry
+ *   `from`; the published inode and its directory entry are untouched.
+ * - When `link(2)` is unsupported or denied (EOPNOTSUPP, EXDEV, EPERM, EACCES,
+ *   or any other I/O / security failure), we throw
+ *   [AtomicPublishUnavailableException] and DO NOT fall back to a plain
+ *   `Files.move()`, `REPLACE_EXISTING`, or copy-then-expose: atomic no-replace
+ *   cannot be proven, so we fail closed and keep the legacy source plus the
+ *   owned `.part` evidence for TTL-aware recovery.
+ *
+ * [createLink] defaults to `Files.createLink` in production; the seam exists so
+ * JVM tests can inject OS-level "hard-link unsupported / operation not
+ * permitted" failures into this exact production helper.
  */
-internal fun publishPartAtomicallyNoReplace(from: File, to: File) {
+internal fun publishPartAtomicallyNoReplace(
+    from: File,
+    to: File,
+    createLink: (java.nio.file.Path, java.nio.file.Path) -> Unit = { target, existing -> Files.createLink(target, existing) },
+) {
     try {
-        Files.createLink(to.toPath(), from.toPath())
-        try {
-            Files.deleteIfExists(from.toPath())
-        } catch (_: Exception) {
-            // Target name is linked; leftover temp link is our own inode and non-destructive.
-        }
-        return
+        createLink(to.toPath(), from.toPath())
     } catch (exists: FileAlreadyExistsException) {
-        throw exists
-    } catch (uoe: UnsupportedOperationException) {
-        // Hard links unsupported by filesystem; fall through to non-overwriting NIO move.
-    } catch (io: IOException) {
-        if (Files.exists(to.toPath(), LinkOption.NOFOLLOW_LINKS)) throw FileAlreadyExistsException(to.path)
-        Files.move(from.toPath(), to.toPath()) // NO ATOMIC_MOVE, NO REPLACE_EXISTING
-        return
+        throw exists // atomic conflict: caller must pick a unique suffix or fail
+    } catch (e: Exception) {
+        throw AtomicPublishUnavailableException(
+            "atomic_no_replace_unavailable:${e.javaClass.simpleName}:${e.message}",
+            e,
+        )
     }
-    if (Files.exists(to.toPath(), LinkOption.NOFOLLOW_LINKS)) throw FileAlreadyExistsException(to.path)
-    Files.move(from.toPath(), to.toPath())
+    try {
+        Files.deleteIfExists(from.toPath())
+    } catch (_: Exception) {
+        // Target name is linked; leftover temp directory entry is our own inode and non-destructive.
+    }
 }
 
 internal data class MigrationHooks(
@@ -437,10 +457,74 @@ internal class DownloadMigration(
     internal fun ownedPartRecordCount(): Int = partJournal.load()?.size ?: -1
 
     /**
+     * Resolve a relative subpath under `newDir` with strict component-by-component
+     * checks (ZA-B1-VERIFY-FIX-002 P2):
+     * - strict segment validation: no absolute path, `..`, `.`, backslash,
+     *   empty segment or control character;
+     * - NO symlink at ANY component, including intermediate directories, even
+     *   when the canonical path would still be inside `newDir`;
+     * - every existing component must be a real directory (or real regular file
+     *   for the leaf when [expectRegularFile]), and the canonical path of EVERY
+     *   component must remain inside `newDir`;
+     * - [allowMissingDirectories] permits not-yet-created directory components
+     *   for nested migration target creation, while still rejecting any symlink,
+     *   non-directory or canonical escape on every existing component.
+     * Returns null on any anomaly so callers fail open.
+     */
+    private fun resolveSafeNewSubpath(
+        rel: String,
+        expectRegularFile: Boolean,
+        allowMissingDirectories: Boolean = false,
+    ): File? {
+        if (!isSafeRelativeSegmentPath(rel)) return null
+        val segments = rel.split('/')
+        val newCanonical = try {
+            newDir.canonicalPath
+        } catch (_: Exception) {
+            return null
+        }
+        if (!isRealDir(newDir)) return null
+        var current = newDir
+        var missingFrom = -1
+        for ((index, segment) in segments.withIndex()) {
+            val child = File(current, segment)
+            val path = child.toPath()
+            val exists = Files.exists(path, LinkOption.NOFOLLOW_LINKS)
+            if (missingFrom >= 0) {
+                // Nothing may exist below a missing ancestor (would indicate an unexpected
+                // race or symlinked path); never follow or adopt it.
+                if (exists) return null
+            } else {
+                if (Files.isSymbolicLink(path)) return null
+                val isLast = index == segments.lastIndex
+                if (expectRegularFile && isLast) {
+                    if (!exists || !isRealFile(child)) return null
+                } else {
+                    if (exists && !isRealDir(child)) return null
+                    if (!exists) {
+                        if (!allowMissingDirectories || expectRegularFile) return null
+                        missingFrom = index
+                    }
+                }
+            }
+            val canonical = try {
+                child.canonicalPath
+            } catch (_: Exception) {
+                return null
+            }
+            if (canonical != newCanonical && !canonical.startsWith(newCanonical + File.separator)) return null
+            current = child
+        }
+        return current
+    }
+
+    /**
      * Deletes ONLY public temporary files proven to be owned by this migrator via
      * the private pending-part journal, past TTL, non-symlink regular files inside
-     * newDir. Files with matching name prefix but no ownership record are NEVER
-     * deleted; corrupt ownership journal -> nothing is deleted.
+     * newDir — including nested target directories located from the ownership
+     * record's `targetRelPath` parent (ZA-B1-VERIFY-FIX-002 P2).
+     * Files with matching name prefix but no ownership record are NEVER deleted;
+     * corrupt ownership journal -> nothing is deleted.
      */
     fun cleanupStalePartFiles(ttlMs: Long = DownloadOutputs.PART_TTL_MS) {
         if (!isRealDir(newDir)) return
@@ -448,14 +532,13 @@ internal class DownloadMigration(
         val cutoff = nowMillis() - ttlMs
         val kept = ArrayList<PendingPartRecord>()
         var changed = false
-        val newDirCanonical = try {
-            newDir.canonicalPath
-        } catch (_: IOException) {
-            return
-        }
+        val expectedPrefix = "$downloadsRoot/${DownloadOutputs.NEW_SUBDIR}/"
         for (record in records) {
+            // 4.2.2: re-validate targetRelPath strictly before deriving its parent directory.
             if (!PendingPartRecord.isValid(record, downloadsRoot, DownloadOutputs.NEW_SUBDIR) ||
-                !PART_NAME_REGEX.matches(record.partName)
+                !PART_NAME_REGEX.matches(record.partName) ||
+                !record.targetRelPath.startsWith(expectedPrefix) ||
+                !isSafeRelativeSegmentPath(record.targetRelPath.removePrefix(expectedPrefix))
             ) {
                 kept.add(record)
                 continue
@@ -464,8 +547,20 @@ internal class DownloadMigration(
                 kept.add(record) // younger than TTL: keep
                 continue
             }
-            val part = File(newDir, record.partName)
             try {
+                // 4.2.1 + 4.2.3: locate ownership .part in its target parent directory,
+                // checking every component for symlinks, non-directories and canonical escape.
+                val relFile = record.targetRelPath.removePrefix(expectedPrefix)
+                val parentRel = File(relFile).parent?.replace(File.separatorChar, '/')?.takeIf { it.isNotEmpty() }
+                val targetParentDir = if (parentRel == null) {
+                    newDir
+                } else {
+                    resolveSafeNewSubpath(parentRel, expectRegularFile = false) ?: run {
+                        kept.add(record) // never follow or delete through a symlink / unsafe component
+                        continue
+                    }
+                }
+                val part = File(targetParentDir, record.partName)
                 if (!part.exists() && !Files.isSymbolicLink(part.toPath())) {
                     // No leftover public file; ownership record can be retired.
                     changed = true
@@ -480,14 +575,15 @@ internal class DownloadMigration(
                     continue
                 }
                 val parentCanonical = part.canonicalFile.parentFile?.canonicalPath
-                if (parentCanonical == null || parentCanonical != newDirCanonical) {
+                val expectedParentCanonical = targetParentDir.canonicalPath
+                if (parentCanonical == null || parentCanonical != expectedParentCanonical) {
                     kept.add(record)
                     continue
                 }
                 Files.deleteIfExists(part.toPath())
                 if (!part.exists()) changed = true else kept.add(record)
             } catch (_: Exception) {
-                kept.add(record)
+                kept.add(record) // 4.2.6: cleanup failure retains the ownership record for retry
             }
         }
         if (changed) partJournal.save(kept)
@@ -577,20 +673,15 @@ internal class DownloadMigration(
         }
     }
 
-    /** Resolve ledger targetPath safely inside newDir (no traversal, no symlink escape). */
+    /**
+     * Resolve ledger targetPath safely inside newDir: rejects traversal, canonical
+     * escape, and ANY symlink component on the path (including intermediate
+     * directories that would still canonicalize inside newDir).
+     */
     private fun resolveVerifiedTarget(targetPath: String): File? {
         val prefix = "$downloadsRoot/${DownloadOutputs.NEW_SUBDIR}/"
         if (!targetPath.startsWith(prefix)) return null
-        val rel = targetPath.removePrefix(prefix)
-        if (!isSafeRelativeSegmentPath(rel)) return null
-        val target = File(newDir, rel)
-        val newCanonical = newDir.canonicalPath
-        val targetCanonical = target.canonicalPath
-        if (targetCanonical != newCanonical && !targetCanonical.startsWith(newCanonical + File.separator)) return null
-        if (target.parentFile == null || !target.parentFile!!.isDirectory) return null
-        // Reject any symlink component inside target path.
-        if (!isRealFile(target)) return null
-        return target
+        return resolveSafeNewSubpath(targetPath.removePrefix(prefix), expectRegularFile = true)
     }
 
     private enum class MigrateOutcome { COPIED, SAME, FAILED, NO_SPACE, NO_PERMISSION }
@@ -645,18 +736,17 @@ internal class DownloadMigration(
 
         val targetDir: File = try {
             val relParent = File(rel).parent?.replace(File.separatorChar, '/')?.takeIf { it.isNotEmpty() }
-            if (relParent != null && !isSafeRelativeSegmentPath(relParent)) {
-                recordAndSave("failed", null, "unsafe_rel_parent")
-                return Pair(MigrateOutcome.FAILED, true)
+            if (relParent == null) {
+                newDir
+            } else {
+                // Component-by-component check: reject any symlink parent even if
+                // canonicalPath stays inside newDir; allow the final leaf dir to be created.
+                resolveSafeNewSubpath(relParent, expectRegularFile = false, allowMissingDirectories = true)
+                    ?: run {
+                        recordAndSave("failed", null, "unsafe_target_parent")
+                        return Pair(MigrateOutcome.FAILED, true)
+                    }
             }
-            val dir = if (relParent != null) File(newDir, relParent) else newDir
-            val newCanonical = newDir.canonicalPath
-            val dirCanonical = dir.canonicalPath
-            if (dirCanonical != newCanonical && !dirCanonical.startsWith(newCanonical + File.separator)) {
-                recordAndSave("failed", null, "outside_output_root")
-                return Pair(MigrateOutcome.FAILED, true)
-            }
-            dir
         } catch (_: Exception) {
             recordAndSave("failed", null, "target_dir_check_failed")
             return Pair(MigrateOutcome.FAILED, true)

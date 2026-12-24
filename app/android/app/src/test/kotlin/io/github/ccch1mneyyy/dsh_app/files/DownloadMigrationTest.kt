@@ -6,9 +6,14 @@ import org.junit.Test
 import java.io.File
 import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 private fun fileSha256(file: File): String {
     val bytes = file.readBytes()
@@ -761,7 +766,9 @@ class DownloadMigrationTest {
         }
         // For after_part_reserved_before_create the public temp may not exist yet; do a during_copy crash to guarantee a real .part exists.
         f.hooks = MigrationHooks()
-        val ownedPart = out.listFiles()!!.first { it.name.startsWith(DownloadOutputs.PART_PREFIX) && it.name.endsWith(DownloadOutputs.PART_SUFFIX) }
+        val ownedName = JSONObject(f.partsFile.readText()).getJSONArray("parts").getJSONObject(0).getString("partName")
+        val ownedPart = File(out, ownedName)
+        assertTrue("crash must leave a real owned part file", ownedPart.isFile)
         ownedPart.setLastModified(f.now - DownloadOutputs.PART_TTL_MS - 10_000)
         f.now += DownloadOutputs.PART_TTL_MS + 30_000L
 
@@ -1116,5 +1123,264 @@ class DownloadMigrationTest {
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // ZA-B1-VERIFY-FIX-002: P1 fail-closed atomic publish, P2 nested .part
+    // ownership cleanup, P2 symlink component rejection
+    // -------------------------------------------------------------------------
+
+    @Test fun defaultPublishHelperFailsClosedOnUnsupportedAndDeniedHardLink() {
+        // Direct production helper checks: no non-atomic Files.move fallback.
+        withFixture { f ->
+            val from = File(f.root, "part-direct.bin").apply { writeText("PART-DATA") }
+            val to = File(f.root, "final-direct.bin")
+            val unsupported: (java.nio.file.Path, java.nio.file.Path) -> Unit = { _, _ ->
+                throw UnsupportedOperationException("hard links not supported by filesystem")
+            }
+            val denied: (java.nio.file.Path, java.nio.file.Path) -> Unit = { _, _ ->
+                throw FileSystemException("operation not permitted", null, "EPERM")
+            }
+            for (inject in listOf(unsupported, denied)) {
+                val result = runCatching { publishPartAtomicallyNoReplace(from, to, createLink = inject) }
+                assertTrue("expected AtomicPublishUnavailableException", result.exceptionOrNull() is AtomicPublishUnavailableException)
+                assertFalse("no formal target may be created via non-atomic fallback", to.exists())
+                assertEquals("PART-DATA", from.readText())
+            }
+        }
+        // Full migration through the exact production helper with OS-level link failure injected.
+        for ((label, failure) in listOf(
+            "unsupported" to UnsupportedOperationException("EOPNOTSUPP"),
+            "denied" to FileSystemException("operation not permitted", null, "EPERM"),
+        )) {
+            withFixture { f ->
+                val go = f.root.download("DSH-Go")
+                val src = go.write("atomic.txt", "source-data", 10)
+                val sourceHash = fileSha256(src)
+                val outDir = f.root.download(DownloadOutputs.NEW_SUBDIR)
+                f.hooks = MigrationHooks(publishAtomicNoReplace = { from, to ->
+                    publishPartAtomicallyNoReplace(from, to, createLink = { _, _ -> throw failure })
+                })
+                val batch = f.migration().runBatch()
+                assertEquals("[$label] copied must be 0", 0, batch.copied)
+                assertEquals("[$label] failed must be 1", 1, batch.failed)
+                src.assertUnchanged("source-data", 10)
+                assertEquals(sourceHash, fileSha256(src))
+                assertEquals(
+                    "[$label] no formal target",
+                    emptyList<String>(),
+                    outDir.listFiles()!!.filter { !it.name.startsWith(".") }.map { it.name },
+                )
+                assertEquals("[$label] ledger must not mark copied", "failed", DownloadLedger(f.ledger).load()["Download/DSH-Go/atomic.txt"]?.migrationStatus)
+                assertTrue("[$label] source must remain discoverable", f.migration().listOutputs(3).any { (it["path"] as String) == "/sdcard/Download/DSH-Go/atomic.txt" })
+                val ownedParts = outDir.listFiles()!!.filter { it.name.startsWith(DownloadOutputs.PART_PREFIX) && it.name.endsWith(DownloadOutputs.PART_SUFFIX) }
+                assertEquals("[$label] owned part evidence must be retained", 1, ownedParts.size)
+                assertEquals("[$label] ownership record retained", 1, f.migration().ownedPartRecordCount())
+            }
+        }
+    }
+
+    @Test fun defaultPublishHelperRejectsExistingTargetWithoutOverwrite() = withFixture { f ->
+        val target = File(f.root, "occupied.txt").apply { writeText("USER-DATA"); setLastModified(77L) }
+        val part = File(f.root, "part.bin").apply { writeText("MIGRATING") }
+        val result = runCatching { publishPartAtomicallyNoReplace(part, target) }
+        assertTrue(result.exceptionOrNull() is FileAlreadyExistsException)
+        target.assertUnchanged("USER-DATA", 77L)
+        assertEquals("MIGRATING", part.readText())
+    }
+
+    @Test fun concurrentMigrationInstancesNeverOverwriteEachOtherOnSameTargetName() = withFixture { f ->
+        val go = f.root.download("DSH-Go")
+        val dsh = f.root.download("DSH")
+        val srcGo = go.write("shared.txt", "FROM-GO", 10)
+        val srcDsh = dsh.write("shared.txt", "FROM-DSH", 11)
+        val goHash = fileSha256(srcGo)
+        val dshHash = fileSha256(srcDsh)
+        val bothReady = CountDownLatch(1)
+        val errors = AtomicReference<Throwable?>(null)
+        val results = java.util.Collections.synchronizedList(ArrayList<MigrationBatch>())
+        fun migrationFor(ledgerName: String) = DownloadMigration(
+            root = f.root,
+            ledgerFile = File(f.privateDir, ledgerName),
+            nowMillis = { f.now },
+            hooks = MigrationHooks(onStage = { stage, _ ->
+                if (stage == "after_ready_before_publish") {
+                    try {
+                        bothReady.countDown()
+                        bothReady.await(5, TimeUnit.SECONDS)
+                    } catch (_: Exception) {
+                        // Avoid hanging a test on a slow scheduler.
+                    }
+                }
+            }),
+            pendingPartsFile = File(f.privateDir, "$ledgerName.parts.json"),
+        )
+        val t1 = Thread { try { results.add(migrationFor("go.json").runBatch()) } catch (e: Throwable) { errors.compareAndSet(null, e) } }
+        val t2 = Thread { try { results.add(migrationFor("dsh.json").runBatch()) } catch (e: Throwable) { errors.compareAndSet(null, e) } }
+        t1.start()
+        t2.start()
+        t1.join(20_000)
+        t2.join(20_000)
+        assertFalse("threads must finish", t1.isAlive || t2.isAlive)
+        assertNull("no thread may throw", errors.get())
+        assertEquals(2, results.size)
+        assertEquals("no publish may fail", 0, results.sumOf { it.failed })
+        val copiedCount = results.sumOf { it.copied }
+        assertTrue("at least one publisher must win the original name and one must take a suffix", copiedCount >= 2)
+        val out = f.root.download(DownloadOutputs.NEW_SUBDIR)
+        val published = out.listFiles()!!.filter { !it.name.startsWith(".") }
+        assertEquals("every successful publish must leave its own distinct file (no overwrite)", copiedCount, published.size)
+        assertTrue("at most one publisher may occupy the original name", published.count { it.name == "shared.txt" } == 1)
+        assertTrue("a racing publisher must fall back to a unique suffix", published.any { it.name.startsWith("shared (") })
+        assertEquals("both distinct source contents must survive", setOf("FROM-GO", "FROM-DSH"), published.map { it.readText() }.toSet())
+        srcGo.assertUnchanged("FROM-GO", 10)
+        srcDsh.assertUnchanged("FROM-DSH", 11)
+        assertEquals(goHash, fileSha256(srcGo))
+        assertEquals(dshHash, fileSha256(srcDsh))
+        // Fail-open read (no ledger) proves all published files and both legacy sources stay discoverable.
+        val allPaths = DownloadMigration(
+            root = f.root,
+            ledgerFile = File(f.privateDir, "missing-ledger.json"),
+            nowMillis = { f.now },
+        ).listOutputs(3).map { it["path"] as String }
+        assertEquals(published.size + 2, allPaths.size)
+    }
+
+    @Test fun nestedOwnedPartCrashAndTtlCleanupRemovesOwnedOnly() = withFixture { f ->
+        val go = f.root.download("DSH-Go")
+        go.write("nested/deep/report.txt", "nested-payload", 20)
+        f.hooks = MigrationHooks(onStage = { stage, _ ->
+            if (stage == "during_copy") throw SimulatedMigrationCrashException(stage)
+        })
+        try {
+            f.migration().runBatch()
+            fail("expected crash")
+        } catch (_: SimulatedMigrationCrashException) {
+        }
+        f.hooks = MigrationHooks()
+        val nestedOut = File(f.root, "Download/${DownloadOutputs.NEW_SUBDIR}/nested/deep")
+        val record = JSONObject(f.partsFile.readText()).getJSONArray("parts").getJSONObject(0)
+        assertEquals("Download/${DownloadOutputs.NEW_SUBDIR}/nested/deep/report.txt", record.getString("targetRelPath"))
+        val ownedPart = File(nestedOut, record.getString("partName"))
+        assertTrue("part must be created in nested target dir", ownedPart.isFile)
+        val unowned = File(nestedOut, "${DownloadOutputs.PART_PREFIX}abandoned${DownloadOutputs.PART_SUFFIX}").apply {
+            writeText("unowned")
+            setLastModified(f.now - DownloadOutputs.PART_TTL_MS - 10_000)
+        }
+        ownedPart.setLastModified(f.now - DownloadOutputs.PART_TTL_MS - 10_000)
+        f.now += DownloadOutputs.PART_TTL_MS + 30_000L
+
+        f.migration().cleanupStalePartFiles()
+        assertFalse("owned nested part must be cleaned via its ownership record", ownedPart.exists())
+        assertTrue("unowned nested part must be preserved", unowned.exists())
+        assertEquals(0, f.migration().ownedPartRecordCount())
+
+        // Corrupt ownership journal -> nested .part must be preserved.
+        val nestedPart = File(nestedOut, "${DownloadOutputs.PART_PREFIX}00000000-2222-2222-2222-222222222222.part").apply {
+            writeText("nested-leftover")
+            setLastModified(1L)
+        }
+        f.partsFile.writeText("{corrupt")
+        f.migration().cleanupStalePartFiles(ttlMs = 0)
+        assertTrue(nestedPart.exists())
+        assertTrue(unowned.exists())
+    }
+
+    @Test fun nestedCleanupNeverFollowsSymlinkComponentsInsideOrOutsideNewRoot() = withFixture { f ->
+        val out = f.root.download(DownloadOutputs.NEW_SUBDIR)
+        val insideReal = File(out, "inside-real").apply { mkdirs() }
+        val outsideReal = File(f.base, "outside-real").apply { mkdirs() }
+        val partName1 = "${DownloadOutputs.PART_PREFIX}11111111-1111-1111-1111-111111111111${DownloadOutputs.PART_SUFFIX}"
+        val partName2 = "${DownloadOutputs.PART_PREFIX}22222222-2222-2222-2222-222222222222${DownloadOutputs.PART_SUFFIX}"
+        val insideLinkTarget = File(insideReal, partName1).apply { writeText("INSIDE-TARGET"); setLastModified(1L) }
+        val outsideLinkTarget = File(outsideReal, partName2).apply { writeText("OUTSIDE-TARGET"); setLastModified(1L) }
+        val fakeNested = File(out, "nested")
+        Files.createSymbolicLink(fakeNested.toPath(), insideReal.toPath())
+        val records = listOf(
+            PendingPartRecord(partName1, "11111111-1111-1111-1111-111111111111", "Download/${DownloadOutputs.NEW_SUBDIR}/nested/deep/report.txt", 1L, "writing"),
+            PendingPartRecord(partName2, "22222222-2222-2222-2222-222222222222", "Download/${DownloadOutputs.NEW_SUBDIR}/nested/deep/report2.txt", 1L, "writing"),
+        )
+        assertTrue(PendingPartJournal(f.partsFile).save(records))
+        f.migration().cleanupStalePartFiles(ttlMs = 0)
+        assertTrue("symlink to directory inside new root must not be followed", Files.isSymbolicLink(fakeNested.toPath()))
+        assertTrue("target behind inside symlink must not be deleted", insideLinkTarget.exists())
+        assertTrue("target behind outside symlink must not be deleted", outsideLinkTarget.exists())
+        assertEquals("ownership records must be retained on failed cleanup", 2, f.migration().ownedPartRecordCount())
+
+        Files.delete(fakeNested.toPath())
+        Files.createSymbolicLink(fakeNested.toPath(), outsideReal.toPath())
+        f.migration().cleanupStalePartFiles(ttlMs = 0)
+        assertTrue(Files.isSymbolicLink(fakeNested.toPath()))
+        assertTrue(insideLinkTarget.exists())
+        assertTrue(outsideLinkTarget.exists())
+        assertEquals(2, f.migration().ownedPartRecordCount())
+    }
+
+    @Test fun resolveVerifiedTargetRejectsEverySymlinkComponentAndAllowsRealNestedTarget() = withFixture { f ->
+        val go = f.root.download("DSH-Go")
+        val src = go.write("nested/a.txt", "nested-content", 10)
+        val out = f.root.download(DownloadOutputs.NEW_SUBDIR)
+        assertEquals(1, f.migration().runBatch().copied)
+        val nested = File(out, "nested")
+        assertEquals("nested-content", File(nested, "a.txt").readText())
+        // Valid nested real directories still deduplicate cleanly.
+        assertEquals(
+            listOf("/sdcard/Download/${DownloadOutputs.NEW_SUBDIR}/nested/a.txt"),
+            f.migration().listOutputs(3).map { it["path"] as String },
+        )
+        assertEquals(0, f.migration().runBatch().copied)
+
+        // 1) Intermediate directory symlink pointing INSIDE newDir must be rejected (fail-open).
+        val insideReal = File(out, "inside-real").apply { mkdirs() }
+        val insideCopy = File(insideReal, "a.txt").apply { writeText("nested-content") }
+        val srcHash = fileSha256(src)
+        assertTrue(File(nested, "a.txt").delete())
+        Files.delete(nested.toPath())
+        Files.createSymbolicLink(nested.toPath(), insideReal.toPath())
+        assertTrue(
+            "intermediate symlink inside new root must fail open",
+            f.migration().listOutputs(3).any { (it["path"] as String) == "/sdcard/Download/DSH-Go/nested/a.txt" },
+        )
+        assertEquals("nested-content", insideCopy.readText())
+
+        // 2) Intermediate directory symlink pointing OUTSIDE Download root must be rejected.
+        val outsideReal = File(f.base, "outside-real").apply { mkdirs() }
+        val outsideCopy = File(outsideReal, "a.txt").apply { writeText("nested-content") }
+        Files.delete(nested.toPath())
+        Files.createSymbolicLink(nested.toPath(), outsideReal.toPath())
+        assertTrue(
+            "intermediate symlink outside new root must fail open",
+            f.migration().listOutputs(3).any { (it["path"] as String) == "/sdcard/Download/DSH-Go/nested/a.txt" },
+        )
+        assertEquals("nested-content", outsideCopy.readText())
+
+        // 3) Final target file itself is a symlink -> fail open, legacy visible.
+        Files.delete(nested.toPath())
+        assertTrue(nested.mkdirs())
+        val symlinkTarget = File(f.base, "symlink-dest.txt").apply { writeText("PRECIOUS") }
+        Files.createSymbolicLink(File(nested, "a.txt").toPath(), symlinkTarget.toPath())
+        val entry = MigrationEntry(
+            sourcePath = "Download/DSH-Go/nested/a.txt",
+            targetPath = "Download/${DownloadOutputs.NEW_SUBDIR}/nested/a.txt",
+            sourceSize = src.length(), sourceMtime = 10,
+            targetSize = src.length(), targetMtime = 10,
+            sha256 = srcHash, migrationStatus = "copied", updatedAt = f.now,
+        )
+        assertTrue(DownloadLedger(f.ledger).save(mapOf(entry.sourcePath to entry)))
+        assertTrue(
+            "symlink leaf must fail open",
+            f.migration().listOutputs(3).any { (it["path"] as String) == "/sdcard/Download/DSH-Go/nested/a.txt" },
+        )
+        assertEquals("PRECIOUS", symlinkTarget.readText())
+
+        // 4) Migration itself must not follow a symlinked intermediate directory.
+        Files.delete(File(nested, "a.txt").toPath())
+        Files.delete(nested.toPath())
+        Files.createSymbolicLink(nested.toPath(), insideReal.toPath())
+        go.write("nested/new.txt", "should-not-follow", 30)
+        val batch = f.migration().runBatch()
+        assertTrue("symlinked target parent must be rejected", batch.copied == 0 && batch.failed >= 1)
+        assertFalse("no file written through symlinked parent", File(insideReal, "new.txt").exists())
+        assertEquals("should-not-follow", File(go, "nested/new.txt").readText())
     }
 }
