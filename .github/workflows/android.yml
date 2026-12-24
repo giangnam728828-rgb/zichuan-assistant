@@ -107,6 +107,766 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Verify build checkout HEAD matches github.sha
+      shell: bash
+      env:
+        EXPECTED_GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        actual="$(git rev-parse HEAD)"
+        expected="$EXPECTED_GITHUB_SHA"
+        echo "github.sha=$expected checkout HEAD=$actual"
+        if [[ ! "$expected" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::github.sha is not a full 40-char lowercase hex: $expected" >&2
+          exit 1
+        fi
+        if [[ ! "$actual" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::git rev-parse HEAD is not a full 40-char lowercase hex: $actual" >&2
+          exit 1
+        fi
+        if [ "$actual" != "$expected" ]; then
+          echo "::error::checkout HEAD ($actual) != github.sha ($expected); refusing to continue" >&2
+          exit 1
+        fi
+
+    - name: Prepare tag commit guard script (embedded, read-only tag API)
+      shell: bash
+      run: |
+        set -euo pipefail
+        cat > "$RUNNER_TEMP/tag_commit_guard.py" <<'PY'
+        #!/usr/bin/env python3
+        """ZA-CI06-FIX-002 fail-closed Tag commit identity guard (embedded inline in android.yml).
+
+        Modes:
+          --verify-tag   Read-only GitHub API verification that refs/tags/<tag> peels to
+                         github.sha. Uses HTTP GET only. Never creates, moves, deletes or
+                         rewrites any tag, release or asset. HTTP 401/403/404/422/other
+                         non-2xx, transport timeout/errors, 5xx and malformed JSON all fail
+                         closed with non-zero exit and are never retried blindly.
+          --self-test    Pure simulation self-test of this guard and of the embedded
+                         checkout verification bash blocks. NO network calls, NO real
+                         Tag/Release write; all results are marked SIMULATION ONLY.
+        """
+
+        import argparse
+        import http.client
+        import json
+        import os
+        import re
+        import socket
+        import subprocess
+        import sys
+        import tempfile
+        import textwrap
+        import urllib.error
+        import urllib.parse
+        import urllib.request
+        from pathlib import Path
+
+        MAX_TAG_DEPTH = 12
+        HTTP_TIMEOUT_SECONDS = 10
+        HEX40 = re.compile(r"^[0-9a-f]{40}$")
+        REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+        class GateError(Exception):
+            pass
+
+
+        class TransportFailure(Exception):
+            pass
+
+
+        class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+                if new_req is None:
+                    return None
+                old_host = urllib.parse.urlsplit(req.full_url).hostname
+                new_host = urllib.parse.urlsplit(newurl).hostname
+                if old_host != new_host:
+                    new_req.remove_header("Authorization")
+                return new_req
+
+
+        _SAFE_OPENER = urllib.request.build_opener(_SafeRedirectHandler())
+
+
+        def decode_api_response(path, status, raw_text):
+            """Map an HTTP response to a JSON dict or raise GateError (fail closed)."""
+            if status in (401, 403, 404, 422):
+                label = "tag ref does not exist (404)" if status == 404 else ("permission/auth denied (%d)" % status)
+                raise GateError(
+                    "GitHub API GET %s HTTP %d: %s; failing closed (not retried, not treated as skippable)"
+                    % (path, status, label)
+                )
+            if not isinstance(status, int) or not (200 <= status < 300):
+                raise GateError("GitHub API GET %s unexpected HTTP %s; failing closed (no retry)" % (path, status))
+            try:
+                doc = json.loads(raw_text)
+            except (ValueError, TypeError):
+                raise GateError("GitHub API GET %s returned invalid JSON; failing closed" % path) from None
+            if not isinstance(doc, dict):
+                raise GateError("GitHub API GET %s returned non-object JSON; failing closed" % path)
+            return doc
+
+
+        class ReadOnlyGitHubClient:
+            """Strictly GET-only GitHub REST client for tag ref peeling."""
+
+            def __init__(self, api_base, repo, token, timeout=HTTP_TIMEOUT_SECONDS):
+                if not api_base or not api_base.startswith("https://"):
+                    raise GateError("GUARD_API_URL must be an https:// URL")
+                if not repo or not REPO_RE.match(repo):
+                    raise GateError("invalid repository (expected owner/name): %r" % (repo,))
+                if not token:
+                    raise GateError("GITHUB_TOKEN is empty; refusing unauthenticated tag verification")
+                self.api_base = api_base.rstrip("/")
+                self.repo = repo
+                self.token = token
+                self.timeout = timeout
+                self.requests_log = []
+
+            def _transport_get(self, path):
+                url = self.api_base + path
+                headers = {
+                    "Accept": "application/vnd.github+json",
+                    "Authorization": "Bearer " + self.token,
+                    "X-GitHub-Api-Version": "2022-11-28",
+                    "User-Agent": "zichuan-ci06-tag-commit-guard",
+                }
+                req = urllib.request.Request(url, data=None, headers=headers, method="GET")
+                try:
+                    with _SAFE_OPENER.open(req, timeout=self.timeout) as resp:
+                        status = resp.getcode()
+                        raw = resp.read(2 * 1024 * 1024).decode("utf-8", "replace")
+                    return status, raw
+                except urllib.error.HTTPError as e:
+                    raw = e.read(8192).decode("utf-8", "replace") if e.fp else ""
+                    e.close()
+                    return e.code, raw
+                except (TimeoutError, socket.timeout) as e:
+                    raise TransportFailure("timeout: %s" % type(e).__name__) from None
+                except (ConnectionError, http.client.HTTPException, urllib.error.URLError, OSError) as e:
+                    raise TransportFailure(type(e).__name__) from None
+
+            def api_get(self, path):
+                if not isinstance(path, str) or not path.startswith("/repos/"):
+                    raise GateError("refusing unexpected API path: %r" % (path,))
+                self.requests_log.append(("GET", path))
+                try:
+                    status, raw = self._transport_get(path)
+                except GateError:
+                    raise
+                except Exception as e:  # any transport failure (timeout, DNS, reset, TLS) fails closed
+                    raise GateError(
+                        "GitHub API GET %s transport timeout/error (%s); failing closed without retry"
+                        % (path, type(e).__name__)
+                    ) from None
+                try:
+                    return decode_api_response(path, status, raw)
+                except GateError as e:
+                    msg = str(e).replace(self.token, "***")
+                    raise GateError(msg) from None
+
+
+        def _require_hex40(value, label):
+            if not isinstance(value, str) or not HEX40.match(value):
+                raise GateError("%s is not a full 40-char lowercase hex SHA: %r" % (label, value))
+            return value
+
+
+        def peel_ref_object(ref_object, fetch_tag_json, max_depth=MAX_TAG_DEPTH):
+            """Resolve ref `object` dict to final commit SHA (lightweight or nested annotated tag).
+
+            - max_depth bounds the number of annotated tag objects followed (default 12).
+            - Detects cycles on annotated tag object SHAs.
+            - Rejects blob/tree/any non-commit, non-tag object type and malformed SHAs.
+            """
+            if not isinstance(max_depth, int) or max_depth < 1:
+                raise GateError("invalid max_depth")
+            obj = ref_object
+            if not isinstance(obj, dict):
+                raise GateError("tag ref response missing object dict")
+            seen = set()
+            followed_tags = 0
+            while True:
+                kind = obj.get("type")
+                sha = obj.get("sha")
+                if not isinstance(kind, str) or not isinstance(sha, str) or not HEX40.match(sha):
+                    raise GateError("tag object has malformed type or non-lowercase-hex sha: type=%r" % (kind,))
+                if kind == "commit":
+                    return sha
+                if kind != "tag":
+                    raise GateError("tag resolves to unsupported object type %r (only commit/tag allowed)" % kind)
+                if sha in seen:
+                    raise GateError("annotated tag cycle detected at tag object %s" % sha)
+                seen.add(sha)
+                followed_tags += 1
+                if followed_tags > max_depth:
+                    raise GateError(
+                        "annotated tag chain exceeds max depth %d (refusing to continue peeling)" % max_depth
+                    )
+                tag_doc = fetch_tag_json(sha)
+                if not isinstance(tag_doc, dict) or not isinstance(tag_doc.get("object"), dict):
+                    raise GateError("annotated tag API response %s missing object dict" % sha)
+                obj = tag_doc["object"]
+
+
+        def resolve_remote_tag_commit(client, tag_name, expected_sha):
+            """Read-only peel of refs/tags/{tag_name}; must equal expected_sha."""
+            _require_hex40(expected_sha, "github.sha")
+            if (
+                not isinstance(tag_name, str)
+                or not tag_name
+                or tag_name.startswith("/")
+                or tag_name.endswith("/")
+                or re.search(r"[\s\x00-\x1f\x7f]", tag_name)
+                or ".." in tag_name
+            ):
+                raise GateError("invalid tag name: %r" % (tag_name,))
+            repo = client.repo
+            ref_path = "/repos/%s/git/ref/tags/%s" % (repo, urllib.parse.quote(tag_name, safe="/"))
+            ref_doc = client.api_get(ref_path)
+            expected_ref = "refs/tags/" + tag_name
+            if ref_doc.get("ref") != expected_ref:
+                raise GateError("tag ref field mismatch: expected %r got %r" % (expected_ref, ref_doc.get("ref")))
+            fetch_tag = lambda sha: client.api_get(
+                "/repos/%s/git/tags/%s" % (repo, urllib.parse.quote(sha, safe=""))
+            )
+            commit_sha = peel_ref_object(ref_doc["object"], fetch_tag)
+            _require_hex40(commit_sha, "peeled tag commit SHA")
+            if commit_sha != expected_sha:
+                raise GateError(
+                    "tag %s final commit %s != github.sha %s; refusing to use mismatched artifacts"
+                    % (tag_name, commit_sha, expected_sha)
+                )
+            return commit_sha
+
+
+        def verify_remote_tag(client, tag_name, expected_sha, phase):
+            commit = resolve_remote_tag_commit(client, tag_name, expected_sha)
+            get_count = len(client.requests_log)
+            print(
+                "[TAG COMMIT GUARD OK] phase=%s tag=%s peeled commit=%s == github.sha (read-only GET count=%d; tag/release untouched)"
+                % (phase, tag_name, commit, get_count),
+                flush=True,
+            )
+            return commit
+
+
+        # ------------------------- SIMULATION SELF-TEST ONLY -------------------------
+
+
+        def _job_blocks(wf_text):
+            matches = list(re.finditer(r"(?m)^  ([A-Za-z0-9_-]+):\n", wf_text))
+            blocks = {}
+            for i, m in enumerate(matches):
+                end = matches[i + 1].start() if i + 1 < len(matches) else len(wf_text)
+                blocks[m.group(1)] = wf_text[m.start():end]
+            return blocks
+
+
+        def _step_blocks(job_text):
+            steps_start = job_text.find("    steps:\n")
+            if steps_start < 0:
+                return []
+            body = job_text[steps_start + len("    steps:\n"):]
+            lines = body.splitlines(True)
+            blocks = []
+            cur = None
+            for line in lines:
+                if line.startswith("    - "):
+                    if cur is not None:
+                        blocks.append("".join(cur))
+                    cur = [line]
+                elif cur is not None:
+                    cur.append(line)
+                elif line.strip():
+                    break
+            if cur is not None:
+                blocks.append("".join(cur))
+            return blocks
+
+
+        def _step_name(block):
+            m = re.search(r"(?m)^    - name: (.*)$", block)
+            if m:
+                return m.group(1).strip()
+            m = re.search(r"(?m)^    - uses: (.*)$", block)
+            return "uses:" + (m.group(1).strip() if m else "?")
+
+
+        def _run_script_of_step(block):
+            m = re.search(r"(?m)^      run:[^\n]*\|\n", block)
+            if not m:
+                raise AssertionError("step has no block `run: |`: " + _step_name(block))
+            tail = block[m.end():].splitlines(True)
+            content = []
+            for line in tail:
+                if line.strip() and not line.startswith("        "):
+                    break
+                content.append(line[8:] if line.startswith("        ") else "")
+            return "".join(content).rstrip("\n") + "\n"
+
+
+        class _FakeReadOnlyClient(ReadOnlyGitHubClient):
+            _instances = []
+
+            def __init__(self, routes):
+                self.api_base = "https://api.github.invalid"
+                self.repo = "owner/repo"
+                self.token = "simulation-token-not-a-real-secret"
+                self.timeout = 10
+                self.routes = routes
+                self.requests_log = []
+                self.transport_calls = []
+                _FakeReadOnlyClient._instances.append(self)
+
+            def _transport_get(self, path):
+                self.transport_calls.append(("GET", path))
+                if path not in self.routes:
+                    return (404, json.dumps({"message": "Not Found"}))
+                spec = self.routes[path]
+                if callable(spec):
+                    spec = spec()
+                if isinstance(spec, BaseException):
+                    raise spec
+                return spec
+
+
+        def _ref_doc(ref_name, kind, sha):
+            return {"ref": ref_name, "object": {"type": kind, "sha": sha, "url": "https://example.invalid/o"}}
+
+
+        def _tag_doc(tag_name, kind, sha):
+            return {"tag": tag_name, "object": {"type": kind, "sha": sha, "url": "https://example.invalid/o"}}
+
+
+        def _json_ok(obj):
+            return (200, json.dumps(obj))
+
+
+        def run_self_test(workflow_path):
+            sha_a = "1" * 40
+            sha_b = "2" * 40
+            tag_sha1 = "a" * 40
+            tag_sha2 = "b" * 40
+            results = []
+
+            def record(num, title):
+                results.append((num, title))
+                print("PASS [SIMULATION] [%02d/13] %s" % (num, title), flush=True)
+
+            def expect_gate_error(fn, needle=None):
+                try:
+                    fn()
+                except GateError as e:
+                    msg = str(e)
+                    if needle and needle not in msg:
+                        raise AssertionError("expected error containing %r, got: %s" % (needle, msg))
+                    return msg
+                raise AssertionError("expected GateError (fail closed) but call succeeded")
+
+            # 1. lightweight tag -> correct commit
+            c1 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v1.0.0": _json_ok(_ref_doc("refs/tags/v1.0.0", "commit", sha_a))
+            })
+            got = verify_remote_tag(c1, "v1.0.0", sha_a, "selftest-1")
+            assert got == sha_a
+            assert c1.requests_log == [("GET", "/repos/owner/repo/git/ref/tags/v1.0.0")]
+            record(1, "lightweight tag -> correct commit is accepted (GET only)")
+
+            # 2. lightweight tag -> other commit
+            c2 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v1.0.0": _json_ok(_ref_doc("refs/tags/v1.0.0", "commit", sha_b))
+            })
+            expect_gate_error(lambda: verify_remote_tag(c2, "v1.0.0", sha_a, "selftest-2"), sha_b)
+            record(2, "lightweight tag -> different commit fails closed")
+
+            # 3. single-level annotated tag -> correct commit
+            c3 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v3.0.0": _json_ok(_ref_doc("refs/tags/v3.0.0", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("v3.0.0", "commit", sha_a)),
+            })
+            assert verify_remote_tag(c3, "v3.0.0", sha_a, "selftest-3") == sha_a
+            assert [p for _, p in c3.requests_log] == [
+                "/repos/owner/repo/git/ref/tags/v3.0.0",
+                "/repos/owner/repo/git/tags/" + tag_sha1,
+            ]
+            record(3, "single-level annotated tag -> correct commit is accepted")
+
+            # 4. multi-level annotated tag (3 levels and exact max_depth=12 boundary) -> correct commit
+            routes4 = {
+                "/repos/owner/repo/git/ref/tags/v4.0.0": _json_ok(_ref_doc("refs/tags/v4.0.0", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("t1", "tag", tag_sha2)),
+            }
+            t3 = "c" * 40
+            routes4["/repos/owner/repo/git/tags/" + tag_sha2] = _json_ok(_tag_doc("t2", "tag", t3))
+            routes4["/repos/owner/repo/git/tags/" + t3] = _json_ok(_tag_doc("t3", "commit", sha_a))
+            c4 = _FakeReadOnlyClient(routes4)
+            assert verify_remote_tag(c4, "v4.0.0", sha_a, "selftest-4") == sha_a
+
+            deep_routes = {}
+            deep_chain_shas = ["%040x" % (1000 + i) for i in range(MAX_TAG_DEPTH)]
+            deep_routes["/repos/owner/repo/git/ref/tags/v4.deep"] = _json_ok(
+                _ref_doc("refs/tags/v4.deep", "tag", deep_chain_shas[0])
+            )
+            for i, tsha in enumerate(deep_chain_shas):
+                nxt_kind = "tag" if i + 1 < MAX_TAG_DEPTH else "commit"
+                nxt_sha = deep_chain_shas[i + 1] if i + 1 < MAX_TAG_DEPTH else sha_a
+                deep_routes["/repos/owner/repo/git/tags/" + tsha] = _json_ok(_tag_doc("d%d" % i, nxt_kind, nxt_sha))
+            c4b = _FakeReadOnlyClient(deep_routes)
+            assert verify_remote_tag(c4b, "v4.deep", sha_a, "selftest-4b") == sha_a
+            record(4, "multi-level annotated tag (3 levels and exactly max_depth=12) is accepted")
+
+            # 5. cycle and exceeding max_depth (max_depth=12 -> 13 tag objects must fail; tag13 never fetched)
+            c5a = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v5.self": _json_ok(_ref_doc("refs/tags/v5.self", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("self", "tag", tag_sha1)),
+            })
+            expect_gate_error(lambda: verify_remote_tag(c5a, "v5.self", sha_a, "selftest-5"), "cycle")
+            c5b = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v5.two": _json_ok(_ref_doc("refs/tags/v5.two", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("t1", "tag", tag_sha2)),
+                "/repos/owner/repo/git/tags/" + tag_sha2: _json_ok(_tag_doc("t2", "tag", tag_sha1)),
+            })
+            expect_gate_error(lambda: verify_remote_tag(c5b, "v5.two", sha_a, "selftest-5"), "cycle")
+            over_shas = ["%040x" % (2000 + i) for i in range(MAX_TAG_DEPTH + 1)]
+            over_routes = {
+                "/repos/owner/repo/git/ref/tags/v5.over": _json_ok(_ref_doc("refs/tags/v5.over", "tag", over_shas[0]))
+            }
+            for i, tsha in enumerate(over_shas):
+                if i + 1 < len(over_shas):
+                    over_routes["/repos/owner/repo/git/tags/" + tsha] = _json_ok(
+                        _tag_doc("o%d" % i, "tag", over_shas[i + 1])
+                    )
+                else:
+                    over_routes["/repos/owner/repo/git/tags/" + tsha] = _json_ok(
+                        _tag_doc("o%d" % i, "commit", sha_a)
+                    )
+            c5c = _FakeReadOnlyClient(over_routes)
+            expect_gate_error(lambda: verify_remote_tag(c5c, "v5.over", sha_a, "selftest-5"), "exceeds max depth 12")
+            assert len(c5c.requests_log) == 1 + MAX_TAG_DEPTH
+            assert ("/repos/owner/repo/git/tags/" + over_shas[-1]) not in [p for _, p in c5c.requests_log]
+            record(5, "annotated tag cycles (self & 2-cycle) and depth > 12 fail closed")
+
+            # 6. tag points to blob / tree / unknown object type (at ref level and inside annotated tag)
+            for idx, bad_kind in enumerate(["blob", "tree", "weird_object"]):
+                tagname = "v6.%d" % idx
+                cc = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/" + tagname: _json_ok(_ref_doc("refs/tags/" + tagname, bad_kind, sha_a))
+                })
+                expect_gate_error(lambda cc=cc, tn=tagname: verify_remote_tag(cc, tn, sha_a, "selftest-6"), "unsupported object type")
+                cc2 = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/" + tagname: _json_ok(_ref_doc("refs/tags/" + tagname, "tag", tag_sha1)),
+                    "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc(tagname, bad_kind, sha_a)),
+                })
+                expect_gate_error(lambda cc2=cc2, tn=tagname: verify_remote_tag(cc2, tn, sha_a, "selftest-6"), "unsupported object type")
+            record(6, "blob / tree / unknown object types rejected at ref and nested tag levels")
+
+            # 7. tag ref does not exist (404)
+            c7 = _FakeReadOnlyClient({})
+            msg7 = expect_gate_error(lambda: verify_remote_tag(c7, "v7.missing", sha_a, "selftest-7"), "404")
+            assert "tag ref does not exist" in msg7
+            assert len(c7.requests_log) == 1
+            record(7, "missing tag ref (HTTP 404) fails closed (never treated as absent-and-continue)")
+
+            # 8. ref API 401/403/404/422 fail closed without retry (plus nested tag GET 403)
+            for code in (401, 403, 404, 422):
+                c8 = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v8.auth": (code, json.dumps({"message": "simulated"}))
+                })
+                expect_gate_error(lambda c8=c8: verify_remote_tag(c8, "v8.auth", sha_a, "selftest-8"), str(code))
+                assert len(c8.requests_log) == 1, "no blind retry allowed"
+            c8n = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v8.nested": _json_ok(_ref_doc("refs/tags/v8.nested", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: (403, json.dumps({"message": "forbidden"})),
+            })
+            expect_gate_error(lambda: verify_remote_tag(c8n, "v8.nested", sha_a, "selftest-8"), "403")
+            assert len(c8n.requests_log) == 2
+            record(8, "HTTP 401/403/404/422 on ref (and 403 on nested tag object) fail closed, zero retries")
+
+            # 9. timeout / connection error / 5xx / invalid JSON fail closed (no retry)
+            for exc in (socket.timeout("sim timeout"), TimeoutError("sim timeout"), urllib.error.URLError("sim dns")):
+                ce = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v9.t": exc
+                })
+                expect_gate_error(lambda ce=ce: verify_remote_tag(ce, "v9.t", sha_a, "selftest-9"), "transport")
+                assert len(ce.requests_log) == 1
+            for code in (500, 502, 503):
+                c9 = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v9.s": (code, "internal error")
+                })
+                expect_gate_error(lambda c9=c9: verify_remote_tag(c9, "v9.s", sha_a, "selftest-9"), str(code))
+                assert len(c9.requests_log) == 1
+            for bad_raw in ("{not-json", "", "[]", "null", '"string"'):
+                cj = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v9.j": (200, bad_raw)
+                })
+                expect_gate_error(lambda cj=cj: verify_remote_tag(cj, "v9.j", sha_a, "selftest-9"))
+                assert len(cj.requests_log) == 1
+            cj2 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v9.nj": _json_ok(_ref_doc("refs/tags/v9.nj", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: (200, "{broken"),
+            })
+            expect_gate_error(lambda: verify_remote_tag(cj2, "v9.nj", sha_a, "selftest-9"), "invalid JSON")
+            # uppercase-hex sha from API must also fail (strict lowercase 40 hex)
+            mixed_sha = ("ab12cd34" * 5)
+            cu = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v9.u": _json_ok(_ref_doc("refs/tags/v9.u", "commit", mixed_sha.upper()))
+            })
+            expect_gate_error(lambda: verify_remote_tag(cu, "v9.u", mixed_sha, "selftest-9"), "non-lowercase-hex")
+            record(9, "timeout/connection error/5xx/invalid JSON/uppercase hex fail closed without retry")
+
+            # Structure assertions for embedded checkout verification and release guards.
+            wf_path = Path(workflow_path)
+            if not wf_path.is_file():
+                raise AssertionError("workflow file missing for self-test: " + str(workflow_path))
+            wf_text = wf_path.read_text(encoding="utf-8")
+            jobs = _job_blocks(wf_text)
+            for j in ("access_gate", "build", "preview_release", "tag_release"):
+                assert j in jobs, "missing job " + j
+
+            build_steps = _step_blocks(jobs["build"])
+            tr_steps = _step_blocks(jobs["tag_release"])
+            ag_steps = _step_blocks(jobs["access_gate"])
+
+            assert "actions/checkout@v4" in build_steps[0]
+            assert _step_name(build_steps[1]) == "Verify build checkout HEAD matches github.sha"
+            assert "actions/checkout@v4" in tr_steps[0]
+            assert _step_name(tr_steps[1]) == "Verify tag_release checkout HEAD matches github.sha"
+            tr_names = [_step_name(b) for b in tr_steps]
+            idx_dl = next(i for i, n in enumerate(tr_names) if "Download build APK artifact" in n)
+            idx_sums = next(i for i, n in enumerate(tr_names) if "Verify local SHA256SUMS" in n)
+            idx_post_art = next(i for i, n in enumerate(tr_names) if "after artifact download" in n and "tag" in n.lower())
+            idx_pre_up = next(i for i, n in enumerate(tr_names) if n.startswith("Final remote tag recheck immediately before"))
+            idx_rel = next(i for i, b in enumerate(tr_steps) if re.search(r"(?m)^      uses: softprops/action-gh-release", b))
+            idx_post_rel = next(i for i, n in enumerate(tr_names) if n.startswith("Post-release read-only tag commit recheck"))
+            assert idx_sums == idx_dl + 1
+            assert idx_post_art == idx_sums + 1
+            assert idx_pre_up == idx_rel - 1, "final pre-upload check must immediately precede Release Action"
+            assert idx_rel > idx_pre_up
+            assert idx_post_rel == idx_rel + 1, "post-release recheck must immediately follow Release Action"
+            assert idx_post_rel == len(tr_steps) - 1, "post-release recheck must be the final tag_release step"
+            assert "overwrite_files: 'false'" in tr_steps[idx_rel]
+            assert "3bb12739c298aeb8a4eeaf626c5b8d85266b0e65" in tr_steps[idx_rel]
+            for b in (tr_steps[idx_post_art], tr_steps[idx_pre_up], tr_steps[idx_post_rel]):
+                assert "if:" not in b and "continue-on-error" not in b and "always()" not in b and "|| true" not in b
+                assert "--verify-tag" in b and "timeout-minutes:" in b
+            ag_text = jobs["access_gate"]
+            for forbidden in ("continue-on-error", "|| true", "always()", "if:"):
+                assert forbidden not in ag_text, "access_gate must not contain " + forbidden
+            assert len(ag_steps) >= 3
+            assert "needs: access_gate" in jobs["build"].split("    steps:\n")[0]
+            assert "contents: read" in jobs["build"].split("    steps:\n")[0]
+            assert "contents: read" in jobs["access_gate"].split("    steps:\n")[0]
+            assert "default: false" in wf_text and "inputs.publish_preview == true" in jobs["preview_release"]
+
+            # Shell-level checkout verification simulation using a fake `git` binary on PATH.
+            def run_checkout_script(script, fake_head, expected_sha):
+                with tempfile.TemporaryDirectory(prefix="fix002-fakegit-") as td:
+                    fake_git = Path(td) / "git"
+                    fake_git.write_text(
+                        "#!/usr/bin/env bash\n"
+                        "if [ \"${1:-}\" = \"rev-parse\" ] && [ \"${2:-}\" = \"HEAD\" ]; then\n"
+                        "  printf '%s\\n' \"$FAKE_GIT_HEAD\"\n"
+                        "  exit 0\n"
+                        "fi\n"
+                        "echo \"unexpected git invocation\" >&2\n"
+                        "exit 9\n",
+                        encoding="utf-8",
+                    )
+                    os.chmod(str(fake_git), 0o755)
+                    env = dict(os.environ)
+                    env["PATH"] = td + os.pathsep + env.get("PATH", "")
+                    env["FAKE_GIT_HEAD"] = fake_head
+                    env["EXPECTED_GITHUB_SHA"] = expected_sha
+                    proc = subprocess.run(
+                        ["bash", "-c", script],
+                        env=env,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                        timeout=15,
+                    )
+                    return proc.returncode, proc.stdout + proc.stderr
+
+            b_script = _run_script_of_step(build_steps[1])
+            t_script = _run_script_of_step(tr_steps[1])
+            assert b_script == t_script, "build and tag_release must run identical checkout verification"
+
+            rc, out = run_checkout_script(b_script, sha_b, sha_a)
+            assert rc != 0 and "refusing to continue" in out, "mismatched build checkout must fail"
+            rc2, _ = run_checkout_script(b_script, sha_a, sha_a)
+            assert rc2 == 0
+            mixed_checkout = ("cd34ab12" * 5)
+            rc3, _ = run_checkout_script(b_script, mixed_checkout.upper(), mixed_checkout.upper())
+            assert rc3 != 0, "uppercase non-lowercase-hex sha must fail"
+            rc3b, _ = run_checkout_script(b_script, mixed_checkout, mixed_checkout)
+            assert rc3b == 0, "lowercase hex with letters must pass"
+            rc4, _ = run_checkout_script(b_script, sha_a[:12], sha_a[:12])
+            assert rc4 != 0, "short sha must fail"
+            record(10, "build checkout HEAD != github.sha fails (bash subprocess simulation; short/uppercase rejected)")
+
+            rc, out = run_checkout_script(t_script, sha_b, sha_a)
+            assert rc != 0 and "refusing to continue" in out, "mismatched tag_release checkout must fail"
+            rc_ok, _ = run_checkout_script(t_script, sha_a, sha_a)
+            assert rc_ok == 0
+            record(11, "tag_release checkout HEAD != github.sha fails (bash subprocess simulation; independent check)")
+
+            # 12. pre-upload tag changed on second read -> fail and never run Release Action.
+            def simulate_job_up_to_release(ref_shas):
+                state = {"i": 0}
+
+                def next_ref():
+                    k = state["i"]
+                    state["i"] += 1
+                    sha = ref_shas[min(k, len(ref_shas) - 1)]
+                    return _json_ok(_ref_doc("refs/tags/v12.0", "commit", sha))
+
+                c = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v12.0": next_ref,
+                })
+                release_calls = []
+                error_msg = None
+                try:
+                    verify_remote_tag(c, "v12.0", sha_a, "post_artifact")
+                    verify_remote_tag(c, "v12.0", sha_a, "pre_upload")
+                    release_calls.append("softprops/action-gh-release (SIMULATED)")
+                except GateError as e:
+                    error_msg = str(e)
+                return release_calls, error_msg, c.requests_log
+
+            rel_calls, err12, req12 = simulate_job_up_to_release([sha_a, sha_b])
+            assert rel_calls == [] and err12 is not None and sha_b in err12
+            assert all(m == "GET" for m, _ in req12)
+            rel_calls_ok, err_ok, _ = simulate_job_up_to_release([sha_a, sha_a])
+            assert len(rel_calls_ok) == 1 and err_ok is None
+            rel_calls_first_bad, err_first, _ = simulate_job_up_to_release([sha_b, sha_a])
+            assert rel_calls_first_bad == [] and err_first is not None
+            record(12, "1st tag check ok, 2nd (pre-upload) read changed -> fails closed and Release Action NOT run")
+
+            # 13. Tag changed after Release -> job fails with diagnostics; never deletes release, moves tag or overwrites assets.
+            def simulate_job_with_post_release(ref_shas):
+                state = {"i": 0}
+
+                def next_ref():
+                    k = state["i"]
+                    state["i"] += 1
+                    sha = ref_shas[min(k, len(ref_shas) - 1)]
+                    return _json_ok(_ref_doc("refs/tags/v13.0", "commit", sha))
+
+                c = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v13.0": next_ref,
+                })
+                release_calls = []
+                delete_or_move_calls = []
+                error_msg = None
+                try:
+                    verify_remote_tag(c, "v13.0", sha_a, "post_artifact")
+                    verify_remote_tag(c, "v13.0", sha_a, "pre_upload")
+                    release_calls.append("softprops/action-gh-release (SIMULATED)")
+                    verify_remote_tag(c, "v13.0", sha_a, "post_release")
+                except GateError as e:
+                    error_msg = str(e)
+                    # Deliberately NO cleanup: do not delete release, do not move tag, do not overwrite assets.
+                return release_calls, delete_or_move_calls, error_msg, c.requests_log
+
+            rel13, cleanup13, err13, req13 = simulate_job_with_post_release([sha_a, sha_a, sha_b])
+            assert len(rel13) == 1 and err13 is not None and sha_b in err13 and sha_a in err13
+            assert cleanup13 == []
+            assert all(m == "GET" for m, _ in req13)
+            assert len(req13) == 3, "exactly 3 tag ref GETs (post_artifact, pre_upload, post_release)"
+            record(13, "post-release tag change -> job fails with diagnostics, Tag/Release site preserved untouched")
+
+            # Static safety assertions on this embedded script and workflow write methods.
+            own_source = Path(__file__).read_text(encoding="utf-8")
+            write_methods = ["POST", "PATCH", "DELETE", "PUT"]
+            for wm in write_methods:
+                needle = "method=" + chr(34) + wm + chr(34)
+                assert needle not in own_source, "guard script must never issue write HTTP methods: " + wm
+            prep_b = next(b for b in build_steps if _step_name(b).startswith("Prepare tag commit guard script"))
+            prep_t = next(b for b in tr_steps if _step_name(b).startswith("Prepare tag commit guard script"))
+            assert _run_script_of_step(prep_b) == _run_script_of_step(prep_t)
+            assert 'py_compile "$RUNNER_TEMP/tag_commit_guard.py"' in _run_script_of_step(prep_t)
+            assert "tag_commit_guard.py" in jobs["tag_release"]
+            phases_seen = []
+            for b in (tr_steps[idx_post_art], tr_steps[idx_pre_up], tr_steps[idx_post_rel]):
+                m = re.search(r"(?m)^        GUARD_PHASE: (\w+)$", b)
+                assert m, "missing GUARD_PHASE env"
+                phases_seen.append(m.group(1))
+            assert phases_seen == ["post_artifact", "pre_upload", "post_release"]
+            assert "--self-test" in jobs["build"] and "Self-test tag commit guard (simulation only)" in jobs["build"]
+
+            assert all(
+                c.requests_log == c.transport_calls and all(m == "GET" for m, _ in c.transport_calls)
+                for c in _FakeReadOnlyClient._instances
+            ), "every simulated API call must be a GET recorded at api_get layer"
+
+            print(
+                "SELF-TEST SUMMARY (SIMULATION ONLY - NOT a real GitHub Release/Tag run): "
+                "%d groups passed, 0 failed; simulated HTTP methods used: GET only; "
+                "0 real GitHub network calls; 0 Tag/Release/Secret writes." % len(results),
+                flush=True,
+            )
+            return 0
+
+
+        def main(argv=None):
+            parser = argparse.ArgumentParser(description="ZA-CI06-FIX-002 tag commit identity guard (read-only)")
+            parser.add_argument("--verify-tag", action="store_true")
+            parser.add_argument("--self-test", action="store_true")
+            parser.add_argument(
+                "--workflow",
+                default=os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), ".github", "workflows", "android.yml"),
+            )
+            args = parser.parse_args(argv)
+
+            if args.self_test:
+                return run_self_test(args.workflow)
+
+            if args.verify_tag:
+                phase = os.environ.get("GUARD_PHASE", "unspecified")
+                try:
+                    client = ReadOnlyGitHubClient(
+                        api_base=os.environ.get("GUARD_API_URL", "https://api.github.com"),
+                        repo=os.environ.get("GUARD_REPO", ""),
+                        token=os.environ.get("GITHUB_TOKEN", ""),
+                    )
+                    verify_remote_tag(
+                        client,
+                        tag_name=os.environ.get("GUARD_TAG_NAME", ""),
+                        expected_sha=os.environ.get("GUARD_EXPECTED_SHA", ""),
+                        phase=phase,
+                    )
+                    return 0
+                except GateError as e:
+                    suffix = ""
+                    if phase == "post_release":
+                        suffix = (
+                            " [Post-release verification failed AFTER Release Action succeeded: "
+                            "job marked FAILED; release/tag/assets intentionally NOT deleted, moved or overwritten.]"
+                        )
+                    print("::error::TAG COMMIT GUARD FAILED phase=%s: %s%s" % (phase, str(e), suffix), flush=True)
+                    return 1
+
+            parser.error("either --verify-tag or --self-test is required")
+            return 2
+
+
+        if __name__ == "__main__":
+            sys.exit(main())
+        PY
+        python3 -m py_compile "$RUNNER_TEMP/tag_commit_guard.py"
+
+    - name: Self-test tag commit guard (simulation only)
+      shell: bash
+      timeout-minutes: 5
+      run: |
+        set -euo pipefail
+        python3 "$RUNNER_TEMP/tag_commit_guard.py" --self-test --workflow "$GITHUB_WORKSPACE/.github/workflows/android.yml"
+
     - name: Check guide and generated skill sync
       run: python3 app/tool/guide_sync.py --check
 
@@ -1854,6 +2614,759 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Verify tag_release checkout HEAD matches github.sha
+      shell: bash
+      env:
+        EXPECTED_GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        actual="$(git rev-parse HEAD)"
+        expected="$EXPECTED_GITHUB_SHA"
+        echo "github.sha=$expected checkout HEAD=$actual"
+        if [[ ! "$expected" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::github.sha is not a full 40-char lowercase hex: $expected" >&2
+          exit 1
+        fi
+        if [[ ! "$actual" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::git rev-parse HEAD is not a full 40-char lowercase hex: $actual" >&2
+          exit 1
+        fi
+        if [ "$actual" != "$expected" ]; then
+          echo "::error::checkout HEAD ($actual) != github.sha ($expected); refusing to continue" >&2
+          exit 1
+        fi
+
+    - name: Prepare tag commit guard script (embedded, read-only tag API)
+      shell: bash
+      run: |
+        set -euo pipefail
+        cat > "$RUNNER_TEMP/tag_commit_guard.py" <<'PY'
+        #!/usr/bin/env python3
+        """ZA-CI06-FIX-002 fail-closed Tag commit identity guard (embedded inline in android.yml).
+
+        Modes:
+          --verify-tag   Read-only GitHub API verification that refs/tags/<tag> peels to
+                         github.sha. Uses HTTP GET only. Never creates, moves, deletes or
+                         rewrites any tag, release or asset. HTTP 401/403/404/422/other
+                         non-2xx, transport timeout/errors, 5xx and malformed JSON all fail
+                         closed with non-zero exit and are never retried blindly.
+          --self-test    Pure simulation self-test of this guard and of the embedded
+                         checkout verification bash blocks. NO network calls, NO real
+                         Tag/Release write; all results are marked SIMULATION ONLY.
+        """
+
+        import argparse
+        import http.client
+        import json
+        import os
+        import re
+        import socket
+        import subprocess
+        import sys
+        import tempfile
+        import textwrap
+        import urllib.error
+        import urllib.parse
+        import urllib.request
+        from pathlib import Path
+
+        MAX_TAG_DEPTH = 12
+        HTTP_TIMEOUT_SECONDS = 10
+        HEX40 = re.compile(r"^[0-9a-f]{40}$")
+        REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+        class GateError(Exception):
+            pass
+
+
+        class TransportFailure(Exception):
+            pass
+
+
+        class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+                if new_req is None:
+                    return None
+                old_host = urllib.parse.urlsplit(req.full_url).hostname
+                new_host = urllib.parse.urlsplit(newurl).hostname
+                if old_host != new_host:
+                    new_req.remove_header("Authorization")
+                return new_req
+
+
+        _SAFE_OPENER = urllib.request.build_opener(_SafeRedirectHandler())
+
+
+        def decode_api_response(path, status, raw_text):
+            """Map an HTTP response to a JSON dict or raise GateError (fail closed)."""
+            if status in (401, 403, 404, 422):
+                label = "tag ref does not exist (404)" if status == 404 else ("permission/auth denied (%d)" % status)
+                raise GateError(
+                    "GitHub API GET %s HTTP %d: %s; failing closed (not retried, not treated as skippable)"
+                    % (path, status, label)
+                )
+            if not isinstance(status, int) or not (200 <= status < 300):
+                raise GateError("GitHub API GET %s unexpected HTTP %s; failing closed (no retry)" % (path, status))
+            try:
+                doc = json.loads(raw_text)
+            except (ValueError, TypeError):
+                raise GateError("GitHub API GET %s returned invalid JSON; failing closed" % path) from None
+            if not isinstance(doc, dict):
+                raise GateError("GitHub API GET %s returned non-object JSON; failing closed" % path)
+            return doc
+
+
+        class ReadOnlyGitHubClient:
+            """Strictly GET-only GitHub REST client for tag ref peeling."""
+
+            def __init__(self, api_base, repo, token, timeout=HTTP_TIMEOUT_SECONDS):
+                if not api_base or not api_base.startswith("https://"):
+                    raise GateError("GUARD_API_URL must be an https:// URL")
+                if not repo or not REPO_RE.match(repo):
+                    raise GateError("invalid repository (expected owner/name): %r" % (repo,))
+                if not token:
+                    raise GateError("GITHUB_TOKEN is empty; refusing unauthenticated tag verification")
+                self.api_base = api_base.rstrip("/")
+                self.repo = repo
+                self.token = token
+                self.timeout = timeout
+                self.requests_log = []
+
+            def _transport_get(self, path):
+                url = self.api_base + path
+                headers = {
+                    "Accept": "application/vnd.github+json",
+                    "Authorization": "Bearer " + self.token,
+                    "X-GitHub-Api-Version": "2022-11-28",
+                    "User-Agent": "zichuan-ci06-tag-commit-guard",
+                }
+                req = urllib.request.Request(url, data=None, headers=headers, method="GET")
+                try:
+                    with _SAFE_OPENER.open(req, timeout=self.timeout) as resp:
+                        status = resp.getcode()
+                        raw = resp.read(2 * 1024 * 1024).decode("utf-8", "replace")
+                    return status, raw
+                except urllib.error.HTTPError as e:
+                    raw = e.read(8192).decode("utf-8", "replace") if e.fp else ""
+                    e.close()
+                    return e.code, raw
+                except (TimeoutError, socket.timeout) as e:
+                    raise TransportFailure("timeout: %s" % type(e).__name__) from None
+                except (ConnectionError, http.client.HTTPException, urllib.error.URLError, OSError) as e:
+                    raise TransportFailure(type(e).__name__) from None
+
+            def api_get(self, path):
+                if not isinstance(path, str) or not path.startswith("/repos/"):
+                    raise GateError("refusing unexpected API path: %r" % (path,))
+                self.requests_log.append(("GET", path))
+                try:
+                    status, raw = self._transport_get(path)
+                except GateError:
+                    raise
+                except Exception as e:  # any transport failure (timeout, DNS, reset, TLS) fails closed
+                    raise GateError(
+                        "GitHub API GET %s transport timeout/error (%s); failing closed without retry"
+                        % (path, type(e).__name__)
+                    ) from None
+                try:
+                    return decode_api_response(path, status, raw)
+                except GateError as e:
+                    msg = str(e).replace(self.token, "***")
+                    raise GateError(msg) from None
+
+
+        def _require_hex40(value, label):
+            if not isinstance(value, str) or not HEX40.match(value):
+                raise GateError("%s is not a full 40-char lowercase hex SHA: %r" % (label, value))
+            return value
+
+
+        def peel_ref_object(ref_object, fetch_tag_json, max_depth=MAX_TAG_DEPTH):
+            """Resolve ref `object` dict to final commit SHA (lightweight or nested annotated tag).
+
+            - max_depth bounds the number of annotated tag objects followed (default 12).
+            - Detects cycles on annotated tag object SHAs.
+            - Rejects blob/tree/any non-commit, non-tag object type and malformed SHAs.
+            """
+            if not isinstance(max_depth, int) or max_depth < 1:
+                raise GateError("invalid max_depth")
+            obj = ref_object
+            if not isinstance(obj, dict):
+                raise GateError("tag ref response missing object dict")
+            seen = set()
+            followed_tags = 0
+            while True:
+                kind = obj.get("type")
+                sha = obj.get("sha")
+                if not isinstance(kind, str) or not isinstance(sha, str) or not HEX40.match(sha):
+                    raise GateError("tag object has malformed type or non-lowercase-hex sha: type=%r" % (kind,))
+                if kind == "commit":
+                    return sha
+                if kind != "tag":
+                    raise GateError("tag resolves to unsupported object type %r (only commit/tag allowed)" % kind)
+                if sha in seen:
+                    raise GateError("annotated tag cycle detected at tag object %s" % sha)
+                seen.add(sha)
+                followed_tags += 1
+                if followed_tags > max_depth:
+                    raise GateError(
+                        "annotated tag chain exceeds max depth %d (refusing to continue peeling)" % max_depth
+                    )
+                tag_doc = fetch_tag_json(sha)
+                if not isinstance(tag_doc, dict) or not isinstance(tag_doc.get("object"), dict):
+                    raise GateError("annotated tag API response %s missing object dict" % sha)
+                obj = tag_doc["object"]
+
+
+        def resolve_remote_tag_commit(client, tag_name, expected_sha):
+            """Read-only peel of refs/tags/{tag_name}; must equal expected_sha."""
+            _require_hex40(expected_sha, "github.sha")
+            if (
+                not isinstance(tag_name, str)
+                or not tag_name
+                or tag_name.startswith("/")
+                or tag_name.endswith("/")
+                or re.search(r"[\s\x00-\x1f\x7f]", tag_name)
+                or ".." in tag_name
+            ):
+                raise GateError("invalid tag name: %r" % (tag_name,))
+            repo = client.repo
+            ref_path = "/repos/%s/git/ref/tags/%s" % (repo, urllib.parse.quote(tag_name, safe="/"))
+            ref_doc = client.api_get(ref_path)
+            expected_ref = "refs/tags/" + tag_name
+            if ref_doc.get("ref") != expected_ref:
+                raise GateError("tag ref field mismatch: expected %r got %r" % (expected_ref, ref_doc.get("ref")))
+            fetch_tag = lambda sha: client.api_get(
+                "/repos/%s/git/tags/%s" % (repo, urllib.parse.quote(sha, safe=""))
+            )
+            commit_sha = peel_ref_object(ref_doc["object"], fetch_tag)
+            _require_hex40(commit_sha, "peeled tag commit SHA")
+            if commit_sha != expected_sha:
+                raise GateError(
+                    "tag %s final commit %s != github.sha %s; refusing to use mismatched artifacts"
+                    % (tag_name, commit_sha, expected_sha)
+                )
+            return commit_sha
+
+
+        def verify_remote_tag(client, tag_name, expected_sha, phase):
+            commit = resolve_remote_tag_commit(client, tag_name, expected_sha)
+            get_count = len(client.requests_log)
+            print(
+                "[TAG COMMIT GUARD OK] phase=%s tag=%s peeled commit=%s == github.sha (read-only GET count=%d; tag/release untouched)"
+                % (phase, tag_name, commit, get_count),
+                flush=True,
+            )
+            return commit
+
+
+        # ------------------------- SIMULATION SELF-TEST ONLY -------------------------
+
+
+        def _job_blocks(wf_text):
+            matches = list(re.finditer(r"(?m)^  ([A-Za-z0-9_-]+):\n", wf_text))
+            blocks = {}
+            for i, m in enumerate(matches):
+                end = matches[i + 1].start() if i + 1 < len(matches) else len(wf_text)
+                blocks[m.group(1)] = wf_text[m.start():end]
+            return blocks
+
+
+        def _step_blocks(job_text):
+            steps_start = job_text.find("    steps:\n")
+            if steps_start < 0:
+                return []
+            body = job_text[steps_start + len("    steps:\n"):]
+            lines = body.splitlines(True)
+            blocks = []
+            cur = None
+            for line in lines:
+                if line.startswith("    - "):
+                    if cur is not None:
+                        blocks.append("".join(cur))
+                    cur = [line]
+                elif cur is not None:
+                    cur.append(line)
+                elif line.strip():
+                    break
+            if cur is not None:
+                blocks.append("".join(cur))
+            return blocks
+
+
+        def _step_name(block):
+            m = re.search(r"(?m)^    - name: (.*)$", block)
+            if m:
+                return m.group(1).strip()
+            m = re.search(r"(?m)^    - uses: (.*)$", block)
+            return "uses:" + (m.group(1).strip() if m else "?")
+
+
+        def _run_script_of_step(block):
+            m = re.search(r"(?m)^      run:[^\n]*\|\n", block)
+            if not m:
+                raise AssertionError("step has no block `run: |`: " + _step_name(block))
+            tail = block[m.end():].splitlines(True)
+            content = []
+            for line in tail:
+                if line.strip() and not line.startswith("        "):
+                    break
+                content.append(line[8:] if line.startswith("        ") else "")
+            return "".join(content).rstrip("\n") + "\n"
+
+
+        class _FakeReadOnlyClient(ReadOnlyGitHubClient):
+            _instances = []
+
+            def __init__(self, routes):
+                self.api_base = "https://api.github.invalid"
+                self.repo = "owner/repo"
+                self.token = "simulation-token-not-a-real-secret"
+                self.timeout = 10
+                self.routes = routes
+                self.requests_log = []
+                self.transport_calls = []
+                _FakeReadOnlyClient._instances.append(self)
+
+            def _transport_get(self, path):
+                self.transport_calls.append(("GET", path))
+                if path not in self.routes:
+                    return (404, json.dumps({"message": "Not Found"}))
+                spec = self.routes[path]
+                if callable(spec):
+                    spec = spec()
+                if isinstance(spec, BaseException):
+                    raise spec
+                return spec
+
+
+        def _ref_doc(ref_name, kind, sha):
+            return {"ref": ref_name, "object": {"type": kind, "sha": sha, "url": "https://example.invalid/o"}}
+
+
+        def _tag_doc(tag_name, kind, sha):
+            return {"tag": tag_name, "object": {"type": kind, "sha": sha, "url": "https://example.invalid/o"}}
+
+
+        def _json_ok(obj):
+            return (200, json.dumps(obj))
+
+
+        def run_self_test(workflow_path):
+            sha_a = "1" * 40
+            sha_b = "2" * 40
+            tag_sha1 = "a" * 40
+            tag_sha2 = "b" * 40
+            results = []
+
+            def record(num, title):
+                results.append((num, title))
+                print("PASS [SIMULATION] [%02d/13] %s" % (num, title), flush=True)
+
+            def expect_gate_error(fn, needle=None):
+                try:
+                    fn()
+                except GateError as e:
+                    msg = str(e)
+                    if needle and needle not in msg:
+                        raise AssertionError("expected error containing %r, got: %s" % (needle, msg))
+                    return msg
+                raise AssertionError("expected GateError (fail closed) but call succeeded")
+
+            # 1. lightweight tag -> correct commit
+            c1 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v1.0.0": _json_ok(_ref_doc("refs/tags/v1.0.0", "commit", sha_a))
+            })
+            got = verify_remote_tag(c1, "v1.0.0", sha_a, "selftest-1")
+            assert got == sha_a
+            assert c1.requests_log == [("GET", "/repos/owner/repo/git/ref/tags/v1.0.0")]
+            record(1, "lightweight tag -> correct commit is accepted (GET only)")
+
+            # 2. lightweight tag -> other commit
+            c2 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v1.0.0": _json_ok(_ref_doc("refs/tags/v1.0.0", "commit", sha_b))
+            })
+            expect_gate_error(lambda: verify_remote_tag(c2, "v1.0.0", sha_a, "selftest-2"), sha_b)
+            record(2, "lightweight tag -> different commit fails closed")
+
+            # 3. single-level annotated tag -> correct commit
+            c3 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v3.0.0": _json_ok(_ref_doc("refs/tags/v3.0.0", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("v3.0.0", "commit", sha_a)),
+            })
+            assert verify_remote_tag(c3, "v3.0.0", sha_a, "selftest-3") == sha_a
+            assert [p for _, p in c3.requests_log] == [
+                "/repos/owner/repo/git/ref/tags/v3.0.0",
+                "/repos/owner/repo/git/tags/" + tag_sha1,
+            ]
+            record(3, "single-level annotated tag -> correct commit is accepted")
+
+            # 4. multi-level annotated tag (3 levels and exact max_depth=12 boundary) -> correct commit
+            routes4 = {
+                "/repos/owner/repo/git/ref/tags/v4.0.0": _json_ok(_ref_doc("refs/tags/v4.0.0", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("t1", "tag", tag_sha2)),
+            }
+            t3 = "c" * 40
+            routes4["/repos/owner/repo/git/tags/" + tag_sha2] = _json_ok(_tag_doc("t2", "tag", t3))
+            routes4["/repos/owner/repo/git/tags/" + t3] = _json_ok(_tag_doc("t3", "commit", sha_a))
+            c4 = _FakeReadOnlyClient(routes4)
+            assert verify_remote_tag(c4, "v4.0.0", sha_a, "selftest-4") == sha_a
+
+            deep_routes = {}
+            deep_chain_shas = ["%040x" % (1000 + i) for i in range(MAX_TAG_DEPTH)]
+            deep_routes["/repos/owner/repo/git/ref/tags/v4.deep"] = _json_ok(
+                _ref_doc("refs/tags/v4.deep", "tag", deep_chain_shas[0])
+            )
+            for i, tsha in enumerate(deep_chain_shas):
+                nxt_kind = "tag" if i + 1 < MAX_TAG_DEPTH else "commit"
+                nxt_sha = deep_chain_shas[i + 1] if i + 1 < MAX_TAG_DEPTH else sha_a
+                deep_routes["/repos/owner/repo/git/tags/" + tsha] = _json_ok(_tag_doc("d%d" % i, nxt_kind, nxt_sha))
+            c4b = _FakeReadOnlyClient(deep_routes)
+            assert verify_remote_tag(c4b, "v4.deep", sha_a, "selftest-4b") == sha_a
+            record(4, "multi-level annotated tag (3 levels and exactly max_depth=12) is accepted")
+
+            # 5. cycle and exceeding max_depth (max_depth=12 -> 13 tag objects must fail; tag13 never fetched)
+            c5a = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v5.self": _json_ok(_ref_doc("refs/tags/v5.self", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("self", "tag", tag_sha1)),
+            })
+            expect_gate_error(lambda: verify_remote_tag(c5a, "v5.self", sha_a, "selftest-5"), "cycle")
+            c5b = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v5.two": _json_ok(_ref_doc("refs/tags/v5.two", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc("t1", "tag", tag_sha2)),
+                "/repos/owner/repo/git/tags/" + tag_sha2: _json_ok(_tag_doc("t2", "tag", tag_sha1)),
+            })
+            expect_gate_error(lambda: verify_remote_tag(c5b, "v5.two", sha_a, "selftest-5"), "cycle")
+            over_shas = ["%040x" % (2000 + i) for i in range(MAX_TAG_DEPTH + 1)]
+            over_routes = {
+                "/repos/owner/repo/git/ref/tags/v5.over": _json_ok(_ref_doc("refs/tags/v5.over", "tag", over_shas[0]))
+            }
+            for i, tsha in enumerate(over_shas):
+                if i + 1 < len(over_shas):
+                    over_routes["/repos/owner/repo/git/tags/" + tsha] = _json_ok(
+                        _tag_doc("o%d" % i, "tag", over_shas[i + 1])
+                    )
+                else:
+                    over_routes["/repos/owner/repo/git/tags/" + tsha] = _json_ok(
+                        _tag_doc("o%d" % i, "commit", sha_a)
+                    )
+            c5c = _FakeReadOnlyClient(over_routes)
+            expect_gate_error(lambda: verify_remote_tag(c5c, "v5.over", sha_a, "selftest-5"), "exceeds max depth 12")
+            assert len(c5c.requests_log) == 1 + MAX_TAG_DEPTH
+            assert ("/repos/owner/repo/git/tags/" + over_shas[-1]) not in [p for _, p in c5c.requests_log]
+            record(5, "annotated tag cycles (self & 2-cycle) and depth > 12 fail closed")
+
+            # 6. tag points to blob / tree / unknown object type (at ref level and inside annotated tag)
+            for idx, bad_kind in enumerate(["blob", "tree", "weird_object"]):
+                tagname = "v6.%d" % idx
+                cc = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/" + tagname: _json_ok(_ref_doc("refs/tags/" + tagname, bad_kind, sha_a))
+                })
+                expect_gate_error(lambda cc=cc, tn=tagname: verify_remote_tag(cc, tn, sha_a, "selftest-6"), "unsupported object type")
+                cc2 = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/" + tagname: _json_ok(_ref_doc("refs/tags/" + tagname, "tag", tag_sha1)),
+                    "/repos/owner/repo/git/tags/" + tag_sha1: _json_ok(_tag_doc(tagname, bad_kind, sha_a)),
+                })
+                expect_gate_error(lambda cc2=cc2, tn=tagname: verify_remote_tag(cc2, tn, sha_a, "selftest-6"), "unsupported object type")
+            record(6, "blob / tree / unknown object types rejected at ref and nested tag levels")
+
+            # 7. tag ref does not exist (404)
+            c7 = _FakeReadOnlyClient({})
+            msg7 = expect_gate_error(lambda: verify_remote_tag(c7, "v7.missing", sha_a, "selftest-7"), "404")
+            assert "tag ref does not exist" in msg7
+            assert len(c7.requests_log) == 1
+            record(7, "missing tag ref (HTTP 404) fails closed (never treated as absent-and-continue)")
+
+            # 8. ref API 401/403/404/422 fail closed without retry (plus nested tag GET 403)
+            for code in (401, 403, 404, 422):
+                c8 = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v8.auth": (code, json.dumps({"message": "simulated"}))
+                })
+                expect_gate_error(lambda c8=c8: verify_remote_tag(c8, "v8.auth", sha_a, "selftest-8"), str(code))
+                assert len(c8.requests_log) == 1, "no blind retry allowed"
+            c8n = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v8.nested": _json_ok(_ref_doc("refs/tags/v8.nested", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: (403, json.dumps({"message": "forbidden"})),
+            })
+            expect_gate_error(lambda: verify_remote_tag(c8n, "v8.nested", sha_a, "selftest-8"), "403")
+            assert len(c8n.requests_log) == 2
+            record(8, "HTTP 401/403/404/422 on ref (and 403 on nested tag object) fail closed, zero retries")
+
+            # 9. timeout / connection error / 5xx / invalid JSON fail closed (no retry)
+            for exc in (socket.timeout("sim timeout"), TimeoutError("sim timeout"), urllib.error.URLError("sim dns")):
+                ce = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v9.t": exc
+                })
+                expect_gate_error(lambda ce=ce: verify_remote_tag(ce, "v9.t", sha_a, "selftest-9"), "transport")
+                assert len(ce.requests_log) == 1
+            for code in (500, 502, 503):
+                c9 = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v9.s": (code, "internal error")
+                })
+                expect_gate_error(lambda c9=c9: verify_remote_tag(c9, "v9.s", sha_a, "selftest-9"), str(code))
+                assert len(c9.requests_log) == 1
+            for bad_raw in ("{not-json", "", "[]", "null", '"string"'):
+                cj = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v9.j": (200, bad_raw)
+                })
+                expect_gate_error(lambda cj=cj: verify_remote_tag(cj, "v9.j", sha_a, "selftest-9"))
+                assert len(cj.requests_log) == 1
+            cj2 = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v9.nj": _json_ok(_ref_doc("refs/tags/v9.nj", "tag", tag_sha1)),
+                "/repos/owner/repo/git/tags/" + tag_sha1: (200, "{broken"),
+            })
+            expect_gate_error(lambda: verify_remote_tag(cj2, "v9.nj", sha_a, "selftest-9"), "invalid JSON")
+            # uppercase-hex sha from API must also fail (strict lowercase 40 hex)
+            mixed_sha = ("ab12cd34" * 5)
+            cu = _FakeReadOnlyClient({
+                "/repos/owner/repo/git/ref/tags/v9.u": _json_ok(_ref_doc("refs/tags/v9.u", "commit", mixed_sha.upper()))
+            })
+            expect_gate_error(lambda: verify_remote_tag(cu, "v9.u", mixed_sha, "selftest-9"), "non-lowercase-hex")
+            record(9, "timeout/connection error/5xx/invalid JSON/uppercase hex fail closed without retry")
+
+            # Structure assertions for embedded checkout verification and release guards.
+            wf_path = Path(workflow_path)
+            if not wf_path.is_file():
+                raise AssertionError("workflow file missing for self-test: " + str(workflow_path))
+            wf_text = wf_path.read_text(encoding="utf-8")
+            jobs = _job_blocks(wf_text)
+            for j in ("access_gate", "build", "preview_release", "tag_release"):
+                assert j in jobs, "missing job " + j
+
+            build_steps = _step_blocks(jobs["build"])
+            tr_steps = _step_blocks(jobs["tag_release"])
+            ag_steps = _step_blocks(jobs["access_gate"])
+
+            assert "actions/checkout@v4" in build_steps[0]
+            assert _step_name(build_steps[1]) == "Verify build checkout HEAD matches github.sha"
+            assert "actions/checkout@v4" in tr_steps[0]
+            assert _step_name(tr_steps[1]) == "Verify tag_release checkout HEAD matches github.sha"
+            tr_names = [_step_name(b) for b in tr_steps]
+            idx_dl = next(i for i, n in enumerate(tr_names) if "Download build APK artifact" in n)
+            idx_sums = next(i for i, n in enumerate(tr_names) if "Verify local SHA256SUMS" in n)
+            idx_post_art = next(i for i, n in enumerate(tr_names) if "after artifact download" in n and "tag" in n.lower())
+            idx_pre_up = next(i for i, n in enumerate(tr_names) if n.startswith("Final remote tag recheck immediately before"))
+            idx_rel = next(i for i, b in enumerate(tr_steps) if re.search(r"(?m)^      uses: softprops/action-gh-release", b))
+            idx_post_rel = next(i for i, n in enumerate(tr_names) if n.startswith("Post-release read-only tag commit recheck"))
+            assert idx_sums == idx_dl + 1
+            assert idx_post_art == idx_sums + 1
+            assert idx_pre_up == idx_rel - 1, "final pre-upload check must immediately precede Release Action"
+            assert idx_rel > idx_pre_up
+            assert idx_post_rel == idx_rel + 1, "post-release recheck must immediately follow Release Action"
+            assert idx_post_rel == len(tr_steps) - 1, "post-release recheck must be the final tag_release step"
+            assert "overwrite_files: 'false'" in tr_steps[idx_rel]
+            assert "3bb12739c298aeb8a4eeaf626c5b8d85266b0e65" in tr_steps[idx_rel]
+            for b in (tr_steps[idx_post_art], tr_steps[idx_pre_up], tr_steps[idx_post_rel]):
+                assert "if:" not in b and "continue-on-error" not in b and "always()" not in b and "|| true" not in b
+                assert "--verify-tag" in b and "timeout-minutes:" in b
+            ag_text = jobs["access_gate"]
+            for forbidden in ("continue-on-error", "|| true", "always()", "if:"):
+                assert forbidden not in ag_text, "access_gate must not contain " + forbidden
+            assert len(ag_steps) >= 3
+            assert "needs: access_gate" in jobs["build"].split("    steps:\n")[0]
+            assert "contents: read" in jobs["build"].split("    steps:\n")[0]
+            assert "contents: read" in jobs["access_gate"].split("    steps:\n")[0]
+            assert "default: false" in wf_text and "inputs.publish_preview == true" in jobs["preview_release"]
+
+            # Shell-level checkout verification simulation using a fake `git` binary on PATH.
+            def run_checkout_script(script, fake_head, expected_sha):
+                with tempfile.TemporaryDirectory(prefix="fix002-fakegit-") as td:
+                    fake_git = Path(td) / "git"
+                    fake_git.write_text(
+                        "#!/usr/bin/env bash\n"
+                        "if [ \"${1:-}\" = \"rev-parse\" ] && [ \"${2:-}\" = \"HEAD\" ]; then\n"
+                        "  printf '%s\\n' \"$FAKE_GIT_HEAD\"\n"
+                        "  exit 0\n"
+                        "fi\n"
+                        "echo \"unexpected git invocation\" >&2\n"
+                        "exit 9\n",
+                        encoding="utf-8",
+                    )
+                    os.chmod(str(fake_git), 0o755)
+                    env = dict(os.environ)
+                    env["PATH"] = td + os.pathsep + env.get("PATH", "")
+                    env["FAKE_GIT_HEAD"] = fake_head
+                    env["EXPECTED_GITHUB_SHA"] = expected_sha
+                    proc = subprocess.run(
+                        ["bash", "-c", script],
+                        env=env,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                        timeout=15,
+                    )
+                    return proc.returncode, proc.stdout + proc.stderr
+
+            b_script = _run_script_of_step(build_steps[1])
+            t_script = _run_script_of_step(tr_steps[1])
+            assert b_script == t_script, "build and tag_release must run identical checkout verification"
+
+            rc, out = run_checkout_script(b_script, sha_b, sha_a)
+            assert rc != 0 and "refusing to continue" in out, "mismatched build checkout must fail"
+            rc2, _ = run_checkout_script(b_script, sha_a, sha_a)
+            assert rc2 == 0
+            mixed_checkout = ("cd34ab12" * 5)
+            rc3, _ = run_checkout_script(b_script, mixed_checkout.upper(), mixed_checkout.upper())
+            assert rc3 != 0, "uppercase non-lowercase-hex sha must fail"
+            rc3b, _ = run_checkout_script(b_script, mixed_checkout, mixed_checkout)
+            assert rc3b == 0, "lowercase hex with letters must pass"
+            rc4, _ = run_checkout_script(b_script, sha_a[:12], sha_a[:12])
+            assert rc4 != 0, "short sha must fail"
+            record(10, "build checkout HEAD != github.sha fails (bash subprocess simulation; short/uppercase rejected)")
+
+            rc, out = run_checkout_script(t_script, sha_b, sha_a)
+            assert rc != 0 and "refusing to continue" in out, "mismatched tag_release checkout must fail"
+            rc_ok, _ = run_checkout_script(t_script, sha_a, sha_a)
+            assert rc_ok == 0
+            record(11, "tag_release checkout HEAD != github.sha fails (bash subprocess simulation; independent check)")
+
+            # 12. pre-upload tag changed on second read -> fail and never run Release Action.
+            def simulate_job_up_to_release(ref_shas):
+                state = {"i": 0}
+
+                def next_ref():
+                    k = state["i"]
+                    state["i"] += 1
+                    sha = ref_shas[min(k, len(ref_shas) - 1)]
+                    return _json_ok(_ref_doc("refs/tags/v12.0", "commit", sha))
+
+                c = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v12.0": next_ref,
+                })
+                release_calls = []
+                error_msg = None
+                try:
+                    verify_remote_tag(c, "v12.0", sha_a, "post_artifact")
+                    verify_remote_tag(c, "v12.0", sha_a, "pre_upload")
+                    release_calls.append("softprops/action-gh-release (SIMULATED)")
+                except GateError as e:
+                    error_msg = str(e)
+                return release_calls, error_msg, c.requests_log
+
+            rel_calls, err12, req12 = simulate_job_up_to_release([sha_a, sha_b])
+            assert rel_calls == [] and err12 is not None and sha_b in err12
+            assert all(m == "GET" for m, _ in req12)
+            rel_calls_ok, err_ok, _ = simulate_job_up_to_release([sha_a, sha_a])
+            assert len(rel_calls_ok) == 1 and err_ok is None
+            rel_calls_first_bad, err_first, _ = simulate_job_up_to_release([sha_b, sha_a])
+            assert rel_calls_first_bad == [] and err_first is not None
+            record(12, "1st tag check ok, 2nd (pre-upload) read changed -> fails closed and Release Action NOT run")
+
+            # 13. Tag changed after Release -> job fails with diagnostics; never deletes release, moves tag or overwrites assets.
+            def simulate_job_with_post_release(ref_shas):
+                state = {"i": 0}
+
+                def next_ref():
+                    k = state["i"]
+                    state["i"] += 1
+                    sha = ref_shas[min(k, len(ref_shas) - 1)]
+                    return _json_ok(_ref_doc("refs/tags/v13.0", "commit", sha))
+
+                c = _FakeReadOnlyClient({
+                    "/repos/owner/repo/git/ref/tags/v13.0": next_ref,
+                })
+                release_calls = []
+                delete_or_move_calls = []
+                error_msg = None
+                try:
+                    verify_remote_tag(c, "v13.0", sha_a, "post_artifact")
+                    verify_remote_tag(c, "v13.0", sha_a, "pre_upload")
+                    release_calls.append("softprops/action-gh-release (SIMULATED)")
+                    verify_remote_tag(c, "v13.0", sha_a, "post_release")
+                except GateError as e:
+                    error_msg = str(e)
+                    # Deliberately NO cleanup: do not delete release, do not move tag, do not overwrite assets.
+                return release_calls, delete_or_move_calls, error_msg, c.requests_log
+
+            rel13, cleanup13, err13, req13 = simulate_job_with_post_release([sha_a, sha_a, sha_b])
+            assert len(rel13) == 1 and err13 is not None and sha_b in err13 and sha_a in err13
+            assert cleanup13 == []
+            assert all(m == "GET" for m, _ in req13)
+            assert len(req13) == 3, "exactly 3 tag ref GETs (post_artifact, pre_upload, post_release)"
+            record(13, "post-release tag change -> job fails with diagnostics, Tag/Release site preserved untouched")
+
+            # Static safety assertions on this embedded script and workflow write methods.
+            own_source = Path(__file__).read_text(encoding="utf-8")
+            write_methods = ["POST", "PATCH", "DELETE", "PUT"]
+            for wm in write_methods:
+                needle = "method=" + chr(34) + wm + chr(34)
+                assert needle not in own_source, "guard script must never issue write HTTP methods: " + wm
+            prep_b = next(b for b in build_steps if _step_name(b).startswith("Prepare tag commit guard script"))
+            prep_t = next(b for b in tr_steps if _step_name(b).startswith("Prepare tag commit guard script"))
+            assert _run_script_of_step(prep_b) == _run_script_of_step(prep_t)
+            assert 'py_compile "$RUNNER_TEMP/tag_commit_guard.py"' in _run_script_of_step(prep_t)
+            assert "tag_commit_guard.py" in jobs["tag_release"]
+            phases_seen = []
+            for b in (tr_steps[idx_post_art], tr_steps[idx_pre_up], tr_steps[idx_post_rel]):
+                m = re.search(r"(?m)^        GUARD_PHASE: (\w+)$", b)
+                assert m, "missing GUARD_PHASE env"
+                phases_seen.append(m.group(1))
+            assert phases_seen == ["post_artifact", "pre_upload", "post_release"]
+            assert "--self-test" in jobs["build"] and "Self-test tag commit guard (simulation only)" in jobs["build"]
+
+            assert all(
+                c.requests_log == c.transport_calls and all(m == "GET" for m, _ in c.transport_calls)
+                for c in _FakeReadOnlyClient._instances
+            ), "every simulated API call must be a GET recorded at api_get layer"
+
+            print(
+                "SELF-TEST SUMMARY (SIMULATION ONLY - NOT a real GitHub Release/Tag run): "
+                "%d groups passed, 0 failed; simulated HTTP methods used: GET only; "
+                "0 real GitHub network calls; 0 Tag/Release/Secret writes." % len(results),
+                flush=True,
+            )
+            return 0
+
+
+        def main(argv=None):
+            parser = argparse.ArgumentParser(description="ZA-CI06-FIX-002 tag commit identity guard (read-only)")
+            parser.add_argument("--verify-tag", action="store_true")
+            parser.add_argument("--self-test", action="store_true")
+            parser.add_argument(
+                "--workflow",
+                default=os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), ".github", "workflows", "android.yml"),
+            )
+            args = parser.parse_args(argv)
+
+            if args.self_test:
+                return run_self_test(args.workflow)
+
+            if args.verify_tag:
+                phase = os.environ.get("GUARD_PHASE", "unspecified")
+                try:
+                    client = ReadOnlyGitHubClient(
+                        api_base=os.environ.get("GUARD_API_URL", "https://api.github.com"),
+                        repo=os.environ.get("GUARD_REPO", ""),
+                        token=os.environ.get("GITHUB_TOKEN", ""),
+                    )
+                    verify_remote_tag(
+                        client,
+                        tag_name=os.environ.get("GUARD_TAG_NAME", ""),
+                        expected_sha=os.environ.get("GUARD_EXPECTED_SHA", ""),
+                        phase=phase,
+                    )
+                    return 0
+                except GateError as e:
+                    suffix = ""
+                    if phase == "post_release":
+                        suffix = (
+                            " [Post-release verification failed AFTER Release Action succeeded: "
+                            "job marked FAILED; release/tag/assets intentionally NOT deleted, moved or overwritten.]"
+                        )
+                    print("::error::TAG COMMIT GUARD FAILED phase=%s: %s%s" % (phase, str(e), suffix), flush=True)
+                    return 1
+
+            parser.error("either --verify-tag or --self-test is required")
+            return 2
+
+
+        if __name__ == "__main__":
+            sys.exit(main())
+        PY
+        python3 -m py_compile "$RUNNER_TEMP/tag_commit_guard.py"
+
     - name: Download build APK artifact (fail closed if missing)
       uses: actions/download-artifact@v4
       with:
@@ -1866,6 +3379,34 @@ jobs:
         set -euo pipefail
         cd dist
         sha256sum -c SHA256SUMS.txt
+
+    - name: Verify remote tag commit matches github.sha after artifact download
+      shell: bash
+      timeout-minutes: 5
+      env:
+        GUARD_PHASE: post_artifact
+        GUARD_API_URL: ${{ github.api_url }}
+        GUARD_REPO: ${{ github.repository }}
+        GUARD_TAG_NAME: ${{ github.ref_name }}
+        GUARD_EXPECTED_SHA: ${{ github.sha }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        python3 "$RUNNER_TEMP/tag_commit_guard.py" --verify-tag
+
+    - name: Final remote tag recheck immediately before Release upload
+      shell: bash
+      timeout-minutes: 5
+      env:
+        GUARD_PHASE: pre_upload
+        GUARD_API_URL: ${{ github.api_url }}
+        GUARD_REPO: ${{ github.repository }}
+        GUARD_TAG_NAME: ${{ github.ref_name }}
+        GUARD_EXPECTED_SHA: ${{ github.sha }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        python3 "$RUNNER_TEMP/tag_commit_guard.py" --verify-tag
 
     - name: Create Release (pinned v2 commit, no asset overwrite)
       # softprops/action-gh-release v2 resolved to commit 3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
@@ -1895,3 +3436,17 @@ jobs:
           装完可用 `SHA256SUMS.txt` 核对 SHA-256。
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Post-release read-only tag commit recheck
+      shell: bash
+      timeout-minutes: 5
+      env:
+        GUARD_PHASE: post_release
+        GUARD_API_URL: ${{ github.api_url }}
+        GUARD_REPO: ${{ github.repository }}
+        GUARD_TAG_NAME: ${{ github.ref_name }}
+        GUARD_EXPECTED_SHA: ${{ github.sha }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        python3 "$RUNNER_TEMP/tag_commit_guard.py" --verify-tag
