@@ -208,8 +208,18 @@ class ApkDownloader {
       }
       if (await target.exists()) {
         if (cancel?.isCancelled ?? false) return const DownloadCancelled();
-        onVerifying?.call();
-        if (await hasher(target) == expectedSha) return DownloadDone(target, null);
+        final actualLength = await target.length();
+        // Cache reuse requires ALL three: within current limitBytes (768 MiB
+        // for APK / 512 MiB for Patch), matching declared expectedSize when
+        // given, and exact SHA-256. Otherwise treat as invalid cache.
+        final lengthOk = actualLength <= limitBytes && (expectedSize == null || actualLength == expectedSize);
+        if (lengthOk) {
+          onVerifying?.call();
+          if (await hasher(target) == expectedSha) return DownloadDone(target, null);
+        }
+        // Invalid cache (oversize, size mismatch or wrong hash) must never be
+        // delivered: delete before falling through to network download. A
+        // failed delete throws FileSystemException and fails closed (storage).
         await target.delete();
       }
     } on FileSystemException {
