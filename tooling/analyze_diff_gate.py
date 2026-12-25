@@ -33,7 +33,7 @@ def split_machine_fields(raw: str) -> list[str]:
         if escaped:
             current.append(char)
             escaped = False
-        elif char == "\\\\":
+        elif char == "\\":
             escaped = True
         elif char == "|":
             fields.append("".join(current))
@@ -41,7 +41,7 @@ def split_machine_fields(raw: str) -> list[str]:
         else:
             current.append(char)
     if escaped:
-        current.append("\\\\")
+        current.append("\\")
     fields.append("".join(current))
     return fields
 
