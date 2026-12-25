@@ -27,6 +27,9 @@ jobs:
       # actions/checkout v7.0.1 (actions/checkout)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # For PRs test the submitted head commit directly; for pushes use the triggering SHA.
+          # This avoids depending on GitHub's synthetic PR merge ref during checkout.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Record exact run identity
