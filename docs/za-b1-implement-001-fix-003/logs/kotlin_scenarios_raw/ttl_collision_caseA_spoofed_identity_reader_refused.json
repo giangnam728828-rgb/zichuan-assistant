@@ -1,0 +1,82 @@
+{
+  "partCount": 1,
+  "ownershipJournal": {
+    "valid": true,
+    "file": "/tmp/atomic-publish-test5187547497409640925/private/downloads.json.owned-parts.json",
+    "records": [{
+      "inode": "1574649",
+      "createdAt": 1700000000000,
+      "relativePath": "Download/知川助手/.zichuan-migrate-ff6dea1a-356c-446d-8e0e-be051164b08a.part",
+      "partSize": 19,
+      "id": "ff6dea1a-356c-446d-8e0e-be051164b08a",
+      "partSha256": "94c6ebc6f8cb5fc6840a9e772cf71c881dc13f811f4a518464092cb595bc7ebd",
+      "deviceId": "61",
+      "status": "publish_failed"
+    }],
+    "exists": true,
+    "error": null,
+    "rawJson": "{\"entries\":[{\"inode\":\"1574649\",\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-ff6dea1a-356c-446d-8e0e-be051164b08a.part\",\"partSize\":19,\"id\":\"ff6dea1a-356c-446d-8e0e-be051164b08a\",\"partSha256\":\"94c6ebc6f8cb5fc6840a9e772cf71c881dc13f811f4a518464092cb595bc7ebd\",\"deviceId\":\"61\",\"status\":\"publish_failed\"}],\"version\":1}"
+  },
+  "scenario": "ttl_collision_caseA_spoofed_identity_reader_refused",
+  "ledgerEntries": [{
+    "targetSize": 0,
+    "lastError": "atomic_no_replace_failed:errno=5(EIO)@renameat2_noreplace_part_retained",
+    "sha256": "",
+    "targetPath": "Download/知川助手/coll-a.txt",
+    "sourceMtime": 1699999910000,
+    "migrationStatus": "failed",
+    "targetMtime": 0,
+    "sourceSize": 19,
+    "sourcePath": "Download/DSH-Go/coll-a.txt",
+    "updatedAt": 1700000000000
+  }],
+  "extra": {
+    "spoofedIdentityReader": true,
+    "partPreserved": true
+  },
+  "parts": [{
+    "inode": "1574653",
+    "path": "/tmp/atomic-publish-test5187547497409640925/storage/Download/知川助手/.zichuan-migrate-ff6dea1a-356c-446d-8e0e-be051164b08a.part",
+    "size": 27,
+    "sha256": "188e793703442fbb2ac9be2d27db4a9474d8581af2cfe72487762ab7a256ce35",
+    "exists": true,
+    "mtime": 1699999987655,
+    "isSymlink": false,
+    "deviceId": "61",
+    "bytesBase64": "ZGlmZmVyZW50LUItYnl0ZXMtY29sbGlzaW9u"
+  }],
+  "source": {
+    "inode": "1574612",
+    "path": "/tmp/atomic-publish-test5187547497409640925/storage/Download/DSH-Go/coll-a.txt",
+    "size": 19,
+    "sha256": "94c6ebc6f8cb5fc6840a9e772cf71c881dc13f811f4a518464092cb595bc7ebd",
+    "exists": true,
+    "mtime": 1699999910000,
+    "isSymlink": false,
+    "deviceId": "61",
+    "bytesBase64": "cGF5bG9hZC1jb2xsaXNpb24tQQ=="
+  },
+  "allEntriesInOutSnapshot": [{
+    "inode": "1574653",
+    "path": "/tmp/atomic-publish-test5187547497409640925/storage/Download/知川助手/.zichuan-migrate-ff6dea1a-356c-446d-8e0e-be051164b08a.part",
+    "size": 27,
+    "sha256": "188e793703442fbb2ac9be2d27db4a9474d8581af2cfe72487762ab7a256ce35",
+    "exists": true,
+    "mtime": 1699999987655,
+    "isSymlink": false,
+    "deviceId": "61",
+    "bytesBase64": "ZGlmZmVyZW50LUItYnl0ZXMtY29sbGlzaW9u"
+  }],
+  "taskId": "ZA-B1-IMPLEMENT-001-FIX-003",
+  "target": {
+    "inode": "1574653",
+    "path": "/tmp/atomic-publish-test5187547497409640925/storage/Download/知川助手/.zichuan-migrate-ff6dea1a-356c-446d-8e0e-be051164b08a.part",
+    "size": 27,
+    "sha256": "188e793703442fbb2ac9be2d27db4a9474d8581af2cfe72487762ab7a256ce35",
+    "exists": true,
+    "mtime": 1699999987655,
+    "isSymlink": false,
+    "deviceId": "61",
+    "bytesBase64": "ZGlmZmVyZW50LUItYnl0ZXMtY29sbGlzaW9u"
+  }
+}

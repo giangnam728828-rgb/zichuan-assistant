@@ -1,0 +1,3 @@
+{"all_native_checks_pass": true, "all_apk_checks_pass": true}
+app/build/app/outputs/apk/arm64/debug/app-arm64-debug.apk bc2a7c7827ca0c1cc2663e28d019804b9b1585dc18135bc14c63922b6c27fdfa sdkVersion:'26' True {'min_sdk_26': True, 'native_code_matches': True, 'contains_target_so': True, 'no_host_test_lib_in_apk': True, 'inner_lib_static_check_pass': True}
+app/build/app/outputs/apk/x64/debug/app-x64-debug.apk 135b6aa768772ad99b656e1e57cd211b408caff88aff58312d9b9d580829c77c sdkVersion:'26' True {'min_sdk_26': True, 'native_code_matches': True, 'contains_target_so': True, 'no_host_test_lib_in_apk': True, 'inner_lib_static_check_pass': True}

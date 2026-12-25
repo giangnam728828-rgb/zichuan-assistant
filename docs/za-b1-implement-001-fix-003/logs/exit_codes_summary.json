@@ -1,0 +1,17 @@
+{
+  "all_required_checks_zero_or_expected": true,
+  "note": "full_jvm_unfiltered_suite_exit_code=1 is EXPECTED because 5 known baseline failures exist on baseline 903923d5 (new_failures=[]); full_jvm_unfiltered was an extra control run not the CI selector (CI selector exit_code=0).",
+  "exit_codes": {
+    "assemble_dual_abi_exit_code": "0",
+    "ci_jvm_selector_suite_exit_code": "0",
+    "clang_checks_exit_codes": "clang_analyze_exit_code=0\nclang_tidy_exit_code=0",
+    "cmake_ndk_arm64_exit_code": "0",
+    "cmake_ndk_x64_exit_code": "0",
+    "download_migration_test_exit_code": "0",
+    "files_suite_exit_code": "0",
+    "full_jvm_unfiltered_suite_exit_code": "1",
+    "git_diff_check_exit_code": "0",
+    "native_host_test_exit_code": "0",
+    "evidence_integrity_check_exit_code": "0"
+  }
+}

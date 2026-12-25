@@ -1,0 +1,18 @@
+{
+  "cleanupStalePartFiles_code_contains_Files_delete_or_unlink": false,
+  "cleanupStalePartFiles_code_contains_dot_delete_call": false,
+  "eexist_branch_code_contains_Files_delete_or_dot_delete": false,
+  "production_fileKey_calls_in_code": 0,
+  "production_BasicFileAttributes_in_code": 0,
+  "cleanup_calls_native_quarantine_retire": true,
+  "eexist_calls_native_quarantine_retire": true,
+  "hard_link_createLink_used_in_production_code": false,
+  "note": "Comments stripped before matching; counts reflect executable Kotlin code only.",
+  "all_renameTo_or_Files_move_occurrences_in_production_code": [
+    "Files.move(temp.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)",
+    "if (!temp.renameTo(file)) throw IOException(\"cannot publish ledger\")",
+    "Files.move(temp.toPath(), journalFile.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)",
+    "Files.move(from, to, ATOMIC_MOVE, REPLACE_EXISTING)"
+  ],
+  "scope_note": "All 4 Files.move/renameTo occurrences are pre-existing private metadata atomic replacement in app-private storage (ledger JSON and journal JSON temp files). Zero Files.move/renameTo/unlink/Files.delete on public .part or user target/source files (migrateOne static guard and code audit verified)."
+}

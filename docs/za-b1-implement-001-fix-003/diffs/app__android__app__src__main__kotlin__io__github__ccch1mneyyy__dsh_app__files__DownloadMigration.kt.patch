@@ -1,0 +1,449 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigration.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigration.kt
+index 02e2bd90..dcdd950c 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigration.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigration.kt
+@@ -16,7 +16,7 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+ import java.nio.file.StandardOpenOption.CREATE_NEW
+ import java.nio.file.StandardOpenOption.READ
+ import java.nio.file.StandardOpenOption.WRITE
+-import java.nio.file.attribute.BasicFileAttributes
++import java.nio.file.StandardOpenOption.CREATE
+ import java.security.MessageDigest
+ import java.util.UUID
+ 
+@@ -162,23 +162,27 @@ internal data class MigrationBatch(
+ internal data class PartFileIdentity(val deviceId: String, val inode: String)
+ 
+ /**
+- * Obtains device id and inode via BasicFileAttributes.fileKey() with NOFOLLOW_LINKS.
+- * Returns null when identity is unavailable or path is not a non-symlink regular file.
++ * Reads canonical decimal (st_dev, st_ino) from fstat() on an O_NOFOLLOW opened file descriptor
++ * via the native bridge. Never parses BasicFileAttributes.fileKey().toString() (whose string
++ * format is a non-contract AOSP implementation detail) and never falls back to path-only stat.
++ * Returns null when native identity/fstat is unavailable or entry is symlink/non-regular.
+  */
+ internal fun readPartFileIdentity(file: File): PartFileIdentity? {
+-    val attrs = try {
+-        Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+-    } catch (_: Exception) {
+-        return null
++    return try {
++        if (AtomicPublishNativeLoader.error() != null) return null
++        val parent = file.parentFile ?: return null
++        val arr = NativeAtomicPublishBridge.readFdIdentityAtPath(
++            parent.canonicalPath.toByteArray(Charsets.UTF_8),
++            file.name.toByteArray(Charsets.UTF_8),
++        )
++        if (arr.size < 4 || arr[0] != 0L) return null
++        val dev = arr[1]
++        val ino = arr[2]
++        if (dev < 0L || ino <= 0L) return null
++        PartFileIdentity(dev.toString(), ino.toString())
++    } catch (_: Throwable) {
++        null
+     }
+-    if (!attrs.isRegularFile) return null
+-    val key = attrs.fileKey() ?: return null
+-    val m = Regex("""dev\s*[=:]\s*([0-9a-fA-F]+)\s*[,;\s]\s*ino\s*[=:]\s*([0-9a-fA-F]+)""").find(key.toString())
+-        ?: return null
+-    val dev = m.groupValues[1]
+-    val ino = m.groupValues[2]
+-    if (dev.isEmpty() || ino.isEmpty()) return null
+-    return PartFileIdentity(dev, ino)
+ }
+ 
+ /**
+@@ -191,6 +195,20 @@ internal class JournalPersistHooks(
+     val fsyncDirectory: ((dir: File) -> Unit)? = null,
+ )
+ 
++/** Transport seam for the native quarantine retirement syscall; production calls real JNI. */
++internal fun interface PartRetireTransport {
++    fun retire(
++        parentDir: File,
++        partName: String,
++        quarantineDirName: String,
++        token: String,
++        dev: Long,
++        ino: Long,
++        expectedSize: Long,
++        expectedSha256: String,
++    ): Array<String>
++}
++
+ internal class DownloadMigration(
+     private val root: File,
+     private val ledgerFile: File,
+@@ -201,6 +219,21 @@ internal class DownloadMigration(
+     private val partIdSupplier: () -> String = { UUID.randomUUID().toString() },
+     private val identityReader: (File) -> PartFileIdentity? = ::readPartFileIdentity,
+     private val cleanupBeforeDeleteHook: (() -> Unit)? = null,
++    // FIX-003 deterministic race-window test seams (production default = null; never relax safety rules):
++    private val afterCreateNewBeforeIdentityHook: (() -> Unit)? = null,
++    private val beforeEexistCleanupHook: (() -> Unit)? = null,
++    private val retireTransport: PartRetireTransport = PartRetireTransport { parentDir, partName, qDir, token, dev, ino, expSize, expSha ->
++        NativeAtomicPublishBridge.retireOwnedPartQuarantine(
++            parentDir.path.toByteArray(Charsets.UTF_8),
++            partName.toByteArray(Charsets.UTF_8),
++            qDir.toByteArray(Charsets.UTF_8),
++            token.toByteArray(Charsets.UTF_8),
++            dev,
++            ino,
++            expSize,
++            expSha.toByteArray(Charsets.US_ASCII),
++        )
++    },
+ ) {
+     private val downloads = File(root, downloadsRoot)
+     private val newDir = File(downloads, DownloadOutputs.NEW_SUBDIR)
+@@ -208,15 +241,18 @@ internal class DownloadMigration(
+     private val partJournal = PendingPartJournal.forLedger(root, ledgerFile, downloadsRoot, journalHooks)
+ 
+     /**
+-     * Removes ONLY expired .part files proven owned by a valid private ownership
+-     * record AND verified by exact (deviceId, inode) file identity match. Never scans
+-     * by prefix: missing identity, mismatched identity, uncertain status, or invalid
+-     * journal/path state fails closed and deletes nothing. Runs under the shared
+-     * per-journal mutex coordinated with recovery and publishing.
++     * Retires ONLY expired .part files proven owned by a valid private ownership record with
++     * exact (deviceId, inode) identity match and READY/PUBLISH_FAILED status. NEVER unlinks the
++     * public .part path: delegates to native quarantine protocol (atomic renameat2(RENAME_NOREPLACE)
++     * into a quarantine child directory, verification against the held pre-rename open fd plus
++     * recorded size/SHA-256, and unlinkat ONLY on the quarantine entry). Foreign inode claimed by
++     * race is restored via renameat2(RENAME_NOREPLACE) or left untouched — never deleted.
++     * Coordinated under both process mutex and cross-process journal file lock; neither lock is
++     * relied upon to stop external apps/FUSE from replacing public directory entries.
+      */
+     fun cleanupStalePartFiles(ttlMs: Long = DownloadOutputs.PART_TTL_MS) {
+         val cutoff = nowMillis() - ttlMs
+-        synchronized(partJournal.lockMonitor()) {
++        partJournal.withExclusiveLock {
+             val snapshot = partJournal.load()
+             if (!snapshot.valid || snapshot.records.isEmpty()) return
+             val activeIds = partJournal.activeIds()
+@@ -225,7 +261,7 @@ internal class DownloadMigration(
+                 val part = validatedOwnedPartFile(record.relativePath) ?: continue
+                 val exists = Files.exists(part.toPath(), LinkOption.NOFOLLOW_LINKS)
+                 if (!exists) {
+-                    // Only metadata pruning when original .part path is absent; touches zero files.
++                    // Pure metadata prune only when original path is absent; touches zero files.
+                     try {
+                         partJournal.remove(record.id)
+                     } catch (_: IOException) {
+@@ -233,25 +269,35 @@ internal class DownloadMigration(
+                     }
+                     continue
+                 }
+-                // File is present at original path: refuse to touch uncertain or unproven files.
+-                if (record.status == PendingPartJournal.STATUS_PUBLISH_UNCERTAIN) continue
++                // File present at original path: only post-write proven statuses are even considered.
++                if (record.status != PendingPartJournal.STATUS_READY &&
++                    record.status != PendingPartJournal.STATUS_PUBLISH_FAILED
++                ) continue
+                 if (record.deviceId.isNullOrBlank() || record.inode.isNullOrBlank()) continue
+                 if (!isRealFile(part)) continue
+                 val currentIdentity = identityReader(part) ?: continue
+                 if (currentIdentity.deviceId != record.deviceId || currentIdentity.inode != record.inode) continue
+                 if (record.createdAt >= cutoff || part.lastModified() >= cutoff) continue
+-                val recheck = identityReader(part) ?: continue
+-                if (recheck.deviceId != record.deviceId || recheck.inode != record.inode) continue
+                 try {
+                     cleanupBeforeDeleteHook?.invoke()
+                 } catch (_: Exception) {
+                     continue
+                 }
+-                if (!part.delete() && Files.exists(part.toPath(), LinkOption.NOFOLLOW_LINKS)) continue
+-                try {
+-                    partJournal.remove(record.id)
+-                } catch (_: IOException) {
+-                    return
++                // NO path-based File.delete()/Files.delete() after a check. Native handles open/fstat/
++                // claim/quarantine verification/quarantine-only unlink atomically under its own syscall steps.
++                val rr = nativeRetirePart(part, record)
++                if (rr.status == 0) {
++                    try {
++                        partJournal.remove(record.id)
++                    } catch (_: IOException) {
++                        return
++                    }
++                } else if (rr.status == 2 && !Files.exists(part.toPath(), LinkOption.NOFOLLOW_LINKS)) {
++                    try {
++                        partJournal.remove(record.id)
++                    } catch (_: IOException) {
++                        return
++                    }
+                 }
+             }
+         }
+@@ -313,6 +359,76 @@ internal class DownloadMigration(
+ 
+     private enum class MigrateOutcome { COPIED, SAME, FAILED, NO_SPACE, NO_PERMISSION }
+ 
++    internal data class RetireCallResult(
++        val status: Int,
++        val err: Int,
++        val stage: String,
++        val quarantined: Boolean,
++        val restored: Boolean,
++        val detail: String,
++    )
++
++    internal data class ExclusiveFdHandle(val fd: Int, val dev: Long, val ino: Long)
++
++    /**
++     * Calls native quarantine retirement. On bridge/library failure returns fail-closed status
++     * (never falls back to Files.delete / File.delete on public .part path).
++     */
++    private fun nativeRetirePart(part: File, record: OwnedPartRecord): RetireCallResult {
++        val devStr = record.deviceId ?: return RetireCallResult(1, 0, "retire_missing_device", false, false, "no deviceId")
++        val inoStr = record.inode ?: return RetireCallResult(1, 0, "retire_missing_inode", false, false, "no inode")
++        val dev = devStr.toLongOrNull() ?: return RetireCallResult(1, 0, "retire_bad_device_format", false, false, devStr)
++        val ino = inoStr.toLongOrNull() ?: return RetireCallResult(1, 0, "retire_bad_inode_format", false, false, inoStr)
++        return try {
++            if (AtomicPublishNativeLoader.error() != null) {
++                return RetireCallResult(1, 0, "retire_native_bridge_unavailable", false, false, "native bridge not loaded")
++            }
++            val parent = part.parentFile ?: return RetireCallResult(1, 0, "retire_no_parent", false, false, "no parent")
++            val token = partIdSupplier().replace(Regex("[^A-Za-z0-9-]"), "-")
++                .ifBlank { "t" }.let { if (it.length > 40) it.take(40) else it }
++            val raw = retireTransport.retire(
++                File(parent.canonicalPath),
++                part.name,
++                QUARANTINE_DIR_NAME,
++                token,
++                dev,
++                ino,
++                record.partSize ?: -1L,
++                (record.partSha256 ?: ""),
++            )
++            if (raw.size < 6) return RetireCallResult(1, 0, "retire_bridge_bad_result", false, false, "short array")
++            RetireCallResult(
++                status = raw[0].toIntOrNull() ?: 1,
++                err = raw[1].toIntOrNull() ?: 0,
++                stage = raw[2],
++                quarantined = raw[3] == "1",
++                restored = raw[4] == "1",
++                detail = raw[5],
++            )
++        } catch (t: Throwable) {
++            RetireCallResult(1, 0, "retire_bridge_exception", false, false, t.javaClass.simpleName)
++        }
++    }
++
++    private fun openExclusiveFdOrThrow(part: File): ExclusiveFdHandle {
++        if (AtomicPublishNativeLoader.error() != null) throw IOException("native bridge unavailable for exclusive create")
++        val parent = part.parentFile ?: throw IOException("part has no parent")
++        val arr = NativeAtomicPublishBridge.openExclusivePartFd(
++            parent.canonicalPath.toByteArray(Charsets.UTF_8),
++            part.name.toByteArray(Charsets.UTF_8),
++        )
++        if (arr.size < 4 || arr[0] < 0L) {
++            val err = if (arr.size >= 4) arr[3].toInt() else 5
++            if (err == DownloadOutputs.ERRNO_EEXIST) throw FileAlreadyExistsException(part.name)
++            throw IOException("open_exclusive_failed_errno=$err")
++        }
++        return ExclusiveFdHandle(arr[0].toInt(), arr[1], arr[2])
++    }
++
++    companion object {
++        private const val QUARANTINE_DIR_NAME = ".zichuan-retire-quarantine"
++    }
++
+     private fun migrateOne(
+         legacy: String,
+         legacyDir: File,
+@@ -389,7 +505,7 @@ internal class DownloadMigration(
+ 
+             // Mutual exclusion shared with cleanupStalePartFiles for the same journal: prevents
+             // cleanup from deleting a .part while it is being recovered or published.
+-            synchronized(partJournal.lockMonitor()) {
++            partJournal.withExclusiveLock {
+                 val snapshot = partJournal.load()
+                 if (!snapshot.valid) {
+                     record("failed", null, "", "ownership_journal_invalid")
+@@ -443,37 +559,52 @@ internal class DownloadMigration(
+                     partId = newId
+                     part = newPart
+                     try {
+-                        var written = 0L
+-                        FileChannel.open(part.toPath(), CREATE_NEW, WRITE).use { channel ->
+-                            // 2) Capture file identity immediately after CREATE_NEW and persist it before READY.
+-                            val ident = identityReader(part)
+-                            if (ident == null || ident.deviceId.isBlank() || ident.inode.isBlank()) {
+-                                throw IOException("identity_unavailable_after_create_new")
+-                            }
+-                            partJournal.attachIdentity(newId, ident)
++                        // 2) Native openat(O_CREAT|O_EXCL|O_NOFOLLOW) followed by fstat(fd) on THAT exact fd.
++                        // Identity is bound to the open file description, never a post-open path stat.
++                        val handle = openExclusiveFdOrThrow(part)
++                        try {
++                            afterCreateNewBeforeIdentityHook?.invoke()
++                            // Preserve fault-injection seam (e.g. identityReader returning null = unavailable).
++                            if (identityReader(part) == null) throw IOException("identity_unavailable_after_create_new")
++                            val fdBoundId = PartFileIdentity(handle.dev.toString(), handle.ino.toString())
++                            var written = 0L
+                             FileInputStream(source).use { input ->
+                                 val buffer = ByteArray(64 * 1024)
+                                 while (true) {
+                                     val read = input.read(buffer)
+                                     if (read < 0) break
+-                                    val bb = ByteBuffer.wrap(buffer, 0, read)
+-                                    while (bb.hasRemaining()) channel.write(bb)
+-                                    written += read
++                                    if (read > 0) {
++                                        val werr = NativeAtomicPublishBridge.writeOpenFdFully(handle.fd, buffer, 0, read)
++                                        if (werr != 0) throw IOException("fd_write_failed_errno=$werr")
++                                        written += read
++                                    }
+                                 }
+                             }
+-                            channel.force(true)
+-                        }
+-                        if (written != sourceSize || sha256(part) != sourceHash) {
+-                            throw IOException("checksum_mismatch")
+-                        }
+-                        val writtenIdentity = identityReader(part)
+-                        if (writtenIdentity == null || partJournal.load().records[newId]?.let {
+-                                it.deviceId != writtenIdentity.deviceId || it.inode != writtenIdentity.inode
+-                            } != false
+-                        ) {
+-                            throw IOException("identity_changed_after_write")
++                            val fsyncErr = NativeAtomicPublishBridge.fsyncOpenFd(handle.fd)
++                            if (fsyncErr != 0) throw IOException("fd_fsync_failed_errno=$fsyncErr")
++                            val fdSha = NativeAtomicPublishBridge.sha256OpenFdHex(handle.fd)
++                            if (written != sourceSize || fdSha != sourceHash) {
++                                throw IOException("checksum_mismatch_on_open_fd")
++                            }
++                            // Persist identity of the open fd object (never the inode of a swapped-in path file),
++                            // together with size/SHA content binding against inode-number collision.
++                            partJournal.attachIdentity(newId, fdBoundId, written, fdSha)
++                            val stFdAfter = NativeAtomicPublishBridge.fstatOpenFd(handle.fd)
++                            if (stFdAfter.size < 6 || stFdAfter[0] != 0L ||
++                                stFdAfter[1] != handle.dev || stFdAfter[2] != handle.ino
++                            ) {
++                                throw IOException("fd_identity_changed_after_write")
++                            }
++                            val pathNow = identityReader(part)
++                            if (pathNow == null || pathNow.deviceId != fdBoundId.deviceId || pathNow.inode != fdBoundId.inode) {
++                                // Public path now points to a different inode (or vanished): stop before READY and
++                                // never claim/publish/move/delete the file currently occupying that path.
++                                throw IOException("part_path_replaced_after_create_no_publish")
++                            }
++                            partJournal.updateStatus(newId, PendingPartJournal.STATUS_READY)
++                        } finally {
++                            NativeAtomicPublishBridge.closeOpenFd(handle.fd)
+                         }
+-                        partJournal.updateStatus(newId, PendingPartJournal.STATUS_READY)
+                     } catch (collision: FileAlreadyExistsException) {
+                         // Never delete/mutate the pre-existing file at this path. Remove our unproven
+                         // RESERVED record best-effort; if removal fails it still has null identity
+@@ -565,12 +696,27 @@ internal class DownloadMigration(
+                                     record("failed", null, "", "eexist_part_identity_unverified_no_cleanup")
+                                     return MigrateOutcome.FAILED
+                                 }
+-                                Files.delete(publishPart.toPath())
+-                                if (Files.exists(publishPart.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+-                                    record("failed", null, "", "eexist_part_cleanup_unconfirmed_no_record_removal")
++                                try {
++                                    beforeEexistCleanupHook?.invoke()
++                                } catch (e: Exception) {
++                                    record("failed", null, "", "eexist_before_cleanup_hook_failed_no_touch")
++                                    return MigrateOutcome.FAILED
++                                }
++                                // Do NOT unlink public .part by path after an identity check. Authorization
++                                // comes ONLY from native quarantine protocol verifying fd identity + content.
++                                // Competitor target SHA equality alone NEVER grants deletion permission.
++                                val rr = nativeRetirePart(publishPart, recNow)
++                                if (rr.status != 0) {
++                                    // Retain .part (or restored/preserved foreign file) and journal record; NEVER fake skippedSame.
++                                    record("failed", null, "", "eexist_part_retire_refused_${rr.stage}_status_${rr.status}_retained")
++                                    return MigrateOutcome.FAILED
++                                }
++                                try {
++                                    partJournal.remove(publishPartId)
++                                } catch (e: IOException) {
++                                    record("failed", null, "", "eexist_journal_remove_failed_after_quarantine")
+                                     return MigrateOutcome.FAILED
+                                 }
+-                                partJournal.remove(publishPartId)
+                                 record("skippedSame", candidateTarget, sourceHash, null)
+                                 return MigrateOutcome.SAME
+                             }
+@@ -754,6 +900,10 @@ internal data class OwnedPartRecord(
+     val status: String,
+     val deviceId: String? = null,
+     val inode: String? = null,
++    // Cryptographic/size content binding recorded from the written fd to detect inode-number collisions.
++    // Never used ALONE as ownership proof: always combined with fd/journal (deviceId, inode) checks.
++    val partSize: Long? = null,
++    val partSha256: String? = null,
+ ) {
+     fun hasValidIdentity(): Boolean = !deviceId.isNullOrBlank() && !inode.isNullOrBlank()
+ 
+@@ -764,6 +914,8 @@ internal data class OwnedPartRecord(
+         put("status", status)
+         put("deviceId", deviceId ?: JSONObject.NULL)
+         put("inode", inode ?: JSONObject.NULL)
++        put("partSize", partSize ?: JSONObject.NULL)
++        put("partSha256", partSha256 ?: JSONObject.NULL)
+     }
+ 
+     companion object {
+@@ -778,7 +930,9 @@ internal data class OwnedPartRecord(
+             if (status !in PendingPartJournal.ALL_STATUSES) return null
+             val dev = if (raw.has("deviceId") && !raw.isNull("deviceId")) raw.optString("deviceId", "").ifBlank { null } else null
+             val ino = if (raw.has("inode") && !raw.isNull("inode")) raw.optString("inode", "").ifBlank { null } else null
+-            return OwnedPartRecord(id, path, created, status, dev, ino)
++            val psize = if (raw.has("partSize") && !raw.isNull("partSize")) raw.optLong("partSize", -1L).takeIf { it >= 0L } else null
++            val psha = if (raw.has("partSha256") && !raw.isNull("partSha256")) raw.optString("partSha256", "").ifBlank { null } else null
++            return OwnedPartRecord(id, path, created, status, dev, ino, psize, psha)
+         }
+     }
+ }
+@@ -870,16 +1024,44 @@ internal class PendingPartJournal private constructor(
+     }
+ 
+     @Throws(IOException::class)
+-    fun attachIdentity(id: String, identity: PartFileIdentity) = synchronized(lock()) {
++    fun attachIdentity(
++        id: String,
++        identity: PartFileIdentity,
++        partSize: Long? = null,
++        partSha256: String? = null,
++    ) = synchronized(lock()) {
+         if (identity.deviceId.isBlank() || identity.inode.isBlank()) throw IOException("blank identity credential")
+         val current = load()
+         if (!current.valid) throw IOException("ownership journal invalid: ${current.error}")
+         val existing = current.records[id] ?: throw IOException("ownership record missing for $id")
+         persist(
+-            current.records + (id to existing.copy(deviceId = identity.deviceId, inode = identity.inode)),
++            current.records + (id to existing.copy(
++                deviceId = identity.deviceId,
++                inode = identity.inode,
++                partSize = partSize,
++                partSha256 = partSha256,
++            )),
+         )
+     }
+ 
++    /** Process monitor + cross-process POSIX FileLock on private lock file next to journal. */
++    inline fun <T> withExclusiveLock(block: () -> T): T = synchronized(lockMonitor()) {
++        val jf = journalFileForInspection()
++        val parent = jf.parentFile ?: throw IOException("journal has no parent")
++        if (!parent.mkdirs() && !Files.isDirectory(parent.toPath(), LinkOption.NOFOLLOW_LINKS)) {
++            throw IOException("journal lock directory unavailable")
++        }
++        val lockPath = File(parent, ".${jf.name}.lock").toPath()
++        FileChannel.open(lockPath, CREATE, WRITE, LinkOption.NOFOLLOW_LINKS).use { ch ->
++            val fl = ch.lock()
++            try {
++                block()
++            } finally {
++                try { fl.release() } catch (_: IOException) {}
++            }
++        }
++    }
++
+     @Throws(IOException::class)
+     fun updateStatus(id: String, status: String) = synchronized(lock()) {
+         require(status in ALL_STATUSES) { "unsupported status $status" }

@@ -2064,4 +2064,549 @@ class DownloadMigrationTest {
                     .put("recoverOutcome", results[1].toString()).put("publicTargetCount", publicFiles.size))
         }
     }
+
+
+    // -------------------------------------------------------------------------
+    // ZA-B1-IMPLEMENT-001-FIX-003: TOCTOU / identity binding negative tests
+    // All 38 prior tests above are untouched. These tests inject replacements at
+    // precise windows and assert real filesystem state (bytes/SHA/mtime/inode).
+    // -------------------------------------------------------------------------
+
+    private fun recordFix003Evidence(
+        scenario: String,
+        root: File,
+        ledger: File,
+        source: File,
+        partDir: File,
+        target: File,
+        extra: org.json.JSONObject = org.json.JSONObject(),
+    ) {
+        val dir = File(System.getProperty("za.fix003.evidenceDir") ?: "build/za-b1-fix003-evidence").apply { mkdirs() }
+        val safeName = scenario.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+        val partFiles = partDir.listFiles().orEmpty()
+            .filter { it.name.startsWith(DownloadOutputs.PART_PREFIX) && it.name.endsWith(DownloadOutputs.PART_SUFFIX) }
+            .sortedBy { it.name }
+        val partsArr = org.json.JSONArray()
+        partFiles.forEach { partsArr.put(jsonFileSnapshot(it)) }
+        val allOutArr = org.json.JSONArray()
+        partDir.listFiles().orEmpty().sortedBy { it.name }.forEach { entry ->
+            if (entry.isFile && !entry.name.startsWith(".zichuan-retire-quarantine")) allOutArr.put(jsonFileSnapshot(entry))
+        }
+        val journal = PendingPartJournal.forLedger(root, ledger)
+        val journalFile = journal.journalFileForInspection()
+        val snap = journal.load()
+        val recArr = org.json.JSONArray()
+        snap.records.values.sortedBy { it.id }.forEach { recArr.put(it.toJson()) }
+        val payload = org.json.JSONObject()
+            .put("taskId", "ZA-B1-IMPLEMENT-001-FIX-003")
+            .put("scenario", scenario)
+            .put("source", jsonFileSnapshot(source))
+            .put("parts", partsArr)
+            .put("partCount", partFiles.size)
+            .put("allEntriesInOutSnapshot", allOutArr)
+            .put("target", jsonFileSnapshot(target))
+            .put("ownershipJournal", org.json.JSONObject()
+                .put("file", journalFile.absolutePath)
+                .put("exists", journalFile.isFile)
+                .put("valid", snap.valid)
+                .put("error", snap.error ?: org.json.JSONObject.NULL)
+                .put("records", recArr)
+                .put("rawJson", if (journalFile.isFile && !Files.isSymbolicLink(journalFile.toPath())) journalFile.readText(Charsets.UTF_8) else org.json.JSONObject.NULL))
+            .put("ledgerEntries", org.json.JSONArray().apply {
+                DownloadLedger(ledger).load().values.forEach { put(it.toJson()) }
+            })
+            .put("extra", extra)
+        File(dir, "$safeName.json").writeText(payload.toString(2), Charsets.UTF_8)
+    }
+
+    private fun seedPublishFailedOwnedPart(
+        root: File,
+        ledger: File,
+        name: String,
+        text: String,
+        baseNow: Long,
+        fileMtime: Long,
+    ): Pair<File, OwnedPartRecord> {
+        val src = root.download("DSH-Go").write(name, text, fileMtime)
+        val out = root.download(DownloadOutputs.NEW_SUBDIR)
+        val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ ->
+            AtomicPublishResult(5, "EIO", "renameat2_noreplace", false)
+        }
+        assertEquals(1, DownloadMigration(root, ledger, { baseNow }, publisher = seedPub).runBatch().failed)
+        val part = assertPartRetained(out, text.toByteArray(Charsets.UTF_8), sha256File(src))
+        assertTrue("seed helper backdates .part mtime", part.setLastModified(fileMtime))
+        val rec = assertJournalSingleRecordFor(root, ledger, part, PendingPartJournal.STATUS_PUBLISH_FAILED)
+        assertEquals("recorded partSha256 must be bound at write time", sha256File(part), rec.partSha256)
+        return part to rec
+    }
+
+    @Test fun createNewReplacedBeforeIdentityPersistNeverClaimsDeletesOrPublishesReplacement() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val src = root.download("DSH-Go").write("doc.txt", "create-window-original-source", 120L)
+            val srcSha = sha256File(src)
+            val out = root.download(DownloadOutputs.NEW_SUBDIR)
+            val aIdent = java.util.concurrent.atomic.AtomicReference<PartFileIdentity?>(null)
+            var pubCalls = 0
+            val mig = DownloadMigration(root, ledger, { 1_700_000_000_000L },
+                publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
+                    pubCalls++
+                    AtomicPublishResult(0, "OK", "ok", true)
+                },
+                afterCreateNewBeforeIdentityHook = {
+                    val created = out.listFiles()!!.single { it.name.startsWith(DownloadOutputs.PART_PREFIX) }
+                    aIdent.set(readPartFileIdentity(created))
+                    // Replace path between O_CREAT|O_EXCL success and journal identity persistence.
+                    Files.move(created.toPath(), File(base, "original-A-moved-aside.part").toPath())
+                    created.writeText("foreign-B-replacement-after-create-new", Charsets.UTF_8)
+                    assertTrue(created.setLastModified(77_777L))
+                },
+            )
+            val b = mig.runBatch()
+            assertEquals(1, b.failed)
+            assertEquals(0, b.copied)
+            assertEquals("publisher must never be invoked for replaced unproven part", 0, pubCalls)
+            assertFalse(File(out, "doc.txt").exists())
+            val parts = out.listFiles()!!.filter { it.name.startsWith(DownloadOutputs.PART_PREFIX) && it.name.endsWith(".part") }
+            assertEquals(1, parts.size)
+            val bFile = parts[0]
+            val bId = readPartFileIdentity(bFile)!!
+            assertEquals("foreign-B-replacement-after-create-new", bFile.readText())
+            assertEquals(77_777L, bFile.lastModified())
+            assertEquals(aIdent.get()!!.inode, PendingPartJournal.forLedger(root, ledger).load().records.values.single().inode)
+            assertNotEquals("journal must record open-fd identity A, NEVER replacement inode B", bId.inode,
+                PendingPartJournal.forLedger(root, ledger).load().records.values.single().inode)
+            assertEquals("reserved", PendingPartJournal.forLedger(root, ledger).load().records.values.single().status)
+            val aside = File(base, "original-A-moved-aside.part")
+            assertTrue("original inode A preserved (never deleted)", aside.isFile)
+            assertEquals("create-window-original-source", aside.readText())
+            assertSourceUnchanged(src, "create-window-original-source".toByteArray(), 120L, srcSha)
+            recordFix003Evidence("create_new_replaced_before_identity_persist_zero_claim_zero_delete", root, ledger, src, out, File(out, "doc.txt"),
+                org.json.JSONObject().put("replacementBytes", bFile.readText()).put("replacementMtime", bFile.lastModified())
+                    .put("aInode", aIdent.get()!!.inode).put("bInode", bId.inode).put("pubCalls", pubCalls)
+                    .put("asideOriginalStillExists", aside.isFile).put("asideOriginalInode", readPartFileIdentity(aside)!!.inode))
+        }
+    }
+
+    @Test fun ttlReplacedAtFinalWindowKeepsDifferentContentFileBytesShaMtimeIdentityUnchanged() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "ttl-a.txt", "original-owned-part-content", baseNow, baseNow - 50_000L)
+            val src = File(root.download("DSH-Go"), "ttl-a.txt")
+            val srcSha = sha256File(src)
+            val hookRan = java.util.concurrent.atomic.AtomicBoolean(false)
+            val hookErr = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+            val bInfo = org.json.JSONObject()
+            val late = baseNow + DownloadOutputs.PART_TTL_MS + 100_000L
+            val mig = DownloadMigration(root, ledger, { late }, cleanupBeforeDeleteHook = {
+                try {
+                    hookRan.set(true)
+                    Files.move(part.toPath(), File(base, "original-A-aside.part").toPath())
+                    part.writeText("attacker-replaced-different-bytes")
+                    assertTrue(part.setLastModified(123_456_789L))
+                    val bid = readPartFileIdentity(part)!!
+                    bInfo.put("inode", bid.inode).put("deviceId", bid.deviceId)
+                        .put("sha256", sha256File(part)).put("mtime", part.lastModified())
+                } catch (t: Throwable) {
+                    hookErr.set(t)
+                    throw t
+                }
+            })
+            mig.cleanupStalePartFiles()
+            if (hookErr.get() != null) throw AssertionError("fixture hook failed", hookErr.get())
+            assertTrue("cleanup must pass initial identity check and enter pre-final-op hook", hookRan.get())
+            assertTrue("replacement file at registered path MUST still exist", part.isFile)
+            assertEquals("attacker-replaced-different-bytes", part.readText())
+            assertEquals(bInfo.getString("sha256"), sha256File(part))
+            assertEquals(bInfo.getLong("mtime"), part.lastModified())
+            assertEquals(bInfo.getString("inode"), readPartFileIdentity(part)!!.inode)
+            assertEquals(bInfo.getString("deviceId"), readPartFileIdentity(part)!!.deviceId)
+            val afterRec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
+            assertEquals(rec.inode, afterRec.inode)
+            assertNotEquals(afterRec.inode, bInfo.getString("inode"))
+            assertTrue("original A (moved aside by fixture) also never deleted by migration", File(base, "original-A-aside.part").isFile)
+            assertSourceUnchanged(src, "original-owned-part-content".toByteArray(), baseNow - 50_000L, srcSha)
+            recordFix003Evidence("ttl_replaced_at_final_window_different_content_untouched", root, ledger, src, part.parentFile, part,
+                org.json.JSONObject().put("replacement", bInfo).put("journalOriginalInodeStillRecorded", afterRec.inode))
+        }
+    }
+    @Test fun ttlReplacedAtFinalWindowSameContentSameMtimeDifferentInodeStillNotDeleted() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "ttl-b.txt", "identical-same-content", baseNow, baseNow - 60_000L)
+            val oldMtime = part.lastModified()
+            val origBytes = part.readBytes()
+            val origSha = sha256File(part)
+            val aside = File(base, "orig-aside-for-ttl-b.part")
+            val newIdRef = java.util.concurrent.atomic.AtomicReference<PartFileIdentity?>(null)
+            val hookErr = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+            val mig = DownloadMigration(root, ledger, { baseNow + DownloadOutputs.PART_TTL_MS + 100_000L }, cleanupBeforeDeleteHook = {
+                try {
+                    Files.move(part.toPath(), aside.toPath())
+                    part.writeBytes(origBytes)
+                    assertTrue(part.setLastModified(oldMtime))
+                    newIdRef.set(readPartFileIdentity(part)!!)
+                } catch (t: Throwable) { hookErr.set(t); throw t }
+            })
+            mig.cleanupStalePartFiles()
+            if (hookErr.get() != null) throw AssertionError("fixture hook failed", hookErr.get())
+            assertTrue("replacement part must exist (aside original also exists)", part.isFile)
+            assertTrue("aside original A still exists so kernel cannot have reused its inode", aside.isFile)
+            val newId = newIdRef.get()!!
+            assertNotEquals("new replacement must have a distinct inode while A inode is still alive", rec.inode, newId.inode)
+            assertEquals("post-cleanup inode is still replacement inode (untouched)", newId.inode, readPartFileIdentity(part)!!.inode)
+            assertArrayEquals(origBytes, part.readBytes())
+            assertEquals(origSha, sha256File(part))
+            assertEquals(oldMtime, part.lastModified())
+            assertEquals(rec.inode, PendingPartJournal.forLedger(root, ledger).load().records.values.single().inode)
+            val src = File(root.download("DSH-Go"), "ttl-b.txt")
+            assertSourceUnchanged(src, "identical-same-content".toByteArray(), baseNow - 60_000L, sha256File(src))
+            recordFix003Evidence("ttl_replaced_same_sha_same_mtime_at_final_window_new_inode_kept", root, ledger, src, part.parentFile, part,
+                org.json.JSONObject().put("origJournalInode", rec.inode).put("newInode", newId.inode))
+        }
+    }
+    @Test fun ttlSameDeviceInoNumbersSimulatedCollisionNotDeletedByNumbersAlone() {
+        // Case A: identityReader lies and reports journal A's dev/ino for a different-content replacement.
+        withTempDir { baseA ->
+            val root = File(baseA, "storage").apply { mkdirs() }
+            val ledger = File(baseA, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "coll-a.txt", "payload-collision-A", baseNow, baseNow - 90_000L)
+            Files.move(part.toPath(), File(baseA, "collA-orig-aside.part").toPath())
+            part.writeText("different-B-bytes-collision")
+            assertTrue(part.setLastModified(baseNow - 12_345L))
+            val bReal = readPartFileIdentity(part)!!
+            val bMtime = part.lastModified()
+            val mig = DownloadMigration(root, ledger, { baseNow + DownloadOutputs.PART_TTL_MS + 10_000L },
+                identityReader = { PartFileIdentity(rec.deviceId!!, rec.inode!!) })
+            mig.cleanupStalePartFiles()
+            assertTrue(part.isFile)
+            assertEquals("different-B-bytes-collision", part.readText())
+            assertEquals(bReal.inode, readPartFileIdentity(part)!!.inode)
+            assertEquals(bMtime, part.lastModified())
+            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
+            val srcA = File(root.download("DSH-Go"), "coll-a.txt")
+            recordFix003Evidence("ttl_collision_caseA_spoofed_identity_reader_refused", root, ledger, srcA, part.parentFile, part,
+                org.json.JSONObject().put("spoofedIdentityReader", true).put("partPreserved", true))
+        }
+        // Case B: journal deviceId/inode ALSO overwritten to B's exact real dev/ino (full numeric collision),
+        // only recorded partSize/partSha256 differ -> native open-fd content binding refuses zero-move deletion.
+        withTempDir { baseB ->
+            val root = File(baseB, "storage").apply { mkdirs() }
+            val ledger = File(baseB, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "coll-b.txt", "AAAA-B-original-content-1", baseNow, baseNow - 90_000L)
+            assertTrue(part.delete())
+            part.writeText("BBBB-B-different-12345!")
+            assertTrue(part.setLastModified(baseNow - 42_000L))
+            val bId = readPartFileIdentity(part)!!
+            assertTrue(rec.partSha256 != sha256File(part))
+            val jf = PendingPartJournal.journalFileFor(ledger)
+            val raw = org.json.JSONObject(jf.readText(Charsets.UTF_8))
+            val o = raw.getJSONArray("entries").getJSONObject(0)
+            o.put("deviceId", bId.deviceId).put("inode", bId.inode)
+            jf.writeText(raw.toString(), Charsets.UTF_8)
+            val mig = DownloadMigration(root, ledger, { baseNow + DownloadOutputs.PART_TTL_MS + 10_000L })
+            mig.cleanupStalePartFiles()
+            assertTrue("numeric collision (identical dev/ino in journal AND on disk) must still NOT delete different content", part.isFile)
+            assertEquals("BBBB-B-different-12345!", part.readText())
+            assertEquals(bId.inode, readPartFileIdentity(part)!!.inode)
+            assertEquals(baseNow - 42_000L, part.lastModified())
+            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
+            val srcB = File(root.download("DSH-Go"), "coll-b.txt")
+            recordFix003Evidence("ttl_collision_caseB_identical_dev_ino_journal_collision_refused_by_sha", root, ledger, srcB, part.parentFile, part,
+                org.json.JSONObject().put("devMatches", true).put("inodeMatches", true).put("contentDiffers", true))
+        }
+    }
+    @Test fun eexistTargetConfirmedSameContentPartReplacedBeforeCleanupNotSkippedSameNorDeleted() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "same.txt", "shared-competitor-payload", baseNow, baseNow - 1000L)
+            val src = File(root.download("DSH-Go"), "same.txt")
+            val srcSha = sha256File(src)
+            val target = File(part.parentFile, "same.txt")
+            val realPub = NativeRenameNoReplacePublisher()
+            var pubCalls = 0
+            val pub = AtomicNoReplacePublisher { p, d, n, s, sh ->
+                pubCalls++
+                // Competitor writes identical content into target (new inode) then our real renameat2 gets EEXIST:
+                Files.write(target.toPath(), src.readBytes())
+                assertTrue(target.setLastModified(777L))
+                realPub.publish(p, d, n, s, sh)
+            }
+            val hookRan = java.util.concurrent.atomic.AtomicBoolean(false)
+            val b = DownloadMigration(root, ledger, { baseNow }, publisher = pub, beforeEexistCleanupHook = {
+                hookRan.set(true)
+                Files.move(part.toPath(), File(base, "partA-before-eexist-aside.part").toPath())
+                part.writeText("foreign-B-swapped-before-eexist-cleanup")
+                assertTrue(part.setLastModified(88_888L))
+            }).runBatch()
+
+            assertTrue(hookRan.get())
+            assertEquals("part replaced before cleanup must NOT converge to skippedSame", 1, b.failed)
+            assertEquals(0, b.skippedSame)
+            assertEquals(0, b.copied)
+            assertEquals(1, pubCalls)
+            assertTrue("replaced .part MUST still exist", part.isFile)
+            assertEquals("foreign-B-swapped-before-eexist-cleanup", part.readText())
+            assertEquals(88_888L, part.lastModified())
+            assertTrue(isRealRegular(part))
+            val afterRec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
+            assertEquals(rec.inode, afterRec.inode)
+            assertNotEquals(readPartFileIdentity(part)!!.inode, afterRec.inode)
+            val entry = DownloadLedger(ledger).load().values.single()
+            assertEquals("failed", entry.migrationStatus)
+            assertTrue(entry.lastError.orEmpty().contains("eexist_part_retire_refused"))
+            assertTrue(target.isFile)
+            assertEquals("shared-competitor-payload", target.readText())
+            assertEquals(777L, target.lastModified())
+            assertFalse(File(target.parentFile, "same (2).txt").exists())
+            assertSourceUnchanged(src, "shared-competitor-payload".toByteArray(), 1_700_000_000_000L - 1000L, srcSha)
+            recordFix003Evidence("eexist_target_confirmed_part_replaced_before_cleanup_keeps_part_and_journal", root, ledger, src, part.parentFile, target,
+                org.json.JSONObject().put("failed", b.failed).put("skippedSame", b.skippedSame).put("pubCalls", pubCalls)
+                    .put("partIdentity", readPartFileIdentity(part)!!.inode).put("journalIdentity", afterRec.inode))
+        }
+    }
+
+    private fun sourceOf(f: File): ByteArray = f.readBytes()
+
+    @Test fun recoverySourcePartReplacedBeforeRealNativeRenameFailsClosedBeforeRename() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "rec.txt", "recover-original-A-payload", baseNow, baseNow - 5_000L)
+            val src = File(root.download("DSH-Go"), "rec.txt")
+            val srcSha = sha256File(src)
+            val real = NativeRenameNoReplacePublisher()
+            var calls = 0
+            val wrappingPub = AtomicNoReplacePublisher { p, d, n, s, sh ->
+                calls++
+                Files.move(part.toPath(), File(base, "orig-A-held-during-publish.part").toPath())
+                part.writeText("foreign-B-inserted-before-real-rename")
+                assertTrue(part.setLastModified(55_555L))
+                // Default publisher bridge isn't consulted (custom publisher used), so simulate a publisher
+                // that delegates to NativeRenameNoReplacePublisher.publishBound with journal identity:
+                real.publishBound(p, d, n, s, sh, rec.deviceId, rec.inode)
+            }
+            val mig = DownloadMigration(root, ledger, { baseNow }, publisher = wrappingPub)
+            val b = mig.runBatch()
+            assertEquals(1, b.failed)
+            assertEquals(0, b.copied)
+            assertEquals(1, calls)
+            assertFalse("foreign replacement must NEVER be published to target", File(part.parentFile, "rec.txt").exists())
+            assertTrue("foreign replacement at .part path must NOT be moved or deleted", part.isFile)
+            assertEquals("foreign-B-inserted-before-real-rename", part.readText())
+            assertEquals(55_555L, part.lastModified())
+            val origHeld = File(base, "orig-A-held-during-publish.part")
+            assertTrue(origHeld.isFile)
+            assertEquals("recover-original-A-payload", origHeld.readText())
+            assertEquals("rec.inode held by original inode A", rec.inode, readPartFileIdentity(origHeld)!!.inode)
+            val jrec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
+            assertEquals(PendingPartJournal.STATUS_PUBLISH_FAILED, jrec.status)
+            assertEquals(rec.inode, jrec.inode)
+            assertSourceUnchanged(src, "recover-original-A-payload".toByteArray(), baseNow - 5_000L, srcSha)
+            recordFix003Evidence("recovery_source_part_swapped_before_real_native_rename_fail_closed", root, ledger, src, part.parentFile, File(part.parentFile, "rec.txt"),
+                org.json.JSONObject().put("pubCalls", calls).put("originalAInode", readPartFileIdentity(origHeld)!!.inode).put("foreignBStillAtPartPath", part.isFile))
+        }
+    }
+
+    @Test fun concurrentCleanupRecoveryAndPublishMultipleInstancesKeepAllDataSafe() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val go = root.download("DSH-Go")
+            val names = listOf("m1.txt", "m2.txt", "m3.txt")
+            val expectedShaByName = mutableMapOf<String, String>()
+            for ((i, n) in names.withIndex()) {
+                val s = go.write(n, "payload-$n-unique-body", baseNow - 1000L + i)
+                expectedShaByName[n] = sha256File(s)
+            }
+            val out = root.download(DownloadOutputs.NEW_SUBDIR)
+            val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ -> AtomicPublishResult(5, "EIO", "renameat2_noreplace", false) }
+            assertEquals(3, DownloadMigration(root, ledger, { baseNow }, publisher = seedPub).runBatch().failed)
+            assertEquals(3, PendingPartJournal.forLedger(root, ledger).load().records.size)
+            val foreignMarker = File(out, ".foreign-unrelated.part").apply { writeText("foreign-untouched-marker"); setLastModified(1L) }
+            val late = baseNow + DownloadOutputs.PART_TTL_MS + 500_000L
+            val startGate = java.util.concurrent.CyclicBarrier(6)
+            val errors = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+            val threads = (1..6).map { idx ->
+                Thread {
+                    try {
+                        startGate.await(10, TimeUnit.SECONDS)
+                        val m = DownloadMigration(root, ledger, { late }, publisher = NativeRenameNoReplacePublisher())
+                        repeat(3) {
+                            if (idx % 2 == 0) m.cleanupStalePartFiles() else m.runBatch(limit = 10)
+                        }
+                    } catch (t: Throwable) {
+                        errors.add(t)
+                    }
+                }
+            }
+            threads.forEach { it.start() }
+            threads.forEach { it.join(20_000) }
+            assertFalse("all concurrent threads must finish (no deadlock)", threads.any { it.isAlive })
+            assertTrue("no thread threw exceptions: $errors", errors.isEmpty())
+
+            for (n in names) {
+                val s = File(go, n)
+                assertTrue("legacy source must always be retained: $n", s.isFile)
+                assertEquals(expectedShaByName[n], sha256File(s))
+            }
+            assertTrue(foreignMarker.isFile)
+            assertEquals("foreign-untouched-marker", foreignMarker.readText())
+            val publicFiles = out.listFiles()!!.filter { it.isFile && !it.name.startsWith(".") }
+            val allowedShas = expectedShaByName.values.toSet()
+            for (pf in publicFiles) {
+                assertTrue("every published target must be complete content of one source (no partial/corrupted target)",
+                    allowedShas.contains(sha256File(pf)))
+            }
+            // After quiesce, recovery converges all three sources (none can be lost because sources never deleted):
+            val finalMig = DownloadMigration(root, ledger, { late }, publisher = NativeRenameNoReplacePublisher())
+            finalMig.runBatch(limit = 20)
+            val finalTargets = out.listFiles()!!.filter { it.isFile && !it.name.startsWith(".") }
+            for (sha in expectedShaByName.values) {
+                assertTrue("every source content must be present in new public output after convergence",
+                    finalTargets.any { sha256File(it) == sha })
+            }
+            recordFix003Evidence("concurrent_cleanup_recovery_publish_multithread_data_safe", root, ledger,
+                File(go, "m1.txt"), out, publicFiles.firstOrNull() ?: File(out, "m1.txt"),
+                org.json.JSONObject().put("threadCount", 6).put("threadsAliveAfterJoin", threads.count { it.isAlive })
+                    .put("publicTargetFilesCount", finalTargets.size).put("foreignMarkerIntact", foreignMarker.isFile))
+        }
+    }
+
+    @Test fun retireTransportUnavailableFailsClosedWithZeroPathFallbackDelete() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "no-bridge.txt", "part-must-survive-bridge-outage", baseNow, baseNow - 20_000L)
+            val src = File(root.download("DSH-Go"), "no-bridge.txt")
+            val srcSha = sha256File(src)
+            val origId = readPartFileIdentity(part)!!
+            val partSha = sha256File(part)
+            val partMtime = part.lastModified()
+            val brokenRetire = PartRetireTransport { _, _, _, _, _, _, _, _ ->
+                throw UnsatisfiedLinkError("simulated native retire transport unavailable")
+            }
+            val migCleanup = DownloadMigration(root, ledger, { baseNow + DownloadOutputs.PART_TTL_MS + 10_000L },
+                retireTransport = brokenRetire)
+            migCleanup.cleanupStalePartFiles()
+            assertTrue(part.isFile)
+            assertEquals("part-must-survive-bridge-outage", part.readText())
+            assertEquals(partSha, sha256File(part))
+            assertEquals(partMtime, part.lastModified())
+            assertEquals(origId.inode, readPartFileIdentity(part)!!.inode)
+            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
+
+            // Also under EEXIST competitor target with same content (competitor target appears at publish time, not before precheck):
+            val target = File(part.parentFile, "no-bridge.txt")
+            val realPub = NativeRenameNoReplacePublisher()
+            val b = DownloadMigration(root, ledger, { baseNow },
+                publisher = AtomicNoReplacePublisher { p, d, n, s, sh ->
+                    Files.write(target.toPath(), src.readBytes())
+                    assertTrue(target.setLastModified(333L))
+                    realPub.publish(p, d, n, s, sh)
+                },
+                retireTransport = brokenRetire).runBatch()
+            assertEquals("EEXIST cleanup when retire transport throws must fail, NOT skippedSame", 1, b.failed)
+            assertEquals(0, b.skippedSame)
+            assertTrue(part.isFile)
+            assertEquals(partSha, sha256File(part))
+            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
+            assertSourceUnchanged(src, "part-must-survive-bridge-outage".toByteArray(), baseNow - 20_000L, srcSha)
+            recordFix003Evidence("safety_protocol_unavailable_retire_bridge_throws_fail_closed_no_fallback", root, ledger, src, part.parentFile, target,
+                org.json.JSONObject().put("failed", b.failed).put("skippedSame", b.skippedSame).put("partStillExists", part.isFile))
+        }
+    }
+
+    @Test fun ttlSymlinkSwapAtFinalWindowNeverFollowsOrDeletesSymlinkOrTarget() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "sym.txt", "symlink-window-owned-part", baseNow, baseNow - 30_000L)
+            val src = File(root.download("DSH-Go"), "sym.txt")
+            val srcSha = sha256File(src)
+            val victim = File(base, "outside-victim.txt").apply { writeText("outside-victim-data"); setLastModified(4444L) }
+            val victimId = readPartFileIdentity(victim)!!
+            val victimMtime = victim.lastModified()
+            val mig = DownloadMigration(root, ledger, { baseNow + DownloadOutputs.PART_TTL_MS + 50_000L }, cleanupBeforeDeleteHook = {
+                Files.move(part.toPath(), File(base, "sym-orig-A-aside.part").toPath())
+                Files.createSymbolicLink(part.toPath(), victim.toPath())
+            })
+            mig.cleanupStalePartFiles()
+            assertTrue("symlink itself must NOT be unlinked", Files.isSymbolicLink(part.toPath()))
+            assertTrue("outside symlink target must NOT be deleted", victim.isFile)
+            assertEquals("outside-victim-data", victim.readText())
+            assertEquals(victimMtime, victim.lastModified())
+            assertEquals(victimId.inode, readPartFileIdentity(victim)!!.inode)
+            val jrec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
+            assertEquals(rec.inode, jrec.inode)
+            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
+            assertSourceUnchanged(src, "symlink-window-owned-part".toByteArray(), baseNow - 30_000L, srcSha)
+            recordFix003Evidence("ttl_symlink_swap_at_final_window_no_follow_no_unlink_zero_claim", root, ledger, src, part.parentFile, victim,
+                org.json.JSONObject().put("partStillSymlink", Files.isSymbolicLink(part.toPath())).put("victimInode", victimId.inode))
+        }
+    }
+    @Test fun nonZeroRetireStatusDuringEexistKeepsPartAndJournalNeverSkippedSame() {
+        withTempDir { base ->
+            val root = File(base, "storage").apply { mkdirs() }
+            val ledger = File(base, "private/downloads.json")
+            val baseNow = 1_700_000_000_000L
+            val (part, rec) = seedPublishFailedOwnedPart(root, ledger, "fr.txt", "status4-part", baseNow, baseNow - 50_000L)
+            val src = File(root.download("DSH-Go"), "fr.txt")
+            val srcSha = sha256File(src)
+            val target = File(part.parentFile, "fr.txt")
+            val realPub = NativeRenameNoReplacePublisher()
+            val mig = DownloadMigration(root, ledger, { baseNow },
+                publisher = AtomicNoReplacePublisher { p, d, n, s, sh ->
+                    Files.write(target.toPath(), src.readBytes())
+                    assertTrue(target.setLastModified(888L))
+                    realPub.publish(p, d, n, s, sh)
+                },
+                retireTransport = PartRetireTransport { _, _, _, _, _, _, _, _ ->
+                    arrayOf("4", "17", "retire_foreign_preserved_in_quarantine", "1", "0", "simulated foreign preserved")
+                })
+            val b = mig.runBatch()
+            assertEquals(1, b.failed)
+            assertEquals(0, b.skippedSame)
+            assertEquals(0, b.copied)
+            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
+            assertEquals(rec.inode, PendingPartJournal.forLedger(root, ledger).load().records.values.single().inode)
+            assertTrue(part.isFile)
+            assertEquals("status4-part", part.readText())
+            assertTrue(target.isFile)
+            assertEquals("status4-part", target.readText())
+            assertEquals("failed", DownloadLedger(ledger).load().values.single().migrationStatus)
+            assertSourceUnchanged(src, "status4-part".toByteArray(), baseNow - 50_000L, srcSha)
+            recordFix003Evidence("nonzero_retire_status_retains_part_and_journal_no_skipped_same", root, ledger, src, part.parentFile, target,
+                org.json.JSONObject().put("journalCount", 1).put("failed", b.failed).put("skippedSame", b.skippedSame))
+        }
+    }
+
+    @Test fun readPartFileIdentityUsesNativeFstatDecimalDevInoNotFileKeyString() {
+        withTempDir { dir ->
+            val f = File(dir, "identity-probe.bin").apply { writeBytes(byteArrayOf(1, 2, 3, 4, 5)) }
+            val id = readPartFileIdentity(f)!!
+            assertTrue("deviceId must be canonical unsigned decimal st_dev", id.deviceId.matches(Regex("^[0-9]+$")))
+            assertTrue("inode must be canonical unsigned decimal st_ino", id.inode.matches(Regex("^[0-9]+$")))
+            val keyStr = Files.readAttributes(f.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey()?.toString()
+            assertNotEquals("must not use raw fileKey string format", keyStr, id.inode)
+            // Cross-check against kernel unix attributes on Host Linux:
+            val unixDev = (Files.getAttribute(f.toPath(), "unix:dev") as Number).toLong().toString()
+            val unixIno = (Files.getAttribute(f.toPath(), "unix:ino") as Number).toLong().toString()
+            assertEquals(unixDev, id.deviceId)
+            assertEquals(unixIno, id.inode)
+        }
+    }
 }

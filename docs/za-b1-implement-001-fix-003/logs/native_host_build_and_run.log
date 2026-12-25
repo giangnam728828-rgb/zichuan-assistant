@@ -1,0 +1,4 @@
+command: cd app/android/app/src/main/cpp && g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/jdk21/include -I/tmp/jdk21/include/linux atomic_no_replace.cpp tests/atomic_no_replace_host_test.cpp -pthread -o /tmp/za-b1-impl001/fix003_native_host_build/native_host_tests
+build_exit_code=0
+NATIVE HOST TESTS: 26/26 passed
+test_exit_code=0

@@ -34,14 +34,16 @@ struct CaseRecord {
     std::string id;
     bool passed;
     std::string detail;
+    std::string evidence;
 };
+thread_local std::string g_current_evidence;
 
 std::vector<CaseRecord> records;
 std::mutex records_mu;
 
-void record_case(const std::string& id, bool passed, const std::string& detail = "") {
+void record_case(const std::string& id, bool passed, const std::string& detail = "", const std::string& evidence = "") {
     std::lock_guard<std::mutex> lk(records_mu);
-    records.push_back({id, passed, detail});
+    records.push_back({id, passed, detail, evidence});
     if (!passed) std::cerr << "FAIL " << id << ": " << detail << std::endl;
 }
 
@@ -142,11 +144,13 @@ struct HookScope {
 void run_test(const std::string& id, std::function<void(const fs::path&, std::string&)> body) {
     TempDir tmp;
     std::string err;
+    g_current_evidence.clear();
     try {
         body(tmp.path, err);
-        record_case(id, err.empty(), err);
+        record_case(id, err.empty(), err, g_current_evidence);
     } catch (const std::exception& e) {
-        record_case(id, false, std::string("exception: ") + e.what());
+        record_case(id, false, std::string("exception: ") + e.what(), g_current_evidence);
+        g_current_evidence.clear();
     }
 }
 
@@ -408,6 +412,239 @@ int main(int argc, char** argv) {
         }
     });
 
+
+    // -------------------------------------------------------------------------
+    // ZA-B1-IMPLEMENT-001-FIX-003 deterministic TOCTOU / identity-binding tests
+    // -------------------------------------------------------------------------
+
+    run_test("FIX003_D_rename_window_swap_foreign_restored_no_replace_not_published", [](const fs::path& d, std::string& err) {
+        const std::string a_bytes = "original-A-payload";
+        const std::string b_bytes = "foreign-B-content-different";
+        write_file(d / ".part", a_bytes);
+        struct stat sta{};
+        if (::stat((d / ".part").c_str(), &sta) != 0) { err = "stat A failed"; return; }
+        HookScope hs;
+        int rename_calls = 0;
+        uint64_t b_ino = 0, b_dev = 0;
+        hs.h.on_rename = [&](int olddir, const char* oldn, int newdir, const char* newn) -> long {
+            rename_calls++;
+            if (rename_calls == 1) {
+                std::error_code ec;
+                fs::rename(d / ".part", d / "A_saved_by_adversary", ec);
+                if (ec) { err = "adversary rename A failed"; return -1L; }
+                write_file(d / ".part", b_bytes);
+                struct stat stb{};
+                ::stat((d / ".part").c_str(), &stb);
+                b_dev = static_cast<uint64_t>(stb.st_dev);
+                b_ino = static_cast<uint64_t>(stb.st_ino);
+            }
+            return default_ops().rename_noreplace(olddir, oldn, newdir, newn);
+        };
+        PublishResult r = za::atomic_publish::publish_no_replace(
+            d.string(), ".part", "target.txt", static_cast<int64_t>(a_bytes.size()), hex_of(a_bytes), hs.ops);
+        if (r.err == 0 || r.stage != "verify_target_identity_foreign_restored" || !r.renamed || rename_calls != 2) {
+            err = "expected foreign-restored fail result; got stage=" + r.stage + " err=" + std::to_string(r.err) + " calls=" + std::to_string(rename_calls);
+            return;
+        }
+        if (fs::exists(d / "target.txt")) { err = "foreign inode remained published at target.txt"; return; }
+        struct stat st_now_b{}, st_now_a{};
+        if (::stat((d / ".part").c_str(), &st_now_b) != 0 || static_cast<uint64_t>(st_now_b.st_ino) != b_ino ||
+            static_cast<uint64_t>(st_now_b.st_dev) != b_dev) {
+            err = "foreign B not back at original source path with original inode"; return;
+        }
+        if (read_file(d / ".part") != b_bytes || sha256_path(d / ".part") != hex_of(b_bytes)) {
+            err = "foreign B bytes/SHA changed"; return;
+        }
+        if (::stat((d / "A_saved_by_adversary").c_str(), &st_now_a) != 0 ||
+            static_cast<uint64_t>(st_now_a.st_ino) != static_cast<uint64_t>(sta.st_ino) ||
+            read_file(d / "A_saved_by_adversary") != a_bytes) {
+            err = "original A lost, moved or content-changed"; return;
+        }
+        int entries = 0;
+        for (const auto& e : fs::directory_iterator(d)) { (void)e; entries++; }
+        if (entries != 2) { err = "unexpected extra filesystem entries: " + std::to_string(entries); return; }
+        g_current_evidence = "{\"a_inode\":" + std::to_string(sta.st_ino) + ",\"a_sha256\":\"" + hex_of(a_bytes) +
+            "\",\"b_inode\":" + std::to_string(b_ino) + ",\"b_restored_at_original_source\":true,\"target_vacant\":true,\"b_sha256\":\"" + hex_of(b_bytes) + "\"}";
+    });
+
+    run_test("FIX003_D_rename_swap_restore_blocked_never_overwrites_or_deletes_any_file", [](const fs::path& d, std::string& err) {
+        const std::string a_bytes = "orig-A-data";
+        const std::string b_bytes = "foreign-B-preserved";
+        const std::string c_bytes = "third-C-at-source";
+        write_file(d / ".part", a_bytes);
+        HookScope hs;
+        int rename_calls = 0;
+        uint64_t b_ino = 0, c_ino = 0;
+        hs.h.on_rename = [&](int olddir, const char* oldn, int newdir, const char* newn) -> long {
+            rename_calls++;
+            if (rename_calls == 1) {
+                std::error_code ec;
+                fs::rename(d / ".part", d / "A_saved", ec);
+                write_file(d / ".part", b_bytes);
+                struct stat stb{}; ::stat((d / ".part").c_str(), &stb);
+                b_ino = static_cast<uint64_t>(stb.st_ino);
+            } else if (rename_calls == 2) {
+                write_file(d / ".part", c_bytes);
+                struct stat stc{}; ::stat((d / ".part").c_str(), &stc);
+                c_ino = static_cast<uint64_t>(stc.st_ino);
+            }
+            return default_ops().rename_noreplace(olddir, oldn, newdir, newn);
+        };
+        PublishResult r = za::atomic_publish::publish_no_replace(
+            d.string(), ".part", "target.txt", static_cast<int64_t>(a_bytes.size()), hex_of(a_bytes), hs.ops);
+        if (r.stage != "verify_target_identity_foreign_preserved_no_delete" || r.err != EIO || !r.renamed || rename_calls != 2) {
+            err = "unexpected stage/err on blocked restore: " + r.stage + " err=" + std::to_string(r.err);
+            return;
+        }
+        struct stat sb{}, sc{}, sa{};
+        ::stat((d / "target.txt").c_str(), &sb);
+        ::stat((d / ".part").c_str(), &sc);
+        ::stat((d / "A_saved").c_str(), &sa);
+        if (static_cast<uint64_t>(sb.st_ino) != b_ino || read_file(d / "target.txt") != b_bytes) {
+            err = "foreign B deleted, overwritten or modified"; return;
+        }
+        if (static_cast<uint64_t>(sc.st_ino) != c_ino || read_file(d / ".part") != c_bytes) {
+            err = "third file C overwritten by restore"; return;
+        }
+        if (read_file(d / "A_saved") != a_bytes || sa.st_size != static_cast<off_t>(a_bytes.size())) {
+            err = "original A lost or modified"; return;
+        }
+        g_current_evidence = "{\"b_preserved_at_target\":true,\"b_ino\":" + std::to_string(b_ino) +
+            ",\"c_preserved_at_source\":true,\"c_ino\":" + std::to_string(c_ino) + ",\"a_preserved_aside\":true,\"b_sha256\":\"" + hex_of(b_bytes) +
+            "\",\"c_sha256\":\"" + hex_of(c_bytes) + "\"}";
+    });
+
+    run_test("FIX003_A_exclusive_create_fstat_binds_open_fd_not_swapped_path", [](const fs::path& d, std::string& err) {
+        za::atomic_publish::CreateFdResult cr = za::atomic_publish::create_part_exclusive_fd(d.string(), ".part");
+        if (cr.fd < 0) { err = "exclusive create failed"; return; }
+        struct stat orig_path_st{};
+        ::stat((d / ".part").c_str(), &orig_path_st);
+        if (cr.dev != (uint64_t)orig_path_st.st_dev || cr.ino != (uint64_t)orig_path_st.st_ino) {
+            default_ops().close_fd(cr.fd); err = "create fstat not matching created inode"; return;
+        }
+        ::unlink((d / ".part").c_str());
+        write_file(d / ".part", "foreign-B-at-same-path");
+        za::atomic_publish::FdStatInfo fd_st = za::atomic_publish::fstat_fd_info(cr.fd, default_ops());
+        za::atomic_publish::CreateFdResult second = za::atomic_publish::create_part_exclusive_fd(d.string(), ".part");
+        const std::string tag = "fd-written-A";
+        ssize_t wn = default_ops().write_fd(cr.fd, tag.data(), tag.size());
+        std::string rbuf(64, '\0');
+        ssize_t rn = wn == static_cast<ssize_t>(tag.size()) ? default_ops().pread_fd(cr.fd, rbuf.data(), tag.size(), 0) : -1;
+        bool fd_write_ok = (wn == static_cast<ssize_t>(tag.size()) && rn == wn && rbuf.compare(0, tag.size(), tag) == 0);
+        default_ops().close_fd(cr.fd);
+        default_ops().close_fd(second.fd);
+        if (!fd_write_ok) { err = "write/pread on held original fd failed"; return; }
+        if (fd_st.dev != cr.dev || fd_st.ino != cr.ino || fd_st.nlink != 0) {
+            err = "open fd fstat did not stay bound to original inode (nlink expected 0 on host FS)"; return;
+        }
+        if (second.fd != -1 || second.err != EEXIST) { err = "second exclusive create did not fail EEXIST"; return; }
+        if (read_file(d / ".part") != "foreign-B-at-same-path") { err = "foreign B at path modified"; return; }
+        g_current_evidence = "{\"original_fd_dev\":" + std::to_string(cr.dev) + ",\"original_fd_ino\":" + std::to_string(cr.ino) +
+            ",\"original_fd_nlink_after_unlink\":" + std::to_string(fd_st.nlink) + ",\"second_excl_errno\":" + std::to_string(second.err) +
+            ",\"foreign_b_unmodified\":true}";
+    });
+
+    run_test("FIX003_B_retire_swap_inside_claim_rename_restores_foreign_no_delete", [](const fs::path& d, std::string& err) {
+        const std::string a_bytes = "owned-A-payload-123";
+        const std::string b_bytes = "foreign-B-bytes-replacement";
+        write_file(d / ".part", a_bytes);
+        struct stat sa{}; ::stat((d / ".part").c_str(), &sa);
+        std::string asha = sha256_path(d / ".part");
+        HookScope hs;
+        int rename_calls = 0;
+        uint64_t b_ino = 0; time_t b_mtime = 0;
+        hs.h.on_rename = [&](int olddir, const char* oldn, int newdir, const char* newn) -> long {
+            rename_calls++;
+            if (rename_calls == 1) {
+                std::error_code ec;
+                fs::rename(d / ".part", d / "A_moved_by_adversary", ec);
+                write_file(d / ".part", b_bytes);
+                struct stat sb{}; ::stat((d / ".part").c_str(), &sb);
+                b_ino = static_cast<uint64_t>(sb.st_ino);
+                b_mtime = sb.st_mtime;
+            }
+            return default_ops().rename_noreplace(olddir, oldn, newdir, newn);
+        };
+        za::atomic_publish::RetireResult res = za::atomic_publish::retire_owned_part_quarantine(
+            d.string(), ".part", ".zichuan-retire-quarantine", "tok001",
+            static_cast<uint64_t>(sa.st_dev), static_cast<uint64_t>(sa.st_ino), sa.st_size, asha, hs.ops);
+        struct stat sb_now{}; ::stat((d / ".part").c_str(), &sb_now);
+        if (res.status != za::atomic_publish::RETIRE_FOREIGN_RESTORED_NO_DELETE || !res.restored || rename_calls != 2) {
+            err = "expected foreign restored status, got status=" + std::to_string(res.status) + " stage=" + res.stage; return;
+        }
+        if (static_cast<uint64_t>(sb_now.st_ino) != b_ino || static_cast<time_t>(sb_now.st_mtime) != b_mtime ||
+            read_file(d / ".part") != b_bytes || sha256_path(d / ".part") != hex_of(b_bytes)) {
+            err = "foreign replacement at original path changed inode/mtime/bytes/SHA"; return;
+        }
+        if (!fs::exists(d / "A_moved_by_adversary") || read_file(d / "A_moved_by_adversary") != a_bytes) {
+            err = "original A not preserved"; return;
+        }
+        if (fs::exists(d / ".zichuan-retire-quarantine")) { err = "empty quarantine dir should be removed"; return; }
+        g_current_evidence = "{\"b_ino\":" + std::to_string(b_ino) + ",\"b_restored_at_original_part\":true,\"b_mtime_preserved\":true,\"b_sha256\":\"" +
+            hex_of(b_bytes) + "\",\"a_preserved_aside\":true,\"nothing_deleted\":true}";
+    });
+
+    run_test("FIX003_B_retire_ok_never_unlinks_file_created_at_public_path_after_claim", [](const fs::path& d, std::string& err) {
+        const std::string a_bytes = "owned-cleanable-A";
+        write_file(d / ".part", a_bytes);
+        write_file(d / "foreign.part", "unrelated-foreign-stale-part");
+        struct stat sa{}; ::stat((d / ".part").c_str(), &sa);
+        std::string asha = sha256_path(d / ".part");
+        HookScope hs;
+        uint64_t c_ino = 0; time_t c_mtime = 0;
+        hs.h.on_rename = [&](int olddir, const char* oldn, int newdir, const char* newn) -> long {
+            long rc = default_ops().rename_noreplace(olddir, oldn, newdir, newn);
+            if (rc == 0) {
+                write_file(d / ".part", "brand-new-C-created-after-quarantine-claim");
+                struct stat sc{}; ::stat((d / ".part").c_str(), &sc);
+                c_ino = static_cast<uint64_t>(sc.st_ino);
+                c_mtime = sc.st_mtime;
+            }
+            return rc;
+        };
+        za::atomic_publish::RetireResult res = za::atomic_publish::retire_owned_part_quarantine(
+            d.string(), ".part", ".zichuan-retire-quarantine", "tok002",
+            static_cast<uint64_t>(sa.st_dev), static_cast<uint64_t>(sa.st_ino), sa.st_size, asha, hs.ops);
+        struct stat sc_now{}; ::stat((d / ".part").c_str(), &sc_now);
+        if (res.status != za::atomic_publish::RETIRE_OK) {
+            err = "expected RETIRE_OK, got status=" + std::to_string(res.status); return;
+        }
+        if (static_cast<uint64_t>(sc_now.st_ino) != c_ino || static_cast<time_t>(sc_now.st_mtime) != c_mtime ||
+            read_file(d / ".part") != "brand-new-C-created-after-quarantine-claim") {
+            err = "public file C created after claim was unlinked or modified (public path unlink bug)"; return;
+        }
+        if (read_file(d / "foreign.part") != "unrelated-foreign-stale-part") { err = "foreign .part touched"; return; }
+        if (fs::exists(d / ".zichuan-retire-quarantine")) { err = "empty quarantine dir left behind"; return; }
+        g_current_evidence = "{\"retire_status\":" + std::to_string(res.status) + ",\"c_inode_at_public_part\":" + std::to_string(c_ino) +
+            ",\"c_preserved_untouched\":true,\"foreign_part_untouched\":true,\"public_path_never_unlinked\":true}";
+    });
+
+    run_test("FIX003_E_same_dev_ino_collision_different_content_refused_zero_move", [](const fs::path& d, std::string& err) {
+        const std::string a_bytes = "owned-A-fixed-length-000";
+        const std::string b_bytes = "replaced-B-fixed-length";
+        write_file(d / ".part", a_bytes);
+        struct stat sa{}; ::stat((d / ".part").c_str(), &sa);
+        std::string asha = sha256_path(d / ".part");
+        write_file(d / ".part", b_bytes);
+        struct stat sb{}; ::stat((d / ".part").c_str(), &sb);
+        if (sb.st_dev != sa.st_dev || sb.st_ino != sa.st_ino) { err = "setup failed: in-place overwrite changed inode"; return; }
+        time_t b_mtime = sb.st_mtime;
+        za::atomic_publish::RetireResult res = za::atomic_publish::retire_owned_part_quarantine(
+            d.string(), ".part", ".zichuan-retire-quarantine", "tok003",
+            static_cast<uint64_t>(sb.st_dev), static_cast<uint64_t>(sb.st_ino), sa.st_size, asha, default_ops());
+        struct stat sb_after{}; ::stat((d / ".part").c_str(), &sb_after);
+        if (res.status != za::atomic_publish::RETIRE_FAILED_NO_TOUCH) {
+            err = "retire wrongly succeeded on dev/ino collision with different SHA; status=" + std::to_string(res.status); return;
+        }
+        if (read_file(d / ".part") != b_bytes || sha256_path(d / ".part") != hex_of(b_bytes) ||
+            static_cast<uint64_t>(sb_after.st_ino) != static_cast<uint64_t>(sb.st_ino) || sb_after.st_mtime != b_mtime) {
+            err = "replacement B bytes/inode/mtime changed after refused retire"; return;
+        }
+        if (fs::exists(d / ".zichuan-retire-quarantine")) { err = "zero-move expected: quarantine dir should not exist"; return; }
+        g_current_evidence = "{\"same_dev_ino\":true,\"b_ino\":" + std::to_string(sb.st_ino) +
+            ",\"b_preserved_at_original_part\":true,\"b_sha256\":\"" + hex_of(b_bytes) + "\",\"refused_status\":" + std::to_string(res.status) + "}";
+    });
+
     // Emit summary JSON with O_EXCL-like exclusive creation.
     int outfd = open(argv[1], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
     if (outfd < 0) {
@@ -431,7 +668,7 @@ int main(int argc, char** argv) {
             return o;
         };
         js << "    {\"id\": \"" << esc(records[i].id) << "\", \"passed\": " << (records[i].passed ? "true" : "false")
-           << ", \"detail\": \"" << esc(records[i].detail) << "\"}" << (i + 1 < records.size() ? "," : "") << "\n";
+           << ", \"detail\": \"" << esc(records[i].detail) << "\", \"evidence\": \"" << esc(records[i].evidence) << "\"}" << (i + 1 < records.size() ? "," : "") << "\n";
     }
     js << "  ]\n}\n";
     std::string out_str = js.str();

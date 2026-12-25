@@ -1,0 +1,75 @@
+[
+  {
+    "area": "FIX-003-A 创建文件身份绑定",
+    "tests": [
+      "createNewReplacedBeforeIdentityPersistNeverClaimsDeletesOrPublishesReplacement",
+      "Native Host FIX003_A_exclusive_create_fstat_binds_open_fd_not_swapped_path"
+    ],
+    "scenarios": [
+      "create_new_replaced_before_identity_persist_zero_claim_zero_delete"
+    ]
+  },
+  {
+    "area": "FIX-003-B TTL 清理身份竞争（不同内容/同SHA同mtime不同inode/符号链接）",
+    "tests": [
+      "ttlReplacedAtFinalWindowKeepsDifferentContentFileBytesShaMtimeIdentityUnchanged",
+      "ttlReplacedAtFinalWindowSameContentSameMtimeDifferentInodeStillNotDeleted",
+      "ttlSymlinkSwapAtFinalWindowNeverFollowsOrDeletesSymlinkOrTarget",
+      "Native Host FIX003_B_retire_swap_inside_claim_rename_restores_foreign_no_delete",
+      "FIX003_B_retire_ok_never_unlinks_file_created_at_public_path_after_claim"
+    ],
+    "scenarios": [
+      "ttl_replaced_at_final_window_different_content_untouched",
+      "ttl_replaced_same_sha_same_mtime_at_final_window_new_inode_kept",
+      "ttl_symlink_swap_at_final_window_no_follow_no_unlink_zero_claim"
+    ]
+  },
+  {
+    "area": "FIX-003-C EEXIST 同内容清理竞争",
+    "tests": [
+      "eexistTargetConfirmedSameContentPartReplacedBeforeCleanupNotSkippedSameNorDeleted",
+      "nonZeroRetireStatusDuringEexistKeepsPartAndJournalNeverSkippedSame"
+    ],
+    "scenarios": [
+      "eexist_target_confirmed_part_replaced_before_cleanup_keeps_part_and_journal",
+      "nonzero_retire_status_retains_part_and_journal_no_skipped_same"
+    ]
+  },
+  {
+    "area": "FIX-003-D Native rename 源路径竞争",
+    "tests": [
+      "Native Host FIX003_D_rename_window_swap_foreign_restored_no_replace_not_published",
+      "FIX003_D_rename_swap_restore_blocked_never_overwrites_or_deletes_any_file"
+    ],
+    "scenarios": [
+      "native_host:FIX003_D_rename_window_swap_foreign_restored_no_replace_not_published",
+      "native_host:FIX003_D_rename_swap_restore_blocked_never_overwrites_or_deletes_any_file"
+    ]
+  },
+  {
+    "area": "FIX-003-E fileKey 语义与 inode 复用碰撞",
+    "tests": [
+      "readPartFileIdentityUsesNativeFstatDecimalDevInoNotFileKeyString",
+      "ttlSameDeviceInoNumbersSimulatedCollisionNotDeletedByNumbersAlone",
+      "Native Host FIX003_E_same_dev_ino_collision_different_content_refused_zero_move"
+    ],
+    "scenarios": [
+      "ttl_collision_caseA_spoofed_identity_reader_refused",
+      "ttl_collision_caseB_identical_dev_ino_journal_collision_refused_by_sha",
+      "native_host:FIX003_E_same_dev_ino_collision_different_content_refused_zero_move"
+    ]
+  },
+  {
+    "area": "FIX-003-F 并发锁适用范围与多实例并发数据安全",
+    "tests": [
+      "concurrentCleanupRecoveryAndPublishMultipleInstancesKeepAllDataSafe",
+      "retireTransportUnavailableFailsClosedWithZeroPathFallbackDelete",
+      "recoverySourcePartReplacedBeforeRealNativeRenameFailsClosedBeforeRename"
+    ],
+    "scenarios": [
+      "concurrent_cleanup_recovery_publish_multithread_data_safe",
+      "safety_protocol_unavailable_retire_bridge_throws_fail_closed_no_fallback",
+      "recovery_source_part_swapped_before_real_native_rename_fail_closed"
+    ]
+  }
+]

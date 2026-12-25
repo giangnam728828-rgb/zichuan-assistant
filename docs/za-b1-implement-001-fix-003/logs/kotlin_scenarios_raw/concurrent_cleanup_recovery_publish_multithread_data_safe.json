@@ -1,0 +1,123 @@
+{
+  "partCount": 0,
+  "ownershipJournal": {
+    "valid": true,
+    "file": "/tmp/atomic-publish-test5331570196115186908/private/downloads.json.owned-parts.json",
+    "records": [],
+    "exists": true,
+    "error": null,
+    "rawJson": "{\"entries\":[],\"version\":1}"
+  },
+  "scenario": "concurrent_cleanup_recovery_publish_multithread_data_safe",
+  "ledgerEntries": [
+    {
+      "targetSize": 26,
+      "sha256": "003b8546ba924314b84ad8b418f1bf03aa3d75a6b6c797a025f7586120e13e15",
+      "targetPath": "Download/知川助手/m1.txt",
+      "sourceMtime": 1699999999000,
+      "migrationStatus": "skippedSame",
+      "targetMtime": 1798225356526,
+      "sourceSize": 26,
+      "sourcePath": "Download/DSH-Go/m1.txt",
+      "updatedAt": 1700001100000
+    },
+    {
+      "targetSize": 26,
+      "sha256": "9cb9c3c3b91c3bb0bdf709dc0c27fde18cd2cc60f0f4ebe111e149da9bac7908",
+      "targetPath": "Download/知川助手/m2.txt",
+      "sourceMtime": 1699999999001,
+      "migrationStatus": "skippedSame",
+      "targetMtime": 1798225356584,
+      "sourceSize": 26,
+      "sourcePath": "Download/DSH-Go/m2.txt",
+      "updatedAt": 1700001100000
+    },
+    {
+      "targetSize": 26,
+      "sha256": "78d4e0b34973c686512904efced2a61a747848e5cb65e83edded9d0511c21cd7",
+      "targetPath": "Download/知川助手/m3.txt",
+      "sourceMtime": 1699999999002,
+      "migrationStatus": "skippedSame",
+      "targetMtime": 1798225356635,
+      "sourceSize": 26,
+      "sourcePath": "Download/DSH-Go/m3.txt",
+      "updatedAt": 1700001100000
+    }
+  ],
+  "extra": {
+    "foreignMarkerIntact": true,
+    "publicTargetFilesCount": 3,
+    "threadsAliveAfterJoin": 0,
+    "threadCount": 6
+  },
+  "parts": [],
+  "source": {
+    "inode": "1574612",
+    "path": "/tmp/atomic-publish-test5331570196115186908/storage/Download/DSH-Go/m1.txt",
+    "size": 26,
+    "sha256": "003b8546ba924314b84ad8b418f1bf03aa3d75a6b6c797a025f7586120e13e15",
+    "exists": true,
+    "mtime": 1699999999000,
+    "isSymlink": false,
+    "deviceId": "61",
+    "bytesBase64": "cGF5bG9hZC1tMS50eHQtdW5pcXVlLWJvZHk="
+  },
+  "allEntriesInOutSnapshot": [
+    {
+      "inode": "1574662",
+      "path": "/tmp/atomic-publish-test5331570196115186908/storage/Download/知川助手/.foreign-unrelated.part",
+      "size": 24,
+      "sha256": "f24bc75bf8fe03d920e1845c9d0a8b1477e1b4ca0f920ca89ae80cb319a98b53",
+      "exists": true,
+      "mtime": 1,
+      "isSymlink": false,
+      "deviceId": "61",
+      "bytesBase64": "Zm9yZWlnbi11bnRvdWNoZWQtbWFya2Vy"
+    },
+    {
+      "inode": "1574655",
+      "path": "/tmp/atomic-publish-test5331570196115186908/storage/Download/知川助手/m1.txt",
+      "size": 26,
+      "sha256": "003b8546ba924314b84ad8b418f1bf03aa3d75a6b6c797a025f7586120e13e15",
+      "exists": true,
+      "mtime": 1798225356526,
+      "isSymlink": false,
+      "deviceId": "61",
+      "bytesBase64": "cGF5bG9hZC1tMS50eHQtdW5pcXVlLWJvZHk="
+    },
+    {
+      "inode": "1574661",
+      "path": "/tmp/atomic-publish-test5331570196115186908/storage/Download/知川助手/m2.txt",
+      "size": 26,
+      "sha256": "9cb9c3c3b91c3bb0bdf709dc0c27fde18cd2cc60f0f4ebe111e149da9bac7908",
+      "exists": true,
+      "mtime": 1798225356584,
+      "isSymlink": false,
+      "deviceId": "61",
+      "bytesBase64": "cGF5bG9hZC1tMi50eHQtdW5pcXVlLWJvZHk="
+    },
+    {
+      "inode": "1574663",
+      "path": "/tmp/atomic-publish-test5331570196115186908/storage/Download/知川助手/m3.txt",
+      "size": 26,
+      "sha256": "78d4e0b34973c686512904efced2a61a747848e5cb65e83edded9d0511c21cd7",
+      "exists": true,
+      "mtime": 1798225356635,
+      "isSymlink": false,
+      "deviceId": "61",
+      "bytesBase64": "cGF5bG9hZC1tMy50eHQtdW5pcXVlLWJvZHk="
+    }
+  ],
+  "taskId": "ZA-B1-IMPLEMENT-001-FIX-003",
+  "target": {
+    "inode": "1574663",
+    "path": "/tmp/atomic-publish-test5331570196115186908/storage/Download/知川助手/m3.txt",
+    "size": 26,
+    "sha256": "78d4e0b34973c686512904efced2a61a747848e5cb65e83edded9d0511c21cd7",
+    "exists": true,
+    "mtime": 1798225356635,
+    "isSymlink": false,
+    "deviceId": "61",
+    "bytesBase64": "cGF5bG9hZC1tMy50eHQtdW5pcXVlLWJvZHk="
+  }
+}

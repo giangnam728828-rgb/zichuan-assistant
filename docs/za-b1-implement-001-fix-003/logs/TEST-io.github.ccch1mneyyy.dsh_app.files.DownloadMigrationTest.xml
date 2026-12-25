@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" tests="49" skipped="0" failures="0" errors="0" timestamp="2026-12-25T19:02:32.407Z" hostname="cubebox-" time="6.05">
+  <properties/>
+  <testcase name="nativePublisherRealJniPublishAndEexistKeepsPartReusable" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.069"/>
+  <testcase name="eexistTargetConfirmedSameContentPartReplacedBeforeCleanupNotSkippedSameNorDeleted" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.147"/>
+  <testcase name="nativePublisherConcurrentDifferentPartsOnlyOneDirectWinnerBothContentsPreserved" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.381"/>
+  <testcase name="aLaterEditToTheLegacySourceBringsItBackIntoTheList" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.072"/>
+  <testcase name="nonEexistErrnoMatrixFailsClosedOnceWithoutRetryAndKeepsSourceAndExistingTarget" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.809"/>
+  <testcase name="nativePublisherPerComponentO_NOFOLLOWBlocksSymlinkParentDirectory" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.003"/>
+  <testcase name="missingIdentityCredentialAfterCreationFailsClosedWithZeroDeletion" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.104"/>
+  <testcase name="eexistThenSuccessRetriesSamePartAndCopiesOnlyOnce" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.066"/>
+  <testcase name="readPartFileIdentityUsesNativeFstatDecimalDevInoNotFileKeyString" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.003"/>
+  <testcase name="ttlReplacedAtFinalWindowSameContentSameMtimeDifferentInodeStillNotDeleted" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.076"/>
+  <testcase name="nonZeroRetireStatusDuringEexistKeepsPartAndJournalNeverSkippedSame" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.081"/>
+  <testcase name="corruptMissingOrUnsafeOwnershipJournalFailsClosedAndDeletesNothing" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.02"/>
+  <testcase name="outputListSortsByModifiedSkipsHiddenAndCapsAt500" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.041"/>
+  <testcase name="retireTransportUnavailableFailsClosedWithZeroPathFallbackDelete" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.081"/>
+  <testcase name="ttlSameDeviceInoNumbersSimulatedCollisionNotDeletedByNumbersAlone" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.112"/>
+  <testcase name="nativePublisherRejectsSymlinkDirInvalidBasenameAndSymlinkSource" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.009"/>
+  <testcase name="atomicCollisionSequenceUsesKernelEexistAndRetriesSamePart" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.062"/>
+  <testcase name="alwaysEexistStopsAt1000AttemptsWithoutFallbackMove" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.12"/>
+  <testcase name="aFailedTargetDirectoryDoesNotDamageTheSource" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.002"/>
+  <testcase name="eexistOutsideRenameStageOrRenamedTrueNeverRetries" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.353"/>
+  <testcase name="journalDirectoryFsyncFailurePropagatesAndBlocksUnprovenPartPublish" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.1"/>
+  <testcase name="corruptOrLostLedgerRevealsLegacyFilesInsteadOfHidingThem" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.082"/>
+  <testcase name="interruptionAndResumeContinueFromTheLedgerAndCleanPartialFiles" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.195"/>
+  <testcase name="numberedTargetAfterPostPublishUncertainFailureRestartNeverCreatesThirdCopy" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.074"/>
+  <testcase name="journalAtomicReplaceFailureNeverCreatesPartAndNeverFallsBackToPlainReplace" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.053"/>
+  <testcase name="inodeOrDeviceMismatchInJournalRejectsRecoveryAndPublish" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.129"/>
+  <testcase name="ledgerSaveFailureAfterRealPublishKeepsTargetSourceAndListShowsLegacyUntilRecovered" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.065"/>
+  <testcase name="defaultMigrationWiringUsesRealNativePublisherViaJni" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.064"/>
+  <testcase name="boundsUtf8NamesAndEmojiWithoutSplittingCodePoints" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.134"/>
+  <testcase name="createNewReplacedBeforeIdentityPersistNeverClaimsDeletesOrPublishesReplacement" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.037"/>
+  <testcase name="migratesDshGoAndDshKeepingSourcesAndRecordingTheLedger" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.165"/>
+  <testcase name="eexistCompetitorSameContentConvergesToSingleCopyAndCleansVerifiedPartOnly" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.13"/>
+  <testcase name="ttlAndRecoveryRefuseToTouchReplacedFileAtRegisteredPath" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.143"/>
+  <testcase name="freshInstallCreatesTheNewOutputFolderAndMigratesNothing" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.001"/>
+  <testcase name="stalePartCleanupKeepsForeignSymlinkAndFreshParts" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.041"/>
+  <testcase name="directoryFsyncFailureAfterRealRenameRetainsTargetAndSourceAndRecovers" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.07"/>
+  <testcase name="concurrentCleanupRecoveryAndPublishMultipleInstancesKeepAllDataSafe" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.523"/>
+  <testcase name="cleanupAndRecoveryConcurrentlyNeverDeleteInUsePartOrCreateDuplicateTarget" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.741"/>
+  <testcase name="journalReservationPersistedBeforePartCreationAndFailureBlocksPartCreation" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.066"/>
+  <testcase name="createNewCollisionAndInterruptedReservedNeverMisownExistingFile" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.054"/>
+  <testcase name="restartRecoversRetainedPartByOwnershipJournalAndReusesSameInode" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.091"/>
+  <testcase name="ttlSymlinkSwapAtFinalWindowNeverFollowsOrDeletesSymlinkOrTarget" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.058"/>
+  <testcase name="nativeLibraryLoadFailureFailsClosedWithoutCrashOrFallback" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.052"/>
+  <testcase name="publicPublishPathHasNoPlainMoveLinkReplaceOrExistsNamePrecheck" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.002"/>
+  <testcase name="recoverySourcePartReplacedBeforeRealNativeRenameFailsClosedBeforeRename" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.078"/>
+  <testcase name="newAndLegacyCoexistWithIdenticalOrConflictingNames" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.062"/>
+  <testcase name="twoMigrationInstancesConcurrentSameNameLoserRetriesWithoutOverwrite" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.107"/>
+  <testcase name="symlinksAreNeverFollowedOrListed" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.055"/>
+  <testcase name="ttlReplacedAtFinalWindowKeepsDifferentContentFileBytesShaMtimeIdentityUnchanged" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -57,6 +57,27 @@ ssize_t real_pread_fd(int fd, void* buf, size_t count, off_t offset) {
     return pread(fd, buf, count, offset);
 }
 
+int real_openat_excl_creat(int dirfd, const char* path) {
+    // O_RDWR (not O_WRONLY) so the SAME open fd supports both write() and pread() fd-bound SHA-256 verification.
+    return openat(dirfd, path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+}
+
+int real_unlinkat(int dirfd, const char* path, int flags) {
+    return unlinkat(dirfd, path, flags);
+}
+
+int real_mkdirat(int dirfd, const char* path, mode_t mode) {
+    return mkdirat(dirfd, path, mode);
+}
+
+int real_fchmod_fd(int fd, mode_t mode) {
+    return fchmod(fd, mode);
+}
+
+ssize_t real_write_fd(int fd, const void* buf, size_t count) {
+    return write(fd, buf, count);
+}
+
 struct FdGuard {
     int fd;
     const Ops& ops;
@@ -224,6 +245,11 @@ const Ops& default_ops() {
         real_fstatat_nofollow,
         real_rename_noreplace,
         real_pread_fd,
+        real_openat_excl_creat,
+        real_unlinkat,
+        real_mkdirat,
+        real_fchmod_fd,
+        real_write_fd,
     };
     return kOps;
 }
@@ -307,6 +333,21 @@ PublishResult publish_no_replace(
     const std::string& expected_sha256,
     const Ops& ops
 ) {
+    return publish_no_replace_bound(
+        parent_dir, source_name, target_name, expected_size, expected_sha256, 0, 0, false, ops);
+}
+
+PublishResult publish_no_replace_bound(
+    const std::string& parent_dir,
+    const std::string& source_name,
+    const std::string& target_name,
+    int64_t expected_size,
+    const std::string& expected_sha256,
+    uint64_t expected_dev,
+    uint64_t expected_ino,
+    bool verify_expected_inode,
+    const Ops& ops
+) {
     // 1. Strict parameter and basename validation before any filesystem mutation.
     if (parent_dir.empty() || parent_dir[0] != '/' || parent_dir.size() >= PATH_MAX ||
         parent_dir.find('\0') != std::string::npos) {
@@ -360,6 +401,11 @@ PublishResult publish_no_replace(
     if (st_src_entry.st_ino != st_src.st_ino || st_src_entry.st_dev != st_src.st_dev) {
         return fail(EIO, "verify_source_identity", "source directory entry no longer matches opened inode");
     }
+    if (verify_expected_inode &&
+        (static_cast<uint64_t>(st_src.st_dev) != expected_dev || static_cast<uint64_t>(st_src.st_ino) != expected_ino)) {
+        return fail(EIO, "verify_source_journal_identity",
+                    "opened source inode differs from journal-persisted owned identity");
+    }
 
     // 4. fsync .part BEFORE size and SHA-256 verification.
     if (ops.fsync_fd(srcfd) != 0) {
@@ -377,7 +423,16 @@ PublishResult publish_no_replace(
         return fail(EIO, "verify_source_sha256", "source sha256 mismatch before publish");
     }
 
-    // 5. Single atomic kernel no-replace rename in the same directory (same dirfd for both names).
+    // 5. Narrow pre-syscall recheck (documented as mitigation ONLY, never claimed as atomicity proof)
+    // then single atomic kernel no-replace rename in the same directory (same dirfd for both names).
+    // Linux has no rename-by-fd syscall: renameat2 operates on directory entry names. We therefore
+    // detect foreign-inode capture in step 6 and compensate via renameat2(RENAME_NOREPLACE) back to
+    // the vacant source_name (never plain rename, never overwrite, never hard-link, never delete).
+    struct stat st_pre{};
+    if (ops.fstatat_nofollow(dirfd, source_name.c_str(), &st_pre) != 0 ||
+        st_pre.st_ino != st_src.st_ino || st_pre.st_dev != st_src.st_dev) {
+        return fail(EIO, "pre_rename_source_entry_mismatch", "source directory entry replaced before rename; refused syscall");
+    }
     long rc = ops.rename_noreplace(dirfd, source_name.c_str(), dirfd, target_name.c_str());
     if (rc != 0) {
         int err = errno;
@@ -396,7 +451,32 @@ PublishResult publish_no_replace(
         return fail(EIO, "verify_target_type", "published target is not a regular file", true);
     }
     if (st_target.st_ino != st_src.st_ino || st_target.st_dev != st_src.st_dev) {
-        return fail(EIO, "verify_target_identity", "published target inode differs from verified .part inode", true);
+        // A foreign inode B was moved to target_name by renameat2 (source entry swapped inside the
+        // rename window). Do NOT leave B published and NEVER unlink or overwrite it. Restore B to
+        // its exact original source entry with renameat2(RENAME_NOREPLACE) (never overwrites).
+        long rrc = ops.rename_noreplace(dirfd, target_name.c_str(), dirfd, source_name.c_str());
+        if (rrc == 0) {
+            struct stat st_back{};
+            struct stat st_tgt_after{};
+            bool back_ok = ops.fstatat_nofollow(dirfd, source_name.c_str(), &st_back) == 0 &&
+                           st_back.st_ino == st_target.st_ino && st_back.st_dev == st_target.st_dev;
+            bool target_vacant = ops.fstatat_nofollow(dirfd, target_name.c_str(), &st_tgt_after) != 0 && errno == ENOENT;
+            ops.fsync_fd(dirfd);
+            if (back_ok && target_vacant) {
+                std::ostringstream oss;
+                oss << "source entry was replaced before rename; foreign inode (" << st_target.st_dev
+                    << "," << st_target.st_ino << ") restored via renameat2(RENAME_NOREPLACE) to original source path; target name vacant; zero overwrite/delete";
+                return fail(EIO, "verify_target_identity_foreign_restored", oss.str(), true);
+            }
+            return fail(EIO, "verify_target_identity_restore_unconfirmed",
+                        "compensating no-replace restore returned success but post-verification was not conclusive; retained untouched", true);
+        }
+        int restore_err = errno > 0 ? errno : EIO;
+        std::ostringstream oss;
+        oss << "source entry was replaced before rename; foreign inode (" << st_target.st_dev
+            << "," << st_target.st_ino << ") landed at target; no-replace restore to original source failed (errno="
+            << restore_err << "); foreign file left untouched without delete/overwrite/plain-move";
+        return fail(EIO, "verify_target_identity_foreign_preserved_no_delete", oss.str(), true);
     }
     int raw_tfd = ops.openat_ro_nofollow(dirfd, target_name.c_str());
     if (raw_tfd < 0) {
@@ -419,6 +499,271 @@ PublishResult publish_no_replace(
                     "published target verified and retained; directory fsync failed", true);
     }
     return PublishResult{0, "ok", true, ""};
+}
+
+FdStatInfo fstat_fd_info(int fd, const Ops& ops) {
+    FdStatInfo info{};
+    struct stat st{};
+    if (fd < 0 || ops.fstat_fd(fd, &st) != 0) {
+        info.err = (errno > 0 ? errno : EBADF);
+        return info;
+    }
+    info.err = 0;
+    info.mode = st.st_mode;
+    info.nlink = static_cast<uint64_t>(st.st_nlink);
+    info.size = static_cast<int64_t>(st.st_size);
+    info.dev = static_cast<uint64_t>(st.st_dev);
+    info.ino = static_cast<uint64_t>(st.st_ino);
+    return info;
+}
+
+CreateFdResult create_part_exclusive_fd(
+    const std::string& parent_dir,
+    const std::string& name,
+    const Ops& ops
+) {
+    CreateFdResult out{};
+    if (parent_dir.empty() || parent_dir[0] != '/' || !is_valid_basename(name)) {
+        out.err = EINVAL;
+        return out;
+    }
+    int dir_err = 0;
+    std::string dir_detail;
+    int dirfd = open_dir_chain(parent_dir, ops, dir_err, dir_detail);
+    if (dirfd < 0) {
+        out.err = dir_err > 0 ? dir_err : EIO;
+        return out;
+    }
+    FdGuard dir_guard(dirfd, ops);
+    int fd = ops.openat_excl_creat(dirfd, name.c_str());
+    if (fd < 0) {
+        out.err = errno > 0 ? errno : EIO;
+        return out;
+    }
+    // Immediately bind identity to the ACTUAL fd returned by O_CREAT|O_EXCL via fstat(fd).
+    FdStatInfo st = fstat_fd_info(fd, ops);
+    if (st.err != 0 || (st.mode & S_IFMT) != S_IFREG) {
+        int close_err = ops.close_fd(fd);
+        (void)close_err;
+        out.fd = -1;
+        out.err = st.err != 0 ? st.err : EIO;
+        return out;
+    }
+    out.fd = fd;
+    out.dev = st.dev;
+    out.ino = st.ino;
+    out.err = 0;
+    return out;
+}
+
+RetireResult retire_owned_part_quarantine(
+    const std::string& parent_dir,
+    const std::string& part_name,
+    const std::string& quarantine_dir_name,
+    const std::string& quarantine_token,
+    uint64_t expected_dev,
+    uint64_t expected_ino,
+    int64_t expected_size,
+    const std::string& expected_sha256,
+    const Ops& ops
+) {
+    auto rfail = [](int status, int err, const std::string& stage, const std::string& detail,
+                    bool quarantined = false, bool restored = false) {
+        return RetireResult{status, err, stage, quarantined, restored, detail};
+    };
+    if (parent_dir.empty() || parent_dir[0] != '/' ||
+        !is_valid_basename(part_name) || !is_valid_basename(quarantine_dir_name) ||
+        !is_valid_basename(quarantine_token)) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EINVAL, "retire_validate_params", "invalid parent/name/token");
+    }
+    for (char c : quarantine_token) {
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-')) {
+            return rfail(RETIRE_FAILED_NO_TOUCH, EINVAL, "retire_validate_token", "token must be alphanumeric or dash");
+        }
+    }
+    if (!expected_sha256.empty() && !is_lower_hex_64(expected_sha256)) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EINVAL, "retire_validate_sha", "expected sha256 must be 64 lowercase hex or empty");
+    }
+    const std::string qentry = ".q-" + quarantine_token;
+    if (!is_valid_basename(qentry)) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EINVAL, "retire_validate_qentry", "quarantine entry name invalid");
+    }
+
+    int dir_err = 0;
+    std::string dir_detail;
+    int raw_dirfd = open_dir_chain(parent_dir, ops, dir_err, dir_detail);
+    if (raw_dirfd < 0) return rfail(RETIRE_FAILED_NO_TOUCH, dir_err, "open_parent_walk", dir_detail);
+    FdGuard dir_guard(raw_dirfd, ops);
+    int dirfd = dir_guard.fd;
+
+    // 1. Open source with O_NOFOLLOW and bind fstat to THIS fd; keep fd open throughout.
+    int raw_srcfd = ops.openat_ro_nofollow(dirfd, part_name.c_str());
+    if (raw_srcfd < 0) {
+        int err = errno > 0 ? errno : EIO;
+        if (err == ENOENT) {
+            return rfail(RETIRE_ABSENT_NO_FILE_TOUCHED, ENOENT, "retire_source_absent_enoent",
+                         "source .part absent at open; zero files moved or unlinked");
+        }
+        return rfail(RETIRE_FAILED_NO_TOUCH, err, "retire_source_open_failed", "openat(O_NOFOLLOW) failed");
+    }
+    FdGuard src_guard(raw_srcfd, ops);
+    int srcfd = src_guard.fd;
+
+    FdStatInfo st_src = fstat_fd_info(srcfd, ops);
+    if (st_src.err != 0) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, st_src.err, "retire_source_fstat_failed", "fstat on opened source failed");
+    }
+    if (!S_ISREG(st_src.mode) || st_src.dev != expected_dev || st_src.ino != expected_ino) {
+        std::ostringstream oss;
+        oss << "opened .part identity (" << st_src.dev << "," << st_src.ino
+            << ") != journal expected (" << expected_dev << "," << expected_ino << "); zero move/delete";
+        return rfail(RETIRE_FAILED_NO_TOUCH, 0, "retire_open_inode_mismatch", oss.str());
+    }
+    // Pre-claim content binding on the OPEN fd (defends inode-number collisions with zero move):
+    if (expected_size >= 0 && st_src.size != expected_size) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, 0, "retire_open_size_collision_refused",
+                     "numeric dev/ino match but open-fd size differs from recorded owned size; zero move/delete");
+    }
+    if (!expected_sha256.empty()) {
+        int64_t pre_bytes = 0;
+        int pre_err = 0;
+        std::string pre_sha = sha256_fd_hex(srcfd, ops, &pre_bytes, &pre_err);
+        if (pre_err != 0 || pre_sha != expected_sha256) {
+            return rfail(RETIRE_FAILED_NO_TOUCH, pre_err, "retire_open_sha_collision_refused",
+                         "numeric dev/ino match but open-fd SHA-256 differs from recorded owned content; zero move/delete");
+        }
+    }
+
+    // 2. Prepare dedicated quarantine child directory on the SAME filesystem (child of dirfd -> same mount).
+    if (ops.mkdirat(dirfd, quarantine_dir_name.c_str(), 0700) != 0 && errno != EEXIST) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, errno > 0 ? errno : EIO, "retire_quarantine_mkdir_failed",
+                     "cannot create quarantine child directory; zero file touch");
+    }
+    int raw_qdirfd = ops.openat_ro_dir(dirfd, quarantine_dir_name.c_str());
+    if (raw_qdirfd < 0) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, errno > 0 ? errno : EIO, "retire_quarantine_open_dir_failed",
+                     "quarantine directory not openable with O_DIRECTORY|O_NOFOLLOW; zero file move/delete");
+    }
+    FdGuard qdir_guard(raw_qdirfd, ops);
+    int qdirfd = qdir_guard.fd;
+    ops.fchmod_fd(qdirfd, 0700);  // best effort; on FUSE mode bits may be synthetic (documented, not sole barrier)
+
+    struct stat st_qpre{};
+    if (ops.fstatat_nofollow(qdirfd, qentry.c_str(), &st_qpre) == 0) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EEXIST, "retire_quarantine_name_already_exists",
+                     "fresh quarantine entry name unexpectedly already exists; refuse claim");
+    }
+
+    // 3. Atomic no-replace claim rename from public name into quarantine entry (never overwrites).
+    long rc = ops.rename_noreplace(dirfd, part_name.c_str(), qdirfd, qentry.c_str());
+    if (rc != 0) {
+        int err = errno > 0 ? errno : EIO;
+        if (err == ENOENT) {
+            struct stat st_now{};
+            if (ops.fstatat_nofollow(dirfd, part_name.c_str(), &st_now) != 0 && errno == ENOENT) {
+                return rfail(RETIRE_ABSENT_NO_FILE_TOUCHED, ENOENT, "retire_source_absent_at_claim",
+                             "source path vanished before claim rename; zero files moved or unlinked");
+            }
+        }
+        return rfail(RETIRE_FAILED_NO_TOUCH, err, "retire_quarantine_rename_failed",
+                     "quarantine renameat2(RENAME_NOREPLACE) failed; left untouched");
+    }
+
+    // 4. Identify what we moved. Never unlink public part_name; only inspect quarantine entry.
+    struct stat st_q{};
+    if (ops.fstatat_nofollow(qdirfd, qentry.c_str(), &st_q) != 0 || !S_ISREG(st_q.st_mode)) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EIO, "retire_quarantine_entry_stat_failed",
+                     "quarantine entry missing or non-regular after rename; preserved, not unlinked", true, false);
+    }
+    bool inode_matches_owned = (st_q.st_dev == st_src.dev && st_q.st_ino == st_src.ino &&
+                                static_cast<uint64_t>(st_q.st_dev) == expected_dev &&
+                                static_cast<uint64_t>(st_q.st_ino) == expected_ino);
+
+    if (!inode_matches_owned) {
+        // Foreign inode B was claimed into quarantine. NEVER delete B. Atomically restore B back to
+        // its exact original public path via renameat2(RENAME_NOREPLACE) (never overwrites anything).
+        long rrc = ops.rename_noreplace(qdirfd, qentry.c_str(), dirfd, part_name.c_str());
+        if (rrc == 0) {
+            struct stat st_back{};
+            struct stat st_qafter{};
+            bool back_ok = ops.fstatat_nofollow(dirfd, part_name.c_str(), &st_back) == 0 &&
+                           st_back.st_dev == st_q.st_dev && st_back.st_ino == st_q.st_ino;
+            bool qentry_gone = ops.fstatat_nofollow(qdirfd, qentry.c_str(), &st_qafter) != 0 && errno == ENOENT;
+            ops.fsync_fd(dirfd);
+            ops.fsync_fd(qdirfd);
+            if (back_ok && qentry_gone) {
+                // Best-effort removal of empty quarantine dir only: AT_REMOVEDIR refuses if non-empty.
+                ops.unlinkat(dirfd, quarantine_dir_name.c_str(), AT_REMOVEDIR);
+                std::ostringstream oss;
+                oss << "foreign inode (" << st_q.st_dev << "," << st_q.st_ino
+                    << ") atomically restored to original .part path via renameat2(RENAME_NOREPLACE); bytes/mtime/inode preserved; zero delete";
+                return rfail(RETIRE_FOREIGN_RESTORED_NO_DELETE, 0, "retire_foreign_restored_no_replace",
+                             oss.str(), true, true);
+            }
+            return rfail(RETIRE_FOREIGN_RESTORED_NO_DELETE, EIO, "retire_foreign_restore_unconfirmed",
+                         "restore returned ok but verification not conclusive; nothing unlinked", true, true);
+        }
+        int restore_err = errno > 0 ? errno : EIO;
+        ops.fsync_fd(qdirfd);
+        std::ostringstream oss;
+        oss << "foreign inode (" << st_q.st_dev << "," << st_q.st_ino
+            << ") claimed into quarantine; restore to original path failed (errno=" << restore_err
+            << "); foreign file PRESERVED untouched at quarantine entry " << quarantine_dir_name << "/" << qentry
+            << " (zero delete/overwrite)";
+        return rfail(RETIRE_FOREIGN_PRESERVED_IN_QUARANTINE, restore_err, "retire_foreign_preserved_in_quarantine",
+                     oss.str(), true, false);
+    }
+
+    // 5. Owned inode confirmed in quarantine. Re-bind via open fd on quarantine entry + size/SHA check
+    // (defends against inode-number collision with different content) BEFORE unlinking quarantine entry.
+    int raw_qfd = ops.openat_ro_nofollow(qdirfd, qentry.c_str());
+    if (raw_qfd < 0) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, errno > 0 ? errno : EIO, "retire_quarantine_open_fd_failed",
+                     "owned inode claimed in quarantine but could not reopen fd; retained in quarantine, zero public unlink",
+                     true, false);
+    }
+    FdGuard qfd_guard(raw_qfd, ops);
+    FdStatInfo st_qfd = fstat_fd_info(qfd_guard.fd, ops);
+    if (st_qfd.err != 0 || st_qfd.ino != st_src.ino || st_qfd.dev != st_src.dev) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EIO, "retire_quarantine_fd_identity_mismatch",
+                     "quarantine fd inode mismatch; retained in quarantine, zero unlink", true, false);
+    }
+    if (expected_size >= 0 && st_qfd.size != expected_size) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, 0, "retire_content_size_collision_refused",
+                     "inode matched but size differs from recorded owned content; refuse to treat as ours", true, false);
+    }
+    if (!expected_sha256.empty()) {
+        int64_t hbytes = 0;
+        int herr = 0;
+        std::string h = sha256_fd_hex(qfd_guard.fd, ops, &hbytes, &herr);
+        if (herr != 0 || h != expected_sha256) {
+            return rfail(RETIRE_FAILED_NO_TOUCH, herr, "retire_content_sha_collision_refused",
+                         "inode matched but SHA-256 differs from recorded owned content; refuse deletion despite numeric identity collision",
+                         true, false);
+        }
+    }
+    ops.close_fd(raw_qfd);
+    qfd_guard.fd = -1;  // closed explicitly before unlink; FdGuard now owns nothing
+
+    // Unlink ONLY the isolated quarantine entry (NEVER unlink public part_name). Any file an adversary
+    // places at public part_name after our atomic quarantine rename is therefore never deleted by us.
+    if (ops.unlinkat(qdirfd, qentry.c_str(), 0) != 0) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, errno > 0 ? errno : EIO, "retire_quarantine_unlink_failed",
+                     "unlink inside quarantine failed; owned file retained in quarantine, nothing else touched",
+                     true, false);
+    }
+    struct stat st_check{};
+    if (ops.fstatat_nofollow(qdirfd, qentry.c_str(), &st_check) == 0) {
+        return rfail(RETIRE_FAILED_NO_TOUCH, EIO, "retire_quarantine_still_present_after_unlink",
+                     "quarantine entry still present after unlinkat; check audit", true, false);
+    }
+    ops.fsync_fd(qdirfd);
+    // Best-effort removal of empty quarantine dir only (AT_REMOVEDIR never unlinks non-empty contents).
+    ops.unlinkat(dirfd, quarantine_dir_name.c_str(), AT_REMOVEDIR);
+    ops.fsync_fd(dirfd);
+    return rfail(RETIRE_OK, 0, "retire_quarantined_verified_unlinked",
+                 "owned inode verified by held fd + size/SHA and unlinked only inside quarantine; public path never unlinked",
+                 true, false);
 }
 
 namespace {
@@ -466,6 +811,23 @@ struct JBytes {
     }
 };
 
+jobjectArray make_string_list_jni(JNIEnv* env, const std::vector<std::string>& values) {
+    jclass string_cls = env->FindClass("java/lang/String");
+    jobjectArray arr = env->NewObjectArray(static_cast<jsize>(values.size()), string_cls, nullptr);
+    if (!arr) {
+        if (string_cls) env->DeleteLocalRef(string_cls);
+        return nullptr;
+    }
+    for (size_t i = 0; i < values.size(); ++i) {
+        jstring js = env->NewStringUTF(values[i].c_str());
+        if (!js) { env->DeleteLocalRef(string_cls); return nullptr; }
+        env->SetObjectArrayElement(arr, static_cast<jsize>(i), js);
+        env->DeleteLocalRef(js);
+    }
+    env->DeleteLocalRef(string_cls);
+    return arr;
+}
+
 }  // namespace
 }  // namespace za::atomic_publish
 
@@ -495,4 +857,228 @@ Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_renameNoRepl
         u_parent.value(), u_src.value(), u_dst.value(),
         static_cast<int64_t>(expected_size), u_sha.value());
     return za::atomic_publish::make_jni_result(env, r);
+}
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_openExclusivePartFd(
+    JNIEnv* env, jclass, jbyteArray parent_dir_utf8, jbyteArray name_utf8
+) {
+    za::atomic_publish::JBytes u_dir(env, parent_dir_utf8);
+    za::atomic_publish::JBytes u_name(env, name_utf8);
+    if (u_dir.arr == nullptr || u_name.arr == nullptr || u_dir.data == nullptr || u_name.data == nullptr) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        jlong buf[4] = {-1, 0, 0, EFAULT};
+        jlongArray out = env->NewLongArray(4);
+        if (out) env->SetLongArrayRegion(out, 0, 4, buf);
+        return out;
+    }
+    za::atomic_publish::CreateFdResult r = za::atomic_publish::create_part_exclusive_fd(u_dir.value(), u_name.value());
+    jlong buf[4] = {static_cast<jlong>(r.fd), static_cast<jlong>(r.dev), static_cast<jlong>(r.ino), static_cast<jlong>(r.err)};
+    jlongArray out = env->NewLongArray(4);
+    if (out) env->SetLongArrayRegion(out, 0, 4, buf);
+    return out;
+}
+
+namespace za::atomic_publish {
+namespace {
+
+// Opens parent via O_NOFOLLOW directory chain, opens name via O_NOFOLLOW, fstat() on that fd,
+// verifies S_ISREG, closes fds, and returns (dev, ino). Returns false with positive errno on any failure.
+bool read_fstat_identity_by_fd(const std::string& parent_dir, const std::string& name,
+                               uint64_t& out_dev, uint64_t& out_ino, int& out_err) {
+    const Ops& ops = default_ops();
+    if (parent_dir.empty() || parent_dir[0] != '/' || !is_valid_basename(name)) {
+        out_err = EINVAL;
+        return false;
+    }
+    int dir_err = 0;
+    std::string dir_detail;
+    int dirfd = open_dir_chain(parent_dir, ops, dir_err, dir_detail);
+    if (dirfd < 0) {
+        out_err = dir_err > 0 ? dir_err : EIO;
+        return false;
+    }
+    FdGuard dir_guard(dirfd, ops);
+    int fd = ops.openat_ro_nofollow(dirfd, name.c_str());
+    if (fd < 0) {
+        out_err = errno > 0 ? errno : EIO;
+        return false;
+    }
+    FdGuard fd_guard(fd, ops);
+    FdStatInfo info = fstat_fd_info(fd, ops);
+    if (info.err != 0) {
+        out_err = info.err;
+        return false;
+    }
+    if (!S_ISREG(info.mode)) {
+        out_err = EINVAL;
+        return false;
+    }
+    out_dev = info.dev;
+    out_ino = info.ino;
+    out_err = 0;
+    return true;
+}
+
+}  // namespace
+}  // namespace za::atomic_publish
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_readFdIdentityAtPath(
+    JNIEnv* env, jclass, jbyteArray parent_dir_utf8, jbyteArray name_utf8
+) {
+    za::atomic_publish::JBytes u_dir(env, parent_dir_utf8);
+    za::atomic_publish::JBytes u_name(env, name_utf8);
+    uint64_t dev = 0, ino = 0;
+    int err = EFAULT;
+    if (u_dir.arr != nullptr && u_name.arr != nullptr && u_dir.data != nullptr && u_name.data != nullptr) {
+        za::atomic_publish::read_fstat_identity_by_fd(u_dir.value(), u_name.value(), dev, ino, err);
+    } else if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+    }
+    // code = 0 on success else positive errno: {code, dev, ino, err}
+    jlong buf[4] = {static_cast<jlong>(err), static_cast<jlong>(dev), static_cast<jlong>(ino), static_cast<jlong>(err)};
+    jlongArray out = env->NewLongArray(4);
+    if (out) env->SetLongArrayRegion(out, 0, 4, buf);
+    return out;
+}
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_fstatOpenFd(
+    JNIEnv* env, jclass, jint fd
+) {
+    za::atomic_publish::FdStatInfo st = za::atomic_publish::fstat_fd_info(fd, za::atomic_publish::default_ops());
+    jlong buf[6];
+    if (st.err != 0) {
+        jlong init[6] = {static_cast<jlong>(st.err), 0, 0, 0, 0, 0};
+        for (int i = 0; i < 6; ++i) buf[i] = init[i];
+    } else {
+        buf[0] = 0;
+        buf[1] = static_cast<jlong>(st.dev);
+        buf[2] = static_cast<jlong>(st.ino);
+        buf[3] = static_cast<jlong>(st.mode);
+        buf[4] = static_cast<jlong>(st.nlink);
+        buf[5] = static_cast<jlong>(st.size);
+    }
+    jlongArray out = env->NewLongArray(6);
+    if (out) env->SetLongArrayRegion(out, 0, 6, buf);
+    return out;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_writeOpenFdFully(
+    JNIEnv* env, jclass, jint fd, jbyteArray data, jint offset, jint length
+) {
+    if (fd < 0 || data == nullptr || offset < 0 || length < 0) return EINVAL;
+    jbyte* elems = env->GetByteArrayElements(data, nullptr);
+    if (elems == nullptr) return EFAULT;
+    const char* base = reinterpret_cast<const char*>(elems) + offset;
+    size_t left = static_cast<size_t>(length);
+    size_t done = 0;
+    int err = 0;
+    while (done < left) {
+        ssize_t n = za::atomic_publish::default_ops().write_fd(fd, base + done, left - done);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            err = errno > 0 ? errno : EIO;
+            break;
+        }
+        if (n == 0) { err = EIO; break; }
+        done += static_cast<size_t>(n);
+    }
+    env->ReleaseByteArrayElements(data, elems, JNI_ABORT);
+    return static_cast<jint>(err);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_fsyncOpenFd(
+    JNIEnv* /* env */, jclass, jint fd
+) {
+    if (fd < 0) return EBADF;
+    if (za::atomic_publish::default_ops().fsync_fd(fd) != 0) return errno > 0 ? errno : EIO;
+    return 0;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_closeOpenFd(
+    JNIEnv* /* env */, jclass, jint fd
+) {
+    if (fd < 0) return EBADF;
+    if (za::atomic_publish::default_ops().close_fd(fd) != 0) return errno > 0 ? errno : EIO;
+    return 0;
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_sha256OpenFdHex(
+    JNIEnv* env, jclass, jint fd
+) {
+    if (fd < 0) return env->NewStringUTF("");
+    int64_t bytes = 0;
+    int err = 0;
+    std::string hex = za::atomic_publish::sha256_fd_hex(fd, za::atomic_publish::default_ops(), &bytes, &err);
+    return env->NewStringUTF(err == 0 ? hex.c_str() : "");
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_renameNoReplaceBound(
+    JNIEnv* env,
+    jclass,
+    jbyteArray parent_dir_utf8,
+    jbyteArray source_name_utf8,
+    jbyteArray target_name_utf8,
+    jlong expected_size,
+    jbyteArray expected_sha256_ascii,
+    jlong expected_dev,
+    jlong expected_ino
+) {
+    za::atomic_publish::JBytes u_parent(env, parent_dir_utf8);
+    za::atomic_publish::JBytes u_src(env, source_name_utf8);
+    za::atomic_publish::JBytes u_dst(env, target_name_utf8);
+    za::atomic_publish::JBytes u_sha(env, expected_sha256_ascii);
+    if (u_parent.arr == nullptr || u_src.arr == nullptr || u_dst.arr == nullptr || u_sha.arr == nullptr ||
+        u_parent.data == nullptr || u_src.data == nullptr || u_dst.data == nullptr || u_sha.data == nullptr) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return za::atomic_publish::make_jni_result(
+            env, za::atomic_publish::PublishResult{EFAULT, "jni_bytes_conversion", false, "byte array conversion failed"});
+    }
+    za::atomic_publish::PublishResult r = za::atomic_publish::publish_no_replace_bound(
+        u_parent.value(), u_src.value(), u_dst.value(),
+        static_cast<int64_t>(expected_size), u_sha.value(),
+        static_cast<uint64_t>(expected_dev), static_cast<uint64_t>(expected_ino), true);
+    return za::atomic_publish::make_jni_result(env, r);
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_retireOwnedPartQuarantine(
+    JNIEnv* env,
+    jclass,
+    jbyteArray parent_dir_utf8,
+    jbyteArray part_name_utf8,
+    jbyteArray quarantine_dir_name_utf8,
+    jbyteArray token_utf8,
+    jlong expected_dev,
+    jlong expected_ino,
+    jlong expected_size,
+    jbyteArray expected_sha256_ascii
+) {
+    za::atomic_publish::JBytes u_parent(env, parent_dir_utf8);
+    za::atomic_publish::JBytes u_part(env, part_name_utf8);
+    za::atomic_publish::JBytes u_qdir(env, quarantine_dir_name_utf8);
+    za::atomic_publish::JBytes u_tok(env, token_utf8);
+    za::atomic_publish::JBytes u_sha(env, expected_sha256_ascii);
+    if (u_parent.arr == nullptr || u_part.arr == nullptr || u_qdir.arr == nullptr || u_tok.arr == nullptr ||
+        u_sha.arr == nullptr || u_parent.data == nullptr || u_part.data == nullptr || u_qdir.data == nullptr ||
+        u_tok.data == nullptr || u_sha.data == nullptr) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return za::atomic_publish::make_string_list_jni(env, {
+            std::to_string(za::atomic_publish::RETIRE_FAILED_NO_TOUCH), std::to_string(EFAULT),
+            "jni_bytes_conversion", "0", "0", "byte array conversion failed"});
+    }
+    za::atomic_publish::RetireResult r = za::atomic_publish::retire_owned_part_quarantine(
+        u_parent.value(), u_part.value(), u_qdir.value(), u_tok.value(),
+        static_cast<uint64_t>(expected_dev), static_cast<uint64_t>(expected_ino),
+        static_cast<int64_t>(expected_size), u_sha.value());
+    return za::atomic_publish::make_string_list_jni(env, {
+        std::to_string(r.status), std::to_string(r.err), r.stage,
+        r.quarantined ? "1" : "0", r.restored ? "1" : "0", r.detail});
 }

@@ -1,0 +1,27 @@
+{
+  "baseline_3dc250e_test_count": 10,
+  "baseline_903923d5_test_count": 38,
+  "current_test_count": 49,
+  "deleted_test_names_vs_903923d5": [],
+  "deleted_test_names_vs_3dc250e": [],
+  "deleted_lines_count_vs_903923d5": 0,
+  "deleted_lines_vs_903923d5": [],
+  "deleted_lines_count_vs_3dc250e": 0,
+  "assertion_lines_deleted_or_modified_vs_903923d5": 0,
+  "new_fix003_test_names": [
+    "concurrentCleanupRecoveryAndPublishMultipleInstancesKeepAllDataSafe",
+    "createNewReplacedBeforeIdentityPersistNeverClaimsDeletesOrPublishesReplacement",
+    "eexistTargetConfirmedSameContentPartReplacedBeforeCleanupNotSkippedSameNorDeleted",
+    "nonZeroRetireStatusDuringEexistKeepsPartAndJournalNeverSkippedSame",
+    "readPartFileIdentityUsesNativeFstatDecimalDevInoNotFileKeyString",
+    "recoverySourcePartReplacedBeforeRealNativeRenameFailsClosedBeforeRename",
+    "retireTransportUnavailableFailsClosedWithZeroPathFallbackDelete",
+    "ttlReplacedAtFinalWindowKeepsDifferentContentFileBytesShaMtimeIdentityUnchanged",
+    "ttlReplacedAtFinalWindowSameContentSameMtimeDifferentInodeStillNotDeleted",
+    "ttlSameDeviceInoNumbersSimulatedCollisionNotDeletedByNumbersAlone",
+    "ttlSymlinkSwapAtFinalWindowNeverFollowsOrDeletesSymlinkOrTarget"
+  ],
+  "native_host_case_count_before": 20,
+  "native_host_case_count_now": 26,
+  "native_host_prior_20_all_present": true
+}
