@@ -1,0 +1,5 @@
+command: python3 -B /tmp/za-b1-impl001/verify_fix002_apks.py (runs against app/build/app APK and stripped .so artifacts; repo paths adjusted to Gradle module dir app/)
+{"all_native_checks_pass": true, "all_apk_checks_pass": true}
+app/build/app/outputs/apk/arm64/debug/app-arm64-debug.apk 98752b8fcf231a42ad1a4798d0b9ab991c4371450512469b71891627f8fc5620 sdkVersion:'26' True {'min_sdk_26': True, 'native_code_matches': True, 'contains_target_so': True, 'no_host_test_lib_in_apk': True, 'inner_lib_static_check_pass': True}
+app/build/app/outputs/apk/x64/debug/app-x64-debug.apk afaada0db58001fb7481c62375510916314014c1f9c7aeef8fbd251aff2e38f1 sdkVersion:'26' True {'min_sdk_26': True, 'native_code_matches': True, 'contains_target_so': True, 'no_host_test_lib_in_apk': True, 'inner_lib_static_check_pass': True}
+exit_code=0

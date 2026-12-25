@@ -1,0 +1,12 @@
+{
+  "suite": "ci_jvm_selector_suite",
+  "exit_code": 0,
+  "xml_files": 47,
+  "tests": 453,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "failed_tests": [],
+  "download_migration_test": null,
+  "xml_archive_sha256": "a39ca00350362c7401c2f7bb6c788fd790fbfa20c66af0bc844d28c35801f91c"
+}

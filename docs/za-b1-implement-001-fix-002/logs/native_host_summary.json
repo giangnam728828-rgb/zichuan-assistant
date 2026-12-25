@@ -1,0 +1,30 @@
+{
+  "schema_version": "za-b1-native-host-1",
+  "evidence_level": "Host C++ syscall and fault-injection tests (not Android FUSE)",
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "all_passed": true,
+  "cases": [
+    {"id": "A_native_sha256_known_vectors", "passed": true, "detail": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"},
+    {"id": "A_1_target_absent_succeeds_bytes_match", "passed": true, "detail": ""},
+    {"id": "A_2_target_exists_returns_eexist_target_and_part_unchanged", "passed": true, "detail": ""},
+    {"id": "A_3_A_4_concurrent_competition_loser_retries_unique_both_preserved", "passed": true, "detail": ""},
+    {"id": "A_5_target_symlink_or_directory_not_followed_or_overwritten", "passed": true, "detail": ""},
+    {"id": "A_6_invalid_basenames_rejected_before_syscall", "passed": true, "detail": ""},
+    {"id": "A_7_parent_symlink_component_and_traversal_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_source_symlink_or_nonregular_part_rejected", "passed": true, "detail": ""},
+    {"id": "A_errno_ENOSYS_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_EINVAL_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_EPERM_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_EACCES_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_EXDEV_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_EOPNOTSUPP_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_EIO_unknown_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_ENOTTY_unknown_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_errno_ESTALE_unknown_preserved_fail_closed", "passed": true, "detail": ""},
+    {"id": "A_fsync_source_failure_blocks_publish", "passed": true, "detail": ""},
+    {"id": "A_size_and_hash_mismatch_never_publish", "passed": true, "detail": ""},
+    {"id": "A_post_publish_dir_fsync_failure_retains_target_uncertain", "passed": true, "detail": ""}
+  ]
+}

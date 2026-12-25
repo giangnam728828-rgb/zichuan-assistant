@@ -1,0 +1,40 @@
+ABI=arm64-v8a
+cmake configure: cmake -S app/android/app/src/main/cpp -B /tmp/za-b1-impl001/fix002_cmake_standalone/arm64 -DCMAKE_TOOLCHAIN_FILE=/tmp/android_sdk/ndk/28.2.13676358/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static
+-- The CXX compiler identification is Clang 19.0.1
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/za-b1-impl001/fix002_cmake_standalone/arm64
+configure_exit_code=0
+Change Dir: '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile
+/usr/bin/cmake -S/tmp/za-b1-impl001/repo/app/android/app/src/main/cpp -B/tmp/za-b1-impl001/fix002_cmake_standalone/arm64 --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start /tmp/za-b1-impl001/fix002_cmake_standalone/arm64/CMakeFiles /tmp/za-b1-impl001/fix002_cmake_standalone/arm64//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+/usr/bin/gmake  -f CMakeFiles/za_atomic_publish.dir/build.make CMakeFiles/za_atomic_publish.dir/depend
+gmake[2]: Entering directory '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+cd /tmp/za-b1-impl001/fix002_cmake_standalone/arm64 && /usr/bin/cmake -E cmake_depends "Unix Makefiles" /tmp/za-b1-impl001/repo/app/android/app/src/main/cpp /tmp/za-b1-impl001/repo/app/android/app/src/main/cpp /tmp/za-b1-impl001/fix002_cmake_standalone/arm64 /tmp/za-b1-impl001/fix002_cmake_standalone/arm64 /tmp/za-b1-impl001/fix002_cmake_standalone/arm64/CMakeFiles/za_atomic_publish.dir/DependInfo.cmake "--color="
+gmake[2]: Leaving directory '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+/usr/bin/gmake  -f CMakeFiles/za_atomic_publish.dir/build.make CMakeFiles/za_atomic_publish.dir/build
+gmake[2]: Entering directory '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+[ 50%] Building CXX object CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o
+/tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android26 --sysroot=/tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dza_atomic_publish_EXPORTS  -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fPIC -Wall -Wextra -Werror -fvisibility=hidden -MD -MT CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o -MF CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o.d -o CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o -c /tmp/za-b1-impl001/repo/app/android/app/src/main/cpp/atomic_no_replace.cpp
+[100%] Linking CXX shared library libza_atomic_publish.so
+/usr/bin/cmake -E cmake_link_script CMakeFiles/za_atomic_publish.dir/link.txt --verbose=1
+/tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android26 --sysroot=/tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -fPIC -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -shared -Wl,-soname,libza_atomic_publish.so -o libza_atomic_publish.so CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o  -latomic -lm 
+gmake[2]: Leaving directory '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+[100%] Built target za_atomic_publish
+gmake[1]: Leaving directory '/tmp/za-b1-impl001/fix002_cmake_standalone/arm64'
+/usr/bin/cmake -E cmake_progress_start /tmp/za-b1-impl001/fix002_cmake_standalone/arm64/CMakeFiles 0
+
+build_exit_code=0
+  Class:                             ELF64
+  Machine:                           AArch64
+   250: 000000000002699c  1020 FUNC    GLOBAL DEFAULT   14 Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_renameNoReplace
+standalone_lib_check_exit=0

@@ -1,0 +1,7 @@
+2026-12-26T00:47:30+0800
+branch=coding/za-b1-atomic-publish-001
+fix_base_head=a9f010dfec9d4f14bc2df56e50f43305a169b00c
+Linux cubebox- 6.6.69-cube.guest.3.3.1.2-gb0027f4cd117 #1 SMP PREEMPT_DYNAMIC Thu Nov 19 20:24:49 CST 2026 x86_64 x86_64 x86_64 GNU/Linux
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+NDK: 28.2.13676358

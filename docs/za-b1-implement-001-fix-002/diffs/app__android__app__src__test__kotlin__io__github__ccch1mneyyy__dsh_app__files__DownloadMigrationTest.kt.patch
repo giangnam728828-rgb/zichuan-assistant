@@ -1,0 +1,910 @@
+diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigrationTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigrationTest.kt
+index a6c08c0a..9410889b 100644
+--- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigrationTest.kt
++++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigrationTest.kt
+@@ -1,6 +1,7 @@
+ package io.github.ccch1mneyyy.dsh_app.files
+ 
+ import java.io.File
++import java.io.IOException
+ import java.nio.file.Files
+ import java.nio.file.LinkOption
+ import java.nio.file.attribute.BasicFileAttributes
+@@ -119,12 +120,16 @@ class DownloadMigrationTest {
+             setLastModified(1L)
+         }
+         // FIX-001: orphan belongs to this migration only via a persisted ownership record (no prefix inference).
++        // FIX-002: TTL deletion also requires matching device/inode file identity credentials.
++        val orphanIdentity = readPartFileIdentity(orphan)!!
+         PendingPartJournal.forLedger(root, ledger).put(
+             OwnedPartRecord(
+                 id = "00000000-0000-4000-8000-00000000ab01",
+                 relativePath = orphan.relativeTo(root).path.replace(File.separatorChar, '/'),
+                 createdAt = 1L,
+                 status = PendingPartJournal.STATUS_READY,
++                deviceId = orphanIdentity.deviceId,
++                inode = orphanIdentity.inode,
+             ),
+         )
+         val first = migration().runBatch(limit = 1)
+@@ -719,12 +724,14 @@ class DownloadMigrationTest {
+         val staleOwned = File(out, "${DownloadOutputs.PART_PREFIX}stale${DownloadOutputs.PART_SUFFIX}").apply {
+             writeText("stale"); setLastModified(oldTime)
+         }
+-        journal.put(OwnedPartRecord("00000000-0000-4000-8000-000000000001", staleOwned.relativeTo(root).path.replace(File.separatorChar, '/'), oldTime, PendingPartJournal.STATUS_READY))
++        val staleOwnedId = readPartFileIdentity(staleOwned)!!
++        journal.put(OwnedPartRecord("00000000-0000-4000-8000-000000000001", staleOwned.relativeTo(root).path.replace(File.separatorChar, '/'), oldTime, PendingPartJournal.STATUS_READY, staleOwnedId.deviceId, staleOwnedId.inode))
+ 
+         val ownedFresh = File(out, "${DownloadOutputs.PART_PREFIX}freshowned${DownloadOutputs.PART_SUFFIX}").apply {
+             writeText("fresh-owned"); setLastModified(now - 1000L)
+         }
+-        journal.put(OwnedPartRecord("00000000-0000-4000-8000-000000000002", ownedFresh.relativeTo(root).path.replace(File.separatorChar, '/'), now - 1000L, PendingPartJournal.STATUS_READY))
++        val ownedFreshId = readPartFileIdentity(ownedFresh)!!
++        journal.put(OwnedPartRecord("00000000-0000-4000-8000-000000000002", ownedFresh.relativeTo(root).path.replace(File.separatorChar, '/'), now - 1000L, PendingPartJournal.STATUS_READY, ownedFreshId.deviceId, ownedFreshId.inode))
+ 
+         val foreignStale = File(out, "${DownloadOutputs.PART_PREFIX}foreignstale${DownloadOutputs.PART_SUFFIX}").apply {
+             writeText("foreign-stale"); setLastModified(oldTime)
+@@ -840,6 +847,9 @@ class DownloadMigrationTest {
+             .put("path", file.absolutePath)
+             .put("exists", exists)
+             .put("isSymlink", Files.isSymbolicLink(file.toPath()))
++        val identity = if (exists && isRealRegular(file)) readPartFileIdentity(file) else null
++        obj.put("deviceId", identity?.deviceId ?: org.json.JSONObject.NULL)
++        obj.put("inode", identity?.inode ?: org.json.JSONObject.NULL)
+         if (exists && isRealRegular(file)) {
+             val bytes = file.readBytes()
+             obj.put("size", bytes.size)
+@@ -1205,4 +1215,853 @@ class DownloadMigrationTest {
+             assertFalse(File(out, "blocked.txt").exists())
+         }
+     }
++
++    // -------------------------------------------------------------------------
++    // ZA-B1-IMPLEMENT-001-FIX-002: file identity, strict journal persistence,
++    // EEXIST duplicate suppression and cleanup/recovery mutual exclusion
++    // -------------------------------------------------------------------------
++
++    private fun recordFix002Evidence(
++        scenario: String,
++        root: File,
++        ledger: File,
++        source: File,
++        partDir: File,
++        target: File,
++        extra: org.json.JSONObject = org.json.JSONObject(),
++    ) {
++        val dir = File(System.getProperty("za.fix002.evidenceDir") ?: "build/za-b1-fix002-evidence").apply { mkdirs() }
++        val safeName = scenario.replace(Regex("[^A-Za-z0-9_.-]"), "_")
++        val partFiles = partDir.listFiles().orEmpty()
++            .filter { it.name.startsWith(DownloadOutputs.PART_PREFIX) && it.name.endsWith(DownloadOutputs.PART_SUFFIX) }
++            .sortedBy { it.name }
++        val partsArr = org.json.JSONArray()
++        partFiles.forEach { partsArr.put(jsonFileSnapshot(it)) }
++        val journal = PendingPartJournal.forLedger(root, ledger)
++        val journalFile = journal.journalFileForInspection()
++        val snap = journal.load()
++        val recArr = org.json.JSONArray()
++        snap.records.values.sortedBy { it.id }.forEach { recArr.put(it.toJson()) }
++        val payload = org.json.JSONObject()
++            .put("taskId", "ZA-B1-IMPLEMENT-001-FIX-002")
++            .put("scenario", scenario)
++            .put("source", jsonFileSnapshot(source))
++            .put("parts", partsArr)
++            .put("partCount", partFiles.size)
++            .put("target", jsonFileSnapshot(target))
++            .put("ownershipJournal", org.json.JSONObject()
++                .put("file", journalFile.absolutePath)
++                .put("exists", journalFile.isFile)
++                .put("valid", snap.valid)
++                .put("error", snap.error ?: org.json.JSONObject.NULL)
++                .put("records", recArr)
++                .put("rawJson", if (journalFile.isFile && !Files.isSymbolicLink(journalFile.toPath())) journalFile.readText(Charsets.UTF_8) else org.json.JSONObject.NULL))
++            .put("ledgerEntries", org.json.JSONArray().apply {
++                DownloadLedger(ledger).load().values.forEach { put(it.toJson()) }
++            })
++            .put("extra", extra)
++        File(dir, "$safeName.json").writeText(payload.toString(2), Charsets.UTF_8)
++    }
++
++    @Test fun ttlAndRecoveryRefuseToTouchReplacedFileAtRegisteredPath() {
++        val baseNow = 1_700_000_000_000L
++        // Sub-case A: replacement file has DIFFERENT bytes and inode.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "payload-abc", 100L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            var seedCalls = 0
++            val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                seedCalls++
++                AtomicPublishResult(5, "EIO", "renameat2_noreplace", false, "seed failure")
++            }
++            assertEquals(1, DownloadMigration(root, ledger, { baseNow }, publisher = seedPub).runBatch().failed)
++            val partPath = assertPartRetained(out, "payload-abc".toByteArray(), srcSha)
++            val recBefore = assertJournalSingleRecordFor(root, ledger, partPath, PendingPartJournal.STATUS_PUBLISH_FAILED)
++            val origId = readPartFileIdentity(partPath)!!
++            assertEquals(origId.deviceId, recBefore.deviceId)
++            assertEquals(origId.inode, recBefore.inode)
++
++            // Allocate staging inode BEFORE unlinking old .part so inode numbers must differ.
++            val staging = File(out, "staging-new-inode.tmp").apply { writeText("user-replacement-bytes"); setLastModified(baseNow) }
++            assertTrue(partPath.delete())
++            Files.move(staging.toPath(), partPath.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
++            val replacement = File(out, partPath.name)
++            val repId = readPartFileIdentity(replacement)!!
++            assertNotEquals(origId.inode, repId.inode)
++            val repSha = sha256File(replacement)
++
++            val lateClock = { baseNow + DownloadOutputs.PART_TTL_MS + 500_000L }
++            var mig2PubCalls = 0
++            val mig2Pub = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                mig2PubCalls++
++                AtomicPublishResult(0, "OK", "ok", true)
++            }
++            val mig2 = DownloadMigration(root, ledger, lateClock, publisher = mig2Pub)
++            mig2.cleanupStalePartFiles()
++            assertTrue("TTL must not delete file whose inode changed", replacement.isFile)
++            assertEquals(repSha, sha256File(replacement))
++            assertEquals(repId.inode, readPartFileIdentity(replacement)!!.inode)
++            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
++            val b2 = mig2.runBatch()
++            assertEquals(0, b2.copied)
++            assertEquals(1, b2.failed)
++            assertEquals("recovery must refuse mismatched inode and never call publisher", 0, mig2PubCalls)
++            assertEquals(repSha, sha256File(replacement))
++            assertEquals("user-replacement-bytes", replacement.readText())
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "payload-abc".toByteArray(), 100L, srcSha)
++            recordFix002Evidence("ttl_replaced_different_inode_fail_closed", root, ledger, src, out, File(out, "doc.txt"),
++                org.json.JSONObject().put("journalDeviceId", recBefore.deviceId).put("journalInode", recBefore.inode)
++                    .put("currentDeviceId", repId.deviceId).put("currentInode", repId.inode).put("mig2PublisherCalls", mig2PubCalls))
++        }
++
++        // Sub-case B: replacement file has IDENTICAL bytes and IDENTICAL mtime, only different inode/device.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "payload-same", 100L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                AtomicPublishResult(5, "EIO", "renameat2_noreplace", false, "seed failure")
++            }
++            assertEquals(1, DownloadMigration(root, ledger, { baseNow }, publisher = seedPub).runBatch().failed)
++            val partBefore = assertPartRetained(out, "payload-same".toByteArray(), srcSha)
++            val origMtime = partBefore.lastModified()
++            val origIdent = readPartFileIdentity(partBefore)!!
++            val recBefore = assertJournalSingleRecordFor(root, ledger, partBefore, PendingPartJournal.STATUS_PUBLISH_FAILED)
++
++            val staging = File(out, "staging-same-bytes.tmp").apply { writeBytes("payload-same".toByteArray()); setLastModified(origMtime) }
++            assertTrue(partBefore.delete())
++            Files.move(staging.toPath(), partBefore.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
++            val replaced = File(out, partBefore.name)
++            val newIdent = readPartFileIdentity(replaced)!!
++            assertNotEquals(origIdent.inode, newIdent.inode)
++            assertEquals(origMtime, replaced.lastModified())
++            assertEquals(srcSha, sha256File(replaced))
++
++            val lateClock = { baseNow + DownloadOutputs.PART_TTL_MS + 500_000L }
++            var mig2PubCalls = 0
++            val mig2 = DownloadMigration(root, ledger, lateClock, publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                mig2PubCalls++
++                AtomicPublishResult(0, "OK", "ok", true)
++            })
++            mig2.cleanupStalePartFiles()
++            assertTrue("same SHA and mtime must never substitute for inode identity", replaced.isFile)
++            assertEquals(1, PendingPartJournal.forLedger(root, ledger).load().records.size)
++            assertEquals(1, mig2.runBatch().failed)
++            assertEquals(0, mig2PubCalls)
++            assertTrue(replaced.isFile)
++            assertEquals(srcSha, sha256File(replaced))
++            assertEquals(origMtime, replaced.lastModified())
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "payload-same".toByteArray(), 100L, srcSha)
++            recordFix002Evidence("ttl_replaced_same_sha_same_mtime_different_inode_rejected", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject()
++                    .put("journalDeviceId", recBefore.deviceId).put("journalInode", recBefore.inode)
++                    .put("currentDeviceId", newIdent.deviceId).put("currentInode", newIdent.inode)
++                    .put("shaAndMtimeIdentical", true).put("mig2PublisherCalls", mig2PubCalls))
++        }
++    }
++
++    @Test fun createNewCollisionAndInterruptedReservedNeverMisownExistingFile() {
++        val baseNow = 1_700_000_000_000L
++        val fixedId = "11111111-2222-4333-8444-555555555555"
++        val partName = "${DownloadOutputs.PART_PREFIX}${fixedId}${DownloadOutputs.PART_SUFFIX}"
++
++        // Sub-case 1: normal compensation removes RESERVED record and leaves pre-existing file completely intact.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "source-doc", 100L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val preExisting = File(out, partName).apply { writeText("pre-existing-user-part-name"); setLastModified(7777L) }
++            val preId = readPartFileIdentity(preExisting)!!
++            val preSha = sha256File(preExisting)
++            var pubCalls = 0
++            val pub = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                pubCalls++
++                AtomicPublishResult(0, "OK", "ok", true)
++            }
++            val mig = DownloadMigration(root, ledger, { baseNow }, publisher = pub, partIdSupplier = { fixedId })
++            val b = mig.runBatch()
++            assertEquals(1, b.failed)
++            assertEquals(0, b.copied)
++            assertEquals(0, pubCalls)
++            assertEquals("pre-existing-user-part-name", preExisting.readText())
++            assertEquals(preSha, sha256File(preExisting))
++            assertEquals(7777L, preExisting.lastModified())
++            assertEquals(preId.inode, readPartFileIdentity(preExisting)!!.inode)
++            assertTrue(PendingPartJournal.forLedger(root, ledger).load().records.isEmpty())
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "source-doc".toByteArray(), 100L, srcSha)
++            recordFix002Evidence("create_new_file_already_exists_reserved_removed_file_untouched", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject().put("preExistingInode", preId.inode).put("pubCalls", pubCalls))
++        }
++
++        // Sub-case 2: RESERVED persisted, then crash/compensation failure before record removal -> leftover RESERVED
++        // has no identity and must NEVER authorize deleting a pre-existing file even past TTL.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "source-doc-2", 101L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val preExisting = File(out, partName).apply { writeText("victim-bytes-2"); setLastModified(8888L) }
++            val preId = readPartFileIdentity(preExisting)!!
++            val preSha = sha256File(preExisting)
++            val moveCalls = AtomicInteger(0)
++            val hooks = JournalPersistHooks(moveAtomic = { from, to ->
++                if (moveCalls.incrementAndGet() == 2) {
++                    // Compensation remove of RESERVED fails before atomic replace -> RESERVED stays on disk.
++                    throw IOException("EOPNOTSUPP: injected compensation atomic move failure")
++                }
++                PendingPartJournal.defaultAtomicMove(from, to)
++            })
++            var pubCalls = 0
++            val pub = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                pubCalls++
++                AtomicPublishResult(0, "OK", "ok", true)
++            }
++            val mig = DownloadMigration(root, ledger, { baseNow }, publisher = pub,
++                journalHooks = hooks, partIdSupplier = { fixedId })
++            assertEquals(1, mig.runBatch().failed)
++            val late = baseNow + DownloadOutputs.PART_TTL_MS * 10
++            val snap = PendingPartJournal.forLedger(root, ledger).load()
++            assertTrue(snap.valid)
++            assertEquals(1, snap.records.size)
++            val leftRec = snap.records.values.single()
++            assertEquals(PendingPartJournal.STATUS_RESERVED, leftRec.status)
++            assertFalse(leftRec.hasValidIdentity())
++            // Even well past TTL, cleanup must not delete or unrecord a file for an identity-less RESERVED record.
++            DownloadMigration(root, ledger, { late }).cleanupStalePartFiles()
++            assertTrue(preExisting.isFile)
++            assertEquals(preSha, sha256File(preExisting))
++            assertEquals(8888L, preExisting.lastModified())
++            assertEquals(preId.inode, readPartFileIdentity(preExisting)!!.inode)
++            assertEquals(0, pubCalls)
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "source-doc-2".toByteArray(), 101L, srcSha)
++            recordFix002Evidence("interrupted_reserved_without_identity_survives_past_ttl", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject().put("recordStatus", leftRec.status)
++                    .put("recordHasIdentity", leftRec.hasValidIdentity()).put("movePersistCalls", moveCalls.get())
++                    .put("preExistingInode", preId.inode).put("pubCalls", pubCalls))
++        }
++    }
++
++    @Test fun missingIdentityCredentialAfterCreationFailsClosedWithZeroDeletion() {
++        val baseNow = 1_700_000_000_000L
++        // Sub-case A: credential removed from journal entry after file was created.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "cred-test-bytes", 110L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ -> AtomicPublishResult(5, "EIO", "renameat2_noreplace", false) }
++            assertEquals(1, DownloadMigration(root, ledger, { baseNow }, publisher = seedPub).runBatch().failed)
++            val part = assertPartRetained(out, "cred-test-bytes".toByteArray(), srcSha)
++            val idOnDisk = readPartFileIdentity(part)!!
++
++            // Rewrite journal JSON dropping deviceId/inode fields while keeping valid JSON syntax.
++            val jf = PendingPartJournal.journalFileFor(ledger)
++            val raw = org.json.JSONObject(jf.readText(Charsets.UTF_8))
++            val arr = raw.getJSONArray("entries")
++            for (i in 0 until arr.length()) {
++                val entryObj = arr.getJSONObject(i)
++                entryObj.remove("deviceId")
++                entryObj.remove("inode")
++            }
++            jf.writeText(raw.toString(), Charsets.UTF_8)
++            val loaded = PendingPartJournal.forLedger(root, ledger).load()
++            assertTrue(loaded.valid)
++            assertFalse(loaded.records.values.single().hasValidIdentity())
++
++            val late = baseNow + DownloadOutputs.PART_TTL_MS + 100_000L
++            var pubCalls = 0
++            val m2 = DownloadMigration(root, ledger, { late }, publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                pubCalls++
++                AtomicPublishResult(0, "OK", "ok", true)
++            })
++            m2.cleanupStalePartFiles()
++            assertTrue("missing identity credential must block TTL deletion even past TTL", part.isFile)
++            assertEquals(srcSha, sha256File(part))
++            assertEquals(idOnDisk.inode, readPartFileIdentity(part)!!.inode)
++            assertEquals(1, m2.runBatch().failed)
++            assertEquals(0, pubCalls)
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "cred-test-bytes".toByteArray(), 110L, srcSha)
++            recordFix002Evidence("missing_identity_credential_in_journal_cleanup_zero_delete", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject().put("actualDiskDeviceId", idOnDisk.deviceId)
++                    .put("actualDiskInode", idOnDisk.inode).put("journalRecordHasIdentity", false).put("pubCalls", pubCalls))
++        }
++
++        // Sub-case B: identity unavailable right after CREATE_NEW (identityReader returns null).
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "unavailable-id-test", 111L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            var pubCalls = 0
++            val mig = DownloadMigration(root, ledger, { baseNow },
++                publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                    pubCalls++
++                    AtomicPublishResult(0, "OK", "ok", true)
++                },
++                identityReader = { null },
++            )
++            assertEquals(1, mig.runBatch().failed)
++            assertEquals(0, pubCalls)
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "unavailable-id-test".toByteArray(), 111L, srcSha)
++            // A physically created hidden file has NO persisted identity in journal; fail closed keeps it forever.
++            val parts = out.listFiles()!!.filter { it.name.endsWith(".part") }
++            assertEquals(1, parts.size)
++            val rec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
++            assertEquals(PendingPartJournal.STATUS_RESERVED, rec.status)
++            assertFalse(rec.hasValidIdentity())
++            mig.cleanupStalePartFiles(ttlMs = 0L)
++            assertTrue("unproven part must never be deleted when identity unavailable", parts[0].isFile)
++            recordFix002Evidence("identity_unavailable_immediately_after_create_new_no_delete_no_publish", root, ledger, src,
++                out, File(out, "doc.txt"), org.json.JSONObject().put("partsCount", parts.size)
++                    .put("journalStatus", rec.status).put("journalHasIdentity", false).put("pubCalls", pubCalls))
++        }
++    }
++
++    @Test fun inodeOrDeviceMismatchInJournalRejectsRecoveryAndPublish() {
++        val baseNow = 1_700_000_000_000L
++        for ((label, mutate) in listOf<Pair<String, (org.json.JSONObject) -> Unit>>(
++            "inode_mismatch" to { o -> o.put("inode", if (o.optString("inode") == "1") "2" else "1") },
++            "device_id_mismatch" to { o -> o.put("deviceId", if (o.optString("deviceId") == "aa") "ab" else "aa") },
++        )) {
++            withTempDir { base ->
++                val root = File(base, "storage").apply { mkdirs() }
++                val ledger = File(base, "private/downloads.json")
++                val src = root.download("DSH-Go").write("doc.txt", "identity-check-payload", 120L)
++                val srcSha = sha256File(src)
++                val out = root.download(DownloadOutputs.NEW_SUBDIR)
++                val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ -> AtomicPublishResult(5, "EIO", "renameat2_noreplace", false) }
++                assertEquals(1, DownloadMigration(root, ledger, { baseNow }, publisher = seedPub).runBatch().failed)
++                val part = assertPartRetained(out, "identity-check-payload".toByteArray(), srcSha)
++                val partSha = sha256File(part)
++                val partMtime = part.lastModified()
++                val diskId = readPartFileIdentity(part)!!
++
++                val jf = PendingPartJournal.journalFileFor(ledger)
++                val raw = org.json.JSONObject(jf.readText(Charsets.UTF_8))
++                mutate(raw.getJSONArray("entries").getJSONObject(0))
++                jf.writeText(raw.toString(), Charsets.UTF_8)
++                val tamperedRec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
++
++                var pubCalls = 0
++                val late = baseNow + DownloadOutputs.PART_TTL_MS + 100_000L
++                val m2 = DownloadMigration(root, ledger, { late }, publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                    pubCalls++
++                    AtomicPublishResult(0, "OK", "ok", true)
++                })
++                m2.cleanupStalePartFiles()
++                assertTrue(part.isFile)
++                assertEquals(1, m2.runBatch().failed)
++                assertEquals(0, pubCalls)
++                assertEquals(partSha, sha256File(part))
++                assertEquals(partMtime, part.lastModified())
++                assertEquals(diskId.inode, readPartFileIdentity(part)!!.inode)
++                assertEquals(diskId.deviceId, readPartFileIdentity(part)!!.deviceId)
++                assertFalse(File(out, "doc.txt").exists())
++                assertSourceUnchanged(src, "identity-check-payload".toByteArray(), 120L, srcSha)
++                recordFix002Evidence("recovery_rejects_$label", root, ledger, src, out, File(out, "doc.txt"),
++                    org.json.JSONObject().put("mismatchType", label).put("journalDeviceId", tamperedRec.deviceId)
++                        .put("journalInode", tamperedRec.inode).put("actualDeviceId", diskId.deviceId)
++                        .put("actualInode", diskId.inode).put("pubCalls", pubCalls))
++            }
++        }
++    }
++
++    @Test fun journalAtomicReplaceFailureNeverCreatesPartAndNeverFallsBackToPlainReplace() {
++        val baseNow = 1_700_000_000_000L
++        // Case A: ATOMIC_MOVE unsupported -> must fail closed, NOT fall back to REPLACE_EXISTING move.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "atomic-replace-required", 200L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val jf = PendingPartJournal.journalFileFor(ledger)
++            var moveHookCalls = 0
++            val hooks = JournalPersistHooks(moveAtomic = { _, _ ->
++                moveHookCalls++
++                throw IOException("EOPNOTSUPP: injected ATOMIC_MOVE unsupported")
++            })
++            var pubCalls = 0
++            val m = DownloadMigration(root, ledger, { baseNow },
++                publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                    pubCalls++
++                    AtomicPublishResult(0, "OK", "ok", true)
++                }, journalHooks = hooks)
++            val b = m.runBatch()
++            assertEquals(1, b.failed)
++            assertEquals(0, b.copied)
++            assertEquals(1, moveHookCalls)
++            assertEquals(0, pubCalls)
++            // If production had fallen back to plain REPLACE_EXISTING, jf would now exist. It must NOT exist.
++            assertFalse("no non-atomic REPLACE_EXISTING fallback may be used", jf.exists())
++            assertTrue(out.listFiles().orEmpty().none { it.name.endsWith(".part") })
++            assertTrue(out.listFiles().orEmpty().none { it.name.endsWith(".tmp") })
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "atomic-replace-required".toByteArray(), 200L, srcSha)
++            recordFix002Evidence("journal_atomic_move_unsupported_fail_closed_no_part", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject().put("moveHookCalls", moveHookCalls)
++                    .put("journalFileExists", jf.exists()).put("pubCalls", pubCalls))
++        }
++
++        // Case B: existing valid journal must not be overwritten or corrupted when atomic replace throws IOException.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val otherPartRel = "Download/${DownloadOutputs.NEW_SUBDIR}/.zichuan-migrate-other.part"
++            PendingPartJournal.forLedger(root, ledger).put(
++                OwnedPartRecord("00000000-0000-4000-8000-00000000beef", otherPartRel, baseNow, PendingPartJournal.STATUS_RESERVED),
++            )
++            val jf = PendingPartJournal.journalFileFor(ledger)
++            val oldBytes = jf.readBytes()
++            val oldMtime = jf.lastModified()
++            val src = root.download("DSH-Go").write("doc.txt", "atomic-move-io-error", 201L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val hooks = JournalPersistHooks(moveAtomic = { _, _ -> throw IOException("injected EIO on atomic rename") })
++            var pubCalls = 0
++            val m = DownloadMigration(root, ledger, { baseNow },
++                publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                    pubCalls++
++                    AtomicPublishResult(0, "OK", "ok", true)
++                }, journalHooks = hooks)
++            assertEquals(1, m.runBatch().failed)
++            assertEquals(0, pubCalls)
++            assertArrayEquals(oldBytes, jf.readBytes())
++            assertEquals(oldMtime, jf.lastModified())
++            assertTrue(out.listFiles().orEmpty().none { it.name.endsWith(".part") })
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "atomic-move-io-error".toByteArray(), 201L, srcSha)
++            recordFix002Evidence("journal_atomic_move_io_error_preserves_old_journal_no_part", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject().put("journalShaBefore", sha256Hex(oldBytes))
++                    .put("journalShaAfter", sha256File(jf)).put("journalMtimeUnchanged", jf.lastModified() == oldMtime)
++                    .put("pubCalls", pubCalls))
++        }
++    }
++
++    @Test fun journalDirectoryFsyncFailurePropagatesAndBlocksUnprovenPartPublish() {
++        val baseNow = 1_700_000_000_000L
++        // Sub-case A: directory fsync fails during initial RESERVED persist -> no public .part ever created.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "dir-fsync-fail-reserved", 202L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            var dirSyncCalls = 0
++            val hooks = JournalPersistHooks(fsyncDirectory = { dir ->
++                dirSyncCalls++
++                throw IOException("simulated directory fsync EIO failure")
++            })
++            var pubCalls = 0
++            val m = DownloadMigration(root, ledger, { baseNow },
++                publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                    pubCalls++
++                    AtomicPublishResult(0, "OK", "ok", true)
++                }, journalHooks = hooks)
++            val b = m.runBatch()
++            assertEquals(1, b.failed)
++            assertEquals(1, dirSyncCalls)
++            assertEquals(0, pubCalls)
++            assertTrue("no public .part may be created when RESERVED directory fsync failed",
++                out.listFiles().orEmpty().none { it.name.endsWith(".part") })
++            assertFalse(File(out, "doc.txt").exists())
++            assertSourceUnchanged(src, "dir-fsync-fail-reserved".toByteArray(), 202L, srcSha)
++            // Any leftover journal entry has status reserved without identity -> cleanup never touches files.
++            m.cleanupStalePartFiles(ttlMs = 0L)
++            assertTrue(out.listFiles().orEmpty().none { it.name.endsWith(".part") })
++            assertSourceUnchanged(src, "dir-fsync-fail-reserved".toByteArray(), 202L, srcSha)
++            recordFix002Evidence("journal_dir_fsync_failure_on_reserved_blocks_part_creation", root, ledger, src, out,
++                File(out, "doc.txt"), org.json.JSONObject().put("dirSyncCalls", dirSyncCalls).put("pubCalls", pubCalls)
++                    .put("partCount", out.listFiles().orEmpty().count { it.name.endsWith(".part") }))
++        }
++
++        // Sub-case B: RESERVED fsync and identity fsync succeed, but READY status directory fsync fails ->
++        // publish is never attempted; retained scene stays consistent and identity-protected.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "ready-fsync-fail-payload", 203L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val dirSyncCalls = AtomicInteger(0)
++            val hooks = JournalPersistHooks(fsyncDirectory = { dir ->
++                if (dirSyncCalls.incrementAndGet() == 3) throw IOException("simulated directory fsync EIO on READY update")
++                else PendingPartJournal.defaultFsyncDirectory(dir)
++            })
++            var pubCalls = 0
++            val m = DownloadMigration(root, ledger, { baseNow },
++                publisher = AtomicNoReplacePublisher { _, _, _, _, _ ->
++                    pubCalls++
++                    AtomicPublishResult(0, "OK", "ok", true)
++                }, journalHooks = hooks)
++            assertEquals(1, m.runBatch().failed)
++            assertEquals(3, dirSyncCalls.get())
++            assertEquals(0, pubCalls)
++            assertFalse(File(out, "doc.txt").exists())
++            val part = assertPartRetained(out, "ready-fsync-fail-payload".toByteArray(), srcSha)
++            val partKeyBefore = readPartFileIdentity(part)!!
++            val snap = PendingPartJournal.forLedger(root, ledger).load()
++            assertEquals(1, snap.records.size)
++            val rec = snap.records.values.single()
++            // Note: atomic move replaces journal before dir fsync; the failure was reported to caller so
++            // migrateOne must stop BEFORE publisher runs. Persisted identity from step 2 is intact either way.
++            assertTrue(rec.status in setOf(PendingPartJournal.STATUS_RESERVED, PendingPartJournal.STATUS_READY))
++            assertTrue("identity was already persisted with successful fsync in step 2", rec.hasValidIdentity())
++            assertEquals(rec.inode, partKeyBefore.inode)
++            assertEquals(rec.deviceId, partKeyBefore.deviceId)
++            m.cleanupStalePartFiles()
++            assertTrue("non-expired retained part must survive", part.isFile)
++            assertSourceUnchanged(src, "ready-fsync-fail-payload".toByteArray(), 203L, srcSha)
++            assertFalse(File(out, "doc.txt").exists())
++            recordFix002Evidence("journal_dir_fsync_failure_on_ready_blocks_publish_phase1_scene_retained", root, ledger,
++                src, out, File(out, "doc.txt"), org.json.JSONObject().put("dirSyncCalls", dirSyncCalls.get())
++                    .put("journalStatusOnDisk", rec.status).put("journalDeviceId", rec.deviceId)
++                    .put("journalInode", rec.inode).put("pubCalls", pubCalls).put("partInode", partKeyBefore.inode))
++
++            // A fresh restart recovers ONLY by verified identity and publishes the exact same .part inode once.
++            val fresh = DownloadMigration(root, ledger, { baseNow + 60_000L })
++            val bFresh = fresh.runBatch()
++            assertEquals(1, bFresh.copied)
++            assertEquals(0, bFresh.failed)
++            val published = File(out, "doc.txt")
++            assertTrue(published.isFile)
++            assertEquals("identity-proven .part reused by inode, not rewritten", partKeyBefore.inode, readPartFileIdentity(published)!!.inode)
++            assertEquals(srcSha, sha256File(published))
++            assertEquals(0, out.listFiles()!!.count { it.name.endsWith(".part") })
++            assertTrue(PendingPartJournal.forLedger(root, ledger).load().records.isEmpty())
++            assertSourceUnchanged(src, "ready-fsync-fail-payload".toByteArray(), 203L, srcSha)
++            recordFix002Evidence("journal_dir_fsync_failure_on_ready_phase2_identity_recovery_succeeds", root, ledger,
++                src, out, published, org.json.JSONObject().put("reusedInode", partKeyBefore.inode)
++                    .put("publishedInode", readPartFileIdentity(published)?.inode).put("journalRecordsAfter", 0))
++        }
++    }
++
++    @Test fun eexistCompetitorSameContentConvergesToSingleCopyAndCleansVerifiedPartOnly() {
++        val baseNow = 1_700_000_000_000L
++        // Case 1: competitor publishes identical bytes at candidate -> one copy only, no second candidate, source kept.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val srcBytes = "identical-competitor-payload".toByteArray()
++            val src = root.download("DSH-Go").write("same.txt", "placeholder", 1L)
++            src.writeBytes(srcBytes); src.setLastModified(555L)
++            val srcSha = sha256Hex(srcBytes)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val real = NativeRenameNoReplacePublisher()
++            var calls = 0
++            var competitorTargetKey: PartFileIdentity? = null
++            val injected = AtomicNoReplacePublisher { part, dir, name, size, sha ->
++                calls++
++                if (calls == 1) {
++                    val compStaging = File(dir, "competitor-staging.bin")
++                    compStaging.writeBytes(srcBytes)
++                    compStaging.setLastModified(777L)
++                    Files.move(compStaging.toPath(), File(dir, name).toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
++                    competitorTargetKey = readPartFileIdentity(File(dir, name))
++                }
++                real.publish(part, dir, name, size, sha)
++            }
++            val mig = DownloadMigration(root, ledger, { baseNow }, publisher = injected)
++            val b = mig.runBatch()
++            assertEquals("competitor identical content must converge via skippedSame, not copied", 0, b.copied)
++            assertEquals(1, b.skippedSame)
++            assertEquals(0, b.failed)
++            assertEquals("must NOT continue to doc (2) or second target creation", 1, calls)
++            val target = File(out, "same.txt")
++            assertTrue(target.isFile)
++            assertFalse(File(out, "same (2).txt").exists())
++            assertEquals(competitorTargetKey, readPartFileIdentity(target))
++            assertEquals(777L, target.lastModified())
++            assertEquals(srcSha, sha256File(target))
++            val publicFiles = out.listFiles()!!.filter { !it.name.startsWith(".") && it.isFile }
++            assertEquals(1, publicFiles.size)
++            assertEquals(0, out.listFiles()!!.count { it.name.endsWith(".part") })
++            assertTrue(PendingPartJournal.forLedger(root, ledger).load().records.isEmpty())
++            val entry = DownloadLedger(ledger).load()["Download/DSH-Go/same.txt"]
++            assertEquals("skippedSame", entry?.migrationStatus)
++            assertEquals("Download/${DownloadOutputs.NEW_SUBDIR}/same.txt", entry?.targetPath)
++            val listed = mig.listOutputs(3).map { it["path"] as String }
++            assertEquals(listOf("/sdcard/Download/${DownloadOutputs.NEW_SUBDIR}/same.txt"), listed)
++            assertSourceUnchanged(src, srcBytes, 555L, srcSha)
++            recordFix002Evidence("eexist_competitor_identical_content_single_copy_converged", root, ledger, src, out,
++                target, org.json.JSONObject().put("publisherCalls", calls).put("competitorTargetUnchangedInode", true)
++                    .put("ledgerStatus", entry?.migrationStatus))
++        }
++
++        // Case 2: competitor same content, BUT our .part was replaced (identity mismatch) -> refuse .part cleanup!
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val srcBytes = "identical-competitor-payload".toByteArray()
++            val src = root.download("DSH-Go").write("same.txt", srcBytes.decodeToString(), 555L)
++            val srcSha = sha256Hex(srcBytes)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val real = NativeRenameNoReplacePublisher()
++            var calls = 0
++            var swappedIn = false
++            val injected = AtomicNoReplacePublisher { part, dir, name, size, sha ->
++                calls++
++                if (!swappedIn) {
++                    swappedIn = true
++                    // Competitor puts identical content at candidate target...
++                    val compStaging = File(dir, "competitor-staging.bin")
++                    compStaging.writeBytes(srcBytes)
++                    compStaging.setLastModified(777L)
++                    Files.move(compStaging.toPath(), File(dir, name).toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
++                    // ...and a foreign actor swaps our .part inode on disk before EEXIST is handled.
++                    val evilStaging = File(dir, "evil-swap-staging.bin")
++                    evilStaging.writeBytes("foreign-replacement-not-ours".toByteArray())
++                    Files.move(evilStaging.toPath(), part.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
++                }
++                real.publish(part, dir, name, size, sha)
++            }
++            val mig = DownloadMigration(root, ledger, { baseNow }, publisher = injected)
++            val b = mig.runBatch()
++            assertEquals(1, b.failed)
++            assertEquals(0, b.skippedSame)
++            assertEquals(1, calls)
++            val target = File(out, "same.txt")
++            assertEquals(srcSha, sha256File(target))
++            assertEquals(777L, target.lastModified())
++            val parts = out.listFiles()!!.filter { it.name.endsWith(".part") }
++            assertEquals("replacement .part must NOT be deleted when its identity is unverified", 1, parts.size)
++            assertEquals("foreign-replacement-not-ours", parts[0].readText())
++            val jrec = PendingPartJournal.forLedger(root, ledger).load().records.values.single()
++            assertNotEquals(readPartFileIdentity(parts[0])!!.inode, jrec.inode)
++            assertSourceUnchanged(src, srcBytes, 555L, srcSha)
++            recordFix002Evidence("eexist_competitor_same_content_part_identity_mismatch_refuses_cleanup", root, ledger, src,
++                out, target, org.json.JSONObject().put("journalInode", jrec.inode)
++                    .put("actualPartInode", readPartFileIdentity(parts[0])!!.inode)
++                    .put("publisherCalls", calls).put("refusalError", DownloadLedger(ledger).load().values.first().lastError))
++        }
++    }
++
++    @Test fun numberedTargetAfterPostPublishUncertainFailureRestartNeverCreatesThirdCopy() {
++        val baseNow = 1_700_000_000_000L
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "my-doc-payload", 100L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val otherDoc = out.write("doc.txt", "other-preexisting-doc", 50L)
++            val otherSha = sha256File(otherDoc)
++
++            val real = NativeRenameNoReplacePublisher()
++            var calls = 0
++            val failDirSyncAfterRename = AtomicNoReplacePublisher { part, dir, name, size, sha ->
++                calls++
++                val r = real.publish(part, dir, name, size, sha)
++                if (!r.ok) r else AtomicPublishResult(5, "EIO", "fsync_directory_post_publish", true, "injected post-rename dir fsync failure")
++            }
++            val mig1 = DownloadMigration(root, ledger, { baseNow }, publisher = failDirSyncAfterRename)
++            val b1 = mig1.runBatch()
++            assertEquals(0, b1.copied)
++            assertEquals(1, b1.failed)
++            assertEquals("attempt1 doc.txt EEXIST (different content), attempt2 doc (2).txt real rename", 2, calls)
++            val numbered = File(out, "doc (2).txt")
++            assertTrue(numbered.isFile)
++            assertEquals("my-doc-payload", numbered.readText())
++            val numberedMtime = numbered.lastModified()
++            assertFalse(File(out, "doc (3).txt").exists())
++            assertEquals(otherSha, sha256File(otherDoc))
++            assertTrue(out.listFiles()!!.none { it.name.endsWith(".part") })
++            val snap1 = PendingPartJournal.forLedger(root, ledger).load()
++            assertEquals(1, snap1.records.size)
++            assertEquals(PendingPartJournal.STATUS_PUBLISH_UNCERTAIN, snap1.records.values.single().status)
++            assertTrue("publish_uncertain record retains creation identity credentials", snap1.records.values.single().hasValidIdentity())
++            assertSourceUnchanged(src, "my-doc-payload".toByteArray(), 100L, srcSha)
++            recordFix002Evidence("numbered_doc2_post_publish_uncertain_phase1", root, ledger, src, out, numbered,
++                org.json.JSONObject().put("calls", calls).put("uncertainRecordDeviceId", snap1.records.values.single().deviceId)
++                    .put("uncertainRecordInode", snap1.records.values.single().inode)
++                    .put("publishedDeviceId", readPartFileIdentity(numbered)?.deviceId)
++                    .put("publishedInode", readPartFileIdentity(numbered)?.inode))
++
++            // Restart with a brand-new migration instance and the REAL default publisher (no fault injection).
++            val mig2 = DownloadMigration(root, ledger, nowMillis = { baseNow + 30_000L })
++            val b2 = mig2.runBatch()
++            assertEquals(0, b2.copied)
++            assertEquals("must reconcile doc (2).txt as skippedSame instead of publishing doc (3).txt", 1, b2.skippedSame)
++            assertEquals(0, b2.failed)
++            assertFalse("doc (3).txt must never be generated", File(out, "doc (3).txt").exists())
++            assertEquals(setOf("doc.txt", "doc (2).txt"), out.listFiles()!!.filter { !it.name.startsWith(".") }.map { it.name }.toSet())
++            assertEquals("my-doc-payload", numbered.readText())
++            assertEquals(numberedMtime, numbered.lastModified())
++            assertEquals(otherSha, sha256File(otherDoc))
++            assertEquals(50L, otherDoc.lastModified())
++            assertTrue(PendingPartJournal.forLedger(root, ledger).load().records.isEmpty())
++            val entry = DownloadLedger(ledger).load()["Download/DSH-Go/doc.txt"]
++            assertEquals("skippedSame", entry?.migrationStatus)
++            assertEquals("Download/${DownloadOutputs.NEW_SUBDIR}/doc (2).txt", entry?.targetPath)
++            val listed = mig2.listOutputs(3).map { it["path"] as String }.toSet()
++            assertEquals(setOf(
++                "/sdcard/Download/${DownloadOutputs.NEW_SUBDIR}/doc.txt",
++                "/sdcard/Download/${DownloadOutputs.NEW_SUBDIR}/doc (2).txt",
++            ), listed)
++            assertSourceUnchanged(src, "my-doc-payload".toByteArray(), 100L, srcSha)
++            recordFix002Evidence("numbered_doc2_post_publish_uncertain_phase2_restart_converged", root, ledger, src, out,
++                numbered, org.json.JSONObject().put("copiedAfterRestart", b2.copied).put("skippedSameAfterRestart", b2.skippedSame)
++                    .put("doc3Exists", File(out, "doc (3).txt").exists()).put("doc2MtimeUnchanged", numbered.lastModified() == numberedMtime)
++                    .put("journalRecordsAfter", PendingPartJournal.forLedger(root, ledger).load().records.size))
++        }
++    }
++
++    @Test fun cleanupAndRecoveryConcurrentlyNeverDeleteInUsePartOrCreateDuplicateTarget() {
++        val baseNow = 1_700_000_000_000L
++        val oldTime = baseNow - DownloadOutputs.PART_TTL_MS - 200_000L
++
++        // Sub-case A: recovery thread is actively publishing an EXPIRED .part (latch-held) when cleanup runs concurrently.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "concurrent-recovery-payload", 10L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ -> AtomicPublishResult(5, "EIO", "renameat2_noreplace", false) }
++            assertEquals(1, DownloadMigration(root, ledger, { oldTime }, publisher = seedPub).runBatch().failed)
++            val part = assertPartRetained(out, "concurrent-recovery-payload".toByteArray(), srcSha)
++            // Create an unregistered same-prefix stale .part AFTER the single-part assertion to verify it survives.
++            val foreignPart = File(out, "${DownloadOutputs.PART_PREFIX}foreignother${DownloadOutputs.PART_SUFFIX}").apply {
++                writeText("foreign-other-must-survive"); setLastModified(oldTime)
++            }
++            val foreignSha = sha256File(foreignPart)
++            // Make both record createdAt (from oldTime clock) and file mtime expired.
++            assertTrue(part.setLastModified(oldTime))
++            val partIdent = readPartFileIdentity(part)!!
++            val foreignPartSnapshotId = readPartFileIdentity(foreignPart)!!
++
++            val publishEntered = java.util.concurrent.CountDownLatch(1)
++            val allowPublish = java.util.concurrent.CountDownLatch(1)
++            val real = NativeRenameNoReplacePublisher()
++            val blockingPub = AtomicNoReplacePublisher { p, dir, name, size, sha ->
++                // Still expired at publish time; must be protected by mutex + activeIds + identity checks.
++                p.setLastModified(oldTime)
++                publishEntered.countDown()
++                assertTrue(allowPublish.await(10, TimeUnit.SECONDS))
++                real.publish(p, dir, name, size, sha)
++            }
++            val migRecover = DownloadMigration(root, ledger, { baseNow }, publisher = blockingPub)
++            val migCleanup = DownloadMigration(root, ledger, { baseNow })
++
++            val recoverResult = arrayOfNulls<Any>(1)
++            val method = DownloadMigration::class.java.getDeclaredMethod(
++                "migrateOne", String::class.java, File::class.java, File::class.java, java.util.Map::class.java,
++            ).apply { isAccessible = true }
++            val recoveryThread = Thread {
++                recoverResult[0] = method.invoke(migRecover, "DSH-Go", root.download("DSH-Go"), src, mutableMapOf<String, MigrationEntry>())
++            }
++            recoveryThread.start()
++            assertTrue("recovery must reach publish latch", publishEntered.await(10, TimeUnit.SECONDS))
++
++            val cleanupFinished = java.util.concurrent.CountDownLatch(1)
++            val cleanupThread = Thread {
++                migCleanup.cleanupStalePartFiles()
++                cleanupFinished.countDown()
++            }
++            cleanupThread.start()
++            // Give cleanup an opportunity to run while publish is held at the latch.
++            cleanupFinished.await(500, TimeUnit.MILLISECONDS)
++            assertTrue("cleanup must NEVER delete .part that is actively being recovered/published", part.isFile)
++            assertEquals(partIdent.inode, readPartFileIdentity(part)!!.inode)
++
++            allowPublish.countDown()
++            recoveryThread.join(15_000)
++            cleanupThread.join(15_000)
++            assertFalse("recovery thread must terminate", recoveryThread.isAlive)
++            assertFalse("cleanup thread must terminate", cleanupThread.isAlive)
++            assertEquals("COPIED", recoverResult[0].toString())
++
++            val publicFiles = out.listFiles()!!.filter { !it.name.startsWith(".") && it.isFile }
++            assertEquals("exactly one public target must exist", 1, publicFiles.size)
++            assertEquals("doc.txt", publicFiles[0].name)
++            assertEquals(srcSha, sha256File(publicFiles[0]))
++            assertFalse(File(out, "doc (2).txt").exists())
++            assertEquals("foreign-other-must-survive", foreignPart.readText())
++            assertEquals(foreignSha, sha256File(foreignPart))
++            assertEquals(foreignPartSnapshotId.inode, readPartFileIdentity(foreignPart)!!.inode)
++            assertEquals(oldTime, foreignPart.lastModified())
++            assertTrue("only recovered part's journal record removed; unowned file never recorded",
++                PendingPartJournal.forLedger(root, ledger).load().records.isEmpty())
++            assertSourceUnchanged(src, "concurrent-recovery-payload".toByteArray(), 10L, srcSha)
++            // Ledger convergence after restart runBatch (skippedSame, still one target).
++            val bNext = migCleanup.runBatch()
++            assertEquals(0, bNext.copied)
++            assertEquals(1, bNext.skippedSame)
++            assertSourceUnchanged(src, "concurrent-recovery-payload".toByteArray(), 10L, srcSha)
++            recordFix002Evidence("concurrency_recovery_inflight_expired_part_cleanup_blocked_one_target", root, ledger, src,
++                out, publicFiles[0], org.json.JSONObject().put("recoverOutcome", recoverResult[0].toString())
++                    .put("publishedDeviceId", readPartFileIdentity(publicFiles[0])?.deviceId)
++                    .put("publishedInode", readPartFileIdentity(publicFiles[0])?.inode)
++                    .put("publicTargetCount", publicFiles.size))
++        }
++
++        // Sub-case B: cleanup enters mutex FIRST on the same expired record while recovery starts concurrently.
++        withTempDir { base ->
++            val root = File(base, "storage").apply { mkdirs() }
++            val ledger = File(base, "private/downloads.json")
++            val src = root.download("DSH-Go").write("doc.txt", "concurrent-reverse-order", 11L)
++            val srcSha = sha256File(src)
++            val out = root.download(DownloadOutputs.NEW_SUBDIR)
++            val seedPub = AtomicNoReplacePublisher { _, _, _, _, _ -> AtomicPublishResult(5, "EIO", "renameat2_noreplace", false) }
++            assertEquals(1, DownloadMigration(root, ledger, { oldTime }, publisher = seedPub).runBatch().failed)
++            val seededPart = assertPartRetained(out, "concurrent-reverse-order".toByteArray(), srcSha)
++            assertTrue(seededPart.setLastModified(oldTime))
++
++            val cleanupInHook = java.util.concurrent.CountDownLatch(1)
++            val releaseCleanup = java.util.concurrent.CountDownLatch(1)
++            val migCleanup = DownloadMigration(root, ledger, { baseNow }, cleanupBeforeDeleteHook = {
++                cleanupInHook.countDown()
++                assertTrue(releaseCleanup.await(10, TimeUnit.SECONDS))
++            })
++            val publishCalls = AtomicInteger(0)
++            val real = NativeRenameNoReplacePublisher()
++            val migRecover = DownloadMigration(root, ledger, { baseNow }, publisher = AtomicNoReplacePublisher { p, d, n, s, sh ->
++                publishCalls.incrementAndGet()
++                real.publish(p, d, n, s, sh)
++            })
++            val results = arrayOfNulls<Any>(2)
++            val method = DownloadMigration::class.java.getDeclaredMethod(
++                "migrateOne", String::class.java, File::class.java, File::class.java, java.util.Map::class.java,
++            ).apply { isAccessible = true }
++            val tCleanup = Thread { migCleanup.cleanupStalePartFiles() }
++            val tRecover = Thread {
++                results[1] = method.invoke(migRecover, "DSH-Go", root.download("DSH-Go"), src, mutableMapOf<String, MigrationEntry>())
++            }
++            tCleanup.start()
++            assertTrue(cleanupInHook.await(10, TimeUnit.SECONDS))
++            tRecover.start()
++            // While cleanup holds mutex at pre-delete hook, recovery cannot publish anything yet.
++            assertEquals(0, publishCalls.get())
++            releaseCleanup.countDown()
++            tCleanup.join(15_000); tRecover.join(15_000)
++            assertFalse(tCleanup.isAlive); assertFalse(tRecover.isAlive)
++            results[0] = "cleanup_completed"
++            assertEquals("COPIED", results[1].toString())
++            val publicFiles = out.listFiles()!!.filter { !it.name.startsWith(".") && it.isFile }
++            assertEquals(1, publicFiles.size)
++            assertEquals("doc.txt", publicFiles[0].name)
++            assertEquals(srcSha, sha256File(publicFiles[0]))
++            assertFalse(File(out, "doc (2).txt").exists())
++            assertSourceUnchanged(src, "concurrent-reverse-order".toByteArray(), 11L, srcSha)
++            recordFix002Evidence("concurrency_cleanup_first_then_recovery_serializes_one_target", root, ledger, src, out,
++                publicFiles[0], org.json.JSONObject().put("publishCalls", publishCalls.get())
++                    .put("recoverOutcome", results[1].toString()).put("publicTargetCount", publicFiles.size))
++        }
++    }
+ }

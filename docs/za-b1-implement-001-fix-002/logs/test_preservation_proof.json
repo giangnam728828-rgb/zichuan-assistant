@@ -1,0 +1,25 @@
+{
+  "baseline_3dc250e_test_count": 10,
+  "baseline_a9f010df_test_count": 29,
+  "current_test_count": 38,
+  "removed_lines_vs_3dc250e": [],
+  "deleted_line_count_vs_a9f010df": 2,
+  "removed_lines_vs_a9f010df": [
+    "-        journal.put(OwnedPartRecord(\"00000000-0000-4000-8000-000000000001\", staleOwned.relativeTo(root).path.replace(File.separatorChar, '/'), oldTime, PendingPartJournal.STATUS_READY))",
+    "-        journal.put(OwnedPartRecord(\"00000000-0000-4000-8000-000000000002\", ownedFresh.relativeTo(root).path.replace(File.separatorChar, '/'), now - 1000L, PendingPartJournal.STATUS_READY))"
+  ],
+  "removed_test_names_vs_3dc250e": [],
+  "removed_test_names_vs_a9f010df": [],
+  "all_29_previous_tests_preserved": true,
+  "new_fix002_test_names": [
+    "cleanupAndRecoveryConcurrentlyNeverDeleteInUsePartOrCreateDuplicateTarget",
+    "createNewCollisionAndInterruptedReservedNeverMisownExistingFile",
+    "eexistCompetitorSameContentConvergesToSingleCopyAndCleansVerifiedPartOnly",
+    "inodeOrDeviceMismatchInJournalRejectsRecoveryAndPublish",
+    "journalAtomicReplaceFailureNeverCreatesPartAndNeverFallsBackToPlainReplace",
+    "journalDirectoryFsyncFailurePropagatesAndBlocksUnprovenPartPublish",
+    "missingIdentityCredentialAfterCreationFailsClosedWithZeroDeletion",
+    "numberedTargetAfterPostPublishUncertainFailureRestartNeverCreatesThirdCopy",
+    "ttlAndRecoveryRefuseToTouchReplacedFileAtRegisteredPath"
+  ]
+}

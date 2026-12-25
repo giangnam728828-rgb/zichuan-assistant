@@ -1,0 +1,22 @@
+{
+  "suite": "full_jvm_unfiltered_suite",
+  "exit_code": 1,
+  "xml_files": 307,
+  "tests": 2647,
+  "failures": 5,
+  "errors": 0,
+  "skipped": 8,
+  "failed_tests": [
+    "io.github.ccch1mneyyy.dsh_app.icons.LauncherManifestTest#thePhoneShowsTheAppAsDshGo",
+    "io.github.ccch1mneyyy.dsh_app.icons.PictureShortcutsTest#anEmptyNameIsTheApps",
+    "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anUnreadablePlaceholderOnTheWayToABindKeepsEveryStoredFile",
+    "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anyOtherUnreadableDirectoryStillStopsTheMigrationAndChangesNothing",
+    "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#permissionBitsAndModificationTimeCarryOverToEveryName"
+  ],
+  "download_migration_test": {
+    "tests": 38,
+    "failures": 0,
+    "errors": 0
+  },
+  "xml_archive_sha256": "c7bf1be003271249a2f0ffe713c8a83e506bcdaaee37cdc4689d4ed40e86f6b9"
+}

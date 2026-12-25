@@ -1,0 +1,102 @@
+{
+  "checked_scenarios": 19,
+  "all_passed": true,
+  "failures": [],
+  "results": [
+    {
+      "scenario": "concurrency_cleanup_first_then_recovery_serializes_one_target",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "concurrency_recovery_inflight_expired_part_cleanup_blocked_one_target",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "create_new_file_already_exists_reserved_removed_file_untouched",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "eexist_competitor_identical_content_single_copy_converged",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "eexist_competitor_same_content_part_identity_mismatch_refuses_cleanup",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "identity_unavailable_immediately_after_create_new_no_delete_no_publish",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "interrupted_reserved_without_identity_survives_past_ttl",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "journal_atomic_move_io_error_preserves_old_journal_no_part",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "journal_atomic_move_unsupported_fail_closed_no_part",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "journal_dir_fsync_failure_on_ready_blocks_publish_phase1_scene_retained",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "journal_dir_fsync_failure_on_ready_phase2_identity_recovery_succeeds",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "journal_dir_fsync_failure_on_reserved_blocks_part_creation",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "missing_identity_credential_in_journal_cleanup_zero_delete",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "numbered_doc2_post_publish_uncertain_phase1",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "numbered_doc2_post_publish_uncertain_phase2_restart_converged",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "recovery_rejects_device_id_mismatch",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "recovery_rejects_inode_mismatch",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "ttl_replaced_different_inode_fail_closed",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "ttl_replaced_same_sha_same_mtime_different_inode_rejected",
+      "passed": true,
+      "failed_checks": []
+    }
+  ]
+}

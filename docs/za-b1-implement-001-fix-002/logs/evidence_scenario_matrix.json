@@ -1,0 +1,79 @@
+[
+  {
+    "requirement": "保留 29 个既有测试与有效断言 + 新增全部指定测试",
+    "testMethods": "38/38 DownloadMigrationTest passed (29 prior + 9 new FIX-002)"
+  },
+  {
+    "requirement": "已登记路径的文件被替换后 TTL 不删除",
+    "testMethod": "ttlAndRecoveryRefuseToTouchReplacedFileAtRegisteredPath",
+    "scenarios": [
+      "ttl_replaced_different_inode_fail_closed",
+      "ttl_replaced_same_sha_same_mtime_different_inode_rejected"
+    ]
+  },
+  {
+    "requirement": "RESERVED 在 CREATE_NEW 失败后不误删原有文件（含中断遗留 RESERVED）",
+    "testMethod": "createNewCollisionAndInterruptedReservedNeverMisownExistingFile",
+    "scenarios": [
+      "create_new_file_already_exists_reserved_removed_file_untouched",
+      "interrupted_reserved_without_identity_survives_past_ttl"
+    ]
+  },
+  {
+    "requirement": "创建后身份凭据丢失时清理零删除",
+    "testMethod": "missingIdentityCredentialAfterCreationFailsClosedWithZeroDeletion",
+    "scenarios": [
+      "missing_identity_credential_in_journal_cleanup_zero_delete",
+      "identity_unavailable_immediately_after_create_new_no_delete_no_publish"
+    ]
+  },
+  {
+    "requirement": "inode/device 身份不匹配时恢复拒绝",
+    "testMethod": "inodeOrDeviceMismatchInJournalRejectsRecoveryAndPublish",
+    "scenarios": [
+      "recovery_rejects_inode_mismatch",
+      "recovery_rejects_device_id_mismatch"
+    ]
+  },
+  {
+    "requirement": "journal 原子替换失败时不创建 .part",
+    "testMethod": "journalAtomicReplaceFailureNeverCreatesPartAndNeverFallsBackToPlainReplace",
+    "scenarios": [
+      "journal_atomic_move_unsupported_fail_closed_no_part",
+      "journal_atomic_move_io_error_preserves_old_journal_no_part"
+    ]
+  },
+  {
+    "requirement": "目录 fsync 失败时不创建/发布新公开 .part",
+    "testMethod": "journalDirectoryFsyncFailurePropagatesAndBlocksUnprovenPartPublish",
+    "scenarios": [
+      "journal_dir_fsync_failure_on_reserved_blocks_part_creation",
+      "journal_dir_fsync_failure_on_ready_blocks_publish_phase1_scene_retained",
+      "journal_dir_fsync_failure_on_ready_phase2_identity_recovery_succeeds"
+    ]
+  },
+  {
+    "requirement": "EEXIST 竞争者已发布相同内容时只保留一份",
+    "testMethod": "eexistCompetitorSameContentConvergesToSingleCopyAndCleansVerifiedPartOnly",
+    "scenarios": [
+      "eexist_competitor_identical_content_single_copy_converged",
+      "eexist_competitor_same_content_part_identity_mismatch_refuses_cleanup"
+    ]
+  },
+  {
+    "requirement": "编号目标 post-publish 不确定失败后重启不生成重复副本",
+    "testMethod": "numberedTargetAfterPostPublishUncertainFailureRestartNeverCreatesThirdCopy",
+    "scenarios": [
+      "numbered_doc2_post_publish_uncertain_phase1",
+      "numbered_doc2_post_publish_uncertain_phase2_restart_converged"
+    ]
+  },
+  {
+    "requirement": "cleanup 与 recovery 同时运行不删除正在使用的文件且至多一个目标",
+    "testMethod": "cleanupAndRecoveryConcurrentlyNeverDeleteInUsePartOrCreateDuplicateTarget",
+    "scenarios": [
+      "concurrency_recovery_inflight_expired_part_cleanup_blocked_one_target",
+      "concurrency_cleanup_first_then_recovery_serializes_one_target"
+    ]
+  }
+]
