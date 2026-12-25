@@ -111,6 +111,12 @@ jobs:
           npm --version
           zstd --version
 
+      - name: Prepare exact pinned DSH patch source fixture
+        run: |
+          fixture="$RUNNER_TEMP/dsh-fs-local-original.js"
+          python3 runtime/tests/prepare_patch_dsh_fixture.py "$fixture"
+          echo "DSH_FS_LOCAL_ORIGINAL_JS=$fixture" >> "$GITHUB_ENV"
+
       - name: Run complete Runtime Python suite
         run: |
           set -o pipefail
