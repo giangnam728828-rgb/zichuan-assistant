@@ -78,7 +78,12 @@ class CancelToken {
   }
 }
 
-enum _Step { complete, cancelled, interrupted, oversized, unreachable, rejected, storage }
+enum _Step { complete, cancelled, interrupted, oversized, tooLarge, unreachable, rejected, storage }
+
+/// Hard absolute byte ceiling for any downloaded APK or patch file
+/// (`512 MiB = 512 * 1024 * 1024` bytes), enforced both on declared sizes and
+/// while streaming the body regardless of Content-Length.
+const maxDownloadBytes = 512 * 1024 * 1024;
 
 /// Downloads one file into [directory], resuming `<name>.part` with HTTP
 /// ranges, falling through the URLs in order, and only hands it over once
@@ -92,11 +97,19 @@ class ApkDownloader {
     this.connectTimeout = const Duration(seconds: 15),
     this.retriesPerUrl = 2,
     this.progressStep = 512 * 1024,
+    this.maxBytes = maxDownloadBytes,
   });
 
   final UpdateHttp http;
   final Directory directory;
   final Sha256Hasher hasher;
+
+  /// Absolute byte ceiling for this downloader (defaults to [maxDownloadBytes]).
+  final int maxBytes;
+
+  /// Serialises concurrent downloads of the same target path so two tasks
+  /// never write or rename the same `.part` file concurrently.
+  static final Map<String, Future<void>> _pathLocks = {};
 
   /// No byte for this long counts as a dropped connection.
   final Duration idleTimeout;
@@ -116,17 +129,59 @@ class ApkDownloader {
     void Function(DownloadProgress progress)? onProgress,
     void Function()? onVerifying,
     CancelToken? cancel,
+  }) {
+    final key = '${directory.path}\u0000$fileName';
+    final completer = Completer<void>();
+    final gate = completer.future;
+    final previous = _pathLocks[key] ?? Future<void>.value();
+    _pathLocks[key] = gate;
+    return previous
+        .then(
+          (_) => _downloadLocked(
+            fileName: fileName,
+            sha256: sha256,
+            urls: urls,
+            expectedSize: expectedSize,
+            onProgress: onProgress,
+            onVerifying: onVerifying,
+            cancel: cancel,
+          ),
+        )
+        .whenComplete(() {
+          completer.complete();
+          if (identical(_pathLocks[key], gate)) _pathLocks.remove(key);
+        });
+  }
+
+  Future<DownloadOutcome> _downloadLocked({
+    required String fileName,
+    required String sha256,
+    required List<DownloadUrl> urls,
+    int? expectedSize,
+    void Function(DownloadProgress progress)? onProgress,
+    void Function()? onVerifying,
+    CancelToken? cancel,
   }) async {
+    final expectedSha = normalizeSha256(sha256);
+    if (!isSafePlainFileName(fileName) || expectedSha == null || maxBytes <= 0) {
+      return const DownloadFailed(DownloadFailure.checksum);
+    }
     final File target;
     final File part;
     try {
       await directory.create(recursive: true);
       target = File('${directory.path}/$fileName');
       part = File('${target.path}.part');
+      if (expectedSize != null && (expectedSize < 0 || expectedSize > maxBytes)) {
+        // Declared size exceeds the absolute cap (or is negative): refuse before
+        // downloading and never leave a resumable part for it behind.
+        await _deleteQuietly(part);
+        return const DownloadFailed(DownloadFailure.unavailable);
+      }
       if (await target.exists()) {
         if (cancel?.isCancelled ?? false) return const DownloadCancelled();
         onVerifying?.call();
-        if (await hasher(target) == sha256) return DownloadDone(target, null);
+        if (await hasher(target) == expectedSha) return DownloadDone(target, null);
         await target.delete();
       }
     } on FileSystemException {
@@ -135,12 +190,19 @@ class ApkDownloader {
 
     var failure = DownloadFailure.network;
     for (final url in urls) {
+      if (!isSafeUpdateUrl(url.url)) continue;
       var attempt = 0;
       while (true) {
         if (cancel?.isCancelled ?? false) return const DownloadCancelled();
         final step = await _fetch(url, part, expectedSize, onProgress, cancel);
         if (step == _Step.cancelled) return const DownloadCancelled();
         if (step == _Step.storage) return const DownloadFailed(DownloadFailure.storage);
+        if (step == _Step.tooLarge) {
+          // Body exceeded the absolute byte ceiling: partial file already
+          // removed, do not retry this URL's oversized body; try next source.
+          if (failure != DownloadFailure.checksum) failure = DownloadFailure.unavailable;
+          break;
+        }
         if (step == _Step.complete) {
           // The UI can still cancel while the file is closing or being renamed.
           if (cancel?.isCancelled ?? false) return const DownloadCancelled();
@@ -148,7 +210,7 @@ class ApkDownloader {
             await part.rename(target.path);
             if (cancel?.isCancelled ?? false) return const DownloadCancelled();
             onVerifying?.call();
-            if (await hasher(target) == sha256) return DownloadDone(target, url);
+            if (await hasher(target) == expectedSha) return DownloadDone(target, url);
             // Corrupt or tampered: start over from the next source.
             await target.delete();
           } on FileSystemException {
@@ -184,8 +246,20 @@ class ApkDownloader {
     void Function()? onVerifying,
     CancelToken? cancel,
   }) async {
+    if (!isSafePlainFileName(fileName) || !isSafePlainFileName(patch.name) || patch.size < 0 || patch.size > maxBytes) {
+      return const DownloadFailed(DownloadFailure.unavailable);
+    }
+    if (expectedSize != null && (expectedSize < 0 || expectedSize > maxBytes)) {
+      return const DownloadFailed(DownloadFailure.unavailable);
+    }
+    // A patch and an APK (or two tasks) must never write the same file or .part,
+    // even if a manifest gives the patch the APK's own asset name.
+    var patchLocal = patch.name;
+    while (patchLocal == fileName || patchLocal == '$fileName.part') {
+      patchLocal = '$patchLocal.patch';
+    }
     final got = await download(
-      fileName: patch.name,
+      fileName: patchLocal,
       sha256: patch.sha256,
       urls: urls,
       expectedSize: patch.size,
@@ -207,9 +281,14 @@ class ApkDownloader {
         targetSha256: sha256,
         targetSize: expectedSize,
       );
+      if (cancel?.isCancelled ?? false) {
+        await _deleteQuietly(part);
+        return const DownloadCancelled();
+      }
       await part.rename(target.path);
       return DownloadDone(target, got.from);
     } on Object {
+      await _deleteQuietly(part);
       // Another base, a broken patch, or no room to build it.
       return const DownloadFailed(DownloadFailure.checksum);
     } finally {
@@ -263,18 +342,48 @@ class ApkDownloader {
       return _Step.cancelled;
     }
 
+    final sentRange = offset > 0;
     var append = false;
+    int? bodyLimit; // exact/maximum byte count of this response body
+    int? rangeTotal; // complete file size from a validated Content-Range
     switch (response.status) {
       case 206:
-        final start = RegExp(r'bytes (\d+)-').firstMatch(response.headers['content-range'] ?? '')?.group(1);
-        if (start != null && int.tryParse(start) != offset) {
+        // A 206 is only valid when we actually asked for a Range.
+        final cr = response.headers['content-range'] ?? response.headers['Content-Range'];
+        final m = cr == null ? null : RegExp(r'^\s*bytes\s+(\d+)-(\d+)/(\d+)\s*$', caseSensitive: false).firstMatch(cr);
+        final start = m == null ? null : int.tryParse(m.group(1)!);
+        final end = m == null ? null : int.tryParse(m.group(2)!);
+        final totalSize = m == null ? null : int.tryParse(m.group(3)!);
+        if (!sentRange ||
+            start == null ||
+            end == null ||
+            totalSize == null ||
+            start != offset ||
+            end < start ||
+            end - start >= maxBytes ||
+            totalSize <= end) {
+          await response.discard();
+          await _deleteQuietly(part);
+          return _Step.interrupted;
+        }
+        final span = end - start + 1; // safe: end - start < maxBytes
+        if (response.contentLength != null && response.contentLength != span) {
           await response.discard();
           await _deleteQuietly(part);
           return _Step.interrupted;
         }
         append = true;
+        final metaRemaining = expectedSize == null ? null : expectedSize - offset;
+        bodyLimit = metaRemaining == null || metaRemaining < span ? metaRemaining : span;
+        rangeTotal = totalSize;
       case 200:
         offset = 0;
+        bodyLimit = expectedSize ?? response.contentLength;
+        if (response.contentLength != null && response.contentLength! > maxBytes) {
+          await response.discard();
+          await _deleteQuietly(part);
+          return _Step.tooLarge;
+        }
       case 416:
         await response.discard();
         // Nothing past the end: either already complete or the part is junk.
@@ -286,7 +395,9 @@ class ApkDownloader {
         return _Step.rejected;
     }
 
-    final total = expectedSize ?? (response.contentLength == null ? null : offset + response.contentLength!);
+    final total =
+        expectedSize ?? rangeTotal ?? (response.contentLength == null ? null : offset + response.contentLength!);
+    final bodyStart = offset;
     var received = offset;
     var reported = received;
     onProgress?.call(DownloadProgress(received: received, total: total, source: url.label));
@@ -315,9 +426,19 @@ class ApkDownloader {
         .listen(
           (chunk) {
             if (done.isCompleted) return;
-            if (total != null && chunk.length > total - received) {
-              done.complete(_Step.oversized);
+            // Hard absolute cap first (overflow-safe subtraction), independent
+            // of Content-Length and of declared metadata size.
+            if (received > maxBytes || chunk.length > maxBytes - received) {
+              done.complete(_Step.tooLarge);
               return;
+            }
+            if (bodyLimit != null) {
+              final bodySoFar = received - bodyStart;
+              final remaining = bodyLimit - bodySoFar;
+              if (remaining < 0 || chunk.length > remaining) {
+                done.complete(_Step.oversized);
+                return;
+              }
             }
             sink.add(chunk);
             received += chunk.length;
@@ -342,7 +463,7 @@ class ApkDownloader {
       }),
     );
     var step = await done.future;
-    if (step == _Step.storage || step == _Step.oversized) {
+    if (step == _Step.storage || step == _Step.oversized || step == _Step.tooLarge) {
       // Stop an unfinished response without waiting for its producer cleanup
       // before reporting this failed attempt, or leaving its error loose.
       unawaited(sub.cancel().catchError((Object _) {}));
@@ -354,13 +475,23 @@ class ApkDownloader {
     } on FileSystemException {
       return _Step.storage;
     }
+    if (step == _Step.tooLarge) {
+      await _deleteQuietly(part);
+      return _Step.tooLarge;
+    }
     if (step == _Step.oversized) {
       await _deleteQuietly(part);
       return _Step.interrupted;
     }
     if (step == _Step.complete) {
       onProgress?.call(DownloadProgress(received: received, total: total, source: url.label));
-      if (total != null && received < total) step = _Step.interrupted;
+      // Response body byte count must match Content-Range span (206) and the
+      // final file length must match metadata (when declared).
+      if (bodyLimit != null && received - bodyStart != bodyLimit) step = _Step.interrupted;
+      if (total != null && received != total) step = _Step.interrupted;
+    }
+    if (step != _Step.complete && step != _Step.storage && (cancel?.isCancelled ?? false)) {
+      return _Step.cancelled;
     }
     return step;
   }
@@ -388,21 +519,71 @@ class ApkDownloader {
   }
 }
 
-/// The asset's SHA-256 from the release's `SHA256SUMS`, tried through [urls]
-/// (each a mirror of the same file). Null when no source has it.
+/// The asset's SHA-256 from one checksum file (e.g. `SHA256SUMS`), tried through
+/// [urls] (each a mirror of the same file). Null when no source has it or the
+/// file carries conflicting entries.
 Future<String?> fetchSha256FromSums(UpdateHttp http, List<DownloadUrl> urls, String assetName) async {
+  if (!isSafePlainFileName(assetName)) return null;
   for (final url in urls) {
+    if (!isSafeUpdateUrl(url.url)) continue;
     try {
       final response = await http.get(url.url, headers: url.headers, timeout: const Duration(seconds: 12));
       if (response.status != HttpStatus.ok) {
         await response.discard();
         continue;
       }
-      final sums = parseSha256Sums(await response.text(maxBytes: 64 * 1024));
+      final sums = parseSha256Sums(await response.text(maxBytes: 256 * 1024));
       if (sums[assetName] case final hex?) return hex;
     } on Object {
       continue;
     }
   }
   return null;
+}
+
+/// Result of cross-checking a release's checksum files for one asset.
+typedef ChecksumLookup = ({String? sha256, bool conflict});
+
+/// Resolves [assetName]'s SHA-256 from one or more checksum files of the same
+/// release ([checksumFiles] is one mirror-candidate list per checksum file, so
+/// `SHA256SUMS` and `SHA256SUMS.txt` are separate inner lists).
+///
+/// Each checksum file is read from its first reachable mirror; conflicting
+/// duplicate entries inside a fetched 200 file, or the same file name carrying
+/// different hashes across two fetched files, set `conflict` (never "last wins").
+Future<ChecksumLookup> fetchReleaseSha256(
+  UpdateHttp http,
+  List<List<DownloadUrl>> checksumFiles,
+  String assetName,
+) async {
+  if (!isSafePlainFileName(assetName)) return (sha256: null, conflict: true);
+  String? found;
+  for (final group in checksumFiles) {
+    for (final url in group) {
+      if (!isSafeUpdateUrl(url.url)) continue;
+      try {
+        final response = await http.get(url.url, headers: url.headers, timeout: const Duration(seconds: 12));
+        if (response.status != HttpStatus.ok) {
+          await response.discard();
+          continue;
+        }
+        final body = await response.text(maxBytes: 256 * 1024);
+        final Map<String, String> sums;
+        try {
+          sums = parseSha256Sums(body);
+        } on FormatException {
+          return (sha256: null, conflict: true);
+        }
+        final value = sums[assetName];
+        if (value != null) {
+          if (found != null && found != value) return (sha256: null, conflict: true);
+          found = value;
+        }
+        break; // file fetched from a mirror; move to the next checksum file
+      } on Object {
+        continue;
+      }
+    }
+  }
+  return (sha256: found, conflict: false);
 }
