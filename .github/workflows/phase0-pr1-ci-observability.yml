@@ -50,6 +50,37 @@ jobs:
             echo "| Job | ${GITHUB_JOB} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Validate workflow YAML syntax
+        run: |
+          ruby --version
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path); puts "#{path}: YAML syntax OK" }' .github/workflows/*.yml
+
+      - name: Verify all workflow Action refs are full SHA pins
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+          failures = []
+          checked = 0
+          for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+              for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                  match = re.match(r"^\s*uses:\s+([^\s]+)$", line)
+                  if not match:
+                      continue
+                  action_ref = match.group(1)
+                  if "@" not in action_ref:
+                      failures.append(f"{path}:{line_number}: local action refs are not expected in this PR: {action_ref}")
+                      continue
+                  revision = action_ref.rsplit("@", 1)[1]
+                  checked += 1
+                  if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                      failures.append(f"{path}:{line_number}: not a full 40-character SHA: {action_ref}")
+          if failures:
+              raise SystemExit("\n".join(failures))
+          print(f"Verified {checked} Action references are full 40-character SHAs.")
+          PY
+
       - name: Check guide and generated skill sync
         run: python3 app/tool/guide_sync.py --check
 
@@ -58,3 +89,10 @@ jobs:
 
       - name: Test APK build helper contracts
         run: python3 -m unittest discover -s tooling -p 'test_build_apk_runtime.py'
+
+      - name: Record final job conclusion
+        if: always()
+        env:
+          JOB_CONCLUSION: ${{ job.status }}
+        run: |
+          echo "| Job conclusion | ${JOB_CONCLUSION} |" >> "$GITHUB_STEP_SUMMARY"
