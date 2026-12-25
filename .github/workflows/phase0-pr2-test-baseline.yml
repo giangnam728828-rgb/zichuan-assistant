@@ -70,7 +70,7 @@ jobs:
       - name: Run APK helper and AppInfo fallback contract tests
         run: |
           set -o pipefail
-          python3 -m unittest tooling.test_build_apk_runtime -v 2>&1 | tee phase0-pr2-app-info-tests.log
+          python3 -m unittest tooling.test_build_apk_runtime tooling.test_analyze_diff_gate -v 2>&1 | tee phase0-pr2-tooling-tests.log
 
       - name: Upload updater evidence
         if: always()
@@ -80,7 +80,7 @@ jobs:
           path: |
             phase0-pr2-update-tests.log
             phase0-pr2-release-tests.log
-            phase0-pr2-app-info-tests.log
+            phase0-pr2-tooling-tests.log
           if-no-files-found: warn
 
   runtime-python:
@@ -122,4 +122,51 @@ jobs:
         with:
           name: phase0-pr2-runtime-python-${{ github.run_id }}
           path: phase0-pr2-runtime-python.log
+          if-no-files-found: warn
+
+  analyze-diff:
+    name: Flutter analyze regression baseline
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout PR base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Checkout exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve base and head dependencies
+        run: |
+          (cd base/app && flutter pub get --enforce-lockfile)
+          (cd head/app && flutter pub get --enforce-lockfile)
+
+      - name: Compare machine-readable analyzer diagnostics
+        run: |
+          python3 head/tooling/analyze_diff_gate.py \
+            --base-app base/app \
+            --head-app head/app \
+            --output-dir phase0-pr2-analyze-evidence
+
+      - name: Upload analyzer baseline and diff
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr2-analyze-${{ github.run_id }}
+          path: phase0-pr2-analyze-evidence
           if-no-files-found: warn
