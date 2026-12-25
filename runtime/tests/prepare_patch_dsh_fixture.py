@@ -36,9 +36,13 @@ def prepare(destination: Path) -> dict:
     expected_sri = sri.removeprefix("sha512-")
     request = Request(resolved, headers={"User-Agent": "zichuan-phase0-pr2-fixture/1"})
     with urlopen(request, timeout=45) as response:
+        # npm registries commonly redirect immutable tarballs to HTTPS CDNs.
+        # The initial URL remains lockfile-pinned; the downloaded bytes must
+        # still pass both the lockfile SRI and the per-file patch SHA-256 pin.
         final = urlsplit(response.geturl())
-        if final.scheme != "https" or final.hostname != "registry.npmmirror.com":
-            raise ValueError("package download redirected outside the locked registry host")
+        if final.scheme != "https" or not final.hostname or final.username or final.password or final.fragment:
+            raise ValueError("package download redirected to an invalid non-HTTPS URL")
+        redirect_host = final.hostname
         archive_bytes = response.read(MAX_ARCHIVE_BYTES + 1)
     if len(archive_bytes) > MAX_ARCHIVE_BYTES:
         raise ValueError("locked package archive exceeds the size limit")
@@ -80,7 +84,7 @@ def prepare(destination: Path) -> dict:
         "member": MEMBER,
         "source_sha256": actual_source_sha,
         "bytes": len(content),
-        "destination": str(destination),
+        "destination": str(destination),\n        "redirect_host": redirect_host,
     }
 
 
