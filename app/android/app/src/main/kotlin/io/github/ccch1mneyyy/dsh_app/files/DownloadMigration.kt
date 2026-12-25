@@ -164,25 +164,31 @@ internal class DownloadMigration(
     private val downloads = File(root, downloadsRoot)
     private val newDir = File(downloads, DownloadOutputs.NEW_SUBDIR)
     private val ledger = DownloadLedger(ledgerFile)
+    private val partJournal = PendingPartJournal.forLedger(root, ledgerFile, downloadsRoot)
 
-    /** Removes only our own abandoned partial files past the TTL. */
+    /**
+     * Removes ONLY expired .part files proven owned by a valid private ownership
+     * record. Never scans by prefix: missing, corrupt or path-invalid journal
+     * state fails closed and deletes nothing.
+     */
     fun cleanupStalePartFiles(ttlMs: Long = DownloadOutputs.PART_TTL_MS) {
-        if (!isRealDir(newDir)) return
+        val snapshot = partJournal.load()
+        if (!snapshot.valid || snapshot.records.isEmpty()) return
         val cutoff = nowMillis() - ttlMs
-        fun clean(dir: File, depth: Int) {
-            val children = dir.listFiles() ?: return
-            for (child in children) {
-                if (Files.isSymbolicLink(child.toPath())) continue
-                if (Files.isDirectory(child.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-                    if (depth > 1 && isRealDir(child)) clean(child, depth - 1)
-                } else if (child.name.startsWith(DownloadOutputs.PART_PREFIX) &&
-                    child.name.endsWith(DownloadOutputs.PART_SUFFIX) && child.lastModified() < cutoff
-                ) {
-                    child.delete()
-                }
+        for (record in snapshot.records.values.sortedBy { it.createdAt }) {
+            val part = validatedOwnedPartFile(record.relativePath) ?: return
+            val exists = Files.exists(part.toPath(), LinkOption.NOFOLLOW_LINKS)
+            if (exists) {
+                if (!isRealFile(part)) return
+                if (record.createdAt >= cutoff || part.lastModified() >= cutoff) continue
+                if (!part.delete() && Files.exists(part.toPath(), LinkOption.NOFOLLOW_LINKS)) continue
+            }
+            try {
+                partJournal.remove(record.id)
+            } catch (_: IOException) {
+                return
             }
         }
-        clean(newDir, DownloadOutputs.MAX_DEPTH)
     }
 
     /** Copies up to [limit] legacy files with verification; never deletes a source. */
@@ -304,11 +310,45 @@ internal class DownloadMigration(
                 record("failed", null, "", "invalid_target_basename")
                 return MigrateOutcome.FAILED
             }
-            val part = File(targetDir, "${DownloadOutputs.PART_PREFIX}${UUID.randomUUID()}${DownloadOutputs.PART_SUFFIX}")
             val sourceHash = sha256(source)
-            var written = 0L
-            try {
-                // Write a fresh hidden .part and fsync the file before any size/SHA-256 check.
+            val snapshot = partJournal.load()
+            if (!snapshot.valid) {
+                record("failed", null, "", "ownership_journal_invalid")
+                return MigrateOutcome.FAILED
+            }
+
+            // On restart, recover a verified owned .part for this directory from the journal
+            // before allocating a new one. Recovery reuses the exact .part inode.
+            var partId: String? = null
+            var part: File? = null
+            for (owned in snapshot.records.values.sortedBy { it.id }) {
+                if (owned.status != PendingPartJournal.STATUS_READY &&
+                    owned.status != PendingPartJournal.STATUS_PUBLISH_FAILED
+                ) continue
+                val candidatePart = validatedOwnedPartFile(owned.relativePath) ?: run {
+                    record("failed", null, "", "ownership_path_invalid")
+                    return MigrateOutcome.FAILED
+                }
+                val parentCanonical = candidatePart.parentFile?.canonicalPath
+                if (parentCanonical != targetDir.canonicalPath) continue
+                if (isRealFile(candidatePart) && candidatePart.length() == sourceSize &&
+                    sha256(candidatePart) == sourceHash
+                ) {
+                    partId = owned.id
+                    part = candidatePart
+                    break
+                }
+            }
+
+            if (part == null || partId == null) {
+                val newId = UUID.randomUUID().toString()
+                val newPart = File(targetDir, "${DownloadOutputs.PART_PREFIX}${newId}${DownloadOutputs.PART_SUFFIX}")
+                val relativePart = newPart.relativeTo(root).path.replace(File.separatorChar, '/')
+                // Persist the ownership reservation durably BEFORE creating any public .part.
+                partJournal.put(OwnedPartRecord(newId, relativePart, nowMillis(), PendingPartJournal.STATUS_RESERVED))
+                partId = newId
+                part = newPart
+                var written = 0L
                 FileChannel.open(part.toPath(), CREATE_NEW, WRITE).use { channel ->
                     FileInputStream(source).use { input ->
                         val buffer = ByteArray(64 * 1024)
@@ -325,52 +365,72 @@ internal class DownloadMigration(
                 if (written != sourceSize || sha256(part) != sourceHash) {
                     throw IOException("checksum_mismatch")
                 }
-
-                // Public target publishing only via atomic no-replace; candidate names are generated
-                // without exists() pre-checks and retried ONLY on kernel EEXIST, reusing this .part.
-                var lastResult: AtomicPublishResult? = null
-                for (attempt in 1..DownloadOutputs.MAX_PUBLISH_ATTEMPTS) {
-                    val candidate = candidateNameFor(source.name, attempt)
-                    val result = publisher.publish(part, targetDir, candidate, sourceSize, sourceHash)
-                    lastResult = result
-                    if (result.ok) {
-                        val published = File(targetDir, candidate)
-                        if (!isRealFile(published) || published.length() != sourceSize || sha256(published) != sourceHash) {
-                            record("failed", null, "", "published_verify_failed")
-                            return MigrateOutcome.FAILED
-                        }
-                        record("copied", published, sourceHash, null)
-                        return MigrateOutcome.COPIED
-                    }
-                    if (result.errno == DownloadOutputs.ERRNO_EEXIST) {
-                        // Atomic loser: .part remains untouched and reusable for the next candidate.
-                        if (!isRealFile(part)) {
-                            record("failed", null, "", "part_missing_after_eexist")
-                            return MigrateOutcome.FAILED
-                        }
-                        continue
-                    }
-                    // Every non-EEXIST result (unsupported, permission, EXDEV, bridge failure, unknown
-                    // errno, post-publish fsync failure) fails closed with no move/link fallback.
-                    val suffix = if (result.renamed) "_target_retained" else ""
-                    record("failed", null, "", "${atomicErrorKind(result)}:errno=${result.errno}(${result.errnoName})" +
-                        "@${result.stage}$suffix${detailSuffix(result.detail)}")
-                    return MigrateOutcome.FAILED
-                }
-                val exhausted = lastResult
-                record(
-                    "failed",
-                    null,
-                    "",
-                    "too_many_atomic_collisions:${DownloadOutputs.MAX_PUBLISH_ATTEMPTS}" +
-                        (exhausted?.let { ":last_errno=${it.errno}(${it.errnoName})" } ?: ""),
-                )
-                return MigrateOutcome.FAILED
-            } finally {
-                // Only removes this run's still-unpublished .part entry. After a successful or
-                // post-publish-uncertain rename the .part name is gone and published target is untouched.
-                part.delete()
+                partJournal.updateStatus(partId, PendingPartJournal.STATUS_READY)
+            } else {
+                partJournal.updateStatus(partId, PendingPartJournal.STATUS_READY)
             }
+
+            // Public target publishing only via atomic no-replace. Candidate names are pure
+            // functions (no filesystem pre-check). Only stage=renameat2_noreplace EEXIST with
+            // renamed=false retries, always reusing the SAME .part. All failures retain .part
+            // and its ownership record; no unconditional part deletion exists.
+            var lastResult: AtomicPublishResult? = null
+            for (attempt in 1..DownloadOutputs.MAX_PUBLISH_ATTEMPTS) {
+                val candidate = candidateNameFor(source.name, attempt)
+                val result = publisher.publish(part, targetDir, candidate, sourceSize, sourceHash)
+                lastResult = result
+                if (result.ok) {
+                    val published = File(targetDir, candidate)
+                    if (!isRealFile(published) || published.length() != sourceSize ||
+                        sha256(published) != sourceHash ||
+                        Files.exists(part.toPath(), LinkOption.NOFOLLOW_LINKS)
+                    ) {
+                        record("failed", null, "", "published_verify_failed")
+                        return MigrateOutcome.FAILED
+                    }
+                    // .part is confirmed gone at its original path -> clear ownership record.
+                    partJournal.remove(partId)
+                    record("copied", published, sourceHash, null)
+                    return MigrateOutcome.COPIED
+                }
+                val retryableCollision = result.errno == DownloadOutputs.ERRNO_EEXIST &&
+                    result.stage == "renameat2_noreplace" && !result.renamed
+                if (retryableCollision) {
+                    if (!isRealFile(part)) {
+                        record("failed", null, "", "part_missing_after_eexist")
+                        return MigrateOutcome.FAILED
+                    }
+                    continue
+                }
+                val retainedStatus = if (result.renamed) {
+                    PendingPartJournal.STATUS_PUBLISH_UNCERTAIN
+                } else {
+                    PendingPartJournal.STATUS_PUBLISH_FAILED
+                }
+                try {
+                    partJournal.updateStatus(partId, retainedStatus)
+                } catch (_: IOException) {
+                    // Reservation/ready record remains in journal either way.
+                }
+                val suffix = if (result.renamed) "_target_retained" else "_part_retained"
+                record("failed", null, "", "${atomicErrorKind(result)}:errno=${result.errno}(${result.errnoName})" +
+                    "@${result.stage}$suffix${detailSuffix(result.detail)}")
+                return MigrateOutcome.FAILED
+            }
+            try {
+                partJournal.updateStatus(partId, PendingPartJournal.STATUS_PUBLISH_FAILED)
+            } catch (_: IOException) {
+                // Existing ownership record is still retained on disk.
+            }
+            val exhausted = lastResult
+            record(
+                "failed",
+                null,
+                "",
+                "too_many_atomic_collisions:${DownloadOutputs.MAX_PUBLISH_ATTEMPTS}:part_retained" +
+                    (exhausted?.let { ":last_errno=${it.errno}(${it.errnoName})" } ?: ""),
+            )
+            return MigrateOutcome.FAILED
         } catch (error: SecurityException) {
             record("failed", null, "", "permission:${error.message}")
             return MigrateOutcome.NO_PERMISSION
@@ -451,6 +511,42 @@ internal class DownloadMigration(
     private fun isRealDir(file: File): Boolean =
         Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS) && !Files.isSymbolicLink(file.toPath())
 
+    /**
+     * Resolves a journal relativePath to a concrete File ONLY after strict lexical
+     * containment under Download/<NEW_SUBDIR>/ and non-symlink directory checks.
+     * Returns null on any validation failure (caller must fail closed).
+     */
+    private fun validatedOwnedPartFile(relativePath: String): File? {
+        if (relativePath.isEmpty() || relativePath.startsWith("/") || relativePath.contains('\\') ||
+            relativePath.contains('\u0000') || relativePath.contains("//")
+        ) return null
+        val segments = relativePath.split('/')
+        if (segments.size < 3 || segments[0] != downloadsRoot || segments[1] != DownloadOutputs.NEW_SUBDIR) return null
+        if (segments.any { it.isEmpty() || it == "." || it == ".." }) return null
+        val name = segments.last()
+        if (!name.startsWith(DownloadOutputs.PART_PREFIX) || !name.endsWith(DownloadOutputs.PART_SUFFIX)) return null
+        if (!isStrictPublishBasename(name)) return null
+        val newDirCanonical = try {
+            newDir.canonicalPath
+        } catch (_: IOException) {
+            return null
+        }
+        val candidate = File(root, relativePath)
+        val canonical = try {
+            candidate.canonicalPath
+        } catch (_: IOException) {
+            return null
+        }
+        if (!canonical.startsWith(newDirCanonical + File.separator)) return null
+        var cur = root
+        for (seg in segments.dropLast(1)) {
+            cur = File(cur, seg)
+            if (Files.isSymbolicLink(cur.toPath())) return null
+            if (Files.exists(cur.toPath(), LinkOption.NOFOLLOW_LINKS) && !isRealDir(cur)) return null
+        }
+        return candidate
+    }
+
     private fun isRealFile(file: File): Boolean =
         Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS) && !Files.isSymbolicLink(file.toPath())
 
@@ -467,5 +563,181 @@ internal class DownloadMigration(
                 visit(child, depth)
             }
         }
+    }
+}
+
+internal data class OwnedPartRecord(
+    val id: String,
+    val relativePath: String,
+    val createdAt: Long,
+    val status: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("relativePath", relativePath)
+        put("createdAt", createdAt)
+        put("status", status)
+    }
+
+    companion object {
+        fun fromJson(raw: Any?): OwnedPartRecord? {
+            if (raw !is JSONObject) return null
+            val id = raw.optString("id", "")
+            val path = raw.optString("relativePath", "")
+            val created = raw.optLong("createdAt", 0L)
+            val status = raw.optString("status", "")
+            if (!id.matches(Regex("^[A-Za-z0-9-]{16,64}$"))) return null
+            if (path.isEmpty() || created <= 0L) return null
+            if (status !in PendingPartJournal.ALL_STATUSES) return null
+            return OwnedPartRecord(id, path, created, status)
+        }
+    }
+}
+
+/**
+ * Minimal private ownership journal for public .part files. Persisted atomically
+ * next to the private migration ledger (never in public Download), with file
+ * fsync before atomic rename and best-effort directory fsync.
+ *
+ * Ownership rules:
+ * - Missing journal file = valid empty journal (fresh install / nothing reserved).
+ * - Corrupt JSON, non-regular/symlink journal, invalid fields, or duplicate
+ *   ids/paths => valid=false; callers must fail closed and never delete by prefix.
+ */
+internal class PendingPartJournal private constructor(
+    private val journalFile: File,
+    private val downloadsRoot: String,
+) {
+    class Snapshot(val records: Map<String, OwnedPartRecord>, val valid: Boolean, val error: String? = null)
+
+    fun journalFileForInspection(): File = journalFile
+
+    private fun lock(): Any {
+        val key = try {
+            journalFile.canonicalPath
+        } catch (_: IOException) {
+            journalFile.absolutePath
+        }
+        return locks.getOrPut(key) { Any() }
+    }
+
+    fun load(): Snapshot = synchronized(lock()) {
+        if (!Files.exists(journalFile.toPath(), LinkOption.NOFOLLOW_LINKS)) return Snapshot(emptyMap(), true)
+        if (Files.isSymbolicLink(journalFile.toPath()) ||
+            !Files.isRegularFile(journalFile.toPath(), LinkOption.NOFOLLOW_LINKS)
+        ) {
+            return Snapshot(emptyMap(), false, "journal_not_regular_file")
+        }
+        try {
+            val rootJson = JSONObject(journalFile.readText(Charsets.UTF_8))
+            if (rootJson.optInt("version", -1) != 1) {
+                return Snapshot(emptyMap(), false, "journal_version_unsupported")
+            }
+            val arr = rootJson.optJSONArray("entries")
+                ?: return Snapshot(emptyMap(), false, "journal_entries_missing")
+            val map = LinkedHashMap<String, OwnedPartRecord>()
+            val paths = HashSet<String>()
+            val prefix = "$downloadsRoot/${DownloadOutputs.NEW_SUBDIR}/"
+            for (i in 0 until arr.length()) {
+                val record = OwnedPartRecord.fromJson(arr.opt(i))
+                    ?: return Snapshot(emptyMap(), false, "journal_record_malformed")
+                if (map.containsKey(record.id) || !paths.add(record.relativePath)) {
+                    return Snapshot(emptyMap(), false, "journal_duplicate_identity")
+                }
+                if (!record.relativePath.startsWith(prefix) || record.relativePath.contains('\\') ||
+                    record.relativePath.contains('\u0000')
+                ) {
+                    return Snapshot(emptyMap(), false, "journal_record_path_prefix_invalid")
+                }
+                val segs = record.relativePath.removePrefix(prefix).split('/')
+                if (segs.isEmpty() || segs.any { it.isEmpty() || it == "." || it == ".." || it.contains('\\') }) {
+                    return Snapshot(emptyMap(), false, "journal_record_path_segments_invalid")
+                }
+                map[record.id] = record
+            }
+            Snapshot(map, true)
+        } catch (e: Exception) {
+            Snapshot(emptyMap(), false, "journal_parse_failed:${e.javaClass.simpleName}")
+        }
+    }
+
+    @Throws(IOException::class)
+    fun put(record: OwnedPartRecord) = synchronized(lock()) {
+        val current = load()
+        if (!current.valid) throw IOException("ownership journal invalid: ${current.error}")
+        if (current.records.containsKey(record.id) || current.records.values.any { it.relativePath == record.relativePath }) {
+            throw IOException("ownership record already exists")
+        }
+        persist(current.records + (record.id to record))
+    }
+
+    @Throws(IOException::class)
+    fun updateStatus(id: String, status: String) = synchronized(lock()) {
+        require(status in ALL_STATUSES) { "unsupported status $status" }
+        val current = load()
+        if (!current.valid) throw IOException("ownership journal invalid: ${current.error}")
+        val existing = current.records[id] ?: throw IOException("ownership record missing for $id")
+        if (existing.status == status) return@synchronized
+        persist(current.records + (id to existing.copy(status = status)))
+    }
+
+    @Throws(IOException::class)
+    fun remove(id: String) = synchronized(lock()) {
+        val current = load()
+        if (!current.valid) throw IOException("ownership journal invalid: ${current.error}")
+        if (!current.records.containsKey(id)) return@synchronized
+        persist(current.records - id)
+    }
+
+    @Throws(IOException::class)
+    private fun persist(records: Map<String, OwnedPartRecord>) {
+        val parent = journalFile.parentFile ?: throw IOException("journal has no parent")
+        if (!parent.mkdirs() && !Files.isDirectory(parent.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            throw IOException("cannot create private journal parent")
+        }
+        if (Files.isSymbolicLink(parent.toPath())) throw IOException("journal parent is symlink")
+        val array = JSONArray()
+        for (entry in records.values.sortedBy { it.id }) array.put(entry.toJson())
+        val text = JSONObject().put("version", 1).put("entries", array).toString()
+        val temp = File(parent, ".${journalFile.name}.${UUID.randomUUID()}.tmp")
+        try {
+            FileChannel.open(temp.toPath(), CREATE_NEW, WRITE).use { channel ->
+                val bytes = text.toByteArray(Charsets.UTF_8)
+                val bb = java.nio.ByteBuffer.wrap(bytes)
+                while (bb.hasRemaining()) channel.write(bb)
+                channel.force(true)
+            }
+            try {
+                Files.move(temp.toPath(), journalFile.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+            } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                Files.move(temp.toPath(), journalFile.toPath(), REPLACE_EXISTING)
+            }
+            fsyncDirectoryQuietly(parent)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    private fun fsyncDirectoryQuietly(dir: File) {
+        try {
+            FileChannel.open(dir.toPath(), java.nio.file.StandardOpenOption.READ).use { it.force(true) }
+        } catch (_: Exception) {
+            // Some filesystems disallow directory channels; file fsync + atomic move already done.
+        }
+    }
+
+    companion object {
+        const val STATUS_RESERVED = "reserved"
+        const val STATUS_READY = "ready"
+        const val STATUS_PUBLISH_FAILED = "publish_failed"
+        const val STATUS_PUBLISH_UNCERTAIN = "publish_uncertain"
+        val ALL_STATUSES = setOf(STATUS_RESERVED, STATUS_READY, STATUS_PUBLISH_FAILED, STATUS_PUBLISH_UNCERTAIN)
+        private val locks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+        fun forLedger(root: File, ledgerFile: File, downloadsRoot: String = "Download"): PendingPartJournal =
+            PendingPartJournal(journalFileFor(ledgerFile), downloadsRoot)
+
+        fun journalFileFor(ledgerFile: File): File =
+            File(ledgerFile.parentFile ?: ledgerFile, "${ledgerFile.name}.owned-parts.json")
     }
 }

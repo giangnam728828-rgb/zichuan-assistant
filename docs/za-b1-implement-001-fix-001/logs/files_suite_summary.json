@@ -1,0 +1,16 @@
+{
+  "suite": "files_suite",
+  "exit_code": 0,
+  "xml_files": 4,
+  "tests": 63,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "failed_tests": [],
+  "download_migration_test": {
+    "tests": 29,
+    "failures": 0,
+    "errors": 0
+  },
+  "xml_archive_sha256": "5b70c3d8b35aa3621bde56b62d3123ecb927df09dedf3c7b064fa75705e222df"
+}

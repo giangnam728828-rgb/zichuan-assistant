@@ -1,0 +1,1923 @@
+{
+  "count": 30,
+  "scenarios": [
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": false,
+        "file": "/tmp/download-migration3419430168147583767/private/access-migration/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": "journal_parse_failed:JSONException",
+        "rawJson": "{corrupt-json"
+      },
+      "scenario": "corrupt_journal_fail_closed",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "ownership_journal_invalid",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 111,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "deletionsCount": 0,
+        "journalRaw": "{corrupt-json"
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration3419430168147583767/storage/Download/知川助手/.zichuan-migrate-corruptcase.part",
+          "size": 14,
+          "sha256": "0823bf3f3bc699a4bed4be52c117ce8416d993e02d61ba464d7eca8cb4febf7e",
+          "exists": true,
+          "mtime": 1,
+          "isSymlink": false,
+          "bytesBase64": "dW5jZXJ0YWluLXBhcnQ="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration3419430168147583767/storage/Download/DSH-Go/doc.txt",
+        "size": 11,
+        "sha256": "ffa885656e04d863a2face475751121f346b14f037452654413ec395367847bd",
+        "exists": true,
+        "mtime": 111,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLXNhZmU="
+      },
+      "target": {
+        "path": "/tmp/download-migration3419430168147583767/storage/Download/知川助手/doc.txt",
+        "exists": false,
+        "isSymlink": false
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub20042460006197362/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-a15dba3d-82b6-4552-bbb0-8b95cb06e38d.part",
+            "id": "a15dba3d-82b6-4552-bbb0-8b95cb06e38d",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-a15dba3d-82b6-4552-bbb0-8b95cb06e38d.part\",\"id\":\"a15dba3d-82b6-4552-bbb0-8b95cb06e38d\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "eexist_1000_exhausted",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "too_many_atomic_collisions:1000:part_retained:last_errno=17(EEXIST)",
+          "sha256": "",
+          "targetPath": "Download/知川助手/hot.txt",
+          "sourceMtime": 20,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 6,
+          "sourcePath": "Download/DSH-Go/hot.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "partMtime": 1798188323289,
+        "targetMtime": 10,
+        "attempts": 1000
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub20042460006197362/storage/Download/知川助手/.zichuan-migrate-a15dba3d-82b6-4552-bbb0-8b95cb06e38d.part",
+          "size": 6,
+          "sha256": "c49fea7425fa7f8699897a97c159c6690267d9003bb78c53fafa8fc15c325d84",
+          "exists": true,
+          "mtime": 1798188323289,
+          "isSymlink": false,
+          "bytesBase64": "bGVnYWN5"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub20042460006197362/storage/Download/DSH-Go/hot.txt",
+        "size": 6,
+        "sha256": "c49fea7425fa7f8699897a97c159c6690267d9003bb78c53fafa8fc15c325d84",
+        "exists": true,
+        "mtime": 20,
+        "isSymlink": false,
+        "bytesBase64": "bGVnYWN5"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub20042460006197362/storage/Download/知川助手/hot.txt",
+        "size": 9,
+        "sha256": "d59c2a5f721ce135ce54628b1ad8ad8b8eb26c8bbe2e2abe1cdca97e2d6ab446",
+        "exists": true,
+        "mtime": 10,
+        "isSymlink": false,
+        "bytesBase64": "dW50b3VjaGVk"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub2913670776373814282/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-a263b3fc-126c-4282-807d-021314845881.part",
+            "id": "a263b3fc-126c-4282-807d-021314845881",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-a263b3fc-126c-4282-807d-021314845881.part\",\"id\":\"a263b3fc-126c-4282-807d-021314845881\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "eexist_non_retry_fsync_source",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=17(EEXIST)@fsync_source_part_retained:detail=injected EEXIST outside retry contract",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 666,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 9,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "stage": "fsync_source",
+        "callCount": 1,
+        "partMtime": 1798188323458,
+        "targetMtime": 888,
+        "renamed": false
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub2913670776373814282/storage/Download/知川助手/.zichuan-migrate-a263b3fc-126c-4282-807d-021314845881.part",
+          "size": 9,
+          "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+          "exists": true,
+          "mtime": 1798188323458,
+          "isSymlink": false,
+          "bytesBase64": "bXktc291cmNl"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub2913670776373814282/storage/Download/DSH-Go/doc.txt",
+        "size": 9,
+        "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+        "exists": true,
+        "mtime": 666,
+        "isSymlink": false,
+        "bytesBase64": "bXktc291cmNl"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub2913670776373814282/storage/Download/知川助手/doc.txt",
+        "size": 12,
+        "sha256": "10f833e95b6aa30932c05282208166f733a97c02624b0421c3d32d710fa0b462",
+        "exists": true,
+        "mtime": 888,
+        "isSymlink": false,
+        "bytesBase64": "d2lubmVyLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub11285748257853285639/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-74671737-4850-4bd8-af91-8efd7d6cc7f9.part",
+            "id": "74671737-4850-4bd8-af91-8efd7d6cc7f9",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-74671737-4850-4bd8-af91-8efd7d6cc7f9.part\",\"id\":\"74671737-4850-4bd8-af91-8efd7d6cc7f9\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "eexist_non_retry_native_bridge_call",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=17(EEXIST)@native_bridge_call_part_retained:detail=injected EEXIST outside retry contract",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 666,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 9,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "stage": "native_bridge_call",
+        "callCount": 1,
+        "partMtime": 1798188323538,
+        "targetMtime": 888,
+        "renamed": false
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub11285748257853285639/storage/Download/知川助手/.zichuan-migrate-74671737-4850-4bd8-af91-8efd7d6cc7f9.part",
+          "size": 9,
+          "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+          "exists": true,
+          "mtime": 1798188323538,
+          "isSymlink": false,
+          "bytesBase64": "bXktc291cmNl"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub11285748257853285639/storage/Download/DSH-Go/doc.txt",
+        "size": 9,
+        "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+        "exists": true,
+        "mtime": 666,
+        "isSymlink": false,
+        "bytesBase64": "bXktc291cmNl"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub11285748257853285639/storage/Download/知川助手/doc.txt",
+        "size": 12,
+        "sha256": "10f833e95b6aa30932c05282208166f733a97c02624b0421c3d32d710fa0b462",
+        "exists": true,
+        "mtime": 888,
+        "isSymlink": false,
+        "bytesBase64": "d2lubmVyLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub7737653048621765010/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-6df8fa15-dea7-4789-a093-4b3d0f9481cb.part",
+            "id": "6df8fa15-dea7-4789-a093-4b3d0f9481cb",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-6df8fa15-dea7-4789-a093-4b3d0f9481cb.part\",\"id\":\"6df8fa15-dea7-4789-a093-4b3d0f9481cb\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "eexist_non_retry_precheck_same_directory",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=17(EEXIST)@precheck_same_directory_part_retained:detail=injected EEXIST outside retry contract",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 666,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 9,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "stage": "precheck_same_directory",
+        "callCount": 1,
+        "partMtime": 1798188323610,
+        "targetMtime": 888,
+        "renamed": false
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub7737653048621765010/storage/Download/知川助手/.zichuan-migrate-6df8fa15-dea7-4789-a093-4b3d0f9481cb.part",
+          "size": 9,
+          "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+          "exists": true,
+          "mtime": 1798188323610,
+          "isSymlink": false,
+          "bytesBase64": "bXktc291cmNl"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub7737653048621765010/storage/Download/DSH-Go/doc.txt",
+        "size": 9,
+        "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+        "exists": true,
+        "mtime": 666,
+        "isSymlink": false,
+        "bytesBase64": "bXktc291cmNl"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub7737653048621765010/storage/Download/知川助手/doc.txt",
+        "size": 12,
+        "sha256": "10f833e95b6aa30932c05282208166f733a97c02624b0421c3d32d710fa0b462",
+        "exists": true,
+        "mtime": 888,
+        "isSymlink": false,
+        "bytesBase64": "d2lubmVyLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub16633018932990773252/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-1623802d-9f6e-4156-829f-9b069aafbbab.part",
+            "id": "1623802d-9f6e-4156-829f-9b069aafbbab",
+            "status": "publish_uncertain"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-1623802d-9f6e-4156-829f-9b069aafbbab.part\",\"id\":\"1623802d-9f6e-4156-829f-9b069aafbbab\",\"status\":\"publish_uncertain\"}],\"version\":1}"
+      },
+      "scenario": "eexist_non_retry_renameat2_noreplace_renamed_flag_true",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=17(EEXIST)@renameat2_noreplace_target_retained:detail=injected EEXIST outside retry contract",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 666,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 9,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188323673,
+        "targetMtime": 888,
+        "renamed": true
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub16633018932990773252/storage/Download/知川助手/.zichuan-migrate-1623802d-9f6e-4156-829f-9b069aafbbab.part",
+          "size": 9,
+          "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+          "exists": true,
+          "mtime": 1798188323673,
+          "isSymlink": false,
+          "bytesBase64": "bXktc291cmNl"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub16633018932990773252/storage/Download/DSH-Go/doc.txt",
+        "size": 9,
+        "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+        "exists": true,
+        "mtime": 666,
+        "isSymlink": false,
+        "bytesBase64": "bXktc291cmNl"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub16633018932990773252/storage/Download/知川助手/doc.txt",
+        "size": 12,
+        "sha256": "10f833e95b6aa30932c05282208166f733a97c02624b0421c3d32d710fa0b462",
+        "exists": true,
+        "mtime": 888,
+        "isSymlink": false,
+        "bytesBase64": "d2lubmVyLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub725017352746296716/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-f5219b18-3df3-4052-a547-b3c3992fbd74.part",
+            "id": "f5219b18-3df3-4052-a547-b3c3992fbd74",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-f5219b18-3df3-4052-a547-b3c3992fbd74.part\",\"id\":\"f5219b18-3df3-4052-a547-b3c3992fbd74\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "eexist_non_retry_validate_target_name",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=17(EEXIST)@validate_target_name_part_retained:detail=injected EEXIST outside retry contract",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 666,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 9,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "stage": "validate_target_name",
+        "callCount": 1,
+        "partMtime": 1798188323371,
+        "targetMtime": 888,
+        "renamed": false
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub725017352746296716/storage/Download/知川助手/.zichuan-migrate-f5219b18-3df3-4052-a547-b3c3992fbd74.part",
+          "size": 9,
+          "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+          "exists": true,
+          "mtime": 1798188323371,
+          "isSymlink": false,
+          "bytesBase64": "bXktc291cmNl"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub725017352746296716/storage/Download/DSH-Go/doc.txt",
+        "size": 9,
+        "sha256": "9d747aed373924d926803907f9eba1329410eb53733b2f104826bcbd603d59a0",
+        "exists": true,
+        "mtime": 666,
+        "isSymlink": false,
+        "bytesBase64": "bXktc291cmNl"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub725017352746296716/storage/Download/知川助手/doc.txt",
+        "size": 12,
+        "sha256": "10f833e95b6aa30932c05282208166f733a97c02624b0421c3d32d710fa0b462",
+        "exists": true,
+        "mtime": 888,
+        "isSymlink": false,
+        "bytesBase64": "d2lubmVyLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 0,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub13126928867815626459/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-89a136d4-740d-4731-b187-df183db83d9d.part",
+            "id": "89a136d4-740d-4731-b187-df183db83d9d",
+            "status": "publish_uncertain"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-89a136d4-740d-4731-b187-df183db83d9d.part\",\"id\":\"89a136d4-740d-4731-b187-df183db83d9d\",\"status\":\"publish_uncertain\"}],\"version\":1}"
+      },
+      "scenario": "eexist_post_publish_fsync_stage_renamed_true",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=17(EEXIST)@fsync_directory_post_publish_target_retained:detail=post-rename EEXIST report",
+          "sha256": "",
+          "targetPath": "Download/知川助手/renamed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 15,
+          "sourcePath": "Download/DSH-Go/renamed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 17,
+        "stage": "fsync_directory_post_publish",
+        "publishedMtime": 1798188323746,
+        "callCount": 1,
+        "renamed": true
+      },
+      "parts": [],
+      "source": {
+        "path": "/tmp/download-migration-pub13126928867815626459/storage/Download/DSH-Go/renamed.txt",
+        "size": 15,
+        "sha256": "f772f75d14a53eb1df1b123f0dd76fe5fac4bbce8e1fdcdb564139f87ccf3743",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "cHVibGlzaGVkLWJ5dGVz"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub13126928867815626459/storage/Download/知川助手/renamed.txt",
+        "size": 15,
+        "sha256": "f772f75d14a53eb1df1b123f0dd76fe5fac4bbce8e1fdcdb564139f87ccf3743",
+        "exists": true,
+        "mtime": 1798188323746,
+        "isSymlink": false,
+        "bytesBase64": "cHVibGlzaGVkLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub16341609855245716637/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-c18f6b72-81ad-4cec-b860-430b301ebfd0.part",
+            "id": "c18f6b72-81ad-4cec-b860-430b301ebfd0",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-c18f6b72-81ad-4cec-b860-430b301ebfd0.part\",\"id\":\"c18f6b72-81ad-4cec-b860-430b301ebfd0\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_-1_BRIDGE_CALL_FAILURE_native_bridge_call",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_bridge_unavailable:errno=-1(BRIDGE_CALL_FAILURE)@native_bridge_call_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": -1,
+        "errnoName": "BRIDGE_CALL_FAILURE",
+        "stage": "native_bridge_call",
+        "callCount": 1,
+        "partMtime": 1798188322986,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub16341609855245716637/storage/Download/知川助手/.zichuan-migrate-c18f6b72-81ad-4cec-b860-430b301ebfd0.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322986,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub16341609855245716637/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub16341609855245716637/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub8455969971503022385/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-d1c75648-a12f-4142-a730-79e92b236589.part",
+            "id": "d1c75648-a12f-4142-a730-79e92b236589",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-d1c75648-a12f-4142-a730-79e92b236589.part\",\"id\":\"d1c75648-a12f-4142-a730-79e92b236589\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_-1_BRIDGE_LOAD_FAILURE_native_bridge_load",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_bridge_unavailable:errno=-1(BRIDGE_LOAD_FAILURE)@native_bridge_load_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": -1,
+        "errnoName": "BRIDGE_LOAD_FAILURE",
+        "stage": "native_bridge_load",
+        "callCount": 1,
+        "partMtime": 1798188322912,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub8455969971503022385/storage/Download/知川助手/.zichuan-migrate-d1c75648-a12f-4142-a730-79e92b236589.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322912,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub8455969971503022385/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub8455969971503022385/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub10423634915768206563/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-5a8e6685-d706-47ea-9b29-44e78494a403.part",
+            "id": "5a8e6685-d706-47ea-9b29-44e78494a403",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-5a8e6685-d706-47ea-9b29-44e78494a403.part\",\"id\":\"5a8e6685-d706-47ea-9b29-44e78494a403\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_116_ESTALE_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=116(ESTALE)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 116,
+        "errnoName": "ESTALE",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322762,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub10423634915768206563/storage/Download/知川助手/.zichuan-migrate-5a8e6685-d706-47ea-9b29-44e78494a403.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322762,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub10423634915768206563/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub10423634915768206563/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub15596598296663538209/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-2d43da8b-3d51-4808-8ee5-3677e07877e2.part",
+            "id": "2d43da8b-3d51-4808-8ee5-3677e07877e2",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-2d43da8b-3d51-4808-8ee5-3677e07877e2.part\",\"id\":\"2d43da8b-3d51-4808-8ee5-3677e07877e2\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_133_UNKNOWN_133_unknown_native_stage",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=133(UNKNOWN_133)@unknown_native_stage_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 133,
+        "errnoName": "UNKNOWN_133",
+        "stage": "unknown_native_stage",
+        "callCount": 1,
+        "partMtime": 1798188322833,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub15596598296663538209/storage/Download/知川助手/.zichuan-migrate-2d43da8b-3d51-4808-8ee5-3677e07877e2.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322833,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub15596598296663538209/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub15596598296663538209/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub8878071526527116173/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-c66d53d1-4607-41d5-a064-dbad25dec559.part",
+            "id": "c66d53d1-4607-41d5-a064-dbad25dec559",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-c66d53d1-4607-41d5-a064-dbad25dec559.part\",\"id\":\"c66d53d1-4607-41d5-a064-dbad25dec559\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_13_EACCES_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_permission_or_platform_denied:errno=13(EACCES)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 13,
+        "errnoName": "EACCES",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322331,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub8878071526527116173/storage/Download/知川助手/.zichuan-migrate-c66d53d1-4607-41d5-a064-dbad25dec559.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322331,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub8878071526527116173/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub8878071526527116173/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub15443884025031598684/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-52833eae-09ea-4e21-8f2e-cae85978d228.part",
+            "id": "52833eae-09ea-4e21-8f2e-cae85978d228",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-52833eae-09ea-4e21-8f2e-cae85978d228.part\",\"id\":\"52833eae-09ea-4e21-8f2e-cae85978d228\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_14_EFAULT_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=14(EFAULT)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 14,
+        "errnoName": "EFAULT",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322694,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub15443884025031598684/storage/Download/知川助手/.zichuan-migrate-52833eae-09ea-4e21-8f2e-cae85978d228.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322694,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub15443884025031598684/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub15443884025031598684/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub7720830335557837084/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-91739d50-397d-4932-a1b5-8831dbe713ea.part",
+            "id": "91739d50-397d-4932-a1b5-8831dbe713ea",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-91739d50-397d-4932-a1b5-8831dbe713ea.part\",\"id\":\"91739d50-397d-4932-a1b5-8831dbe713ea\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_18_EXDEV_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_cross_mount:errno=18(EXDEV)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 18,
+        "errnoName": "EXDEV",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322405,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub7720830335557837084/storage/Download/知川助手/.zichuan-migrate-91739d50-397d-4932-a1b5-8831dbe713ea.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322405,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub7720830335557837084/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub7720830335557837084/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub2014233936049878652/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-b0637eeb-4ee3-47eb-9319-9bc01674b4b6.part",
+            "id": "b0637eeb-4ee3-47eb-9319-9bc01674b4b6",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-b0637eeb-4ee3-47eb-9319-9bc01674b4b6.part\",\"id\":\"b0637eeb-4ee3-47eb-9319-9bc01674b4b6\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_1_EPERM_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_permission_or_platform_denied:errno=1(EPERM)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 1,
+        "errnoName": "EPERM",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322263,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub2014233936049878652/storage/Download/知川助手/.zichuan-migrate-b0637eeb-4ee3-47eb-9319-9bc01674b4b6.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322263,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub2014233936049878652/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub2014233936049878652/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub6328761210103416126/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-e1b95416-a405-429c-afe6-1b9472dcb24b.part",
+            "id": "e1b95416-a405-429c-afe6-1b9472dcb24b",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-e1b95416-a405-429c-afe6-1b9472dcb24b.part\",\"id\":\"e1b95416-a405-429c-afe6-1b9472dcb24b\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_22_EINVAL_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_unsupported:errno=22(EINVAL)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 22,
+        "errnoName": "EINVAL",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322112,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub6328761210103416126/storage/Download/知川助手/.zichuan-migrate-e1b95416-a405-429c-afe6-1b9472dcb24b.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322112,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub6328761210103416126/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub6328761210103416126/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub7550411819949538533/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-03af3a07-908c-4fe4-8280-de51af30b517.part",
+            "id": "03af3a07-908c-4fe4-8280-de51af30b517",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-03af3a07-908c-4fe4-8280-de51af30b517.part\",\"id\":\"03af3a07-908c-4fe4-8280-de51af30b517\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_25_ENOTTY_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=25(ENOTTY)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 25,
+        "errnoName": "ENOTTY",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322614,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub7550411819949538533/storage/Download/知川助手/.zichuan-migrate-03af3a07-908c-4fe4-8280-de51af30b517.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322614,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub7550411819949538533/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub7550411819949538533/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub13362556450821628820/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-8fb85680-3312-4f3c-9ff3-4385d50b8063.part",
+            "id": "8fb85680-3312-4f3c-9ff3-4385d50b8063",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-8fb85680-3312-4f3c-9ff3-4385d50b8063.part\",\"id\":\"8fb85680-3312-4f3c-9ff3-4385d50b8063\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_38_ENOSYS_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_unsupported:errno=38(ENOSYS)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 38,
+        "errnoName": "ENOSYS",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322189,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub13362556450821628820/storage/Download/知川助手/.zichuan-migrate-8fb85680-3312-4f3c-9ff3-4385d50b8063.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322189,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub13362556450821628820/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub13362556450821628820/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub18195027001325634841/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-a79dc54f-b486-4051-a919-4eaf50ae4164.part",
+            "id": "a79dc54f-b486-4051-a919-4eaf50ae4164",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-a79dc54f-b486-4051-a919-4eaf50ae4164.part\",\"id\":\"a79dc54f-b486-4051-a919-4eaf50ae4164\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_5_EIO_fsync_source",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=5(EIO)@fsync_source_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 5,
+        "errnoName": "EIO",
+        "stage": "fsync_source",
+        "callCount": 1,
+        "partMtime": 1798188322546,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub18195027001325634841/storage/Download/知川助手/.zichuan-migrate-a79dc54f-b486-4051-a919-4eaf50ae4164.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322546,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub18195027001325634841/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub18195027001325634841/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub3274495597526385046/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-fda81fc7-f0b1-4f3a-8c9e-7495ab0e6896.part",
+            "id": "fda81fc7-f0b1-4f3a-8c9e-7495ab0e6896",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-fda81fc7-f0b1-4f3a-8c9e-7495ab0e6896.part\",\"id\":\"fda81fc7-f0b1-4f3a-8c9e-7495ab0e6896\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "errno_matrix_95_EOPNOTSUPP_renameat2_noreplace",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_unsupported:errno=95(EOPNOTSUPP)@renameat2_noreplace_part_retained:detail=injected",
+          "sha256": "",
+          "targetPath": "Download/知川助手/fixed.txt",
+          "sourceMtime": 777,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 11,
+          "sourcePath": "Download/DSH-Go/fixed.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 95,
+        "errnoName": "EOPNOTSUPP",
+        "stage": "renameat2_noreplace",
+        "callCount": 1,
+        "partMtime": 1798188322477,
+        "targetMtime": 999
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub3274495597526385046/storage/Download/知川助手/.zichuan-migrate-fda81fc7-f0b1-4f3a-8c9e-7495ab0e6896.part",
+          "size": 11,
+          "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+          "exists": true,
+          "mtime": 1798188322477,
+          "isSymlink": false,
+          "bytesBase64": "c291cmNlLWRhdGE="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub3274495597526385046/storage/Download/DSH-Go/fixed.txt",
+        "size": 11,
+        "sha256": "6bb69d845f4a714ca982e2903d2c03fabeb2448b67185bca413d3efddea9397c",
+        "exists": true,
+        "mtime": 777,
+        "isSymlink": false,
+        "bytesBase64": "c291cmNlLWRhdGE="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub3274495597526385046/storage/Download/知川助手/fixed.txt",
+        "size": 19,
+        "sha256": "64570902daad1a63a0a47ed1e11172fdcbff43f8b163f3a3f250d1294855af82",
+        "exists": true,
+        "mtime": 999,
+        "isSymlink": false,
+        "bytesBase64": "cHJlLWV4aXN0aW5nLXdpbm5lcg=="
+      }
+    },
+    {
+      "partCount": 0,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/atomic-publish-test10480334795315825810/private/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[],\"version\":1}"
+      },
+      "scenario": "ledger_save_failure_after_publish",
+      "ledgerEntries": [
+        {
+          "targetSize": 9,
+          "sha256": "9463407df807d5f7314ea2cf0b9293988eae9a66cd8d97a8624443e33b0c4b4b",
+          "targetPath": "Download/知川助手/a.txt",
+          "sourceMtime": 1000,
+          "migrationStatus": "skippedSame",
+          "targetMtime": 1798188324161,
+          "sourceSize": 9,
+          "sourcePath": "Download/DSH-Go/a.txt",
+          "updatedAt": 1700000100000
+        }
+      ],
+      "extra": {
+        "ledgerStateAfterRecovery": "saved_file",
+        "publishedMtime": 1798188324161
+      },
+      "parts": [],
+      "source": {
+        "path": "/tmp/atomic-publish-test10480334795315825810/storage/Download/DSH-Go/a.txt",
+        "size": 9,
+        "sha256": "9463407df807d5f7314ea2cf0b9293988eae9a66cd8d97a8624443e33b0c4b4b",
+        "exists": true,
+        "mtime": 1000,
+        "isSymlink": false,
+        "bytesBase64": "QS1wYXlsb2Fk"
+      },
+      "target": {
+        "path": "/tmp/atomic-publish-test10480334795315825810/storage/Download/知川助手/a.txt",
+        "size": 9,
+        "sha256": "9463407df807d5f7314ea2cf0b9293988eae9a66cd8d97a8624443e33b0c4b4b",
+        "exists": true,
+        "mtime": 1798188324161,
+        "isSymlink": false,
+        "bytesBase64": "QS1wYXlsb2Fk"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub3208427445927771324/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-8a7dd52c-770f-45c5-b55a-c0e048b3490d.part",
+            "id": "8a7dd52c-770f-45c5-b55a-c0e048b3490d",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-8a7dd52c-770f-45c5-b55a-c0e048b3490d.part\",\"id\":\"8a7dd52c-770f-45c5-b55a-c0e048b3490d\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "native_load_failure",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_bridge_unavailable:errno=-1(BRIDGE_LOAD_FAILURE)@native_bridge_load_part_retained:detail=simulated native library missing",
+          "sha256": "",
+          "targetPath": "Download/知川助手/keep.txt",
+          "sourceMtime": 4321,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 14,
+          "sourcePath": "Download/DSH-Go/keep.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": -1,
+        "stage": "native_bridge_load",
+        "partMtime": 1798188325096,
+        "targetMtimeUnchanged": true
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration-pub3208427445927771324/storage/Download/知川助手/.zichuan-migrate-8a7dd52c-770f-45c5-b55a-c0e048b3490d.part",
+          "size": 14,
+          "sha256": "a1ddaa9e75fdcacd4fc59df9b94bf2814900f0e23240dd8136aaea465953e358",
+          "exists": true,
+          "mtime": 1798188325096,
+          "isSymlink": false,
+          "bytesBase64": "bGVnYWN5LWNvbnRlbnQ="
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration-pub3208427445927771324/storage/Download/DSH-Go/keep.txt",
+        "size": 14,
+        "sha256": "a1ddaa9e75fdcacd4fc59df9b94bf2814900f0e23240dd8136aaea465953e358",
+        "exists": true,
+        "mtime": 4321,
+        "isSymlink": false,
+        "bytesBase64": "bGVnYWN5LWNvbnRlbnQ="
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub3208427445927771324/storage/Download/知川助手/existing.txt",
+        "size": 12,
+        "sha256": "993770aa1863561efcb2791881fa34c424fae51bcf258a4adfad096e5aaf9883",
+        "exists": true,
+        "mtime": 4322,
+        "isSymlink": false,
+        "bytesBase64": "ZG8tbm90LXRvdWNo"
+      }
+    },
+    {
+      "partCount": 0,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub1435936433570883864/private/access-migration/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[],\"version\":1}"
+      },
+      "scenario": "post_publish_directory_fsync_uncertain",
+      "ledgerEntries": [
+        {
+          "targetSize": 15,
+          "sha256": "595d3478686a34afd8e1bed1e2cf0f69443a525fee048588f745247cdc927554",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 555,
+          "migrationStatus": "skippedSame",
+          "targetMtime": 1798188324785,
+          "sourceSize": 15,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000100000
+        }
+      ],
+      "extra": {
+        "errno": 5,
+        "uncertainJournalStatus": "publish_uncertain",
+        "stage": "fsync_directory_post_publish",
+        "publishedMtime": 1798188324785,
+        "renamed": true
+      },
+      "parts": [],
+      "source": {
+        "path": "/tmp/download-migration-pub1435936433570883864/storage/Download/DSH-Go/doc.txt",
+        "size": 15,
+        "sha256": "595d3478686a34afd8e1bed1e2cf0f69443a525fee048588f745247cdc927554",
+        "exists": true,
+        "mtime": 555,
+        "isSymlink": false,
+        "bytesBase64": "ZHVyYWJsZS1wYXlsb2Fk"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub1435936433570883864/storage/Download/知川助手/doc.txt",
+        "size": 15,
+        "sha256": "595d3478686a34afd8e1bed1e2cf0f69443a525fee048588f745247cdc927554",
+        "exists": true,
+        "mtime": 1798188324785,
+        "isSymlink": false,
+        "bytesBase64": "ZHVyYWJsZS1wYXlsb2Fk"
+      }
+    },
+    {
+      "partCount": 0,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/download-migration-pub1435936433570883864/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-454018a3-125b-4c2b-b081-0c26ec118608.part",
+            "id": "454018a3-125b-4c2b-b081-0c26ec118608",
+            "status": "publish_uncertain"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-454018a3-125b-4c2b-b081-0c26ec118608.part\",\"id\":\"454018a3-125b-4c2b-b081-0c26ec118608\",\"status\":\"publish_uncertain\"}],\"version\":1}"
+      },
+      "scenario": "post_publish_directory_fsync_uncertain_at_failure",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=5(EIO)@fsync_directory_post_publish_target_retained:detail=simulated post-publish fsync failure",
+          "sha256": "",
+          "targetPath": "Download/知川助手/doc.txt",
+          "sourceMtime": 555,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 15,
+          "sourcePath": "Download/DSH-Go/doc.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "errno": 5,
+        "stage": "fsync_directory_post_publish",
+        "snapshotMoment": "immediately_after_failure_before_reconcile",
+        "publishedMtime": 1798188324785,
+        "renamed": true
+      },
+      "parts": [],
+      "source": {
+        "path": "/tmp/download-migration-pub1435936433570883864/storage/Download/DSH-Go/doc.txt",
+        "size": 15,
+        "sha256": "595d3478686a34afd8e1bed1e2cf0f69443a525fee048588f745247cdc927554",
+        "exists": true,
+        "mtime": 555,
+        "isSymlink": false,
+        "bytesBase64": "ZHVyYWJsZS1wYXlsb2Fk"
+      },
+      "target": {
+        "path": "/tmp/download-migration-pub1435936433570883864/storage/Download/知川助手/doc.txt",
+        "size": 15,
+        "sha256": "595d3478686a34afd8e1bed1e2cf0f69443a525fee048588f745247cdc927554",
+        "exists": true,
+        "mtime": 1798188324785,
+        "isSymlink": false,
+        "bytesBase64": "ZHVyYWJsZS1wYXlsb2Fk"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/atomic-publish-test10249633423998411599/private/access-migration/downloads.json.owned-parts.json",
+        "records": [
+          {
+            "createdAt": 1700000000000,
+            "relativePath": "Download/知川助手/.zichuan-migrate-2c1930bf-6576-4c80-a298-9964de737600.part",
+            "id": "2c1930bf-6576-4c80-a298-9964de737600",
+            "status": "publish_failed"
+          }
+        ],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[{\"createdAt\":1700000000000,\"relativePath\":\"Download/知川助手/.zichuan-migrate-2c1930bf-6576-4c80-a298-9964de737600.part\",\"id\":\"2c1930bf-6576-4c80-a298-9964de737600\",\"status\":\"publish_failed\"}],\"version\":1}"
+      },
+      "scenario": "restart_recovery_phase1_failure_retains_part",
+      "ledgerEntries": [
+        {
+          "targetSize": 0,
+          "lastError": "atomic_no_replace_failed:errno=5(EIO)@renameat2_noreplace_part_retained:detail=injected transient failure",
+          "sha256": "",
+          "targetPath": "Download/知川助手/recover.txt",
+          "sourceMtime": 333,
+          "migrationStatus": "failed",
+          "targetMtime": 0,
+          "sourceSize": 21,
+          "sourcePath": "Download/DSH-Go/recover.txt",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "extra": {
+        "partKey": "(dev=3d,ino=1574273)",
+        "partMtime": 1798188324980
+      },
+      "parts": [
+        {
+          "path": "/tmp/atomic-publish-test10249633423998411599/storage/Download/知川助手/.zichuan-migrate-2c1930bf-6576-4c80-a298-9964de737600.part",
+          "size": 21,
+          "sha256": "8fe49c301f99d8b9e2d8b70dfabec44f4673a6153701e2120b29e4f5c1838c21",
+          "exists": true,
+          "mtime": 1798188324980,
+          "isSymlink": false,
+          "bytesBase64": "cmVjb3Zlci1wYXlsb2FkLWJ5dGVz"
+        }
+      ],
+      "source": {
+        "path": "/tmp/atomic-publish-test10249633423998411599/storage/Download/DSH-Go/recover.txt",
+        "size": 21,
+        "sha256": "8fe49c301f99d8b9e2d8b70dfabec44f4673a6153701e2120b29e4f5c1838c21",
+        "exists": true,
+        "mtime": 333,
+        "isSymlink": false,
+        "bytesBase64": "cmVjb3Zlci1wYXlsb2FkLWJ5dGVz"
+      },
+      "target": {
+        "path": "/tmp/atomic-publish-test10249633423998411599/storage/Download/知川助手/recover.txt",
+        "exists": false,
+        "isSymlink": false
+      }
+    },
+    {
+      "partCount": 0,
+      "ownershipJournal": {
+        "valid": true,
+        "file": "/tmp/atomic-publish-test10249633423998411599/private/access-migration/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": null,
+        "rawJson": "{\"entries\":[],\"version\":1}"
+      },
+      "scenario": "restart_recovery_phase2_recovered_success",
+      "ledgerEntries": [
+        {
+          "targetSize": 21,
+          "sha256": "8fe49c301f99d8b9e2d8b70dfabec44f4673a6153701e2120b29e4f5c1838c21",
+          "targetPath": "Download/知川助手/recover.txt",
+          "sourceMtime": 333,
+          "migrationStatus": "copied",
+          "targetMtime": 1798188324980,
+          "sourceSize": 21,
+          "sourcePath": "Download/DSH-Go/recover.txt",
+          "updatedAt": 1700000060000
+        }
+      ],
+      "extra": {
+        "journalRecordsAfter": 0,
+        "publishedMtime": 1798188324980,
+        "sameInode": true,
+        "reusedPartName": ".zichuan-migrate-2c1930bf-6576-4c80-a298-9964de737600.part"
+      },
+      "parts": [],
+      "source": {
+        "path": "/tmp/atomic-publish-test10249633423998411599/storage/Download/DSH-Go/recover.txt",
+        "size": 21,
+        "sha256": "8fe49c301f99d8b9e2d8b70dfabec44f4673a6153701e2120b29e4f5c1838c21",
+        "exists": true,
+        "mtime": 333,
+        "isSymlink": false,
+        "bytesBase64": "cmVjb3Zlci1wYXlsb2FkLWJ5dGVz"
+      },
+      "target": {
+        "path": "/tmp/atomic-publish-test10249633423998411599/storage/Download/知川助手/recover.txt",
+        "size": 21,
+        "sha256": "8fe49c301f99d8b9e2d8b70dfabec44f4673a6153701e2120b29e4f5c1838c21",
+        "exists": true,
+        "mtime": 1798188324980,
+        "isSymlink": false,
+        "bytesBase64": "cmVjb3Zlci1wYXlsb2FkLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": false,
+        "file": "/tmp/download-migration7267024894354898614/private/access-migration/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": "journal_record_path_prefix_invalid",
+        "rawJson": "{\"entries\":[{\"createdAt\":1,\"relativePath\":\"/Download/知川助手/abs.part\",\"id\":\"00000000-0000-4000-8000-00000000c001\",\"status\":\"ready\"}],\"version\":1}"
+      },
+      "scenario": "unsafe_journal_path_352317132",
+      "ledgerEntries": [],
+      "extra": {
+        "deletionsCount": 0,
+        "badPath": "/Download/知川助手/abs.part"
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration7267024894354898614/storage/Download/知川助手/.zichuan-migrate-validname.part",
+          "size": 15,
+          "sha256": "62b77d04f9f6892f30fd63cf19f812e012ab1baa6221a55f1a93253ab13c8b81",
+          "exists": true,
+          "mtime": 1,
+          "isSymlink": false,
+          "bytesBase64": "cmVhbC1wYXJ0LWJ5dGVz"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration7267024894354898614/storage/Download/DSH-Go/victim.part",
+        "size": 12,
+        "sha256": "56fca0eeb12e93f6703585a5eba408729dc6e3635d4126c40b94bd18bc733a4d",
+        "exists": true,
+        "mtime": 1,
+        "isSymlink": false,
+        "bytesBase64": "dmljdGltLWJ5dGVz"
+      },
+      "target": {
+        "path": "/tmp/download-migration7267024894354898614/storage/Download/DSH-Go/victim.part",
+        "size": 12,
+        "sha256": "56fca0eeb12e93f6703585a5eba408729dc6e3635d4126c40b94bd18bc733a4d",
+        "exists": true,
+        "mtime": 1,
+        "isSymlink": false,
+        "bytesBase64": "dmljdGltLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": false,
+        "file": "/tmp/download-migration5411999571997090504/private/access-migration/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": "journal_record_path_prefix_invalid",
+        "rawJson": "{\"entries\":[{\"createdAt\":1,\"relativePath\":\"Download/DSH-Go/victim.part\",\"id\":\"00000000-0000-4000-8000-00000000c001\",\"status\":\"ready\"}],\"version\":1}"
+      },
+      "scenario": "unsafe_journal_path_617570445",
+      "ledgerEntries": [],
+      "extra": {
+        "deletionsCount": 0,
+        "badPath": "Download/DSH-Go/victim.part"
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration5411999571997090504/storage/Download/知川助手/.zichuan-migrate-validname.part",
+          "size": 15,
+          "sha256": "62b77d04f9f6892f30fd63cf19f812e012ab1baa6221a55f1a93253ab13c8b81",
+          "exists": true,
+          "mtime": 1,
+          "isSymlink": false,
+          "bytesBase64": "cmVhbC1wYXJ0LWJ5dGVz"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration5411999571997090504/storage/Download/DSH-Go/victim.part",
+        "size": 12,
+        "sha256": "56fca0eeb12e93f6703585a5eba408729dc6e3635d4126c40b94bd18bc733a4d",
+        "exists": true,
+        "mtime": 1,
+        "isSymlink": false,
+        "bytesBase64": "dmljdGltLWJ5dGVz"
+      },
+      "target": {
+        "path": "/tmp/download-migration5411999571997090504/storage/Download/DSH-Go/victim.part",
+        "size": 12,
+        "sha256": "56fca0eeb12e93f6703585a5eba408729dc6e3635d4126c40b94bd18bc733a4d",
+        "exists": true,
+        "mtime": 1,
+        "isSymlink": false,
+        "bytesBase64": "dmljdGltLWJ5dGVz"
+      }
+    },
+    {
+      "partCount": 1,
+      "ownershipJournal": {
+        "valid": false,
+        "file": "/tmp/download-migration246247723054115162/private/access-migration/downloads.json.owned-parts.json",
+        "records": [],
+        "exists": true,
+        "error": "journal_record_path_segments_invalid",
+        "rawJson": "{\"entries\":[{\"createdAt\":1,\"relativePath\":\"Download/知川助手/../escape.part\",\"id\":\"00000000-0000-4000-8000-00000000c001\",\"status\":\"ready\"}],\"version\":1}"
+      },
+      "scenario": "unsafe_journal_path_834014431",
+      "ledgerEntries": [],
+      "extra": {
+        "deletionsCount": 0,
+        "badPath": "Download/知川助手/../escape.part"
+      },
+      "parts": [
+        {
+          "path": "/tmp/download-migration246247723054115162/storage/Download/知川助手/.zichuan-migrate-validname.part",
+          "size": 15,
+          "sha256": "62b77d04f9f6892f30fd63cf19f812e012ab1baa6221a55f1a93253ab13c8b81",
+          "exists": true,
+          "mtime": 1,
+          "isSymlink": false,
+          "bytesBase64": "cmVhbC1wYXJ0LWJ5dGVz"
+        }
+      ],
+      "source": {
+        "path": "/tmp/download-migration246247723054115162/storage/Download/DSH-Go/victim.part",
+        "size": 12,
+        "sha256": "56fca0eeb12e93f6703585a5eba408729dc6e3635d4126c40b94bd18bc733a4d",
+        "exists": true,
+        "mtime": 1,
+        "isSymlink": false,
+        "bytesBase64": "dmljdGltLWJ5dGVz"
+      },
+      "target": {
+        "path": "/tmp/download-migration246247723054115162/storage/Download/DSH-Go/victim.part",
+        "size": 12,
+        "sha256": "56fca0eeb12e93f6703585a5eba408729dc6e3635d4126c40b94bd18bc733a4d",
+        "exists": true,
+        "mtime": 1,
+        "isSymlink": false,
+        "bytesBase64": "dmljdGltLWJ5dGVz"
+      }
+    }
+  ]
+}

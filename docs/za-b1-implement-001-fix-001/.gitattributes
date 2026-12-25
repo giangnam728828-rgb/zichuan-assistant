@@ -1,0 +1,5 @@
+# Preserve verbatim diff archives and raw tool logs byte-for-byte without blank-at-eol noise.
+# Source files outside this evidence directory remain subject to default strict checks.
+*.patch whitespace=-blank-at-eol
+*.diff whitespace=-blank-at-eol
+logs/** whitespace=-blank-at-eol

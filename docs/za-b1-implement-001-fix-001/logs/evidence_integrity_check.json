@@ -1,0 +1,366 @@
+{
+  "checked_scenarios": 30,
+  "all_passed": true,
+  "failures": [],
+  "results": [
+    {
+      "scenario": "corrupt_journal_fail_closed",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "preexisting_foreign_part_untouched": true,
+        "no_target_created": true,
+        "journal_still_corrupt_untouched": true
+      }
+    },
+    {
+      "scenario": "eexist_1000_exhausted",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "eexist_non_retry_fsync_source",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "eexist_non_retry_native_bridge_call",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "eexist_non_retry_precheck_same_directory",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "eexist_non_retry_renameat2_noreplace_renamed_flag_true",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "eexist_non_retry_validate_target_name",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "eexist_post_publish_fsync_stage_renamed_true",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "target_bytes_sha_mtime_recorded": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_-1_BRIDGE_CALL_FAILURE_native_bridge_call",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_-1_BRIDGE_LOAD_FAILURE_native_bridge_load",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_116_ESTALE_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_133_UNKNOWN_133_unknown_native_stage",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_13_EACCES_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_14_EFAULT_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_18_EXDEV_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_1_EPERM_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_22_EINVAL_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_25_ENOTTY_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_38_ENOSYS_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_5_EIO_fsync_source",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "errno_matrix_95_EOPNOTSUPP_renameat2_noreplace",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "ledger_save_failure_after_publish",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "target_bytes_sha_mtime_recorded": true,
+        "published_target_sha_equals_source_sha": true,
+        "part_path_absent_after_rename": true,
+        "journal_record_cleared_after_success": true
+      }
+    },
+    {
+      "scenario": "native_load_failure",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "post_publish_directory_fsync_uncertain",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "target_bytes_sha_mtime_recorded": true,
+        "published_target_sha_equals_source_sha": true,
+        "part_path_absent_after_rename": true,
+        "journal_metadata_record_cleaned_after_reconcile": true
+      }
+    },
+    {
+      "scenario": "post_publish_directory_fsync_uncertain_at_failure",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "target_bytes_sha_mtime_recorded": true,
+        "published_target_sha_equals_source_sha": true,
+        "part_path_absent_after_rename": true,
+        "uncertain_journal_record_retained_at_failure": true
+      }
+    },
+    {
+      "scenario": "restart_recovery_phase1_failure_retains_part",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "part_retained": true,
+        "part_sha_equals_source_sha": true,
+        "journal_record_retained": true
+      }
+    },
+    {
+      "scenario": "restart_recovery_phase2_recovered_success",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "target_bytes_sha_mtime_recorded": true,
+        "published_target_sha_equals_source_sha": true,
+        "part_path_absent_after_rename": true,
+        "journal_record_cleared_after_success": true
+      }
+    },
+    {
+      "scenario": "unsafe_journal_path_352317132",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "preexisting_part_untouched": true,
+        "outside_target_untouched": true
+      }
+    },
+    {
+      "scenario": "unsafe_journal_path_617570445",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "preexisting_part_untouched": true,
+        "outside_target_untouched": true
+      }
+    },
+    {
+      "scenario": "unsafe_journal_path_834014431",
+      "passed": true,
+      "failed_checks": [],
+      "checks": {
+        "source_bytes_sha_mtime_recorded_and_self_consistent": true,
+        "ownership_journal_field_present": true,
+        "preexisting_part_untouched": true,
+        "outside_target_untouched": true
+      }
+    }
+  ]
+}

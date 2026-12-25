@@ -1,0 +1,16 @@
+{
+  "original_baseline_test_count": 10,
+  "previous_commit_test_count": 25,
+  "current_test_count": 29,
+  "removed_lines_vs_original_baseline": [],
+  "all_original_baseline_lines_preserved_verbatim": true,
+  "removed_test_names_vs_original_baseline": [],
+  "removed_test_names_vs_fix_base": [],
+  "new_test_names_added_in_fix001": [
+    "corruptMissingOrUnsafeOwnershipJournalFailsClosedAndDeletesNothing",
+    "eexistOutsideRenameStageOrRenamedTrueNeverRetries",
+    "journalReservationPersistedBeforePartCreationAndFailureBlocksPartCreation",
+    "restartRecoversRetainedPartByOwnershipJournalAndReusesSameInode"
+  ],
+  "all_tests_added_in_implement_001_still_present": true
+}

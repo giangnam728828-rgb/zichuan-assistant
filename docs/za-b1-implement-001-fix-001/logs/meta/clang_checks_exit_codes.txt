@@ -1,0 +1,2 @@
+clang_analyze_exit_code=0
+clang_tidy_exit_code=0
