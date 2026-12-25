@@ -68,7 +68,7 @@ jobs:
           checked = 0
           for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
               for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                  match = re.match(r"^\s*uses:\s+([^\s]+)$", line)
+                  match = re.match(r"^\s*(?:-\s*)?uses:\s+([^\s#]+)\s*$", line)
                   if not match:
                       continue
                   action_ref = match.group(1)
