@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from analyze_diff_gate import difference, parse_machine_output
+from tooling.analyze_diff_gate import difference, parse_machine_output
 
 
 class AnalyzeDiffGateTest(unittest.TestCase):
