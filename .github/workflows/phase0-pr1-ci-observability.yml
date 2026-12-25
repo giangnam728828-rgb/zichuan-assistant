@@ -1,0 +1,101 @@
+name: Phase 0 PR-1 CI observability
+
+on:
+  push:
+    branches:
+      - feat/pet-integration-prep
+      - ai/phase0-pr1-ci-observability
+  pull_request:
+    branches:
+      - feat/pet-integration-prep
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-pr1-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  observe:
+    name: Read-only PR and branch checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # For PRs test the submitted head commit directly; for pushes use the triggering SHA.
+          # This avoids depending on GitHub's synthetic PR merge ref during checkout.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Record exact run identity
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## Phase 0 PR-1 read-only CI"
+            echo
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Event | ${EVENT_NAME} |"
+            echo "| Ref | ${REF_NAME} |"
+            echo "| Workflow SHA | ${WORKFLOW_SHA} |"
+            echo "| PR head SHA | ${PR_HEAD_SHA:-not a pull_request event} |"
+            echo "| Run | ${RUN_URL} |"
+            echo "| Job | ${GITHUB_JOB} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate workflow YAML syntax
+        run: |
+          ruby --version
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path); puts "#{path}: YAML syntax OK" }' .github/workflows/*.yml
+
+      - name: Verify all workflow Action refs are full SHA pins
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+          failures = []
+          checked = 0
+          for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+              for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                  match = re.match(r"^\s*(?:-\s*)?uses:\s+([^\s#]+)\s*$", line)
+                  if not match:
+                      continue
+                  action_ref = match.group(1)
+                  if "@" not in action_ref:
+                      failures.append(f"{path}:{line_number}: local action refs are not expected in this PR: {action_ref}")
+                      continue
+                  revision = action_ref.rsplit("@", 1)[1]
+                  checked += 1
+                  if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                      failures.append(f"{path}:{line_number}: not a full 40-character SHA: {action_ref}")
+          if failures:
+              raise SystemExit("\n".join(failures))
+          print(f"Verified {checked} Action references are full 40-character SHAs.")
+          PY
+
+      - name: Check guide and generated skill sync
+        run: python3 app/tool/guide_sync.py --check
+
+      - name: Test release helper scripts
+        run: python3 -m unittest discover -s tooling -p 'test_release_assets.py'
+
+      - name: Test APK build helper contracts
+        run: python3 -m unittest discover -s tooling -p 'test_build_apk_runtime.py'
+
+      - name: Record final job conclusion
+        if: always()
+        env:
+          JOB_CONCLUSION: ${{ job.status }}
+        run: |
+          echo "| Job conclusion | ${JOB_CONCLUSION} |" >> "$GITHUB_STEP_SUMMARY"
