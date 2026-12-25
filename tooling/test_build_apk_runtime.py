@@ -6,6 +6,7 @@ No Flutter, Gradle, JVM, actual runtime archive or APK is built by these tests.
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,6 +21,18 @@ JNI = ("libproot.so", "libproot-loader.so", "libtalloc.so", "libandroid-shmem.so
 
 
 class BuildApkRuntimeTest(unittest.TestCase):
+    def test_app_info_fallback_matches_pubspec_version(self):
+        pubspec = (ROOT / "app/pubspec.yaml").read_text(encoding="utf-8")
+        app_info = (ROOT / "app/lib/state/app_info.dart").read_text(encoding="utf-8")
+        version_match = re.search(r"^version:\s*([^+\s]+\+\d+)\s*$", pubspec, re.M)
+        fallback_match = re.search(
+            r"String\.fromEnvironment\('DSH_APP_VERSION', defaultValue: '([^']+)'\)",
+            app_info,
+        )
+        self.assertIsNotNone(version_match, "pubspec.yaml must declare the app version")
+        self.assertIsNotNone(fallback_match, "AppInfo must retain a testable DSH_APP_VERSION fallback")
+        self.assertEqual(fallback_match.group(1), version_match.group(1))
+
     def test_release_artifacts_and_licensed_model_packs_are_gitignored(self):
         for path in (
             "app/assets/companion/whale-girl.zip",

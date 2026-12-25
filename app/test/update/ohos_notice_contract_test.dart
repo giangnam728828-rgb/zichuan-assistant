@@ -55,6 +55,17 @@ void main() {
 
   Map<String, dynamic> manifest({String? page = 'https://updates.example/ohos/releases/1.2.0'}) {
     final result = jsonDecode(fixture('update.json')) as Map<String, dynamic>;
+    // AppInfo's compiled fallback is 2.6.0+1. The OHOS contract must exercise
+    // a genuinely newer remote release when native version metadata is absent.
+    result['version'] = '2.7.0+2';
+    result['tag'] = 'v2.7.0';
+    result['page'] = 'https://updates.example/ohos/releases/2.7.0';
+    final assets = result['assets'] as Map<String, dynamic>;
+    for (final flavor in ['arm64', 'x64']) {
+      final asset = assets[flavor] as Map<String, dynamic>;
+      final suffix = flavor == 'arm64' ? '' : '-x64';
+      asset['name'] = 'dsh-go-2.7.0$suffix.apk';
+    }
     if (page == null) {
       result.remove('page');
     } else {
@@ -161,7 +172,7 @@ void main() {
   }
 
   test('OH bundle newer than feed removes stale cache without touching APK directory', () async {
-    device = {'versionName': '1.3.0', 'versionCode': 100};
+    device = {'versionName': '2.8.0', 'versionCode': 100};
     SharedPreferences.setMockInitialValues({'update_latest': jsonEncode(manifest())});
     final marker = File('${dir.path}/unrelated.apk');
     await marker.writeAsString('owned by neither this OH prompt nor its feed');
@@ -171,7 +182,7 @@ void main() {
     await control.ready;
     expect(c.read(appUpdateProvider).hasUpdate, isFalse);
     expect(await control.check(), UpdateCheckPhase.upToDate);
-    expect(c.read(appUpdateProvider).current.toString(), '1.3.0+100');
+    expect(c.read(appUpdateProvider).current.toString(), '2.8.0+100');
     expect(await marker.exists(), isTrue);
     expect(apkCalls, isEmpty);
   });
