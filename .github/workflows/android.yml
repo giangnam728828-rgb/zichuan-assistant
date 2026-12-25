@@ -2,8 +2,9 @@ name: Android CI
 
 # Tag 构建要创建 Release 并挂 APK：仓库默认 workflow 权限是 read，
 # 不显式声明的话 softprops/action-gh-release 会 403（Resource not accessible）。
+# Default to read-only. Only the existing signed build/release job receives write.
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -22,9 +23,14 @@ on:
 
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    # actions/checkout v7.0.1 (actions/checkout)
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
 
     - name: Check guide and generated skill sync
       run: python3 app/tool/guide_sync.py --check
@@ -38,9 +44,10 @@ jobs:
     - name: Free disk space
       # Runners have ~14GB; Flutter + NDK + 530MB runtime + APK need more.
       # Clear preinstalled toolchains we do not use (keep Android + JDK + Flutter).
-      uses: jlumbroso/free-disk-space@main
+      # lumbroso-commons/free-disk-space v2.0.0 (repository transferred from jlumbroso)
+      uses: lumbroso-commons/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
       with:
-        tool-cache: false
+        preinstalled-runtimes: false
         android: false
         dotnet: true
         haskell: true
@@ -56,13 +63,15 @@ jobs:
         swap-storage: false
 
     - name: Set up JDK 21
-      uses: actions/setup-java@v4
+      # actions/setup-java v6.3.0 (actions/setup-java)
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         java-version: '21'
         distribution: 'temurin'
 
     - name: Set up Flutter
-      uses: subosito/flutter-action@v2
+      # subosito/flutter-action v2.24.0 (subosito/flutter-action)
+      uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
       with:
         channel: stable
         flutter-version: '3.50.1'
@@ -315,9 +324,8 @@ jobs:
         ls -lh
 
     - name: Upload APK
-      uses: actions/upload-artifact@v4
-      # Artifact 配额满时不挡后面的发布步骤；APK 仍可从 Release 取。
-      continue-on-error: true
+      # actions/upload-artifact v7.0.2 (actions/upload-artifact)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         name: zichuan-assistant-arm64
         path: |
@@ -331,13 +339,15 @@ jobs:
     - name: Publish preview APK
       # 内部预览默认只上传 artifact；创建 prerelease 必须显式勾选 publish_preview。
       if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true
-      uses: softprops/action-gh-release@v2
+      # softprops/action-gh-release v3.1.1 (softprops/action-gh-release)
+      uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5
       with:
         # run_id 全局唯一：run_number 会撞已有 release（如重跑时 preview-40
         # 已存在，同名资产上传被拒，新包就丢了）。
         tag_name: preview-${{ github.run_id }}
         name: 预览包 #${{ github.run_id }}
         prerelease: true
+        overwrite_files: true
         files: |
           dist/zichuan-assistant-*.apk
           dist/zichuan-assistant-*.zip
@@ -347,12 +357,14 @@ jobs:
 
     - name: Create Release
       if: startsWith(github.ref, 'refs/tags/v')
-      uses: softprops/action-gh-release@v2
+      # softprops/action-gh-release v3.1.1 (softprops/action-gh-release)
+      uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5
       with:
         files: |
           dist/zichuan-assistant-*.apk
           dist/zichuan-assistant-*.zip
           dist/SHA256SUMS.txt
+        overwrite_files: true
         body: |
           ## 下载哪个文件
 
