@@ -36,7 +36,7 @@ void main() {
       expect(arm.sha256, '3a8498bcf7d895bac5c9f2f02829c9ec7064cd8bc7ef9f1792f28277d44839f2');
       expect(
         arm.url.toString(),
-        'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk',
+        'https://github.com/giangnam728828-rgb/zichuan-assistant/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk',
       );
       final x64 = release.apkFor(ApkFlavor.x64)!;
       expect(x64.name, 'dsh-go-1.2.0-x64.apk');
@@ -74,7 +74,7 @@ void main() {
       final arm = release.apkFor(ApkFlavor.arm64)!;
       expect(
         arm.url.toString(),
-        'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk',
+        'https://github.com/giangnam728828-rgb/zichuan-assistant/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk',
       );
       expect(arm.sha256, hasLength(64));
       expect(arm.size, 14);
