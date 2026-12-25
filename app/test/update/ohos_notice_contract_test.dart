@@ -55,6 +55,17 @@ void main() {
 
   Map<String, dynamic> manifest({String? page = 'https://updates.example/ohos/releases/1.2.0'}) {
     final result = jsonDecode(fixture('update.json')) as Map<String, dynamic>;
+    // AppInfo's compiled fallback is 2.6.0+1. The OHOS contract must exercise
+    // a genuinely newer remote release when native version metadata is absent.
+    result['version'] = '2.7.0+2';
+    result['tag'] = 'v2.7.0';
+    result['page'] = 'https://updates.example/ohos/releases/2.7.0';
+    final assets = result['assets'] as Map<String, dynamic>;
+    for (final flavor in ['arm64', 'x64']) {
+      final asset = assets[flavor] as Map<String, dynamic>;
+      final suffix = flavor == 'arm64' ? '' : '-x64';
+      asset['name'] = 'dsh-go-2.7.0$suffix.apk';
+    }
     if (page == null) {
       result.remove('page');
     } else {
