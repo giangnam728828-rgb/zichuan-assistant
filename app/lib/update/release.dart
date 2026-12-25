@@ -293,7 +293,11 @@ Uri? _resolveAssetUrl(Object? raw, String tag, String name, Uri? base) {
 /// for one flavor are rejected rather than overwriting each other by order.
 ReleaseInfo parseGithubRelease(Object? json) {
   if (json is! Map) throw const FormatException('release is not an object');
-  if (json['draft'] == true) throw const FormatException('draft release');
+  if (json.containsKey('draft')) {
+    final draft = json['draft'];
+    if (draft is! bool) throw FormatException('draft must be a boolean: $draft');
+    if (draft) throw const FormatException('draft release');
+  }
   final tag = json['tag_name'];
   if (tag is! String || !isSafeTagSegment(tag)) throw FormatException('unsafe or invalid tag: $tag');
   final version = AppVersion.tryParse(tag);

@@ -893,7 +893,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
     // Refuse an asset whose declared size exceeds the hard download ceiling
     // before any free-space multiplication (overflow-safe) or network fetch.
-    if (asset.size != null && (asset.size! < 0 || asset.size! > maxDownloadBytes)) {
+    if (asset.size != null && (asset.size! < 0 || asset.size! > maxApkDownloadBytes)) {
       return fail(UpdateProblem.unavailable);
     }
 

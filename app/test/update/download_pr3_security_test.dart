@@ -24,19 +24,23 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('dsh_pr3_download_'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  group('E: absolute 512 MiB download size limit', () {
-    test('hard limit constant is exactly 512 MiB and default downloader uses it', () {
-      expect(maxDownloadBytes, 512 * 1024 * 1024);
-      expect(ApkDownloader(http: FakeHttp(), directory: dir).maxBytes, maxDownloadBytes);
+  group('E: absolute APK (768 MiB) and Patch (512 MiB) download size limits', () {
+    test('hard limit constants are 768 MiB APK / 512 MiB Patch and defaults use them separately', () {
+      expect(maxApkDownloadBytes, 768 * 1024 * 1024);
+      expect(maxPatchDownloadBytes, 512 * 1024 * 1024);
+      expect(maxDownloadBytes, maxPatchDownloadBytes);
+      final d = ApkDownloader(http: FakeHttp(), directory: dir);
+      expect(d.maxBytes, maxApkDownloadBytes);
+      expect(d.maxPatchBytes, maxPatchDownloadBytes);
     });
 
-    test('declared APK metadata size above 512 MiB is refused before any HTTP request and cleans part', () async {
+    test('declared APK metadata size above 768 MiB is refused before any HTTP request and cleans part', () async {
       File('${dir.path}/a.apk.part').writeAsBytesSync([1, 2, 3]);
       final http = FakeHttp({'https://one/a.apk': fileRoute(_bytes)});
       final result = await ApkDownloader(
         http: http,
         directory: dir,
-      ).download(fileName: 'a.apk', sha256: _digest, expectedSize: maxDownloadBytes + 1, urls: [_u('one')]);
+      ).download(fileName: 'a.apk', sha256: _digest, expectedSize: maxApkDownloadBytes + 1, urls: [_u('one')]);
       expect(result, isA<DownloadFailed>());
       expect(http.requests, isEmpty, reason: 'refused before download');
       expect(File('${dir.path}/a.apk.part').existsSync(), isFalse);
@@ -46,7 +50,7 @@ void main() {
     test('declared patch size above 512 MiB is refused before any HTTP request in downloadPatched', () async {
       final http = FakeHttp();
       final result = await ApkDownloader(http: http, directory: dir).downloadPatched(
-        patch: ReleasePatch(from: _digest, name: 'p.bin', size: maxDownloadBytes + 1, sha256: _digest),
+        patch: ReleasePatch(from: _digest, name: 'p.bin', size: maxPatchDownloadBytes + 1, sha256: _digest),
         base: File('${dir.path}/base.apk')..writeAsBytesSync(_bytes),
         fileName: 'a.apk',
         sha256: _digest,
@@ -59,8 +63,11 @@ void main() {
 
     test('Content-Length alone above cap is refused before reading body (no body bytes required)', () async {
       final http = FakeHttp({
-        'https://one/a.apk': (_, _) =>
-            UpdateHttpResponse(status: 200, contentLength: maxDownloadBytes + 1, body: const Stream<List<int>>.empty()),
+        'https://one/a.apk': (_, _) => UpdateHttpResponse(
+          status: 200,
+          contentLength: maxApkDownloadBytes + 1,
+          body: const Stream<List<int>>.empty(),
+        ),
       });
       final result = await ApkDownloader(
         http: http,

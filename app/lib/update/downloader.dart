@@ -80,10 +80,25 @@ class CancelToken {
 
 enum _Step { complete, cancelled, interrupted, oversized, tooLarge, unreachable, rejected, storage }
 
-/// Hard absolute byte ceiling for any downloaded APK or patch file
-/// (`512 MiB = 512 * 1024 * 1024` bytes), enforced both on declared sizes and
-/// while streaming the body regardless of Content-Length.
-const maxDownloadBytes = 512 * 1024 * 1024;
+/// Hard absolute byte ceiling for APK downloads and delta-built target APKs
+/// (`768 MiB = 768 * 1024 * 1024` bytes, user-authorized in REVIEW-FIX-001),
+/// enforced on declared sizes, patch header target lengths and while streaming.
+const maxApkDownloadBytes = 768 * 1024 * 1024;
+
+/// Hard absolute byte ceiling for incremental Patch downloads
+/// (`512 MiB = 512 * 1024 * 1024` bytes), never raised with the APK ceiling.
+const maxPatchDownloadBytes = 512 * 1024 * 1024;
+
+/// Backwards-compatible alias for [maxPatchDownloadBytes] (512 MiB).
+const maxDownloadBytes = maxPatchDownloadBytes;
+
+/// Overflow-safe chunk budget check (pure comparisons/subtractions only).
+bool chunkFitsDownloadLimit(int received, int chunkLength, int limitBytes) =>
+    limitBytes > 0 &&
+    received >= 0 &&
+    chunkLength >= 0 &&
+    received <= limitBytes &&
+    chunkLength <= limitBytes - received;
 
 /// Downloads one file into [directory], resuming `<name>.part` with HTTP
 /// ranges, falling through the URLs in order, and only hands it over once
@@ -97,15 +112,23 @@ class ApkDownloader {
     this.connectTimeout = const Duration(seconds: 15),
     this.retriesPerUrl = 2,
     this.progressStep = 512 * 1024,
-    this.maxBytes = maxDownloadBytes,
+    this.maxBytes = maxApkDownloadBytes,
+    this.maxPatchBytes = maxPatchDownloadBytes,
   });
 
   final UpdateHttp http;
   final Directory directory;
   final Sha256Hasher hasher;
 
-  /// Absolute byte ceiling for this downloader (defaults to [maxDownloadBytes]).
+  /// Absolute byte ceiling for APK downloads and delta-built APKs (defaults to
+  /// [maxApkDownloadBytes], 768 MiB).
   final int maxBytes;
+
+  /// Absolute byte ceiling for incremental Patch downloads (defaults to
+  /// [maxPatchDownloadBytes], 512 MiB — never inherits [maxBytes]).
+  final int maxPatchBytes;
+
+  static int _patchSeq = 0;
 
   /// Serialises concurrent downloads of the same target path so two tasks
   /// never write or rename the same `.part` file concurrently.
@@ -121,6 +144,18 @@ class ApkDownloader {
   /// Bytes between progress callbacks.
   final int progressStep;
 
+  Future<T> _withPathLock<T>(String lockName, Future<T> Function() action) {
+    final key = '${directory.path}\u0000$lockName';
+    final completer = Completer<void>();
+    final gate = completer.future;
+    final previous = _pathLocks[key] ?? Future<void>.value();
+    _pathLocks[key] = gate;
+    return previous.then((_) => action()).whenComplete(() {
+      completer.complete();
+      if (identical(_pathLocks[key], gate)) _pathLocks.remove(key);
+    });
+  }
+
   Future<DownloadOutcome> download({
     required String fileName,
     required String sha256,
@@ -130,27 +165,19 @@ class ApkDownloader {
     void Function()? onVerifying,
     CancelToken? cancel,
   }) {
-    final key = '${directory.path}\u0000$fileName';
-    final completer = Completer<void>();
-    final gate = completer.future;
-    final previous = _pathLocks[key] ?? Future<void>.value();
-    _pathLocks[key] = gate;
-    return previous
-        .then(
-          (_) => _downloadLocked(
-            fileName: fileName,
-            sha256: sha256,
-            urls: urls,
-            expectedSize: expectedSize,
-            onProgress: onProgress,
-            onVerifying: onVerifying,
-            cancel: cancel,
-          ),
-        )
-        .whenComplete(() {
-          completer.complete();
-          if (identical(_pathLocks[key], gate)) _pathLocks.remove(key);
-        });
+    return _withPathLock(
+      fileName,
+      () => _downloadLocked(
+        fileName: fileName,
+        sha256: sha256,
+        urls: urls,
+        expectedSize: expectedSize,
+        limitBytes: maxBytes,
+        onProgress: onProgress,
+        onVerifying: onVerifying,
+        cancel: cancel,
+      ),
+    );
   }
 
   Future<DownloadOutcome> _downloadLocked({
@@ -158,12 +185,13 @@ class ApkDownloader {
     required String sha256,
     required List<DownloadUrl> urls,
     int? expectedSize,
+    required int limitBytes,
     void Function(DownloadProgress progress)? onProgress,
     void Function()? onVerifying,
     CancelToken? cancel,
   }) async {
     final expectedSha = normalizeSha256(sha256);
-    if (!isSafePlainFileName(fileName) || expectedSha == null || maxBytes <= 0) {
+    if (!isSafePlainFileName(fileName) || expectedSha == null || limitBytes <= 0) {
       return const DownloadFailed(DownloadFailure.checksum);
     }
     final File target;
@@ -172,7 +200,7 @@ class ApkDownloader {
       await directory.create(recursive: true);
       target = File('${directory.path}/$fileName');
       part = File('${target.path}.part');
-      if (expectedSize != null && (expectedSize < 0 || expectedSize > maxBytes)) {
+      if (expectedSize != null && (expectedSize < 0 || expectedSize > limitBytes)) {
         // Declared size exceeds the absolute cap (or is negative): refuse before
         // downloading and never leave a resumable part for it behind.
         await _deleteQuietly(part);
@@ -194,7 +222,7 @@ class ApkDownloader {
       var attempt = 0;
       while (true) {
         if (cancel?.isCancelled ?? false) return const DownloadCancelled();
-        final step = await _fetch(url, part, expectedSize, onProgress, cancel);
+        final step = await _fetch(url, part, expectedSize, limitBytes, onProgress, cancel);
         if (step == _Step.cancelled) return const DownloadCancelled();
         if (step == _Step.storage) return const DownloadFailed(DownloadFailure.storage);
         if (step == _Step.tooLarge) {
@@ -231,9 +259,10 @@ class ApkDownloader {
   }
 
   /// [fileName] built from [base] (the installed APK) and [patch], which is
-  /// downloaded from [urls] like any file (resume, fallbacks, its SHA-256).
-  /// The result lands where [download] would leave [fileName], only once it
-  /// is [expectedSize] bytes hashing to [sha256]; the patch is deleted after.
+  /// downloaded under its own [maxPatchBytes] ceiling and an independent lock,
+  /// then built, verified and renamed under the exact same target path lock as
+  /// [download] (ceiling [maxBytes], checked from the patch header before any
+  /// output byte is created). The patch temp file is deleted afterwards.
   /// Failed when anything goes wrong: the caller downloads the whole file.
   Future<DownloadOutcome> downloadPatched({
     required ReleasePatch patch,
@@ -246,53 +275,98 @@ class ApkDownloader {
     void Function()? onVerifying,
     CancelToken? cancel,
   }) async {
-    if (!isSafePlainFileName(fileName) || !isSafePlainFileName(patch.name) || patch.size < 0 || patch.size > maxBytes) {
+    final targetSha = normalizeSha256(sha256);
+    final patchLimit = maxPatchBytes;
+    final apkLimit = maxBytes;
+    if (!isSafePlainFileName(fileName) ||
+        !isSafePlainFileName(patch.name) ||
+        targetSha == null ||
+        patchLimit <= 0 ||
+        apkLimit <= 0) {
+      return const DownloadFailed(DownloadFailure.checksum);
+    }
+    // A patch and an APK (or two tasks) must never write the same public part
+    // name, even if a manifest gives the patch the APK's own asset name.
+    var stalePatchPartBase = patch.name;
+    while (stalePatchPartBase == fileName || stalePatchPartBase == '$fileName.part') {
+      stalePatchPartBase = '$stalePatchPartBase.patch';
+    }
+    if (patch.size < 0 || patch.size > patchLimit) {
+      await _deleteQuietly(File('${directory.path}/$stalePatchPartBase.part'));
       return const DownloadFailed(DownloadFailure.unavailable);
     }
-    if (expectedSize != null && (expectedSize < 0 || expectedSize > maxBytes)) {
+    if (expectedSize != null && (expectedSize < 0 || expectedSize > apkLimit)) {
+      await _deleteQuietly(File('${directory.path}/$fileName.part'));
       return const DownloadFailed(DownloadFailure.unavailable);
     }
-    // A patch and an APK (or two tasks) must never write the same file or .part,
-    // even if a manifest gives the patch the APK's own asset name.
-    var patchLocal = patch.name;
+    // Unique patch download path per invocation: a concurrent downloadPatched
+    // never shares (or cleans up) another task's patch file or patch lock.
+    final prefix = stalePatchPartBase.length > 170 ? stalePatchPartBase.substring(0, 170) : stalePatchPartBase;
+    var patchLocal = '$prefix.p${++_patchSeq}.patch';
     while (patchLocal == fileName || patchLocal == '$fileName.part') {
       patchLocal = '$patchLocal.patch';
     }
-    final got = await download(
-      fileName: patchLocal,
-      sha256: patch.sha256,
-      urls: urls,
-      expectedSize: patch.size,
-      onProgress: onProgress,
-      onVerifying: onVerifying,
-      cancel: cancel,
+
+    // Phase 1: fetch the patch under its own lock and 512 MiB default ceiling.
+    // The lock is fully released before Phase 2 acquires the target lock (no
+    // nested lock acquisition -> deadlock-free).
+    final privatePatchPart = File('${directory.path}/$patchLocal.part');
+    final got = await _withPathLock(
+      patchLocal,
+      () => _downloadLocked(
+        fileName: patchLocal,
+        sha256: patch.sha256,
+        urls: urls,
+        expectedSize: patch.size,
+        limitBytes: patchLimit,
+        onProgress: onProgress,
+        onVerifying: onVerifying,
+        cancel: cancel,
+      ),
     );
-    if (got is! DownloadDone) return got;
-    final target = File('${directory.path}/$fileName');
-    // Built in the full download's `.part`: a build cut short leaves the start
-    // of the APK, which that download resumes (and still checks).
-    final part = File('${target.path}.part');
+    if (got is! DownloadDone) {
+      // Unique per-invocation patch part can never be resumed by a later call.
+      await _deleteQuietly(privatePatchPart);
+      return got;
+    }
+
     try {
-      await applyDeltaPatch(
-        base: base,
-        patch: got.file,
-        out: part,
-        baseSha256: patch.from,
-        targetSha256: sha256,
-        targetSize: expectedSize,
-      );
-      if (cancel?.isCancelled ?? false) {
-        await _deleteQuietly(part);
-        return const DownloadCancelled();
-      }
-      await part.rename(target.path);
-      return DownloadDone(target, got.from);
-    } on Object {
-      await _deleteQuietly(part);
-      // Another base, a broken patch, or no room to build it.
-      return const DownloadFailed(DownloadFailure.checksum);
+      // Phase 2: entire target APK build, verification and rename under the
+      // same target path lock used by download(fileName: ...). Lock release is
+      // guaranteed by whenComplete on every success/failure/cancel path.
+      return await _withPathLock(fileName, () async {
+        final target = File('${directory.path}/$fileName');
+        final part = File('${target.path}.part');
+        try {
+          if (cancel?.isCancelled ?? false) return const DownloadCancelled();
+          await applyDeltaPatch(
+            base: base,
+            patch: got.file,
+            out: part,
+            baseSha256: patch.from,
+            targetSha256: targetSha,
+            targetSize: expectedSize,
+            maxTargetBytes: apkLimit,
+          );
+          if (await part.length() > apkLimit) {
+            throw const FormatException('built APK exceeds the size limit');
+          }
+          if (cancel?.isCancelled ?? false) {
+            await _deleteQuietly(part);
+            return const DownloadCancelled();
+          }
+          onVerifying?.call();
+          await part.rename(target.path);
+          return DownloadDone(target, got.from);
+        } on Object {
+          await _deleteQuietly(part);
+          // Another base, a broken patch, over-limit target, or no room.
+          return const DownloadFailed(DownloadFailure.checksum);
+        }
+      });
     } finally {
       await _deleteQuietly(got.file);
+      await _deleteQuietly(privatePatchPart);
     }
   }
 
@@ -300,6 +374,7 @@ class ApkDownloader {
     DownloadUrl url,
     File part,
     int? expectedSize,
+    int limitBytes,
     void Function(DownloadProgress progress)? onProgress,
     CancelToken? cancel,
   ) async {
@@ -360,13 +435,13 @@ class ApkDownloader {
             totalSize == null ||
             start != offset ||
             end < start ||
-            end - start >= maxBytes ||
+            end - start >= limitBytes ||
             totalSize <= end) {
           await response.discard();
           await _deleteQuietly(part);
           return _Step.interrupted;
         }
-        final span = end - start + 1; // safe: end - start < maxBytes
+        final span = end - start + 1; // safe: end - start < limitBytes
         if (response.contentLength != null && response.contentLength != span) {
           await response.discard();
           await _deleteQuietly(part);
@@ -379,7 +454,8 @@ class ApkDownloader {
       case 200:
         offset = 0;
         bodyLimit = expectedSize ?? response.contentLength;
-        if (response.contentLength != null && response.contentLength! > maxBytes) {
+        final cl = response.contentLength;
+        if (cl != null && cl > limitBytes) {
           await response.discard();
           await _deleteQuietly(part);
           return _Step.tooLarge;
@@ -428,7 +504,7 @@ class ApkDownloader {
             if (done.isCompleted) return;
             // Hard absolute cap first (overflow-safe subtraction), independent
             // of Content-Length and of declared metadata size.
-            if (received > maxBytes || chunk.length > maxBytes - received) {
+            if (!chunkFitsDownloadLimit(received, chunk.length, limitBytes)) {
               done.complete(_Step.tooLarge);
               return;
             }
