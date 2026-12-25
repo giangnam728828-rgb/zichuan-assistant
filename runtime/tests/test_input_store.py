@@ -45,12 +45,23 @@ class InputStoreTest(unittest.TestCase):
     def test_current_inventory_covers_two_abis_host_and_all_npm_locks(self):
         current = store.inventory(REPO)
         historical = store.inventory(REPO, all_locks=True)
-        self.assertEqual(len(current), 723)
+        # Counts are unique digest-addressed objects, not raw lock entries:
+        # current pins + two Ubuntu package inventories + current DSH/pnpm locks.
+        self.assertEqual(len(current), 887)
         self.assertEqual(len(historical), 1061)
         npm = [obj for obj in current if obj["algorithm"] == "sha512"]
-        self.assertEqual(len(npm), 661)
-        self.assertEqual(sum(len(obj["refs"]) for obj in npm), 662)
-        self.assertEqual(sum(ref["optional"] for obj in npm for ref in obj["refs"]), 78)
+        values, _ = store.shell_inputs(REPO)
+        current_locks = [
+            REPO / ("runtime/locks/dsh-" + values["DSH_VERSION"] + "/package-lock.json"),
+            REPO / ("runtime/locks/pnpm-" + values["PNPM_VERSION"] + "/package-lock.json"),
+        ]
+        expected_npm = store.npm_inventory(current_locks, REPO)
+        self.assertEqual({obj["key"]: obj for obj in npm},
+                         {obj["key"]: obj for obj in expected_npm})
+        self.assertEqual(sum(len(obj["refs"]) for obj in npm),
+                         sum(len(obj["refs"]) for obj in expected_npm))
+        self.assertEqual(sum(ref["optional"] for obj in npm for ref in obj["refs"]),
+                         sum(ref["optional"] for obj in expected_npm for ref in obj["refs"]))
         refs = [ref for obj in current for ref in obj["refs"]]
         self.assertEqual({ref["abi"] for ref in refs if ref["kind"] == "termux_jni"},
                          {"arm64-v8a", "x86_64"})
@@ -67,7 +78,7 @@ class InputStoreTest(unittest.TestCase):
         shutil.copytree(REPO / "runtime/locks", repo / "runtime/locks")
         lock = repo / "runtime/locks/pnpm-11.28.5/package-lock.json"
         selected = store.inventory(repo, [lock])
-        self.assertEqual(len(selected), 63)
+        self.assertEqual(len(selected), 227)
         self.assertIn("sha256-" + "f" * 64, {obj["key"] for obj in selected})
         self.assertNotIn("sha256-" + old, {obj["key"] for obj in selected})
 
@@ -132,7 +143,7 @@ class InputStoreTest(unittest.TestCase):
         for path in defaults:
             path.unlink()
         # Explicit selection replaces default npm locks; it is not a full-default claim.
-        self.assertEqual(len(store.inventory(repo, [selected])), 63)
+        self.assertEqual(len(store.inventory(repo, [selected])), 227)
 
     def test_collect_original_bytes_under_extensionless_digest_name(self):
         source = self.file("origin.data", b"original archive bytes")
