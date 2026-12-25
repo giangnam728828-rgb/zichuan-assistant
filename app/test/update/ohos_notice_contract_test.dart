@@ -172,7 +172,7 @@ void main() {
   }
 
   test('OH bundle newer than feed removes stale cache without touching APK directory', () async {
-    device = {'versionName': '1.3.0', 'versionCode': 100};
+    device = {'versionName': '2.8.0', 'versionCode': 100};
     SharedPreferences.setMockInitialValues({'update_latest': jsonEncode(manifest())});
     final marker = File('${dir.path}/unrelated.apk');
     await marker.writeAsString('owned by neither this OH prompt nor its feed');
@@ -182,7 +182,7 @@ void main() {
     await control.ready;
     expect(c.read(appUpdateProvider).hasUpdate, isFalse);
     expect(await control.check(), UpdateCheckPhase.upToDate);
-    expect(c.read(appUpdateProvider).current.toString(), '1.3.0+100');
+    expect(c.read(appUpdateProvider).current.toString(), '2.8.0+100');
     expect(await marker.exists(), isTrue);
     expect(apkCalls, isEmpty);
   });
