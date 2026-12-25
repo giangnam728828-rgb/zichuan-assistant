@@ -1,0 +1,125 @@
+name: Phase 0 PR-2 test baseline
+
+on:
+  push:
+    branches:
+      - ai/phase0-pr2-test-baseline
+      - feat/pet-integration-prep
+  pull_request:
+    branches:
+      - feat/pet-integration-prep
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-pr2-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-tests:
+    name: Update tests and version contract
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install deterministic fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra
+          font="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
+          test -s "$font"
+          echo "DSH_TEST_FONT_DIR=$(dirname "$font")" >> "$GITHUB_ENV"
+          flutter --version
+          java -version
+
+      - name: Resolve locked Flutter dependencies
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
+      - name: Run complete updater test suite
+        working-directory: app
+        run: |
+          set -o pipefail
+          flutter test --no-pub --reporter expanded test/update 2>&1 | tee ../phase0-pr2-update-tests.log
+
+      - name: Run updater parser contract separately
+        working-directory: app
+        run: |
+          set -o pipefail
+          flutter test --no-pub --reporter expanded test/update/release_test.dart 2>&1 | tee ../phase0-pr2-release-tests.log
+
+      - name: Run APK helper and AppInfo fallback contract tests
+        run: |
+          set -o pipefail
+          python3 -m unittest tooling.test_build_apk_runtime -v 2>&1 | tee phase0-pr2-app-info-tests.log
+
+      - name: Upload updater evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr2-update-tests-${{ github.run_id }}
+          path: |
+            phase0-pr2-update-tests.log
+            phase0-pr2-release-tests.log
+            phase0-pr2-app-info-tests.log
+          if-no-files-found: warn
+
+  runtime-python:
+    name: Runtime Python suite
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install runtime test prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd xz-utils curl
+          python3 --version
+          java -version
+          node --version
+          npm --version
+          zstd --version
+
+      - name: Run complete Runtime Python suite
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s runtime/tests -p 'test_*.py' -v 2>&1 | tee phase0-pr2-runtime-python.log
+
+      - name: Upload Runtime evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr2-runtime-python-${{ github.run_id }}
+          path: phase0-pr2-runtime-python.log
+          if-no-files-found: warn
