@@ -84,7 +84,8 @@ def prepare(destination: Path) -> dict:
         "member": MEMBER,
         "source_sha256": actual_source_sha,
         "bytes": len(content),
-        "destination": str(destination),\n        "redirect_host": redirect_host,
+        "destination": str(destination),
+        "redirect_host": redirect_host,
     }
 
 
