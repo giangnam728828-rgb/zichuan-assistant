@@ -1,0 +1,23 @@
+{
+  "baseline_test_count": 10,
+  "branch_test_count": 25,
+  "added_tests": [
+    "defaultMigrationWiringUsesRealNativePublisherViaJni",
+    "nativePublisherRealJniPublishAndEexistKeepsPartReusable",
+    "nativePublisherRejectsSymlinkDirInvalidBasenameAndSymlinkSource",
+    "nativePublisherPerComponentO_NOFOLLOWBlocksSymlinkParentDirectory",
+    "nativePublisherConcurrentDifferentPartsOnlyOneDirectWinnerBothContentsPreserved",
+    "nativeLibraryLoadFailureFailsClosedWithoutCrashOrFallback",
+    "atomicCollisionSequenceUsesKernelEexistAndRetriesSamePart",
+    "twoMigrationInstancesConcurrentSameNameLoserRetriesWithoutOverwrite",
+    "nonEexistErrnoMatrixFailsClosedOnceWithoutRetryAndKeepsSourceAndExistingTarget",
+    "eexistThenSuccessRetriesSamePartAndCopiesOnlyOnce",
+    "directoryFsyncFailureAfterRealRenameRetainsTargetAndSourceAndRecovers",
+    "ledgerSaveFailureAfterRealPublishKeepsTargetSourceAndListShowsLegacyUntilRecovered",
+    "stalePartCleanupKeepsForeignSymlinkAndFreshParts",
+    "alwaysEexistStopsAt1000AttemptsWithoutFallbackMove",
+    "publicPublishPathHasNoPlainMoveLinkReplaceOrExistsNamePrecheck"
+  ],
+  "removed_lines_in_test_file_diff": [],
+  "all_original_test_lines_preserved_unchanged": true
+}

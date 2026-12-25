@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "tests": 2619,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 8,
+    "failed_tests": [
+      "io.github.ccch1mneyyy.dsh_app.icons.LauncherManifestTest#thePhoneShowsTheAppAsDshGo",
+      "io.github.ccch1mneyyy.dsh_app.icons.PictureShortcutsTest#anEmptyNameIsTheApps",
+      "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anUnreadablePlaceholderOnTheWayToABindKeepsEveryStoredFile",
+      "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anyOtherUnreadableDirectoryStillStopsTheMigrationAndChangesNothing",
+      "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#permissionBitsAndModificationTimeCarryOverToEveryName"
+    ]
+  },
+  "branch": {
+    "tests": 2634,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 8,
+    "failed_tests": [
+      "io.github.ccch1mneyyy.dsh_app.icons.LauncherManifestTest#thePhoneShowsTheAppAsDshGo",
+      "io.github.ccch1mneyyy.dsh_app.icons.PictureShortcutsTest#anEmptyNameIsTheApps",
+      "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anUnreadablePlaceholderOnTheWayToABindKeepsEveryStoredFile",
+      "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anyOtherUnreadableDirectoryStillStopsTheMigrationAndChangesNothing",
+      "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#permissionBitsAndModificationTimeCarryOverToEveryName"
+    ]
+  },
+  "new_failures_on_branch_not_on_baseline": [],
+  "baseline_failures_resolved_on_branch": []
+}

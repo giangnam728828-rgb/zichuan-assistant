@@ -5,7 +5,8 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
-import java.nio.file.FileAlreadyExistsException
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
@@ -21,9 +22,11 @@ import java.util.UUID
  *
  * New writes go only to [NEW_SUBDIR]; the two legacy folders stay readable and
  * are never deleted or overwritten. Migration copies file by file with a
- * hidden temporary target, verifies size and SHA-256 before publishing, and
- * records a private ledger so output lists do not show a file twice. A killed
- * process leaves the source intact and the next batch resumes from the ledger.
+ * hidden temporary target, fsyncs and verifies size and SHA-256 before publishing
+ * into `Download/知川助手` via a single atomic renameat2(RENAME_NOREPLACE) call
+ * (fail-closed, never overwriting or falling back to a plain move), and records a
+ * private ledger so output lists do not show a file twice. A killed process leaves
+ * the source intact and the next batch resumes from the ledger.
  */
 internal object DownloadOutputs {
     const val NEW_SUBDIR = "知川助手"
@@ -36,6 +39,16 @@ internal object DownloadOutputs {
     const val MAX_DEPTH = 8
     const val DEFAULT_BATCH = 20
     const val PART_TTL_MS = 10 * 60 * 1000L
+    // Maximum atomic no-replace attempts per file before giving up (EEXIST retries only).
+    const val MAX_PUBLISH_ATTEMPTS = 1000
+    // Linux asm-generic errno values (identical on arm64 and x86_64).
+    const val ERRNO_EEXIST = 17
+    const val ERRNO_ENOSYS = 38
+    const val ERRNO_EINVAL = 22
+    const val ERRNO_EPERM = 1
+    const val ERRNO_EACCES = 13
+    const val ERRNO_EXDEV = 18
+    const val ERRNO_EOPNOTSUPP = 95
 }
 
 internal data class MigrationEntry(
@@ -146,6 +159,7 @@ internal class DownloadMigration(
     private val ledgerFile: File,
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val downloadsRoot: String = "Download",
+    private val publisher: AtomicNoReplacePublisher = NativeRenameNoReplacePublisher(),
 ) {
     private val downloads = File(root, downloadsRoot)
     private val newDir = File(downloads, DownloadOutputs.NEW_SUBDIR)
@@ -266,7 +280,7 @@ internal class DownloadMigration(
                 record("failed", null, "", "outside_downloads")
                 return MigrateOutcome.FAILED
             }
-            if (!targetDir.exists() && !targetDir.mkdirs()) {
+            if (!targetDir.mkdirs() && !isRealDir(targetDir)) {
                 record("failed", null, "", "mkdir_failed")
                 return MigrateOutcome.NO_PERMISSION
             }
@@ -285,37 +299,76 @@ internal class DownloadMigration(
                     return MigrateOutcome.SAME
                 }
             }
-            val finalName = uniqueName(targetDir, LegacyDownloads.boundedName(source.name, ""))
+            val baseCandidate = LegacyDownloads.boundedName(source.name, "")
+            if (!isStrictPublishBasename(baseCandidate)) {
+                record("failed", null, "", "invalid_target_basename")
+                return MigrateOutcome.FAILED
+            }
             val part = File(targetDir, "${DownloadOutputs.PART_PREFIX}${UUID.randomUUID()}${DownloadOutputs.PART_SUFFIX}")
             val sourceHash = sha256(source)
             var written = 0L
             try {
-                Files.newOutputStream(part.toPath(), CREATE_NEW, WRITE).use { output ->
+                // Write a fresh hidden .part and fsync the file before any size/SHA-256 check.
+                FileChannel.open(part.toPath(), CREATE_NEW, WRITE).use { channel ->
                     FileInputStream(source).use { input ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
                             val read = input.read(buffer)
                             if (read < 0) break
-                            output.write(buffer, 0, read)
+                            val bb = ByteBuffer.wrap(buffer, 0, read)
+                            while (bb.hasRemaining()) channel.write(bb)
                             written += read
                         }
-                        output.flush()
                     }
+                    channel.force(true)
                 }
                 if (written != sourceSize || sha256(part) != sourceHash) {
                     throw IOException("checksum_mismatch")
                 }
-                val published = try {
-                    Files.move(part.toPath(), finalName.toPath())
-                    finalName
-                } catch (_: FileAlreadyExistsException) {
-                    val retry = uniqueName(targetDir, LegacyDownloads.boundedName(source.name, ""))
-                    Files.move(part.toPath(), retry.toPath())
-                    retry
+
+                // Public target publishing only via atomic no-replace; candidate names are generated
+                // without exists() pre-checks and retried ONLY on kernel EEXIST, reusing this .part.
+                var lastResult: AtomicPublishResult? = null
+                for (attempt in 1..DownloadOutputs.MAX_PUBLISH_ATTEMPTS) {
+                    val candidate = candidateNameFor(source.name, attempt)
+                    val result = publisher.publish(part, targetDir, candidate, sourceSize, sourceHash)
+                    lastResult = result
+                    if (result.ok) {
+                        val published = File(targetDir, candidate)
+                        if (!isRealFile(published) || published.length() != sourceSize || sha256(published) != sourceHash) {
+                            record("failed", null, "", "published_verify_failed")
+                            return MigrateOutcome.FAILED
+                        }
+                        record("copied", published, sourceHash, null)
+                        return MigrateOutcome.COPIED
+                    }
+                    if (result.errno == DownloadOutputs.ERRNO_EEXIST) {
+                        // Atomic loser: .part remains untouched and reusable for the next candidate.
+                        if (!isRealFile(part)) {
+                            record("failed", null, "", "part_missing_after_eexist")
+                            return MigrateOutcome.FAILED
+                        }
+                        continue
+                    }
+                    // Every non-EEXIST result (unsupported, permission, EXDEV, bridge failure, unknown
+                    // errno, post-publish fsync failure) fails closed with no move/link fallback.
+                    val suffix = if (result.renamed) "_target_retained" else ""
+                    record("failed", null, "", "${atomicErrorKind(result)}:errno=${result.errno}(${result.errnoName})" +
+                        "@${result.stage}$suffix${detailSuffix(result.detail)}")
+                    return MigrateOutcome.FAILED
                 }
-                record("copied", published, sourceHash, null)
-                return MigrateOutcome.COPIED
+                val exhausted = lastResult
+                record(
+                    "failed",
+                    null,
+                    "",
+                    "too_many_atomic_collisions:${DownloadOutputs.MAX_PUBLISH_ATTEMPTS}" +
+                        (exhausted?.let { ":last_errno=${it.errno}(${it.errnoName})" } ?: ""),
+                )
+                return MigrateOutcome.FAILED
             } finally {
+                // Only removes this run's still-unpublished .part entry. After a successful or
+                // post-publish-uncertain rename the .part name is gone and published target is untouched.
                 part.delete()
             }
         } catch (error: SecurityException) {
@@ -359,17 +412,26 @@ internal class DownloadMigration(
         return isRealFile(target) && target.length() == entry.targetSize && target.lastModified() == entry.targetMtime
     }
 
-    private fun uniqueName(dir: File, name: String): File {
-        var n = 1
-        while (true) {
-            val suffix = if (n == 1) "" else " ($n)"
-            val candidate = LegacyDownloads.boundedName(name, suffix)
-            val file = File(dir, candidate)
-            if (!file.exists() && !Files.isSymbolicLink(file.toPath())) return file
-            if (n > 1000) throw IOException("too many collisions")
-            n++
-        }
+    /** Pure candidate name generator (no filesystem exists() check). */
+    private fun candidateNameFor(name: String, attempt: Int): String {
+        val suffix = if (attempt == 1) "" else " ($attempt)"
+        return LegacyDownloads.boundedName(name, suffix)
     }
+
+    private fun atomicErrorKind(result: AtomicPublishResult): String = when (result.errno) {
+        DownloadOutputs.ERRNO_ENOSYS, DownloadOutputs.ERRNO_EINVAL, DownloadOutputs.ERRNO_EOPNOTSUPP ->
+            "atomic_no_replace_unsupported"
+        DownloadOutputs.ERRNO_EPERM, DownloadOutputs.ERRNO_EACCES ->
+            "atomic_no_replace_permission_or_platform_denied"
+        DownloadOutputs.ERRNO_EXDEV ->
+            "atomic_no_replace_cross_mount"
+        NativeRenameNoReplacePublisher.BRIDGE_ERRNO ->
+            "atomic_no_replace_bridge_unavailable"
+        else -> "atomic_no_replace_failed"
+    }
+
+    private fun detailSuffix(detail: String): String =
+        if (detail.isEmpty()) "" else ":detail=${detail.replace('\n', ' ').take(160)}"
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")

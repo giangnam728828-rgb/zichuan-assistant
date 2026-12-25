@@ -1,0 +1,5 @@
+command: g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/jdk21/include -I/tmp/jdk21/include/linux atomic_no_replace.cpp tests/atomic_no_replace_host_test.cpp -pthread -o native_host_tests
+compiler: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build_exit_code=0
+NATIVE HOST TESTS: 20/20 passed
+test_exit_code=0

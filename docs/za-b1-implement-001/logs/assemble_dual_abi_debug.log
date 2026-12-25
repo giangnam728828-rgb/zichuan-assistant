@@ -1,0 +1,1063 @@
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle:compileKotlin UP-TO-DATE
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:pluginDescriptors UP-TO-DATE
+> Task :gradle:processResources UP-TO-DATE
+> Task :gradle:classes UP-TO-DATE
+> Task :gradle:jar UP-TO-DATE
+
+> Configure project :app
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Warning: Flutter support for your project's Gradle version (9.3.1) will soon be dropped. Please upgrade your Gradle version to a version of at least 9.5.0 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /tmp/za-b1-impl001/repo/app/android/gradle/wrapper/gradle-wrapper.properties. 
+For more information, see https://docs.gradle.org/current/userguide/gradle_wrapper.html.
+
+Warning: Flutter support for your project's Android Gradle Plugin version (Android Gradle Plugin version 9.1.1) will soon be dropped. Please upgrade your Android Gradle Plugin version to a version of at least Android Gradle Plugin version 9.3.1 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/tmp/za-b1-impl001/repo/app/android/settings.gradle), by a plugin with the id of com.android.application. 
+If you don't see a plugins block, your project was likely created with an older template version. In this case it is most likely defined in the top-level build.gradle file (/tmp/za-b1-impl001/repo/app/android/build.gradle) by the following line in the dependencies block of the buildscript: "classpath 'com.android.tools.build:gradle:<version>'".
+
+Warning: Flutter support for your project's Kotlin version (2.4.10) will soon be dropped. Please upgrade your Kotlin version to a version of at least 2.4.20 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/tmp/za-b1-impl001/repo/app/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+If you don't see a plugins block, your project was likely created with an older template version, in which case it is most likely defined in the top-level build.gradle file (/tmp/za-b1-impl001/repo/app/android/build.gradle) by the ext.kotlin_version property.
+
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':app' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :android_file_picker
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':android_file_picker' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :connectivity_plus
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':connectivity_plus' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :flutter_plugin_android_lifecycle
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':flutter_plugin_android_lifecycle' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :flutter_secure_storage
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':flutter_secure_storage' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :flutter_webrtc
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':flutter_webrtc' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :image_picker_android
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':image_picker_android' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :jni
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':jni' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :jni_flutter
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':jni_flutter' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :mobile_scanner
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':mobile_scanner' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :share_plus
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':share_plus' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :shared_preferences_android
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':shared_preferences_android' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :sherpa_onnx_android_arm64
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':sherpa_onnx_android_arm64' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :sherpa_onnx_android_armeabi
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':sherpa_onnx_android_armeabi' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :sherpa_onnx_android_x86
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':sherpa_onnx_android_x86' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :sherpa_onnx_android_x86_64
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':sherpa_onnx_android_x86_64' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :url_launcher_android
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':url_launcher_android' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Configure project :webview_flutter_android
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':webview_flutter_android' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): flutter_webrtc
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+
+> Task :app:Arm64DebugMinSdkCheck
+> Task :android_file_picker:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :android_file_picker:preBuild UP-TO-DATE
+> Task :android_file_picker:preDebugBuild UP-TO-DATE
+> Task :android_file_picker:generateDebugResources UP-TO-DATE
+> Task :android_file_picker:packageDebugResources UP-TO-DATE
+> Task :android_file_picker:processDebugNavigationResources UP-TO-DATE
+> Task :android_file_picker:parseDebugLocalResources UP-TO-DATE
+> Task :android_file_picker:generateDebugRFile UP-TO-DATE
+> Task :android_file_picker:compileDebugKotlin UP-TO-DATE
+> Task :android_file_picker:javaPreCompileDebug UP-TO-DATE
+> Task :android_file_picker:compileDebugJavaWithJavac NO-SOURCE
+> Task :android_file_picker:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:validateCompileSdkVersion
+> Task :app:preBuild
+> Task :app:preArm64DebugBuild
+> Task :app:generateArm64DebugResources UP-TO-DATE
+> Task :app:packageArm64DebugResources UP-TO-DATE
+> Task :connectivity_plus:preBuild UP-TO-DATE
+> Task :connectivity_plus:preDebugBuild UP-TO-DATE
+> Task :connectivity_plus:processDebugNavigationResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:preBuild UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:preDebugBuild UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:processDebugNavigationResources UP-TO-DATE
+> Task :flutter_secure_storage:preBuild UP-TO-DATE
+> Task :flutter_secure_storage:preDebugBuild UP-TO-DATE
+> Task :flutter_secure_storage:processDebugNavigationResources UP-TO-DATE
+> Task :flutter_webrtc:preBuild UP-TO-DATE
+> Task :flutter_webrtc:preDebugBuild UP-TO-DATE
+> Task :flutter_webrtc:processDebugNavigationResources UP-TO-DATE
+> Task :image_picker_android:preBuild UP-TO-DATE
+> Task :image_picker_android:preDebugBuild UP-TO-DATE
+> Task :image_picker_android:processDebugNavigationResources UP-TO-DATE
+> Task :jni:preBuild UP-TO-DATE
+> Task :jni:preDebugBuild UP-TO-DATE
+> Task :jni:processDebugNavigationResources UP-TO-DATE
+> Task :jni_flutter:preBuild UP-TO-DATE
+> Task :jni_flutter:preDebugBuild UP-TO-DATE
+> Task :jni_flutter:processDebugNavigationResources UP-TO-DATE
+> Task :mobile_scanner:preBuild UP-TO-DATE
+> Task :mobile_scanner:preDebugBuild UP-TO-DATE
+> Task :mobile_scanner:processDebugNavigationResources UP-TO-DATE
+> Task :share_plus:preBuild UP-TO-DATE
+> Task :share_plus:preDebugBuild UP-TO-DATE
+> Task :share_plus:processDebugNavigationResources UP-TO-DATE
+> Task :shared_preferences_android:preBuild UP-TO-DATE
+> Task :shared_preferences_android:preDebugBuild UP-TO-DATE
+> Task :shared_preferences_android:processDebugNavigationResources UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:preBuild UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:preDebugBuild UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:processDebugNavigationResources UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:preBuild UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:preDebugBuild UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:processDebugNavigationResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86:preBuild UP-TO-DATE
+> Task :sherpa_onnx_android_x86:preDebugBuild UP-TO-DATE
+> Task :sherpa_onnx_android_x86:processDebugNavigationResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:preBuild UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:preDebugBuild UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:processDebugNavigationResources UP-TO-DATE
+> Task :url_launcher_android:preBuild UP-TO-DATE
+> Task :url_launcher_android:preDebugBuild UP-TO-DATE
+> Task :url_launcher_android:processDebugNavigationResources UP-TO-DATE
+> Task :webview_flutter_android:preBuild UP-TO-DATE
+> Task :webview_flutter_android:preDebugBuild UP-TO-DATE
+> Task :webview_flutter_android:processDebugNavigationResources UP-TO-DATE
+> Task :app:processArm64DebugNavigationResources UP-TO-DATE
+> Task :app:parseArm64DebugLocalResources UP-TO-DATE
+> Task :app:generateArm64DebugRFile UP-TO-DATE
+> Task :connectivity_plus:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :connectivity_plus:generateDebugResources UP-TO-DATE
+> Task :connectivity_plus:packageDebugResources UP-TO-DATE
+> Task :connectivity_plus:parseDebugLocalResources UP-TO-DATE
+> Task :connectivity_plus:generateDebugRFile UP-TO-DATE
+> Task :connectivity_plus:compileDebugKotlin NO-SOURCE
+> Task :connectivity_plus:javaPreCompileDebug UP-TO-DATE
+> Task :connectivity_plus:compileDebugJavaWithJavac UP-TO-DATE
+> Task :connectivity_plus:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :flutter_plugin_android_lifecycle:generateDebugResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:packageDebugResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:parseDebugLocalResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:generateDebugRFile UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:compileDebugKotlin NO-SOURCE
+> Task :flutter_plugin_android_lifecycle:javaPreCompileDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:compileDebugJavaWithJavac UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :flutter_secure_storage:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :flutter_secure_storage:generateDebugBuildConfig UP-TO-DATE
+> Task :flutter_secure_storage:generateDebugResources UP-TO-DATE
+> Task :flutter_secure_storage:packageDebugResources UP-TO-DATE
+> Task :flutter_secure_storage:parseDebugLocalResources UP-TO-DATE
+> Task :flutter_secure_storage:generateDebugRFile UP-TO-DATE
+> Task :flutter_secure_storage:compileDebugKotlin NO-SOURCE
+> Task :flutter_secure_storage:javaPreCompileDebug UP-TO-DATE
+> Task :flutter_secure_storage:compileDebugJavaWithJavac UP-TO-DATE
+> Task :flutter_secure_storage:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :flutter_webrtc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :flutter_webrtc:generateDebugResources UP-TO-DATE
+> Task :flutter_webrtc:packageDebugResources UP-TO-DATE
+> Task :flutter_webrtc:parseDebugLocalResources UP-TO-DATE
+> Task :flutter_webrtc:generateDebugRFile UP-TO-DATE
+> Task :flutter_webrtc:compileDebugKotlin UP-TO-DATE
+> Task :flutter_webrtc:javaPreCompileDebug UP-TO-DATE
+> Task :flutter_webrtc:compileDebugJavaWithJavac UP-TO-DATE
+> Task :flutter_webrtc:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :image_picker_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :image_picker_android:generateDebugResources UP-TO-DATE
+> Task :image_picker_android:packageDebugResources UP-TO-DATE
+> Task :image_picker_android:parseDebugLocalResources UP-TO-DATE
+> Task :image_picker_android:generateDebugRFile UP-TO-DATE
+> Task :image_picker_android:compileDebugKotlin UP-TO-DATE
+> Task :image_picker_android:javaPreCompileDebug UP-TO-DATE
+> Task :image_picker_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :image_picker_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :jni:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :jni:generateDebugResources UP-TO-DATE
+> Task :jni:packageDebugResources UP-TO-DATE
+> Task :jni:parseDebugLocalResources UP-TO-DATE
+> Task :jni:generateDebugRFile UP-TO-DATE
+> Task :jni:compileDebugKotlin NO-SOURCE
+> Task :jni:javaPreCompileDebug UP-TO-DATE
+> Task :jni:compileDebugJavaWithJavac UP-TO-DATE
+> Task :jni:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :jni_flutter:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :jni_flutter:generateDebugResources UP-TO-DATE
+> Task :jni_flutter:packageDebugResources UP-TO-DATE
+> Task :jni_flutter:parseDebugLocalResources UP-TO-DATE
+> Task :jni_flutter:generateDebugRFile UP-TO-DATE
+> Task :jni_flutter:compileDebugKotlin NO-SOURCE
+> Task :jni_flutter:javaPreCompileDebug UP-TO-DATE
+> Task :jni_flutter:compileDebugJavaWithJavac UP-TO-DATE
+> Task :jni_flutter:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :mobile_scanner:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :mobile_scanner:generateDebugResources UP-TO-DATE
+> Task :mobile_scanner:packageDebugResources UP-TO-DATE
+> Task :mobile_scanner:parseDebugLocalResources UP-TO-DATE
+> Task :mobile_scanner:generateDebugRFile UP-TO-DATE
+> Task :mobile_scanner:compileDebugKotlin UP-TO-DATE
+> Task :mobile_scanner:javaPreCompileDebug UP-TO-DATE
+> Task :mobile_scanner:compileDebugJavaWithJavac NO-SOURCE
+> Task :mobile_scanner:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :share_plus:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :share_plus:generateDebugResources UP-TO-DATE
+> Task :share_plus:packageDebugResources UP-TO-DATE
+> Task :share_plus:parseDebugLocalResources UP-TO-DATE
+> Task :share_plus:generateDebugRFile UP-TO-DATE
+> Task :share_plus:compileDebugKotlin UP-TO-DATE
+> Task :share_plus:javaPreCompileDebug UP-TO-DATE
+> Task :share_plus:compileDebugJavaWithJavac NO-SOURCE
+> Task :share_plus:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :shared_preferences_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared_preferences_android:generateDebugResources UP-TO-DATE
+> Task :shared_preferences_android:packageDebugResources UP-TO-DATE
+> Task :shared_preferences_android:parseDebugLocalResources UP-TO-DATE
+> Task :shared_preferences_android:generateDebugRFile UP-TO-DATE
+> Task :shared_preferences_android:compileDebugKotlin UP-TO-DATE
+> Task :shared_preferences_android:javaPreCompileDebug UP-TO-DATE
+> Task :shared_preferences_android:compileDebugJavaWithJavac NO-SOURCE
+> Task :shared_preferences_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sherpa_onnx_android_arm64:generateDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:packageDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:parseDebugLocalResources UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:generateDebugRFile UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:compileDebugKotlin NO-SOURCE
+> Task :sherpa_onnx_android_arm64:javaPreCompileDebug UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:compileDebugJavaWithJavac NO-SOURCE
+> Task :sherpa_onnx_android_arm64:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sherpa_onnx_android_armeabi:generateDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:packageDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:parseDebugLocalResources UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:generateDebugRFile UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:compileDebugKotlin NO-SOURCE
+> Task :sherpa_onnx_android_armeabi:javaPreCompileDebug UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:compileDebugJavaWithJavac NO-SOURCE
+> Task :sherpa_onnx_android_armeabi:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sherpa_onnx_android_x86:generateDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86:packageDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86:parseDebugLocalResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86:generateDebugRFile UP-TO-DATE
+> Task :sherpa_onnx_android_x86:compileDebugKotlin NO-SOURCE
+> Task :sherpa_onnx_android_x86:javaPreCompileDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86:compileDebugJavaWithJavac NO-SOURCE
+> Task :sherpa_onnx_android_x86:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sherpa_onnx_android_x86_64:generateDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:packageDebugResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:parseDebugLocalResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:generateDebugRFile UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:compileDebugKotlin NO-SOURCE
+> Task :sherpa_onnx_android_x86_64:javaPreCompileDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:compileDebugJavaWithJavac NO-SOURCE
+> Task :sherpa_onnx_android_x86_64:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :url_launcher_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :url_launcher_android:generateDebugBuildConfig UP-TO-DATE
+> Task :url_launcher_android:generateDebugResources UP-TO-DATE
+> Task :url_launcher_android:packageDebugResources UP-TO-DATE
+> Task :url_launcher_android:parseDebugLocalResources UP-TO-DATE
+> Task :url_launcher_android:generateDebugRFile UP-TO-DATE
+> Task :url_launcher_android:compileDebugKotlin UP-TO-DATE
+> Task :url_launcher_android:javaPreCompileDebug UP-TO-DATE
+> Task :url_launcher_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :url_launcher_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :webview_flutter_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :webview_flutter_android:generateDebugResources UP-TO-DATE
+> Task :webview_flutter_android:packageDebugResources UP-TO-DATE
+> Task :webview_flutter_android:parseDebugLocalResources UP-TO-DATE
+> Task :webview_flutter_android:generateDebugRFile UP-TO-DATE
+> Task :webview_flutter_android:compileDebugKotlin UP-TO-DATE
+> Task :webview_flutter_android:javaPreCompileDebug UP-TO-DATE
+> Task :webview_flutter_android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :webview_flutter_android:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:compileArm64DebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileArm64Debug UP-TO-DATE
+> Task :app:compileArm64DebugJavaWithJavac UP-TO-DATE
+
+> Task :app:compileFlutterBuildArm64Debug
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+
+┌─ Shader Warning ─────────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/tmp/za-b1-impl001/repo/app/shaders/fx/distortion_wave_lens.frag": Fragment shader    │
+│ uses texture samplers alongside multiple 'return' statements in `main()`. This has the potential │
+│ to cause compilation errors during shader compilation on Windows.                                │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See     │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ Shader Warning ─────────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/tmp/za-b1-impl001/repo/app/shaders/fx/voice_ring_refract.frag": Fragment shader uses │
+│ texture samplers alongside multiple 'return' statements in `main()`. This has the potential to   │
+│ cause compilation errors during shader compilation on Windows.                                   │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See     │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+> Task :android_file_picker:generateDebugAssets UP-TO-DATE
+> Task :android_file_picker:mergeDebugAssets
+> Task :app:generateArm64DebugAssets UP-TO-DATE
+> Task :connectivity_plus:generateDebugAssets UP-TO-DATE
+> Task :connectivity_plus:mergeDebugAssets
+> Task :flutter_plugin_android_lifecycle:generateDebugAssets UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:mergeDebugAssets
+> Task :flutter_secure_storage:generateDebugAssets UP-TO-DATE
+> Task :flutter_secure_storage:mergeDebugAssets
+> Task :flutter_webrtc:generateDebugAssets UP-TO-DATE
+> Task :flutter_webrtc:mergeDebugAssets
+> Task :image_picker_android:generateDebugAssets UP-TO-DATE
+> Task :image_picker_android:mergeDebugAssets
+> Task :jni:generateDebugAssets UP-TO-DATE
+> Task :jni:mergeDebugAssets
+> Task :jni_flutter:generateDebugAssets UP-TO-DATE
+> Task :jni_flutter:mergeDebugAssets
+> Task :mobile_scanner:generateDebugAssets UP-TO-DATE
+> Task :mobile_scanner:mergeDebugAssets
+> Task :share_plus:generateDebugAssets UP-TO-DATE
+> Task :share_plus:mergeDebugAssets
+> Task :shared_preferences_android:generateDebugAssets UP-TO-DATE
+> Task :shared_preferences_android:mergeDebugAssets
+> Task :sherpa_onnx_android_arm64:generateDebugAssets UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:mergeDebugAssets
+> Task :sherpa_onnx_android_armeabi:generateDebugAssets UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:mergeDebugAssets
+> Task :sherpa_onnx_android_x86:generateDebugAssets UP-TO-DATE
+> Task :sherpa_onnx_android_x86:mergeDebugAssets
+> Task :sherpa_onnx_android_x86_64:generateDebugAssets UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:mergeDebugAssets
+> Task :url_launcher_android:generateDebugAssets UP-TO-DATE
+> Task :url_launcher_android:mergeDebugAssets
+> Task :webview_flutter_android:generateDebugAssets UP-TO-DATE
+> Task :webview_flutter_android:mergeDebugAssets
+> Task :app:mergeArm64DebugAssets
+> Task :app:copyFlutterAssetsArm64Debug
+> Task :android_file_picker:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectivity_plus:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :image_picker_android:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app:compressArm64DebugAssets
+> Task :flutter_secure_storage:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :flutter_webrtc:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :jni_flutter:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :shared_preferences_android:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :jni:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :mobile_scanner:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :share_plus:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :url_launcher_android:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :webview_flutter_android:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app:desugarArm64DebugFileDependencies
+> Task :android_file_picker:mapDebugSourceSetPaths UP-TO-DATE
+> Task :android_file_picker:compileDebugLibraryResources UP-TO-DATE
+> Task :android_file_picker:writeDebugAarMetadata UP-TO-DATE
+> Task :connectivity_plus:writeDebugAarMetadata UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:writeDebugAarMetadata UP-TO-DATE
+> Task :flutter_secure_storage:writeDebugAarMetadata UP-TO-DATE
+> Task :flutter_webrtc:writeDebugAarMetadata UP-TO-DATE
+> Task :image_picker_android:writeDebugAarMetadata UP-TO-DATE
+> Task :jni:writeDebugAarMetadata UP-TO-DATE
+> Task :jni_flutter:writeDebugAarMetadata UP-TO-DATE
+> Task :mobile_scanner:writeDebugAarMetadata UP-TO-DATE
+> Task :share_plus:writeDebugAarMetadata UP-TO-DATE
+> Task :shared_preferences_android:writeDebugAarMetadata UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:writeDebugAarMetadata UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:writeDebugAarMetadata UP-TO-DATE
+> Task :sherpa_onnx_android_x86:writeDebugAarMetadata UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:writeDebugAarMetadata UP-TO-DATE
+> Task :url_launcher_android:writeDebugAarMetadata UP-TO-DATE
+> Task :webview_flutter_android:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkArm64DebugAarMetadata UP-TO-DATE
+> Task :app:mapArm64DebugSourceSetPaths UP-TO-DATE
+> Task :app:compileArm64DebugNavigationResources UP-TO-DATE
+> Task :app:mergeArm64DebugResources UP-TO-DATE
+> Task :app:createArm64DebugCompatibleScreenManifests
+> Task :android_file_picker:extractDeepLinksDebug UP-TO-DATE
+> Task :android_file_picker:processDebugManifest UP-TO-DATE
+> Task :app:extractDeepLinksArm64Debug UP-TO-DATE
+> Task :connectivity_plus:extractDeepLinksDebug UP-TO-DATE
+> Task :connectivity_plus:processDebugManifest UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:extractDeepLinksDebug UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:processDebugManifest UP-TO-DATE
+> Task :flutter_secure_storage:extractDeepLinksDebug UP-TO-DATE
+> Task :flutter_secure_storage:processDebugManifest UP-TO-DATE
+> Task :flutter_webrtc:extractDeepLinksDebug UP-TO-DATE
+> Task :flutter_webrtc:processDebugManifest UP-TO-DATE
+> Task :image_picker_android:extractDeepLinksDebug UP-TO-DATE
+> Task :image_picker_android:processDebugManifest UP-TO-DATE
+> Task :jni:extractDeepLinksDebug UP-TO-DATE
+> Task :jni:processDebugManifest UP-TO-DATE
+> Task :jni_flutter:extractDeepLinksDebug UP-TO-DATE
+> Task :jni_flutter:processDebugManifest UP-TO-DATE
+> Task :mobile_scanner:extractDeepLinksDebug UP-TO-DATE
+> Task :mobile_scanner:processDebugManifest UP-TO-DATE
+> Task :share_plus:extractDeepLinksDebug UP-TO-DATE
+> Task :share_plus:processDebugManifest UP-TO-DATE
+> Task :shared_preferences_android:extractDeepLinksDebug UP-TO-DATE
+> Task :shared_preferences_android:processDebugManifest UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:extractDeepLinksDebug UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:processDebugManifest UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:extractDeepLinksDebug UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:processDebugManifest UP-TO-DATE
+> Task :sherpa_onnx_android_x86:extractDeepLinksDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86:processDebugManifest UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:extractDeepLinksDebug UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:processDebugManifest UP-TO-DATE
+> Task :url_launcher_android:extractDeepLinksDebug UP-TO-DATE
+> Task :url_launcher_android:processDebugManifest UP-TO-DATE
+> Task :webview_flutter_android:extractDeepLinksDebug UP-TO-DATE
+> Task :webview_flutter_android:processDebugManifest UP-TO-DATE
+
+> Task :app:processArm64DebugMainManifest
+/tmp/za-b1-impl001/repo/app/android/app/src/main/AndroidManifest.xml:59:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+/tmp/za-b1-impl001/repo/app/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.READ_PHONE_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+
+> Task :app:outputArm64DebugAppLinkSettings
+> Task :app:processArm64DebugManifest
+> Task :connectivity_plus:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectivity_plus:compileDebugLibraryResources UP-TO-DATE
+> Task :flutter_plugin_android_lifecycle:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:processArm64DebugManifestForPackage
+> Task :flutter_plugin_android_lifecycle:compileDebugLibraryResources UP-TO-DATE
+> Task :flutter_secure_storage:mapDebugSourceSetPaths UP-TO-DATE
+> Task :flutter_secure_storage:compileDebugLibraryResources UP-TO-DATE
+> Task :flutter_webrtc:mapDebugSourceSetPaths UP-TO-DATE
+> Task :flutter_webrtc:compileDebugLibraryResources UP-TO-DATE
+> Task :image_picker_android:mapDebugSourceSetPaths UP-TO-DATE
+> Task :image_picker_android:compileDebugLibraryResources UP-TO-DATE
+> Task :jni:mapDebugSourceSetPaths UP-TO-DATE
+> Task :jni:compileDebugLibraryResources UP-TO-DATE
+> Task :jni_flutter:mapDebugSourceSetPaths UP-TO-DATE
+> Task :jni_flutter:compileDebugLibraryResources UP-TO-DATE
+> Task :mobile_scanner:mapDebugSourceSetPaths UP-TO-DATE
+> Task :mobile_scanner:compileDebugLibraryResources UP-TO-DATE
+> Task :share_plus:mapDebugSourceSetPaths UP-TO-DATE
+> Task :share_plus:compileDebugLibraryResources UP-TO-DATE
+> Task :shared_preferences_android:mapDebugSourceSetPaths UP-TO-DATE
+> Task :shared_preferences_android:compileDebugLibraryResources UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:mapDebugSourceSetPaths UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:compileDebugLibraryResources UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:mapDebugSourceSetPaths UP-TO-DATE
+> Task :sherpa_onnx_android_armeabi:compileDebugLibraryResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86:mapDebugSourceSetPaths UP-TO-DATE
+> Task :sherpa_onnx_android_x86:compileDebugLibraryResources UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:mapDebugSourceSetPaths UP-TO-DATE
+> Task :sherpa_onnx_android_x86_64:compileDebugLibraryResources UP-TO-DATE
+> Task :url_launcher_android:mapDebugSourceSetPaths UP-TO-DATE
+> Task :url_launcher_android:compileDebugLibraryResources UP-TO-DATE
+> Task :webview_flutter_android:mapDebugSourceSetPaths UP-TO-DATE
+> Task :webview_flutter_android:compileDebugLibraryResources UP-TO-DATE
+> Task :android_file_picker:processDebugJavaRes UP-TO-DATE
+> Task :app:processArm64DebugJavaRes UP-TO-DATE
+> Task :connectivity_plus:processDebugJavaRes NO-SOURCE
+> Task :flutter_plugin_android_lifecycle:processDebugJavaRes NO-SOURCE
+> Task :flutter_secure_storage:processDebugJavaRes NO-SOURCE
+> Task :flutter_webrtc:processDebugJavaRes UP-TO-DATE
+> Task :image_picker_android:processDebugJavaRes UP-TO-DATE
+> Task :jni:processDebugJavaRes NO-SOURCE
+> Task :jni_flutter:processDebugJavaRes NO-SOURCE
+> Task :mobile_scanner:processDebugJavaRes UP-TO-DATE
+> Task :share_plus:processDebugJavaRes UP-TO-DATE
+> Task :shared_preferences_android:processDebugJavaRes UP-TO-DATE
+> Task :sherpa_onnx_android_arm64:processDebugJavaRes NO-SOURCE
+> Task :sherpa_onnx_android_armeabi:processDebugJavaRes NO-SOURCE
+> Task :sherpa_onnx_android_x86:processDebugJavaRes NO-SOURCE
+> Task :sherpa_onnx_android_x86_64:processDebugJavaRes NO-SOURCE
+> Task :url_launcher_android:processDebugJavaRes UP-TO-DATE
+> Task :webview_flutter_android:processDebugJavaRes UP-TO-DATE
+> Task :app:checkArm64DebugDuplicateClasses
+> Task :connectivity_plus:bundleLibRuntimeToDirDebug
+> Task :app:processArm64DebugResources
+> Task :android_file_picker:bundleLibRuntimeToDirDebug
+> Task :app:mergeArm64DebugJavaResource
+> Task :app:mergeExtDexArm64Debug
+> Task :app:dexBuilderArm64Debug
+> Task :flutter_plugin_android_lifecycle:bundleLibRuntimeToDirDebug
+> Task :app:mergeArm64DebugGlobalSynthetics
+> Task :jni_flutter:bundleLibRuntimeToDirDebug
+> Task :image_picker_android:bundleLibRuntimeToDirDebug
+> Task :flutter_secure_storage:bundleLibRuntimeToDirDebug
+> Task :shared_preferences_android:bundleLibRuntimeToDirDebug
+> Task :jni:bundleLibRuntimeToDirDebug
+> Task :flutter_webrtc:bundleLibRuntimeToDirDebug
+> Task :mobile_scanner:bundleLibRuntimeToDirDebug
+> Task :share_plus:bundleLibRuntimeToDirDebug
+> Task :sherpa_onnx_android_arm64:bundleLibRuntimeToDirDebug
+> Task :sherpa_onnx_android_armeabi:bundleLibRuntimeToDirDebug
+> Task :sherpa_onnx_android_x86:bundleLibRuntimeToDirDebug
+> Task :sherpa_onnx_android_x86_64:bundleLibRuntimeToDirDebug
+> Task :android_file_picker:mergeDebugJniLibFolders
+> Task :android_file_picker:mergeDebugNativeLibs NO-SOURCE
+> Task :webview_flutter_android:bundleLibRuntimeToDirDebug
+> Task :url_launcher_android:bundleLibRuntimeToDirDebug
+> Task :android_file_picker:copyDebugJniLibsProjectOnly
+> Task :app:mergeProjectDexArm64Debug
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:mergeLibDexArm64Debug
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:copyJniLibsflutterBuildArm64Debug
+> Task :app:mergeArm64DebugJniLibFolders
+> Task :connectivity_plus:mergeDebugJniLibFolders
+> Task :connectivity_plus:mergeDebugNativeLibs NO-SOURCE
+> Task :connectivity_plus:copyDebugJniLibsProjectOnly
+> Task :flutter_plugin_android_lifecycle:mergeDebugJniLibFolders
+> Task :flutter_plugin_android_lifecycle:mergeDebugNativeLibs NO-SOURCE
+> Task :flutter_plugin_android_lifecycle:copyDebugJniLibsProjectOnly
+> Task :flutter_secure_storage:mergeDebugJniLibFolders
+> Task :flutter_secure_storage:mergeDebugNativeLibs NO-SOURCE
+> Task :flutter_secure_storage:copyDebugJniLibsProjectOnly
+> Task :flutter_webrtc:mergeDebugJniLibFolders
+> Task :flutter_webrtc:mergeDebugNativeLibs NO-SOURCE
+> Task :flutter_webrtc:copyDebugJniLibsProjectOnly
+> Task :image_picker_android:mergeDebugJniLibFolders
+> Task :image_picker_android:mergeDebugNativeLibs NO-SOURCE
+> Task :jni:preProfileBuild UP-TO-DATE
+> Task :image_picker_android:copyDebugJniLibsProjectOnly
+> Task :jni:configureCMakeDebug[arm64-v8a]
+> Task :jni:buildCMakeDebug[arm64-v8a]
+> Task :jni:configureCMakeDebug[armeabi-v7a]
+> Task :jni:buildCMakeDebug[armeabi-v7a]
+> Task :jni:configureCMakeDebug[x86]
+> Task :jni:buildCMakeDebug[x86]
+> Task :jni:configureCMakeDebug[x86_64]
+> Task :jni:buildCMakeDebug[x86_64]
+> Task :jni:mergeDebugJniLibFolders
+> Task :jni_flutter:mergeDebugJniLibFolders
+> Task :jni_flutter:mergeDebugNativeLibs NO-SOURCE
+> Task :jni_flutter:copyDebugJniLibsProjectOnly
+> Task :mobile_scanner:mergeDebugJniLibFolders
+> Task :mobile_scanner:mergeDebugNativeLibs NO-SOURCE
+> Task :jni:mergeDebugNativeLibs
+> Task :mobile_scanner:copyDebugJniLibsProjectOnly
+> Task :jni:copyDebugJniLibsProjectOnly
+> Task :share_plus:mergeDebugJniLibFolders
+> Task :share_plus:mergeDebugNativeLibs NO-SOURCE
+> Task :share_plus:copyDebugJniLibsProjectOnly
+> Task :shared_preferences_android:mergeDebugJniLibFolders
+> Task :shared_preferences_android:mergeDebugNativeLibs NO-SOURCE
+> Task :shared_preferences_android:copyDebugJniLibsProjectOnly
+> Task :sherpa_onnx_android_arm64:mergeDebugJniLibFolders
+> Task :sherpa_onnx_android_arm64:mergeDebugNativeLibs
+> Task :sherpa_onnx_android_armeabi:mergeDebugJniLibFolders
+> Task :sherpa_onnx_android_arm64:copyDebugJniLibsProjectOnly
+> Task :sherpa_onnx_android_armeabi:mergeDebugNativeLibs
+> Task :sherpa_onnx_android_x86:mergeDebugJniLibFolders
+> Task :sherpa_onnx_android_armeabi:copyDebugJniLibsProjectOnly
+> Task :sherpa_onnx_android_x86:mergeDebugNativeLibs
+> Task :sherpa_onnx_android_x86_64:mergeDebugJniLibFolders
+> Task :url_launcher_android:mergeDebugJniLibFolders
+> Task :url_launcher_android:mergeDebugNativeLibs NO-SOURCE
+> Task :url_launcher_android:copyDebugJniLibsProjectOnly
+> Task :webview_flutter_android:mergeDebugJniLibFolders
+> Task :webview_flutter_android:mergeDebugNativeLibs NO-SOURCE
+> Task :webview_flutter_android:copyDebugJniLibsProjectOnly
+> Task :sherpa_onnx_android_x86:copyDebugJniLibsProjectOnly
+> Task :sherpa_onnx_android_x86_64:mergeDebugNativeLibs
+> Task :app:validateSigningArm64Debug
+> Task :app:writeArm64DebugAppMetadata
+> Task :sherpa_onnx_android_x86_64:copyDebugJniLibsProjectOnly
+> Task :app:writeArm64DebugSigningConfigVersions
+> Task :app:mergeArm64DebugNativeDebugMetadata NO-SOURCE
+> Task :app:X64DebugMinSdkCheck
+> Task :app:preX64DebugBuild
+> Task :app:generateX64DebugResources
+> Task :app:packageX64DebugResources
+> Task :app:processX64DebugNavigationResources
+> Task :app:javaPreCompileX64Debug
+> Task :app:parseX64DebugLocalResources
+
+> Task :app:compileFlutterBuildX64Debug
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+
+> Task :app:mergeArm64DebugNativeLibs
+
+> Task :app:compileFlutterBuildX64Debug
+
+┌─ Shader Warning ─────────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/tmp/za-b1-impl001/repo/app/shaders/fx/voice_ring_refract.frag": Fragment shader uses │
+│ texture samplers alongside multiple 'return' statements in `main()`. This has the potential to   │
+│ cause compilation errors during shader compilation on Windows.                                   │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See     │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ Shader Warning ─────────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/tmp/za-b1-impl001/repo/app/shaders/fx/distortion_wave_lens.frag": Fragment shader    │
+│ uses texture samplers alongside multiple 'return' statements in `main()`. This has the potential │
+│ to cause compilation errors during shader compilation on Windows.                                │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See     │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+> Task :app:generateX64DebugAssets UP-TO-DATE
+> Task :app:generateX64DebugRFile
+> Task :app:mergeX64DebugAssets
+> Task :app:stripArm64DebugDebugSymbols
+> Task :app:copyFlutterAssetsX64Debug
+> Task :app:desugarX64DebugFileDependencies
+> Task :app:checkX64DebugAarMetadata
+> Task :app:mapX64DebugSourceSetPaths
+> Task :app:compileX64DebugNavigationResources
+> Task :app:checkX64DebugDuplicateClasses
+> Task :app:mergeX64DebugResources
+> Task :app:compressX64DebugAssets
+> Task :app:createX64DebugCompatibleScreenManifests
+> Task :app:extractDeepLinksX64Debug
+
+> Task :app:processX64DebugMainManifest
+/tmp/za-b1-impl001/repo/app/android/app/src/main/AndroidManifest.xml:59:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+/tmp/za-b1-impl001/repo/app/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.READ_PHONE_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+
+> Task :app:outputX64DebugAppLinkSettings
+> Task :app:processX64DebugManifest
+> Task :app:mergeLibDexX64Debug
+> Task :app:packageArm64Debug
+> Task :app:copyFlutterApksArm64Debug
+> Task :app:createArm64DebugApkListingFileRedirect
+> Task :app:assembleArm64Debug
+> Task :app:mergeExtDexX64Debug
+> Task :app:configureCMakeDebug[x86_64]
+> Task :app:buildCMakeDebug[x86_64]
+> Task :app:copyJniLibsflutterBuildX64Debug
+> Task :app:mergeX64DebugJniLibFolders
+> Task :app:validateSigningX64Debug
+> Task :app:writeX64DebugAppMetadata
+> Task :app:writeX64DebugSigningConfigVersions
+> Task :app:mergeX64DebugNativeDebugMetadata NO-SOURCE
+> Task :app:processX64DebugManifestForPackage
+> Task :app:processX64DebugResources
+> Task :app:compileX64DebugKotlin
+> Task :app:mergeX64DebugNativeLibs
+
+> Task :app:compileX64DebugKotlin
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt:105:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt:106:16 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt:109:20 'var isStatusBarContrastEnforced: Boolean' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt:111:68 'fun setDecorFitsSystemWindows(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/media/MediaVideoPlugin.kt:164:29 'fun requestAudioFocus(p0: AudioManager.OnAudioFocusChangeListener!, p1: Int, p2: Int): Int' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/media/MediaVideoPlugin.kt:173:15 'fun abandonAudioFocus(p0: AudioManager.OnAudioFocusChangeListener!): Int' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify/ChatNotifier.kt:233:45 No cast needed.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/CompanionFloatView.kt:72:13 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPack.kt:205:69 Expression is unused.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/McpServer.kt:122:36 No cast needed.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneBridge.kt:202:28 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCore.kt:1078:88 Redundant call of conversion method.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCore.kt:1078:154 Redundant call of conversion method.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCore.kt:1102:76 Redundant call of conversion method.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneDisplaySelection.kt:111:13 Expression is unused.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhonePlugin.kt:536:44 Unnecessary safe call on a non-null receiver of type 'Long'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:172:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:201:64 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:202:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:202:74 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:203:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:203:74 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:204:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:204:55 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:236:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:242:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:264:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:264:55 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:264:84 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:265:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:265:64 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:265:85 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:266:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:266:74 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:267:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:267:68 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:299:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:299:59 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:299:92 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:300:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:300:68 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:300:93 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:301:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:301:68 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:302:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:303:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:303:72 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:322:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:322:57 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:322:89 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:323:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:323:66 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:323:90 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:324:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:324:68 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:325:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:325:65 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:346:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:346:55 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:346:84 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:347:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:347:64 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:347:85 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:348:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:348:66 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:348:93 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:349:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:349:63 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:350:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:350:68 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:393:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:393:55 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:393:84 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:394:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:394:64 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:394:85 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:395:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:395:64 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:396:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:458:32 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:464:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:464:95 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:465:39 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:465:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:466:39 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:466:60 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:467:39 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneSelfCheck.kt:467:75 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneTaskSessions.kt:103:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneTasks.kt:53:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/RestrictedSettings.kt:59:17 'fun unsafeCheckOpRawNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/ControlOverlay.kt:976:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/ControlOverlay.kt:1673:58 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/MainScreenDriver.kt:1252:41 Condition is always 'true'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/MlKitLocalOcr.kt:11:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/TreeCapture.kt:224:105 Unnecessary safe call on a non-null receiver of type 'Triple<Int?, Boolean, List<Box>>'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/AdbPairingNotification.kt:37:42 'constructor(p0: Int, p1: CharSequence!, p2: PendingIntent?): Notification.Action.Builder' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt:1138:12 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:49:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:110:45 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:112:78 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:113:84 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:131:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:131:50 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:131:96 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:132:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:132:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:132:96 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:171:89 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:184:100 Unnecessary safe call on a non-null receiver of type 'LocalOcrVisual.Output'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:196:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:203:59 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:204:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:204:61 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:205:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:205:67 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:206:78 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:207:23 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:208:53 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:208:98 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:208:123 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:209:62 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:210:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:210:70 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:210:108 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:264:51 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:350:99 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:382:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:383:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:383:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:383:96 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:384:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:385:74 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:415:103 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:557:79 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:626:84 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:627:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:628:48 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:645:73 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:649:51 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:685:35 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:686:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:686:77 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:687:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:688:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:688:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:688:96 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:723:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:723:66 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:724:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:724:60 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:726:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:726:70 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundDisplay.kt:727:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:35:22 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:38:39 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:44:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:51:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:55:38 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:56:38 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:57:76 'fun getRealSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:65:34 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:66:34 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:67:34 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundInputProbe.kt:68:34 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPreview.kt:148:61 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundProbeActivity.kt:38:27 'fun <T : Parcelable!> getParcelableExtra(p0: String!): T?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundProbeActivity.kt:98:56 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:12:52 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:13:73 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:13:119 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:17:13 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:23:35 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:23:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:23:101 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:36:15 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:38:19 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:49:35 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:49:73 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/MuxProtocol.kt:49:105 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:17:19 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:17:57 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:17:81 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:17:114 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:31:8 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:33:105 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/OwnerScopeProtocol.kt:33:144 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedChannel.kt:41:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedChannel.kt:42:72 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedChannel.kt:64:50 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedChannel.kt:83:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedChannel.kt:84:72 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:159:29 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:228:33 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:273:88 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:287:29 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:305:25 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:323:62 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:383:55 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:383:80 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:395:79 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:489:28 No cast needed.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:543:47 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:580:30 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:679:79 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:734:62 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:736:62 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1358:27 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Bitmap'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1365:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Bitmap'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1368:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Bitmap'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1510:30 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1513:41 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1570:58 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1583:94 'static fun obtain(p0: AccessibilityNodeInfo!): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1590:137 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1609:51 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1726:84 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1774:46 'static fun obtain(p0: AccessibilityNodeInfo!): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1790:38 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1825:86 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1921:28 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt:1967:30 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt:65:76 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt:83:47 'static fun prepareMainLooper(): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt:110:29 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt:115:29 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt:117:33 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt:122:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:20:74 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:22:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:22:64 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:22:101 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:49:26 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:51:17 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:58:54 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:69:29 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:70:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:70:71 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:91:57 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:104:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:104:67 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:105:30 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:106:98 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayHost.kt:108:107 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/RootStarter.kt:87:68 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/RootStarter.kt:202:21 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/RootStarter.kt:203:72 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/ShizukuStarter.kt:214:87 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/selfcheck/TargetState.kt:12:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/selfcheck/TargetState.kt:94:56 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/shell/ShellAdbBackend.kt:25:25 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/shell/ShellWire.kt:65:78 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/skills/PhoneTaskTrace.kt:19:21 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/skills/PhoneTaskTrace.kt:24:25 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/DshService.kt:419:51 Unnecessary safe call on a non-null receiver of type 'PhoneControl'.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeLogs.kt:58:25 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/SelfUpdateAdb.kt:103:21 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/za-b1-impl001/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/web/WebFilesPlugin.kt:115:13 Condition is always 'true'.
+
+> Task :app:compileX64DebugJavaWithJavac
+> Task :app:dexBuilderX64Debug
+> Task :app:processX64DebugJavaRes
+> Task :app:mergeProjectDexX64Debug
+> Task :app:mergeX64DebugGlobalSynthetics
+> Task :app:stripX64DebugDebugSymbols
+> Task :app:mergeX64DebugJavaResource
+> Task :app:packageX64Debug
+> Task :app:copyFlutterApksX64Debug
+> Task :app:createX64DebugApkListingFileRedirect
+> Task :app:assembleX64Debug
+
+[Incubating] Problems report is available at: file:///tmp/za-b1-impl001/repo/app/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 1s
+424 actionable tasks: 158 executed, 266 up-to-date

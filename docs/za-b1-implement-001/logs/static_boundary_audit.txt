@@ -1,0 +1,21 @@
+git diff --check:
+git_diff_check_exit=0
+git status --short:
+ M app/android/app/build.gradle.kts
+ M app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigration.kt
+ M app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/files/DownloadMigrationTest.kt
+?? app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/files/
+?? app/android/app/src/main/cpp/
+?? app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/AtomicNoReplacePublisher.kt
+?? docs/za-b1-implement-001/
+FilesPlugin.kt diff bytes:
+public migrateOne forbidden API check:
+  migrateOne contains 'Files.move': False
+  migrateOne contains 'renameTo': False
+  migrateOne contains 'createLink': False
+  migrateOne contains 'REPLACE_EXISTING': False
+  migrateOne contains 'ATOMIC_MOVE': False
+  migrateOne contains 'uniqueName': False
+  migrateOne contains '.exists()': False
+  private DownloadLedger.save retains ATOMIC_MOVE/REPLACE_EXISTING (allowed private ledger): True
+  repo DownloadMigration.kt contains createLink: False

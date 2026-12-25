@@ -1,0 +1,1 @@
+clang_static_analyze.log and clang_tidy.log are 0-byte files because both tools exited 0 with zero diagnostics/findings on final run. Exit codes and commands are recorded in clang_analyze_meta.txt and clang_tidy_meta.txt.

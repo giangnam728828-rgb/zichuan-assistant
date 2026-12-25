@@ -1,0 +1,4 @@
+# Preserve verbatim diff archives and raw tool logs byte-for-byte without git diff --check blank-at-eol noise.
+# Source files outside this directory remain subject to default strict whitespace checks.
+*.patch whitespace=-blank-at-eol
+logs/** whitespace=-blank-at-eol

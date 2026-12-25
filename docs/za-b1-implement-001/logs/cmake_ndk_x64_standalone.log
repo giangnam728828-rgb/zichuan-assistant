@@ -1,0 +1,24 @@
+ABI=x86_64
+cmake configure:
+-- The CXX compiler identification is Clang 19.0.1
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/za-b1-impl001/cmake_standalone/x86_64
+configure_exit_code=0
+cmake build:
+Change Dir: '/tmp/za-b1-impl001/cmake_standalone/x86_64'
+
+Run Build Command(s): /usr/bin/ninja -v
+[1/2] /tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dza_atomic_publish_EXPORTS  -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -O3 -DNDEBUG  -fPIC -Wall -Wextra -Werror -fvisibility=hidden -MD -MT CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o -MF CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o.d -o CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o -c /tmp/za-b1-impl001/repo/app/android/app/src/main/cpp/atomic_no_replace.cpp
+[2/2] : && /tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/tmp/android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -fPIC -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -O3 -DNDEBUG  -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections -shared -Wl,-soname,libza_atomic_publish.so -o libza_atomic_publish.so CMakeFiles/za_atomic_publish.dir/atomic_no_replace.cpp.o  -latomic -lm && :
+
+build_exit_code=0
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+   319: 00000000000229f0  2295 FUNC    GLOBAL DEFAULT   14 Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_renameNoReplace
+   963: 00000000000229f0  2295 FUNC    GLOBAL DEFAULT   14 Java_io_github_ccch1mneyyy_dsh_1app_files_NativeAtomicPublishBridge_renameNoReplace

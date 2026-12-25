@@ -82,6 +82,19 @@ android {
         targetSdk = 28
         versionCode = flutter.versionCode.takeIf { it > 1 } ?: buildMinuteVersionCode()
         versionName = flutter.versionName
+        externalNativeBuild {
+            cmake {
+                // Static STL keeps the new library free of an extra libc++_shared.so dependency.
+                arguments("-DANDROID_STL=c++_static")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     flavorDimensions += "abi"
@@ -203,4 +216,31 @@ dependencies {
     // pulls in (bcprov-jdk15to18:1.81); adding jdk18on next to it duplicates every class.
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
     implementation("androidx.webkit:webkit:1.15.0") // Apache-2.0: web islands' force dark (webview_flutter's own version)
+}
+
+// ZA-B1-IMPLEMENT-001 (Host-only JVM tests): compile the exact production C++ bridge source for the
+// desktop JVM so unit tests exercise real JNI + kernel renameat2 on host temp directories. Never used on device.
+val hostAtomicPublishDir = layout.buildDirectory.dir("host-jni/atomic-publish")
+val buildHostAtomicPublishLib = tasks.register<Exec>("buildHostAtomicPublishLib") {
+    val cppFile = file("src/main/cpp/atomic_no_replace.cpp")
+    val outFile = hostAtomicPublishDir.get().file("libza_atomic_publish_host.so").asFile
+    val javaInclude = File(System.getProperty("java.home"), "include")
+    val platformInclude = File(javaInclude, if (System.getProperty("os.name").lowercase().contains("mac")) "darwin" else "linux")
+    inputs.files(cppFile, file("src/main/cpp/atomic_no_replace.h"))
+    outputs.file(outFile)
+    doFirst { outFile.parentFile.mkdirs() }
+    commandLine(
+        System.getenv("HOST_CXX") ?: "g++",
+        "-shared", "-fPIC", "-O2", "-std=c++17", "-Wall", "-Wextra",
+        "-I${javaInclude.absolutePath}", "-I${platformInclude.absolutePath}",
+        cppFile.absolutePath, "-o", outFile.absolutePath,
+    )
+}
+
+tasks.withType<org.gradle.api.tasks.testing.Test>().matching { it.name.contains("UnitTest") }.configureEach {
+    dependsOn(buildHostAtomicPublishLib)
+    systemProperty(
+        "za.atomicpublish.hostLibPath",
+        hostAtomicPublishDir.get().file("libza_atomic_publish_host.so").asFile.absolutePath,
+    )
 }

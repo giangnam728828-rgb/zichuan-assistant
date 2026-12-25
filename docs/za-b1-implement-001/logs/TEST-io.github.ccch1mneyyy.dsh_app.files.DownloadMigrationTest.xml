@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:00:48.275Z" hostname="cubebox-" time="0.866">
+  <properties/>
+  <testcase name="nativePublisherRealJniPublishAndEexistKeepsPartReusable" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.066"/>
+  <testcase name="nativePublisherConcurrentDifferentPartsOnlyOneDirectWinnerBothContentsPreserved" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.28"/>
+  <testcase name="aLaterEditToTheLegacySourceBringsItBackIntoTheList" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.05"/>
+  <testcase name="nonEexistErrnoMatrixFailsClosedOnceWithoutRetryAndKeepsSourceAndExistingTarget" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.094"/>
+  <testcase name="nativePublisherPerComponentO_NOFOLLOWBlocksSymlinkParentDirectory" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.002"/>
+  <testcase name="eexistThenSuccessRetriesSamePartAndCopiesOnlyOnce" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.014"/>
+  <testcase name="outputListSortsByModifiedSkipsHiddenAndCapsAt500" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.053"/>
+  <testcase name="nativePublisherRejectsSymlinkDirInvalidBasenameAndSymlinkSource" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.014"/>
+  <testcase name="atomicCollisionSequenceUsesKernelEexistAndRetriesSamePart" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.013"/>
+  <testcase name="alwaysEexistStopsAt1000AttemptsWithoutFallbackMove" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.014"/>
+  <testcase name="aFailedTargetDirectoryDoesNotDamageTheSource" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.002"/>
+  <testcase name="corruptOrLostLedgerRevealsLegacyFilesInsteadOfHidingThem" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.017"/>
+  <testcase name="interruptionAndResumeContinueFromTheLedgerAndCleanPartialFiles" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.035"/>
+  <testcase name="ledgerSaveFailureAfterRealPublishKeepsTargetSourceAndListShowsLegacyUntilRecovered" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.015"/>
+  <testcase name="defaultMigrationWiringUsesRealNativePublisherViaJni" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.021"/>
+  <testcase name="boundsUtf8NamesAndEmojiWithoutSplittingCodePoints" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.031"/>
+  <testcase name="migratesDshGoAndDshKeepingSourcesAndRecordingTheLedger" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.036"/>
+  <testcase name="freshInstallCreatesTheNewOutputFolderAndMigratesNothing" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.001"/>
+  <testcase name="stalePartCleanupKeepsForeignSymlinkAndFreshParts" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.001"/>
+  <testcase name="directoryFsyncFailureAfterRealRenameRetainsTargetAndSourceAndRecovers" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.024"/>
+  <testcase name="nativeLibraryLoadFailureFailsClosedWithoutCrashOrFallback" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.015"/>
+  <testcase name="publicPublishPathHasNoPlainMoveLinkReplaceOrExistsNamePrecheck" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.004"/>
+  <testcase name="newAndLegacyCoexistWithIdenticalOrConflictingNames" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.02"/>
+  <testcase name="twoMigrationInstancesConcurrentSameNameLoserRetriesWithoutOverwrite" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.021"/>
+  <testcase name="symlinksAreNeverFollowedOrListed" classname="io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

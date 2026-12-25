@@ -1,0 +1,50 @@
+{
+  "suite": "full_jvm_unfiltered_suite",
+  "exit_code": 1,
+  "xml_files": 307,
+  "tests": 2634,
+  "failures": 5,
+  "errors": 0,
+  "skipped": 8,
+  "failed_tests": [
+    "io.github.ccch1mneyyy.dsh_app.icons.LauncherManifestTest#thePhoneShowsTheAppAsDshGo",
+    "io.github.ccch1mneyyy.dsh_app.icons.PictureShortcutsTest#anEmptyNameIsTheApps",
+    "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anUnreadablePlaceholderOnTheWayToABindKeepsEveryStoredFile",
+    "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#anyOtherUnreadableDirectoryStillStopsTheMigrationAndChangesNothing",
+    "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest#permissionBitsAndModificationTimeCarryOverToEveryName"
+  ],
+  "failure_details": [
+    {
+      "class": "io.github.ccch1mneyyy.dsh_app.icons.LauncherManifestTest",
+      "name": "thePhoneShowsTheAppAsDshGo",
+      "message": "org.junit.ComparisonFailure: expected:<[DSH Go]> but was:<[知川助手]>\n\tat org.junit.Assert.assertEquals(Assert.java:117)\n\tat org.junit.Assert.assertEquals(Assert.java:146)\n\tat io.github.ccch1mneyyy.dsh_app.icons.LauncherManifestTest.thePhoneShowsTheAppAsDshGo(LauncherManifestTest.kt:61)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.r"
+    },
+    {
+      "class": "io.github.ccch1mneyyy.dsh_app.icons.PictureShortcutsTest",
+      "name": "anEmptyNameIsTheApps",
+      "message": "org.junit.ComparisonFailure: expected:<[DSH Go]> but was:<[知川助手]>\n\tat org.junit.Assert.assertEquals(Assert.java:117)\n\tat org.junit.Assert.assertEquals(Assert.java:146)\n\tat io.github.ccch1mneyyy.dsh_app.icons.PictureShortcutsTest.anEmptyNameIsTheApps(PictureShortcutsTest.kt:10)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.runRefl"
+    },
+    {
+      "class": "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest",
+      "name": "anUnreadablePlaceholderOnTheWayToABindKeepsEveryStoredFile",
+      "message": "java.lang.AssertionError: expected:<Done(links=2, removed=0)> but was:<Done(links=2, removed=1)>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat org.junit.Assert.assertEquals(Assert.java:146)\n\tat io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest.anUnreadablePlaceholderOnTheWayToABindKeepsEveryStoredFile(L2sMigrationTest.kt:505)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.in"
+    },
+    {
+      "class": "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest",
+      "name": "anyOtherUnreadableDirectoryStillStopsTheMigrationAndChangesNothing",
+      "message": "java.lang.AssertionError: root/private: an unreadable directory was skipped\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest.anyOtherUnreadableDirectoryStillStopsTheMigrationAndChangesNothing(L2sMigrationTest.kt:490)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCal"
+    },
+    {
+      "class": "io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest",
+      "name": "permissionBitsAndModificationTimeCarryOverToEveryName",
+      "message": "java.lang.AssertionError\n\tat org.junit.Assert.fail(Assert.java:87)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat org.junit.Assert.assertFalse(Assert.java:65)\n\tat org.junit.Assert.assertFalse(Assert.java:75)\n\tat io.github.ccch1mneyyy.dsh_app.runtime.L2sMigrationTest.permissionBitsAndModificationTimeCarryOverToEveryName(L2sMigrationTest.kt:193)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invo"
+    }
+  ],
+  "download_migration_test": {
+    "io.github.ccch1mneyyy.dsh_app.files.DownloadMigrationTest": {
+      "tests": 25,
+      "failures": 0
+    }
+  },
+  "xml_archive_sha256": "e566f6828b78122e01f56fcb9fe7524a9d4ff95ae60df3a339683c6192315bac"
+}
