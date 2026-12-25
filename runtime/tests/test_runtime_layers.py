@@ -58,9 +58,12 @@ class LayerPackaging(unittest.TestCase):
         self.base, self.node, self.python = [self.root / name for name in ('ubuntu.gz', 'node.gz', 'python.gz')]
         # assemble 会重建 /usr/local/bin 的命令别名；缺 JDK 与编译器会直接失败，
         # 这些 fixture 必须先满足产物契约，才谈得上验证分层产物本身。
-        toolchain = [('usr/lib/jvm/java-21-openjdk-arm64/bin/' + tool, 'file', 'jvm', 0o755)
-                     for tool in ('java', 'javac', 'jar', 'javadoc', 'jarsigner',
-                                  'jshell', 'jlink', 'jmod', 'javap', 'jpackage')]
+        toolchain = [
+            ('usr/lib/jvm/java-21-openjdk-' + arch + '/bin/' + tool, 'file', 'jvm', 0o755)
+            for arch in ('arm64', 'amd64')
+            for tool in ('java', 'javac', 'jar', 'javadoc', 'jarsigner',
+                         'jshell', 'jlink', 'jmod', 'javap', 'jpackage')
+        ]
         toolchain += [('usr/bin/' + tool, 'file', 'cc', 0o755)
                       for tool in ('gcc-13', 'g++-13', 'cpp-13', 'clang-18', 'clang++-18')]
         archive(self.base, [
