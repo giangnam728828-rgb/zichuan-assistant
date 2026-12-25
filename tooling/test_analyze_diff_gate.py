@@ -21,7 +21,7 @@ class AnalyzeDiffGateTest(unittest.TestCase):
 
     def test_parser_unescapes_pipe_in_machine_message(self):
         found = parse_machine_output(
-            r"INFO|LINT|PREFER_CONST_CONSTRUCTORS|lib/a.dart|2|1|4|Prefer foo\|bar.\n",
+            "INFO|LINT|PREFER_CONST_CONSTRUCTORS|lib/a.dart|2|1|4|Prefer foo\\|bar.\n",
             Path("/workspace/app"),
         )
         self.assertEqual(len(found), 1)
