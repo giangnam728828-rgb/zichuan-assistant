@@ -58,7 +58,8 @@ sys.exit(status)
                            'LOCKS="$FETCH_TEST_ROOT/locks"\n' + entry + '\n')
         (self.root / "routes.json").write_text(json.dumps(self.routes))
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ["PATH"],
-                   FETCH_TEST_ROOT=str(self.root), RUNTIME_LAYERS="0", UPDATE_DEB_LOCK="0",\n                   RUNTIME_COMPATIBILITY=str(SCRIPT.parent / "compatibility/approved-base-transitions.json"),
+                   FETCH_TEST_ROOT=str(self.root), RUNTIME_LAYERS="0", UPDATE_DEB_LOCK="0",
+                   RUNTIME_COMPATIBILITY=str(SCRIPT.parent / "compatibility/approved-base-transitions.json"),
                    UBUNTU_EXTRA="tzdata ca-certificates git", RUNTIME_INPUT_STORE_URL="")
         env.update(extra_env or {})
         return subprocess.run(["bash", str(harness)], env=env, text=True,
