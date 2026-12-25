@@ -24,14 +24,38 @@ def normalize_message(message: str, root: Path) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def split_machine_fields(raw: str) -> list[str]:
+    """Split Dart analyzer's pipe-delimited format, honoring backslash escapes."""
+    fields: list[str] = []
+    current: list[str] = []
+    escaped = False
+    for char in raw:
+        if escaped:
+            current.append(char)
+            escaped = False
+        elif char == "\\\\":
+            escaped = True
+        elif char == "|":
+            fields.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    if escaped:
+        current.append("\\\\")
+    fields.append("".join(current))
+    return fields
+
+
 def parse_machine_output(output: str, app_root: Path) -> list[dict]:
     diagnostics = []
     root = app_root.resolve()
     for raw in output.splitlines():
-        fields = raw.split("|", 6)
-        if len(fields) != 7 or fields[0] not in SEVERITIES:
+        fields = split_machine_fields(raw)
+        # dart analyze --format=machine:
+        # SEVERITY|TYPE|ERROR_CODE|FILE_PATH|LINE|COLUMN|LENGTH|ERROR_MESSAGE
+        if len(fields) != 8 or fields[0].upper() not in SEVERITIES:
             continue
-        severity, rule, file_path, line, column, length, message = fields
+        severity, issue_type, rule, file_path, line, column, length, message = fields
         candidate = Path(file_path)
         if candidate.is_absolute():
             try:
@@ -41,8 +65,9 @@ def parse_machine_output(output: str, app_root: Path) -> list[dict]:
         diagnostics.append({
             "path": candidate.as_posix(),
             "line": int(line) if line.isdigit() else None,
-            "severity": severity,
-            "rule": rule or "(unspecified)",
+            "severity": severity.upper(),
+            "type": issue_type or "(unspecified)",
+            "rule": rule.lower() or "(unspecified)",
             "message": normalize_message(message, root),
             "column": int(column) if column.isdigit() else None,
             "length": int(length) if length.isdigit() else None,
@@ -57,11 +82,11 @@ def diagnostic_key(item: dict) -> tuple[str, str, str, str]:
 
 
 def run_analyzer(app_root: Path) -> tuple[list[dict], dict]:
-    command = ["flutter", "analyze", "--no-pub", "--machine"]
+    command = ["dart", "analyze", "--format=machine"]
     completed = subprocess.run(command, cwd=app_root, capture_output=True, text=True)
     output = completed.stdout + (("\n" + completed.stderr) if completed.stderr else "")
     diagnostics = parse_machine_output(output, app_root)
-    if completed.returncode not in (0, 1) or (completed.returncode == 1 and not diagnostics):
+    if completed.returncode not in (0, 1, 2) or (completed.returncode != 0 and not diagnostics):
         raise RuntimeError(
             f"Flutter analyzer execution failed in {app_root} (exit {completed.returncode})\n"
             + output[-12000:]
