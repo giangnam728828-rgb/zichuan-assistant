@@ -21,6 +21,14 @@ void main() {
       expect(release.checksumsUrl.toString(), endsWith('/v1.2.0/SHA256SUMS'));
     });
 
+    test('preserves the legacy upstream GitHub Release fixture', () {
+      final legacy = parseGithubRelease(jsonDecode(fixture('github_release_legacy.json')));
+      expect(legacy.version.name, '1.2.0');
+      expect(legacy.pageUrl.toString(), 'https://github.com/ccch1mneyyy/dsh-go/releases/tag/v1.2.0');
+      expect(legacy.apkFor(ApkFlavor.arm64)!.name, 'dsh-go-1.2.0-arm64.apk');
+      expect(legacy.apkFor(ApkFlavor.x64)!.name, 'dsh-go-1.2.0-x64.apk');
+    });
+
     test('picks the APK for each flavor; digest becomes the checksum', () {
       final arm = release.apkFor(ApkFlavor.arm64)!;
       expect(arm.name, 'dsh-go-1.2.0-arm64.apk');
@@ -70,6 +78,13 @@ void main() {
       );
       expect(arm.sha256, hasLength(64));
       expect(arm.size, 14);
+    });
+
+    test('preserves the legacy upstream update manifest fixture', () {
+      final legacy = parseUpdateManifest(jsonDecode(fixture('update_legacy.json')));
+      expect(legacy.version.toString(), '1.2.0+7');
+      expect(legacy.pageUrl.toString(), 'https://github.com/ccch1mneyyy/dsh-go/releases/tag/v1.2.0');
+      expect(legacy.apkFor(ApkFlavor.arm64)!.name, 'dsh-go-1.2.0-arm64.apk');
     });
 
     test('relative asset URLs resolve against the feed', () {
