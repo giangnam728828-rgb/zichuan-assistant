@@ -5,10 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { spawn } from 'node:child_process'
+import { createServer, request as httpRequest } from 'node:http'
 import process from 'node:process'
 import {
   HTTP_OPERATIONS,
   createBusyGate,
+  createHttpBuildHandler,
   HttpInputError,
   deliverFile,
   readJsonBody,
@@ -212,6 +214,84 @@ test('timeout kills the spawned process group including a descendant', async (t)
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
   assert.equal(exited, true, 'descendant should exit with its process group')
+})
+
+
+async function startHost(t, handler) {
+  const server = createServer(handler)
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', resolve)
+  })
+  t.after(() => new Promise((resolve) => server.close(resolve)))
+  const address = server.address()
+  return 'http://127.0.0.1:' + address.port
+}
+
+test('isolated HTTP host returns structured 413 and stable 4xx responses', async (t) => {
+  const { project } = await fixture(t)
+  const base = await startHost(t, createHttpBuildHandler({ projectRoot: project, runProcess: async () => ({ code: 0, timedOut: false, aborted: false, durationMs: 1, output: 'ok' }) }))
+  const oversized = await fetch(base + '/zichuan/api/build', { method: 'POST', body: JSON.stringify({ operation: 'build', padding: 'x'.repeat(9000) }) })
+  assert.equal(oversized.status, 413)
+  assert.equal((await oversized.json()).error, 'payload_too_large')
+
+  const invalid = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' })
+  assert.equal(invalid.status, 400)
+  assert.equal((await invalid.json()).error, 'invalid_request')
+
+  const wrongType = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: ['build'] }) })
+  assert.equal(wrongType.status, 400)
+
+  const success = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'test', timeoutMs: 1000 }) })
+  assert.equal(success.status, 200)
+  assert.equal((await success.json()).ok, true)
+})
+
+test('isolated HTTP host cancels its process when the client disconnects', async (t) => {
+  const { project } = await fixture(t)
+  let startedResolve
+  const started = new Promise((resolve) => { startedResolve = resolve })
+  let aborted = false
+  const base = await startHost(t, createHttpBuildHandler({
+    projectRoot: project,
+    runProcess: ({ signal }) => new Promise((resolve) => {
+      startedResolve()
+      signal.addEventListener('abort', () => {
+        aborted = true
+        resolve({ code: -1, timedOut: false, aborted: true, durationMs: 1, output: '' })
+      }, { once: true })
+    })
+  }))
+  const url = new URL(base + '/zichuan/api/build')
+  const req = httpRequest({ hostname: url.hostname, port: url.port, path: url.pathname, method: 'POST', headers: { 'content-type': 'application/json' } })
+  req.on('error', () => {})
+  req.end(JSON.stringify({ operation: 'build', timeoutMs: 10000 }))
+  await started
+  req.destroy()
+  for (let attempt = 0; attempt < 20 && !aborted; attempt += 1) await new Promise((resolve) => setTimeout(resolve, 25))
+  assert.equal(aborted, true)
+})
+
+test('isolated HTTP host preserves busy state across concurrent requests', async (t) => {
+  const { project } = await fixture(t)
+  let finishFirst
+  let startedResolve
+  const started = new Promise((resolve) => { startedResolve = resolve })
+  const base = await startHost(t, createHttpBuildHandler({
+    projectRoot: project,
+    runProcess: () => new Promise((resolve) => {
+      finishFirst = resolve
+      startedResolve()
+    })
+  }))
+  const first = fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'build' }) })
+  await started
+  const second = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'test' }) })
+  assert.equal(second.status, 429)
+  finishFirst({ code: 0, timedOut: false, aborted: false, durationMs: 1, output: 'ok' })
+  assert.equal((await first).status, 200)
+  const third = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'test' }) })
+  assert.equal(third.status, 200)
 })
 
 test('client lifecycle and HTTP error contracts remain wired', async () => {
