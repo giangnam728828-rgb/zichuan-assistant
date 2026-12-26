@@ -277,12 +277,17 @@ test('isolated HTTP host preserves busy state across concurrent requests', async
   let finishFirst
   let startedResolve
   const started = new Promise((resolve) => { startedResolve = resolve })
+  let runCount = 0
   const base = await startHost(t, createHttpBuildHandler({
     projectRoot: project,
-    runProcess: () => new Promise((resolve) => {
-      finishFirst = resolve
-      startedResolve()
-    })
+    runProcess: () => {
+      runCount += 1
+      if (runCount > 1) return Promise.resolve({ code: 0, timedOut: false, aborted: false, durationMs: 1, output: 'ok' })
+      return new Promise((resolve) => {
+        finishFirst = resolve
+        startedResolve()
+      })
+    }
   }))
   const first = fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'build' }) })
   await started
