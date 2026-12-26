@@ -101,6 +101,17 @@ test('deliver writes valid names in nested temporary directories', async (t) => 
   assert.equal(await readFile(result.path, 'utf8'), 'hello')
 })
 
+test('deliver copies regular source files through a staged stream', async (t) => {
+  const { deliver, root } = await fixture(t)
+  const source = join(root, 'artifact.bin')
+  const content = Buffer.from('binary artifact\\0with bytes')
+  await writeFile(source, content)
+  const result = await deliverFile({ deliverDir: deliver, name: 'artifact.bin', sourcePath: source })
+  assert.equal(result.ok, true)
+  assert.equal(result.bytes, content.length)
+  assert.deepEqual(await readFile(result.path), content)
+})
+
 test('deliver rejects symlink directory escape', async (t) => {
   const { root, deliver } = await fixture(t)
   const outside = join(root, 'outside')
