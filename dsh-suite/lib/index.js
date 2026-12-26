@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process'
 import { statfs } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { deliverFile, readJsonBody, runHttpProcess, validateHttpBuildRequest } from './security.js'
+import { createBusyGate, deliverFile, readJsonBody, runHttpProcess, validateHttpBuildRequest } from './security.js'
 import process from 'node:process'
 import os from 'node:os'
 import z from '@deepseek-ai/schemastery'
@@ -118,7 +118,7 @@ export function apply(ctx, config) {
     maxTimeoutMs: config?.maxTimeoutMs ?? 900000
   }
   const bootCwd = process.cwd()
-  let httpBuildBusy = null
+  const httpBuildGate = createBusyGate()
 
   /* ---------------------------------------------------------------- 工具 1 */
   ctx.tools.register(defineTool({
@@ -264,7 +264,7 @@ export function apply(ctx, config) {
           return
         }
         let controller
-        let busyToken
+        let releaseBusy
         let responseClosed = false
         const onResponseClose = () => {
           if (!res.writableEnded) {
@@ -276,12 +276,11 @@ export function apply(ctx, config) {
         try {
           const body = await readJsonBody(req)
           const operation = await validateHttpBuildRequest(body, process.cwd(), settings.maxTimeoutMs)
-          if (httpBuildBusy !== null) {
+          releaseBusy = httpBuildGate.acquire()
+          if (!releaseBusy) {
             json(res, 429, { ok: false, error: 'build_busy', message: '另一个构建还在运行' })
             return
           }
-          busyToken = Symbol('http-build')
-          httpBuildBusy = busyToken
           controller = new AbortController()
           if (responseClosed) controller.abort()
           const result = await runHttpProcess({ ...operation, signal: controller.signal })
@@ -308,7 +307,7 @@ export function apply(ctx, config) {
           }
         } finally {
           res.removeListener('close', onResponseClose)
-          if (busyToken && httpBuildBusy === busyToken) httpBuildBusy = null
+          if (releaseBusy) releaseBusy()
         }
       }
     }), 'zichuan-suite: build route')
