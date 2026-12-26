@@ -1,7 +1,7 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import process from 'node:process'
 import { constants as fsConstants } from 'node:fs'
-import { mkdir, open, realpath, lstat, link, unlink, stat } from 'node:fs/promises'
+import { mkdir, open, realpath, lstat, link, unlink } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
@@ -348,14 +348,14 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
       await pipeline(sourceHandle.createReadStream({ autoClose: false }), tempHandle.createWriteStream({ autoClose: false }))
     }
     await tempHandle.sync()
+    const deliveredInfo = await tempHandle.stat()
     await tempHandle.close()
     tempHandle = null
     if (sourceHandle) { await sourceHandle.close(); sourceHandle = null }
     // link() is an atomic no-replace commit: a concurrent writer cannot overwrite an existing target.
     await link(tempPath, finalPath)
     await unlink(tempPath)
-    const info = await stat(finalPath)
-    return { ok: true, path: targetPath, bytes: info.size, message: '' }
+    return { ok: true, path: targetPath, bytes: deliveredInfo.size, message: '' }
   } finally {
     if (tempHandle) await tempHandle.close().catch(() => {})
     if (sourceHandle) await sourceHandle.close().catch(() => {})
