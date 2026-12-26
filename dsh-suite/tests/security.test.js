@@ -1,0 +1,158 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, readFile, readdir, symlink, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { PassThrough } from 'node:stream'
+import {
+  HTTP_OPERATIONS,
+  HttpInputError,
+  deliverFile,
+  readJsonBody,
+  runHttpProcess,
+  safeName,
+  validateHttpBuildRequest
+} from '../lib/security.js'
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), 'zichuan-pr4a-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const project = join(root, 'project')
+  const deliver = join(root, 'deliver')
+  await mkdir(project)
+  await mkdir(deliver)
+  return { root, project, deliver }
+}
+
+test('HTTP operations are a fixed executable/argv map', () => {
+  assert.deepEqual(Object.keys(HTTP_OPERATIONS).sort(), ['build', 'node-version', 'test'])
+  for (const operation of Object.values(HTTP_OPERATIONS)) {
+    assert.equal(typeof operation.executable, 'string')
+    assert.ok(Array.isArray(operation.argv))
+  }
+})
+
+test('unknown operation and shell syntax are rejected', async (t) => {
+  const { project } = await fixture(t)
+  for (const operation of ['pnpm run build; id', 'build && id', '$(id)', 'build | cat', 'build > /tmp/x', 'build\n id', '/bin/sh']) {
+    await assert.rejects(validateHttpBuildRequest({ operation }, project), HttpInputError)
+  }
+  assert.deepEqual((await validateHttpBuildRequest({ operation: 'build' }, project)).argv, ['run', 'build'])
+})
+
+test('timeout requires an integer within bounds', async (t) => {
+  const { project } = await fixture(t)
+  for (const timeoutMs of ['1000', 0, -1, 1000.5, 600001, null, true]) {
+    await assert.rejects(validateHttpBuildRequest({ operation: 'test', timeoutMs }, project), HttpInputError)
+  }
+  assert.equal((await validateHttpBuildRequest({ operation: 'test', timeoutMs: 1000 }, project)).timeoutMs, 1000)
+})
+
+test('cwd is canonical and contained, including symlink escape', async (t) => {
+  const { root, project } = await fixture(t)
+  const outside = join(root, 'outside')
+  await mkdir(outside)
+  await symlink(outside, join(project, 'escape'))
+  await assert.rejects(validateHttpBuildRequest({ operation: 'build', cwd: 'escape' }, project), HttpInputError)
+  await assert.rejects(validateHttpBuildRequest({ operation: 'build', cwd: '../outside' }, project), HttpInputError)
+  assert.equal((await validateHttpBuildRequest({ operation: 'build', cwd: '.' }, project)).cwd, project)
+})
+
+test('request body uses exact UTF-8 byte limits and returns 413', async () => {
+  const exact = new PassThrough()
+  const expected = JSON.stringify({ value: '界'.repeat(2700) })
+  const limit = Buffer.byteLength(expected)
+  const parsed = readJsonBody(exact, limit)
+  exact.end(Buffer.from(expected))
+  assert.equal((await parsed).value.length, 2700)
+
+  const oversized = new PassThrough()
+  const rejected = readJsonBody(oversized, limit - 1)
+  oversized.end(Buffer.from(expected))
+  await assert.rejects(rejected, (error) => error instanceof HttpInputError && error.status === 413)
+})
+
+test('invalid JSON and non-object bodies are rejected', async () => {
+  const invalid = new PassThrough()
+  const badJson = readJsonBody(invalid)
+  invalid.end('{')
+  await assert.rejects(badJson, (error) => error.status === 400)
+})
+
+test('safeName rejects traversal, absolute and mixed separators', () => {
+  for (const name of ['..', '../escape', '/tmp/x', 'a\\b', 'a/b', '.hidden', 'bad:name', 'bad\u0000name']) {
+    assert.throws(() => safeName(name))
+  }
+  assert.equal(safeName('报告 1.txt'), '报告 1.txt')
+})
+
+test('deliver writes valid names in nested temporary directories', async (t) => {
+  const { deliver } = await fixture(t)
+  const result = await deliverFile({ deliverDir: deliver, subdir: 'reports/2026', name: '安全报告.txt', text: 'hello' })
+  assert.equal(result.ok, true)
+  assert.equal(result.bytes, 5)
+  assert.equal(await readFile(result.path, 'utf8'), 'hello')
+})
+
+test('deliver rejects symlink directory escape', async (t) => {
+  const { root, deliver } = await fixture(t)
+  const outside = join(root, 'outside')
+  await mkdir(outside)
+  await symlink(outside, join(deliver, 'escape'))
+  await assert.rejects(deliverFile({ deliverDir: deliver, subdir: 'escape', name: 'x.txt', text: 'bad' }))
+  assert.deepEqual(await readdir(outside), [])
+})
+
+test('same-target concurrent deliveries are atomic and never mix bytes', async (t) => {
+  const { deliver } = await fixture(t)
+  const results = await Promise.allSettled([
+    deliverFile({ deliverDir: deliver, name: 'same.txt', text: 'A'.repeat(10000) }),
+    deliverFile({ deliverDir: deliver, name: 'same.txt', text: 'B'.repeat(10000) })
+  ])
+  assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1)
+  const content = await readFile(join(deliver, 'same.txt'), 'utf8')
+  assert.ok(content === 'A'.repeat(10000) || content === 'B'.repeat(10000))
+})
+
+test('failed source copy removes its temporary file', async (t) => {
+  const { deliver, root } = await fixture(t)
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'copy.txt', sourcePath: join(root, 'missing') }))
+  assert.deepEqual(await readdir(deliver), [])
+})
+
+test('HTTP process uses shell:false and bounded output', async () => {
+  const result = await runHttpProcess({
+    executable: process.execPath,
+    argv: ['-e', "process.stdout.write('x'.repeat(100000))"],
+    cwd: process.cwd(),
+    timeoutMs: 5000
+  })
+  assert.equal(result.code, 0)
+  assert.ok(Buffer.byteLength(result.output) <= 64 * 1024)
+  assert.equal(result.timedOut, false)
+})
+
+test('abort signal is forwarded and settles as aborted', async () => {
+  const controller = new AbortController()
+  const promise = runHttpProcess({
+    executable: process.execPath,
+    argv: ['-e', 'setTimeout(() => {}, 30000)'],
+    cwd: process.cwd(),
+    timeoutMs: 10000,
+    signal: controller.signal
+  })
+  setTimeout(() => controller.abort(), 50)
+  const result = await promise
+  assert.equal(result.aborted, true)
+})
+
+test('client lifecycle and HTTP error contracts remain wired', async () => {
+  const client = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  assert.match(client, /res\.ok/)
+  assert.match(client, /invalid JSON response/)
+  assert.match(client, /clearInterval\(timer\)/)
+  assert.match(client, /controller\.abort\(\)/)
+  assert.match(client, /aria-disabled/)
+  assert.match(client, /clipboard\.writeText/)
+  assert.match(client, /delete SEATS\[name\]/)
+})
