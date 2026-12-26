@@ -22,8 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # actions/checkout v7.0.1 (pinned to the repository's existing CI revision)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      # actions/setup-node v4.4.0
+      - uses: actions/setup-node@1e60f620b9541d6d45d5e4b8aee0bd0bde4f1e6b
         with:
           node-version: '22'
       - name: Syntax checks
