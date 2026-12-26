@@ -398,7 +398,11 @@ window.__ModuleLoader__.load({
 
     function seat(ctx, name, spec, Component) {
       ctx.slots.inject(name, function* () {
-        if (SEATS[name]) return;
+        if (SEATS[name]) {
+          if (SEATS[name].__zichuanSeatRelease) return;
+          try { SEATS[name](); } catch (_) {}
+          delete SEATS[name];
+        }
         var dispose = ctx.slots.register(spec, Component);
         var disposed = false;
         var release = function () {
@@ -408,6 +412,7 @@ window.__ModuleLoader__.load({
             if (SEATS[name] === release) delete SEATS[name];
           }
         };
+        release.__zichuanSeatRelease = true;
         SEATS[name] = release;
         yield release;
       });
