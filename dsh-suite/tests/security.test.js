@@ -131,6 +131,17 @@ test('deliver rejects symlink source paths', async (t) => {
   assert.deepEqual(await readdir(deliver), [])
 })
 
+test('cancelled deliver removes its staged temporary file', async (t) => {
+  const { deliver } = await fixture(t)
+  const controller = new AbortController()
+  controller.abort()
+  await assert.rejects(
+    deliverFile({ deliverDir: deliver, name: 'cancel.txt', text: 'cancel me', signal: controller.signal }),
+    (error) => error.name === 'AbortError'
+  )
+  assert.deepEqual(await readdir(deliver), [])
+})
+
 test('failed source copy removes its temporary file', async (t) => {
   const { deliver, root } = await fixture(t)
   await assert.rejects(deliverFile({ deliverDir: deliver, name: 'copy.txt', sourcePath: join(root, 'missing') }))
