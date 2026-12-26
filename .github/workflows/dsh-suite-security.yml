@@ -25,7 +25,7 @@ jobs:
       # actions/checkout v7.0.1 (pinned to the repository's existing CI revision)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # actions/setup-node v4.4.0
-      - uses: actions/setup-node@1e60f620b9541d6d45d5e4b8aee0bd0bde4f1e6b
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Syntax checks
