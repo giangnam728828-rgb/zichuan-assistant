@@ -228,7 +228,13 @@ window.__ModuleLoader__.load({
       }).then(function (data) {
         if (mountedPanels > 0 && buildController === controller) patch({ build: data });
       }).catch(function (error) {
-        if (error && error.name === "AbortError") return;
+        if (error && error.name === "AbortError") {
+          // 关闭/卸载面板会取消进行中的构建；重新打开时不能停在“运行中…”。
+          if (buildController === controller) {
+            patch({ build: { operation: operation, output: "已取消（面板已关闭或组件已卸载）", ok: false, durationMs: 0 } });
+          }
+          return;
+        }
         if (mountedPanels > 0 && buildController === controller) {
           patch({ build: { operation: operation, output: String((error && error.message) || error), ok: false, durationMs: 0 } });
         }
@@ -346,7 +352,7 @@ window.__ModuleLoader__.load({
               type: "button",
               className: "zc-btn",
               title: "刷新状态",
-              onClick: refreshStatus
+              onClick: function () { refreshStatus(); }
             }, "↻"),
             h("button", {
               type: "button",

@@ -344,13 +344,13 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, 
       if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\0')) throw new Error('sourcePath must be a valid path')
       const requestedSource = resolve(sourcePath)
       const requestedInfo = await lstat(requestedSource)
-      if (requestedInfo.isSymbolicLink()) throw new Error('source path must not be a symlink')
+      if (requestedInfo.isSymbolicLink() || !requestedInfo.isFile()) throw new Error('source must be a regular non-symlink file')
       const source = await realpath(requestedSource)
-      const sourceInfo = await lstat(source)
-      if (!sourceInfo.isFile() || sourceInfo.isSymbolicLink()) throw new Error('source must be a regular non-symlink file')
       sourceHandle = await open(source, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW || 0))
       const openedInfo = await sourceHandle.stat()
-      if (!openedInfo.isFile() || openedInfo.dev !== sourceInfo.dev || openedInfo.ino !== sourceInfo.ino) throw new Error('source changed while opening')
+      // Compare against the inode seen at the requested path, not the realpath() target:
+      // a symlink swapped in between lstat() and realpath() resolves to a different inode and is rejected here.
+      if (!openedInfo.isFile() || openedInfo.dev !== requestedInfo.dev || openedInfo.ino !== requestedInfo.ino) throw new Error('source changed while opening')
       await pipeline(sourceHandle.createReadStream(), createWriteStream(tempPath, { flags: 'wx', mode: 0o600 }), { signal })
       sourceHandle = null
       tempHandle = await open(tempPath, fsConstants.O_RDWR | (fsConstants.O_NOFOLLOW || 0))
