@@ -5,6 +5,7 @@ import { mkdir, open, realpath, lstat, link, unlink } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
+import { Readable } from 'node:stream'
 
 const MAX_BODY_BYTES = 8192
 const MAX_OUTPUT_BYTES = 64 * 1024
@@ -310,7 +311,7 @@ async function openDirectory(path) {
   return open(path, fsConstants.O_RDONLY | (fsConstants.O_DIRECTORY || 0) | (fsConstants.O_NOFOLLOW || 0))
 }
 
-export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }) {
+export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, signal }) {
   const filename = safeName(name)
   const segments = subdirSegments(subdir)
   if ((typeof text === 'string') === Boolean(sourcePath)) {
@@ -339,7 +340,7 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
     const finalPath = join(anchoredDir, filename)
     tempHandle = await open(tempPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW || 0), 0o600)
     if (typeof text === 'string') {
-      await tempHandle.writeFile(text, 'utf8')
+      await pipeline(Readable.from([Buffer.from(text, 'utf8')]), tempHandle.createWriteStream({ autoClose: false }), { signal })
     } else {
       if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\0')) throw new Error('sourcePath must be a valid path')
       const requestedSource = resolve(sourcePath)
@@ -351,8 +352,9 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
       sourceHandle = await open(source, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW || 0))
       const openedInfo = await sourceHandle.stat()
       if (!openedInfo.isFile() || openedInfo.dev !== sourceInfo.dev || openedInfo.ino !== sourceInfo.ino) throw new Error('source changed while opening')
-      await pipeline(sourceHandle.createReadStream({ autoClose: false }), tempHandle.createWriteStream({ autoClose: false }))
+      await pipeline(sourceHandle.createReadStream({ autoClose: false }), tempHandle.createWriteStream({ autoClose: false }), { signal })
     }
+    if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
     await tempHandle.sync()
     const deliveredInfo = await tempHandle.stat()
     await tempHandle.close()
