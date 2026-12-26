@@ -2,7 +2,7 @@ import { spawn as nodeSpawn } from 'node:child_process'
 import process from 'node:process'
 import { constants as fsConstants } from 'node:fs'
 import { mkdir, open, realpath, lstat, link, unlink, stat } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
 
@@ -234,7 +234,6 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
   let sourceHandle
   let tempPath
   let targetPath
-  let committed = false
   try {
     for (const segment of segments) {
       const anchoredParent = '/proc/self/fd/' + dirHandle.fd
@@ -253,12 +252,13 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
     if (typeof text === 'string') {
       await tempHandle.writeFile(text, 'utf8')
     } else {
-      const source = resolve(sourcePath)
+      if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\\0')) throw new Error('sourcePath must be a valid path')
+      const source = await realpath(resolve(sourcePath))
       const sourceInfo = await lstat(source)
       if (!sourceInfo.isFile() || sourceInfo.isSymbolicLink()) throw new Error('source must be a regular non-symlink file')
       sourceHandle = await open(source, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW || 0))
       const openedInfo = await sourceHandle.stat()
-      if (!openedInfo.isFile()) throw new Error('source must be a regular file')
+      if (!openedInfo.isFile() || openedInfo.dev !== sourceInfo.dev || openedInfo.ino !== sourceInfo.ino) throw new Error('source changed while opening')
       await pipeline(sourceHandle.createReadStream({ autoClose: false }), tempHandle.createWriteStream({ autoClose: false }))
     }
     await tempHandle.sync()
@@ -267,14 +267,13 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
     if (sourceHandle) { await sourceHandle.close(); sourceHandle = null }
     // link() is an atomic no-replace commit: a concurrent writer cannot overwrite an existing target.
     await link(tempPath, finalPath)
-    committed = true
     await unlink(tempPath)
     const info = await stat(finalPath)
     return { ok: true, path: targetPath, bytes: info.size, message: '' }
   } finally {
     if (tempHandle) await tempHandle.close().catch(() => {})
     if (sourceHandle) await sourceHandle.close().catch(() => {})
-    if (tempPath && !committed) await unlink(tempPath).catch(() => {})
+    if (tempPath) await unlink(tempPath).catch(() => {})
     await dirHandle.close().catch(() => {})
   }
 }
