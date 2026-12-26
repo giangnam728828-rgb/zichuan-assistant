@@ -38,6 +38,72 @@ export function createBusyGate() {
   }
 }
 
+export function createHttpBuildHandler({ projectRoot, maxTimeoutMs = MAX_TIMEOUT_MS, runProcess = runHttpProcess } = {}) {
+  const busyGate = createBusyGate()
+  const sendJson = (res, status, body) => {
+    if (res.destroyed || res.writableEnded) return
+    const payload = JSON.stringify(body)
+    res.writeHead(status, {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-length': Buffer.byteLength(payload)
+    })
+    res.end(payload)
+  }
+  return async (req, res) => {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { ok: false, error: 'method_not_allowed', message: 'POST only' })
+      return
+    }
+    let controller
+    let releaseBusy
+    let responseClosed = false
+    const onResponseClose = () => {
+      if (!res.writableEnded) {
+        responseClosed = true
+        controller?.abort()
+      }
+    }
+    res.once('close', onResponseClose)
+    try {
+      const body = await readJsonBody(req)
+      const operation = await validateHttpBuildRequest(body, projectRoot, maxTimeoutMs)
+      releaseBusy = busyGate.acquire()
+      if (!releaseBusy) {
+        sendJson(res, 429, { ok: false, error: 'build_busy', message: '另一个构建还在运行' })
+        return
+      }
+      controller = new AbortController()
+      if (responseClosed) controller.abort()
+      const result = await runProcess({ ...operation, signal: controller.signal })
+      if (!responseClosed && !res.destroyed) {
+        sendJson(res, 200, {
+          ok: result.code === 0 && !result.timedOut && !result.aborted,
+          exitCode: result.code,
+          timedOut: result.timedOut,
+          aborted: result.aborted,
+          operation: operation.operation,
+          cwd: operation.cwd,
+          durationMs: result.durationMs,
+          output: result.output || '(no output)'
+        })
+      }
+    } catch (error) {
+      if (!responseClosed && !res.destroyed) {
+        const status = Number.isInteger(error?.status) ? error.status : 500
+        sendJson(res, status, {
+          ok: false,
+          error: status === 413 ? 'payload_too_large' : status < 500 ? 'invalid_request' : 'internal_error',
+          message: status < 500 ? error.message : 'HTTP build failed'
+        })
+      }
+    } finally {
+      res.removeListener('close', onResponseClose)
+      if (releaseBusy) releaseBusy()
+    }
+  }
+}
+
 export class HttpInputError extends Error {
   constructor(status, message) {
     super(message)
