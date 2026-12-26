@@ -1,11 +1,10 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import process from 'node:process'
-import { constants as fsConstants } from 'node:fs'
+import { constants as fsConstants, createWriteStream } from 'node:fs'
 import { mkdir, open, realpath, lstat, link, unlink } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
-import { Readable } from 'node:stream'
 
 const MAX_BODY_BYTES = 8192
 const MAX_OUTPUT_BYTES = 64 * 1024
@@ -338,9 +337,9 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, 
     const tempName = '.zc-' + randomUUID() + '.tmp'
     tempPath = join(anchoredDir, tempName)
     const finalPath = join(anchoredDir, filename)
-    tempHandle = await open(tempPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW || 0), 0o600)
     if (typeof text === 'string') {
-      await pipeline(Readable.from([Buffer.from(text, 'utf8')]), tempHandle.createWriteStream({ autoClose: false }), { signal })
+      tempHandle = await open(tempPath, fsConstants.O_RDWR | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW || 0), 0o600)
+      await tempHandle.writeFile(text, 'utf8')
     } else {
       if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\0')) throw new Error('sourcePath must be a valid path')
       const requestedSource = resolve(sourcePath)
@@ -352,15 +351,15 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, 
       sourceHandle = await open(source, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW || 0))
       const openedInfo = await sourceHandle.stat()
       if (!openedInfo.isFile() || openedInfo.dev !== sourceInfo.dev || openedInfo.ino !== sourceInfo.ino) throw new Error('source changed while opening')
-      await pipeline(sourceHandle.createReadStream({ autoClose: false }), tempHandle.createWriteStream({ autoClose: false }), { signal })
+      await pipeline(sourceHandle.createReadStream(), createWriteStream(tempPath, { flags: 'wx', mode: 0o600 }), { signal })
+      sourceHandle = null
+      tempHandle = await open(tempPath, fsConstants.O_RDWR | (fsConstants.O_NOFOLLOW || 0))
     }
     if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
     await tempHandle.sync()
     const deliveredInfo = await tempHandle.stat()
     await tempHandle.close()
     tempHandle = null
-    if (sourceHandle) { await sourceHandle.close(); sourceHandle = null }
-    if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
     // link() is an atomic no-replace commit: a concurrent writer cannot overwrite an existing target.
     await link(tempPath, finalPath)
     await unlink(tempPath)
