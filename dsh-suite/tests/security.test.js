@@ -60,6 +60,7 @@ test('cwd is canonical and contained, including symlink escape', async (t) => {
   await symlink(outside, join(project, 'escape'))
   await assert.rejects(validateHttpBuildRequest({ operation: 'build', cwd: 'escape' }, project), HttpInputError)
   await assert.rejects(validateHttpBuildRequest({ operation: 'build', cwd: '../outside' }, project), HttpInputError)
+  await assert.rejects(validateHttpBuildRequest({ operation: 'build', cwd: outside }, project), HttpInputError)
   assert.equal((await validateHttpBuildRequest({ operation: 'build', cwd: '.' }, project)).cwd, project)
 })
 
@@ -119,6 +120,16 @@ test('same-target concurrent deliveries are atomic and never mix bytes', async (
   assert.ok(content === 'A'.repeat(10000) || content === 'B'.repeat(10000))
 })
 
+test('deliver rejects symlink source paths', async (t) => {
+  const { deliver, root } = await fixture(t)
+  const source = join(root, 'source.txt')
+  const alias = join(root, 'alias.txt')
+  await writeFile(source, 'outside')
+  await symlink(source, alias)
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'copy.txt', sourcePath: alias }))
+  assert.deepEqual(await readdir(deliver), [])
+})
+
 test('failed source copy removes its temporary file', async (t) => {
   const { deliver, root } = await fixture(t)
   await assert.rejects(deliverFile({ deliverDir: deliver, name: 'copy.txt', sourcePath: join(root, 'missing') }))
@@ -135,6 +146,24 @@ test('HTTP process uses shell:false and bounded output', async () => {
   assert.equal(result.code, 0)
   assert.ok(Buffer.byteLength(result.output) <= 64 * 1024)
   assert.equal(result.timedOut, false)
+})
+
+test('child environment excludes unapproved secret variables', async () => {
+  let childEnv
+  const result = await runHttpProcess({
+    executable: process.execPath,
+    argv: ['--version'],
+    cwd: process.cwd(),
+    timeoutMs: 5000,
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, SECRET_TOKEN: 'must-not-pass', API_KEY: 'must-not-pass' },
+    spawnImpl: (...args) => {
+      childEnv = args[2].env
+      return spawn(...args)
+    }
+  })
+  assert.equal(result.code, 0)
+  assert.equal(childEnv.SECRET_TOKEN, undefined)
+  assert.equal(childEnv.API_KEY, undefined)
 })
 
 test('abort signal is forwarded and settles as aborted', async () => {
