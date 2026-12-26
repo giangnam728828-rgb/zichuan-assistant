@@ -276,24 +276,24 @@ window.__ModuleLoader__.load({
       var state = useStore();
       React.useEffect(function () {
         mountedPanels += 1;
-        if (!state.open) return function () {
+        return function () {
           mountedPanels = Math.max(0, mountedPanels - 1);
           if (mountedPanels === 0) {
             if (buildController) buildController.abort();
             if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
+            if (store.toast) patch({ toast: "" });
           }
         };
+      }, []);
+      React.useEffect(function () {
+        if (!state.open) return;
         var controller = new AbortController();
         refreshStatus(controller.signal);
         var timer = setInterval(function () { refreshStatus(controller.signal); }, 15000);
         return function () {
           clearInterval(timer);
           controller.abort();
-          mountedPanels = Math.max(0, mountedPanels - 1);
-          if (mountedPanels === 0) {
-            if (buildController) buildController.abort();
-            if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
-          }
+          if (buildController) buildController.abort();
         };
       }, [state.open]);
       React.useEffect(function () {
