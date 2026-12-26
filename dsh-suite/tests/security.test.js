@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, readdir, symlink, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, open, readFile, readdir, symlink, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
@@ -19,7 +19,8 @@ import {
   readJsonBody,
   runHttpProcess,
   safeName,
-  validateHttpBuildRequest
+  validateHttpBuildRequest,
+  normalizeMaxTimeoutMs
 } from '../lib/security.js'
 
 async function fixture(t) {
@@ -496,7 +497,7 @@ test('deliver rejects missing or dual text/sourcePath and never overwrites exist
  * Dependency-free client behavior harness (node:vm + React hook shim + fake timers)
  * ------------------------------------------------------------------------- */
 
-function createClientHarness(clientSource, sharedSeats) {
+function createClientHarness(clientSource, sharedSeats, overrides = {}) {
   const timeouts = new Map()
   const intervals = new Map()
   const winListeners = new Map()
@@ -531,6 +532,7 @@ function createClientHarness(clientSource, sharedSeats) {
     head: { appendChild() {} },
     querySelectorAll: () => []
   }
+  if (overrides.document) Object.assign(document, overrides.document)
 
   const Fragment = '__FRAGMENT__'
   function createElement(type, props, ...children) {
@@ -625,7 +627,7 @@ function createClientHarness(clientSource, sharedSeats) {
     window,
     document,
     location: { hash: '' },
-    navigator: { clipboard: { writeText: () => Promise.resolve() } },
+    navigator: overrides.navigator ? Object.assign({ clipboard: { writeText: () => Promise.resolve() } }, overrides.navigator) : { clipboard: { writeText: () => Promise.resolve() } },
     AbortController,
     AbortSignal,
     fetch: fetchMock,
@@ -707,6 +709,8 @@ function createClientHarness(clientSource, sharedSeats) {
 
   return {
     window,
+    document,
+    sandbox,
     mod,
     mount,
     applyPlugin,
@@ -983,4 +987,272 @@ test('client Alt+Z ignores editable targets and Escape only closes an open panel
   assert.equal(h.keydownCount(), 0)
   assert.equal(h.timeouts.size, 0)
   assert.equal(h.intervals.size, 0)
+})
+
+
+/* ---------------------------------------------------------------------------
+ * ZA-P0-PR4A-REVIEW-FIX-001: hard-link fallback, clipboard fallback, timeout bounds
+ * ------------------------------------------------------------------------- */
+
+test('fix1: hard link success path stays atomic via link() and unchanged return shape', async (t) => {
+  const { deliver } = await fixture(t)
+  let linkCalls = 0
+  const fsOps = {
+    link: async (a, b) => { linkCalls += 1; return link(a, b) }
+  }
+  // Use real fs link imported indirectly via fs/promises to wrap cleanly.
+  const { link: realLink } = await import('node:fs/promises')
+  fsOps.link = async (a, b) => { linkCalls += 1; return realLink(a, b) }
+  const result = await deliverFile({ deliverDir: deliver, name: 'atomic.txt', text: 'atomic content', fsOps })
+  assert.equal(linkCalls, 1)
+  assert.deepEqual(Object.keys(result).sort(), ['bytes', 'message', 'ok', 'path'])
+  assert.equal(result.message, '')
+  assert.equal(result.bytes, Buffer.byteLength('atomic content'))
+  assert.equal(await readFile(result.path, 'utf8'), 'atomic content')
+  assert.deepEqual(await readdir(deliver), ['atomic.txt'])
+})
+
+test('fix1: link() EACCES triggers safe O_EXCL fallback (text and sourcePath), bytes exact, temp cleaned', async (t) => {
+  const { deliver, root } = await fixture(t)
+  const fsOps = { link: async () => { const e = new Error('denied'); e.code = 'EACCES'; throw e } }
+  const text = '文本内容 '.repeat(500)
+  const r1 = await deliverFile({ deliverDir: deliver, name: 'fallback-text.txt', text, fsOps })
+  assert.equal(r1.ok, true)
+  assert.equal(r1.bytes, Buffer.byteLength(text))
+  assert.equal(await readFile(r1.path, 'utf8'), text)
+  assert.match(r1.message, /EACCES/)
+  assert.match(r1.message, /non-atomic visibility/)
+
+  const binary = Buffer.alloc(190 * 1024, 0)
+  for (let i = 0; i < binary.length; i += 1) binary[i] = (i * 37) & 255
+  const src = join(root, 'blob.bin')
+  await writeFile(src, binary)
+  const r2 = await deliverFile({ deliverDir: deliver, name: 'fallback-src.bin', sourcePath: src, fsOps })
+  assert.equal(r2.ok, true)
+  assert.equal(r2.bytes, binary.length)
+  assert.deepEqual(await readFile(r2.path), binary, 'returned bytes matches final content byte-for-byte')
+  assert.deepEqual((await readdir(deliver)).sort(), ['fallback-src.bin', 'fallback-text.txt'], 'no staged .tmp or partial leftovers')
+})
+
+test('fix1: link() EPERM / ENOTSUP / EXDEV / EMLINK take explicit safe fallback; other errno does not', async (t) => {
+  for (const code of ['EPERM', 'ENOTSUP', 'EXDEV', 'EMLINK']) {
+    const { deliver } = await fixture(t)
+    const fsOps = { link: async () => { const e = new Error(code); e.code = code; throw e } }
+    const r = await deliverFile({ deliverDir: deliver, name: 'f.txt', text: 'data-' + code, fsOps })
+    assert.equal(r.ok, true, code)
+    assert.equal(r.bytes, Buffer.byteLength('data-' + code))
+    assert.match(r.message, new RegExp(code))
+    assert.equal(await readFile(r.path, 'utf8'), 'data-' + code)
+  }
+  const { deliver: d2 } = await fixture(t)
+  const fsOpsOther = { link: async () => { const e = new Error('io'); e.code = 'EIO'; throw e } }
+  await assert.rejects(deliverFile({ deliverDir: d2, name: 'no-fb.txt', text: 'x', fsOps: fsOpsOther }))
+  assert.deepEqual(await readdir(d2), [], 'non-fallback link error cleaned staged temp')
+})
+
+test('fix1: fallback never overwrites existing target even when link() fails with EACCES', async (t) => {
+  const { deliver } = await fixture(t)
+  await writeFile(join(deliver, 'existing.txt'), 'ORIGINAL-CONTENT')
+  const fsOps = { link: async () => { const e = new Error('perm'); e.code = 'EACCES'; throw e } }
+  await assert.rejects(
+    deliverFile({ deliverDir: deliver, name: 'existing.txt', text: 'ATTACK-REPLACEMENT', fsOps }),
+    (e) => e.code === 'EEXIST'
+  )
+  assert.equal(await readFile(join(deliver, 'existing.txt'), 'utf8'), 'ORIGINAL-CONTENT')
+  assert.deepEqual(await readdir(deliver), ['existing.txt'], 'failed O_EXCL fallback leaves zero temp/partial files')
+
+  // Also non-fallback EEXIST from link is propagated without touching existing target.
+  const fsOpsEexist = { link: async () => { const e = new Error('exists'); e.code = 'EEXIST'; throw e } }
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'existing.txt', text: 'x', fsOps: fsOpsEexist }))
+  assert.equal(await readFile(join(deliver, 'existing.txt'), 'utf8'), 'ORIGINAL-CONTENT')
+  assert.deepEqual(await readdir(deliver), ['existing.txt'])
+})
+
+test('fix1: concurrent fallback deliveries of same target never mix content and clean all temps', async (t) => {
+  const { deliver } = await fixture(t)
+  const fsOps = { link: async () => { const e = new Error('selinux'); e.code = 'EACCES'; throw e } }
+  const inputs = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((ch) => ch.repeat(200 * 1024))
+  const results = await Promise.allSettled(inputs.map((text, i) =>
+    deliverFile({ deliverDir: deliver, name: 'shared-fallback.txt', text: i === 0 ? text : text + '.', fsOps })
+  ))
+  const fulfilled = results.filter((r) => r.status === 'fulfilled')
+  assert.equal(fulfilled.length, 1, 'exactly one exclusive creator wins O_EXCL')
+  assert.ok(fulfilled[0].value.bytes > 0)
+  const content = await readFile(join(deliver, 'shared-fallback.txt'), 'utf8')
+  assert.ok(inputs.some((expected) => content === expected || content === expected + '.'), 'content is one complete unmixed payload')
+  assert.deepEqual(await readdir(deliver), ['shared-fallback.txt'], 'only committed winner file remains, zero .tmp/partials')
+})
+
+test('fix1: cancel during fallback copy removes partial target only if inode is ours', async (t) => {
+  const { deliver } = await fixture(t)
+  const controller = new AbortController()
+  const fsOps = {
+    link: async () => { const e = new Error('denied'); e.code = 'EACCES'; throw e },
+    open: async (p, flags, mode) => {
+      const handle = await open(p, flags, mode)
+      if (String(p).endsWith('cancel-part.txt')) {
+        const origWrite = handle.write.bind(handle)
+        let calls = 0
+        handle.write = async (...args) => {
+          const res = await origWrite(...args)
+          calls += 1
+          if (calls === 1) controller.abort()
+          return res
+        }
+      }
+      return handle
+    }
+  }
+  const bigText = 'x'.repeat(300 * 1024)
+  await assert.rejects(
+    deliverFile({ deliverDir: deliver, name: 'cancel-part.txt', text: bigText, signal: controller.signal, fsOps }),
+    (e) => e.name === 'AbortError'
+  )
+  assert.deepEqual(await readdir(deliver), [], 'partial fallback target and staged temp both removed on cancel')
+})
+
+test('fix1: inode mismatch guard never deletes a foreign replacement file after fallback failure', async (t) => {
+  const { deliver } = await fixture(t)
+  const finalDiskPath = join(deliver, 'swap.txt')
+  const controller = new AbortController()
+  const fsOps = {
+    link: async () => { const e = new Error('denied'); e.code = 'EPERM'; throw e },
+    open: async (p, flags, mode) => {
+      const handle = await open(p, flags, mode)
+      if (String(p).endsWith('/swap.txt')) {
+        const origWrite = handle.write.bind(handle)
+        handle.write = async (...args) => {
+          const res = await origWrite(...args)
+          // Simulate another process replacing our target entry with its own file.
+          await rm(finalDiskPath, { force: true })
+          await writeFile(finalDiskPath, 'FOREIGN-REPLACEMENT-FILE')
+          controller.abort()
+          return res
+        }
+      }
+      return handle
+    }
+  }
+  await assert.rejects(
+    deliverFile({ deliverDir: deliver, name: 'swap.txt', text: 'our-payload', signal: controller.signal, fsOps })
+  )
+  assert.equal(await readFile(finalDiskPath, 'utf8'), 'FOREIGN-REPLACEMENT-FILE', 'foreign replacement file preserved, never unlinked')
+  assert.deepEqual(await readdir(deliver), ['swap.txt'], 'only our staged temp cleaned, foreign file intact')
+})
+
+test('fix2: clipboard execCommand success inserts directly with no clipboard call', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  let execCalls = 0
+  let clipWrites = 0
+  const fakeEl = { tagName: 'DIV', isContentEditable: true, getAttribute: () => 'true', getBoundingClientRect: () => ({ width: 300, height: 40, bottom: 100 }), focus() {} }
+  const { h, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => [fakeEl]
+  h.document.createRange = () => ({ selectNodeContents() {}, collapse() {} })
+  h.document.execCommand = (cmd) => { if (cmd === 'insertText') execCalls += 1; return true }
+  h.sandbox.navigator.clipboard = { writeText: async () => { clipWrites += 1 } }
+  const card = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-card')[0]
+  card.props.onClick()
+  await h.flush()
+  assert.equal(execCalls, 1)
+  assert.equal(clipWrites, 0)
+  assert.doesNotMatch(textOf(mounted.output()), /已复制到剪贴板/)
+  mounted.unmount()
+})
+
+test('fix2: execCommand fails and Clipboard resolves -> real success toast, no fallback text', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const written = []
+  const { h, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => [] // force clipboard path
+  h.sandbox.navigator.clipboard = { writeText: async (text) => { written.push(text) } }
+  const card = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-card')[0]
+  card.props.onClick()
+  await h.flush()
+  assert.equal(written.length, 1)
+  assert.match(written[0], /在这个仓库里实现下面这个功能/)
+  assert.match(textOf(mounted.output()), /已复制到剪贴板/)
+  assert.equal(findNodes(mounted.output(), (n) => n.props && n.props['data-testid'] === 'copy-fallback-text').length, 0)
+  mounted.unmount()
+})
+
+test('fix2: execCommand fails and Clipboard rejects -> full selectable read-only template, no fake success, clean on switch/close', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => []
+  h.sandbox.navigator.clipboard = { writeText: () => Promise.reject(new Error('clipboard permission denied')) }
+  const cards = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-card')
+  const firstTpl = '在这个仓库里实现下面这个功能。先读相关文件确认现有结构与约定，再改代码，最后用 zichuan_build 跑一次构建或测试验证，把结果贴回来。\n功能：<在这里写需求>'
+  const secondTpl = '复现并修复这个 bug。先确认根因（不要猜），再改，然后用 zichuan_build 跑测试回归，最后说明改了哪几处。\n现象：<报错原文 / 复现步骤>'
+
+  cards[0].props.onClick()
+  await h.flush()
+  let ta = findNodes(mounted.output(), (n) => n.type === 'textarea')[0]
+  assert.ok(ta, 'read-only fallback textarea rendered')
+  assert.equal(ta.props.readOnly, true)
+  assert.equal(ta.props.value, firstTpl, 'complete template body shown, not truncated')
+  assert.match(textOf(mounted.output()), /手动全选复制/)
+  assert.doesNotMatch(textOf(mounted.output()), /已复制/, 'never shows fake copied-success message')
+  let selected = false
+  ta.props.onClick({ currentTarget: { select() { selected = true } } })
+  assert.equal(selected, true, 'tap handler selects text for manual copy')
+
+  // Switching templates updates fallback content immediately (after async clipboard rejection).
+  cards[1].props.onClick()
+  await h.flush()
+  ta = findNodes(mounted.output(), (n) => n.type === 'textarea')[0]
+  assert.equal(ta.props.value, secondTpl, 'fallback content switched to new template')
+
+  // Closing via Escape clears fallback so reopening does not show stale text.
+  h.dispatchKey({ key: 'Escape' })
+  assert.equal(findNodes(mounted.output(), (n) => n.type === 'textarea').length, 0)
+  h.dispatchKey({ key: 'z', altKey: true, target: { tagName: 'BODY' } })
+  for (const c of h.statusCalls()) if (!c.settled) c.resolve({ ok: true, status: 200, json: async () => ({ httpBuild: true }) })
+  await h.flush()
+  assert.equal(findNodes(mounted.output(), (n) => n.type === 'textarea').length, 0, 'fallback cleared after close+reopen')
+  mounted.unmount()
+  assert.equal(h.timeouts.size, 0)
+  assert.equal(h.intervals.size, 0)
+})
+
+test('fix2: Clipboard API missing still provides read-only full template fallback without fake success', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => []
+  h.sandbox.navigator.clipboard = undefined
+  const card = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-card')[0]
+  card.props.onClick()
+  await h.flush()
+  const ta = findNodes(mounted.output(), (n) => n.type === 'textarea')[0]
+  assert.ok(ta)
+  assert.equal(ta.props.readOnly, true)
+  assert.equal(typeof ta.props.value, 'string')
+  assert.ok(ta.props.value.length > 40)
+  assert.doesNotMatch(textOf(mounted.output()), /已复制/)
+  // Close button also clears fallback.
+  const closeBtn = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.title === '关闭')[0]
+  closeBtn.props.onClick()
+  assert.equal(findNodes(mounted.output(), (n) => n.type === 'textarea').length, 0)
+  mounted.unmount()
+})
+
+test('fix2: normalizeMaxTimeoutMs bounds integer config, clamps hard cap and never yields <1000', async (t) => {
+  for (const v of [1000, 1001, 300000, 540000, 600000]) {
+    assert.equal(normalizeMaxTimeoutMs(v), v, 'valid boundary/config preserved: ' + v)
+  }
+  for (const v of [600001, 900000, 999999999]) {
+    assert.equal(normalizeMaxTimeoutMs(v), 600000, 'oversized config clamped to hard cap: ' + v)
+  }
+  for (const v of [-1000, -1, 0, 1, 999, 1000.5, 0.5, NaN, Infinity, -Infinity, null, undefined, '5000', true, {}]) {
+    const got = normalizeMaxTimeoutMs(v)
+    assert.equal(got, 600000, 'invalid config falls back to safe 600000 for ' + String(v))
+    assert.ok(Number.isInteger(got) && got >= 1000 && got <= 600000)
+  }
+
+  // Normal default config keeps client 540000ms request and 546000ms client timeout working.
+  const clientSrc = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  assert.match(clientSrc, /timeoutMs: 540000/)
+  assert.match(clientSrc, /BUILD_CLIENT_TIMEOUT_MS = 546000/)
+  const { project } = await fixture(t)
+  const validatedDefault = await validateHttpBuildRequest({ operation: 'build', timeoutMs: 540000 }, project, normalizeMaxTimeoutMs(undefined))
+  assert.equal(validatedDefault.timeoutMs, 540000, 'default server maxTimeoutMs still accepts client 540000 request')
 })

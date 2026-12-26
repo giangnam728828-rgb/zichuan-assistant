@@ -12,6 +12,22 @@ const MAX_OUTPUT_BYTES = 64 * 1024
 const MIN_TIMEOUT_MS = 1000
 const MAX_TIMEOUT_MS = 600000
 
+// Hard-link errnos documented by runtime/patches/fs-create-link-denial.diff
+// (SELinux EACCES denial plus unsupported/exdev/link-count limits). EEXIST is
+// deliberately NOT in this set: an existing target must never be replaced.
+const LINK_UNAVAILABLE_ERRNOS = new Set(['EACCES', 'EPERM', 'EXDEV', 'ENOTSUP', 'EMLINK'])
+
+/**
+ * Normalizes config `maxTimeoutMs` to a safe integer in [1000, 600000].
+ * - undefined / non-integer / NaN / Infinity / negative / 0 / <1000 -> 600000 default
+ * - oversized values -> clamped to the 600000 ms server hard cap
+ */
+export function normalizeMaxTimeoutMs(value) {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return MAX_TIMEOUT_MS
+  if (value < MIN_TIMEOUT_MS || value > MAX_TIMEOUT_MS) return MAX_TIMEOUT_MS
+  return value
+}
+
 // The HTTP panel exposes only the three actions already rendered by client.js.
 export const HTTP_OPERATIONS = Object.freeze({
   build: Object.freeze({ executable: 'pnpm', argv: Object.freeze(['run', 'build']) }),
@@ -359,11 +375,25 @@ export function runHttpProcess({ executable, argv, cwd, timeoutMs, signal, spawn
   })
 }
 
-async function openDirectory(path) {
-  return open(path, fsConstants.O_RDONLY | (fsConstants.O_DIRECTORY || 0) | (fsConstants.O_NOFOLLOW || 0))
+async function openDirectory(path, openImpl = open) {
+  return openImpl(path, fsConstants.O_RDONLY | (fsConstants.O_DIRECTORY || 0) | (fsConstants.O_NOFOLLOW || 0))
 }
 
-export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, signal }) {
+// In-process per-target serialization (cross-process exclusion still comes from
+// kernel O_EXCL / link() no-replace semantics, never from this lock alone).
+const _deliverLocks = new Map()
+
+function withDeliverLock(key, fn) {
+  const prev = _deliverLocks.get(key) || Promise.resolve()
+  const run = prev.then(fn)
+  const settled = run.catch(() => {})
+  _deliverLocks.set(key, settled)
+  return run.finally(() => {
+    if (_deliverLocks.get(key) === settled) _deliverLocks.delete(key)
+  })
+}
+
+export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, signal, fsOps = {} }) {
   const filename = safeName(name)
   const segments = subdirSegments(subdir)
   if ((typeof text === 'string') === Boolean(sourcePath)) {
@@ -371,56 +401,129 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, 
   }
   await mkdir(deliverDir, { recursive: true })
   const root = await realpath(deliverDir)
-  let dirHandle = await openDirectory(root)
+  const targetPath = join(root, ...segments, filename)
+  return withDeliverLock(targetPath, () =>
+    commitDeliver({ root, segments, filename, targetPath, text, sourcePath, signal, fsOps })
+  )
+}
+
+async function commitDeliver({ root, segments, filename, targetPath, text, sourcePath, signal, fsOps }) {
+  const linkImpl = fsOps.link || link
+  const openImpl = fsOps.open || open
+  const lstatImpl = fsOps.lstat || lstat
+  const unlinkImpl = fsOps.unlink || unlink
+  const nofollow = fsConstants.O_NOFOLLOW || 0
+
+  let dirHandle = await openDirectory(root, openImpl)
   let tempHandle
   let sourceHandle
   let tempPath
-  let targetPath
   try {
     for (const segment of segments) {
       const anchoredParent = '/proc/self/fd/' + dirHandle.fd
       const childPath = join(anchoredParent, segment)
       try { await mkdir(childPath) } catch (error) { if (error.code !== 'EEXIST') throw error }
-      const nextHandle = await openDirectory(childPath)
+      const nextHandle = await openDirectory(childPath, openImpl)
       await dirHandle.close()
       dirHandle = nextHandle
     }
     const anchoredDir = '/proc/self/fd/' + dirHandle.fd
-    targetPath = join(root, ...segments, filename)
     const tempName = '.zc-' + randomUUID() + '.tmp'
     tempPath = join(anchoredDir, tempName)
+    // All writes/links/unlinks below go through the held directory FD anchor.
     const finalPath = join(anchoredDir, filename)
     if (typeof text === 'string') {
-      tempHandle = await open(tempPath, fsConstants.O_RDWR | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW || 0), 0o600)
+      tempHandle = await openImpl(tempPath, fsConstants.O_RDWR | fsConstants.O_CREAT | fsConstants.O_EXCL | nofollow, 0o600)
       await tempHandle.writeFile(text, 'utf8')
     } else {
       if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\0')) throw new Error('sourcePath must be a valid path')
       const requestedSource = resolve(sourcePath)
-      const requestedInfo = await lstat(requestedSource)
+      const requestedInfo = await lstatImpl(requestedSource)
       if (requestedInfo.isSymbolicLink() || !requestedInfo.isFile()) throw new Error('source must be a regular non-symlink file')
       const source = await realpath(requestedSource)
-      sourceHandle = await open(source, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW || 0))
+      sourceHandle = await openImpl(source, fsConstants.O_RDONLY | nofollow)
       const openedInfo = await sourceHandle.stat()
       // Compare against the inode seen at the requested path, not the realpath() target:
       // a symlink swapped in between lstat() and realpath() resolves to a different inode and is rejected here.
       if (!openedInfo.isFile() || openedInfo.dev !== requestedInfo.dev || openedInfo.ino !== requestedInfo.ino) throw new Error('source changed while opening')
       await pipeline(sourceHandle.createReadStream(), createWriteStream(tempPath, { flags: 'wx', mode: 0o600 }), { signal })
       sourceHandle = null
-      tempHandle = await open(tempPath, fsConstants.O_RDWR | (fsConstants.O_NOFOLLOW || 0))
+      tempHandle = await openImpl(tempPath, fsConstants.O_RDWR | nofollow)
     }
     if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
     await tempHandle.sync()
     const deliveredInfo = await tempHandle.stat()
-    await tempHandle.close()
-    tempHandle = null
-    // link() is an atomic no-replace commit: a concurrent writer cannot overwrite an existing target.
-    await link(tempPath, finalPath)
-    await unlink(tempPath)
-    return { ok: true, path: targetPath, bytes: deliveredInfo.size, message: '' }
+
+    // Primary path: link() is an atomic no-replace commit.
+    let linkError = null
+    try {
+      await linkImpl(tempPath, finalPath)
+    } catch (error) {
+      linkError = error
+    }
+    if (!linkError) {
+      await unlinkImpl(tempPath)
+      return { ok: true, path: targetPath, bytes: deliveredInfo.size, message: '' }
+    }
+    if (!LINK_UNAVAILABLE_ERRNOS.has(linkError.code)) throw linkError
+
+    // Fallback when hard link is denied/unsupported (e.g. Android SELinux EACCES):
+    // kernel O_EXCL creation guarantees NO existing target can ever be overwritten
+    // (no rename-overwrite, no non-exclusive copyFile). Visibility is NON-ATOMIC:
+    // bytes stream into the new file in place, which is stated explicitly in message.
+    let targetHandle = await openImpl(finalPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | nofollow, 0o600)
+    const ownedStat = await targetHandle.stat()
+    let committed = false
+    try {
+      const buffer = Buffer.alloc(64 * 1024)
+      let offset = 0
+      while (offset < deliveredInfo.size) {
+        if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
+        const remaining = deliveredInfo.size - offset // safe positive: offset < size
+        const slice = remaining < buffer.length ? remaining : buffer.length
+        const { bytesRead } = await tempHandle.read(buffer, 0, slice, offset)
+        if (bytesRead === 0) throw new Error('staged file unexpectedly truncated during fallback')
+        let written = 0
+        while (written < bytesRead) {
+          const { bytesWritten } = await targetHandle.write(buffer, written, bytesRead - written, offset + written)
+          written += bytesWritten
+        }
+        offset += bytesRead
+      }
+      if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
+      await targetHandle.sync()
+      const finalStat = await targetHandle.stat()
+      if (finalStat.size !== deliveredInfo.size || finalStat.dev !== ownedStat.dev || finalStat.ino !== ownedStat.ino) {
+        throw new Error('exclusive fallback size or inode mismatch')
+      }
+      committed = true
+      await targetHandle.close()
+      targetHandle = null
+      await unlinkImpl(tempPath)
+      return {
+        ok: true,
+        path: targetPath,
+        bytes: finalStat.size,
+        message: 'hard link ' + linkError.code + ' unavailable; delivered via O_EXCL no-overwrite exclusive copy (non-atomic visibility)'
+      }
+    } finally {
+      if (targetHandle) await targetHandle.close().catch(() => {})
+      if (!committed) {
+        // Never delete a target entry unless its inode is still the exact inode WE created.
+        try {
+          const current = await lstatImpl(finalPath)
+          if (current && !current.isSymbolicLink() && current.dev === ownedStat.dev && current.ino === ownedStat.ino) {
+            await unlinkImpl(join(anchoredDir, filename))
+          }
+        } catch {
+          // Best-effort cleanup; never throw away the original failure.
+        }
+      }
+    }
   } finally {
     if (tempHandle) await tempHandle.close().catch(() => {})
     if (sourceHandle) await sourceHandle.close().catch(() => {})
-    if (tempPath) await unlink(tempPath).catch(() => {})
+    if (tempPath) await unlinkImpl(tempPath).catch(() => {})
     await dirHandle.close().catch(() => {})
   }
 }

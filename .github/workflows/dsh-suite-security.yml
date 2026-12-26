@@ -24,6 +24,8 @@ jobs:
     steps:
       # actions/checkout v7.0.1 (pinned to the repository's existing CI revision)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
       # actions/setup-node v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -37,4 +39,42 @@ jobs:
       - name: DSH Suite security tests
         run: node --test dsh-suite/tests/security.test.js
       - name: Diff whitespace check
-        run: git diff --check
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE_SHA="$PR_BASE_SHA"
+            HEAD_SHA="$PR_HEAD_SHA"
+            echo "Checking PR diff whitespace: event=pull_request base=$BASE_SHA head=$HEAD_SHA"
+            git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE_SHA"
+            git diff --stat "$BASE_SHA" "$HEAD_SHA"
+            if git diff --check "$BASE_SHA" "$HEAD_SHA"; then
+              echo "git diff --check exit_code=0 (PR range $BASE_SHA -> $HEAD_SHA)"
+            else
+              rc=$?
+              echo "git diff --check exit_code=$rc (PR range $BASE_SHA -> $HEAD_SHA)"
+              exit "$rc"
+            fi
+          else
+            HEAD_SHA="$PUSH_HEAD_SHA"
+            if [ -z "$PUSH_BEFORE_SHA" ] || [ "$PUSH_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              BASE_SHA="$(git mktree </dev/null)"
+            else
+              BASE_SHA="$PUSH_BEFORE_SHA"
+            fi
+            echo "Checking push diff whitespace: event=push base=$BASE_SHA head=$HEAD_SHA"
+            git diff --stat "$BASE_SHA" "$HEAD_SHA"
+            if git diff --check "$BASE_SHA" "$HEAD_SHA"; then
+              echo "git diff --check exit_code=0 (push range $BASE_SHA -> $HEAD_SHA)"
+            else
+              rc=$?
+              echo "git diff --check exit_code=$rc (push range $BASE_SHA -> $HEAD_SHA)"
+              exit "$rc"
+            fi
+          fi

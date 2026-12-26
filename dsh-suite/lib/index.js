@@ -12,7 +12,7 @@
  */
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
-import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile } from './security.js'
+import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile, normalizeMaxTimeoutMs } from './security.js'
 import process from 'node:process'
 import z from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -29,7 +29,7 @@ export const Config = z.object({
   allowHttpBuild: z.boolean().default(true),
   /** 交付目录，默认手机下载目录。 */
   deliverDir: z.string().default('/sdcard/Download/知川助手'),
-  /** 单条构建命令的超时上限（毫秒）。 */
+  /** 单条构建命令的超时上限（毫秒）：有效整数 1000–600000，超硬上限按 600000，非法值回退默认 600000。 */
   maxTimeoutMs: z.number().default(900000)
 })
 
@@ -94,7 +94,7 @@ export function apply(ctx, config) {
     injectWorkflow: config?.injectWorkflow ?? true,
     allowHttpBuild: config?.allowHttpBuild ?? true,
     deliverDir: config?.deliverDir ?? '/sdcard/Download/知川助手',
-    maxTimeoutMs: config?.maxTimeoutMs ?? 900000
+    maxTimeoutMs: normalizeMaxTimeoutMs(config?.maxTimeoutMs)
   }
   const bootCwd = process.cwd()
 

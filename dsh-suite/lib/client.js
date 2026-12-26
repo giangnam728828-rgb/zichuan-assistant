@@ -20,7 +20,7 @@ window.__ModuleLoader__.load({
     var STYLE_ID = "zichuan-suite-style";
 
     /* --------------------------------------------------------------- store */
-    var store = { open: false, status: null, build: null, busy: false, toast: "", toastAt: 0 };
+    var store = { open: false, status: null, build: null, busy: false, toast: "", toastAt: 0, copyFallback: null };
     var listeners = new Set();
     var toastTimer = null;
     var buildController = null;
@@ -150,7 +150,13 @@ window.__ModuleLoader__.load({
       return best;
     }
 
+    function closePanelState() {
+      return { open: false, copyFallback: null };
+    }
+
     function insertTemplate(text) {
+      // Switching templates immediately drops any previous fallback text.
+      patch({ copyFallback: null });
       var el = findComposer();
       var inserted = false;
       if (el !== null) {
@@ -176,14 +182,18 @@ window.__ModuleLoader__.load({
           }
           return navigator.clipboard.writeText(text);
         }).then(function () {
+          // Success feedback ONLY after a real clipboard write resolves.
+          patch({ copyFallback: null });
           toast("已复制到剪贴板，粘贴进输入框即可");
         }).catch(function () {
-          toast("无法写入剪贴板，请手动复制模板");
+          // Non-clipboard fallback: show the full template in a read-only selectable textarea.
+          patch({ open: true, copyFallback: text });
+          toast("无法自动复制，请在面板文本框中手动选择复制模板");
         });
         return false;
       }
       toast("模板已写入输入框，改好占位符后发送");
-      patch({ open: false });
+      patch(closePanelState());
       return true;
     }
 
@@ -319,7 +329,7 @@ window.__ModuleLoader__.load({
         title: "子川助手工作台（点击开关）",
         onClick: function () {
           var open = !store.open;
-          patch({ open: open });
+          patch(open ? { open: true } : closePanelState());
           if (open && store.status === null) refreshStatus();
         }
       }, "川");
@@ -339,7 +349,7 @@ window.__ModuleLoader__.load({
         key: "all",
         type: "button",
         className: "zc-pill",
-        onClick: function () { patch({ open: !store.open }); if (store.status === null) refreshStatus(); }
+        onClick: function () { var open = !store.open; patch(open ? { open: true } : closePanelState()); if (open && store.status === null) refreshStatus(); }
       }, "工作台"));
     }
 
@@ -354,7 +364,7 @@ window.__ModuleLoader__.load({
             statusControllers.forEach(function (controller) { controller.abort(); });
             statusControllers.clear();
             if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
-            if (store.toast) patch({ toast: "" });
+            if (store.toast || store.copyFallback) patch({ toast: "", copyFallback: null });
           }
         };
       }, []);
@@ -379,10 +389,11 @@ window.__ModuleLoader__.load({
           if (event.altKey && (event.key === "z" || event.key === "Z")) {
             if (editable) return;
             event.preventDefault();
-            patch({ open: !store.open });
-            if (store.status === null) refreshStatus();
+            var nextOpen = !store.open;
+            patch(nextOpen ? { open: true } : closePanelState());
+            if (nextOpen && store.status === null) refreshStatus();
           } else if (event.key === "Escape" && store.open) {
-            patch({ open: false });
+            patch(closePanelState());
           }
         };
         window.addEventListener("keydown", onKey);
@@ -424,10 +435,25 @@ window.__ModuleLoader__.load({
               className: "zc-btn",
               title: "关闭",
               "aria-label": "关闭",
-              onClick: function () { patch({ open: false }); }
+              onClick: function () { patch(closePanelState()); }
             }, "✕")
           ),
           st.error ? h("div", { className: "zc-pre", role: "alert" }, String(st.error)) : null,
+          state.copyFallback
+            ? h("div", { className: "zc-pre", "data-testid": "copy-fallback" },
+                h("div", { className: "zc-sub" }, "自动复制不可用（未复制成功）。请在下方只读文本框中手动全选复制："),
+                h("textarea", {
+                  readOnly: true,
+                  value: state.copyFallback,
+                  rows: 6,
+                  "aria-label": "模板全文（只读，可手动选择复制）",
+                  "data-testid": "copy-fallback-text",
+                  style: { width: "100%", boxSizing: "border-box", background: "rgba(0,0,0,0.35)", color: "#cfe6e1", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "8px", padding: "8px", fontFamily: "inherit", fontSize: "12px" },
+                  onFocus: function (e) { try { if (e && e.currentTarget) e.currentTarget.select(); } catch (_) {} },
+                  onClick: function (e) { try { if (e && e.currentTarget) e.currentTarget.select(); } catch (_) {} }
+                })
+              )
+            : null,
           h("div", { className: "zc-grid" }, metrics.map(function (m) {
             return h("div", { className: "zc-metric", key: m.label },
               h("b", null, String(m.value)),
