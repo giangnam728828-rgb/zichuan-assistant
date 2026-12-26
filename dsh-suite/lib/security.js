@@ -154,7 +154,7 @@ export async function validateHttpBuildRequest(body, projectRoot, maxTimeoutMs =
   if (typeof body.operation !== 'string' || !Object.hasOwn(HTTP_OPERATIONS, body.operation)) {
     throw new HttpInputError(400, 'unknown operation')
   }
-  let timeoutMs = 300000
+  let timeoutMs = Math.min(300000, MAX_TIMEOUT_MS, maxTimeoutMs)
   if (body.timeoutMs !== undefined) {
     if (!Number.isSafeInteger(body.timeoutMs) || body.timeoutMs < MIN_TIMEOUT_MS || body.timeoutMs > Math.min(MAX_TIMEOUT_MS, maxTimeoutMs)) {
       throw new HttpInputError(400, 'timeoutMs must be an integer between 1000 and 600000')
@@ -338,8 +338,11 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath }
     if (typeof text === 'string') {
       await tempHandle.writeFile(text, 'utf8')
     } else {
-      if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\\0')) throw new Error('sourcePath must be a valid path')
-      const source = await realpath(resolve(sourcePath))
+      if (typeof sourcePath !== 'string' || sourcePath.length === 0 || sourcePath.includes('\0')) throw new Error('sourcePath must be a valid path')
+      const requestedSource = resolve(sourcePath)
+      const requestedInfo = await lstat(requestedSource)
+      if (requestedInfo.isSymbolicLink()) throw new Error('source path must not be a symlink')
+      const source = await realpath(requestedSource)
       const sourceInfo = await lstat(source)
       if (!sourceInfo.isFile() || sourceInfo.isSymbolicLink()) throw new Error('source must be a regular non-symlink file')
       sourceHandle = await open(source, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW || 0))
