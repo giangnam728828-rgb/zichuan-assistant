@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process'
 import { statfs } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { createBusyGate, deliverFile, readJsonBody, runHttpProcess, validateHttpBuildRequest } from './security.js'
+import { createHttpBuildHandler, deliverFile } from './security.js'
 import process from 'node:process'
 import os from 'node:os'
 import z from '@deepseek-ai/schemastery'
@@ -118,7 +118,6 @@ export function apply(ctx, config) {
     maxTimeoutMs: config?.maxTimeoutMs ?? 900000
   }
   const bootCwd = process.cwd()
-  const httpBuildGate = createBusyGate()
 
   /* ---------------------------------------------------------------- 工具 1 */
   ctx.tools.register(defineTool({
@@ -258,58 +257,10 @@ export function apply(ctx, config) {
     scoped.effect(() => scoped.webServer.register({
       kind: 'exact',
       path: '/zichuan/api/build',
-      handler: async (req, res) => {
-        if (req.method !== 'POST') {
-          json(res, 405, { ok: false, error: 'method_not_allowed', message: 'POST only' })
-          return
-        }
-        let controller
-        let releaseBusy
-        let responseClosed = false
-        const onResponseClose = () => {
-          if (!res.writableEnded) {
-            responseClosed = true
-            controller?.abort()
-          }
-        }
-        res.once('close', onResponseClose)
-        try {
-          const body = await readJsonBody(req)
-          const operation = await validateHttpBuildRequest(body, process.cwd(), settings.maxTimeoutMs)
-          releaseBusy = httpBuildGate.acquire()
-          if (!releaseBusy) {
-            json(res, 429, { ok: false, error: 'build_busy', message: '另一个构建还在运行' })
-            return
-          }
-          controller = new AbortController()
-          if (responseClosed) controller.abort()
-          const result = await runHttpProcess({ ...operation, signal: controller.signal })
-          if (!responseClosed && !res.destroyed) {
-            json(res, 200, {
-              ok: result.code === 0 && !result.timedOut && !result.aborted,
-              exitCode: result.code,
-              timedOut: result.timedOut,
-              aborted: result.aborted,
-              operation: operation.operation,
-              cwd: operation.cwd,
-              durationMs: result.durationMs,
-              output: result.output || '(no output)'
-            })
-          }
-        } catch (error) {
-          if (!responseClosed && !res.destroyed) {
-            const status = Number.isInteger(error?.status) ? error.status : 500
-            json(res, status, {
-              ok: false,
-              error: status === 413 ? 'payload_too_large' : status < 500 ? 'invalid_request' : 'internal_error',
-              message: status < 500 ? error.message : 'HTTP build failed'
-            })
-          }
-        } finally {
-          res.removeListener('close', onResponseClose)
-          if (releaseBusy) releaseBusy()
-        }
-      }
+      handler: createHttpBuildHandler({
+        projectRoot: process.cwd(),
+        maxTimeoutMs: settings.maxTimeoutMs
+      })
     }), 'zichuan-suite: build route')
 
     scoped.effect(() => scoped.webServer.register({
