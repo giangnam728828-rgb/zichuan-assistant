@@ -44,6 +44,35 @@ function httpTimeoutCeiling(maxTimeoutMs) {
   return Math.min(maxTimeoutMs, HTTP_MAX_TIMEOUT_MS)
 }
 
+/**
+ * Formats a deliverFile failure into the unchanged `zichuan_deliver` output schema
+ * (ok/path/bytes/message). When deliverFile reports a retained partial O_EXCL target,
+ * surface its canonical path and explicit manual-delete-then-retry guidance to the model
+ * instead of hiding it behind an empty path. Internal /proc/self/fd paths are never exposed.
+ */
+export function formatDeliverFailure(error) {
+  const rawMessage = String(error?.message ?? error)
+  const name = typeof error?.name === 'string' && error.name !== 'Error' ? error.name : ''
+  const code = typeof error?.code === 'string' && error.code.length > 0 ? error.code : ''
+  const prefix = [name, code].filter(Boolean).join(' ')
+  const originalMessage = prefix && !rawMessage.includes(prefix) ? prefix + ': ' + rawMessage : rawMessage
+  const retainedPath = typeof error?.retainedTargetPath === 'string' ? error.retainedTargetPath : ''
+  const isCanonicalPath = retainedPath.startsWith('/') &&
+    !retainedPath.startsWith('/proc/self/fd/') &&
+    !retainedPath.includes('\0')
+  if (error?.partialTargetRetained === true && isCanonicalPath) {
+    return {
+      ok: false,
+      path: retainedPath,
+      bytes: 0,
+      message: originalMessage +
+        '；部分目标文件已保留在 ' + retainedPath +
+        '（未覆盖已有文件，请勿直接使用该不完整文件；请人工删除后再重试）'
+    }
+  }
+  return { ok: false, path: '', bytes: 0, message: originalMessage }
+}
+
 // The HTTP panel exposes only the three actions already rendered by client.js.
 export const HTTP_OPERATIONS = Object.freeze({
   build: Object.freeze({ executable: 'pnpm', argv: Object.freeze(['run', 'build']) }),

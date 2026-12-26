@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, open, lstat, readFile, readdir, rename, symlink, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { PassThrough } from 'node:stream'
 import { spawn } from 'node:child_process'
 import { createServer, request as httpRequest } from 'node:http'
@@ -21,7 +22,8 @@ import {
   safeName,
   validateHttpBuildRequest,
   normalizeMaxTimeoutMs,
-  resolveModelTimeoutMs
+  resolveModelTimeoutMs,
+  formatDeliverFailure
 } from '../lib/security.js'
 
 async function fixture(t) {
@@ -1643,4 +1645,168 @@ test('rf2 P2 deferred #4: A pending -> choose B -> A resolve must NOT show A cop
   assert.match(textOf(mounted.output()), /已复制到剪贴板/, 'current B resolve still shows success toast')
   mounted.unmount()
   assert.equal(h.timeouts.size, 0)
+})
+
+
+/* ---------------------------------------------------------------------------
+ * ZA-P0-PR4A-REVIEW-FIX-003: deliverFile partial-target diagnostics -> tool output
+ * ------------------------------------------------------------------------- */
+
+// Load the real index.js with dependency-free shims for the two frozen @deepseek-ai
+// runtime imports, and inject deterministic fsOps into security.js deliverFile so
+// `zichuan_deliver.execute` is exercised end-to-end (not just regex/source checks).
+async function loadZichuanDeliverTool(t, { deliverDir, fsOps = {} }) {
+  const root = await mkdtemp(join(tmpdir(), 'zichuan-rf3-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const securityUrl = new URL('../lib/security.js', import.meta.url).href
+  const indexSrc = await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')
+  const shims = {
+    'schemastery-shim.mjs':
+      'const z = { object: (shape) => ({ shape }), boolean: () => ({ default: (v) => v }), string: () => ({ default: (v) => v }), number: () => ({ default: (v) => v }) }; export default z; export { z }\n',
+    'dsh-tools-shim.mjs': 'export function defineTool(spec) { return spec }\n',
+    'security-shim.mjs':
+      'export * from ' + JSON.stringify(securityUrl) + '\n' +
+      'import { deliverFile as realDeliverFile } from ' + JSON.stringify(securityUrl) + '\n' +
+      'export async function deliverFile(args) { return realDeliverFile({ ...args, fsOps: globalThis.__ZICHUAN_RF3_FSOPS__ }) }\n'
+  }
+  for (const [name, content] of Object.entries(shims)) await writeFile(join(root, name), content)
+  const modPath = join(root, 'index-under-test.mjs')
+  const transformed = indexSrc
+    .replace("from './security.js'", 'from ' + JSON.stringify(pathToFileURL(join(root, 'security-shim.mjs')).href))
+    .replace("from '@deepseek-ai/schemastery'", 'from ' + JSON.stringify(pathToFileURL(join(root, 'schemastery-shim.mjs')).href))
+    .replace("from '@deepseek-ai/dsh-tools'", 'from ' + JSON.stringify(pathToFileURL(join(root, 'dsh-tools-shim.mjs')).href))
+  assert.equal(transformed.includes("'@deepseek-ai/"), false, 'frozen runtime imports must be shimmed')
+  assert.equal(transformed.includes("'./security.js'"), false, 'security import must be shimmed')
+  await writeFile(modPath, transformed)
+  const mod = await import(pathToFileURL(modPath).href)
+  const tools = new Map()
+  mod.apply({ tools: { register: (spec) => tools.set(spec.name, spec) }, inject: () => {} }, { deliverDir })
+  const tool = tools.get('zichuan_deliver')
+  assert.ok(tool && typeof tool.execute === 'function' && typeof tool.output?.render === 'function')
+  globalThis.__ZICHUAN_RF3_FSOPS__ = fsOps
+  t.after(() => { delete globalThis.__ZICHUAN_RF3_FSOPS__ })
+  return tool
+}
+
+function rf3FailFsOps(filename, mode, controller) {
+  return {
+    link: async () => { const e = new Error('link denied'); e.code = 'EACCES'; throw e },
+    open: async (p, flags, m) => {
+      const handle = await open(p, flags, m)
+      if (String(p).endsWith('/' + filename)) {
+        const origStat = handle.stat.bind(handle)
+        const origWrite = handle.write.bind(handle)
+        const origSync = handle.sync.bind(handle)
+        if (mode === 'stat') {
+          let calls = 0
+          handle.stat = async () => {
+            calls += 1
+            if (calls === 1) throw Object.assign(new Error('injected stat failure'), { code: 'EBADF' })
+            return origStat()
+          }
+        } else if (mode === 'write') {
+          handle.write = async (...args) => {
+            const r = await origWrite(...args)
+            throw Object.assign(new Error('injected write failure'), { code: 'ENOSPC' })
+          }
+        } else if (mode === 'fsync') {
+          handle.sync = async () => { throw Object.assign(new Error('injected fsync failure'), { code: 'EIO' }) }
+        } else if (mode === 'abort') {
+          handle.write = async (...args) => {
+            const r = await origWrite(...args)
+            controller.abort()
+            return r
+          }
+        }
+      }
+      return handle
+    }
+  }
+}
+
+function assertDeliverRetainedResult(res, args, tool, expectedPath, errorHint) {
+  assert.deepEqual(Object.keys(res).sort(), ['bytes', 'message', 'ok', 'path'], 'unchanged output schema')
+  assert.equal(res.ok, false)
+  assert.equal(res.bytes, 0, 'failed result must not pretend a complete delivery')
+  assert.equal(res.path, expectedPath, 'canonical retained target path surfaced, not empty')
+  assert.equal(res.path.startsWith('/proc/self/fd/'), false, 'internal fd path never exposed')
+  assert.match(res.message, errorHint, 'original error preserved in tool message')
+  assert.match(res.message, /部分目标文件已保留/, 'partial target retention disclosed')
+  assert.ok(res.message.includes(expectedPath), 'complete canonical target path in message')
+  assert.match(res.message, /人工删除后再重试/, 'explicit manual delete then retry guidance')
+  const rendered = tool.output.render(args, res).map((x) => x.text).join('\n')
+  assert.match(rendered, /^failed:/, 'rendered tool result shows failure')
+  assert.ok(rendered.includes(expectedPath), 'rendered tool result shows canonical target path')
+  assert.match(rendered, /人工删除后再重试/, 'rendered tool result shows manual cleanup guidance')
+  assert.match(rendered, /部分目标文件已保留/, 'rendered tool result shows retention disclosure')
+}
+
+test('rf3: stat() failure diagnostic reaches zichuan_deliver output and rendered tool result', async (t) => {
+  const { deliver } = await fixture(t)
+  const tool = await loadZichuanDeliverTool(t, { deliverDir: deliver, fsOps: rf3FailFsOps('stat-rf3.txt', 'stat') })
+  const args = { name: 'stat-rf3.txt', text: 'payload-not-committed' }
+  const res = await tool.execute(args, {})
+  assertDeliverRetainedResult(res, args, tool, join(deliver, 'stat-rf3.txt'), /EBADF.*injected stat failure/)
+  const entries = await readdir(deliver)
+  assert.deepEqual(entries, ['stat-rf3.txt'], 'only the retained O_EXCL target remains, zero .tmp files')
+})
+
+test('rf3: write and fsync failures surface manual clean-up guidance in final tool result', async (t) => {
+  const { deliver } = await fixture(t)
+  for (const [mode, hint] of [['write', /ENOSPC.*injected write failure/], ['fsync', /EIO.*injected fsync failure/]]) {
+    await t.test('mode=' + mode, async (subT) => {
+      const dir = join(deliver, mode)
+      await mkdir(dir)
+      const tool = await loadZichuanDeliverTool(subT, { deliverDir: dir, fsOps: rf3FailFsOps('fail-' + mode + '.txt', mode) })
+      const args = { name: 'fail-' + mode + '.txt', text: 'x'.repeat(16 * 1024) }
+      const res = await tool.execute(args, {})
+      assertDeliverRetainedResult(res, args, tool, join(dir, 'fail-' + mode + '.txt'), hint)
+      assert.deepEqual(await readdir(dir), ['fail-' + mode + '.txt'], 'zero .tmp files left in mode=' + mode)
+    })
+  }
+})
+
+test('rf3: AbortError keeps cancellation semantics and exposes retained partial target path', async (t) => {
+  const { deliver } = await fixture(t)
+  const controller = new AbortController()
+  const tool = await loadZichuanDeliverTool(t, { deliverDir: deliver, fsOps: rf3FailFsOps('abort-rf3.txt', 'abort', controller) })
+  const args = { name: 'abort-rf3.txt', text: 'y'.repeat(200 * 1024) }
+  const res = await tool.execute(args, { signal: controller.signal })
+  assertDeliverRetainedResult(res, args, tool, join(deliver, 'abort-rf3.txt'), /AbortError: delivery aborted/)
+  assert.deepEqual(await readdir(deliver), ['abort-rf3.txt'])
+})
+
+test('rf3: ordinary failures without retained partial target never misreport retained files', async (t) => {
+  const { deliver, root } = await fixture(t)
+  const source = join(root, 'src.txt')
+  await writeFile(source, 'content')
+  await writeFile(join(deliver, 'keep.txt'), 'ORIGINAL')
+  const fsOps = { link: async () => { const e = new Error('link denied'); e.code = 'EACCES'; throw e } }
+  const tool = await loadZichuanDeliverTool(t, { deliverDir: deliver, fsOps })
+  const ordinaryCases = [
+    { args: { name: '../escape.txt', text: 'bad' }, hint: /invalid file name/ },
+    { args: { name: 'missing-src.txt', path: join(root, 'does-not-exist') }, hint: /ENOENT/ },
+    { args: { name: 'dual.txt', text: 'a', path: source }, hint: /mutually exclusive/ },
+    { args: { name: 'keep.txt', text: 'overwrite' }, hint: /EEXIST/ }
+  ]
+  for (const { args, hint } of ordinaryCases) {
+    const res = await tool.execute(args, {})
+    assert.deepEqual(Object.keys(res).sort(), ['bytes', 'message', 'ok', 'path'])
+    assert.equal(res.ok, false)
+    assert.equal(res.path, '', 'ordinary failure must not report a retained path for ' + args.name)
+    assert.equal(res.bytes, 0)
+    assert.match(res.message, hint)
+    assert.doesNotMatch(res.message, /部分目标|人工删除后再重试|partial target retained/)
+    assert.equal(await readFile(join(deliver, 'keep.txt'), 'utf8'), 'ORIGINAL')
+  }
+  assert.deepEqual(await readdir(deliver), ['keep.txt'], 'no partial target or .tmp created for ordinary failures')
+
+  // Defensive helper checks: internal /proc/self/fd paths and non-retained errors are never surfaced.
+  const fakeInternalPath = formatDeliverFailure({
+    message: 'boom', name: 'Error', partialTargetRetained: true, retainedTargetPath: '/proc/self/fd/9/leak.txt'
+  })
+  assert.deepEqual(fakeInternalPath, { ok: false, path: '', bytes: 0, message: 'boom' })
+  assert.equal(fakeInternalPath.message.includes('/proc/self/fd/'), false)
+  const plainError = formatDeliverFailure(Object.assign(new Error('safeName rejected'), { code: 'ERR_INVALID_ARG' }))
+  assert.deepEqual(plainError, { ok: false, path: '', bytes: 0, message: 'ERR_INVALID_ARG: safeName rejected' }, 'original error code preserved for ordinary failures too')
 })

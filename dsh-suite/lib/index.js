@@ -12,7 +12,7 @@
  */
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
-import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile, normalizeMaxTimeoutMs, resolveModelTimeoutMs } from './security.js'
+import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile, formatDeliverFailure, normalizeMaxTimeoutMs, resolveModelTimeoutMs } from './security.js'
 import process from 'node:process'
 import z from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -180,7 +180,7 @@ export function apply(ctx, config) {
         })
         return result
       } catch (error) {
-        return { ok: false, path: '', bytes: 0, message: String(error?.message ?? error) }
+        return formatDeliverFailure(error)
       }
     }
   }))
