@@ -4,8 +4,11 @@ import { mkdtemp, mkdir, readFile, readdir, symlink, writeFile, rm } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
+import { spawn } from 'node:child_process'
+import process from 'node:process'
 import {
   HTTP_OPERATIONS,
+  createBusyGate,
   HttpInputError,
   deliverFile,
   readJsonBody,
@@ -144,6 +147,71 @@ test('abort signal is forwarded and settles as aborted', async () => {
   setTimeout(() => controller.abort(), 50)
   const result = await promise
   assert.equal(result.aborted, true)
+})
+
+
+test('busy leases reject concurrent requests and cannot release a newer lease', () => {
+  const gate = createBusyGate()
+  const releaseFirst = gate.acquire()
+  assert.equal(gate.busy, true)
+  assert.equal(gate.acquire(), null)
+  releaseFirst()
+  const releaseSecond = gate.acquire()
+  releaseFirst()
+  assert.equal(gate.busy, true)
+  releaseSecond()
+  assert.equal(gate.busy, false)
+})
+
+test('request listeners are removed after success and oversize rejection', async () => {
+  const req = new PassThrough()
+  const parsed = readJsonBody(req)
+  req.end('{"ok":true}')
+  assert.deepEqual(await parsed, { ok: true })
+  for (const event of ['data', 'end', 'error', 'aborted']) assert.equal(req.listenerCount(event), 0)
+
+  const tooLarge = new PassThrough()
+  const rejected = readJsonBody(tooLarge, 1)
+  tooLarge.end('{"x":1}')
+  await assert.rejects(rejected, (error) => error.status === 413)
+  for (const event of ['data', 'end', 'error', 'aborted']) assert.equal(tooLarge.listenerCount(event), 0)
+})
+
+test('timeout kills the spawned process group including a descendant', async (t) => {
+  if (process.platform === 'win32') return
+  const { root } = await fixture(t)
+  const pidFile = join(root, 'descendant.pid')
+  let groupPid = null
+  const script = [
+    "const { spawn } = require('node:child_process')",
+    "const fs = require('node:fs')",
+    "const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })",
+    "fs.writeFileSync(" + JSON.stringify(pidFile) + ", String(child.pid))",
+    "setInterval(() => {}, 1000)"
+  ].join(';')
+  const result = await runHttpProcess({
+    executable: process.execPath,
+    argv: ['-e', script],
+    cwd: root,
+    timeoutMs: 250,
+    spawnImpl: (...args) => {
+      const child = spawn(...args)
+      groupPid = child.pid
+      return child
+    }
+  })
+  assert.equal(result.timedOut, true)
+  const descendantPid = Number(await readFile(pidFile, 'utf8'))
+  assert.ok(groupPid > 0 && descendantPid > 0)
+  let exited = false
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    try { process.kill(descendantPid, 0) } catch (error) {
+      if (error.code === 'ESRCH') { exited = true; break }
+      throw error
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+  assert.equal(exited, true, 'descendant should exit with its process group')
 })
 
 test('client lifecycle and HTTP error contracts remain wired', async () => {
