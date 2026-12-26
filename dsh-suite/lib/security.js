@@ -18,6 +18,26 @@ export const HTTP_OPERATIONS = Object.freeze({
   'node-version': Object.freeze({ executable: process.execPath, argv: Object.freeze(['--version']) })
 })
 
+export function createBusyGate() {
+  let active = null
+  return {
+    acquire() {
+      if (active !== null) return null
+      const token = Symbol('busy-lease')
+      active = token
+      let released = false
+      return () => {
+        if (released) return
+        released = true
+        if (active === token) active = null
+      }
+    },
+    get busy() {
+      return active !== null
+    }
+  }
+}
+
 export class HttpInputError extends Error {
   constructor(status, message) {
     super(message)
