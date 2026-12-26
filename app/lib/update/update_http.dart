@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'update_config.dart' show isSafeUpdateUrl;
+
 /// What the update code needs from HTTP: one GET with a streamed body. A seam
 /// so tests never touch the network.
 abstract interface class UpdateHttp {
@@ -64,6 +66,29 @@ String updaterUserAgent({String? version, int? build, String? abi}) {
   return '$updaterAgent/$v$b$a';
 }
 
+/// At most this many redirect hops are followed for any update GET.
+const maxUpdateRedirects = 5;
+
+const _redirectStatuses = {301, 302, 303, 307, 308};
+
+/// Headers carrying credentials or channel tokens; never forwarded to another
+/// Origin on a redirect (e.g. the beta channel token to a third-party CDN).
+const _sensitiveHeaders = {
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'cookie2',
+  'x-api-key',
+  'api-key',
+  'x-auth-token',
+  'private-token',
+};
+
+bool _sameOrigin(Uri a, Uri b) =>
+    a.scheme.toLowerCase() == b.scheme.toLowerCase() &&
+    a.host.toLowerCase() == b.host.toLowerCase() &&
+    a.port == b.port;
+
 /// The real thing, on `dart:io`.
 class IoUpdateHttp implements UpdateHttp {
   @override
@@ -72,33 +97,72 @@ class IoUpdateHttp implements UpdateHttp {
     Map<String, String> headers = const {},
     Duration timeout = const Duration(seconds: 15),
   }) async {
-    // Own the complete redirect chain independently of concurrent GETs.
+    if (!isSafeUpdateUrl(url)) throw HttpException('URL is not allowed for updates', uri: url);
+    // Own the complete redirect chain independently of concurrent GETs, and
+    // follow redirects manually so every hop is validated and cross-Origin
+    // credentials never leak.
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10)
       ..idleTimeout = const Duration(seconds: 5)
       ..userAgent = updaterAgent;
     try {
-      final request = await client.getUrl(url).timeout(timeout);
-      headers.forEach(request.headers.set);
-      final response = await request.close().timeout(
-        timeout,
-        onTimeout: () {
-          request.abort();
-          throw TimeoutException('Update response headers timed out', timeout);
-        },
-      );
-      final names = <String, String>{};
-      response.headers.forEach((name, values) => names[name.toLowerCase()] = values.join(', '));
-      // Stop reuse; the final response body still owns its active connection.
-      client.close();
-      return UpdateHttpResponse(
-        status: response.statusCode,
-        headers: names,
-        contentLength: response.contentLength >= 0 ? response.contentLength : null,
-        body: response,
-      );
+      var currentUrl = url;
+      var hopHeaders = Map<String, String>.of(headers);
+      var redirects = 0;
+      while (true) {
+        final request = await client.getUrl(currentUrl).timeout(timeout);
+        request.followRedirects = false;
+        hopHeaders.forEach(request.headers.set);
+        final response = await request.close().timeout(
+          timeout,
+          onTimeout: () {
+            request.abort();
+            throw TimeoutException('Update response headers timed out', timeout);
+          },
+        );
+        final location = response.headers.value(HttpHeaders.locationHeader);
+        if (_redirectStatuses.contains(response.statusCode) && location != null) {
+          if (redirects >= maxUpdateRedirects) {
+            throw HttpException('too many redirects (max $maxUpdateRedirects)', uri: currentUrl);
+          }
+          final Uri nextUrl;
+          try {
+            nextUrl = currentUrl.resolve(location);
+          } on FormatException {
+            throw HttpException('invalid redirect Location', uri: currentUrl);
+          }
+          if (!isSafeUpdateUrl(nextUrl)) {
+            throw HttpException('redirect target is not an allowed update URL', uri: nextUrl);
+          }
+          if (currentUrl.scheme == 'https' && nextUrl.scheme != 'https') {
+            throw HttpException('refusing HTTPS downgrade redirect', uri: nextUrl);
+          }
+          if (!_sameOrigin(currentUrl, nextUrl)) {
+            hopHeaders = {
+              for (final entry in hopHeaders.entries)
+                if (!_sensitiveHeaders.contains(entry.key.toLowerCase())) entry.key: entry.value,
+            };
+          }
+          // Release the redirect response without waiting on an unbounded body
+          // timer of its own; closing the client on error retires it too.
+          unawaited(response.drain<void>().catchError((Object _) {}));
+          currentUrl = nextUrl;
+          redirects++;
+          continue;
+        }
+        final names = <String, String>{};
+        response.headers.forEach((name, values) => names[name.toLowerCase()] = values.join(', '));
+        // Stop reuse; the final response body still owns its active connection.
+        client.close();
+        return UpdateHttpResponse(
+          status: response.statusCode,
+          headers: names,
+          contentLength: response.contentLength >= 0 ? response.contentLength : null,
+          body: response,
+        );
+      }
     } catch (_) {
-      // Includes hidden redirect requests and a getUrl still connecting.
+      // Includes manual redirect requests and a getUrl still connecting.
       client.close(force: true);
       rethrow;
     }

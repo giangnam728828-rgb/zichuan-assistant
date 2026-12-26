@@ -60,11 +60,17 @@ class UpdateChecker {
   Future<CheckResult> check({
     String? preferred,
     void Function(UpdateEndpoint endpoint)? onAttempt,
+
     /// What this build is. A source that answers with something no newer than
     /// this is not the end of the search: another source may still know a
     /// release (a stale channel must not hide the GitHub release). Null keeps
     /// the old behaviour of taking the first answer.
     AppVersion? installed,
+
+    /// Device flavor this install can run. When set, a source whose release
+    /// has no APK for [flavor] is never a deliverable update and never masks
+    /// a later source that does have one (independent of version comparison).
+    ApkFlavor? flavor,
   }) async {
     final attempts = <(String, CheckFailure)>[];
     CheckFound? stale;
@@ -73,11 +79,14 @@ class UpdateChecker {
       final outcome = await _try(endpoint);
       switch (outcome) {
         case ReleaseInfo release:
-          final found = CheckFound(release, endpoint);
-          if (installed == null || release.version.isNewerThan(installed)) return found;
-          // Answering with an older release is not proof that nothing newer
-          // exists: keep the newest answer and ask the next source.
-          if (stale == null || release.version.isNewerThan(stale.release.version)) stale = found;
+          final usableForDevice = flavor == null || release.apkFor(flavor) != null;
+          if (usableForDevice) {
+            final found = CheckFound(release, endpoint);
+            if (installed == null || release.version.isNewerThan(installed)) return found;
+            // Answering with an older release is not proof that nothing newer
+            // exists: keep the newest device-usable answer and ask the next source.
+            if (stale == null || release.version.isNewerThan(stale.release.version)) stale = found;
+          }
         case CheckFailure failure:
           attempts.add((endpoint.id, failure));
       }
@@ -98,6 +107,7 @@ class UpdateChecker {
   }
 
   Future<Object> _try(UpdateEndpoint endpoint) async {
+    if (!isSafeUpdateUrl(endpoint.url)) return CheckFailure.badResponse;
     final UpdateHttpResponse response;
     try {
       response = await http.get(

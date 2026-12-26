@@ -27,10 +27,64 @@ enum ApkFlavor {
 String apkAssetName(AppVersion version, ApkFlavor flavor) => 'dsh-go-${version.name}-${flavor.name}.apk';
 
 final _apkAssetPattern = RegExp(r'^dsh-go-(.+)-(arm64|x64)\.apk$');
+final _brandAbiApkPattern = RegExp(r'^zichuan-assistant-(.+)-(arm64|x64)\.apk$');
+final _brandBareApkPattern = RegExp(r'^zichuan-assistant-(.+)\.apk$');
 
 /// What a manifest may name a file: it becomes a path in the download
 /// directory, so nothing that climbs out of it.
 final _fileName = RegExp(r'^[0-9A-Za-z][0-9A-Za-z._+-]*$');
+
+/// A single safe plain file name: no directory components, leading dots, path
+/// traversal, backslashes, percent-encoded separators, query or fragment parts.
+bool isSafePlainFileName(String name) =>
+    name.length <= 200 &&
+    _fileName.hasMatch(name) &&
+    name != '.' &&
+    name != '..' &&
+    !name.contains('/') &&
+    !name.contains('\\') &&
+    !name.contains('%') &&
+    !name.contains('?') &&
+    !name.contains('#');
+
+/// A release tag used as one path segment in download URLs. Rejects `/`, `\`,
+/// `.`, `..`, query/fragment injection and percent-encoded separators.
+bool isSafeTagSegment(String tag) =>
+    tag.isNotEmpty &&
+    tag.length <= 200 &&
+    tag != '.' &&
+    tag != '..' &&
+    RegExp(r'^[A-Za-z0-9][A-Za-z0-9._+-]*$').hasMatch(tag) &&
+    !tag.contains('%');
+
+/// Classifies a GitHub release asset as an APK candidate for a flavor with a
+/// deterministic priority (lower wins): 0 = brand explicit ABI asset,
+/// 1 = legacy dsh-go ABI asset, 2 = bare brand APK.
+///
+/// ABI evidence for bare `zichuan-assistant-<version>.apk` (checked against the
+/// repository build and release workflow, and GitHub release assets): root
+/// `build-apk.sh` builds only the default `arm64` flavor (`--target-platform
+/// android-arm64` in `tooling/build-apk.sh`) and copies `app-arm64-release.apk`
+/// to `dist/zichuan-assistant-<version>.apk`; `.github/workflows/android.yml`
+/// uploads it as artifact `zichuan-assistant-arm64`. It is an arm64-only APK,
+/// NOT a universal APK and NOT an x64 APK.
+({ApkFlavor flavor, int priority})? _classifyGithubApk(String name) {
+  final brandAbi = _brandAbiApkPattern.firstMatch(name);
+  if (brandAbi != null) {
+    final flavor = ApkFlavor.fromName(brandAbi.group(2));
+    return flavor == null ? null : (flavor: flavor, priority: 0);
+  }
+  final legacy = _apkAssetPattern.firstMatch(name);
+  if (legacy != null) {
+    final flavor = ApkFlavor.fromName(legacy.group(2));
+    return flavor == null ? null : (flavor: flavor, priority: 1);
+  }
+  final bare = _brandBareApkPattern.firstMatch(name);
+  if (bare != null) {
+    return (flavor: ApkFlavor.arm64, priority: 2);
+  }
+  return null;
+}
 
 /// One downloadable APK.
 class ReleaseAsset {
@@ -85,8 +139,11 @@ class ReleasePatch {
     final sha256 = normalizeSha256(json['sha256']);
     final name = json['name'];
     final size = json['size'];
-    if (from == null || sha256 == null || name is! String || !_fileName.hasMatch(name) || size is! int) return null;
+    if (from == null || sha256 == null || name is! String || !isSafePlainFileName(name) || size is! int || size < 0) {
+      return null;
+    }
     final version = json['fromVersion'];
+    if (version != null && version is! String) return null;
     return ReleasePatch(
       from: from,
       name: name,
@@ -109,6 +166,7 @@ class ReleaseInfo {
     this.publishedAt,
     this.pageUrl,
     this.checksumsUrl,
+    this.checksumsUrls = const [],
     this.patches = const {},
   });
 
@@ -126,8 +184,21 @@ class ReleaseInfo {
   final DateTime? publishedAt;
   final Uri? pageUrl;
 
-  /// `SHA256SUMS` of this release, used when an asset carries no digest.
+  /// Primary `SHA256SUMS` of this release, used when an asset carries no digest.
   final Uri? checksumsUrl;
+
+  /// All checksum files of this release (`SHA256SUMS` and/or `SHA256SUMS.txt`),
+  /// in a deterministic order. Used to cross-check them against each other.
+  final List<Uri> checksumsUrls;
+
+  /// Distinct checksum file URLs to consult when an asset has no digest.
+  List<Uri> get checksumFileUrls {
+    final source = checksumsUrls.isNotEmpty ? checksumsUrls : <Uri>[?checksumsUrl];
+    return [
+      for (final u in source)
+        if (isSafeUpdateUrl(u)) u,
+    ];
+  }
 
   /// Deltas to each flavor's APK, by the installed APK they start from.
   final Map<ApkFlavor, List<ReleasePatch>> patches;
@@ -153,6 +224,7 @@ class ReleaseInfo {
       publishedAt: publishedAt,
       pageUrl: pageUrl,
       checksumsUrl: checksumsUrl,
+      checksumsUrls: checksumsUrls,
       patches: patches,
     );
   }
@@ -189,106 +261,221 @@ String? normalizeSha256(Object? value) {
   return RegExp(r'^[0-9a-f]{64}$').hasMatch(hex) ? hex : null;
 }
 
+/// Reads a non-negative integer `size` field; null when absent, and throws on
+/// any present wrong type (string, negative, fractional number, bool...).
+int? _optionalSize(Object? value) {
+  if (value == null) return null;
+  if (value is! int || value < 0) throw const FormatException('size must be a non-negative integer');
+  return value;
+}
+
+Uri? _optionalUri(Object? value) {
+  if (value is! String || value.isEmpty) return null;
+  return Uri.tryParse(value);
+}
+
+Uri? _resolveAssetUrl(Object? raw, String tag, String name, Uri? base) {
+  if (raw == null) return githubReleaseAsset(tag, name);
+  if (raw is! String || raw.isEmpty) return null;
+  try {
+    final parsed = Uri.tryParse(raw);
+    if (parsed == null) return null;
+    final resolved = parsed.hasScheme ? parsed : (base != null ? base.resolveUri(parsed) : parsed);
+    return isSafeUpdateUrl(resolved) ? resolved : null;
+  } on FormatException {
+    return null;
+  }
+}
+
 /// Parses a GitHub `releases/latest` body. Throws [FormatException] when it
-/// isn't a usable release (draft, unparsable tag).
+/// isn't a usable release (draft, unparsable or unsafe tag, wrong container
+/// types). Malformed individual assets are skipped; conflicting same-tier APKs
+/// for one flavor are rejected rather than overwriting each other by order.
 ReleaseInfo parseGithubRelease(Object? json) {
   if (json is! Map) throw const FormatException('release is not an object');
-  if (json['draft'] == true) throw const FormatException('draft release');
+  if (json.containsKey('draft')) {
+    final draft = json['draft'];
+    if (draft is! bool) throw FormatException('draft must be a boolean: $draft');
+    if (draft) throw const FormatException('draft release');
+  }
   final tag = json['tag_name'];
-  final version = tag is String ? AppVersion.tryParse(tag) : null;
+  if (tag is! String || !isSafeTagSegment(tag)) throw FormatException('unsafe or invalid tag: $tag');
+  final version = AppVersion.tryParse(tag);
   if (version == null) throw FormatException('unrecognised tag: $tag');
-  final apks = <ApkFlavor, ReleaseAsset>{};
-  Uri? checksums;
-  for (final asset in (json['assets'] as List?)?.whereType<Map>() ?? const <Map>[]) {
+
+  final rawAssets = json['assets'];
+  if (rawAssets != null && rawAssets is! List) throw const FormatException('assets must be a list');
+
+  // flavor -> priority tier -> candidates seen at that tier.
+  final candidates = <ApkFlavor, Map<int, List<ReleaseAsset>>>{};
+  final sumUrlsByName = <String, Set<Uri>>{checksumsName: <Uri>{}, checksumsTxtName: <Uri>{}};
+  for (final asset in rawAssets ?? const <Object?>[]) {
+    if (asset is! Map) continue;
     final name = asset['name'];
-    final url = Uri.tryParse(asset['browser_download_url'] as String? ?? '');
-    if (name is! String || url == null || !url.hasScheme) continue;
-    if (name == checksumsName) {
-      checksums = url;
+    if (name is! String || !isSafePlainFileName(name)) continue;
+    final url = _optionalUri(asset['browser_download_url']);
+    if (!isSafeUpdateUrl(url)) continue;
+    if (name == checksumsName || name == checksumsTxtName) {
+      sumUrlsByName[name]!.add(url!);
       continue;
     }
-    final match = _apkAssetPattern.firstMatch(name);
-    final flavor = ApkFlavor.fromName(match?.group(2));
-    if (flavor == null) continue;
-    apks[flavor] = ReleaseAsset(
+    final kind = _classifyGithubApk(name);
+    if (kind == null) continue;
+    final rawSize = asset['size'];
+    if (rawSize != null && (rawSize is! int || rawSize < 0)) continue; // reject malformed size candidate
+    final candidate = ReleaseAsset(
       name: name,
-      url: url,
-      size: (asset['size'] as num?)?.toInt(),
+      url: url!,
+      size: rawSize is int ? rawSize : null,
       sha256: normalizeSha256(asset['digest']),
     );
+    (candidates[kind.flavor] ??= {}).putIfAbsent(kind.priority, () => []).add(candidate);
   }
+
+  final apks = <ApkFlavor, ReleaseAsset>{};
+  for (final MapEntry(key: flavor, value: byTier) in candidates.entries) {
+    final tiers = byTier.keys.toList()..sort();
+    final best = byTier[tiers.first]!;
+    // Deduplicate identical entries; two distinct candidates at the same best
+    // tier are ambiguous, never "last one wins".
+    final distinct = <String, ReleaseAsset>{};
+    for (final c in best) {
+      distinct.putIfAbsent('${c.name}|${c.url}|${c.size}|${c.sha256}', () => c);
+    }
+    if (distinct.length == 1) apks[flavor] = distinct.values.single;
+  }
+
+  final checksumUrls = <Uri>[
+    ...sumUrlsByName[checksumsName]!.toList()..sort((a, b) => a.toString().compareTo(b.toString())),
+    ...sumUrlsByName[checksumsTxtName]!.toList()..sort((a, b) => a.toString().compareTo(b.toString())),
+  ];
+
   final title = json['name'];
+  final body = json['body'];
+  final publishedAt = json['published_at'];
+  final htmlUrl = _optionalUri(json['html_url']);
   return ReleaseInfo(
     version: version,
-    tag: tag as String,
+    tag: tag,
     apks: apks,
     // Release bodies edited on github.com come with CRLF line ends.
-    notes: (json['body'] as String? ?? '').replaceAll('\r\n', '\n'),
+    notes: (body is String ? body : '').replaceAll('\r\n', '\n'),
     title: title is String && title.trim().isNotEmpty ? title.trim() : null,
-    publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
-    pageUrl: Uri.tryParse(json['html_url'] as String? ?? ''),
-    checksumsUrl: checksums,
+    publishedAt: publishedAt is String ? DateTime.tryParse(publishedAt) : null,
+    pageUrl: htmlUrl,
+    checksumsUrl: checksumUrls.isEmpty ? null : checksumUrls.first,
+    checksumsUrls: checksumUrls,
   );
 }
 
 /// Parses an `update.json` manifest ([ReleaseInfo.toManifestJson]). Relative
 /// asset URLs resolve against [base] (the manifest's own URL); a missing URL
 /// means the GitHub release asset for the tag. Files named anything but a
-/// plain file name, and incomplete patch entries, are left out.
+/// plain file name, assets with invalid size/URL/hash fields, and incomplete
+/// patch entries are left out; wrong top-level container types, schema and tag
+/// fail closed with [FormatException].
 ReleaseInfo parseUpdateManifest(Object? json, {Uri? base}) {
   if (json is! Map) throw const FormatException('manifest is not an object');
   final schema = json['schema'];
-  if (schema is num && schema.toInt() > 1) throw FormatException('unsupported manifest schema $schema');
-  final version = AppVersion.tryParse(json['version'] as String?);
-  if (version == null) throw FormatException('unrecognised version: ${json['version']}');
-  final tag = json['tag'] as String? ?? 'v${version.name}';
-  final apks = <ApkFlavor, ReleaseAsset>{};
+  if (schema != null && (schema is! int || schema != 1)) {
+    throw FormatException('unsupported manifest schema $schema');
+  }
+  final rawVersion = json['version'];
+  final version = rawVersion is String ? AppVersion.tryParse(rawVersion) : null;
+  if (version == null) throw FormatException('unrecognised version: $rawVersion');
+  final rawTag = json['tag'];
+  final String tag;
+  if (rawTag == null) {
+    tag = 'v${version.name}';
+  } else if (rawTag is String && isSafeTagSegment(rawTag)) {
+    tag = rawTag;
+  } else {
+    throw FormatException('unsafe or invalid tag: $rawTag');
+  }
+
   final assets = json['assets'];
+  if (assets != null && assets is! Map) throw const FormatException('assets must be an object');
+  final apks = <ApkFlavor, ReleaseAsset>{};
   if (assets is Map) {
     for (final MapEntry(:key, :value) in assets.entries) {
-      final flavor = ApkFlavor.fromName(key as String?);
+      final flavor = key is String ? ApkFlavor.fromName(key) : null;
       if (flavor == null || value is! Map) continue;
-      final name = value['name'] as String? ?? apkAssetName(version, flavor);
-      final raw = value['url'] as String?;
-      final url = raw == null ? githubReleaseAsset(tag, name) : (base?.resolve(raw) ?? Uri.tryParse(raw));
-      if (url == null || !url.hasScheme || !_fileName.hasMatch(name)) continue;
-      apks[flavor] = ReleaseAsset(
-        name: name,
-        url: url,
-        size: (value['size'] as num?)?.toInt(),
-        sha256: normalizeSha256(value['sha256']),
-      );
+      try {
+        final rawName = value['name'];
+        final name = rawName == null
+            ? apkAssetName(version, flavor)
+            : rawName is String
+            ? rawName
+            : null;
+        if (name == null || !isSafePlainFileName(name)) continue;
+        final url = _resolveAssetUrl(value['url'], tag, name, base);
+        if (url == null) continue;
+        final size = _optionalSize(value['size']);
+        final rawSha = value['sha256'];
+        final sha = rawSha == null ? null : normalizeSha256(rawSha);
+        if (rawSha != null && sha == null) continue;
+        apks[flavor] = ReleaseAsset(name: name, url: url, size: size, sha256: sha);
+      } on FormatException {
+        // One malformed asset entry rejects that candidate, not the release.
+        continue;
+      }
     }
   }
-  final page = json['page'] as String?;
+
+  final rawPatches = json['patches'];
+  if (rawPatches != null && rawPatches is! Map) throw const FormatException('patches must be an object');
+  final rawByLocale = json['notesByLocale'];
+  if (rawByLocale != null && rawByLocale is! Map) {
+    throw const FormatException('notesByLocale must be an object');
+  }
+  final parsedPatches = <ApkFlavor, List<ReleasePatch>>{};
+  if (rawPatches is Map) {
+    for (final MapEntry(:key, :value) in rawPatches.entries) {
+      if (key is String && value is List) {
+        final flavor = ApkFlavor.fromName(key);
+        if (flavor != null) {
+          parsedPatches[flavor] = [for (final entry in value) ?ReleasePatch.tryParse(entry)];
+        }
+      }
+    }
+  }
+  final page = json['page'];
+  final rawNotes = json['notes'];
+  final rawTitle = json['title'];
+  final rawPublished = json['publishedAt'];
   return ReleaseInfo(
     version: version,
     tag: tag,
     apks: apks,
-    notes: json['notes'] as String? ?? '',
+    notes: rawNotes is String ? rawNotes : '',
     notesByLocale: {
-      if (json['notesByLocale'] case final Map<String, Object?> byLocale)
-        for (final MapEntry(:key, :value) in byLocale.entries)
-          if (value is String && value.trim().isNotEmpty) key: value,
+      if (rawByLocale is Map)
+        for (final MapEntry(:key, :value) in rawByLocale.entries)
+          if (key is String && value is String && value.trim().isNotEmpty) key: value,
     },
-    title: json['title'] as String?,
-    publishedAt: DateTime.tryParse(json['publishedAt'] as String? ?? ''),
-    pageUrl: page == null ? null : Uri.tryParse(page),
-    patches: {
-      if (json['patches'] case final Map byFlavor)
-        for (final MapEntry(:key, :value) in byFlavor.entries)
-          if (ApkFlavor.fromName(key as String?) case final flavor? when value is List)
-            flavor: [for (final entry in value) ?ReleasePatch.tryParse(entry)],
-    },
+    title: rawTitle is String ? rawTitle : null,
+    publishedAt: rawPublished is String ? DateTime.tryParse(rawPublished) : null,
+    pageUrl: page is String ? Uri.tryParse(page) : null,
+    patches: parsedPatches,
   );
 }
 
 /// Reads `sha256sum` output (`<hex>  <name>` or `<hex> *<name>`) into name → hex.
+/// Identical duplicate entries collapse to one; the same file name listed with
+/// two different SHA-256 values throws [FormatException] (never last-wins).
 Map<String, String> parseSha256Sums(String text) {
   final out = <String, String>{};
   for (final line in text.split('\n')) {
     final m = RegExp(r'^\s*([0-9a-fA-F]{64})\s+\*?(.+?)\s*$').firstMatch(line);
-    if (m != null) out[m.group(2)!] = m.group(1)!.toLowerCase();
+    if (m == null) continue;
+    final name = m.group(2)!;
+    final hex = m.group(1)!.toLowerCase();
+    if (!isSafePlainFileName(name)) continue;
+    final existing = out[name];
+    if (existing != null && existing != hex) {
+      throw FormatException('conflicting SHA256SUMS entries for $name');
+    }
+    out[name] = hex;
   }
   return out;
 }

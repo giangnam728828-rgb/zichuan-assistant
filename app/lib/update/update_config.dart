@@ -21,13 +21,37 @@ final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/rele
 /// The latest release's page, for "open in browser".
 final githubReleasesPage = Uri.parse('https://github.com/$updateRepo/releases/latest');
 
+/// Whether [host] names the local loopback interface (`localhost`, `127.x.x.x`,
+/// `::1`). Plain HTTP is allowed only for these in tests; never for a remote host.
+bool isLoopbackHost(String host) {
+  final h = host.toLowerCase();
+  if (h == 'localhost' || h == '::1' || h == '[::1]') return true;
+  if (!RegExp(r'^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$').hasMatch(h)) return false;
+  return h.split('.').skip(1).every((octet) {
+    final value = int.tryParse(octet);
+    return value != null && value >= 0 && value <= 255 && (octet == '0' || !octet.startsWith('0'));
+  });
+}
+
+/// Shared URL policy for manifests, release assets, checksum files and downloads:
+/// HTTPS everywhere (plain HTTP only on loopback), a non-empty host, and no
+/// embedded `user:pass` credentials. [page] links are web pages, not downloads,
+/// and are not subject to this rule.
+bool isSafeUpdateUrl(Uri? url) {
+  if (url == null || url.host.isEmpty || url.userInfo.isNotEmpty) return false;
+  if (url.scheme == 'https') return true;
+  return url.scheme == 'http' && isLoopbackHost(url.host);
+}
+
 /// A file attached to the latest release. github.com redirects to the asset
 /// CDN; not rate limited like the API and reachable through download mirrors.
-Uri githubLatestAsset(String name) => Uri.parse('https://github.com/$updateRepo/releases/latest/download/$name');
+Uri githubLatestAsset(String name) =>
+    Uri.parse('https://github.com/$updateRepo/releases/latest/download/${Uri.encodeComponent(name)}');
 
 /// A file attached to the release tagged [tag].
-Uri githubReleaseAsset(String tag, String name) =>
-    Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
+Uri githubReleaseAsset(String tag, String name) => Uri.parse(
+  'https://github.com/$updateRepo/releases/download/${Uri.encodeComponent(tag)}/${Uri.encodeComponent(name)}',
+);
 
 /// Optional DSH beta-channel origin, used only by explicitly configured builds.
 const updateMirrorOrigin = 'https://go.dshtui.com';
@@ -48,9 +72,14 @@ class UpdateChannel {
   static UpdateChannel? tryCreate({required String token, String origin = updateMirrorOrigin}) {
     final t = token.trim();
     final uri = Uri.tryParse(origin.trim().replaceFirst(RegExp(r'/+$'), ''));
-    if (t.isEmpty || uri == null || uri.host.isEmpty || (uri.path.isNotEmpty && uri.path != '/')) return null;
-    final loopback = uri.host == 'localhost' || uri.host == '127.0.0.1';
-    if (uri.scheme != 'https' && !(uri.scheme == 'http' && loopback)) return null;
+    if (t.isEmpty ||
+        uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        (uri.path.isNotEmpty && uri.path != '/')) {
+      return null;
+    }
+    if (uri.scheme != 'https' && !(uri.scheme == 'http' && isLoopbackHost(uri.host))) return null;
     return UpdateChannel._(uri.replace(path: ''), t);
   }
 
@@ -66,6 +95,7 @@ class UpdateChannel {
       url.scheme == origin.scheme &&
       url.host == origin.host &&
       url.port == origin.port &&
+      url.userInfo.isEmpty &&
       url.path.startsWith('/beta/') &&
       !url.path.contains('/../');
 
@@ -261,6 +291,7 @@ class UpdateSources {
     final seen = <Uri>{};
     final out = <DownloadUrl>[];
     for (final url in urls) {
+      if (!isSafeUpdateUrl(url)) continue;
       if (url.host != 'github.com') {
         if (seen.add(url)) {
           final channel = this.channel;
@@ -271,7 +302,7 @@ class UpdateSources {
       }
       for (final mirror in ordered) {
         final rewritten = mirror.rewrite(url);
-        if (rewritten != null && seen.add(rewritten)) {
+        if (rewritten != null && isSafeUpdateUrl(rewritten) && seen.add(rewritten)) {
           out.add(DownloadUrl(rewritten, mirrorId: mirror.id, label: mirror.label));
         }
       }
@@ -301,6 +332,7 @@ class DownloadUrl {
   String toString() => url.toString();
 }
 
-/// Release asset names (docs/release.md).
+/// Release asset names (docs/release.md and android.yml).
 const updateManifestName = 'update.json';
 const checksumsName = 'SHA256SUMS';
+const checksumsTxtName = 'SHA256SUMS.txt';

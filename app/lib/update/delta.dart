@@ -43,9 +43,11 @@ class DeltaPatch {
 
   /// Writes to [out] what [patch] builds from [base]. Throws a
   /// [FormatException] when the patch isn't one from [baseSha256] to
-  /// [targetSha256] ([targetSize] bytes, when known), is cut short or
-  /// malformed, or builds anything but exactly that target; [out] is gone
-  /// then. Synchronous: [applyDeltaPatch] runs it off the UI isolate.
+  /// [targetSha256] ([targetSize] bytes, when known, and never above
+  /// [maxTargetBytes] when given — checked from the header before [out] is
+  /// created), is cut short or malformed, or builds anything but exactly that
+  /// target; [out] is gone then. Synchronous: [applyDeltaPatch] runs it off
+  /// the UI isolate.
   static void apply({
     required File base,
     required File patch,
@@ -53,6 +55,7 @@ class DeltaPatch {
     required String baseSha256,
     required String targetSha256,
     int? targetSize,
+    int? maxTargetBytes,
   }) {
     final opened = <RandomAccessFile>[];
     RandomAccessFile open(File file, [FileMode mode = FileMode.read]) {
@@ -71,7 +74,13 @@ class DeltaPatch {
       if (_hex(header, 8) != baseSha256) throw const FormatException('the patch is for another base APK');
       if (_hex(header, 40) != targetSha256) throw const FormatException('the patch builds another APK');
       final length = _size(ByteData.sublistView(header, 72).getUint64(0));
-      if (targetSize != null && length != targetSize) throw const FormatException('the patch builds another length');
+      // Overflow-safe pure comparisons, before `out` is created or written.
+      if (maxTargetBytes != null && (maxTargetBytes <= 0 || length > maxTargetBytes)) {
+        throw const FormatException('the patch target length exceeds the allowed limit');
+      }
+      if (targetSize != null && (targetSize < 0 || length != targetSize)) {
+        throw const FormatException('the patch builds another length');
+      }
       DeltaPatch._(open(base), input, open(out, FileMode.write), length)._run(targetSha256);
       built = true;
     } finally {
@@ -173,6 +182,7 @@ Future<void> applyDeltaPatch({
   required String baseSha256,
   required String targetSha256,
   int? targetSize,
+  int? maxTargetBytes,
 }) {
   final (basePath, patchPath, outPath) = (base.path, patch.path, out.path);
   return Isolate.run(
@@ -183,6 +193,7 @@ Future<void> applyDeltaPatch({
       baseSha256: baseSha256,
       targetSha256: targetSha256,
       targetSize: targetSize,
+      maxTargetBytes: maxTargetBytes,
     ),
   );
 }
