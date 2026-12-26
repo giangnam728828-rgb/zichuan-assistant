@@ -1,4 +1,5 @@
 import { spawn as nodeSpawn } from 'node:child_process'
+import process from 'node:process'
 import { constants as fsConstants } from 'node:fs'
 import { mkdir, open, realpath, lstat, link, unlink, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
