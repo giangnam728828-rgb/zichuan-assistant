@@ -12,7 +12,7 @@
   },
   "keywords": ["deepseek", "harness", "dsh", "dsh-plugin", "zichuan", "assistant"],
   "engines": {
-    "dsh": ">=0.2.2-rc.1"
+    "dsh": "0.2.2-rc.1"
   },
   "dsh": {
     "bundle": {
