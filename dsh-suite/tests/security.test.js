@@ -43,6 +43,7 @@ test('unknown operation and shell syntax are rejected', async (t) => {
     await assert.rejects(validateHttpBuildRequest({ operation }, project), HttpInputError)
   }
   assert.deepEqual((await validateHttpBuildRequest({ operation: 'build' }, project)).argv, ['run', 'build'])
+  await assert.rejects(validateHttpBuildRequest({ operation: 'build', command: 'pnpm run build; id' }, project), HttpInputError)
 })
 
 test('timeout requires an integer within bounds', async (t) => {
