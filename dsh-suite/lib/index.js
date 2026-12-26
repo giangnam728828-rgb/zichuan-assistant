@@ -188,7 +188,7 @@ export function apply(ctx, config) {
       },
       render: (_args, value) => [{ type: 'text', text: `${value.ok ? 'delivered' : 'failed'}: ${value.path} (${value.bytes} B)${value.message ? ` — ${value.message}` : ''}` }]
     },
-    async execute(args) {
+    async execute(args, exec) {
       try {
         if (typeof args.text === 'string' && args.path !== undefined) throw new Error('text and path are mutually exclusive')
         const result = await deliverFile({
@@ -196,7 +196,8 @@ export function apply(ctx, config) {
           name: args.name,
           subdir: args.subdir,
           text: typeof args.text === 'string' ? args.text : undefined,
-          sourcePath: args.path
+          sourcePath: args.path,
+          signal: exec?.signal
         })
         return result
       } catch (error) {
