@@ -278,7 +278,10 @@ window.__ModuleLoader__.load({
         mountedPanels += 1;
         if (!state.open) return function () {
           mountedPanels = Math.max(0, mountedPanels - 1);
-          if (mountedPanels === 0 && buildController) buildController.abort();
+          if (mountedPanels === 0) {
+            if (buildController) buildController.abort();
+            if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
+          }
         };
         var controller = new AbortController();
         refreshStatus(controller.signal);
@@ -287,7 +290,10 @@ window.__ModuleLoader__.load({
           clearInterval(timer);
           controller.abort();
           mountedPanels = Math.max(0, mountedPanels - 1);
-          if (mountedPanels === 0 && buildController) buildController.abort();
+          if (mountedPanels === 0) {
+            if (buildController) buildController.abort();
+            if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
+          }
         };
       }, [state.open]);
       React.useEffect(function () {
