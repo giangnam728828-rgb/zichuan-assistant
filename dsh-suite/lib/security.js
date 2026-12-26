@@ -360,6 +360,7 @@ export async function deliverFile({ deliverDir, name, subdir, text, sourcePath, 
     await tempHandle.close()
     tempHandle = null
     if (sourceHandle) { await sourceHandle.close(); sourceHandle = null }
+    if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
     // link() is an atomic no-replace commit: a concurrent writer cannot overwrite an existing target.
     await link(tempPath, finalPath)
     await unlink(tempPath)
