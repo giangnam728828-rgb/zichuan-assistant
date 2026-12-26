@@ -22,6 +22,9 @@ window.__ModuleLoader__.load({
     /* --------------------------------------------------------------- store */
     var store = { open: false, status: null, build: null, busy: false, toast: "", toastAt: 0 };
     var listeners = new Set();
+    var toastTimer = null;
+    var buildController = null;
+    var mountedPanels = 0;
     function emit() {
       listeners.forEach(function (fn) { try { fn(); } catch (_) {} });
     }
@@ -46,8 +49,10 @@ window.__ModuleLoader__.load({
     } catch (_) {}
 
     function toast(text) {
+      if (toastTimer !== null) clearTimeout(toastTimer);
       patch({ toast: text, toastAt: Date.now() });
-      setTimeout(function () {
+      toastTimer = setTimeout(function () {
+        toastTimer = null;
         if (Date.now() - store.toastAt >= 1600) patch({ toast: "" });
       }, 1800);
     }
@@ -160,8 +165,16 @@ window.__ModuleLoader__.load({
         }
       }
       if (!inserted) {
-        try { navigator.clipboard.writeText(text); } catch (_) {}
-        toast("已复制到剪贴板，粘贴进输入框即可");
+        Promise.resolve().then(function () {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("clipboard unavailable");
+          }
+          return navigator.clipboard.writeText(text);
+        }).then(function () {
+          toast("已复制到剪贴板，粘贴进输入框即可");
+        }).catch(function () {
+          toast("无法写入剪贴板，请手动复制模板");
+        });
         return false;
       }
       toast("模板已写入输入框，改好占位符后发送");
@@ -170,24 +183,52 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------ data fetch */
-    function refreshStatus() {
-      fetch("/zichuan/api/status", { headers: { accept: "application/json" } })
-        .then(function (res) { return res.json(); })
-        .then(function (data) { patch({ status: data }); })
-        .catch(function () { patch({ status: { error: "宿主接口不可达" } }); });
+    function refreshStatus(signal) {
+      return fetch("/zichuan/api/status", {
+        headers: { accept: "application/json" },
+        signal: signal
+      }).then(function (res) {
+        if (!res.ok) throw new Error("status HTTP " + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid status response");
+        patch({ status: data });
+      }).catch(function (error) {
+        if (error && error.name === "AbortError") return;
+        patch({ status: { error: String((error && error.message) || "宿主接口不可达") } });
+      });
     }
 
-    function runBuild(command) {
-      if (store.busy) return;
-      patch({ busy: true, build: { command: command, output: "运行中…", ok: false, durationMs: 0 } });
+    function runBuild(operation) {
+      if (store.busy || store.status && store.status.httpBuild === false) return;
+      if (buildController) buildController.abort();
+      buildController = new AbortController();
+      var controller = buildController;
+      patch({ busy: true, build: { operation: operation, output: "运行中…", ok: false, durationMs: 0 } });
       fetch("/zichuan/api/build", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ command: command, timeoutMs: 540000 })
-      })
-        .then(function (res) { return res.json(); })
-        .then(function (data) { patch({ build: data, busy: false }); })
-        .catch(function (error) { patch({ build: { command: command, output: String(error), ok: false, durationMs: 0 }, busy: false }); });
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ operation: operation, timeoutMs: 540000 }),
+        signal: controller.signal
+      }).then(function (res) {
+        return res.json().catch(function () { throw new Error("invalid JSON response (HTTP " + res.status + ")"); }).then(function (data) {
+          if (!res.ok) throw new Error(data && data.message ? data.message : "build HTTP " + res.status);
+          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid build response");
+          return data;
+        });
+      }).then(function (data) {
+        if (mountedPanels > 0 && buildController === controller) patch({ build: data });
+      }).catch(function (error) {
+        if (error && error.name === "AbortError") return;
+        if (mountedPanels > 0 && buildController === controller) {
+          patch({ build: { operation: operation, output: String((error && error.message) || error), ok: false, durationMs: 0 } });
+        }
+      }).finally(function () {
+        if (buildController === controller) {
+          buildController = null;
+          if (mountedPanels > 0) patch({ busy: false });
+        }
+      });
     }
 
     function fmtUptime(sec) {
@@ -234,11 +275,21 @@ window.__ModuleLoader__.load({
     function Panel() {
       var state = useStore();
       React.useEffect(function () {
-        if (state.open && state.status === null) refreshStatus();
-        if (!state.open || state.status !== null) return;
-        var timer = setInterval(refreshStatus, 15000);
-        return function () { clearInterval(timer); };
-      }, [state.open, state.status]);
+        mountedPanels += 1;
+        if (!state.open) return function () {
+          mountedPanels = Math.max(0, mountedPanels - 1);
+          if (mountedPanels === 0 && buildController) buildController.abort();
+        };
+        var controller = new AbortController();
+        refreshStatus(controller.signal);
+        var timer = setInterval(function () { refreshStatus(controller.signal); }, 15000);
+        return function () {
+          clearInterval(timer);
+          controller.abort();
+          mountedPanels = Math.max(0, mountedPanels - 1);
+          if (mountedPanels === 0 && buildController) buildController.abort();
+        };
+      }, [state.open]);
       React.useEffect(function () {
         var onKey = function (event) {
           if (event.key === "Escape") patch({ open: false });
@@ -309,8 +360,9 @@ window.__ModuleLoader__.load({
                 type: "button",
                 className: "zc-btn",
                 "data-tone": command === "pnpm run build" ? "accent" : undefined,
-                disabled: state.busy,
-                onClick: function () { runBuild(command); }
+                disabled: state.busy || st.httpBuild === false,
+                "aria-disabled": state.busy || st.httpBuild === false ? "true" : "false",
+                onClick: function () { runBuild(command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version"); }
               }, state.busy && build && build.command === command ? "运行中…" : command);
             })
           ),
@@ -320,7 +372,7 @@ window.__ModuleLoader__.load({
                 (build.output === undefined ? "" : String(build.output).slice(-4000)))
             : null,
           h("div", { className: "zc-foot" },
-            "模板会直接写进输入框（不自动发送）。构建按钮在宿主以 bash 执行，命令受白名单限制。",
+            "模板会直接写进输入框（不自动发送）。构建按钮仅调用固定操作，不接受任意 Shell 命令。",
             st.deliverDir ? h("div", null, "产物目录：" + st.deliverDir) : null
           )
         ),
@@ -341,16 +393,17 @@ window.__ModuleLoader__.load({
     function seat(ctx, name, spec, Component) {
       ctx.slots.inject(name, function* () {
         if (SEATS[name]) return;
-        try {
-          var dispose = ctx.slots.register(spec, Component);
-          SEATS[name] = dispose;
-          yield dispose;
-        } catch (error) {
-          // 客户端模块图 reconcile 可能让同一个单实例槽被再次注册；
-          // 已经有一份在渲染时，这一份安静地让位，不把异常抛到页面上。
-          var message = String((error && error.message) || error);
-          if (message.indexOf("already has a registration") < 0 && message.indexOf("already has an entry") < 0) throw error;
-        }
+        var dispose = ctx.slots.register(spec, Component);
+        var disposed = false;
+        var release = function () {
+          if (disposed) return;
+          disposed = true;
+          try { dispose(); } finally {
+            if (SEATS[name] === release) delete SEATS[name];
+          }
+        };
+        SEATS[name] = release;
+        yield release;
       });
     }
 
