@@ -11,8 +11,9 @@
  * 没有构建步骤：纯 ESM，import 自 profile 里已有的 @deepseek-ai/* 包。
  */
 import { spawn } from 'node:child_process'
-import { copyFile, mkdir, stat, statfs, writeFile } from 'node:fs/promises'
-import { dirname, isAbsolute, join, normalize, resolve } from 'node:path'
+import { statfs } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { deliverFile, readJsonBody, runHttpProcess, validateHttpBuildRequest } from './security.js'
 import process from 'node:process'
 import os from 'node:os'
 import z from '@deepseek-ai/schemastery'
@@ -49,14 +50,6 @@ function profileName() {
 const STARTED_AT = Date.now()
 const TAIL_BYTES = 160000
 
-/** HTTP 面板允许跑的构建命令前缀白名单：构建、包管理、语言运行时、只读系统查询。 */
-const HTTP_ALLOW = [
-  '^pnpm\\b', '^npm\\b', '^npx\\b', '^node\\b', '^yarn\\b',
-  '^python3?\\b', '^pip3?\\b', '^uv\\b', '^go\\b', '^cargo\\b',
-  '^make\\b', '^cmake\\b', '^gradle\\b', '^\\.\\/', '^bash scripts\\/',
-  '^git (status|diff|log)\\b', '^(ls|df|du|free|uname|which)\\b',
-  '^cat (package|pnpm-workspace|tsconfig|build|Makefile)'
-].map((pattern) => new RegExp(pattern))
 
 const WORKFLOW = `## 子川工作流（本机装配）
 
@@ -116,10 +109,6 @@ async function diskFreeGb(path) {
   }
 }
 
-function safeName(input, fallback) {
-  const base = (input || fallback || 'zichuan-output.txt').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim()
-  return base.length > 0 ? base.slice(0, 120) : 'zichuan-output.txt'
-}
 
 export function apply(ctx, config) {
   const settings = {
@@ -129,7 +118,7 @@ export function apply(ctx, config) {
     maxTimeoutMs: config?.maxTimeoutMs ?? 900000
   }
   const bootCwd = process.cwd()
-  let httpBuildBusy = false
+  let httpBuildBusy = null
 
   /* ---------------------------------------------------------------- 工具 1 */
   ctx.tools.register(defineTool({
@@ -201,23 +190,18 @@ export function apply(ctx, config) {
       render: (_args, value) => [{ type: 'text', text: `${value.ok ? 'delivered' : 'failed'}: ${value.path} (${value.bytes} B)${value.message ? ` — ${value.message}` : ''}` }]
     },
     async execute(args) {
-      const dir = args.subdir ? join(settings.deliverDir, safeName(args.subdir, 'misc')) : settings.deliverDir
-      const target = join(dir, safeName(args.name, 'zichuan-output.txt'))
       try {
-        await mkdir(dir, { recursive: true })
-        if (typeof args.text === 'string') {
-          await writeFile(target, args.text, 'utf8')
-        } else if (args.path) {
-          const source = isAbsolute(args.path) ? args.path : resolve(args.path)
-          await mkdir(dirname(target), { recursive: true })
-          await copyFile(source, target)
-        } else {
-          throw new Error('either `text` or `path` is required')
-        }
-        const info = await stat(target)
-        return { ok: true, path: target, bytes: info.size, message: '' }
+        if (typeof args.text === 'string' && args.path !== undefined) throw new Error('text and path are mutually exclusive')
+        const result = await deliverFile({
+          deliverDir: settings.deliverDir,
+          name: args.name,
+          subdir: args.subdir,
+          text: typeof args.text === 'string' ? args.text : undefined,
+          sourcePath: args.path
+        })
+        return result
       } catch (error) {
-        return { ok: false, path: target, bytes: 0, message: String(error && error.message ? error.message : error) }
+        return { ok: false, path: '', bytes: 0, message: String(error?.message ?? error) }
       }
     }
   }))
@@ -274,53 +258,58 @@ export function apply(ctx, config) {
     scoped.effect(() => scoped.webServer.register({
       kind: 'exact',
       path: '/zichuan/api/build',
-      handler: (req, res) => {
+      handler: async (req, res) => {
         if (req.method !== 'POST') {
-          json(res, 405, { ok: false, message: 'POST only' })
+          json(res, 405, { ok: false, error: 'method_not_allowed', message: 'POST only' })
           return
         }
-        let raw = ''
-        req.on('data', (chunk) => {
-          raw += chunk
-          if (raw.length > 8192) req.destroy()
-        })
-        req.on('end', () => {
-          let body
-          try {
-            body = JSON.parse(raw || '{}')
-          } catch {
-            json(res, 400, { ok: false, message: 'invalid JSON' })
+        let controller
+        let busyToken
+        let responseClosed = false
+        const onResponseClose = () => {
+          if (!res.writableEnded) {
+            responseClosed = true
+            controller?.abort()
+          }
+        }
+        res.once('close', onResponseClose)
+        try {
+          const body = await readJsonBody(req)
+          const operation = await validateHttpBuildRequest(body, process.cwd(), settings.maxTimeoutMs)
+          if (httpBuildBusy !== null) {
+            json(res, 429, { ok: false, error: 'build_busy', message: '另一个构建还在运行' })
             return
           }
-          const command = String(body.command || '').trim()
-          if (command.length === 0 || command.length > 400) {
-            json(res, 400, { ok: false, message: 'command required (<=400 chars)' })
-            return
-          }
-          if (!HTTP_ALLOW.some((rule) => rule.test(command))) {
-            json(res, 403, { ok: false, message: `command not in the build whitelist: ${command.slice(0, 60)}` })
-            return
-          }
-          if (httpBuildBusy) {
-            json(res, 429, { ok: false, message: '另一个构建还在跑，等它结束' })
-            return
-          }
-          httpBuildBusy = true
-          const cwd = body.dir ? resolve(process.cwd(), String(body.dir)) : normalize(process.cwd())
-          const timeoutMs = Math.min(Math.max(Number(body.timeoutMs) || 300000, 1000), 600000)
-          runShell(command, cwd, timeoutMs, undefined)
-            .then((result) => json(res, 200, {
-              ok: result.code === 0 && !result.timedOut,
+          busyToken = Symbol('http-build')
+          httpBuildBusy = busyToken
+          controller = new AbortController()
+          if (responseClosed) controller.abort()
+          const result = await runHttpProcess({ ...operation, signal: controller.signal })
+          if (!responseClosed && !res.destroyed) {
+            json(res, 200, {
+              ok: result.code === 0 && !result.timedOut && !result.aborted,
               exitCode: result.code,
               timedOut: result.timedOut,
-              command,
-              cwd,
+              aborted: result.aborted,
+              operation: operation.operation,
+              cwd: operation.cwd,
               durationMs: result.durationMs,
               output: result.output || '(no output)'
-            }))
-            .catch((error) => json(res, 500, { ok: false, message: String(error && error.message ? error.message : error) }))
-            .finally(() => { httpBuildBusy = false })
-        })
+            })
+          }
+        } catch (error) {
+          if (!responseClosed && !res.destroyed) {
+            const status = Number.isInteger(error?.status) ? error.status : 500
+            json(res, status, {
+              ok: false,
+              error: status === 413 ? 'payload_too_large' : status < 500 ? 'invalid_request' : 'internal_error',
+              message: status < 500 ? error.message : 'HTTP build failed'
+            })
+          }
+        } finally {
+          res.removeListener('close', onResponseClose)
+          if (busyToken && httpBuildBusy === busyToken) httpBuildBusy = null
+        }
       }
     }), 'zichuan-suite: build route')
 
