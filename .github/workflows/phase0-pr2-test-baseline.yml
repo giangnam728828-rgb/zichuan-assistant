@@ -5,9 +5,11 @@ on:
     branches:
       - ai/phase0-pr2-test-baseline
       - feat/pet-integration-prep
+      - ai/phase0-pr5-complete-ci-gates
   pull_request:
     branches:
       - feat/pet-integration-prep
+      - ai/phase0-pr4a-dsh-suite-security
 
 permissions:
   contents: read
@@ -35,10 +37,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Flutter stable
+      - name: Set up Flutter 3.50.1
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Install deterministic fonts
@@ -101,6 +104,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Node 24.22.1
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
+
       - name: Install runtime test prerequisites
         run: |
           sudo apt-get update
@@ -151,10 +159,11 @@ jobs:
           path: head
           persist-credentials: false
 
-      - name: Set up Flutter stable
+      - name: Set up Flutter 3.50.1
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Resolve base and head dependencies
