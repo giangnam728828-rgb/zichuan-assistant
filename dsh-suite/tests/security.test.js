@@ -6,11 +6,14 @@ import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { spawn } from 'node:child_process'
 import { createServer, request as httpRequest } from 'node:http'
+import vm from 'node:vm'
 import process from 'node:process'
 import {
   HTTP_OPERATIONS,
   createBusyGate,
   createHttpBuildHandler,
+  createPingHandler,
+  createStatusHandler,
   HttpInputError,
   deliverFile,
   readJsonBody,
@@ -283,7 +286,7 @@ async function startHost(t, handler) {
 test('isolated HTTP host returns structured 413 and stable 4xx responses', async (t) => {
   const { project } = await fixture(t)
   const base = await startHost(t, createHttpBuildHandler({ projectRoot: project, runProcess: async () => ({ code: 0, timedOut: false, aborted: false, durationMs: 1, output: 'ok' }) }))
-  const oversized = await fetch(base + '/zichuan/api/build', { method: 'POST', body: JSON.stringify({ operation: 'build', padding: 'x'.repeat(9000) }) })
+  const oversized = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'build', padding: 'x'.repeat(9000) }) })
   assert.equal(oversized.status, 413)
   assert.equal((await oversized.json()).error, 'payload_too_large')
 
@@ -361,4 +364,623 @@ test('client lifecycle and HTTP error contracts remain wired', async () => {
   assert.match(client, /aria-disabled/)
   assert.match(client, /clipboard\.writeText/)
   assert.match(client, /delete SEATS\[name\]/)
+})
+
+/* ---------------------------------------------------------------------------
+ * PR4A-11 / PR4A-12 / PR4A-13 / PR4A-14: server behavior regressions
+ * ------------------------------------------------------------------------- */
+
+test('build handler enforces application/json content-type before reading or spawning', async (t) => {
+  const { project } = await fixture(t)
+  let runs = 0
+  const base = await startHost(t, createHttpBuildHandler({
+    projectRoot: project,
+    runProcess: async () => { runs += 1; return { code: 0, timedOut: false, aborted: false, durationMs: 1, output: 'ok' } }
+  }))
+
+  for (const contentType of ['text/plain;charset=UTF-8', 'application/x-www-form-urlencoded', 'text/json']) {
+    const res = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': contentType }, body: '{"operation":"test"}' })
+    assert.equal(res.status, 400, 'expected 400 for ' + contentType)
+    assert.equal((await res.json()).error, 'invalid_request')
+  }
+
+  // Raw HTTP request with no Content-Type header at all.
+  const url = new URL(base + '/zichuan/api/build')
+  const noHeaderStatus = await new Promise((resolve, reject) => {
+    const body = '{"operation":"test"}'
+    const req = httpRequest({
+      hostname: url.hostname,
+      port: url.port,
+      path: url.pathname,
+      method: 'POST',
+      headers: { 'content-length': Buffer.byteLength(body) }
+    }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)) })
+    req.on('error', reject)
+    req.end(body)
+  })
+  assert.equal(noHeaderStatus, 400)
+  assert.equal(runs, 0)
+
+  // Media type check is case-insensitive and allows parameters such as charset.
+  const ok = await fetch(base + '/zichuan/api/build', { method: 'POST', headers: { 'content-type': 'Application/JSON; charset=UTF-8' }, body: '{"operation":"test"}' })
+  assert.equal(ok.status, 200)
+  assert.equal((await ok.json()).ok, true)
+  assert.equal(runs, 1)
+
+  const put = await fetch(base + '/zichuan/api/build', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{"operation":"test"}' })
+  assert.equal(put.status, 405)
+  assert.equal(runs, 1)
+})
+
+test('status and ping handlers are GET-only and status omits internal path/profile fields', async (t) => {
+  const statfsCalls = []
+  const statusHandler = createStatusHandler({
+    allowHttpBuild: true,
+    version: '9.9.9-test',
+    startedAt: Date.now() - 5000,
+    sdcardPath: '/virtual-sdcard',
+    rootPath: '/virtual-root',
+    statfsImpl: async (p) => { statfsCalls.push(p); return { bavail: 10, bsize: 1e9 } }
+  })
+  const pingHandler = createPingHandler({ version: '9.9.9-test' })
+  const base = await startHost(t, (req, res) => {
+    if (req.url === '/zichuan/api/status') return statusHandler(req, res)
+    if (req.url === '/zichuan/api/ping') return pingHandler(req, res)
+    res.writeHead(404).end()
+  })
+
+  const res = await fetch(base + '/zichuan/api/status')
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('cache-control') || '', /no-store/)
+  const body = await res.json()
+  assert.equal(body.httpBuild, true)
+  assert.equal(body.version, '9.9.9-test')
+  assert.equal(body.node, process.version)
+  assert.deepEqual(body.diskFreeGb, { sdcard: 10, root: 10 })
+  assert.equal(typeof body.uptimeSec, 'number')
+  assert.ok(statfsCalls.includes('/virtual-sdcard') && statfsCalls.includes('/virtual-root'))
+  for (const field of ['cwd', 'deliverDir', 'profile', 'dsh']) assert.equal(field in body, false, field + ' must not be exposed')
+
+  for (const method of ['POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']) {
+    const denied = await fetch(base + '/zichuan/api/status', { method, headers: { 'content-type': 'application/json' }, body: method === 'OPTIONS' ? undefined : '{}' })
+    assert.equal(denied.status, 405, method + ' status must be 405')
+    assert.equal((await denied.json()).error, 'method_not_allowed')
+  }
+
+  const pong = await fetch(base + '/zichuan/api/ping')
+  assert.equal(pong.status, 200)
+  assert.deepEqual(await pong.json(), { ok: true, version: '9.9.9-test' })
+  for (const method of ['POST', 'DELETE']) {
+    const denied = await fetch(base + '/zichuan/api/ping', { method, headers: { 'content-type': 'application/json' }, body: '{}' })
+    assert.equal(denied.status, 405)
+  }
+
+  const offBase = await startHost(t, createStatusHandler({
+    allowHttpBuild: false,
+    version: '9.9.9-test',
+    startedAt: Date.now(),
+    statfsImpl: async () => { throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }) }
+  }))
+  const offStatus = await (await fetch(offBase + '/zichuan/api/status')).json()
+  assert.equal(offStatus.httpBuild, false)
+  assert.deepEqual(offStatus.diskFreeGb, { sdcard: -1, root: -1 })
+})
+
+test('status/ping wiring in index.js keeps DEC-04 default and model-side runShell untouched', async () => {
+  const source = await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')
+  assert.match(source, /allowHttpBuild: z\.boolean\(\)\.default\(true\)/)
+  assert.match(source, /allowHttpBuild: config\?\.allowHttpBuild \?\? true/)
+  assert.match(source, /createStatusHandler\(\{/)
+  assert.match(source, /createPingHandler\(\{/)
+  assert.match(source, /spawn\('\/bin\/bash', \['-lc', command\]/)
+  assert.match(source, /runShell\(args\.command, cwd, timeoutMs, exec\?\.signal\)/)
+  assert.match(source, /Source boundary:/)
+})
+
+test('deliver rejects missing or dual text/sourcePath and never overwrites existing files', async (t) => {
+  const { deliver, root } = await fixture(t)
+  const source = join(root, 'src.txt')
+  await writeFile(source, 'source')
+
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'a.txt' }), TypeError)
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'a.txt', text: 'a', sourcePath: source }), TypeError)
+  assert.deepEqual(await readdir(deliver), [])
+
+  await writeFile(join(deliver, 'existing.txt'), 'keep me')
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'existing.txt', text: 'overwrite' }))
+  assert.equal(await readFile(join(deliver, 'existing.txt'), 'utf8'), 'keep me')
+  assert.deepEqual(await readdir(deliver), ['existing.txt'], 'failed no-replace commit leaves no temp files')
+})
+
+/* ---------------------------------------------------------------------------
+ * Dependency-free client behavior harness (node:vm + React hook shim + fake timers)
+ * ------------------------------------------------------------------------- */
+
+function createClientHarness(clientSource, sharedSeats) {
+  const timeouts = new Map()
+  const intervals = new Map()
+  const winListeners = new Map()
+  const calls = []
+  const mounted = new Set()
+  let nextTimerId = 1
+  let factory = null
+  let currentInstance = null
+
+  const fakeSetTimeout = (fn, ms) => { const id = nextTimerId++; timeouts.set(id, { fn, ms }); return id }
+  const fakeClearTimeout = (id) => { timeouts.delete(id) }
+  const fakeSetInterval = (fn, ms) => { const id = nextTimerId++; intervals.set(id, { fn, ms }); return id }
+  const fakeClearInterval = (id) => { intervals.delete(id) }
+
+  const window = {
+    __ModuleLoader__: { load(def) { factory = def.factory } },
+    ...(sharedSeats ? { __ZICHUAN_SEATS__: sharedSeats } : {}),
+    setTimeout: fakeSetTimeout,
+    clearTimeout: fakeClearTimeout,
+    setInterval: fakeSetInterval,
+    clearInterval: fakeClearInterval,
+    addEventListener(type, fn) {
+      if (!winListeners.has(type)) winListeners.set(type, new Set())
+      winListeners.get(type).add(fn)
+    },
+    removeEventListener(type, fn) { winListeners.get(type)?.delete(fn) },
+    getSelection: () => ({ removeAllRanges() {}, addRange() {} })
+  }
+  const document = {
+    getElementById: () => ({ id: 'zichuan-suite-style' }),
+    createElement: (tag) => ({ tagName: String(tag).toUpperCase(), style: {}, setAttribute() {}, getAttribute: () => null }),
+    head: { appendChild() {} },
+    querySelectorAll: () => []
+  }
+
+  const Fragment = '__FRAGMENT__'
+  function createElement(type, props, ...children) {
+    return { type, props: { ...(props || {}), children } }
+  }
+  function depsChanged(a, b) {
+    if (!a || !b || a.length !== b.length) return true
+    for (let i = 0; i < a.length; i += 1) if (!Object.is(a[i], b[i])) return true
+    return false
+  }
+  function renderBody(inst) {
+    inst.renders += 1
+    inst.hookIndex = 0
+    const prev = currentInstance
+    currentInstance = inst
+    try {
+      inst.output = inst.Component()
+      const pending = inst.pendingEffects.splice(0)
+      for (const eff of pending) {
+        if (eff.prevCleanup) eff.prevCleanup()
+        const cleanup = eff.fn()
+        eff.hook.cleanup = typeof cleanup === 'function' ? cleanup : undefined
+        eff.hook.deps = eff.deps
+      }
+    } finally {
+      currentInstance = prev
+    }
+  }
+  function scheduleRender(inst) {
+    if (inst.unmounted) return
+    if (inst.rendering) { inst.rerender = true; return }
+    inst.rendering = true
+    try {
+      let rounds = 0
+      do {
+        inst.rerender = false
+        renderBody(inst)
+        rounds += 1
+      } while (inst.rerender && rounds < 50)
+    } finally {
+      inst.rendering = false
+    }
+  }
+  const ReactShim = {
+    createElement,
+    Fragment,
+    useState(initial) {
+      const inst = currentInstance
+      const i = inst.hookIndex++
+      if (!(i in inst.hooks)) inst.hooks[i] = { value: typeof initial === 'function' ? initial() : initial }
+      const hook = inst.hooks[i]
+      return [hook.value, (next) => {
+        const value = typeof next === 'function' ? next(hook.value) : next
+        if (Object.is(value, hook.value)) return
+        hook.value = value
+        scheduleRender(inst)
+      }]
+    },
+    useEffect(fn, deps) {
+      const inst = currentInstance
+      const i = inst.hookIndex++
+      const prev = inst.hooks[i]
+      if (!prev || depsChanged(prev.deps, deps)) {
+        const hook = prev || {}
+        inst.hooks[i] = hook
+        inst.pendingEffects.push({ hook, fn, deps, prevCleanup: hook.cleanup })
+      }
+    }
+  }
+
+  function fetchMock(url, init = {}) {
+    const signal = init.signal
+    if (signal !== undefined && !(signal instanceof AbortSignal)) {
+      throw new TypeError("Failed to read the 'signal' property: not an AbortSignal")
+    }
+    const call = { url: String(url), init, signal: signal || null, aborted: false, settled: false, body: init.body }
+    const promise = new Promise((resolve, reject) => {
+      call.resolve = (value) => { if (!call.settled) { call.settled = true; resolve(value) } }
+      call.reject = (error) => { if (!call.settled) { call.settled = true; reject(error) } }
+    })
+    if (signal) {
+      signal.addEventListener('abort', () => {
+        call.aborted = true
+        call.reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }))
+      }, { once: true })
+    }
+    calls.push(call)
+    return promise
+  }
+
+  const sandbox = {
+    window,
+    document,
+    location: { hash: '' },
+    navigator: { clipboard: { writeText: () => Promise.resolve() } },
+    AbortController,
+    AbortSignal,
+    fetch: fetchMock,
+    setTimeout: fakeSetTimeout,
+    clearTimeout: fakeClearTimeout,
+    setInterval: fakeSetInterval,
+    clearInterval: fakeClearInterval
+  }
+  vm.createContext(sandbox)
+  vm.runInContext(clientSource, sandbox)
+  if (!factory) throw new Error('client.js did not call __ModuleLoader__.load')
+  const mod = factory((id) => { if (id === 'react') return ReactShim; throw new Error('unexpected require: ' + id) })
+
+  function mount(Component) {
+    const inst = { Component, hooks: [], hookIndex: 0, pendingEffects: [], unmounted: false, renders: 0, output: null }
+    mounted.add(inst)
+    scheduleRender(inst)
+    return {
+      inst,
+      output: () => inst.output,
+      renders: () => inst.renders,
+      unmount() {
+        if (inst.unmounted) return
+        inst.unmounted = true
+        for (const hook of inst.hooks) {
+          if (hook && typeof hook.cleanup === 'function') { hook.cleanup(); hook.cleanup = undefined }
+        }
+        mounted.delete(inst)
+      }
+    }
+  }
+
+  function applyPlugin(targetMod) {
+    const components = new Map()
+    const disposers = []
+    const releases = []
+    targetMod.apply({
+      slots: {
+        inject(_name, generator) {
+          const it = generator()
+          let step = it.next()
+          while (!step.done) { releases.push(step.value); step = it.next() }
+        },
+        register(spec, Component) {
+          components.set(spec.id, Component)
+          let callsCount = 0
+          const dispose = () => {
+            callsCount += 1
+            if (components.get(spec.id) === Component) components.delete(spec.id)
+          }
+          dispose.calls = () => callsCount
+          disposers.push(dispose)
+          return dispose
+        }
+      }
+    })
+    return { components, disposers, releases }
+  }
+
+  async function flush() {
+    for (let i = 0; i < 2; i += 1) await new Promise((resolve) => setImmediate(resolve))
+  }
+
+  function dispatchKey(init) {
+    const event = { target: { tagName: 'BODY' }, ...init, defaultPrevented: false, preventDefault() { this.defaultPrevented = true } }
+    for (const fn of [...(winListeners.get('keydown') || [])]) fn(event)
+    return event
+  }
+
+  function tickIntervals() {
+    for (const { fn } of [...intervals.values()]) fn()
+  }
+
+  function fireTimeouts(ms) {
+    for (const [id, entry] of [...timeouts.entries()]) {
+      if (entry.ms === ms) { timeouts.delete(id); entry.fn() }
+    }
+  }
+
+  return {
+    window,
+    mod,
+    mount,
+    applyPlugin,
+    flush,
+    dispatchKey,
+    tickIntervals,
+    fireTimeouts,
+    calls,
+    statusCalls: () => calls.filter((c) => c.url === '/zichuan/api/status'),
+    buildCalls: () => calls.filter((c) => c.url === '/zichuan/api/build'),
+    timeouts,
+    intervals,
+    keydownCount: () => (winListeners.get('keydown') || new Set()).size
+  }
+}
+
+function walkNodes(node, visit) {
+  if (node === null || node === undefined || typeof node === 'boolean') return
+  if (Array.isArray(node)) { for (const item of node) walkNodes(item, visit); return }
+  if (typeof node === 'string' || typeof node === 'number') return
+  visit(node)
+  if (node.props && node.props.children) walkNodes(node.props.children, visit)
+}
+
+function findNodes(root, pred) {
+  const out = []
+  walkNodes(root, (n) => { if (pred(n)) out.push(n) })
+  return out
+}
+
+function textOf(node) {
+  if (node === null || node === undefined || typeof node === 'boolean') return ''
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  return textOf(node.props && node.props.children)
+}
+
+function getBuildButtons(h, mounted) {
+  const commands = new Set(['pnpm run build', 'pnpm test', 'node -v', '运行中…'])
+  return findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-btn' && commands.has(textOf(n)))
+}
+
+async function bootOpenPanel(clientSource, initialStatus = { httpBuild: true, node: 'v22', diskFreeGb: { sdcard: 5 }, memFreeGb: 2, uptimeSec: 10 }, settle = true) {
+  const h = createClientHarness(clientSource)
+  const app = h.applyPlugin(h.mod)
+  const mounted = h.mount(app.components.get('zichuan-suite:panel'))
+  h.dispatchKey({ key: 'z', altKey: true, target: { tagName: 'BODY' } })
+  if (settle) {
+    for (const call of h.statusCalls()) call.resolve({ ok: true, status: 200, json: async () => initialStatus })
+    await h.flush()
+  }
+  return { h, app, mounted }
+}
+
+test('client SEATS disposer releases seat for re-registration and avoids duplicate apply', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const h = createClientHarness(source)
+  const first = h.applyPlugin(h.mod)
+  assert.equal(first.components.size, 3)
+  assert.equal(first.releases.length, 3)
+  assert.equal(Object.keys(h.window.__ZICHUAN_SEATS__).length, 3)
+
+  // A second module instance (fresh closure, shared window SEATS) must not double-register while alive.
+  const h2 = createClientHarness(source, h.window.__ZICHUAN_SEATS__)
+  const second = h2.applyPlugin(h2.mod)
+  assert.equal(second.components.size, 0, 'seat_double_apply_no_duplicate')
+  assert.equal(second.releases.length, 0)
+
+  // Dispose all 3 seats -> SEATS keys removed and underlying disposers called once.
+  for (const release of first.releases) { release(); release() }
+  assert.equal(first.components.size, 0)
+  assert.equal(Object.keys(h.window.__ZICHUAN_SEATS__).length, 0)
+  for (const d of first.disposers) assert.equal(d.calls(), 1, 'disposer idempotent')
+
+  // Re-apply the second module instance after dispose registers all 3 seats again.
+  const third = h2.applyPlugin(h2.mod)
+  assert.equal(third.components.size, 3, 'seat_dispose_then_reapply_reregisters')
+  assert.equal(third.releases.length, 3)
+  for (const release of third.releases) release()
+})
+
+test('client polls every 15s after success, dedupes in-flight status requests and recovers from errors', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const h = createClientHarness(source)
+  const app = h.applyPlugin(h.mod)
+  const mounted = h.mount(app.components.get('zichuan-suite:panel'))
+  assert.equal(h.intervals.size, 0)
+
+  h.dispatchKey({ key: 'z', altKey: true, target: { tagName: 'BODY' } })
+  assert.equal(h.intervals.size, 1)
+  assert.equal(h.statusCalls().length, 1, 'initial open issues a single deduplicated status request')
+
+  // Overlapping ticks while request 1 is still pending must not start concurrent fetches.
+  h.tickIntervals()
+  h.tickIntervals()
+  assert.equal(h.statusCalls().length, 1, 'refresh_status_no_concurrent_overlap')
+  assert.equal(h.statusCalls()[0].signal instanceof AbortSignal, true)
+
+  // 503 response shows server status error; buttons stay disabled.
+  h.statusCalls()[0].resolve({ ok: false, status: 503, json: async () => ({ ok: false, message: 'down' }) })
+  await h.flush()
+  assert.match(textOf(mounted.output()), /status HTTP 503/)
+  for (const btn of getBuildButtons(h, mounted)) assert.equal(btn.props.disabled, true)
+
+  // Next interval tick recovers on 200 (panel_recovers_after_initial_failure).
+  h.tickIntervals()
+  assert.equal(h.statusCalls().length, 2)
+  h.statusCalls()[1].resolve({ ok: true, status: 200, json: async () => ({ httpBuild: true, node: 'v22.1', diskFreeGb: { sdcard: 8.5 }, memFreeGb: 2, uptimeSec: 90 }) })
+  await h.flush()
+  assert.match(textOf(mounted.output()), /v22\.1/)
+  assert.doesNotMatch(textOf(mounted.output()), /status HTTP 503/)
+
+  // Continued polling while open even after success (panel_polls_while_open_after_success).
+  h.tickIntervals()
+  assert.equal(h.statusCalls().length, 3)
+  h.statusCalls()[2].resolve({ ok: true, status: 200, json: async () => ({ httpBuild: true, node: 'v22.2', diskFreeGb: { sdcard: 8.4 }, memFreeGb: 2, uptimeSec: 105 }) })
+  await h.flush()
+  assert.match(textOf(mounted.output()), /v22\.2/)
+
+  // Close via Escape stops interval, aborts in-flight requests and leaves no timers.
+  h.tickIntervals()
+  assert.equal(h.statusCalls().length, 4)
+  h.dispatchKey({ key: 'Escape', target: { tagName: 'BODY' } })
+  assert.equal(h.intervals.size, 0)
+  assert.equal(h.statusCalls()[3].aborted, true)
+  await h.flush()
+  assert.equal(h.timeouts.size, 0)
+
+  mounted.unmount()
+  assert.equal(h.keydownCount(), 0, 'keydown listener removed on unmount')
+  assert.equal(h.intervals.size, 0)
+  assert.equal(h.timeouts.size, 0)
+})
+
+test('client build buttons require known httpBuild=true and surface 429 and invalid JSON messages', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, mounted } = await bootOpenPanel(source, undefined, false)
+
+  // Status not loaded yet: disabled + aria-disabled + programmatic onClick still blocked.
+  assert.equal(h.statusCalls().length, 1)
+  let buttons = getBuildButtons(h, mounted)
+  assert.equal(buttons.length, 3)
+  for (const btn of buttons) {
+    assert.equal(btn.props.disabled, true, 'build_buttons_disabled_until_status_known')
+    assert.equal(btn.props['aria-disabled'], 'true')
+    btn.props.onClick()
+  }
+  await h.flush()
+  assert.equal(h.buildCalls().length, 0, 'no POST before status known')
+
+  // httpBuild=false: disabled and non-clickable.
+  h.statusCalls()[0].resolve({ ok: true, status: 200, json: async () => ({ httpBuild: false, node: 'v22' }) })
+  await h.flush()
+  buttons = getBuildButtons(h, mounted)
+  for (const btn of buttons) {
+    assert.equal(btn.props.disabled, true, 'build_buttons_disabled_when_http_build_false')
+    assert.equal(btn.props['aria-disabled'], 'true')
+    btn.props.onClick()
+  }
+  await h.flush()
+  assert.equal(h.buildCalls().length, 0)
+
+  // Refresh via ↻ button (arrow function, not passing click event as signal) recovers to httpBuild=true.
+  const refreshBtn = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.title === '刷新状态')[0]
+  refreshBtn.props.onClick()
+  assert.equal(h.statusCalls().length, 2)
+  h.statusCalls()[1].resolve({ ok: true, status: 200, json: async () => ({ httpBuild: true, node: 'v22' }) })
+  await h.flush()
+  buttons = getBuildButtons(h, mounted)
+  for (const btn of buttons) {
+    assert.equal(btn.props.disabled, false)
+    assert.equal(btn.props['aria-disabled'], 'false')
+  }
+
+  // 429 response displays server message and releases busy.
+  buttons[0].props.onClick()
+  assert.equal(h.buildCalls().length, 1)
+  assert.equal(getBuildButtons(h, mounted).every((b) => b.props.disabled), true, 'busy disables buttons while running')
+  h.buildCalls()[0].resolve({ ok: false, status: 429, json: async () => ({ ok: false, error: 'build_busy', message: '另一个构建还在运行' }) })
+  await h.flush()
+  assert.match(textOf(mounted.output()), /另一个构建还在运行/)
+  assert.equal(getBuildButtons(h, mounted).every((b) => !b.props.disabled), true, 'busy released after 429')
+
+  // Invalid JSON response is reported cleanly, not raw SyntaxError.
+  getBuildButtons(h, mounted)[1].props.onClick()
+  h.buildCalls()[1].resolve({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <') } })
+  await h.flush()
+  assert.match(textOf(mounted.output()), /invalid JSON response \(HTTP 200\)/)
+  assert.doesNotMatch(textOf(mounted.output()), /Unexpected token </)
+
+  mounted.unmount()
+  assert.equal(h.timeouts.size, 0)
+})
+
+test('client malformed status shapes including diskFreeGb=null never crash panel rendering', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  for (const bad of [null, [], 'text', { httpBuild: 'yes' }, { diskFreeGb: null }, { diskFreeGb: { sdcard: null } }]) {
+    const { h, mounted } = await bootOpenPanel(source, bad)
+    assert.ok(mounted.output(), 'panel rendered without throwing for ' + JSON.stringify(bad))
+    assert.match(textOf(mounted.output()), /invalid status response/)
+    assert.equal(getBuildButtons(h, mounted).every((b) => b.props.disabled), true)
+    mounted.unmount()
+    assert.equal(h.timeouts.size, 0)
+  }
+})
+
+test('client status and build requests time out on the client and release busy without timer leaks', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, mounted } = await bootOpenPanel(source, undefined, false)
+
+  // 1) Status request hangs -> 10s client timeout aborts and surfaces error, timer cleared.
+  assert.equal(h.statusCalls().length, 1)
+  assert.ok([...h.timeouts.values()].some((t) => t.ms === 10000))
+  h.fireTimeouts(10000)
+  await h.flush()
+  assert.equal(h.statusCalls()[0].aborted, true)
+  assert.match(textOf(mounted.output()), /status request timed out/)
+  assert.equal([...h.timeouts.values()].some((t) => t.ms === 10000), false)
+
+  // Recover via next poll.
+  h.tickIntervals()
+  h.statusCalls()[1].resolve({ ok: true, status: 200, json: async () => ({ httpBuild: true, node: 'v22' }) })
+  await h.flush()
+  assert.equal(getBuildButtons(h, mounted).every((b) => !b.props.disabled), true)
+
+  // 2) Build hangs -> 546s client timeout aborts, releases busy, allows retry.
+  getBuildButtons(h, mounted)[2].props.onClick()
+  assert.equal(h.buildCalls().length, 1)
+  assert.ok([...h.timeouts.values()].some((t) => t.ms === 546000))
+  h.fireTimeouts(546000)
+  await h.flush()
+  assert.equal(h.buildCalls()[0].aborted, true)
+  assert.match(textOf(mounted.output()), /已取消（客户端超时）/)
+  assert.equal(getBuildButtons(h, mounted).every((b) => !b.props.disabled), true, 'build_fetch_hang_releases_busy_on_client_timeout')
+  assert.equal([...h.timeouts.values()].some((t) => t.ms === 546000), false)
+
+  getBuildButtons(h, mounted)[2].props.onClick()
+  assert.equal(h.buildCalls().length, 2, 'new build can start after client timeout')
+  h.buildCalls()[1].resolve({ ok: true, status: 200, json: async () => ({ ok: true, exitCode: 0, durationMs: 4, output: 'v22.23.2' }) })
+  await h.flush()
+  assert.match(textOf(mounted.output()), /PASS · exit 0/)
+
+  mounted.unmount()
+  assert.equal(h.timeouts.size, 0)
+})
+
+test('client Alt+Z ignores editable targets and Escape only closes an open panel', async () => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const h = createClientHarness(source)
+  const app = h.applyPlugin(h.mod)
+  const mounted = h.mount(app.components.get('zichuan-suite:panel'))
+  assert.equal(mounted.output(), null, 'panel initially closed')
+  assert.equal(h.keydownCount(), 1)
+
+  for (const target of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true }]) {
+    h.dispatchKey({ key: 'z', altKey: true, target })
+    assert.equal(mounted.output(), null, 'alt_z_ignored_inside_composer for ' + target.tagName)
+  }
+
+  // Escape while closed must not patch store or cause renders.
+  const beforeRenders = mounted.renders()
+  h.dispatchKey({ key: 'Escape', target: { tagName: 'BODY' } })
+  assert.equal(mounted.renders(), beforeRenders, 'escape_closes_only_when_open: closed state untouched')
+  assert.equal(mounted.output(), null)
+
+  const openEvent = h.dispatchKey({ key: 'z', altKey: true, target: { tagName: 'DIV' } })
+  assert.equal(openEvent.defaultPrevented, true)
+  assert.ok(mounted.output(), 'panel opens on non-editable Alt+Z')
+
+  h.dispatchKey({ key: 'Escape', target: { tagName: 'INPUT' } })
+  assert.equal(mounted.output(), null, 'Escape closes open dialog even from inside dialog input')
+
+  mounted.unmount()
+  assert.equal(h.keydownCount(), 0)
+  assert.equal(h.timeouts.size, 0)
+  assert.equal(h.intervals.size, 0)
 })

@@ -1,7 +1,8 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import process from 'node:process'
+import os from 'node:os'
 import { constants as fsConstants, createWriteStream } from 'node:fs'
-import { mkdir, open, realpath, lstat, link, unlink } from 'node:fs/promises'
+import { mkdir, open, realpath, lstat, link, unlink, statfs } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
@@ -38,21 +39,29 @@ export function createBusyGate() {
   }
 }
 
+function sendJson(res, status, body) {
+  if (res.destroyed || res.writableEnded) return
+  const payload = JSON.stringify(body)
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-length': Buffer.byteLength(payload)
+  })
+  res.end(payload)
+}
+
 export function createHttpBuildHandler({ projectRoot, maxTimeoutMs = MAX_TIMEOUT_MS, runProcess = runHttpProcess } = {}) {
   const busyGate = createBusyGate()
-  const sendJson = (res, status, body) => {
-    if (res.destroyed || res.writableEnded) return
-    const payload = JSON.stringify(body)
-    res.writeHead(status, {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'content-length': Buffer.byteLength(payload)
-    })
-    res.end(payload)
-  }
   return async (req, res) => {
     if (req.method !== 'POST') {
       sendJson(res, 405, { ok: false, error: 'method_not_allowed', message: 'POST only' })
+      req.resume?.()
+      return
+    }
+    const contentType = String(req.headers?.['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase()
+    if (contentType !== 'application/json') {
+      sendJson(res, 400, { ok: false, error: 'invalid_request', message: 'content-type must be application/json' })
+      req.resume?.()
       return
     }
     let controller
@@ -109,6 +118,50 @@ export class HttpInputError extends Error {
     super(message)
     this.name = 'HttpInputError'
     this.status = status
+  }
+}
+
+async function diskFreeGb(path, statfsImpl) {
+  try {
+    const info = await statfsImpl(path)
+    return Math.round((info.bavail * info.bsize) / 1e9 * 10) / 10
+  } catch {
+    return -1
+  }
+}
+
+export function createStatusHandler({ allowHttpBuild, version, startedAt, sdcardPath = '/sdcard', rootPath = '/', statfsImpl = statfs }) {
+  return async (req, res) => {
+    if (req.method !== 'GET') {
+      sendJson(res, 405, { ok: false, error: 'method_not_allowed', message: 'GET only' })
+      req.resume?.()
+      return
+    }
+    const [phoneGb, rootGb] = await Promise.all([diskFreeGb(sdcardPath, statfsImpl), diskFreeGb(rootPath, statfsImpl)])
+    sendJson(res, 200, {
+      name: '子川助手',
+      version,
+      node: process.version,
+      platform: `${os.type()} ${os.release()} · ${process.arch}`,
+      uptimeSec: Math.max(0, Math.round((Date.now() - startedAt) / 1000)),
+      processUptimeSec: Math.round(process.uptime()),
+      diskFreeGb: { sdcard: phoneGb, root: rootGb },
+      memFreeGb: Math.round((os.freemem() / 1e9) * 10) / 10,
+      cpuLoad: Math.round(os.loadavg()[0] * 100) / 100,
+      tools: ['zichuan_build', 'zichuan_deliver'],
+      httpBuild: allowHttpBuild === true
+    })
+  }
+}
+
+export function createPingHandler({ version }) {
+  return (req, res) => {
+    if (req.method !== 'GET') {
+      sendJson(res, 405, { ok: false, error: 'method_not_allowed', message: 'GET only' })
+      req.resume?.()
+      return
+    }
+    sendJson(res, 200, { ok: true, version })
   }
 }
 

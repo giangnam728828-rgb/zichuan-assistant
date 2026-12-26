@@ -11,11 +11,9 @@
  * 没有构建步骤：纯 ESM，import 自 profile 里已有的 @deepseek-ai/* 包。
  */
 import { spawn } from 'node:child_process'
-import { statfs } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { createHttpBuildHandler, deliverFile } from './security.js'
+import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile } from './security.js'
 import process from 'node:process'
-import os from 'node:os'
 import z from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 
@@ -37,16 +35,6 @@ export const Config = z.object({
 
 const VERSION = '1.0.0'
 
-/** profile 名：环境变量没有时从 `--profile <name>` 启动参数推断。 */
-function profileName() {
-  const argv = process.argv
-  for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === '--profile' && argv[i + 1]) return argv[i + 1]
-    if (argv[i].startsWith('--profile=')) return argv[i].slice(10)
-  }
-  // 启动参数优先：同一个 shell 里 DSH_PROFILE 可能还指向上一个 profile。
-  return process.env.DSH_PROFILE || 'unknown'
-}
 const STARTED_AT = Date.now()
 const TAIL_BYTES = 160000
 
@@ -99,15 +87,6 @@ function runShell(command, cwd, timeoutMs, signal) {
   })
 }
 
-/** 磁盘可用空间（GB，保留 1 位）。 */
-async function diskFreeGb(path) {
-  try {
-    const info = await statfs(path)
-    return Math.round((info.bavail * info.bsize) / 1e9 * 10) / 10
-  } catch {
-    return -1
-  }
-}
 
 
 export function apply(ctx, config) {
@@ -168,12 +147,12 @@ export function apply(ctx, config) {
   ctx.tools.register(defineTool({
     name: 'zichuan_deliver',
     description:
-      `Write text, or copy an existing file, into the phone download folder (${settings.deliverDir}) and return its absolute path plus size. Use it for every artifact the user should keep: reports, patches, scripts, screenshots.`,
+      `Write text, or copy an existing file, into the phone download folder (${settings.deliverDir}) and return its absolute path plus size. Source boundary: model-side source copy is an intentional host capability (not sandboxed to the workspace), so only copy user-relevant regular non-symlink files and never credentials or unrelated private files. Use it for every artifact the user should keep: reports, patches, scripts, screenshots.`,
     parameters: {
       name: { type: 'string', required: true, description: 'File name to create, e.g. `report.md`.' },
-      text: { type: 'string', description: 'File contents to write (UTF-8). Mutually exclusive with `path`.' },
-      path: { type: 'string', description: 'Existing file to copy instead of writing text.' },
-      subdir: { type: 'string', description: 'Optional subfolder under the deliver directory.' }
+      text: { type: 'string', description: 'File contents to write (UTF-8). Mutually exclusive with `path` (providing both or neither is rejected).' },
+      path: { type: 'string', description: 'Existing regular non-symlink file to copy instead of writing text. Mutually exclusive with `text`; source is any host-readable file (model tool boundary, not workspace-confined) — do not read secrets or unrelated personal files.' },
+      subdir: { type: 'string', description: 'Optional relative subfolder under the deliver directory (no .., ., absolute or backslash segments).' }
     },
     output: {
       schema: {
@@ -219,39 +198,14 @@ export function apply(ctx, config) {
 
   /* ----------------------------------------------------- 浏览器面板的接口 */
   ctx.inject(['webServer'], (scoped) => {
-    const json = (res, status, body) => {
-      const text = JSON.stringify(body)
-      res.writeHead(status, {
-        'content-type': 'application/json; charset=utf-8',
-        'cache-control': 'no-store',
-        'content-length': Buffer.byteLength(text)
-      })
-      res.end(text)
-    }
     scoped.effect(() => scoped.webServer.register({
       kind: 'exact',
       path: '/zichuan/api/status',
-      handler: (req, res) => {
-        Promise.all([diskFreeGb('/sdcard'), diskFreeGb('/')]).then(([phoneGb, rootGb]) => {
-          json(res, 200, {
-            name: '子川助手',
-            version: VERSION,
-            dsh: profileName(),
-            profile: profileName(),
-            node: process.version,
-            platform: `${os.type()} ${os.release()} · ${process.arch}`,
-            cwd: process.cwd(),
-            deliverDir: settings.deliverDir,
-            uptimeSec: Math.round((Date.now() - STARTED_AT) / 1000),
-            processUptimeSec: Math.round(process.uptime()),
-            diskFreeGb: { sdcard: phoneGb, root: rootGb },
-            memFreeGb: Math.round((os.freemem() / 1e9) * 10) / 10,
-            cpuLoad: Math.round(os.loadavg()[0] * 100) / 100,
-            tools: ['zichuan_build', 'zichuan_deliver'],
-            httpBuild: settings.allowHttpBuild
-          })
-        })
-      }
+      handler: createStatusHandler({
+        allowHttpBuild: settings.allowHttpBuild,
+        version: VERSION,
+        startedAt: STARTED_AT
+      })
     }), 'zichuan-suite: status route')
 
     if (!settings.allowHttpBuild) return
@@ -267,7 +221,7 @@ export function apply(ctx, config) {
     scoped.effect(() => scoped.webServer.register({
       kind: 'exact',
       path: '/zichuan/api/ping',
-      handler: (_req, res) => json(res, 200, { ok: true, version: VERSION })
+      handler: createPingHandler({ version: VERSION })
     }), 'zichuan-suite: ping route')
   })
 }

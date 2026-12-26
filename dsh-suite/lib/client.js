@@ -25,7 +25,11 @@ window.__ModuleLoader__.load({
     var toastTimer = null;
     var buildController = null;
     var statusControllers = new Set();
+    var statusInFlight = null;
+    var statusSeq = 0;
     var mountedPanels = 0;
+    var STATUS_TIMEOUT_MS = 10000;
+    var BUILD_CLIENT_TIMEOUT_MS = 546000;
     function emit() {
       listeners.forEach(function (fn) { try { fn(); } catch (_) {} });
     }
@@ -184,35 +188,84 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------ data fetch */
-    function refreshStatus(signal) {
-      var ownedController = null;
-      if (!signal) {
-        ownedController = new AbortController();
-        signal = ownedController.signal;
-        statusControllers.add(ownedController);
+    function isPlainObject(value) {
+      return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function isValidStatus(data) {
+      if (!isPlainObject(data)) return false;
+      if (data.httpBuild !== undefined && typeof data.httpBuild !== "boolean") return false;
+      if (data.uptimeSec !== undefined && typeof data.uptimeSec !== "number") return false;
+      if (data.memFreeGb !== undefined && typeof data.memFreeGb !== "number") return false;
+      if (data.node !== undefined && typeof data.node !== "string") return false;
+      if (data.diskFreeGb !== undefined) {
+        if (!isPlainObject(data.diskFreeGb)) return false;
+        if (data.diskFreeGb.sdcard !== undefined && typeof data.diskFreeGb.sdcard !== "number") return false;
+        if (data.diskFreeGb.root !== undefined && typeof data.diskFreeGb.root !== "number") return false;
       }
-      return fetch("/zichuan/api/status", {
+      return true;
+    }
+
+    function refreshStatus(signal) {
+      if (signal && typeof signal.addEventListener !== "function") signal = undefined;
+      if (signal && signal.aborted) return Promise.resolve();
+      if (statusInFlight && !statusInFlight.controller.signal.aborted) return statusInFlight.promise;
+      var controller = new AbortController();
+      statusControllers.add(controller);
+      var timedOut = false;
+      var seq = ++statusSeq;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        controller.abort();
+      }, STATUS_TIMEOUT_MS);
+      var clearTimerNow = function () { clearTimeout(timer); };
+      controller.signal.addEventListener("abort", clearTimerNow, { once: true });
+      var onOuterAbort = null;
+      if (signal) {
+        onOuterAbort = function () { controller.abort(); };
+        signal.addEventListener("abort", onOuterAbort, { once: true });
+      }
+      var promise = fetch("/zichuan/api/status", {
         headers: { accept: "application/json" },
-        signal: signal
+        signal: controller.signal
       }).then(function (res) {
         if (!res.ok) throw new Error("status HTTP " + res.status);
-        return res.json();
+        return res.json().catch(function () { throw new Error("invalid JSON response (HTTP " + res.status + ")"); });
       }).then(function (data) {
-        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid status response");
-        patch({ status: data });
+        if (!isValidStatus(data)) throw new Error("invalid status response");
+        if (seq === statusSeq) patch({ status: data });
       }).catch(function (error) {
-        if (error && error.name === "AbortError") return;
-        patch({ status: { error: String((error && error.message) || "宿主接口不可达") } });
+        if (error && error.name === "AbortError" && !timedOut) return;
+        if (seq !== statusSeq) return;
+        var message = timedOut ? "status request timed out" : String((error && error.message) || "宿主接口不可达");
+        patch({ status: { error: message } });
       }).finally(function () {
-        if (ownedController) statusControllers.delete(ownedController);
+        clearTimeout(timer);
+        controller.signal.removeEventListener("abort", clearTimerNow);
+        if (signal && onOuterAbort) signal.removeEventListener("abort", onOuterAbort);
+        statusControllers.delete(controller);
+        if (statusInFlight && statusInFlight.promise === promise) statusInFlight = null;
       });
+      statusInFlight = { controller: controller, promise: promise };
+      return promise;
+    }
+
+    function canRunBuild() {
+      return Boolean(store.status && store.status.httpBuild === true && !store.status.error);
     }
 
     function runBuild(operation) {
-      if (store.busy || store.status && store.status.httpBuild === false) return;
+      if (store.busy || !canRunBuild()) return;
       if (buildController) buildController.abort();
       buildController = new AbortController();
       var controller = buildController;
+      var timedOut = false;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        controller.abort();
+      }, BUILD_CLIENT_TIMEOUT_MS);
+      var clearTimerNow = function () { clearTimeout(timer); };
+      controller.signal.addEventListener("abort", clearTimerNow, { once: true });
       patch({ busy: true, build: { operation: operation, output: "运行中…", ok: false, durationMs: 0 } });
       fetch("/zichuan/api/build", {
         method: "POST",
@@ -228,17 +281,19 @@ window.__ModuleLoader__.load({
       }).then(function (data) {
         if (mountedPanels > 0 && buildController === controller) patch({ build: data });
       }).catch(function (error) {
-        if (error && error.name === "AbortError") {
+        if (error && error.name === "AbortError" && !timedOut) {
           // 关闭/卸载面板会取消进行中的构建；重新打开时不能停在“运行中…”。
           if (buildController === controller) {
             patch({ build: { operation: operation, output: "已取消（面板已关闭或组件已卸载）", ok: false, durationMs: 0 } });
           }
           return;
         }
-        if (mountedPanels > 0 && buildController === controller) {
-          patch({ build: { operation: operation, output: String((error && error.message) || error), ok: false, durationMs: 0 } });
+        if (buildController === controller && (timedOut || mountedPanels > 0)) {
+          patch({ build: { operation: operation, output: timedOut ? "已取消（客户端超时）" : String((error && error.message) || error), ok: false, durationMs: 0 } });
         }
       }).finally(function () {
+        clearTimeout(timer);
+        controller.signal.removeEventListener("abort", clearTimerNow);
         if (buildController === controller) {
           buildController = null;
           patch({ busy: false });
@@ -260,6 +315,7 @@ window.__ModuleLoader__.load({
         type: "button",
         className: "zc-corner zc-btn",
         "data-on": state.open ? "1" : "0",
+        "aria-expanded": state.open ? "true" : "false",
         title: "子川助手工作台（点击开关）",
         onClick: function () {
           var open = !store.open;
@@ -317,11 +373,16 @@ window.__ModuleLoader__.load({
       }, [state.open]);
       React.useEffect(function () {
         var onKey = function (event) {
-          if (event.key === "Escape") patch({ open: false });
+          var target = event.target;
+          var tag = target && target.tagName ? String(target.tagName).toUpperCase() : "";
+          var editable = Boolean(target && (target.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT"));
           if (event.altKey && (event.key === "z" || event.key === "Z")) {
+            if (editable) return;
             event.preventDefault();
             patch({ open: !store.open });
             if (store.status === null) refreshStatus();
+          } else if (event.key === "Escape" && store.open) {
+            patch({ open: false });
           }
         };
         window.addEventListener("keydown", onKey);
@@ -329,15 +390,18 @@ window.__ModuleLoader__.load({
       }, []);
       if (!state.open) {
         return state.toast
-          ? h("div", { className: "zc-toast" }, state.toast)
+          ? h("div", { className: "zc-toast", role: "status", "aria-live": "polite" }, state.toast)
           : null;
       }
       var st = state.status || {};
       var build = state.build;
+      var buildDisabled = Boolean(state.busy || st.httpBuild !== true || st.error);
+      var buildTitle = st.httpBuild === false ? "HTTP 构建接口已关闭" : buildDisabled && !state.busy ? "等待宿主状态就绪" : undefined;
+      var sdcardFree = st.diskFreeGb && typeof st.diskFreeGb.sdcard === "number" ? st.diskFreeGb.sdcard + " GB" : "—";
       var metrics = [
         { label: "运行时长", value: fmtUptime(st.uptimeSec) },
-        { label: "内存空闲", value: st.memFreeGb === undefined ? "—" : st.memFreeGb + " GB" },
-        { label: "手机盘可用", value: st.diskFreeGb === undefined ? "—" : st.diskFreeGb.sdcard + " GB" },
+        { label: "内存空闲", value: typeof st.memFreeGb === "number" ? st.memFreeGb + " GB" : "—" },
+        { label: "手机盘可用", value: sdcardFree },
         { label: "Node", value: st.node || "—" }
       ];
       return h(React.Fragment, null,
@@ -346,22 +410,24 @@ window.__ModuleLoader__.load({
             h("div", { className: "zc-logo" }, "川"),
             h("div", { style: { flex: "1 1 auto" } },
               h("div", { className: "zc-title" }, "子川助手"),
-              h("div", { className: "zc-sub" }, "v" + VERSION + (st.profile ? " · " + st.profile : "") + (st.cwd ? " · " + String(st.cwd).split("/").slice(-1)[0] : ""))
+              h("div", { className: "zc-sub" }, "v" + VERSION)
             ),
             h("button", {
               type: "button",
               className: "zc-btn",
               title: "刷新状态",
+              "aria-label": "刷新状态",
               onClick: function () { refreshStatus(); }
             }, "↻"),
             h("button", {
               type: "button",
               className: "zc-btn",
               title: "关闭",
+              "aria-label": "关闭",
               onClick: function () { patch({ open: false }); }
             }, "✕")
           ),
-          st.error ? h("div", { className: "zc-pre" }, st.error) : null,
+          st.error ? h("div", { className: "zc-pre", role: "alert" }, String(st.error)) : null,
           h("div", { className: "zc-grid" }, metrics.map(function (m) {
             return h("div", { className: "zc-metric", key: m.label },
               h("b", null, String(m.value)),
@@ -377,16 +443,17 @@ window.__ModuleLoader__.load({
               onClick: function () { insertTemplate(tpl.text); }
             }, h("b", null, tpl.title), h("span", null, tpl.hint));
           })),
-          h("div", { className: "zc-h" }, h("span", null, "构建"), h("span", null, st.httpBuild === false ? "接口已关闭" : "本机执行")),
+          h("div", { className: "zc-h" }, h("span", null, "构建"), h("span", null, st.httpBuild === false ? "接口已关闭" : st.httpBuild === true && !st.error ? "本机执行" : "状态未就绪")),
           h("div", { className: "zc-row" },
             ["pnpm run build", "pnpm test", "node -v"].map(function (command) {
               return h("button", {
                 key: command,
                 type: "button",
                 className: "zc-btn",
+                title: buildTitle,
                 "data-tone": command === "pnpm run build" ? "accent" : undefined,
-                disabled: state.busy || st.httpBuild === false,
-                "aria-disabled": state.busy || st.httpBuild === false ? "true" : "false",
+                disabled: buildDisabled,
+                "aria-disabled": buildDisabled ? "true" : "false",
                 onClick: function () { runBuild(command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version"); }
               }, state.busy && build && build.operation === (command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version") ? "运行中…" : command);
             })
@@ -397,11 +464,10 @@ window.__ModuleLoader__.load({
                 (build.output === undefined ? "" : String(build.output).slice(-4000)))
             : null,
           h("div", { className: "zc-foot" },
-            "模板会直接写进输入框（不自动发送）。构建按钮仅调用固定操作，不接受任意 Shell 命令。",
-            st.deliverDir ? h("div", null, "产物目录：" + st.deliverDir) : null
+            "模板会直接写进输入框（不自动发送）。构建按钮仅调用固定操作，不接受任意 Shell 命令。"
           )
         ),
-        state.toast ? h("div", { className: "zc-toast" }, state.toast) : null
+        state.toast ? h("div", { className: "zc-toast", role: "status", "aria-live": "polite" }, state.toast) : null
       );
     }
 
