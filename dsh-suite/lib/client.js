@@ -226,7 +226,7 @@ window.__ModuleLoader__.load({
       }).finally(function () {
         if (buildController === controller) {
           buildController = null;
-          if (mountedPanels > 0) patch({ busy: false });
+          patch({ busy: false });
         }
       });
     }
@@ -369,7 +369,7 @@ window.__ModuleLoader__.load({
                 disabled: state.busy || st.httpBuild === false,
                 "aria-disabled": state.busy || st.httpBuild === false ? "true" : "false",
                 onClick: function () { runBuild(command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version"); }
-              }, state.busy && build && build.command === command ? "运行中…" : command);
+              }, state.busy && build && build.operation === (command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version") ? "运行中…" : command);
             })
           ),
           build
