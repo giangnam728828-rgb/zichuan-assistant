@@ -346,6 +346,7 @@ test('client lifecycle and HTTP error contracts remain wired', async () => {
   assert.match(client, /invalid JSON response/)
   assert.match(client, /clearInterval\(timer\)/)
   assert.match(client, /controller\.abort\(\)/)
+  assert.match(client, /statusControllers\.forEach/)
   assert.match(client, /aria-disabled/)
   assert.match(client, /clipboard\.writeText/)
   assert.match(client, /delete SEATS\[name\]/)
