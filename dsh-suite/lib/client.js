@@ -27,6 +27,7 @@ window.__ModuleLoader__.load({
     var statusControllers = new Set();
     var statusInFlight = null;
     var statusSeq = 0;
+    var copySeq = 0;
     var mountedPanels = 0;
     var STATUS_TIMEOUT_MS = 10000;
     var BUILD_CLIENT_TIMEOUT_MS = 546000;
@@ -151,10 +152,16 @@ window.__ModuleLoader__.load({
     }
 
     function closePanelState() {
+      // Any panel close (button, Escape, Corner/Dock/Alt+Z toggle) invalidates pending copies.
+      copySeq += 1;
       return { open: false, copyFallback: null };
     }
 
     function insertTemplate(text) {
+      // Unique generation per copy operation; only the latest generation may
+      // update fallback text or emit a clipboard success toast after async settle.
+      var opSeq = ++copySeq;
+      function isCurrentCopy() { return opSeq === copySeq; }
       // Switching templates immediately drops any previous fallback text.
       patch({ copyFallback: null });
       var el = findComposer();
@@ -177,15 +184,18 @@ window.__ModuleLoader__.load({
       }
       if (!inserted) {
         Promise.resolve().then(function () {
+          if (!isCurrentCopy()) return false;
           if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
             throw new Error("clipboard unavailable");
           }
-          return navigator.clipboard.writeText(text);
-        }).then(function () {
-          // Success feedback ONLY after a real clipboard write resolves.
+          return Promise.resolve(navigator.clipboard.writeText(text)).then(function () { return true; });
+        }).then(function (wrote) {
+          if (!wrote || !isCurrentCopy()) return;
+          // Success feedback ONLY after a real clipboard write resolves and op is still current.
           patch({ copyFallback: null });
           toast("已复制到剪贴板，粘贴进输入框即可");
         }).catch(function () {
+          if (!isCurrentCopy()) return;
           // Non-clipboard fallback: show the full template in a read-only selectable textarea.
           patch({ open: true, copyFallback: text });
           toast("无法自动复制，请在面板文本框中手动选择复制模板");
@@ -358,6 +368,7 @@ window.__ModuleLoader__.load({
       React.useEffect(function () {
         mountedPanels += 1;
         return function () {
+          copySeq += 1;
           mountedPanels = Math.max(0, mountedPanels - 1);
           if (mountedPanels === 0) {
             if (buildController) buildController.abort();

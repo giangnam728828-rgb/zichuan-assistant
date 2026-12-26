@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, open, readFile, readdir, symlink, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, open, lstat, readFile, readdir, rename, symlink, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
@@ -20,7 +20,8 @@ import {
   runHttpProcess,
   safeName,
   validateHttpBuildRequest,
-  normalizeMaxTimeoutMs
+  normalizeMaxTimeoutMs,
+  resolveModelTimeoutMs
 } from '../lib/security.js'
 
 async function fixture(t) {
@@ -1083,13 +1084,15 @@ test('fix1: concurrent fallback deliveries of same target never mix content and 
   assert.deepEqual(await readdir(deliver), ['shared-fallback.txt'], 'only committed winner file remains, zero .tmp/partials')
 })
 
-test('fix1: cancel during fallback copy removes partial target only if inode is ours', async (t) => {
+test('fix1/rf2: cancel during fallback copy closes handles, removes .tmp staging and retains partial target (never path-unlinked)', async (t) => {
   const { deliver } = await fixture(t)
   const controller = new AbortController()
+  const handles = []
   const fsOps = {
     link: async () => { const e = new Error('denied'); e.code = 'EACCES'; throw e },
     open: async (p, flags, mode) => {
       const handle = await open(p, flags, mode)
+      handles.push(handle)
       if (String(p).endsWith('cancel-part.txt')) {
         const origWrite = handle.write.bind(handle)
         let calls = 0
@@ -1106,9 +1109,14 @@ test('fix1: cancel during fallback copy removes partial target only if inode is 
   const bigText = 'x'.repeat(300 * 1024)
   await assert.rejects(
     deliverFile({ deliverDir: deliver, name: 'cancel-part.txt', text: bigText, signal: controller.signal, fsOps }),
-    (e) => e.name === 'AbortError'
+    (e) => e.name === 'AbortError' && e.partialTargetRetained === true && e.retainedTargetPath === join(deliver, 'cancel-part.txt')
   )
-  assert.deepEqual(await readdir(deliver), [], 'partial fallback target and staged temp both removed on cancel')
+  for (const h of handles) assert.equal(h.fd, -1, 'every opened file handle must be closed')
+  assert.deepEqual(await readdir(deliver), ['cancel-part.txt'], 'staged .tmp removed; partial target retained explicitly (no path unlink)')
+  assert.ok((await readFile(join(deliver, 'cancel-part.txt'), 'utf8')).length < bigText.length, 'retained file is the incomplete payload')
+  // A retry must still fail closed with EEXIST and never overwrite the retained file.
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'cancel-part.txt', text: 'retry', fsOps }), (e) => e.code === 'EEXIST')
+  assert.ok((await readFile(join(deliver, 'cancel-part.txt'), 'utf8')).length < bigText.length)
 })
 
 test('fix1: inode mismatch guard never deletes a foreign replacement file after fallback failure', async (t) => {
@@ -1235,24 +1243,404 @@ test('fix2: Clipboard API missing still provides read-only full template fallbac
   mounted.unmount()
 })
 
-test('fix2: normalizeMaxTimeoutMs bounds integer config, clamps hard cap and never yields <1000', async (t) => {
-  for (const v of [1000, 1001, 300000, 540000, 600000]) {
-    assert.equal(normalizeMaxTimeoutMs(v), v, 'valid boundary/config preserved: ' + v)
+test('rf2: normalizeMaxTimeoutMs config layer accepts 1000..900000 (including 900000) and safely normalizes invalid values', () => {
+  for (const v of [1000, 1001, 300000, 540000, 600000, 600001, 750000, 899999, 900000]) {
+    assert.equal(normalizeMaxTimeoutMs(v), v, 'valid config integer preserved: ' + v)
   }
-  for (const v of [600001, 900000, 999999999]) {
-    assert.equal(normalizeMaxTimeoutMs(v), 600000, 'oversized config clamped to hard cap: ' + v)
+  assert.equal(normalizeMaxTimeoutMs(undefined), 900000, 'default config ceiling remains 900000')
+  for (const v of [900001, 999999999, 1e12]) {
+    assert.equal(normalizeMaxTimeoutMs(v), 900000, 'oversized config bounded at 900000: ' + v)
   }
-  for (const v of [-1000, -1, 0, 1, 999, 1000.5, 0.5, NaN, Infinity, -Infinity, null, undefined, '5000', true, {}]) {
+  for (const v of [-1000, -1, 0, 1, 999, 1000.5, 0.5, NaN, Infinity, -Infinity, null, '5000', true, false, {}, []]) {
     const got = normalizeMaxTimeoutMs(v)
-    assert.equal(got, 600000, 'invalid config falls back to safe 600000 for ' + String(v))
-    assert.ok(Number.isInteger(got) && got >= 1000 && got <= 600000)
+    assert.equal(got, 900000, 'invalid config safely falls back to 900000 default for ' + String(v))
+    assert.ok(Number.isInteger(got) && got >= 1000 && got <= 900000)
   }
+})
+
+test('rf2: model-side zichuan_build keeps 900000 config ceiling and per-call defaults/schema; HTTP keeps independent 600000 cap', async (t) => {
+  // Model-side production resolver (used directly by index.js zichuan_build.execute).
+  const configCeiling = normalizeMaxTimeoutMs(900000)
+  assert.equal(resolveModelTimeoutMs(900000, configCeiling), 900000, 'model-side 900000 capability is NOT compressed')
+  assert.equal(resolveModelTimeoutMs(850000, configCeiling), 850000)
+  assert.equal(resolveModelTimeoutMs(950000, configCeiling), 900000)
+  assert.equal(resolveModelTimeoutMs(undefined, configCeiling), 600000, 'per-call default remains 600000 (default invocation unchanged)')
+  assert.equal(resolveModelTimeoutMs(1000, normalizeMaxTimeoutMs(1000)), 1000)
+  assert.equal(resolveModelTimeoutMs(5000, normalizeMaxTimeoutMs(1000)), 1000)
+
+  // Static contract check on index.js: schema, default 900000, shell contract and resolver wiring.
+  const indexSrc = await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')
+  assert.match(indexSrc, /maxTimeoutMs: z\.number\(\)\.default\(900000\)/)
+  assert.match(indexSrc, /resolveModelTimeoutMs\(args\.timeoutMs, settings\.maxTimeoutMs\)/)
+  assert.match(indexSrc, /command: \{ type: 'string', required: true, description: 'Shell command line/)
+  assert.match(indexSrc, /timeoutMs: \{ type: 'number', description: 'Wall-clock timeout in milliseconds\. Default 600000 \(10 min\)\.' \}/)
+  assert.match(indexSrc, /spawn\('\/bin\/bash', \['-lc', command\]/)
+
+  const { project } = await fixture(t)
+  // validateHttpBuildRequest hard cap is 600000 even when passed config 900000.
+  await assert.rejects(validateHttpBuildRequest({ operation: 'build', timeoutMs: 600001 }, project, 900000), (e) => e.status === 400)
+  assert.equal((await validateHttpBuildRequest({ operation: 'build', timeoutMs: 600000 }, project, 900000)).timeoutMs, 600000)
+  assert.equal((await validateHttpBuildRequest({ operation: 'build', timeoutMs: 1000 }, project, 900000)).timeoutMs, 1000)
+  await assert.rejects(validateHttpBuildRequest({ operation: 'build', timeoutMs: 999 }, project, 900000), (e) => e.status === 400)
+
+  // End-to-end HTTP handler with settings.maxTimeoutMs=900000: 600001 -> 400 without spawning; 600000 -> runs with 600000.
+  const seenTimeouts = []
+  const base = await startHost(t, createHttpBuildHandler({
+    projectRoot: project,
+    maxTimeoutMs: 900000,
+    runProcess: async (op) => { seenTimeouts.push(op.timeoutMs); return { code: 0, timedOut: false, aborted: false, durationMs: 1, output: 'ok' } }
+  }))
+  const over = await fetch(base + '/zichuan/api/build', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'build', timeoutMs: 600001 })
+  })
+  assert.equal(over.status, 400)
+  assert.equal((await over.json()).error, 'invalid_request')
+  assert.deepEqual(seenTimeouts, [], '600001 never reaches process runner')
+
+  const exact = await fetch(base + '/zichuan/api/build', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operation: 'build', timeoutMs: 600000 })
+  })
+  assert.equal(exact.status, 200)
+  assert.deepEqual(seenTimeouts, [600000], 'HTTP process runner never receives more than 600000ms')
 
   // Normal default config keeps client 540000ms request and 546000ms client timeout working.
   const clientSrc = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.match(clientSrc, /timeoutMs: 540000/)
   assert.match(clientSrc, /BUILD_CLIENT_TIMEOUT_MS = 546000/)
-  const { project } = await fixture(t)
   const validatedDefault = await validateHttpBuildRequest({ operation: 'build', timeoutMs: 540000 }, project, normalizeMaxTimeoutMs(undefined))
-  assert.equal(validatedDefault.timeoutMs, 540000, 'default server maxTimeoutMs still accepts client 540000 request')
+  assert.equal(validatedDefault.timeoutMs, 540000, 'default config still allows HTTP client 540000 request (under 600000 cap)')
+})
+
+/* ---------------------------------------------------------------------------
+ * ZA-P0-PR4A-REVIEW-FIX-002 deterministic race & deferred lifecycle tests
+ * ------------------------------------------------------------------------- */
+
+function deferred() {
+  let resolve
+  let reject
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+
+test('rf2 P1: deterministic TOCTOU race — external rename replacement during paused failure cleanup is NEVER deleted', async (t) => {
+  // Pause at beforeFailureCleanup AFTER our O_EXCL inode was recorded (ownedStat) and
+  // verified to still match finalPath; atomically rename a foreign file over finalPath;
+  // then resume cleanup. No sleep or probabilistic timing is used.
+  const { deliver } = await fixture(t)
+  const finalDiskPath = join(deliver, 'race.txt')
+  const controller = new AbortController()
+
+  for (const mode of ['stat', 'write', 'sync', 'abort', 'close']) {
+    await t.test('race mode=' + mode, async (subT) => {
+      const caseDir = join(deliver, mode)
+      await mkdir(caseDir)
+      const targetDisk = join(caseDir, 'out.txt')
+      const foreignSource = join(caseDir, 'foreign-src.txt')
+      await writeFile(foreignSource, 'FOREIGN-ATOMIC-REPLACEMENT-' + mode)
+
+      const handles = []
+      let ownedStatSeen = null
+      const cleanupPaused = deferred()
+      const resumeCleanup = deferred()
+      const failWrite = mode === 'write'
+      const failSync = mode === 'sync'
+      const failStat = mode === 'stat'
+      const failClose = mode === 'close'
+      const ctrl = mode === 'abort' ? new AbortController() : controller
+
+      const fsOps = {
+        link: async () => { const e = new Error('selinux link denied'); e.code = 'EACCES'; throw e },
+        open: async (p, flags, m) => {
+          const handle = await open(p, flags, m)
+          handles.push(handle)
+          if (String(p).endsWith('/out.txt')) {
+            const origStat = handle.stat.bind(handle)
+            let statCalls = 0
+            handle.stat = async () => {
+              statCalls += 1
+              if (failStat && statCalls === 1) throw Object.assign(new Error('injected initial stat failure'), { code: 'EIO' })
+              return origStat()
+            }
+            const origWrite = handle.write.bind(handle)
+            handle.write = async (...args) => {
+              const r = await origWrite(...args)
+              if (failWrite) throw Object.assign(new Error('injected write failure after partial write'), { code: 'ENOSPC' })
+              return r
+            }
+            const origSync = handle.sync.bind(handle)
+            handle.sync = async () => {
+              if (failSync) throw Object.assign(new Error('injected fsync failure'), { code: 'EIO' })
+              return origSync()
+            }
+            if (mode === 'abort') {
+              handle.write = async (...args) => {
+                const r = await origWrite(...args)
+                ctrl.abort()
+                return r
+              }
+            }
+            if (failClose) {
+              const origClose = handle.close.bind(handle)
+              let closeCalls = 0
+              handle.close = async () => {
+                closeCalls += 1
+                if (closeCalls === 1) {
+                  // Simulate close(2) surfacing delayed writeback error after fd is closed.
+                  await origClose()
+                  throw Object.assign(new Error('injected close failure'), { code: 'EIO' })
+                }
+                return origClose()
+              }
+            }
+          }
+          return handle
+        },
+        beforeFailureCleanup: async ({ ownedStat }) => {
+          // At entry, target path still points to OUR created inode (or stat failed before
+          // we captured ownedStat — in failStat case ownedStat is null; verify inode only when available).
+          if (ownedStat) {
+            const before = await lstatPath(targetDisk)
+            assert.equal(before.dev, ownedStat.dev)
+            assert.equal(before.ino, ownedStat.ino, 'inode check confirmed target still belongs to this creation')
+            ownedStatSeen = ownedStat
+          }
+          cleanupPaused.resolve()
+          await resumeCleanup.promise
+        }
+      }
+      const pendingDelivery = deliverFile({
+        deliverDir: caseDir, name: 'out.txt', text: 'x'.repeat(256 * 1024), signal: ctrl.signal, fsOps
+      })
+      // Attach rejection handler immediately so a fast failure never triggers unhandled rejection.
+      const settled = pendingDelivery.then((v) => ({ ok: true, v }), (e) => ({ ok: false, e }))
+      if (failStat) {
+        // Stat failure happens before hook can see ownedStat; still uses same paused hook.
+      }
+      await cleanupPaused.promise
+      // Simulate another process atomically replacing finalPath with its own file via rename().
+      await rename(foreignSource, targetDisk)
+      resumeCleanup.resolve()
+      const result = await settled
+      assert.equal(result.ok, false, 'delivery must reject for mode=' + mode)
+      if (mode === 'abort') assert.equal(result.e.name, 'AbortError')
+      assert.equal(result.e.partialTargetRetained, true)
+      assert.match(String(result.e.cleanupMessage), /partial target retained/)
+      assert.equal(ownedStatSeen !== null, !failStat)
+
+      assert.equal(await readFile(targetDisk, 'utf8'), 'FOREIGN-ATOMIC-REPLACEMENT-' + mode, 'external replacement file 100% preserved')
+      for (const h of handles) assert.equal(h.fd, -1, 'no leaked FileHandle fd in mode=' + mode)
+      assert.deepEqual(await readdir(caseDir), ['out.txt'], 'zero .tmp staging files left behind; only external replacement remains')
+    })
+  }
+})
+
+test('rf2 P1: dedicated targetHandle.stat() exception injection closes all handles, removes .tmp and retains empty partial target safely', async (t) => {
+  const { deliver } = await fixture(t)
+  const targetDisk = join(deliver, 'stat-fail.txt')
+  const handles = []
+  const fsOps = {
+    link: async () => { const e = new Error('link denied'); e.code = 'EPERM'; throw e },
+    open: async (p, flags, m) => {
+      const handle = await open(p, flags, m)
+      handles.push(handle)
+      if (String(p).endsWith('/stat-fail.txt')) {
+        handle.stat = async () => { throw Object.assign(new Error('injected targetHandle.stat() failure'), { code: 'EBADF' }) }
+      }
+      return handle
+    }
+  }
+  await assert.rejects(
+    deliverFile({ deliverDir: deliver, name: 'stat-fail.txt', text: 'never committed text', fsOps }),
+    (e) => e.code === 'EBADF' && e.partialTargetRetained === true && e.retainedTargetPath === targetDisk
+  )
+  for (const h of handles) assert.equal(h.fd, -1)
+  assert.deepEqual(await readdir(deliver), ['stat-fail.txt'], 'only O_EXCL-created target remains, zero .tmp files')
+  assert.equal((await readFile(targetDisk, 'utf8')).length, 0, 'retained file is partial (empty, before write)')
+})
+
+test('rf2 P1: fallback failure never unlinks finalPath by path even without external replacement (retains partial, cleans temp, no fd leak)', async (t) => {
+  const { deliver } = await fixture(t)
+  const handles = []
+  const fsOps = {
+    link: async () => { const e = new Error('denied'); e.code = 'ENOTSUP'; throw e },
+    open: async (p, flags, m) => {
+      const handle = await open(p, flags, m)
+      handles.push(handle)
+      if (String(p).endsWith('/no-unlink.txt')) {
+        handle.sync = async () => { throw new Error('disk full on sync') }
+      }
+      return handle
+    }
+  }
+  await assert.rejects(deliverFile({ deliverDir: deliver, name: 'no-unlink.txt', text: 'partial-data', fsOps }), (e) => e.partialTargetRetained === true)
+  for (const h of handles) assert.equal(h.fd, -1)
+  assert.deepEqual(await readdir(deliver), ['no-unlink.txt'])
+  assert.equal(await readFile(join(deliver, 'no-unlink.txt'), 'utf8'), 'partial-data', 'bytes written before failed fsync remain untouched (not path-unlinked)')
+})
+
+function lstatPath(p) {
+  return lstat(p)
+}
+
+test('rf2 P2 deferred #1: A pending -> choose B -> A reject must NOT show A; B resolve still shows success for B', async (t) => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => []
+  const aDef = deferred()
+  const bDef = deferred()
+  const written = []
+  h.sandbox.navigator.clipboard = {
+    writeText(text) {
+      written.push(text)
+      return written.length === 1 ? aDef.promise : bDef.promise
+    }
+  }
+  const cards = findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-card')
+  cards[0].props.onClick()
+  await h.flush()
+  assert.equal(written.length, 1, 'A clipboard write started')
+
+  cards[1].props.onClick()
+  await h.flush()
+  assert.equal(written.length, 2, 'B clipboard write started and superseded A')
+
+  aDef.reject(new Error('A late rejection'))
+  await h.flush()
+  assert.equal(findNodes(mounted.output(), (n) => n.props && n.props['data-testid'] === 'copy-fallback-text').length, 0, 'stale A reject must not render A fallback textarea')
+  assert.doesNotMatch(textOf(mounted.output()), /无法自动复制/, 'stale A reject must not emit manual-copy toast for A')
+  assert.doesNotMatch(textOf(mounted.output()), /已复制到剪贴板/, 'stale A reject must not emit copied toast')
+  assert.equal(h.timeouts.size, 0, 'stale A reject must not schedule a toast timer')
+
+  // Current B is still authoritative and resolves normally.
+  bDef.resolve()
+  await h.flush()
+  assert.match(textOf(mounted.output()), /已复制到剪贴板/)
+  mounted.unmount()
+  assert.equal(h.timeouts.size, 0)
+})
+
+test('rf2 P2 deferred #2: A pending -> close panel (Escape, close button, Corner, Dock, Alt+Z) -> A reject never reopens panel', async (t) => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const closers = [
+    ['Escape', (h, app, mounted) => { h.dispatchKey({ key: 'Escape', target: { tagName: 'BODY' } }); return [] }],
+    ['close button', (h, app, mounted) => {
+      findNodes(mounted.output(), (n) => n.type === 'button' && n.props.title === '关闭')[0].props.onClick()
+      return []
+    }],
+    ['Alt+Z', (h, app, mounted) => { h.dispatchKey({ key: 'z', altKey: true, target: { tagName: 'BODY' } }); return [] }],
+    ['Corner toggle', (h, app) => {
+      const corner = h.mount(app.components.get('zichuan-suite:corner'))
+      corner.output().props.onClick()
+      return [corner]
+    }],
+    ['Dock 工作台 toggle', (h, app) => {
+      const dock = h.mount(app.components.get('zichuan-suite:dock'))
+      findNodes(dock.output(), (n) => n.type === 'button' && textOf(n) === '工作台')[0].props.onClick()
+      return [dock]
+    }]
+  ]
+  for (const [label, closeFn] of closers) {
+    const { h, app, mounted } = await bootOpenPanel(source)
+    h.document.querySelectorAll = () => []
+    const aDef = deferred()
+    let calls = 0
+    h.sandbox.navigator.clipboard = { writeText() { calls += 1; return aDef.promise } }
+    findNodes(mounted.output(), (n) => n.type === 'button' && n.props.className === 'zc-card')[0].props.onClick()
+    await h.flush()
+    assert.equal(calls, 1, label + ': A clipboard write pending')
+
+    const extraMounts = closeFn(h, app, mounted)
+    await h.flush()
+    assert.equal(findNodes(mounted.output(), (n) => n.props && n.props.role === 'dialog').length, 0, label + ': panel closed before A settles')
+
+    aDef.reject(new Error('late A rejection after ' + label))
+    await h.flush()
+    assert.equal(findNodes(mounted.output(), (n) => n.props && n.props.role === 'dialog').length, 0, label + ': stale A reject must NOT reopen panel')
+    assert.doesNotMatch(textOf(mounted.output()), /无法自动复制/, label + ': no stale fallback toast')
+    assert.equal(h.timeouts.size, 0, label + ': no stale toast timer scheduled')
+
+    for (const m of extraMounts) m.unmount()
+    mounted.unmount()
+    assert.equal(h.timeouts.size, 0)
+    assert.equal(h.intervals.size, 0)
+  }
+})
+
+test('rf2 P2 deferred #2b: Dock quick template selection invalidates pending card template A (reject and resolve)', async (t) => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, app, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => []
+  const aDef = deferred()
+  const bDef = deferred()
+  let n = 0
+  h.sandbox.navigator.clipboard = { writeText() { n += 1; return n === 1 ? aDef.promise : bDef.promise } }
+  findNodes(mounted.output(), (node) => node.type === 'button' && node.props.className === 'zc-card')[0].props.onClick()
+  await h.flush()
+  const dock = h.mount(app.components.get('zichuan-suite:dock'))
+  findNodes(dock.output(), (node) => node.type === 'button' && textOf(node) === '写代码')[0].props.onClick()
+  await h.flush()
+  assert.equal(n, 2)
+  aDef.resolve()
+  await h.flush()
+  assert.doesNotMatch(textOf(mounted.output()), /已复制到剪贴板/, 'A resolve after Dock quick template selection must not toast A success')
+  bDef.resolve()
+  await h.flush()
+  assert.match(textOf(mounted.output()), /已复制到剪贴板/)
+  dock.unmount()
+  mounted.unmount()
+})
+
+test('rf2 P2 deferred #3: A pending -> unmount -> A reject never modifies unmounted instance or shared store', async (t) => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, app, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => []
+  const aDef = deferred()
+  h.sandbox.navigator.clipboard = { writeText: () => aDef.promise }
+  findNodes(mounted.output(), (node) => node.type === 'button' && node.props.className === 'zc-card')[0].props.onClick()
+  await h.flush()
+
+  // A second live panel shares module store; if stale A called patch(), observer WOULD re-render.
+  const observer = h.mount(app.components.get('zichuan-suite:panel'))
+  await h.flush()
+  const observerRenders = observer.renders()
+  const targetRenders = mounted.renders()
+  mounted.unmount()
+
+  aDef.reject(new Error('late A rejection after unmount'))
+  await h.flush()
+  assert.equal(mounted.renders(), targetRenders, 'unmounted instance render count unchanged')
+  assert.equal(observer.renders(), observerRenders, 'stale A reject must not even patch shared store after Panel unmount')
+  assert.equal(h.timeouts.size, 0, 'all status timers cleaned on unmount and stale A reject creates NO toast timer')
+  assert.equal(findNodes(observer.output(), (node) => node.props && node.props['data-testid'] === 'copy-fallback-text').length, 0)
+
+  observer.unmount()
+  assert.equal(h.timeouts.size, 0)
+  assert.equal(h.intervals.size, 0)
+})
+
+test('rf2 P2 deferred #4: A pending -> choose B -> A resolve must NOT show A copy-success toast', async (t) => {
+  const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const { h, mounted } = await bootOpenPanel(source)
+  h.document.querySelectorAll = () => []
+  const aDef = deferred()
+  const bDef = deferred()
+  let n = 0
+  h.sandbox.navigator.clipboard = { writeText() { n += 1; return n === 1 ? aDef.promise : bDef.promise } }
+  const cards = findNodes(mounted.output(), (node) => node.type === 'button' && node.props.className === 'zc-card')
+  cards[0].props.onClick()
+  await h.flush()
+  cards[1].props.onClick()
+  await h.flush()
+  assert.equal(n, 2)
+
+  aDef.resolve()
+  await h.flush()
+  assert.doesNotMatch(textOf(mounted.output()), /已复制到剪贴板/, 'stale A resolve must not show copied-success toast')
+  assert.equal(h.timeouts.size, 0, 'stale A resolve must not start toast timer')
+
+  bDef.resolve()
+  await h.flush()
+  assert.match(textOf(mounted.output()), /已复制到剪贴板/, 'current B resolve still shows success toast')
+  mounted.unmount()
+  assert.equal(h.timeouts.size, 0)
 })

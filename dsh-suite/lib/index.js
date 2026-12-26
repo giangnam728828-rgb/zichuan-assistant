@@ -12,7 +12,7 @@
  */
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
-import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile, normalizeMaxTimeoutMs } from './security.js'
+import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile, normalizeMaxTimeoutMs, resolveModelTimeoutMs } from './security.js'
 import process from 'node:process'
 import z from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -29,7 +29,7 @@ export const Config = z.object({
   allowHttpBuild: z.boolean().default(true),
   /** 交付目录，默认手机下载目录。 */
   deliverDir: z.string().default('/sdcard/Download/知川助手'),
-  /** 单条构建命令的超时上限（毫秒）：有效整数 1000–600000，超硬上限按 600000，非法值回退默认 600000。 */
+  /** 模型侧构建超时配置上限（毫秒）：有效整数 1000–900000，默认 900000；HTTP 端点另受独立 600000 硬上限约束。 */
   maxTimeoutMs: z.number().default(900000)
 })
 
@@ -129,7 +129,7 @@ export function apply(ctx, config) {
     },
     async execute(args, exec) {
       const cwd = args.dir ? resolve(exec?.cwd ?? bootCwd, args.dir) : (exec?.cwd ?? bootCwd)
-      const timeoutMs = Math.min(Math.max(args.timeoutMs ?? 600000, 1000), settings.maxTimeoutMs)
+      const timeoutMs = resolveModelTimeoutMs(args.timeoutMs, settings.maxTimeoutMs)
       const result = await runShell(args.command, cwd, timeoutMs, exec?.signal)
       return {
         ok: result.code === 0 && !result.timedOut && !result.aborted,

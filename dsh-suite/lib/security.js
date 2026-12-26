@@ -10,7 +10,11 @@ import { pipeline } from 'node:stream/promises'
 const MAX_BODY_BYTES = 8192
 const MAX_OUTPUT_BYTES = 64 * 1024
 const MIN_TIMEOUT_MS = 1000
-const MAX_TIMEOUT_MS = 600000
+const DEFAULT_CONFIG_TIMEOUT_MS = 900000
+const MAX_CONFIG_TIMEOUT_MS = 900000
+// Independent HTTP runtime hard cap: never relaxed by model config maxTimeoutMs=900000.
+const HTTP_MAX_TIMEOUT_MS = 600000
+const MAX_TIMEOUT_MS = HTTP_MAX_TIMEOUT_MS
 
 // Hard-link errnos documented by runtime/patches/fs-create-link-denial.diff
 // (SELinux EACCES denial plus unsupported/exdev/link-count limits). EEXIST is
@@ -18,14 +22,26 @@ const MAX_TIMEOUT_MS = 600000
 const LINK_UNAVAILABLE_ERRNOS = new Set(['EACCES', 'EPERM', 'EXDEV', 'ENOTSUP', 'EMLINK'])
 
 /**
- * Normalizes config `maxTimeoutMs` to a safe integer in [1000, 600000].
- * - undefined / non-integer / NaN / Infinity / negative / 0 / <1000 -> 600000 default
- * - oversized values -> clamped to the 600000 ms server hard cap
+ * Config-layer normalization for shared `settings.maxTimeoutMs` in [1000, 900000].
+ * - default / undefined / non-integer / NaN / Infinity / negative / 0 / <1000 -> 900000
+ * - values > 900000 -> 900000
+ * Model-side `zichuan_build` keeps its original 900000 ms configuration ceiling;
+ * HTTP /zichuan/api/build separately applies HTTP_MAX_TIMEOUT_MS (600000).
  */
 export function normalizeMaxTimeoutMs(value) {
-  if (typeof value !== 'number' || !Number.isInteger(value)) return MAX_TIMEOUT_MS
-  if (value < MIN_TIMEOUT_MS || value > MAX_TIMEOUT_MS) return MAX_TIMEOUT_MS
+  if (typeof value !== 'number' || !Number.isInteger(value)) return DEFAULT_CONFIG_TIMEOUT_MS
+  if (value < MIN_TIMEOUT_MS || value > MAX_CONFIG_TIMEOUT_MS) return DEFAULT_CONFIG_TIMEOUT_MS
   return value
+}
+
+/** Model-side per-call timeout resolution (preserves `args.timeoutMs ?? 600000` default). */
+export function resolveModelTimeoutMs(requestedTimeoutMs, maxTimeoutMs) {
+  return Math.min(Math.max(requestedTimeoutMs ?? 600000, MIN_TIMEOUT_MS), normalizeMaxTimeoutMs(maxTimeoutMs))
+}
+
+function httpTimeoutCeiling(maxTimeoutMs) {
+  if (!Number.isSafeInteger(maxTimeoutMs) || maxTimeoutMs < MIN_TIMEOUT_MS) return HTTP_MAX_TIMEOUT_MS
+  return Math.min(maxTimeoutMs, HTTP_MAX_TIMEOUT_MS)
 }
 
 // The HTTP panel exposes only the three actions already rendered by client.js.
@@ -226,10 +242,11 @@ export async function validateHttpBuildRequest(body, projectRoot, maxTimeoutMs =
   if (typeof body.operation !== 'string' || !Object.hasOwn(HTTP_OPERATIONS, body.operation)) {
     throw new HttpInputError(400, 'unknown operation')
   }
-  let timeoutMs = Math.min(300000, MAX_TIMEOUT_MS, maxTimeoutMs)
+  const httpMaxTimeoutMs = httpTimeoutCeiling(maxTimeoutMs)
+  let timeoutMs = Math.min(300000, httpMaxTimeoutMs)
   if (body.timeoutMs !== undefined) {
-    if (!Number.isSafeInteger(body.timeoutMs) || body.timeoutMs < MIN_TIMEOUT_MS || body.timeoutMs > Math.min(MAX_TIMEOUT_MS, maxTimeoutMs)) {
-      throw new HttpInputError(400, 'timeoutMs must be an integer between 1000 and 600000')
+    if (!Number.isSafeInteger(body.timeoutMs) || body.timeoutMs < MIN_TIMEOUT_MS || body.timeoutMs > httpMaxTimeoutMs) {
+      throw new HttpInputError(400, 'timeoutMs must be an integer between 1000 and ' + httpMaxTimeoutMs)
     }
     timeoutMs = body.timeoutMs
   }
@@ -471,10 +488,26 @@ async function commitDeliver({ root, segments, filename, targetPath, text, sourc
     // kernel O_EXCL creation guarantees NO existing target can ever be overwritten
     // (no rename-overwrite, no non-exclusive copyFile). Visibility is NON-ATOMIC:
     // bytes stream into the new file in place, which is stated explicitly in message.
-    let targetHandle = await openImpl(finalPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | nofollow, 0o600)
-    const ownedStat = await targetHandle.stat()
+    //
+    // Failure cleanup trade-off (same policy as runtime/patches/fs-create-exclusive.diff):
+    // Node fs exposes NO atomic "unlink only if inode still matches" primitive on the
+    // target filesystems, and lstat()+unlink() is TOCTOU-unsafe (another writer can swap
+    // the pathname between check and unlink). Therefore failure cleanup NEVER unlinks
+    // finalPath by pathname: it closes every handle and removes only our private staged
+    // `.zc-<uuid>.tmp` file, retaining any partial target we created with explicit
+    // diagnostics (`partialTargetRetained`, `retainedTargetPath`, `cleanupMessage`).
+    // A subsequent delivery to the same name still fails closed with EEXIST.
+    let targetHandle = null
+    let targetClosed = false
+    let createdByUs = false
     let committed = false
+    let finalStat = null
+    let ownedStat = null
+    let failure = null
     try {
+      targetHandle = await openImpl(finalPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | nofollow, 0o600)
+      createdByUs = true
+      ownedStat = await targetHandle.stat()
       const buffer = Buffer.alloc(64 * 1024)
       let offset = 0
       while (offset < deliveredInfo.size) {
@@ -492,33 +525,52 @@ async function commitDeliver({ root, segments, filename, targetPath, text, sourc
       }
       if (signal?.aborted) throw Object.assign(new Error('delivery aborted'), { name: 'AbortError' })
       await targetHandle.sync()
-      const finalStat = await targetHandle.stat()
+      finalStat = await targetHandle.stat()
       if (finalStat.size !== deliveredInfo.size || finalStat.dev !== ownedStat.dev || finalStat.ino !== ownedStat.ino) {
         throw new Error('exclusive fallback size or inode mismatch')
       }
-      committed = true
       await targetHandle.close()
+      targetClosed = true
       targetHandle = null
-      await unlinkImpl(tempPath)
-      return {
-        ok: true,
-        path: targetPath,
-        bytes: finalStat.size,
-        message: 'hard link ' + linkError.code + ' unavailable; delivered via O_EXCL no-overwrite exclusive copy (non-atomic visibility)'
-      }
+      committed = true
+    } catch (error) {
+      failure = error
     } finally {
-      if (targetHandle) await targetHandle.close().catch(() => {})
-      if (!committed) {
-        // Never delete a target entry unless its inode is still the exact inode WE created.
+      if (targetHandle && !targetClosed) {
+        try { await targetHandle.close(); targetClosed = true } catch {}
+      }
+      targetHandle = null
+    }
+    if (!committed) {
+      if (createdByUs) {
+        // Deterministic test seam: invoked after our O_EXCL inode was observed and
+        // after target handle close, before outer staged-temp cleanup finishes.
+        if (typeof fsOps.beforeFailureCleanup === 'function') {
+          try { await fsOps.beforeFailureCleanup({ finalPath, targetPath, ownedStat, error: failure }) } catch {}
+        }
+        if (!failure) failure = new Error('exclusive fallback did not complete')
+        const note = 'exclusive fallback incomplete; partial target retained at ' + targetPath +
+          ' (never unlinked by path to protect external replacements; non-atomic visibility; remove manually before retry)'
         try {
-          const current = await lstatImpl(finalPath)
-          if (current && !current.isSymbolicLink() && current.dev === ownedStat.dev && current.ino === ownedStat.ino) {
-            await unlinkImpl(join(anchoredDir, filename))
-          }
-        } catch {
-          // Best-effort cleanup; never throw away the original failure.
+          failure.partialTargetRetained = true
+          failure.retainedTargetPath = targetPath
+          failure.cleanupMessage = note
+        } catch {}
+        if (failure.partialTargetRetained !== true) {
+          const wrapped = new Error(note + ': ' + String(failure?.message || failure), { cause: failure })
+          if (failure?.code) wrapped.code = failure.code
+          if (failure?.name && failure.name !== 'Error') wrapped.name = failure.name
+          throw wrapped
         }
       }
+      throw failure || new Error('exclusive fallback failed')
+    }
+    await unlinkImpl(tempPath)
+    return {
+      ok: true,
+      path: targetPath,
+      bytes: finalStat.size,
+      message: 'hard link ' + linkError.code + ' unavailable; delivered via O_EXCL no-overwrite exclusive copy (non-atomic visibility)'
     }
   } finally {
     if (tempHandle) await tempHandle.close().catch(() => {})
