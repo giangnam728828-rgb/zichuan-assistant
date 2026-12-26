@@ -265,7 +265,25 @@ jobs:
           elif [ "$EVENT_NAME" = "push" ]; then
             HEAD_SHA="$PUSH_HEAD_SHA"
             if [ -z "$PUSH_BEFORE_SHA" ] || [ "$PUSH_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-              BASE_SHA="$(git mktree </dev/null)"
+              if [ "$GITHUB_REF_NAME" != "ai/phase0-pr5-complete-ci-gates" ]; then
+                echo "fail-closed: zero before SHA on unauthorized branch $GITHUB_REF_NAME" >&2
+                exit 1
+              fi
+              git fetch --no-tags origin ai/phase0-pr4a-dsh-suite-security
+              if ! BASE_SHA="$(git merge-base "$HEAD_SHA" FETCH_HEAD)"; then
+                echo "fail-closed: cannot compute merge-base for $HEAD_SHA and ai/phase0-pr4a-dsh-suite-security" >&2
+                exit 1
+              fi
+              if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+                echo "fail-closed: invalid merge-base $BASE_SHA" >&2
+                exit 1
+              fi
+              EXPECTED_BASE_SHA='f567728ac489115953ed7f110d2c3c39caaea68f'
+              if [ "$BASE_SHA" != "$EXPECTED_BASE_SHA" ]; then
+                echo "fail-closed: unexpected merge-base $BASE_SHA (expected $EXPECTED_BASE_SHA)" >&2
+                exit 1
+              fi
+              echo "First push: using merge-base with ai/phase0-pr4a-dsh-suite-security as whitespace baseline"
             else
               BASE_SHA="$PUSH_BEFORE_SHA"
             fi
@@ -330,7 +348,14 @@ jobs:
           test -n "$SDKMGR"
           BIN=$(dirname "$SDKMGR")
           echo "$BIN" >> "$GITHUB_PATH"
-          yes | "$SDKMGR" --licenses > /dev/null || true
+          set +e
+          yes | "$SDKMGR" --licenses > /dev/null
+          sdkmanager_status=${PIPESTATUS[1]}
+          set -e
+          if [ "$sdkmanager_status" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $sdkmanager_status" >&2
+            exit "$sdkmanager_status"
+          fi
           "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
@@ -355,7 +380,7 @@ jobs:
           KEY_PASSWORD: ''
         run: |
           set -o pipefail
-          flutter build apk --debug --flavor arm64 --target-platform android-arm64 --no-pub 2>&1 | tee ../phase0-pr5-android-debug-build.log
+          env -u KEYSTORE flutter build apk --debug --flavor arm64 --target-platform android-arm64 --no-pub 2>&1 | tee ../phase0-pr5-android-debug-build.log
 
       - name: Targeted JVM regression (existing verified selector set)
         working-directory: app/android
