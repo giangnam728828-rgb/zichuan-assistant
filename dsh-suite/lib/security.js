@@ -151,6 +151,9 @@ export async function validateHttpBuildRequest(body, projectRoot, maxTimeoutMs =
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new HttpInputError(400, 'request body must be an object')
   }
+  if (Object.keys(body).some((key) => !['operation', 'cwd', 'timeoutMs'].includes(key))) {
+    throw new HttpInputError(400, 'unexpected request field')
+  }
   if (typeof body.operation !== 'string' || !Object.hasOwn(HTTP_OPERATIONS, body.operation)) {
     throw new HttpInputError(400, 'unknown operation')
   }
