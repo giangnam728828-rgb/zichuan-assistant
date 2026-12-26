@@ -24,6 +24,7 @@ window.__ModuleLoader__.load({
     var listeners = new Set();
     var toastTimer = null;
     var buildController = null;
+    var statusControllers = new Set();
     var mountedPanels = 0;
     function emit() {
       listeners.forEach(function (fn) { try { fn(); } catch (_) {} });
@@ -184,6 +185,12 @@ window.__ModuleLoader__.load({
 
     /* ------------------------------------------------------------ data fetch */
     function refreshStatus(signal) {
+      var ownedController = null;
+      if (!signal) {
+        ownedController = new AbortController();
+        signal = ownedController.signal;
+        statusControllers.add(ownedController);
+      }
       return fetch("/zichuan/api/status", {
         headers: { accept: "application/json" },
         signal: signal
@@ -196,6 +203,8 @@ window.__ModuleLoader__.load({
       }).catch(function (error) {
         if (error && error.name === "AbortError") return;
         patch({ status: { error: String((error && error.message) || "宿主接口不可达") } });
+      }).finally(function () {
+        if (ownedController) statusControllers.delete(ownedController);
       });
     }
 
@@ -280,6 +289,8 @@ window.__ModuleLoader__.load({
           mountedPanels = Math.max(0, mountedPanels - 1);
           if (mountedPanels === 0) {
             if (buildController) buildController.abort();
+            statusControllers.forEach(function (controller) { controller.abort(); });
+            statusControllers.clear();
             if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
             if (store.toast) patch({ toast: "" });
           }
@@ -293,6 +304,8 @@ window.__ModuleLoader__.load({
         return function () {
           clearInterval(timer);
           controller.abort();
+          statusControllers.forEach(function (pending) { pending.abort(); });
+          statusControllers.clear();
           if (buildController) buildController.abort();
         };
       }, [state.open]);
