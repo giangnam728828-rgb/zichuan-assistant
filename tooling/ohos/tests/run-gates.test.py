@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the gate runner with real children, including deceptive exit-zero skips."""
 import argparse
+import ast
 import importlib.util
 import json
 import os
@@ -362,6 +363,446 @@ class ProcMappingContract(unittest.TestCase):
     def test_starttime_change_during_observation_is_blocked(self):
         with self.assertRaisesRegex(gates.Blocked, 'identity changed'):
             self.probe(*self.fixture(), late_change=True)
+
+
+def _record_registration_plan():
+    """Stub-record the real run-gates.py registration sequence without executing
+    any gate action or internal preparation action. Mirrors the Stage 1
+    gate-contract-expansion-repro.py method (recorder replaces g.run/g.node_tests/
+    g.internal; Gates.__init__ is stubbed so no external input is touched).
+    All class patches are restored afterwards so later contract tests exercise
+    the real runner."""
+    import argparse as _argparse
+    G = gates.Gates
+    dummy = Path(tempfile.mkdtemp(prefix='gate-registration-stub-'))
+    (dummy / 'src').mkdir()
+    coverage = json.loads((ROOT / 'tooling/ohos/gate-coverage.json').read_text())
+    originals = {name: G.__dict__.get(name) for name in
+                 ('__init__', 'run', 'node_tests', 'internal', 'path', '__getattr__')}
+    recorded = []
+    try:
+        def fake_init(self, args):
+            self.args = args; self.out = args.out; self.config = {}
+            self.paths = {name: dummy / name for name in (
+                'node_root', 'cc', 'cxx', 'pnpm_prefix', 'tinyemu_source_archive',
+                'esbuild_prefix', 'typescript_prefix', 'android_pristine', 'prepared',
+                'flutter', 'dart', 'java_home', 'sdk', 'fetch_node', 'embedding_har',
+                'webview_original', 'native_library_dir')}
+            self.base_env = {}; self.flutter_env = {}; self.source = dummy / 'src'
+            self.__dict__.update(flutter_source=dummy / 'flutter-src',
+                                 flutter_original_inputs={}, original={}, rows=[],
+                                 results={}, covered=set(), plan=[], started='stub')
+            self.__dict__['coverage'] = coverage
+        G.__init__ = fake_init
+        G.__getattr__ = lambda self, name: dummy / name
+        G.path = lambda self, name, *rest: dummy / name
+        def recorder(kind):
+            def method(self, *a, **k):
+                tests = k.get('tests')
+                if tests is None and kind == 'node_tests' and len(a) > 1:
+                    tests = a[1]
+                label = a[0] if a else k.get('name')
+                recorded.append({'site': sys._getframe(1).f_lineno, 'kind': kind,
+                                 'label': str(label),
+                                 'needs': sorted(map(str, k.get('needs') or ())),
+                                 'tests': sorted(map(str, tests or ()))})
+            return method
+        G.run = recorder('run'); G.node_tests = recorder('node_tests')
+        G.internal = recorder('internal')
+        argv = sys.argv
+        sys.argv = ['run-gates.py', '--config', str(ROOT / 'tooling/ohos/gate-inputs.example.json'),
+                    '--out', str(dummy / 'out')]
+        (dummy / 'out').mkdir()
+        try:
+            gates.main()
+        except Exception:
+            pass  # registration completes; run-phase stub errors are expected
+        finally:
+            sys.argv = argv
+    finally:
+        for name, value in originals.items():
+            if value is None:
+                if hasattr(G, name):
+                    delattr(G, name)
+            else:
+                setattr(G, name, value)
+    return recorded
+
+
+STAGE2_PREFIX_CONSUMER_GROUPS = [
+    'git-client-marker',
+    'git-client-strict',
+    'git-oracle-marker',
+    'git-oracle-strict',
+    'git-semantics-marker',
+    'git-semantics-strict',
+    'git-worker-marker',
+    'git-worker-strict',
+    'host-startup',
+    'lifecycle-budget-marker',
+    'lifecycle-crash',
+    'lifecycle-engine-marker',
+    'lifecycle-freeze',
+    'lifecycle-host-http',
+    'lifecycle-platform',
+    'lifecycle-tool-budgets-marker',
+    'lifecycle-transport-marker',
+    'measurement-helpers',
+    'net-body-types-marker',
+    'net-body-types-strict',
+    'net-bootstrap',
+    'net-test-dispatcher-errors',
+    'net-test-integration',
+    'process-extra-marker',
+    'process-extra-strict',
+    'process-test',
+    'process-test-roots',
+    'publication-capabilities-route',
+    'publication-fuse-jit',
+    'publication-fuse-strict',
+    'publication-installed-marker',
+    'publication-installed-strict',
+    'publication-kill',
+    'publication-scanners',
+]
+
+STAGE2_ORIGINAL_EDGE_GROUPS = [
+    'api-gateway-idle-jitless',
+    'api-gateway-idle-plain',
+    'attachment-cache-proof-sim',
+    'attachment-cache-proof-strict',
+    'attachment-diagnostic-plain',
+    'attachment-diagnostic-strict',
+    'attachment-image-cache-sim',
+    'attachment-image-cache-strict',
+    'background-admission-marker',
+    'background-admission-strict',
+    'background-agent-marker',
+    'background-agent-strict',
+    'background-native-contract-marker',
+    'background-native-contract-strict',
+    'background-owner-before-marker',
+    'background-owner-before-strict',
+    'background-protocol-marker',
+    'background-protocol-strict',
+    'client-hmr-idle-jitless',
+    'client-hmr-idle-plain',
+    'command-router-plain',
+    'command-router-strict',
+    'cordis-catalog-lazy-jitless',
+    'cordis-catalog-lazy-plain',
+    'discovery-response-cleanup-jitless',
+    'discovery-response-cleanup-plain',
+    'file-upload-resolver',
+    'forge-github-unavailable',
+    'hap-native-paths',
+    'jobs-active-jitless',
+    'jobs-active-plain',
+    'lifecycle-idle-jitless',
+    'lifecycle-idle-plain',
+    'linux-app-control-plain',
+    'linux-app-control-strict',
+    'linux-off-retirement-plain',
+    'linux-off-retirement-strict',
+    'linux-routed-disposal-plain',
+    'linux-routed-disposal-strict',
+    'linux-wake-retirement-plain',
+    'linux-wake-retirement-strict',
+    'liveshare-owner-unavailable',
+    'market-git-unavailable',
+    'mcp-linux-r7-full',
+    'mcp-linux-r7-optional-profile',
+    'mcp-start-close-jitless',
+    'mcp-start-close-plain',
+    'mcp-stdio-plugin-jitless',
+    'mcp-stdio-plugin-plain',
+    'native-loader',
+    'native-protocol-android',
+    'native-protocol-ohos',
+    'ohos-test-helpers',
+    'piai-empty-models-jitless',
+    'piai-empty-models-plain',
+    'piai-text-preabort-jitless',
+    'piai-text-preabort-plain',
+    'plugin-install-refusal-control',
+    'plugin-install-refusal-ohos',
+    'plugin-registry-refusal-control',
+    'plugin-registry-refusal-ohos',
+    'provider-body-timeout',
+    'publication-platform',
+    'route-guard-android',
+    'route-guard-ohos',
+    'schedule-contract',
+    'session-resource-cleanup',
+    'shared-suite-android',
+    'shared-suite-ohos',
+    'skill-root-events-jitless',
+    'skill-root-events-plain',
+    'web-converter-lazy-jitless',
+    'web-converter-lazy-plain',
+]
+
+STAGE2_NON_CONSUMER_GROUPS = [
+    'arkts-compatibility',
+    'authorized-workspaces',
+    'build-bash',
+    'build-regex',
+    'composition-import-audit',
+    'composition-import-seams',
+    'composition-required',
+    'deletion-core',
+    'deletion-directory-sync',
+    'deletion-publication',
+    'diagnostic-cancel-wire',
+    'ets-channels',
+    'ets-runtime-tooling',
+    'host-link-fixture',
+    'islands-channel',
+    'launch-clip',
+    'lifecycle-budget-strict',
+    'lifecycle-engine-strict',
+    'lifecycle-explicit-resume-marker',
+    'lifecycle-explicit-resume-strict',
+    'lifecycle-independent-activity-jitless',
+    'lifecycle-independent-activity-plain',
+    'lifecycle-jobs-retirement-jitless',
+    'lifecycle-jobs-retirement-plain',
+    'lifecycle-journal-marker',
+    'lifecycle-journal-strict',
+    'lifecycle-native-reader-jitless',
+    'lifecycle-native-reader-plain',
+    'lifecycle-tool-budgets-strict',
+    'lifecycle-transport-strict',
+    'linux-activity-jitless',
+    'linux-activity-plain',
+    'linux-base-download-jit',
+    'linux-base-download-strict',
+    'linux-guest-environment-plain',
+    'linux-guest-environment-strict',
+    'linux-instance-process',
+    'linux-job-diagnostics',
+    'linux-prepare-images-jit',
+    'linux-prepare-images-strict',
+    'linux-proxy-fixture',
+    'linux-proxy-policy-plain',
+    'linux-proxy-policy-strict',
+    'linux-resume-witness',
+    'net-test',
+    'net-test-proxy-env',
+    'node-fetch-build',
+    'node-fetch-jitless',
+    'node-fetch-plain',
+    'phone-bridge-marker',
+    'phone-bridge-strict',
+    'phone-calendar-all-day-marker',
+    'phone-calendar-all-day-strict',
+    'phone-callback-marker',
+    'phone-callback-strict',
+    'phone-effects-marker',
+    'phone-effects-strict',
+    'phone-folder-permission',
+    'phone-http-marker',
+    'phone-http-strict',
+    'phone-plugin-owner-marker',
+    'phone-plugin-owner-strict',
+    'phone-reminders-marker',
+    'phone-reminders-strict',
+    'plugin-archive-jitless',
+    'plugin-archive-plain',
+    'plugin-graph-jitless',
+    'plugin-graph-plain',
+    'plugin-store-recovery-jitless',
+    'plugin-store-recovery-plain',
+    'publication-lock-marker',
+    'publication-lock-strict',
+    'publication-marker',
+    'publication-native-boundaries',
+    'publication-strict',
+    'publication-xattr-marker',
+    'publication-xattr-strict',
+    'python-backend',
+    'python-loader',
+    'rg-gitfile-jit',
+    'rg-gitfile-record',
+    'rg-gitfile-strict',
+    'rg-oracle-marker',
+    'rg-oracle-strict',
+    'runtime-archive-copy-jitless',
+    'runtime-archive-copy-plain',
+    'runtime-capabilities-marker',
+    'runtime-capabilities-strict',
+    'scan-channel',
+    'secrets-picker-jitless',
+    'secrets-picker-plain',
+    'sim-contract',
+    'spawn-boundary',
+    'webview-security',
+    'workspace-cp-private-jitless',
+    'workspace-cp-private-plain',
+    'workspace-native-snapshot',
+    'workspace-shell-jitless',
+    'workspace-shell-plain',
+]
+STAGE2_ARTIFACT_CONSUMER_GROUPS = ['output-utf8', 'grep-description-jit', 'grep-description-strict', 'grep-description-android-old-env', 'grep-description-linux-old-env', 'grep-description-openharmony-no-marker']
+
+
+class Stage2DependencyClosureContract(unittest.TestCase):
+    """Stage 2 (ZA-P0-PR5-STAGE2-DEPENDENCY-001): every group whose environment or
+    argv reaches <out>/targets/ohos-prefix must declare android-targets explicitly.
+    Registration order must never be the only guarantee that producer output exists."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.recorded = _record_registration_plan()
+        cls.plan = {r['label']: r for r in cls.recorded}
+
+    def _needs(self, label):
+        return self.plan[label]['needs']
+
+    def test_registration_covers_all_plan_labels_without_duplicates(self):
+        labels = [r['label'] for r in self.recorded]
+        self.assertEqual(len(labels), 460, sorted(
+            l for l, n in __import__('collections').Counter(labels).items() if n > 1))
+        self.assertEqual(len(set(labels)), 460)
+
+    def test_stage2_prefix_consumers_declare_android_targets_directly(self):
+        missing = [g for g in STAGE2_PREFIX_CONSUMER_GROUPS + STAGE2_ARTIFACT_CONSUMER_GROUPS
+                   if 'android-targets' not in self._needs(g)]
+        self.assertEqual(missing, [])
+
+    def test_confirmed_non_consumers_do_not_declare_android_targets(self):
+        """FIX-001: injection of common() env vars is NOT consumption. Groups whose
+        test files, executed scripts, and transitively imported modules contain no
+        read of the four target-prefix variables and no prefix()/argv path access
+        must not carry the android-targets edge."""
+        offenders = [g for g in STAGE2_NON_CONSUMER_GROUPS
+                     if 'android-targets' in self._needs(g)]
+        self.assertEqual(offenders, [])
+
+    def test_rg_inputs_declares_android_targets_directly(self):
+        self.assertIn('android-targets', self._needs('rg-inputs'))
+
+    def test_structural_invariant_every_prefix_referencing_group_declares_producer(self):
+        """Any registration whose argv/env reaches targets/ohos-prefix directly, or
+        whose env VALUE is the target prefix, must carry the direct android-targets
+        edge. Blanket g.common() injection alone does NOT imply consumption (tests
+        that never read those paths must not gain dependencies mechanically), so the
+        audit-confirmed embedded lists carry that part of the contract."""
+        source_text = (ROOT / 'tooling/ohos/run-gates.py').read_text()
+        tree = ast.parse(source_text)
+        literal, positional = {}, []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+                    and node.func.attr in ('run', 'node_tests', 'internal'):
+                if node.args and isinstance(node.args[0], ast.Constant):
+                    literal[str(node.args[0].value)] = node
+                else:
+                    positional.append(node)
+        embedded = set(STAGE2_PREFIX_CONSUMER_GROUPS) | set(STAGE2_ARTIFACT_CONSUMER_GROUPS) | {'rg-inputs'}
+        def consumer_reason(node, label=None):
+            segment = ast.get_source_segment(source_text, node) or ''
+            env_kw = next((k for k in node.keywords if k.arg == 'env'), None)
+            env_seg = ast.get_source_segment(source_text, env_kw.value) if env_kw else ''
+            if 'prefix()' in segment or 'targets/ohos-prefix' in segment:
+                return 'argv/extra references targets/ohos-prefix'
+            if label in embedded:
+                return 'audit-confirmed Stage 2 consumer list'
+            return None
+        violators, checked = [], 0
+        for label, node in literal.items():
+            reason = consumer_reason(node, label)
+            if reason:
+                checked += 1
+                if 'android-targets' not in self._needs(label):
+                    violators.append((label, reason))
+        # Dynamic loop sites register several labels whose env VALUES differ per mode
+        # (e.g. payload() for strict vs prefix() for marker) and whose consumption is
+        # decided by whether the test reads the variable at all; those are covered by
+        # the audit-verified KEEP / NON_CONSUMER lists above, not by a segment scan.
+        self.assertEqual(violators, [])
+        scanned = {label for label, node in literal.items() if consumer_reason(node, label)}
+        self.assertTrue(scanned)
+        # Exact edge-set equality: the android-targets edge exists exactly for the
+        # audit-verified consumers plus the groups whose ORIGINAL contract already
+        # declared it (outside the 133 common-env scope). No mechanical additions.
+        preexisting = set(STAGE2_ORIGINAL_EDGE_GROUPS)
+        expected_edges = (set(STAGE2_PREFIX_CONSUMER_GROUPS) | set(STAGE2_ARTIFACT_CONSUMER_GROUPS)
+                          | {'rg-inputs'} | preexisting)
+        actual_edges = {label for label in self.plan if 'android-targets' in self._needs(label)}
+        self.assertEqual(actual_edges, expected_edges,
+                         sorted(actual_edges ^ expected_edges))
+
+    def test_needs_targets_exist_and_no_self_dependency(self):
+        bad = [(label, need) for label in self.plan for need in self._needs(label)
+               if need not in self.plan]
+        self.assertEqual(bad, [])
+        self_dep = [label for label in self.plan if label in self._needs(label)]
+        self.assertEqual(self_dep, [])
+
+    def test_dependency_graph_is_acyclic(self):
+        WHITE, GRAY, BLACK = 0, 1, 2
+        color = {label: WHITE for label in self.plan}
+        cycles = []
+        old_limit = sys.getrecursionlimit()
+        sys.setrecursionlimit(10000)
+        try:
+            def visit(node, stack):
+                color[node] = GRAY; stack.append(node)
+                for need in self._needs(node):
+                    if color[need] == GRAY:
+                        cycles.append(stack + [need])
+                    elif color[need] == WHITE:
+                        visit(need, stack)
+                stack.pop(); color[node] = BLACK
+            for label in self.plan:
+                if color[label] == WHITE:
+                    visit(label, [])
+        finally:
+            sys.setrecursionlimit(old_limit)
+        self.assertEqual(cycles, [])
+
+    def _gate(self, name):
+        """Minimal Gates instance mirroring RunnerContract.setUp (real node, stub paths)."""
+        root = Path(name)
+        source = root / 'source'
+        (source / 'tooling/ohos').mkdir(parents=True)
+        (source / 'tooling/ohos/gate-coverage.json').write_text(
+            json.dumps({'wrappers': {}, 'historicalOrResearchOnly': {}}))
+        for directory in ('app/android', 'app/lib', 'app/test', 'packages/dsh_client/lib',
+                          'packages/dsh_remote/lib'):
+            (source / directory).mkdir(parents=True, exist_ok=True)
+        (source / 'app/lib/current.dart').write_text('candidate source')
+        (source / 'packages/dsh_client/lib/client.dart').write_text('candidate client')
+        original = gates.REPOSITORY
+        gates.REPOSITORY = source
+        self.addCleanup(setattr, gates, 'REPOSITORY', original)
+        config = root / 'config.json'
+        node = Path(shutil.which('node')).resolve()
+        config.write_text(json.dumps({'schema': 1, 'paths': {
+            'node_root': str(node.parent.parent), 'cxx': shutil.which('c++')}}))
+        return gates.Gates(argparse.Namespace(out=root / 'out', config=config))
+
+    def test_producer_failure_blocks_consumer_without_executing_it(self):
+        temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
+        g = self._gate(temp.name)
+        g.run('android-targets', [sys.executable, '-c', 'raise SystemExit(7)'])
+        marker = g.out / 'consumer-must-not-run'
+        consumer = [sys.executable, '-c',
+                    'from pathlib import Path; Path(' + repr(str(marker)) + ').touch()']
+        g.run('prefix-consumer', consumer, env=g.common, needs=('android-targets',))
+        self.assertEqual(g.results['android-targets'], 'FAIL')
+        self.assertEqual(g.results['prefix-consumer'], 'BLOCKED_NOT_RUN')
+        self.assertIsNone(g.rows[1]['exitCode'])
+        self.assertFalse(marker.exists())
+        self.assertIn('android-targets', g.rows[1]['dependencies'])
+
+    def test_missing_producer_record_is_blocked_not_pass(self):
+        temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
+        g = self._gate(temp.name)
+        g.run('prefix-consumer', [sys.executable, '-c', "print('must not run')"],
+              env=g.common, needs=('android-targets',))
+        self.assertEqual(g.results['prefix-consumer'], 'BLOCKED_NOT_RUN')
+        self.assertFalse((g.out / 'groups/prefix-consumer/stdout.log').exists())
 
 
 if __name__ == '__main__':

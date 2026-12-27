@@ -684,16 +684,16 @@ def main():
     g.run('linux-guest-clean-close', lambda: g.py(tools + 'guest-clean-close.test.py', '--source', s / 'runtime/ohos/linux/guest-agent.py', '--output', o / 'linux-guest-clean-close'), needs=('tools',), timeout=90, tests=[tools + 'guest-clean-close.test.py'], scope='Actual Python Agent close over pipes and host root syncfs; explicit syscall/FD fault cases, no VM or device durability claim')
     g.run('linux-guest-mounts', lambda: g.py(tools + 'guest-mounts.test.py', '--source', s / 'runtime/ohos/linux/guest-agent.py', '--output', o / 'linux-guest-mounts'), needs=('tools',), timeout=90, tests=[tools + 'guest-mounts.test.py'], scope='Actual agent mount validation and per-job namespace/bind/read-only views on the host kernel in an unprivileged user namespace; tmpfs stands in for 9P, no VM')
     g.run('linux-fs-export', lambda: g.py(tools + 'linux-fs-export.test.py', '--source-archive', p('tinyemu_source_archive'), '--cc', p('cc'), '--output', o / 'linux-fs-export'), needs=('tools',), timeout=120, tests=[tools + 'linux-fs-export.test.py', tools + 'linux-fs-export.c'], scope='Production fs_export.c FSDevice ops on the host filesystem against guest escape attempts (dot-dot, guest links, stale fids, FIFO); no VM')
-    g.run('host-startup', lambda: g.py(rt + 'host-startup.py', '--node-root', p('node_root'), '--dsh-prefix', prefix(), '--out', o / 'host-startup'), needs=('prepared-inputs',), timeout=240)
+    g.run('host-startup', lambda: g.py(rt + 'host-startup.py', '--node-root', p('node_root'), '--dsh-prefix', prefix(), '--out', o / 'host-startup'), needs=('android-targets', 'prepared-inputs',), timeout=240)
     g.run('publication-system-build', lambda: g.py(rt + 'publication-system-build.py', '--node-root', p('node_root'), '--out', o / 'publication-system-build'), needs=('native-tools',), timeout=240)
     g.run('patcher-contract', lambda: [sys.executable, '-I', '-B', '-m', 'unittest', 'discover', '-s', str(s / 'runtime/tests'), '-p', 'test_patch_dsh.py', '-v'], needs=('tools',), env=lambda: {'DSH_FS_LOCAL_ORIGINAL_JS': str(p('android_pristine') / 'node_modules/@deepseek-ai/dsh-fs-local/lib/index.js')}, tests=['runtime/tests/test_patch_dsh.py'])
     g.node_tests('sim-contract', [rt + 'sim.test.mjs'], needs=('tools',))
-    g.node_tests('measurement-helpers', [rt + 'measurement-loader.test.mjs', rt + 'measurement-publication-fixture.test.mjs'], needs=('prepared-inputs',))
+    g.node_tests('measurement-helpers', [rt + 'measurement-loader.test.mjs', rt + 'measurement-publication-fixture.test.mjs'], needs=('android-targets', 'prepared-inputs',))
     for mode in ('plain', 'jitless'):
         g.node_tests('plugin-graph-' + mode, [rt + 'plugin-graph.test.mjs'], mode=mode, needs=('prepared-inputs',))
     g.run('bash-producer-contract', lambda: g.py(rt + 'build-just-bash.test.py', '--package', p('prepared') / 'process/node_modules/just-bash', '--out', o / 'bash-producer-contract'), needs=('prepared-inputs',), timeout=180, tests=[rt + 'build-just-bash.test.py'])
     g.run('licenses-registration', lambda: g.py(rt + 'licenses-registration.py', '--registration-root', s, '--process-prefix', p('prepared') / 'process', '--esbuild-prefix', p('esbuild_prefix')), needs=('prepared-inputs',), timeout=180)
-    g.node_tests('output-utf8', [rt + 'output-utf8.test.mjs'], needs=('prepared-inputs',), extra=lambda: {'DSH_OUTPUT_COLLECTOR_TEST_MODULE': str(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js'), 'DSH_OUTPUT_COLLECTOR_TEST_SHA256': sha(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js')})
+    g.node_tests('output-utf8', [rt + 'output-utf8.test.mjs'], needs=('android-targets', 'prepared-inputs',), extra=lambda: {'DSH_OUTPUT_COLLECTOR_TEST_MODULE': str(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js'), 'DSH_OUTPUT_COLLECTOR_TEST_SHA256': sha(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js')})
     g.run('build-bash', lambda: g.py('runtime/ohos/process/build-just-bash.py'), needs=('prepared-inputs',), env=g.common)
     g.run('workspace-fid-identity-barrier', lambda: g.py(rt + 'workspace-fids.test.py'), needs=('native-tools',), env=lambda: {'CXX': str(p('cxx'))}, tests=[rt + 'workspace-fids.test.py', rt + 'workspace-fids.cpp', rt + 'workspace-fids-barrier.cpp'], scope='Real native workspace FD identity and cancellation barrier; no SDK or device assertion')
     g.run('workspace-shell-host', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', s / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', o / 'libdsh_host.so'], needs=('native-tools',))
@@ -738,12 +738,12 @@ def main():
         (o / 'grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/node_modules').symlink_to(prefix() / 'node_modules', target_is_directory=True)
         return {'nativeRgSha256': expected, 'descriptionPin': pin, 'commands': commands,
                 'gitfileOracleScope': 'NEW_NATIVE_ORACLE_NOT_HISTORICAL_RECOVERY'}
-    g.internal('rg-inputs', rg_inputs, needs=('prepared-inputs',))
+    g.internal('rg-inputs', rg_inputs, needs=('android-targets', 'prepared-inputs',))
     def rg(): return p('android_pristine') / 'node_modules/@vscode/ripgrep-linux-x64/bin/rg'
     for mode in ('jit', 'strict', 'android-old-env', 'linux-old-env', 'openharmony-no-marker'):
         g.node_tests('grep-description-' + mode, [rt + 'process-rg-description.test.mjs'],
                      mode='marker' if mode == 'jit' else ('strict' if mode == 'strict' else 'plain'),
-                     needs=('rg-inputs',), extra=lambda m=mode: {
+                     needs=('android-targets', 'rg-inputs',), extra=lambda m=mode: {
                          'M6_DESCRIPTION_MODE': m, 'M6_PROVIDER_PREFIX': str(prefix()),
                          'M6_DESCRIPTION_BEFORE': str(o / 'grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js'),
                          'M6_DESCRIPTION_AFTER': str(prefix() / 'node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js')})
@@ -1201,8 +1201,8 @@ def main():
     for mode in ['plain', 'jitless']:
         g.node_tests('plugin-archive-' + mode, [rt + 'plugin-archive.test.mjs'], mode=mode, needs=('prepared-inputs',))
     for filename in ['test.sh', 'test-integration.sh', 'test-proxy-env.sh', 'test-dispatcher-errors.sh']:
-        g.run('net-' + filename[:-3], lambda f=filename: ['bash', s / 'runtime/ohos/net' / f], needs=('prepared-inputs', *(['network-interface-tools'] if filename == 'test-proxy-env.sh' else [])), env=lambda f=filename: {**g.common(), **({'NODE': str(p('fetch_node'))} if f == 'test.sh' else {})}, timeout=300)
-    g.node_tests('net-bootstrap', [rt + 'net-bootstrap.test.mjs'], needs=('prepared-inputs',))
+        g.run('net-' + filename[:-3], lambda f=filename: ['bash', s / 'runtime/ohos/net' / f], needs=('prepared-inputs', *(('android-targets',) if filename in ('test-integration.sh', 'test-dispatcher-errors.sh') else []), *(['network-interface-tools'] if filename == 'test-proxy-env.sh' else [])), env=lambda f=filename: {**g.common(), **({'NODE': str(p('fetch_node'))} if f == 'test.sh' else {})}, timeout=300)
+    g.node_tests('net-bootstrap', [rt + 'net-bootstrap.test.mjs'], needs=('android-targets', 'prepared-inputs',))
     for web_converter_mode in ('plain', 'jitless'):
         g.run('web-converter-lazy-' + web_converter_mode,
               lambda m=web_converter_mode: g.py(rt + 'web-converter-entry.py',
@@ -1314,19 +1314,19 @@ def main():
                      mode=mode, needs=('prepared-inputs', 'android-targets'),
                      extra=lambda: {'DSH_DISCOVERY_PREFIX': str(prefix())})
     for mode in ['marker', 'strict']:
-        g.node_tests('net-body-types-' + mode, [rt + 'net-body-types.test.mjs'], mode=mode, needs=('prepared-inputs',), extra={'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony', 'DSH_GO_OHOS_SIM_ADDONS': '[]'})
+        g.node_tests('net-body-types-' + mode, [rt + 'net-body-types.test.mjs'], mode=mode, needs=('android-targets', 'prepared-inputs',), extra={'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony', 'DSH_GO_OHOS_SIM_ADDONS': '[]'})
     g.node_tests('host-link-fixture', [rt + 'host-link-fixture.test.mjs'], mode='strict', host_links=True)
     for filename in ['test.sh', 'test-roots.sh']:
-        g.run('process-' + filename[:-3], lambda f=filename: ['bash', s / 'runtime/ohos/process' / f], needs=('build-bash', 'build-regex'), env=g.common, timeout=360)
+        g.run('process-' + filename[:-3], lambda f=filename: ['bash', s / 'runtime/ohos/process' / f], needs=('android-targets', 'build-bash', 'build-regex'), env=g.common, timeout=360)
     for mode in ['marker', 'strict']:
-        g.node_tests('process-extra-' + mode, [rt + 'process-limit-effects.test.mjs', rt + 'process-rg-large.test.mjs'], mode=mode, needs=('build-bash', 'build-regex'))
+        g.node_tests('process-extra-' + mode, [rt + 'process-limit-effects.test.mjs', rt + 'process-rg-large.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
         for suite in ['client', 'oracle', 'semantics', 'worker']:
-            g.run('git-' + suite + '-' + mode, lambda su=suite, m=mode: g.py(rt + 'run-git-tests.py', '--node', node(), '--linked', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--suite', su, '--mode', 'jit' if m == 'marker' else m, '--output', o / ('git-' + su + '-' + m)), needs=('native-publication-build', 'build-bash'), timeout=300)
+            g.run('git-' + suite + '-' + mode, lambda su=suite, m=mode: g.py(rt + 'run-git-tests.py', '--node', node(), '--linked', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--suite', su, '--mode', 'jit' if m == 'marker' else m, '--output', o / ('git-' + su + '-' + m)), needs=('android-targets', 'native-publication-build', 'build-bash'), timeout=300)
         for suite in ['core', 'rpc', 'share']:
             g.run('owned-' + suite + '-' + mode, lambda su=suite, m=mode: g.py(rt + 'run-owned-tests.py', '--node', node(), '--native', native() / 'publication.node', '--linked', native() / 'libpublication-test-linked.so', '--sim-preload', s / 'runtime/ohos/sim/preload.mjs', '--marker-preload', s / 'runtime/ohos/sim/marker.mjs', '--suite', su, '--mode', 'jit' if m == 'marker' else m, '--output', o / ('owned-' + su + '-' + m)), needs=('native-publication-build',), timeout=90)
     for mode in ['marker', 'strict']:
         g.run('rg-oracle-' + mode, lambda m=mode: g.node(*(['--jitless', '--import', s / 'runtime/ohos/sim/preload.mjs'] if m == 'strict' else ['--import', s / 'runtime/ohos/sim/marker.mjs']), s / (rt + 'process-rg-m4-differential.mjs')), needs=('build-bash', 'build-regex'), env=lambda: {**g.common(), 'M4_RG_MODE': 'replay', 'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony', 'DSH_GO_OHOS_SIM_ADDONS': '[]'}, timeout=300, tests=[rt + 'process-rg-m4-differential.mjs'])
-        g.node_tests('publication-installed-' + mode, [rt + 'publication-integration.test.mjs', rt + 'publication-locks.test.mjs', rt + 'lock-node-contract.test.mjs'], mode='sim' if mode == 'marker' else mode, imports=['runtime/ohos/publication/preload.mjs'], needs=('native-publication-build', 'prepared-inputs'), extra=lambda: {**linked_env(), 'DSH_HOME': str(o / ('publication-installed-' + mode + '-home')), 'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony'}, timeout=240, host_links=True)
+        g.node_tests('publication-installed-' + mode, [rt + 'publication-integration.test.mjs', rt + 'publication-locks.test.mjs', rt + 'lock-node-contract.test.mjs'], mode='sim' if mode == 'marker' else mode, imports=['runtime/ohos/publication/preload.mjs'], needs=('android-targets', 'native-publication-build', 'prepared-inputs'), extra=lambda: {**linked_env(), 'DSH_HOME': str(o / ('publication-installed-' + mode + '-home')), 'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony'}, timeout=240, host_links=True)
     def native_boundary_env():
         return {'M3_PUBLICATION_ADDON': str(native() / 'publication.node'), 'M3_PUBLICATION_SHA256': sha(native() / 'publication.node'), 'M3_PUBLICATION_MODULE': str(s / 'runtime/ohos/publication/atomic.mjs'), 'M3_NATIVE_REPORT': str(o / 'native-boundaries.json'), 'M3_PUBLISHER_ERROR_REPORT': str(o / 'native-errno.json')}
     g.node_tests('publication-native-boundaries', [rt + 'publication-native-boundaries.test.mjs', rt + 'publication-errno-boundaries.test.mjs'], needs=('native-publication-build', 'permission-tools'), extra=native_boundary_env, timeout=240)
@@ -1398,7 +1398,7 @@ def main():
                          'DSH_TEST_XATTR_STRICT': '1' if m == 'strict' else '0'})
         for name in lifecycle:
             g.node_tests(name + '-' + mode, [rt + name + '.test.mjs'], mode=mode,
-                         needs=('native-publication-build', 'compose'), extra=lambda m=mode: {**linked_env(),
+                         needs=('native-publication-build', 'compose', *(('android-targets',) if mode == 'marker' and name in ('lifecycle-budget', 'lifecycle-tool-budgets', 'lifecycle-transport', 'lifecycle-engine') else ())), extra=lambda m=mode: {**linked_env(),
                              'DSH_LIFECYCLE_TEST_PREFIX': str(payload() if m == 'strict' else prefix())}, timeout=240)
     # The ETS fixtures are .mts: Node strips those with Wasm, which jitless doesn't have.
     background = ['background-native-contract', 'background-admission', 'background-agent', 'background-owner-before', 'background-protocol']
@@ -1423,16 +1423,16 @@ def main():
             values = g.py(rt + 'lifecycle-' + label + '-controller.py', '--node', node(), '--prefix', prefix(), '--linked', native() / 'libpublication-test-linked.so', '--native-library-dir', p('native_library_dir'), '--out', o / ('lifecycle-' + label))
             if label == 'crash': values += ['--baseline-source', p('android_pristine') / 'node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js']
             return values
-        g.run('lifecycle-' + label, lifecycle_command, needs=('prepared-inputs', 'native-publication-build', 'build-bash', 'build-regex') + (('proc-mapping-tools',) if label == 'freeze' else ()), env=g.common, timeout=360, tests=[rt + 'lifecycle-' + label + '-controller.py'])
-    g.node_tests('lifecycle-platform', [rt + 'lifecycle-platform.test.mjs'], needs=('prepared-inputs',), extra=lambda: {'DSH_LIFECYCLE_BASE_PIPELINE': str(p('android_pristine') / 'node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js')})
+        g.run('lifecycle-' + label, lifecycle_command, needs=('android-targets',) + (('prepared-inputs', 'native-publication-build', 'build-bash', 'build-regex') + (('proc-mapping-tools',) if label == 'freeze' else ())), env=g.common, timeout=360, tests=[rt + 'lifecycle-' + label + '-controller.py'])
+    g.node_tests('lifecycle-platform', [rt + 'lifecycle-platform.test.mjs'], needs=('android-targets', 'prepared-inputs',), extra=lambda: {'DSH_LIFECYCLE_BASE_PIPELINE': str(p('android_pristine') / 'node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js')})
     # Includes steady-heartbeat history isolation and control-completion ACK cases.
-    g.node_tests('lifecycle-host-http', [rt + 'lifecycle-host-http.test.mjs'], needs=('prepared-inputs', 'native-publication-build'), extra=lambda: {**linked_env(), 'DSH_LIFECYCLE_BEFORE_ROUTE': str(p('lifecycle_before_route'))})
+    g.node_tests('lifecycle-host-http', [rt + 'lifecycle-host-http.test.mjs'], needs=('android-targets', 'prepared-inputs', 'native-publication-build'), extra=lambda: {**linked_env(), 'DSH_LIFECYCLE_BEFORE_ROUTE': str(p('lifecycle_before_route'))})
     g.node_tests('publication-platform', [rt + 'publication-platform.test.mjs', rt + 'fs-exclusive.test.mjs'], needs=('android-targets',), extra=lambda: {'DSH_TEST_PREFIX': str(o / 'targets/ohos-prefix')})
-    g.node_tests('publication-capabilities-route', [rt + 'publication-capabilities-route.test.mjs'], needs=('prepared-inputs',), extra=lambda: {'M6_TEST_PREFIX': str(prefix()), 'M6_TEST_CAPABILITIES_MODULE': str(s / 'runtime/ohos/capabilities/index.mjs')})
+    g.node_tests('publication-capabilities-route', [rt + 'publication-capabilities-route.test.mjs'], needs=('android-targets', 'prepared-inputs',), extra=lambda: {'M6_TEST_PREFIX': str(prefix()), 'M6_TEST_CAPABILITIES_MODULE': str(s / 'runtime/ohos/capabilities/index.mjs')})
     g.run('publication-startup', lambda: g.py(rt + 'publication-startup.py', '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--linked-lib', native() / 'libpublication-test-linked.so', '--out', o / 'publication-startup.json'), needs=('native-publication-build',), timeout=240)
     for mode in ['jit', 'strict']:
-        g.run('publication-fuse-' + mode, lambda m=mode: g.py(rt + 'publication-fuse-integration.py', '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--marker', s / 'runtime/ohos/sim/marker.mjs', '--preload', s / 'runtime/ohos/preload.mjs', '--linked-lib', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--out', o / ('publication-fuse-' + m), '--mode', m), needs=('native-publication-build', 'prepared-inputs'), timeout=360)
-    g.run('publication-scanners', lambda: g.py(rt + 'publication-scanners.py', '--node', node(), '--prefix', prefix(), '--publication-preload', s / 'runtime/ohos/publication/preload.mjs', '--linked', native() / 'libpublication-test-linked.so', '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--marker', s / 'runtime/ohos/sim/marker.mjs', '--out', o / 'publication-scanners'), needs=('native-publication-build', 'prepared-inputs'), timeout=240)
+        g.run('publication-fuse-' + mode, lambda m=mode: g.py(rt + 'publication-fuse-integration.py', '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--marker', s / 'runtime/ohos/sim/marker.mjs', '--preload', s / 'runtime/ohos/preload.mjs', '--linked-lib', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--out', o / ('publication-fuse-' + m), '--mode', m), needs=('android-targets', 'native-publication-build', 'prepared-inputs'), timeout=360)
+    g.run('publication-scanners', lambda: g.py(rt + 'publication-scanners.py', '--node', node(), '--prefix', prefix(), '--publication-preload', s / 'runtime/ohos/publication/preload.mjs', '--linked', native() / 'libpublication-test-linked.so', '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--marker', s / 'runtime/ohos/sim/marker.mjs', '--out', o / 'publication-scanners'), needs=('android-targets', 'native-publication-build', 'prepared-inputs'), timeout=240)
     g.node_tests('deletion-core', ['runtime/tests/session-deletion-core.test.mjs', 'runtime/tests/session-deletion-route.test.mjs'], needs=('compose',), extra=lambda: {'DSH_SESSION_DELETION_CORE': str(o / 'composed/generated/ohos-deletion/core.mjs'), 'DSH_SESSION_DELETION_ROUTE': str(payload() / 'runtime/bridge/dsh-go-bridge/lib/session-deletion.js')})
     g.run('session-resource-cleanup', lambda: g.py(rt + 'session-resource-cleanup.py', '--source', s, '--prefix', prefix(), '--node', node(), '--out', o / 'session-resource-cleanup'), needs=('android-targets',), timeout=60, tests=[rt + 'session-resource-cleanup.py', rt + 'session-resource-cleanup.test.mjs'], scope='Actual authenticated permanent deletion, public SDK cleanup and loopback pooled WebSocket; existing Linux flock host target, no device or close-time guarantee')
     g.node_tests('deletion-publication', [rt + 'session-deletion-publication.test.mjs'], mode='strict', needs=('compose', 'native-publication-build'), extra=lambda: {**linked_env(), 'DSH_SESSION_DELETION_CORE': str(o / 'composed/generated/ohos-deletion/core.mjs')})
@@ -1701,7 +1701,7 @@ def main():
         g.run('shared-suite-' + label, lambda: g.node('--test', '--test-reporter=tap', *[s / f for f in shared]), env=lambda t=target: {'PNPM_BIN': str(p('pnpm_prefix') / 'node_modules/pnpm/bin/pnpm.mjs'), 'TZ': 'Asia/Shanghai', 'DSH_JOB_RING_BENCH': '1', 'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'DSH_PREFIX': str(o / ('targets/' + t + '-prefix')), 'DSH_TEST_PREFIX': str(o / ('targets/' + t + '-prefix'))}, needs=('android-targets', 'native-static-resources', 'pnpm-inputs'), timeout=600, tests=shared, scope='Every shared runtime test against the installed target on Linux')
         g.run('route-guard-' + label, lambda t=target: ['bash', s / 'runtime/tests/run-guard-tests.sh', o / ('targets/' + t + '-prefix'), '--port', free_port()], needs=('android-targets',), timeout=300, tests=['runtime/tests/run-guard-tests.sh'])
     g.run('direct-inventory', lambda: g.py('runtime/tests/test_direct_inventory.py', '-v'), needs=('tools',), tests=['runtime/tests/test_direct_inventory.py'])
-    g.run('publication-kill', lambda: g.node(s / (rt + 'publication-kill.mjs'), '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--publication', s / 'runtime/ohos/publication', '--linked-lib', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--out', o / 'publication-kill.json'), needs=('native-publication-build', 'prepared-inputs'), timeout=300, scope='Real SIGKILL and restart with the current publication preload')
+    g.run('publication-kill', lambda: g.node(s / (rt + 'publication-kill.mjs'), '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--publication', s / 'runtime/ohos/publication', '--linked-lib', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--out', o / 'publication-kill.json'), needs=('android-targets', 'native-publication-build', 'prepared-inputs'), timeout=300, scope='Real SIGKILL and restart with the current publication preload')
     g.run('manifest-validate', lambda: g.node(s / 'runtime/ohos/package/validate-manifest.mjs', s / 'app/ohos/entry/src/main/ets/runtime/RuntimeCore.ets', o / 'composed/expanded/dsh-runtime/manifest.json'), needs=('compose',))
     g.run('node-build-contract', lambda: g.py(rt + 'node-build.py', '--source', p('node_source')), needs=('tools',), timeout=240)
     g.run('node-embedded-bundle', lambda: g.py(rt + 'node-embedded-bundle.test.py'), needs=('tools',), tests=[rt + 'node-embedded-bundle.test.py'])
