@@ -1,0 +1,79 @@
+{
+  "case": "syntax",
+  "expected": "reject before registration",
+  "exit": 0,
+  "errors": [
+    {
+      "seq": 21,
+      "cycle": 1,
+      "ns": "33889757622656",
+      "type": "import.error",
+      "name": "SyntaxError",
+      "message": "Unexpected token '='",
+      "stack": "SyntaxError: Unexpected token '='\n    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)\n    at #translate (node:internal/modules/esm/loader:438:20)\n    at afterLoad (node:internal/modules/esm/loader:506:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)\n    at afterResolve (node:internal/modules/esm/loader:611:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)\n    at node:internal/modules/esm/loader:636:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:370:14)"
+    },
+    {
+      "seq": 34,
+      "cycle": 1,
+      "ns": "33891272875904",
+      "type": "import.error",
+      "name": "SyntaxError",
+      "message": "Unexpected token '='",
+      "stack": "SyntaxError: Unexpected token '='\n    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)\n    at #translate (node:internal/modules/esm/loader:438:20)\n    at afterLoad (node:internal/modules/esm/loader:506:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)\n    at afterResolve (node:internal/modules/esm/loader:611:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)\n    at node:internal/modules/esm/loader:636:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:370:14)"
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "no half-active plugin",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta",
+    "handles and requests back to baseline"
+  ],
+  "failed": [
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    },
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 1
+  },
+  "live": [
+    {
+      "state": null,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

@@ -1,0 +1,79 @@
+{
+  "case": "dependency",
+  "expected": "reject before registration",
+  "exit": 0,
+  "errors": [
+    {
+      "seq": 23,
+      "cycle": 1,
+      "ns": "33688783623424",
+      "type": "import.error",
+      "name": "Error",
+      "code": "ERR_MODULE_NOT_FOUND",
+      "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+      "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+    },
+    {
+      "seq": 41,
+      "cycle": 1,
+      "ns": "33690264901760",
+      "type": "import.error",
+      "name": "Error",
+      "code": "ERR_MODULE_NOT_FOUND",
+      "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+      "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "explicit failure",
+    "no half-active plugin",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta",
+    "handles and requests back to baseline"
+  ],
+  "failed": [
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    },
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 1
+  },
+  "live": [
+    {
+      "state": null,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

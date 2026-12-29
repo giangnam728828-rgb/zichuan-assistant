@@ -1,0 +1,4 @@
+* (HEAD detached at f567728a)                      f567728a fix(dsh): pin plugin compatibility to verified runtime
+  remotes/origin/ai/phase0-pr4a-dsh-suite-security f567728a fix(dsh): pin plugin compatibility to verified runtime
+  remotes/origin/ai/phase0-pr5-complete-ci-gates   5b2a7e0f ci(phase0): close PR-5 Stage 2 dependency closure
+  remotes/origin/feat/pet-integration-prep         cc8ffdb4 Merge pull request #3 from giangnam728828-rgb/ai/phase0-pr3-update-parser

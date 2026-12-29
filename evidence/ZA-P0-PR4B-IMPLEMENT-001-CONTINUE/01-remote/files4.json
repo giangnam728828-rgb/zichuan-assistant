@@ -1,0 +1,32 @@
+[
+  {
+    "filename": ".github/workflows/dsh-suite-security.yml",
+    "status": "added",
+    "sha": "908c19f68811a8c1e7e21b03b47566e49c00a2da"
+  },
+  {
+    "filename": "dsh-suite/lib/client.js",
+    "status": "modified",
+    "sha": "789f6ad9794f6f90cbb70cc9e71ad65b606ffa85"
+  },
+  {
+    "filename": "dsh-suite/lib/index.js",
+    "status": "modified",
+    "sha": "b0ba47b73ffb9758b8f960d46a3968a5bf9bc141"
+  },
+  {
+    "filename": "dsh-suite/lib/security.js",
+    "status": "added",
+    "sha": "6626be17c85b1f1a816a5e806d12f10acaaf4c41"
+  },
+  {
+    "filename": "dsh-suite/package.json",
+    "status": "modified",
+    "sha": "3c18db3b812f07922d21400602dcc7f2259e35ae"
+  },
+  {
+    "filename": "dsh-suite/tests/security.test.js",
+    "status": "added",
+    "sha": "f55d429a8b49d215aa2ea73296303376263f2c52"
+  }
+]

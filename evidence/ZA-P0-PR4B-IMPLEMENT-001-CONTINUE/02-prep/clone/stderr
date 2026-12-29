@@ -1,0 +1,8 @@
+Cloning into '<PRIVATE_ROOT>/repo'...
+remote: warning: lazy fetching disabled; some objects may not be available        
+remote: fatal: could not fetch ad7835450b26a821c571e2dab21f3161c13778d4 from promisor remote        
+error: git upload-pack: git-pack-objects died with error.
+fatal: git upload-pack: aborting due to possible repository corruption on the remote side.
+remote: aborting due to possible repository corruption on the remote side.
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output

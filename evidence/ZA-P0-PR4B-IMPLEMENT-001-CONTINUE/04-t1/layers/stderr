@@ -1,0 +1,20 @@
+test_compatibility_resolves_parent_and_file_links_without_host_reads (test_runtime_layers.BaseCache.test_compatibility_resolves_parent_and_file_links_without_host_reads) ... ok
+test_failed_rebuild_does_not_publish_a_valid_cache_record (test_runtime_layers.BaseCache.test_failed_rebuild_does_not_publish_a_valid_cache_record) ... ok
+test_invalid_cache_is_rebuilt_including_tar_hash_only_mismatch (test_runtime_layers.BaseCache.test_invalid_cache_is_rebuilt_including_tar_hash_only_mismatch) ... ok
+test_key_covers_inputs_and_final_tree_without_changing_base_id (test_runtime_layers.BaseCache.test_key_covers_inputs_and_final_tree_without_changing_base_id) ... ok
+test_layer_xz_policy_ignores_ambient_options (test_runtime_layers.BaseCache.test_layer_xz_policy_ignores_ambient_options) ... ok
+test_valid_xz_cache_is_reused_without_any_compressor_call (test_runtime_layers.BaseCache.test_valid_xz_cache_is_reused_without_any_compressor_call) ... ok
+test_app_plugin_entry_is_nonempty_regular_file_before_archive (test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive) ... ok
+test_assembly_without_file_digest_keeps_archives_and_report (test_runtime_layers.LayerPackaging.test_assembly_without_file_digest_keeps_archives_and_report) ... ok
+test_cli_requires_one_mode_and_stable_layer_names (test_runtime_layers.LayerPackaging.test_cli_requires_one_mode_and_stable_layer_names) ... ok
+test_engine_only_changes_reuse_base_bytes (test_runtime_layers.LayerPackaging.test_engine_only_changes_reuse_base_bytes) ... ok
+test_layers_reconstruct_legacy_tree_and_manifest_contract (test_runtime_layers.LayerPackaging.test_layers_reconstruct_legacy_tree_and_manifest_contract) ... ok
+test_manifest_rejects_mixed_or_wrong_abi_report (test_runtime_layers.LayerPackaging.test_manifest_rejects_mixed_or_wrong_abi_report) ... ok
+test_no_python_is_explicit_null_in_both_documents (test_runtime_layers.LayerPackaging.test_no_python_is_explicit_null_in_both_documents) ... ok
+test_real_xz_layer_cli_and_manifest (test_runtime_layers.LayerPackaging.test_real_xz_layer_cli_and_manifest) ... ok
+test_tree_read_error_aborts_assembly_without_success_report (test_runtime_layers.LayerPackaging.test_tree_read_error_aborts_assembly_without_success_report) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.929s
+
+OK

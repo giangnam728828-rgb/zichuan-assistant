@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "git",
+    "status",
+    "--short",
+    "--branch"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:46:29.599880+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:29.684189+08:00"
+}

@@ -1,0 +1,26 @@
+{
+  "full_diff": "15e0a074c6eee69eb3006632063a0be8ad565df839626e5ab2e9c54fb8daeb50",
+  "T1_diff": "3d812c725d4f31a7f88a00d33dfec2b3489f947105a5f100ddec72059dcb9ec0",
+  "files": {
+    "runtime/lib/rtbuild.py": {
+      "head": "35d628652fe9e701eb5105e3e3e8066e5369d3cf479842013b8740d7c53e6aee",
+      "local": "098d327d75265aa8b2c1544f6ca60eef8672ff1929923d79920dac313bc59e8e"
+    },
+    "runtime/tests/test_runtime_layers.py": {
+      "head": "0da7b95a223ccb4adfe9dc6c7108f5e0354b422bc5f80c6143080479b6c3a538",
+      "local": "b508076a3abf05c7160aec2d917b43e5a15503c2f329f14bfa92eee7c722e705"
+    },
+    "runtime/locks/ubuntu-noble-amd64.json": {
+      "head": "1bc6594d3bd013cf5e19232514371fcf799d30f994f8ea86f540e446fdf9b822",
+      "local": "e894fdd96e35532e1e3ef02e9ebd569a597d5df2548b347ed61bd08e45d090dc"
+    },
+    "runtime/locks/dsh-0.2.2-rc.1/package-lock.json": {
+      "head": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab",
+      "local": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+    },
+    "dsh-suite/package.json": {
+      "head": "2eaf711874ad9328280e33ddf3934fdc292dde04e4743ad115eba80a8ddf1d33",
+      "local": "2eaf711874ad9328280e33ddf3934fdc292dde04e4743ad115eba80a8ddf1d33"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "case": "legacy-missing",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "legacy-empty",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "legacy-directory",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "legacy-symlink",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "legacy-valid",
+    "expected": 0,
+    "actual": 0
+  },
+  {
+    "case": "layers-missing",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "layers-empty",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "layers-directory",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "layers-symlink",
+    "expected": 1,
+    "actual": 1
+  },
+  {
+    "case": "layers-valid",
+    "expected": 0,
+    "actual": 0
+  }
+]

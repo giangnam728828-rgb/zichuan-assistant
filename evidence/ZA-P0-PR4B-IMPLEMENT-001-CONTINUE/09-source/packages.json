@@ -1,0 +1,101 @@
+{
+  "dsh": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh/-/dsh-0.2.2-rc.1.tgz",
+    "integrity": "sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh",
+    "cachedSRI": true,
+    "manifest": "3e14837ceb3bbc0ba419ed08e9b5ba164338369b1268b93c3c25d89f7b1c9953"
+  },
+  "dsh-app-boot": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-app-boot/-/dsh-app-boot-0.2.2-rc.1.tgz",
+    "integrity": "sha512-eDGdx7SySAOtj7IFZtU/DVMXkfI+6skNeVTtujURtZUEA0ZNaOmUbwT+z4EsFjkg5x5o8PRwtnsDg+GKk+nn4Q==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-app-boot",
+    "cachedSRI": true,
+    "manifest": "ec194ef11a3fecef275f10262734d137c7561ae5a8bfb6a103b61eec7f00e28a"
+  },
+  "dsh-base": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-base/-/dsh-base-0.2.2-rc.1.tgz",
+    "integrity": "sha512-PZZkUxBaZ8zjyZaAQ4/ZeHMyB8Mv+VSe5KUmRkmPwiuQ1rD5ZNE0DUemV4Eu1jGZ7v9TYHENUWlyzSy9NhDAkA==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-base",
+    "cachedSRI": true,
+    "manifest": "e4c91192e947bfe6879092845d65f5bccb9fd77d3251b292f446205f442a95d8"
+  },
+  "dsh-web-app": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-web-app/-/dsh-web-app-0.2.2-rc.1.tgz",
+    "integrity": "sha512-Kke1tUc79v8o/RfO3KwBi6WWpCDoivskuUys9wArRARoPXG7BzUZA7bVnKWlEqYCh4EecXXu5esYdeevcWCrDg==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-web-app",
+    "cachedSRI": true,
+    "manifest": "4e90404876e6e3b40f294b660656b644a57a164748e387cd0e8a2b1b424c3ff3"
+  },
+  "dsh-plugin-manager": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-plugin-manager/-/dsh-plugin-manager-0.2.2-rc.1.tgz",
+    "integrity": "sha512-6C48x7f9H6OJecb0NrO//ccOE9/xoHPMTiW5yYAYXrsHqpneXMvVdjuOR/hbeKaBOUZQEjwHRM6wu2BX6jngrQ==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-plugin-manager",
+    "cachedSRI": true,
+    "manifest": "8ab45267e0521b015f87ac3996bdd7cbf0360e7911cbd6bbb191b2d75b61f956"
+  },
+  "cordis": {
+    "locked": "4.1.0",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/cordis/-/cordis-4.1.0.tgz",
+    "integrity": "sha512-CJrjNyBkKn1SfvBQUcgFYKFnLjS+uKrhdMsbHU60xabvi12d+xQ+IQSNlME5Z+B+4Zi6n4BDknKY94tEPeo47w==",
+    "installed": "4.1.0",
+    "name": "@deepseek-ai/cordis",
+    "cachedSRI": true,
+    "manifest": "70be1056619663339433309474b1e6a2307088097af3cb082afe4b5ca2021b26"
+  },
+  "cordis-plugin-loader": {
+    "locked": "1.1.0",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/cordis-plugin-loader/-/cordis-plugin-loader-1.1.0.tgz",
+    "integrity": "sha512-154u0LnADauDvOdQ41QtoOrRFQtvP2Ih68aYYaXzI/l7gRPwX/5MDtDDsJWeDffQA3ELn2xt3MUYsyizi+O9KA==",
+    "installed": "1.1.0",
+    "name": "@deepseek-ai/cordis-plugin-loader",
+    "cachedSRI": true,
+    "manifest": "af17686b3c2ec43cbeb9d918c7713db1d337b7b4ed70754d475eafa38a944751"
+  },
+  "schemastery": {
+    "locked": "3.19.0",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/schemastery/-/schemastery-3.19.0.tgz",
+    "integrity": "sha512-bDXoYQa7ghAhmdYD5VPlzKxEzJV/aKkz5l4V5h1u06z8GAPN1ROewSjvR9WiXhpa52E9fng8lpH5QdCRIQgnyQ==",
+    "installed": "3.19.0",
+    "name": "@deepseek-ai/schemastery",
+    "cachedSRI": true,
+    "manifest": "b56f354704ff6e65c8a0c2639f0d46dffa74aaeef9c12e83d47d60f19021112b"
+  },
+  "dsh-tools": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-tools/-/dsh-tools-0.2.2-rc.1.tgz",
+    "integrity": "sha512-svB49dLPCHkKHgGwik3dTvEH0sL1vKwIzlQgqjE4qzEqFbSEROW8fByk3g2y2lxDv8TqgEUa0Vp2qFrVbm2lfw==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-tools",
+    "cachedSRI": true,
+    "manifest": "fe2268802ba2d9259e413464e9ab0411440a81904785a2fee78f68a39ad30655"
+  },
+  "dsh-system-prompt": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-system-prompt/-/dsh-system-prompt-0.2.2-rc.1.tgz",
+    "integrity": "sha512-1p9imdrenPnJTkLb6Coq+ELBDjngblM/YGP1Pa/xf1oisjLHcCoK2n9kkOUTIfgvoFtqWfxZJNZeKef71ZmlrA==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-system-prompt",
+    "cachedSRI": true,
+    "manifest": "bdbf20a3aa49d2d7d98b66786e0115145a40e85978a5282ae8f42c52c2360c59"
+  },
+  "dsh-host-webserver": {
+    "locked": "0.2.2-rc.1",
+    "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-host-webserver/-/dsh-host-webserver-0.2.2-rc.1.tgz",
+    "integrity": "sha512-+H7hrb6h/6OKjfQrvfryJuL4Ouka/Fj6LyTIxy5Pwsp/x5zyHEcwpYs+pBqJVKwa6c0IKJeSKKXUWKYjUYk9+Q==",
+    "installed": "0.2.2-rc.1",
+    "name": "@deepseek-ai/dsh-host-webserver",
+    "cachedSRI": true,
+    "manifest": "3ec6f9e16028d6c21f265e133a6e6a1c53026b7855406a6554055035467f3a0d"
+  }
+}

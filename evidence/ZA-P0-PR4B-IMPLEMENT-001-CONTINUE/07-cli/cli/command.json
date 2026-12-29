@@ -1,0 +1,50 @@
+{
+  "mode": "cli",
+  "cmd": [
+    "/usr/sbin/chroot",
+    "<PRIVATE_ROOT>/rootfs",
+    "/bin/sh",
+    "-c",
+    "cd \"$HOME\" && exec \"$@\"",
+    "profile",
+    "/usr/local/bin/dsh",
+    "web",
+    "--patch",
+    "/etc/dsh-app/dsh-web.patch.yml",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "0",
+    "--no-open"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "env": {
+    "HOME": "/tmp/za-profile-cli",
+    "DSH_HOME": "/tmp/za-profile-cli/home",
+    "TMPDIR": "/tmp/za-profile-cli",
+    "LANG": "C.UTF-8",
+    "PATH": "/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "DSH_TELEMETRY_DISABLED": "1",
+    "NO_COLOR": "1"
+  },
+  "pid": 8536,
+  "exit": 0,
+  "timeout": false,
+  "start": 1798569552.6919138,
+  "end": 1798569554.933333,
+  "streams": {
+    "stdout": {
+      "redactions": 1,
+      "raw_sha256": "4730f87d8fb80d54da7b99309d339d1efa4c005f5b39fe8f241e46f08ac9bb34",
+      "sha256": "2033e67017e27c01fb8644f7a2895a72452c4ac46e8a41136e6ca256d645dbe0"
+    },
+    "stderr": {
+      "redactions": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "driver": null,
+  "cli_sigterm": true,
+  "reaped": true
+}

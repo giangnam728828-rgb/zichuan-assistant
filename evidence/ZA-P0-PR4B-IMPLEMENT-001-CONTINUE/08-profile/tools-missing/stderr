@@ -1,0 +1,20 @@
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js'
+    at readFileSync (node:fs:483:20)
+    at readFileSync (file:///opt/dsh-go/boot-cache.mjs:161:20)
+    at source (file:///tmp/za-profile-tools-missing/suite-profile.mjs:17:21)
+    at watch (file:///tmp/za-profile-tools-missing/suite-profile.mjs:51:17)
+    at file:///tmp/za-profile-tools-missing/suite-profile.mjs:74:7 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js'
+}
+
+Node.js v24.22.1
+(node:22765) WARNING: Exited the environment with code 1
+    at asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:107:5)
+

@@ -1,0 +1,1 @@
+dsh: disabling profile plugin row "zichuan-suite": its declared dsh requirements cannot be validated: EACCES: permission denied, open '/opt/dsh/node_modules/zichuan-suite/lib/package.json'

@@ -1,0 +1,2414 @@
+diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
+index 2dfa8d4..d7a3434 100644
+--- a/runtime/lib/rtbuild.py
++++ b/runtime/lib/rtbuild.py
+@@ -31,6 +31,7 @@ DSH_WEB_PATCH = "/etc/dsh-app/dsh-web.patch.yml"
+ DSH_GO_BRIDGE = "/opt/dsh-go/dsh-go-bridge"
+ # The app-owned native workflow plugin lives beside the DSH packages.
+ DSH_APP_PLUGIN = "/opt/dsh/node_modules/zichuan-suite"
++DSH_APP_PLUGIN_ENTRY = DSH_APP_PLUGIN + "/lib/index.js"
+ # runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
+ BOOT_CACHE = "/opt/dsh-go/boot-cache.mjs"
+ BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "boot-cache.mjs")
+@@ -1188,7 +1189,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
+                       "# 子川助手原生构建与交付操作。该包随 runtime 一起提供，不经远端插件仓库安装。\n"
+                       "- insert:\n"
+                       "    - id: zichuan-suite\n"
+-                      "      name: zichuan-suite\n")
++                      "      name: %s\n" % DSH_APP_PLUGIN_ENTRY)
+         f(DSH_WEB_PATCH.lstrip("/"), patch)
+     d("root/.dsh", 0o700)
+     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
+@@ -1697,6 +1698,10 @@ def cmd_assemble(args):
+         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip("/"), "bridge", lambda rel, abi, prune: None)
+     if args.app_plugin:
+         add_tree(args.app_plugin, DSH_APP_PLUGIN.lstrip("/"), "app-plugin", lambda rel, abi, prune: None)
++        # Do not let a stale prefix file stand in for the app's own entry.
++        entry = entries.get(DSH_APP_PLUGIN_ENTRY.lstrip("/"))
++        if entry is None or entry.origin != "app-plugin" or entry.kind != "file" or not entry.size():
++            raise SystemExit("--app-plugin must supply a non-empty regular file: " + DSH_APP_PLUGIN_ENTRY)
+ 
+     # 4. dsh-app overlay (wins over everything above)
+     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),
+diff --git a/runtime/locks/ubuntu-noble-amd64.json b/runtime/locks/ubuntu-noble-amd64.json
+index ea06c23..2fb3085 100644
+--- a/runtime/locks/ubuntu-noble-amd64.json
++++ b/runtime/locks/ubuntu-noble-amd64.json
+@@ -3,303 +3,2138 @@
+   "want": [
+     "tzdata",
+     "ca-certificates",
+-    "git"
++    "git",
++    "git-lfs",
++    "build-essential",
++    "clang",
++    "cmake",
++    "ninja-build",
++    "pkg-config",
++    "gdb",
++    "strace",
++    "golang-go",
++    "rustc",
++    "cargo",
++    "openjdk-21-jdk-headless",
++    "python3-pip",
++    "python3-venv",
++    "python3-dev",
++    "python3-setuptools",
++    "python3-wheel",
++    "jq",
++    "zip",
++    "unzip",
++    "ripgrep",
++    "fd-find",
++    "tree",
++    "nano",
++    "libssl-dev",
++    "libffi-dev",
++    "libsqlite3-dev",
++    "libreadline-dev",
++    "zlib1g-dev",
++    "libbz2-dev",
++    "liblzma-dev"
+   ],
+   "packages": [
++    {
++      "package": "binutils",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/binutils_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "ddae2b7db560b9e182021e83216aab2dbc979d9a289414b9e7dc94d2bbe531d5",
++      "size": 18132,
++      "installedSize": 162,
++      "upgradesBase": null,
++      "neededBy": "rustc"
++    },
++    {
++      "package": "binutils-common",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/binutils-common_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "5e22790745db665919faabcfd4afd8fbe72553f58c7d7e479019669220788cbc",
++      "size": 241106,
++      "installedSize": 564,
++      "upgradesBase": null,
++      "neededBy": "binutils"
++    },
++    {
++      "package": "binutils-x86-64-linux-gnu",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/binutils-x86-64-linux-gnu_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "bd898cf6c8a202568504ad00b8553c3ccc28fef3a3a3f6bad49c2c616566c79c",
++      "size": 2462772,
++      "installedSize": 11549,
++      "upgradesBase": null,
++      "neededBy": "binutils"
++    },
++    {
++      "package": "build-essential",
++      "version": "12.10ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/b/build-essential/build-essential_12.10ubuntu1_amd64.deb",
++      "sha256": "9b2159b95a4c01937309783c7c8a6ec8dfbcb7ffd604951c9713ac52ee9c7268",
++      "size": 4928,
++      "installedSize": 17,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "bzip2",
++      "version": "1.0.8-5.1ubuntu0.1",
++      "architecture": "amd64",
++      "filename": "pool/main/b/bzip2/bzip2_1.0.8-5.1ubuntu0.1_amd64.deb",
++      "sha256": "60fb79214dd8366fa39d7e69911294e72b9f1a4425a3d22f211359c8626e4b9e",
++      "size": 34560,
++      "installedSize": 109,
++      "upgradesBase": null,
++      "neededBy": "dpkg-dev"
++    },
+     {
+       "package": "ca-certificates",
+-      "version": "20260816ubuntu0.24.04.1",
++      "version": "20261130ubuntu0.24.04.1",
++      "architecture": "all",
++      "filename": "pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1_all.deb",
++      "sha256": "6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364",
++      "size": 131432,
++      "installedSize": 314,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "ca-certificates-java",
++      "version": "20240118ubuntu0.24.04.2",
++      "architecture": "all",
++      "filename": "pool/main/c/ca-certificates-java/ca-certificates-java_20240118ubuntu0.24.04.2_all.deb",
++      "sha256": "d5b079654ea92b35d7ea5a0fc05bd205f911a90dfa34b6e91e1b74c9278a0ef5",
++      "size": 12386,
++      "installedSize": 43,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jre-headless"
++    },
++    {
++      "package": "cargo",
++      "version": "1.75.0+dfsg0ubuntu1-0ubuntu7.4",
++      "architecture": "amd64",
++      "filename": "pool/main/r/rustc/cargo_1.75.0+dfsg0ubuntu1-0ubuntu7.4_amd64.deb",
++      "sha256": "ac1581b32e9d94697e6f52238c8299def2fd2c21a3a7e64b4372152e620a3907",
++      "size": 6217364,
++      "installedSize": 21384,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "clang",
++      "version": "1:18.0-59~exp2",
++      "architecture": "amd64",
++      "filename": "pool/universe/l/llvm-defaults/clang_18.0-59~exp2_amd64.deb",
++      "sha256": "54de2f039144ab5f3f8324bdec766023cc27c1e22b66998c841e863234764119",
++      "size": 5846,
++      "installedSize": 20,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "clang-18",
++      "version": "1:18.1.3-1ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/universe/l/llvm-toolchain-18/clang-18_18.1.3-1ubuntu1_amd64.deb",
++      "sha256": "628b16701014ef7ad648380b20ea74b90dd543857f933b3e34d2fc042783de25",
++      "size": 80040,
++      "installedSize": 375,
++      "upgradesBase": null,
++      "neededBy": "clang"
++    },
++    {
++      "package": "cmake",
++      "version": "3.28.3-1build7",
++      "architecture": "amd64",
++      "filename": "pool/main/c/cmake/cmake_3.28.3-1build7_amd64.deb",
++      "sha256": "4b0a7f8c0daf27b26b46997d994ae5d1ee7a3d11dfcda9f7627bb1462c162295",
++      "size": 11190006,
++      "installedSize": 36493,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "cmake-data",
++      "version": "3.28.3-1build7",
++      "architecture": "all",
++      "filename": "pool/main/c/cmake/cmake-data_3.28.3-1build7_all.deb",
++      "sha256": "20a3b644211ce82f35c24f1f5052199adeb0ac159978a8740fd6c0959611557f",
++      "size": 2154936,
++      "installedSize": 10984,
++      "upgradesBase": null,
++      "neededBy": "cmake"
++    },
++    {
++      "package": "cpp",
++      "version": "4:13.2.0-7ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-defaults/cpp_13.2.0-7ubuntu1_amd64.deb",
++      "sha256": "b51f8094760f7b41afdcb1fe1b5a57fc64b75a090859918af17450a10f8c7d31",
++      "size": 22442,
++      "installedSize": 37,
++      "upgradesBase": null,
++      "neededBy": "gcc"
++    },
++    {
++      "package": "cpp-13",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/cpp-13_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "5bf207be113f6a6771e5b0aafcb596b31f1ebadecf0ccea6031aff410265e2d5",
++      "size": 1042,
++      "installedSize": 11,
++      "upgradesBase": null,
++      "neededBy": "cpp"
++    },
++    {
++      "package": "cpp-13-x86-64-linux-gnu",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/cpp-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "49ed57cca1eec0b6225f97102a2f2de11f2c634357918d8a1c10e8a999fb2cd0",
++      "size": 10717460,
++      "installedSize": 30807,
++      "upgradesBase": null,
++      "neededBy": "cpp-x86-64-linux-gnu"
++    },
++    {
++      "package": "cpp-x86-64-linux-gnu",
++      "version": "4:13.2.0-7ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb",
++      "sha256": "85059b30960de3582e8612740614da3dfe47241d0368a28dea686188cf7648dd",
++      "size": 5326,
++      "installedSize": 20,
++      "upgradesBase": null,
++      "neededBy": "gcc"
++    },
++    {
++      "package": "dpkg-dev",
++      "version": "1.22.6ubuntu6.7",
++      "architecture": "all",
++      "filename": "pool/main/d/dpkg/dpkg-dev_1.22.6ubuntu6.7_all.deb",
++      "sha256": "b5c8a233a21a22c9809cd31525014023c32de1faa405aa0d0b8e94054e501824",
++      "size": 1074262,
++      "installedSize": 1721,
++      "upgradesBase": null,
++      "neededBy": "build-essential"
++    },
++    {
++      "package": "fd-find",
++      "version": "9.0.0-1",
++      "architecture": "amd64",
++      "filename": "pool/universe/r/rust-fd-find/fd-find_9.0.0-1_amd64.deb",
++      "sha256": "2f4f1bf881e3e967f7ef3da0b757638f4b0db5227f21b2ac0aaa89ae76e6672d",
++      "size": 1355690,
++      "installedSize": 3382,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "g++",
++      "version": "4:13.2.0-7ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-defaults/g++_13.2.0-7ubuntu1_amd64.deb",
++      "sha256": "800a84b369c64b18d65f0fb5c1533de0446c880ee4f1cadad64e3363327f63f0",
++      "size": 1100,
++      "installedSize": 13,
++      "upgradesBase": null,
++      "neededBy": "build-essential"
++    },
++    {
++      "package": "g++-13",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/g++-13_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "4d6849b49049b564502e6b40bdc488d4066a0e10624e1b2fed4e379bb58d0322",
++      "size": 16052,
++      "installedSize": 29,
++      "upgradesBase": null,
++      "neededBy": "g++"
++    },
++    {
++      "package": "g++-13-x86-64-linux-gnu",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/g++-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "cd4b9acb2e97fa3a1e060ad9a0c22163b0872ee8caacc710d3b8fa68eda3df0b",
++      "size": 12158808,
++      "installedSize": 33545,
++      "upgradesBase": null,
++      "neededBy": "g++-13"
++    },
++    {
++      "package": "g++-x86-64-linux-gnu",
++      "version": "4:13.2.0-7ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-defaults/g++-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb",
++      "sha256": "145b027a542db5b21f85d4f9e242f51c62c69914fc484adb3a4881ca8e2f3913",
++      "size": 964,
++      "installedSize": 11,
++      "upgradesBase": null,
++      "neededBy": "g++"
++    },
++    {
++      "package": "gcc",
++      "version": "4:13.2.0-7ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-defaults/gcc_13.2.0-7ubuntu1_amd64.deb",
++      "sha256": "0e0bb8b25153ed1c44ab92bc219eed469fcb5820c5c0bc6454b2fd366a33d3ee",
++      "size": 5018,
++      "installedSize": 37,
++      "upgradesBase": null,
++      "neededBy": "build-essential"
++    },
++    {
++      "package": "gcc-13",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "07f6b710dcaecc2e68e30252b8a568b4c717eda4144ba011f0a7e2447aeab36f",
++      "size": 494246,
++      "installedSize": 553,
++      "upgradesBase": null,
++      "neededBy": "gcc"
++    },
++    {
++      "package": "gcc-13-base",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/gcc-13-base_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "caa8801348b2db39a319bc4dcbe979aa1974b61de5a4cd7adc806501168917b6",
++      "size": 51796,
++      "installedSize": 113,
++      "upgradesBase": null,
++      "neededBy": "gcc-13"
++    },
++    {
++      "package": "gcc-13-x86-64-linux-gnu",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/gcc-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "473138991ceb188c8e2c8f474221d8c60401ea2875a8765847163958b64da60e",
++      "size": 21092894,
++      "installedSize": 61333,
++      "upgradesBase": null,
++      "neededBy": "gcc-13"
++    },
++    {
++      "package": "gcc-14-base",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "321fb3847214e0995bd59b833993bc6295cf9c9019eaeb09d31b540e12c7c69a",
++      "size": 51148,
++      "installedSize": 113,
++      "upgradesBase": "14.2.0-4ubuntu2~24.04.1",
++      "neededBy": "libgomp1"
++    },
++    {
++      "package": "gcc-x86-64-linux-gnu",
++      "version": "4:13.2.0-7ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb",
++      "sha256": "72e79089a10e381360bfc6f03c5e5d8c2ff177d6dbac2cd7ffb3cc1383f57591",
++      "size": 1212,
++      "installedSize": 25,
++      "upgradesBase": null,
++      "neededBy": "gcc"
++    },
++    {
++      "package": "gdb",
++      "version": "15.1-1ubuntu1~24.04.1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gdb/gdb_15.1-1ubuntu1~24.04.1_amd64.deb",
++      "sha256": "7069c23ce3bc350646498e6607749c568f5c403b0db2204310a94baff3d85745",
++      "size": 4082912,
++      "installedSize": 10290,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "git",
++      "version": "1:2.43.0-1ubuntu7.5",
++      "architecture": "amd64",
++      "filename": "pool/main/g/git/git_2.43.0-1ubuntu7.5_amd64.deb",
++      "sha256": "ed3a35ddf6bc131de8153dcbb66ffacb62285504d4fbb9ee8f6ef0507b71b77e",
++      "size": 3686538,
++      "installedSize": 21708,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "git-lfs",
++      "version": "3.4.1-1ubuntu0.5",
++      "architecture": "amd64",
++      "filename": "pool/universe/g/git-lfs/git-lfs_3.4.1-1ubuntu0.5_amd64.deb",
++      "sha256": "7746b93374edf9267bbcf5f0bb17203e9a0f44ec7f70c3154cd562aca7a90663",
++      "size": 3913366,
++      "installedSize": 11417,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "git-man",
++      "version": "1:2.43.0-1ubuntu7.5",
++      "architecture": "all",
++      "filename": "pool/main/g/git/git-man_2.43.0-1ubuntu7.5_all.deb",
++      "sha256": "d647180da36836a43e2dbac4a589a6e882dd3b18f96885853aa35f48bfb458bf",
++      "size": 1101244,
++      "installedSize": 2164,
++      "upgradesBase": null,
++      "neededBy": "git"
++    },
++    {
++      "package": "golang-1.22-go",
++      "version": "1.22.2-2ubuntu0.5",
++      "architecture": "amd64",
++      "filename": "pool/main/g/golang-1.22/golang-1.22-go_1.22.2-2ubuntu0.5_amd64.deb",
++      "sha256": "f01a9514b5055f25fa13cebdcf9e0f3306fc2061da5879bae55f3b7cd8dd125e",
++      "size": 25951056,
++      "installedSize": 100338,
++      "upgradesBase": null,
++      "neededBy": "golang-go"
++    },
++    {
++      "package": "golang-1.22-src",
++      "version": "1.22.2-2ubuntu0.5",
++      "architecture": "all",
++      "filename": "pool/main/g/golang-1.22/golang-1.22-src_1.22.2-2ubuntu0.5_all.deb",
++      "sha256": "50cc678f435130bfb01b0710ca33774dd7579cf56b5a6640d95d5937c48e63ff",
++      "size": 19733924,
++      "installedSize": 121900,
++      "upgradesBase": null,
++      "neededBy": "golang-1.22-go"
++    },
++    {
++      "package": "golang-go",
++      "version": "2:1.22~2build1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/golang-defaults/golang-go_1.22~2build1_amd64.deb",
++      "sha256": "36d531b2266dd3fbbbe895c6aa3aaccaae4d787a9f17f2b442f6c48842348ab4",
++      "size": 43946,
++      "installedSize": 69,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "golang-src",
++      "version": "2:1.22~2build1",
++      "architecture": "all",
++      "filename": "pool/main/g/golang-defaults/golang-src_1.22~2build1_all.deb",
++      "sha256": "92687969720f44e7fbd6ac3469397e0c8eabd4f685c70dfadd3672cf6f166552",
++      "size": 5078,
++      "installedSize": 13,
++      "upgradesBase": null,
++      "neededBy": "golang-go"
++    },
++    {
++      "package": "java-common",
++      "version": "0.75+exp1",
++      "architecture": "all",
++      "filename": "pool/main/j/java-common/java-common_0.75+exp1_all.deb",
++      "sha256": "9029d787c97f9b9e9bb04e7a4fb92bfc12fbd10b5809aab8694a8735b85bc070",
++      "size": 6798,
++      "installedSize": 28,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jre-headless"
++    },
++    {
++      "package": "jq",
++      "version": "1.7.1-3ubuntu0.24.04.4",
++      "architecture": "amd64",
++      "filename": "pool/main/j/jq/jq_1.7.1-3ubuntu0.24.04.4_amd64.deb",
++      "sha256": "afa803034086dfc969acde018c61c1962e01d699be180bb15a1c9bf01348a190",
++      "size": 65786,
++      "installedSize": 113,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "libarchive13t64",
++      "version": "3.7.2-2ubuntu0.10",
++      "architecture": "amd64",
++      "filename": "pool/main/liba/libarchive/libarchive13t64_3.7.2-2ubuntu0.10_amd64.deb",
++      "sha256": "a72ed17980ef67644446b9766052afaaec6b4972d29dd50032ed0263574cad5a",
++      "size": 383524,
++      "installedSize": 905,
++      "upgradesBase": null,
++      "neededBy": "cmake"
++    },
++    {
++      "package": "libasan8",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libasan8_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "85a547d2792e3d3507a27432c8f804fdac021f08cf51a61126eb76a51d553695",
++      "size": 3026532,
++      "installedSize": 10791,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "libatomic1",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "a03c174318368723a3fe1d0425af58f823e87faf8a34570f098c18314317adf3",
++      "size": 10466,
++      "installedSize": 49,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "libbabeltrace1",
++      "version": "1.5.11-3build3",
++      "architecture": "amd64",
++      "filename": "pool/main/b/babeltrace/libbabeltrace1_1.5.11-3build3_amd64.deb",
++      "sha256": "30f0b9fbe68115d7b50d478458e4d830695bce579529b52c7827720da9c0c2df",
++      "size": 163626,
++      "installedSize": 508,
++      "upgradesBase": null,
++      "neededBy": "gdb"
++    },
++    {
++      "package": "libbinutils",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/libbinutils_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "9681352d1e2e9ae04910f27179fcb0a9977dc6aca8100d819edbdfd0c8e51854",
++      "size": 578020,
++      "installedSize": 2350,
++      "upgradesBase": null,
++      "neededBy": "binutils"
++    },
++    {
++      "package": "libbrotli1",
++      "version": "1.1.0-2ubuntu0.1",
++      "architecture": "amd64",
++      "filename": "pool/main/b/brotli/libbrotli1_1.1.0-2ubuntu0.1_amd64.deb",
++      "sha256": "70b188a86d81f30d7510aab30e25d638ed5037dded6691af1533952b71ac61de",
++      "size": 330968,
++      "installedSize": 843,
++      "upgradesBase": null,
++      "neededBy": "libcurl3t64-gnutls"
++    },
++    {
++      "package": "libbsd0",
++      "version": "0.12.1-1build1.1",
++      "architecture": "amd64",
++      "filename": "pool/main/libb/libbsd/libbsd0_0.12.1-1build1.1_amd64.deb",
++      "sha256": "f3857b0863ac5cfd4263e9bf6cfb1d4be88d5321e4070d5bc2b62b0949e6c86f",
++      "size": 41238,
++      "installedSize": 127,
++      "upgradesBase": null,
++      "neededBy": "libedit2"
++    },
++    {
++      "package": "libbz2-dev",
++      "version": "1.0.8-5.1ubuntu0.1",
++      "architecture": "amd64",
++      "filename": "pool/main/b/bzip2/libbz2-dev_1.0.8-5.1ubuntu0.1_amd64.deb",
++      "sha256": "f055bb5cb47117020a76dc40fcdb8164f4fa529df2b7f485faacc0b0f5083614",
++      "size": 33608,
++      "installedSize": 98,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "libc-dev-bin",
++      "version": "2.39-0ubuntu8.14",
++      "architecture": "amd64",
++      "filename": "pool/main/g/glibc/libc-dev-bin_2.39-0ubuntu8.14_amd64.deb",
++      "sha256": "432948a6c0af8e7fb8b08a6b1452fd6a26cfbcd95efdadd9a960e566bddbb749",
++      "size": 20426,
++      "installedSize": 109,
++      "upgradesBase": null,
++      "neededBy": "libc6-dev"
++    },
++    {
++      "package": "libc6",
++      "version": "2.39-0ubuntu8.14",
++      "architecture": "amd64",
++      "filename": "pool/main/g/glibc/libc6_2.39-0ubuntu8.14_amd64.deb",
++      "sha256": "d8a19cfaa7f524f8027ba84763c984c2ca1667cc73f22c8bf9b9f8160e1019b6",
++      "size": 3267734,
++      "installedSize": 13430,
++      "upgradesBase": "2.39-0ubuntu8.8",
++      "neededBy": "libc6-dev"
++    },
++    {
++      "package": "libc6-dev",
++      "version": "2.39-0ubuntu8.14",
++      "architecture": "amd64",
++      "filename": "pool/main/g/glibc/libc6-dev_2.39-0ubuntu8.14_amd64.deb",
++      "sha256": "1ee6a7cef6d2ee9afb84dad70f68723ec749110503d0ea70485beec2d1487d54",
++      "size": 2123856,
++      "installedSize": 13113,
++      "upgradesBase": null,
++      "neededBy": "build-essential"
++    },
++    {
++      "package": "libcc1-0",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libcc1-0_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "b555fca8f30ef905cd855541abccfe8275245c23258e3d06158dcbf3e9c7dce7",
++      "size": 48056,
++      "installedSize": 148,
++      "upgradesBase": null,
++      "neededBy": "gcc-13-x86-64-linux-gnu"
++    },
++    {
++      "package": "libclang-common-18-dev",
++      "version": "1:18.1.3-1ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/universe/l/llvm-toolchain-18/libclang-common-18-dev_18.1.3-1ubuntu1_amd64.deb",
++      "sha256": "d41631bb752815a8196261d1030c096591c59678c8adfbf2e6a740a691b49e80",
++      "size": 735998,
++      "installedSize": 13246,
++      "upgradesBase": null,
++      "neededBy": "clang-18"
++    },
++    {
++      "package": "libclang-cpp18",
++      "version": "1:18.1.3-1ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/l/llvm-toolchain-18/libclang-cpp18_18.1.3-1ubuntu1_amd64.deb",
++      "sha256": "e91eda104813ee0468d145d010a4a4e142401f3f17f9a65596c66d416298d018",
++      "size": 13492572,
++      "installedSize": 63335,
++      "upgradesBase": null,
++      "neededBy": "clang-18"
++    },
++    {
++      "package": "libclang1-18",
++      "version": "1:18.1.3-1ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/l/llvm-toolchain-18/libclang1-18_18.1.3-1ubuntu1_amd64.deb",
++      "sha256": "1ed67106d743ab4f12db2726c5fc11c436c5e1fba613e9f1006bf3fa05cc69bd",
++      "size": 7803214,
++      "installedSize": 33827,
++      "upgradesBase": null,
++      "neededBy": "clang-18"
++    },
++    {
++      "package": "libcrypt-dev",
++      "version": "1:4.4.36-4build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libx/libxcrypt/libcrypt-dev_4.4.36-4build1_amd64.deb",
++      "sha256": "2edff420ef80b4a3f3751e65c33423ef30e563122a58b759e4854ea8d84ba1b1",
++      "size": 111780,
++      "installedSize": 344,
++      "upgradesBase": null,
++      "neededBy": "libc6-dev"
++    },
++    {
++      "package": "libctf-nobfd0",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/libctf-nobfd0_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "d070d870cbcd601f39c1dda72b7ee38721ae03ae24815d1b656d723a176159e9",
++      "size": 98860,
++      "installedSize": 309,
++      "upgradesBase": null,
++      "neededBy": "binutils-x86-64-linux-gnu"
++    },
++    {
++      "package": "libctf0",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/libctf0_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "87efe5c972579f2b8a973a4c42abc4b45a190b044b5ecb941d12be89a08b48ba",
++      "size": 94488,
++      "installedSize": 232,
++      "upgradesBase": null,
++      "neededBy": "binutils-x86-64-linux-gnu"
++    },
++    {
++      "package": "libcurl3t64-gnutls",
++      "version": "8.5.0-2ubuntu10.17",
++      "architecture": "amd64",
++      "filename": "pool/main/c/curl/libcurl3t64-gnutls_8.5.0-2ubuntu10.17_amd64.deb",
++      "sha256": "778570a03489013d989636fd92c8658cffef8e2e5b477b7afdad7576e935c454",
++      "size": 336652,
++      "installedSize": 909,
++      "upgradesBase": null,
++      "neededBy": "git"
++    },
++    {
++      "package": "libcurl4t64",
++      "version": "8.5.0-2ubuntu10.17",
++      "architecture": "amd64",
++      "filename": "pool/main/c/curl/libcurl4t64_8.5.0-2ubuntu10.17_amd64.deb",
++      "sha256": "02325919a8fcfda5f0cd5de7516409530adad2ef7e11cf1b7cf78afd33121c2c",
++      "size": 344790,
++      "installedSize": 928,
++      "upgradesBase": null,
++      "neededBy": "cmake"
++    },
++    {
++      "package": "libdebuginfod-common",
++      "version": "0.190-1.1ubuntu0.2",
+       "architecture": "all",
+-      "filename": "pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.24.04.1_all.deb",
+-      "sha256": "8a0a754aaafed72cc8efb8c1731808133284a84fbfc76a4fcc73fce9e01b4187",
+-      "size": 138884,
+-      "installedSize": 330,
++      "filename": "pool/main/e/elfutils/libdebuginfod-common_0.190-1.1ubuntu0.2_all.deb",
++      "sha256": "76ad09cbbf43b8d99455f61317025292aac814cd04fe1bf492773423ea504454",
++      "size": 14798,
++      "installedSize": 51,
++      "upgradesBase": null,
++      "neededBy": "libdebuginfod1t64"
++    },
++    {
++      "package": "libdebuginfod1t64",
++      "version": "0.190-1.1ubuntu0.2",
++      "architecture": "amd64",
++      "filename": "pool/main/e/elfutils/libdebuginfod1t64_0.190-1.1ubuntu0.2_amd64.deb",
++      "sha256": "8425f730ac53f15b75885a81ad8c9cee75585bcac18c5b5bc955315a87ca3fd4",
++      "size": 17066,
++      "installedSize": 70,
++      "upgradesBase": null,
++      "neededBy": "gdb"
++    },
++    {
++      "package": "libdpkg-perl",
++      "version": "1.22.6ubuntu6.7",
++      "architecture": "all",
++      "filename": "pool/main/d/dpkg/libdpkg-perl_1.22.6ubuntu6.7_all.deb",
++      "sha256": "34077c365ad897186cf9e36b4edd5c46cc33a1130ca071b9783e70581fd4f9eb",
++      "size": 267988,
++      "installedSize": 1612,
++      "upgradesBase": null,
++      "neededBy": "dpkg-dev"
++    },
++    {
++      "package": "libdw1t64",
++      "version": "0.190-1.1ubuntu0.2",
++      "architecture": "amd64",
++      "filename": "pool/main/e/elfutils/libdw1t64_0.190-1.1ubuntu0.2_amd64.deb",
++      "sha256": "c800c13afd056e8338c0cc56f8b74fd48174d75758fb7c1bb97046b4fd9f3cdb",
++      "size": 261432,
++      "installedSize": 766,
++      "upgradesBase": null,
++      "neededBy": "libbabeltrace1"
++    },
++    {
++      "package": "libedit2",
++      "version": "3.1-20230828-1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libe/libedit/libedit2_3.1-20230828-1build1_amd64.deb",
++      "sha256": "3afbc8ddf835049dd4d88275b9d13680e4c4cdd59e191cbd63424152cc08e00e",
++      "size": 97586,
++      "installedSize": 258,
++      "upgradesBase": null,
++      "neededBy": "libllvm18"
++    },
++    {
++      "package": "libelf1t64",
++      "version": "0.190-1.1ubuntu0.2",
++      "architecture": "amd64",
++      "filename": "pool/main/e/elfutils/libelf1t64_0.190-1.1ubuntu0.2_amd64.deb",
++      "sha256": "5c801e4dcaa377b8d122f55551d9a1b846c75f126608ab053636c1472b44a008",
++      "size": 58042,
++      "installedSize": 204,
++      "upgradesBase": null,
++      "neededBy": "libbabeltrace1"
++    },
++    {
++      "package": "liberror-perl",
++      "version": "0.17029-2ubuntu0.1",
++      "architecture": "all",
++      "filename": "pool/main/libe/liberror-perl/liberror-perl_0.17029-2ubuntu0.1_all.deb",
++      "sha256": "2d1992723006e585c6fb96497954055fd24a37953fe0cfdb599d13397afed0e5",
++      "size": 24060,
++      "installedSize": 67,
++      "upgradesBase": null,
++      "neededBy": "git"
++    },
++    {
++      "package": "libexpat1",
++      "version": "2.6.1-2ubuntu0.10",
++      "architecture": "amd64",
++      "filename": "pool/main/e/expat/libexpat1_2.6.1-2ubuntu0.10_amd64.deb",
++      "sha256": "e059cb8b504046e381a472dbe5ae781c940f9cd0f2f958dfd819490b5e6ca942",
++      "size": 103752,
++      "installedSize": 426,
++      "upgradesBase": null,
++      "neededBy": "git"
++    },
++    {
++      "package": "libexpat1-dev",
++      "version": "2.6.1-2ubuntu0.10",
++      "architecture": "amd64",
++      "filename": "pool/main/e/expat/libexpat1-dev_2.6.1-2ubuntu0.10_amd64.deb",
++      "sha256": "18b419520f1da576074621c2e074a789f09b61c58d0392eace52b90d76969f3d",
++      "size": 151822,
++      "installedSize": 883,
++      "upgradesBase": null,
++      "neededBy": "libpython3.12-dev"
++    },
++    {
++      "package": "libffi-dev",
++      "version": "3.4.6-1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libf/libffi/libffi-dev_3.4.6-1build1_amd64.deb",
++      "sha256": "7009959b8a3b77206325026917fb45150ac81bf6139468abc0841d5a29c8619d",
++      "size": 62802,
++      "installedSize": 323,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "libgc1",
++      "version": "1:8.2.6-1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libg/libgc/libgc1_8.2.6-1build1_amd64.deb",
++      "sha256": "67d4d83f1c7f3bc240d44f4d9133e08d0da3e5069e50e6dd15ea998af7bccd06",
++      "size": 90274,
++      "installedSize": 395,
++      "upgradesBase": null,
++      "neededBy": "libobjc4"
++    },
++    {
++      "package": "libgcc-13-dev",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-13/libgcc-13-dev_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "577669ab6c521d0b874575d0a680b716cbc8bbdcd03840551c61fe249a4b7b4c",
++      "size": 2680802,
++      "installedSize": 16082,
++      "upgradesBase": null,
++      "neededBy": "clang-18"
++    },
++    {
++      "package": "libgdbm-compat4t64",
++      "version": "1.23-5.1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gdbm/libgdbm-compat4t64_1.23-5.1build1_amd64.deb",
++      "sha256": "fb8564afd7b7d74d55207070ba50339478e22d29a39ec740dc482f069ac7ee65",
++      "size": 6710,
++      "installedSize": 34,
++      "upgradesBase": null,
++      "neededBy": "libperl5.38t64"
++    },
++    {
++      "package": "libgdbm6t64",
++      "version": "1.23-5.1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gdbm/libgdbm6t64_1.23-5.1build1_amd64.deb",
++      "sha256": "18d6d74a5c038b458d95ba0c0909e0f086cd50bb9a0fee32697902724fc5645e",
++      "size": 34440,
++      "installedSize": 93,
++      "upgradesBase": null,
++      "neededBy": "libperl5.38t64"
++    },
++    {
++      "package": "libgit2-1.7",
++      "version": "1.7.2+ds-1ubuntu3.3",
++      "architecture": "amd64",
++      "filename": "pool/main/libg/libgit2/libgit2-1.7_1.7.2+ds-1ubuntu3.3_amd64.deb",
++      "sha256": "f3efef28fa7d8c0bd0b92cc4ab1a7e504de9f0bf382c2a5596f6cb9f84267da4",
++      "size": 529932,
++      "installedSize": 1237,
++      "upgradesBase": null,
++      "neededBy": "cargo"
++    },
++    {
++      "package": "libglib2.0-0t64",
++      "version": "2.80.0-6ubuntu3.10",
++      "architecture": "amd64",
++      "filename": "pool/main/g/glib2.0/libglib2.0-0t64_2.80.0-6ubuntu3.10_amd64.deb",
++      "sha256": "ff1b650f655b36dfe202fdbae6bb02b363c7257b6dd23e4f95ab61f716190df3",
++      "size": 1547558,
++      "installedSize": 4195,
++      "upgradesBase": null,
++      "neededBy": "libbabeltrace1"
++    },
++    {
++      "package": "libgomp1",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libgomp1_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "cfbb598141bdb90dfb7a76bd15de5c8997d555a77bee979fb3c3081d945c27d4",
++      "size": 147836,
++      "installedSize": 373,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "libgprofng0",
++      "version": "2.42-4ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/b/binutils/libgprofng0_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "c360fc8d206f1c8a056c9198c3eae4911b21adbb2fbb985423c7d67871426cdb",
++      "size": 848700,
++      "installedSize": 3833,
++      "upgradesBase": null,
++      "neededBy": "binutils-x86-64-linux-gnu"
++    },
++    {
++      "package": "libgssapi-krb5-2",
++      "version": "1.20.1-6ubuntu2.13",
++      "architecture": "amd64",
++      "filename": "pool/main/k/krb5/libgssapi-krb5-2_1.20.1-6ubuntu2.13_amd64.deb",
++      "sha256": "5bb38941ee96cc3436a763375dfe68110fe82e22c7224c90c022a1e91d3bd70b",
++      "size": 142822,
++      "installedSize": 428,
++      "upgradesBase": null,
++      "neededBy": "libcurl3t64-gnutls"
++    },
++    {
++      "package": "libhttp-parser2.9",
++      "version": "2.9.4-6build1",
++      "architecture": "amd64",
++      "filename": "pool/main/h/http-parser/libhttp-parser2.9_2.9.4-6build1_amd64.deb",
++      "sha256": "e2e970c931277795609d6163f94cba38cd30945f1035195a00b934bb042e90aa",
++      "size": 22258,
++      "installedSize": 66,
++      "upgradesBase": null,
++      "neededBy": "libgit2-1.7"
++    },
++    {
++      "package": "libhwasan0",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libhwasan0_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "a6acaad5943a576e2b4046bbe9b112d65e23b7cd162608af1be03b4fd56e25ee",
++      "size": 1640758,
++      "installedSize": 4897,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "libicu74",
++      "version": "74.2-1ubuntu3.3",
++      "architecture": "amd64",
++      "filename": "pool/main/i/icu/libicu74_74.2-1ubuntu3.3_amd64.deb",
++      "sha256": "8f7ffb2b03dbad52edd6244b80ea17a08c6ac72852a0755c799cfa0ad29548d0",
++      "size": 10860936,
++      "installedSize": 35920,
++      "upgradesBase": null,
++      "neededBy": "libxml2"
++    },
++    {
++      "package": "libipt2",
++      "version": "2.0.6-1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/i/intel-processor-trace/libipt2_2.0.6-1build1_amd64.deb",
++      "sha256": "c14702719d594c1ca099e2cd9ff0e9bbd0215c9bb6bebb4a0d7651f984600995",
++      "size": 45716,
++      "installedSize": 131,
++      "upgradesBase": null,
++      "neededBy": "gdb"
++    },
++    {
++      "package": "libisl23",
++      "version": "0.26-3build1.1",
++      "architecture": "amd64",
++      "filename": "pool/main/i/isl/libisl23_0.26-3build1.1_amd64.deb",
++      "sha256": "4e040926e50fb961fae9bf95660189d468336a4a17bc321872c434fc8f777e7f",
++      "size": 679812,
++      "installedSize": 2032,
++      "upgradesBase": null,
++      "neededBy": "cpp-13-x86-64-linux-gnu"
++    },
++    {
++      "package": "libitm1",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libitm1_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "694c1f1df28ca9bad91ae032095dba94a16ae7f11d86e2aea3f25a9c064e1e97",
++      "size": 29694,
++      "installedSize": 115,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "libjansson4",
++      "version": "2.14-2build2",
++      "architecture": "amd64",
++      "filename": "pool/main/j/jansson/libjansson4_2.14-2build2_amd64.deb",
++      "sha256": "0cf79113f5d193ce9af2be2ff4b2c3b30dd4e55a0b6c47f7d28f6c849ff3aa60",
++      "size": 32830,
++      "installedSize": 95,
++      "upgradesBase": null,
++      "neededBy": "binutils-x86-64-linux-gnu"
++    },
++    {
++      "package": "libjpeg-turbo8",
++      "version": "2.1.5-2ubuntu2",
++      "architecture": "amd64",
++      "filename": "pool/main/libj/libjpeg-turbo/libjpeg-turbo8_2.1.5-2ubuntu2_amd64.deb",
++      "sha256": "f68b5b23bc8a1688fb787d2aed7e2cdf895a73022f6a5025e183162dac4500b2",
++      "size": 149982,
++      "installedSize": 587,
++      "upgradesBase": null,
++      "neededBy": "libjpeg8"
++    },
++    {
++      "package": "libjpeg8",
++      "version": "8c-2ubuntu11",
++      "architecture": "amd64",
++      "filename": "pool/main/libj/libjpeg8-empty/libjpeg8_8c-2ubuntu11_amd64.deb",
++      "sha256": "4d6ed682972bddf62af158a06d68a0dda497e421423b7ca92fb450b3d9ceaac9",
++      "size": 2148,
++      "installedSize": 9,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jre-headless"
++    },
++    {
++      "package": "libjq1",
++      "version": "1.7.1-3ubuntu0.24.04.4",
++      "architecture": "amd64",
++      "filename": "pool/main/j/jq/libjq1_1.7.1-3ubuntu0.24.04.4_amd64.deb",
++      "sha256": "12ac7f0f3e8bc0a284c4be21d6f7f1e69e06f998e1988119a7c03262ae561be6",
++      "size": 144432,
++      "installedSize": 371,
++      "upgradesBase": null,
++      "neededBy": "jq"
++    },
++    {
++      "package": "libjs-jquery",
++      "version": "3.6.1+dfsg+~3.5.14-1",
++      "architecture": "all",
++      "filename": "pool/main/n/node-jquery/libjs-jquery_3.6.1+dfsg+~3.5.14-1_all.deb",
++      "sha256": "8cd2eccd9c73c78c8dfdc5394861c63645f7e114553f29b4d9f15628625d191d",
++      "size": 327720,
++      "installedSize": 705,
++      "upgradesBase": null,
++      "neededBy": "libjs-sphinxdoc"
++    },
++    {
++      "package": "libjs-sphinxdoc",
++      "version": "7.2.6-6",
++      "architecture": "all",
++      "filename": "pool/main/s/sphinx/libjs-sphinxdoc_7.2.6-6_all.deb",
++      "sha256": "3221a4bbc32830cef39def2e20fce04c0af523463444f0bcf27ded153f7c4055",
++      "size": 149488,
++      "installedSize": 200,
++      "upgradesBase": null,
++      "neededBy": "python3-dev"
++    },
++    {
++      "package": "libjs-underscore",
++      "version": "1.13.4~dfsg+~1.11.4-3",
++      "architecture": "all",
++      "filename": "pool/main/u/underscore/libjs-underscore_1.13.4~dfsg+~1.11.4-3_all.deb",
++      "sha256": "d5257b7b4aacb4ebfbe6deda3d672090b85674db457377084e47f12dcc63992b",
++      "size": 117876,
++      "installedSize": 349,
++      "upgradesBase": null,
++      "neededBy": "libjs-sphinxdoc"
++    },
++    {
++      "package": "libjsoncpp25",
++      "version": "1.9.5-6build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libj/libjsoncpp/libjsoncpp25_1.9.5-6build1_amd64.deb",
++      "sha256": "8efea5b75952f3ad1c40e6b5b31de687c297ea29f87f8b63efebb55e13467211",
++      "size": 82754,
++      "installedSize": 237,
++      "upgradesBase": null,
++      "neededBy": "cmake"
++    },
++    {
++      "package": "libk5crypto3",
++      "version": "1.20.1-6ubuntu2.13",
++      "architecture": "amd64",
++      "filename": "pool/main/k/krb5/libk5crypto3_1.20.1-6ubuntu2.13_amd64.deb",
++      "sha256": "2abb8d4aefdb50dae8a0015ee982622e175532ccb02ea25ac8b966b6aadb0f4e",
++      "size": 81952,
++      "installedSize": 260,
++      "upgradesBase": null,
++      "neededBy": "libgssapi-krb5-2"
++    },
++    {
++      "package": "libkeyutils1",
++      "version": "1.6.3-3build1",
++      "architecture": "amd64",
++      "filename": "pool/main/k/keyutils/libkeyutils1_1.6.3-3build1_amd64.deb",
++      "sha256": "0679f198b0128179e46cdf956fb2022c23c758664c00bc8efa0382d509683a8a",
++      "size": 9490,
++      "installedSize": 41,
++      "upgradesBase": null,
++      "neededBy": "libkrb5-3"
++    },
++    {
++      "package": "libkrb5-3",
++      "version": "1.20.1-6ubuntu2.13",
++      "architecture": "amd64",
++      "filename": "pool/main/k/krb5/libkrb5-3_1.20.1-6ubuntu2.13_amd64.deb",
++      "sha256": "cea3315c6ad2ccc23082884a023cf6163a37ff6181521754238d6af14d18ff38",
++      "size": 347710,
++      "installedSize": 1017,
++      "upgradesBase": null,
++      "neededBy": "libgssapi-krb5-2"
++    },
++    {
++      "package": "libkrb5support0",
++      "version": "1.20.1-6ubuntu2.13",
++      "architecture": "amd64",
++      "filename": "pool/main/k/krb5/libkrb5support0_1.20.1-6ubuntu2.13_amd64.deb",
++      "sha256": "1e5bf53c5190b1074fe447d8fa2a8f2fffb2e0b625d55faf8ea76e2fa99f005a",
++      "size": 36426,
++      "installedSize": 135,
++      "upgradesBase": null,
++      "neededBy": "libgssapi-krb5-2"
++    },
++    {
++      "package": "liblcms2-2",
++      "version": "2.14-2ubuntu0.1",
++      "architecture": "amd64",
++      "filename": "pool/main/l/lcms2/liblcms2-2_2.14-2ubuntu0.1_amd64.deb",
++      "sha256": "f48368ce55ac35c4723a158c74f2c48f4398570d6f3207874e3a14e1cdada71d",
++      "size": 160898,
++      "installedSize": 420,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jre-headless"
++    },
++    {
++      "package": "libldap2",
++      "version": "2.6.10+dfsg-0ubuntu0.24.04.1",
++      "architecture": "amd64",
++      "filename": "pool/main/o/openldap/libldap2_2.6.10+dfsg-0ubuntu0.24.04.1_amd64.deb",
++      "sha256": "7f3f8e565401256f21d5aa562c9f92dbb63537b73aaea6283e4db5264f1598f4",
++      "size": 197620,
++      "installedSize": 541,
++      "upgradesBase": null,
++      "neededBy": "libcurl3t64-gnutls"
++    },
++    {
++      "package": "libllvm17t64",
++      "version": "1:17.0.6-9ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/l/llvm-toolchain-17/libllvm17t64_17.0.6-9ubuntu1_amd64.deb",
++      "sha256": "1863b5459ca4a6691f5e039e76157f074ee08b48176267642ee4dfea065f5db4",
++      "size": 26162724,
++      "installedSize": 120829,
++      "upgradesBase": null,
++      "neededBy": "libstd-rust-1.75"
++    },
++    {
++      "package": "libllvm18",
++      "version": "1:18.1.3-1ubuntu1",
++      "architecture": "amd64",
++      "filename": "pool/main/l/llvm-toolchain-18/libllvm18_18.1.3-1ubuntu1_amd64.deb",
++      "sha256": "af6197096ce3b89aab86de59f01c1b5feb008b2ae1514a03906c0664edb8b0b1",
++      "size": 27518500,
++      "installedSize": 120389,
++      "upgradesBase": null,
++      "neededBy": "clang-18"
++    },
++    {
++      "package": "liblsan0",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/liblsan0_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "f06e2b332ff09c8df0daa6a5daba0011ebec0b6184c05c643f049a273236683e",
++      "size": 1321702,
++      "installedSize": 3828,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "liblzma-dev",
++      "version": "5.6.1+really5.4.5-1ubuntu0.4",
++      "architecture": "amd64",
++      "filename": "pool/main/x/xz-utils/liblzma-dev_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb",
++      "sha256": "a6af1ee2bd2d5c532465734f474d03d8e08977c881f10898eda0c88b70ff2e5d",
++      "size": 176184,
++      "installedSize": 783,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "liblzma5",
++      "version": "5.6.1+really5.4.5-1ubuntu0.4",
++      "architecture": "amd64",
++      "filename": "pool/main/x/xz-utils/liblzma5_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb",
++      "sha256": "5bcf5da2339331e21d3f42a831e82c61c54c6b2f29804010e8d59abd0ae52167",
++      "size": 127704,
++      "installedSize": 379,
++      "upgradesBase": "5.6.1+really5.4.5-1ubuntu0.3",
++      "neededBy": "liblzma-dev"
++    },
++    {
++      "package": "libmpc3",
++      "version": "1.3.1-1build1.1",
++      "architecture": "amd64",
++      "filename": "pool/main/m/mpclib3/libmpc3_1.3.1-1build1.1_amd64.deb",
++      "sha256": "cebe6098bb3d66fdacac9dc6fe406a651216d9c00f27c3f9c159d15d96cdf864",
++      "size": 54636,
++      "installedSize": 149,
++      "upgradesBase": null,
++      "neededBy": "cpp-13-x86-64-linux-gnu"
++    },
++    {
++      "package": "libmpfr6",
++      "version": "4.2.1-1build1.1",
++      "architecture": "amd64",
++      "filename": "pool/main/m/mpfr4/libmpfr6_4.2.1-1build1.1_amd64.deb",
++      "sha256": "aebc1c8b69a1f98bb43dfc268daecd181116dbf40b13ee4e822eb4bdd52b493a",
++      "size": 353020,
++      "installedSize": 1186,
++      "upgradesBase": null,
++      "neededBy": "gdb"
++    },
++    {
++      "package": "libncurses-dev",
++      "version": "6.4+20240113-1ubuntu2.2",
++      "architecture": "amd64",
++      "filename": "pool/main/n/ncurses/libncurses-dev_6.4+20240113-1ubuntu2.2_amd64.deb",
++      "sha256": "2c32ce182e90e6636ddb037ba2810cace9e1f076b13fac89034277d8ba943c38",
++      "size": 384098,
++      "installedSize": 2360,
++      "upgradesBase": null,
++      "neededBy": "libreadline-dev"
++    },
++    {
++      "package": "libncurses6",
++      "version": "6.4+20240113-1ubuntu2.2",
++      "architecture": "amd64",
++      "filename": "pool/main/n/ncurses/libncurses6_6.4+20240113-1ubuntu2.2_amd64.deb",
++      "sha256": "59e8527dfd14473393960bfb7c69566f1ad9d576423421dcb8b8dcdbb3e7fca1",
++      "size": 111902,
++      "installedSize": 336,
++      "upgradesBase": null,
++      "neededBy": "libncurses-dev"
++    },
++    {
++      "package": "libnghttp2-14",
++      "version": "1.59.0-1ubuntu0.5",
++      "architecture": "amd64",
++      "filename": "pool/main/n/nghttp2/libnghttp2-14_1.59.0-1ubuntu0.5_amd64.deb",
++      "sha256": "6df9ad33bf0962b5a1c290cf463920e5f1ca99a127e0084611faf8ddfa31d3c9",
++      "size": 74682,
++      "installedSize": 201,
++      "upgradesBase": null,
++      "neededBy": "libcurl3t64-gnutls"
++    },
++    {
++      "package": "libnspr4",
++      "version": "2:4.35-1.1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/n/nspr/libnspr4_4.35-1.1build1_amd64.deb",
++      "sha256": "e579e72d091f6c7a13f5a756c31065b15aae5b81840d61b069355aa2283c07b4",
++      "size": 117398,
++      "installedSize": 309,
++      "upgradesBase": null,
++      "neededBy": "libnss3"
++    },
++    {
++      "package": "libnss3",
++      "version": "2:3.98-1ubuntu0.3",
++      "architecture": "amd64",
++      "filename": "pool/main/n/nss/libnss3_3.98-1ubuntu0.3_amd64.deb",
++      "sha256": "e11fdf8c09a068d0f0c3fd90ed971253dfed7227cc20d3d487fd615d4771f1bb",
++      "size": 1444912,
++      "installedSize": 3959,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jre-headless"
++    },
++    {
++      "package": "libobjc-13-dev",
++      "version": "13.3.0-6ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/universe/g/gcc-13/libobjc-13-dev_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "43723dbce25aa092c9fc743d6ad9170719178846359f50436693e30e124828ee",
++      "size": 193714,
++      "installedSize": 1435,
++      "upgradesBase": null,
++      "neededBy": "clang-18"
++    },
++    {
++      "package": "libobjc4",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/universe/g/gcc-14/libobjc4_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "18ddc54eb321c298eb59c794007dd242026eaa48b1331302b359f3bfcb29d3e9",
++      "size": 47046,
++      "installedSize": 210,
++      "upgradesBase": null,
++      "neededBy": "libobjc-13-dev"
++    },
++    {
++      "package": "libonig5",
++      "version": "6.9.9-1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libo/libonig/libonig5_6.9.9-1build1_amd64.deb",
++      "sha256": "605f42287d2bcb6c84f5a02377c7cd777090c5e857259a4030a571989f19dde2",
++      "size": 172336,
++      "installedSize": 629,
++      "upgradesBase": null,
++      "neededBy": "libjq1"
++    },
++    {
++      "package": "libpcsclite1",
++      "version": "2.0.3-1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/pcsc-lite/libpcsclite1_2.0.3-1build1_amd64.deb",
++      "sha256": "703bacc9204a7ecc24486ac8c96d15d0b9e2c91c385388e132ad4fd8f56f035a",
++      "size": 21432,
++      "installedSize": 61,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jre-headless"
++    },
++    {
++      "package": "libperl5.38t64",
++      "version": "5.38.2-3.2ubuntu0.9",
++      "architecture": "amd64",
++      "filename": "pool/main/p/perl/libperl5.38t64_5.38.2-3.2ubuntu0.9_amd64.deb",
++      "sha256": "623cf9f96b1d1fe97462933f8cf5b09cf3a96f2f96615408fb96f047c4c497c3",
++      "size": 4868890,
++      "installedSize": 29342,
++      "upgradesBase": null,
++      "neededBy": "perl"
++    },
++    {
++      "package": "libpkgconf3",
++      "version": "1.8.1-2build1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/pkgconf/libpkgconf3_1.8.1-2build1_amd64.deb",
++      "sha256": "fc3a57e8f931ec06cb7c51acc56878f1fec247ff02a7adcab26905c2faeb2792",
++      "size": 30652,
++      "installedSize": 101,
++      "upgradesBase": null,
++      "neededBy": "pkgconf-bin"
++    },
++    {
++      "package": "libpsl5t64",
++      "version": "0.21.2-1.1build1",
++      "architecture": "amd64",
++      "filename": "pool/main/libp/libpsl/libpsl5t64_0.21.2-1.1build1_amd64.deb",
++      "sha256": "a6c85d1303ae90b6a3209d73c4f047f82c27cdc963c48adfd95dd7abca64f039",
++      "size": 57072,
++      "installedSize": 99,
++      "upgradesBase": null,
++      "neededBy": "libcurl3t64-gnutls"
++    },
++    {
++      "package": "libpython3-dev",
++      "version": "3.12.3-0ubuntu2.1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3-defaults/libpython3-dev_3.12.3-0ubuntu2.1_amd64.deb",
++      "sha256": "604cb603935cd24825b027e6e5475153f441fc974789cccce5f3fd7a5e0893fe",
++      "size": 10350,
++      "installedSize": 37,
++      "upgradesBase": null,
++      "neededBy": "python3-dev"
++    },
++    {
++      "package": "libpython3-stdlib",
++      "version": "3.12.3-0ubuntu2.1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3-defaults/libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb",
++      "sha256": "57ebb378c59d2f9ef479bee0abc933c560878cc10e2c3af8e05d6fdb2ed63da4",
++      "size": 10080,
++      "installedSize": 27,
++      "upgradesBase": null,
++      "neededBy": "python3"
++    },
++    {
++      "package": "libpython3.12-dev",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/libpython3.12-dev_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "a62aa289e3fdf2654fab72b10573cd05ba0a6a5bded9abdb9442fe87bddeb26f",
++      "size": 5677068,
++      "installedSize": 29028,
++      "upgradesBase": null,
++      "neededBy": "libpython3-dev"
++    },
++    {
++      "package": "libpython3.12-minimal",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/libpython3.12-minimal_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "f2dbc60ff8cbc3a6b956c0b2f5c43cc5138294e3859ad435dd926bb2064b0a2f",
++      "size": 845298,
++      "installedSize": 5207,
++      "upgradesBase": null,
++      "neededBy": "libpython3.12-stdlib"
++    },
++    {
++      "package": "libpython3.12-stdlib",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/libpython3.12-stdlib_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "0c5aba8692e8c0367f0a9fa3ac47715771f078e6c82e4da1e8813fa4968958f4",
++      "size": 2072858,
++      "installedSize": 9037,
++      "upgradesBase": null,
++      "neededBy": "libpython3.12t64"
++    },
++    {
++      "package": "libpython3.12t64",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/libpython3.12t64_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "263cf5743856004df02a9e1ee8ccd3f71678cb686e819017c3d0058b60bbebd8",
++      "size": 2339136,
++      "installedSize": 8932,
++      "upgradesBase": null,
++      "neededBy": "gdb"
++    },
++    {
++      "package": "libquadmath0",
++      "version": "14.2.0-4ubuntu2~24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/g/gcc-14/libquadmath0_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "ef8be0428c8a6c95fd09c9db486d492b4ac6aced95d39f4614aa1dc00aee8814",
++      "size": 153348,
++      "installedSize": 300,
++      "upgradesBase": null,
++      "neededBy": "libgcc-13-dev"
++    },
++    {
++      "package": "libreadline-dev",
++      "version": "8.2-4build1",
++      "architecture": "amd64",
++      "filename": "pool/main/r/readline/libreadline-dev_8.2-4build1_amd64.deb",
++      "sha256": "7298fb8ba3b779cead0c908c8c7a572ff6e271239527d2de5e0f59786f136613",
++      "size": 167336,
++      "installedSize": 795,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "libreadline8t64",
++      "version": "8.2-4build1",
++      "architecture": "amd64",
++      "filename": "pool/main/r/readline/libreadline8t64_8.2-4build1_amd64.deb",
++      "sha256": "563977a16df03b611f5239cc1e9a0426e86479fcc616b5c9e200ea32063119e5",
++      "size": 152856,
++      "installedSize": 467,
++      "upgradesBase": null,
++      "neededBy": "gdb"
++    },
++    {
++      "package": "librhash0",
++      "version": "1.4.3-3build1",
++      "architecture": "amd64",
++      "filename": "pool/main/r/rhash/librhash0_1.4.3-3build1_amd64.deb",
++      "sha256": "e9ee69963ff1a56378b9c5ffdd21ea0feaec9647c522349b7612b25103490528",
++      "size": 128748,
++      "installedSize": 230,
++      "upgradesBase": null,
++      "neededBy": "cmake"
++    },
++    {
++      "package": "librtmp1",
++      "version": "2.4+20151223.gitfa8646d.1-2build7",
++      "architecture": "amd64",
++      "filename": "pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-2build7_amd64.deb",
++      "sha256": "967a39dbc14236d1580ede01d80fd78444668572e716734e1ac66c175052594e",
++      "size": 56342,
++      "installedSize": 137,
++      "upgradesBase": null,
++      "neededBy": "libcurl3t64-gnutls"
++    },
++    {
++      "package": "libsasl2-2",
++      "version": "2.1.28+dfsg1-5ubuntu3.2",
++      "architecture": "amd64",
++      "filename": "pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg1-5ubuntu3.2_amd64.deb",
++      "sha256": "6e9e95a9ff7b71109f059d0521663b6057e588409d76953e964276a82e06c8cb",
++      "size": 53198,
++      "installedSize": 148,
++      "upgradesBase": null,
++      "neededBy": "libldap2"
++    },
++    {
++      "package": "libsasl2-modules-db",
++      "version": "2.1.28+dfsg1-5ubuntu3.2",
++      "architecture": "amd64",
++      "filename": "pool/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg1-5ubuntu3.2_amd64.deb",
++      "sha256": "1c45409d23646a2526f88ac894e415ea8a111e967a0f4904632b66262b3bb536",
++      "size": 20518,
++      "installedSize": 75,
+       "upgradesBase": null,
+-      "neededBy": "requested"
++      "neededBy": "libsasl2-2"
+     },
+     {
+-      "package": "git",
+-      "version": "1:2.43.0-1ubuntu7.4",
++      "package": "libsframe1",
++      "version": "2.42-4ubuntu2.12",
+       "architecture": "amd64",
+-      "filename": "pool/main/g/git/git_2.43.0-1ubuntu7.4_amd64.deb",
+-      "sha256": "c79b7948ef9860c97ec74293a90178676e63368a0711c95c28a55af4edf1adab",
+-      "size": 3680654,
+-      "installedSize": 21696,
++      "filename": "pool/main/b/binutils/libsframe1_2.42-4ubuntu2.12_amd64.deb",
++      "sha256": "78361191154e26b78f83ebe2ca6c9eff1edd12ff1ce1a5ed048b6c6187d83c81",
++      "size": 16634,
++      "installedSize": 129,
+       "upgradesBase": null,
+-      "neededBy": "requested"
++      "neededBy": "libbinutils"
+     },
+     {
+-      "package": "git-man",
+-      "version": "1:2.43.0-1ubuntu7.4",
++      "package": "libsource-highlight-common",
++      "version": "3.1.9-4.3build1",
+       "architecture": "all",
+-      "filename": "pool/main/g/git/git-man_2.43.0-1ubuntu7.4_all.deb",
+-      "sha256": "77f57651734edc24b5a9e7863bc261bf302060ac3c12bbb08a459966ea4d30a6",
+-      "size": 1100786,
+-      "installedSize": 2163,
++      "filename": "pool/main/s/source-highlight/libsource-highlight-common_3.1.9-4.3build1_all.deb",
++      "sha256": "3f331e390caadcff33f42f56acad1a8c7e8a1f282eb31316f489c38f6c2460a5",
++      "size": 64154,
++      "installedSize": 305,
+       "upgradesBase": null,
+-      "neededBy": "git"
++      "neededBy": "libsource-highlight4t64"
+     },
+     {
+-      "package": "libbrotli1",
+-      "version": "1.1.0-2build2",
++      "package": "libsource-highlight4t64",
++      "version": "3.1.9-4.3build1",
+       "architecture": "amd64",
+-      "filename": "pool/main/b/brotli/libbrotli1_1.1.0-2build2_amd64.deb",
+-      "sha256": "74492419b8fda803774b8c9acef6afc5d2f9ff31782635aae212906adae7b277",
+-      "size": 330730,
+-      "installedSize": 843,
++      "filename": "pool/main/s/source-highlight/libsource-highlight4t64_3.1.9-4.3build1_amd64.deb",
++      "sha256": "e0ef35d9b76669f22c2ad4ab3b9141ac46d3662823c5bbea248c21db53879470",
++      "size": 257514,
++      "installedSize": 745,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "gdb"
+     },
+     {
+-      "package": "libcurl3t64-gnutls",
+-      "version": "8.5.0-2ubuntu10.16",
++      "package": "libsqlite3-0",
++      "version": "3.45.1-1ubuntu2.12",
+       "architecture": "amd64",
+-      "filename": "pool/main/c/curl/libcurl3t64-gnutls_8.5.0-2ubuntu10.16_amd64.deb",
+-      "sha256": "f3993897876cd03ea10941c9b364965ff95d0226459f31f6c5f5b93562c80798",
+-      "size": 336534,
+-      "installedSize": 909,
++      "filename": "pool/main/s/sqlite3/libsqlite3-0_3.45.1-1ubuntu2.12_amd64.deb",
++      "sha256": "37f8c86a04ede6f07344b78c1d8f49c5af06ceafd74f92f35e9db9275bef9ea4",
++      "size": 703124,
++      "installedSize": 1733,
+       "upgradesBase": null,
+-      "neededBy": "git"
++      "neededBy": "libsqlite3-dev"
+     },
+     {
+-      "package": "liberror-perl",
+-      "version": "0.17029-2",
+-      "architecture": "all",
+-      "filename": "pool/main/libe/liberror-perl/liberror-perl_0.17029-2_all.deb",
+-      "sha256": "1907af6bf33dd8684447c09f216c675d2b8559fadd8ddace29fbf83c6fb2a636",
+-      "size": 25632,
+-      "installedSize": 69,
++      "package": "libsqlite3-dev",
++      "version": "3.45.1-1ubuntu2.12",
++      "architecture": "amd64",
++      "filename": "pool/main/s/sqlite3/libsqlite3-dev_3.45.1-1ubuntu2.12_amd64.deb",
++      "sha256": "64062a6050a3f00902d6e4289f81ccc602343c71757a4ee5a60f438f8e3e292d",
++      "size": 911726,
++      "installedSize": 3326,
+       "upgradesBase": null,
+-      "neededBy": "git"
++      "neededBy": "requested"
+     },
+     {
+-      "package": "libexpat1",
+-      "version": "2.6.1-2ubuntu0.6",
++      "package": "libssh-4",
++      "version": "0.10.6-2ubuntu0.6",
+       "architecture": "amd64",
+-      "filename": "pool/main/e/expat/libexpat1_2.6.1-2ubuntu0.6_amd64.deb",
+-      "sha256": "494b8e672f722130c6bca6a7bc4cc31a43ca891a31d60d868bfdd699a3c20b13",
+-      "size": 98940,
+-      "installedSize": 416,
++      "filename": "pool/main/libs/libssh/libssh-4_0.10.6-2ubuntu0.6_amd64.deb",
++      "sha256": "f9b019abe7ccae2d618108305f2f14eec8e52377623cbee1bcb11494a93156e2",
++      "size": 191214,
++      "installedSize": 502,
+       "upgradesBase": null,
+-      "neededBy": "git"
++      "neededBy": "libcurl3t64-gnutls"
+     },
+     {
+-      "package": "libgdbm-compat4t64",
+-      "version": "1.23-5.1build1",
++      "package": "libssh2-1t64",
++      "version": "1.11.0-4.1ubuntu0.24.04.4",
+       "architecture": "amd64",
+-      "filename": "pool/main/g/gdbm/libgdbm-compat4t64_1.23-5.1build1_amd64.deb",
+-      "sha256": "fb8564afd7b7d74d55207070ba50339478e22d29a39ec740dc482f069ac7ee65",
+-      "size": 6710,
+-      "installedSize": 34,
++      "filename": "pool/main/libs/libssh2/libssh2-1t64_1.11.0-4.1ubuntu0.24.04.4_amd64.deb",
++      "sha256": "c3008467513498b6db729b142ea01d766379797e67f9b9348c131d132678253c",
++      "size": 121264,
++      "installedSize": 420,
+       "upgradesBase": null,
+-      "neededBy": "libperl5.38t64"
++      "neededBy": "cargo"
+     },
+     {
+-      "package": "libgdbm6t64",
+-      "version": "1.23-5.1build1",
++      "package": "libssl-dev",
++      "version": "3.0.13-0ubuntu3.18",
+       "architecture": "amd64",
+-      "filename": "pool/main/g/gdbm/libgdbm6t64_1.23-5.1build1_amd64.deb",
+-      "sha256": "18d6d74a5c038b458d95ba0c0909e0f086cd50bb9a0fee32697902724fc5645e",
+-      "size": 34440,
+-      "installedSize": 93,
++      "filename": "pool/main/o/openssl/libssl-dev_3.0.13-0ubuntu3.18_amd64.deb",
++      "sha256": "a45c99ce55d665a421ad64762bd9d764c6036e0c88fe8355108522497989e74e",
++      "size": 2409628,
++      "installedSize": 13010,
+       "upgradesBase": null,
+-      "neededBy": "libperl5.38t64"
++      "neededBy": "requested"
+     },
+     {
+-      "package": "libgssapi-krb5-2",
+-      "version": "1.20.1-6ubuntu2.10",
++      "package": "libssl3t64",
++      "version": "3.0.13-0ubuntu3.18",
+       "architecture": "amd64",
+-      "filename": "pool/main/k/krb5/libgssapi-krb5-2_1.20.1-6ubuntu2.10_amd64.deb",
+-      "sha256": "0d4a0187bcdbbe3e6a10bfa574100087d12052d0d0ef28614fd6210021c587b2",
+-      "size": 142830,
+-      "installedSize": 426,
++      "filename": "pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.18_amd64.deb",
++      "sha256": "c2c941886904b537c1ce781eb0f6a4ff212c57daa699a1c721863693422049b9",
++      "size": 1944668,
++      "installedSize": 6615,
++      "upgradesBase": "3.0.13-0ubuntu3.15",
++      "neededBy": "libssl-dev"
++    },
++    {
++      "package": "libstd-rust-1.75",
++      "version": "1.75.0+dfsg0ubuntu1-0ubuntu7.4",
++      "architecture": "amd64",
++      "filename": "pool/main/r/rustc/libstd-rust-1.75_1.75.0+dfsg0ubuntu1-0ubuntu7.4_amd64.deb",
++      "sha256": "9a617c40f75ee3a8785ec85f7d96a9666c4857a4f387c58333f607c535adc3f2",
++      "size": 20154794,
++      "installedSize": 78285,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "libstd-rust-dev"
+     },
+     {
+-      "package": "libk5crypto3",
+-      "version": "1.20.1-6ubuntu2.10",
++      "package": "libstd-rust-dev",
++      "version": "1.75.0+dfsg0ubuntu1-0ubuntu7.4",
+       "architecture": "amd64",
+-      "filename": "pool/main/k/krb5/libk5crypto3_1.20.1-6ubuntu2.10_amd64.deb",
+-      "sha256": "273f7cc95a68d927d7f71c3e78b7717a16a8d86e646a206bae7bf797150ae9db",
+-      "size": 81944,
+-      "installedSize": 258,
++      "filename": "pool/main/r/rustc/libstd-rust-dev_1.75.0+dfsg0ubuntu1-0ubuntu7.4_amd64.deb",
++      "sha256": "b4311b522ad4bbf6a31d0a435fc353ced2083f001f81f7d36aa61d699c4f568f",
++      "size": 40800938,
++      "installedSize": 177671,
+       "upgradesBase": null,
+-      "neededBy": "libgssapi-krb5-2"
++      "neededBy": "rustc"
+     },
+     {
+-      "package": "libkeyutils1",
+-      "version": "1.6.3-3build1",
++      "package": "libstdc++-13-dev",
++      "version": "13.3.0-6ubuntu2~24.04.2",
+       "architecture": "amd64",
+-      "filename": "pool/main/k/keyutils/libkeyutils1_1.6.3-3build1_amd64.deb",
+-      "sha256": "0679f198b0128179e46cdf956fb2022c23c758664c00bc8efa0382d509683a8a",
+-      "size": 9490,
+-      "installedSize": 41,
++      "filename": "pool/main/g/gcc-13/libstdc++-13-dev_13.3.0-6ubuntu2~24.04.2_amd64.deb",
++      "sha256": "5e1ad07b7381a525c63f02bf0132ca4d57d496f1500812dbf0ef2d16ba584f59",
++      "size": 2419818,
++      "installedSize": 21662,
+       "upgradesBase": null,
+-      "neededBy": "libkrb5-3"
++      "neededBy": "clang-18"
+     },
+     {
+-      "package": "libkrb5-3",
+-      "version": "1.20.1-6ubuntu2.10",
++      "package": "libtsan2",
++      "version": "14.2.0-4ubuntu2~24.04.2",
+       "architecture": "amd64",
+-      "filename": "pool/main/k/krb5/libkrb5-3_1.20.1-6ubuntu2.10_amd64.deb",
+-      "sha256": "60b48c5a3233f1d8caba30d6573edc8e131911ab6d63adcd664f7cbe62708362",
+-      "size": 347568,
+-      "installedSize": 1015,
++      "filename": "pool/main/g/gcc-14/libtsan2_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "ff93cd529ba72f2ec382dba0c8a5cb9afeba9f2406c74ff65773f740d274a168",
++      "size": 2771854,
++      "installedSize": 8902,
+       "upgradesBase": null,
+-      "neededBy": "libgssapi-krb5-2"
++      "neededBy": "libgcc-13-dev"
+     },
+     {
+-      "package": "libkrb5support0",
+-      "version": "1.20.1-6ubuntu2.10",
++      "package": "libubsan1",
++      "version": "14.2.0-4ubuntu2~24.04.2",
+       "architecture": "amd64",
+-      "filename": "pool/main/k/krb5/libkrb5support0_1.20.1-6ubuntu2.10_amd64.deb",
+-      "sha256": "9224ede3246a82a845ea97652ecfae57f88e8d8f520d8a186f9157167574fb34",
+-      "size": 34942,
+-      "installedSize": 133,
++      "filename": "pool/main/g/gcc-14/libubsan1_14.2.0-4ubuntu2~24.04.2_amd64.deb",
++      "sha256": "856177a609220daf3ceae87bd31df6945fcc2d930ec4328d2ae00d2bd6a1196e",
++      "size": 1183856,
++      "installedSize": 3364,
+       "upgradesBase": null,
+-      "neededBy": "libgssapi-krb5-2"
++      "neededBy": "libgcc-13-dev"
+     },
+     {
+-      "package": "libldap2",
+-      "version": "2.6.10+dfsg-0ubuntu0.24.04.1",
++      "package": "libunwind8",
++      "version": "1.6.2-3build1.1",
+       "architecture": "amd64",
+-      "filename": "pool/main/o/openldap/libldap2_2.6.10+dfsg-0ubuntu0.24.04.1_amd64.deb",
+-      "sha256": "7f3f8e565401256f21d5aa562c9f92dbb63537b73aaea6283e4db5264f1598f4",
+-      "size": 197620,
+-      "installedSize": 541,
++      "filename": "pool/main/libu/libunwind/libunwind8_1.6.2-3build1.1_amd64.deb",
++      "sha256": "825cb8724bb6b3389587e30c03ab3381f56a2422cafe3b1945f37e055c65e942",
++      "size": 55254,
++      "installedSize": 187,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "strace"
+     },
+     {
+-      "package": "libnghttp2-14",
+-      "version": "1.59.0-1ubuntu0.4",
++      "package": "libuv1t64",
++      "version": "1.48.0-1.1build1",
+       "architecture": "amd64",
+-      "filename": "pool/main/n/nghttp2/libnghttp2-14_1.59.0-1ubuntu0.4_amd64.deb",
+-      "sha256": "73adcbb9df32cd7c9d46b1c7598bbbbcf249be705d62d966694cfc9976a15dfe",
+-      "size": 74590,
+-      "installedSize": 200,
++      "filename": "pool/main/libu/libuv1/libuv1t64_1.48.0-1.1build1_amd64.deb",
++      "sha256": "72a1856b30af1e533494ab90742a2446f4491b15ddebcade6661a6e8d61b4359",
++      "size": 97288,
++      "installedSize": 264,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "cmake"
+     },
+     {
+-      "package": "libperl5.38t64",
+-      "version": "5.38.2-3.2ubuntu0.6",
++      "package": "libxml2",
++      "version": "2.9.14+dfsg-1.3ubuntu3.10",
+       "architecture": "amd64",
+-      "filename": "pool/main/p/perl/libperl5.38t64_5.38.2-3.2ubuntu0.6_amd64.deb",
+-      "sha256": "e9e5ac9a657e0cacf5f0de977c1573c696ee74515d5136c4e9a0ce9467d32ae7",
+-      "size": 4863614,
+-      "installedSize": 29341,
++      "filename": "pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb",
++      "sha256": "c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1",
++      "size": 763592,
++      "installedSize": 2080,
+       "upgradesBase": null,
+-      "neededBy": "perl"
++      "neededBy": "libarchive13t64"
+     },
+     {
+-      "package": "libpsl5t64",
+-      "version": "0.21.2-1.1build1",
++      "package": "linux-libc-dev",
++      "version": "6.8.0-163.163",
+       "architecture": "amd64",
+-      "filename": "pool/main/libp/libpsl/libpsl5t64_0.21.2-1.1build1_amd64.deb",
+-      "sha256": "a6c85d1303ae90b6a3209d73c4f047f82c27cdc963c48adfd95dd7abca64f039",
+-      "size": 57072,
+-      "installedSize": 99,
++      "filename": "pool/main/l/linux/linux-libc-dev_6.8.0-163.163_amd64.deb",
++      "sha256": "6d0ad16587ae547de7a777b27e41ad0f90e981c36e6cf9b5b99da8714d032834",
++      "size": 1716558,
++      "installedSize": 7900,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "libc6-dev"
+     },
+     {
+-      "package": "librtmp1",
+-      "version": "2.4+20151223.gitfa8646d.1-2build7",
++      "package": "llvm-18-linker-tools",
++      "version": "1:18.1.3-1ubuntu1",
+       "architecture": "amd64",
+-      "filename": "pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-2build7_amd64.deb",
+-      "sha256": "967a39dbc14236d1580ede01d80fd78444668572e716734e1ac66c175052594e",
+-      "size": 56342,
+-      "installedSize": 137,
++      "filename": "pool/universe/l/llvm-toolchain-18/llvm-18-linker-tools_18.1.3-1ubuntu1_amd64.deb",
++      "sha256": "50f0bcfa784e42f8bf0eac31aeb6a20798fb6174cc31efe021f12ae71af91b23",
++      "size": 1313500,
++      "installedSize": 4104,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "clang-18"
+     },
+     {
+-      "package": "libsasl2-2",
+-      "version": "2.1.28+dfsg1-5ubuntu3.1",
++      "package": "lto-disabled-list",
++      "version": "47",
++      "architecture": "all",
++      "filename": "pool/main/l/lto-disabled-list/lto-disabled-list_47_all.deb",
++      "sha256": "cac0f63c88188f376bb4df10a2af2b49a607bbef97a57db50ed58f678c21eee9",
++      "size": 12400,
++      "installedSize": 41,
++      "upgradesBase": null,
++      "neededBy": "dpkg-dev"
++    },
++    {
++      "package": "make",
++      "version": "4.3-4.1build2",
+       "architecture": "amd64",
+-      "filename": "pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg1-5ubuntu3.1_amd64.deb",
+-      "sha256": "eda097f98dcb3a08b9ce157d6191d140e4885c1cba47b683c94b8ca45e88f458",
+-      "size": 53194,
+-      "installedSize": 148,
++      "filename": "pool/main/m/make-dfsg/make_4.3-4.1build2_amd64.deb",
++      "sha256": "1fe6a815b56c7b6e9ce4086a363f09444bbd0a0d30e230c453d0b78e44b57a99",
++      "size": 179752,
++      "installedSize": 404,
+       "upgradesBase": null,
+-      "neededBy": "libldap2"
++      "neededBy": "build-essential"
+     },
+     {
+-      "package": "libsasl2-modules-db",
+-      "version": "2.1.28+dfsg1-5ubuntu3.1",
++      "package": "media-types",
++      "version": "10.1.0",
++      "architecture": "all",
++      "filename": "pool/main/m/media-types/media-types_10.1.0_all.deb",
++      "sha256": "31bfb7eec55ab6d34a50ba995150e1498d4cb897714085d8025e330d3b529747",
++      "size": 27474,
++      "installedSize": 93,
++      "upgradesBase": null,
++      "neededBy": "libpython3.12-stdlib"
++    },
++    {
++      "package": "nano",
++      "version": "7.2-2ubuntu0.2",
+       "architecture": "amd64",
+-      "filename": "pool/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg1-5ubuntu3.1_amd64.deb",
+-      "sha256": "1f13548b1774cd9c70c50b8c3267204a101334a4d2f979338896ba5a4c6f81b8",
+-      "size": 20354,
+-      "installedSize": 75,
++      "filename": "pool/main/n/nano/nano_7.2-2ubuntu0.2_amd64.deb",
++      "sha256": "41a7c04b40ed8b3b3f2327fb190851a3485317dd26b7bdefe21a78da788f28aa",
++      "size": 281996,
++      "installedSize": 836,
+       "upgradesBase": null,
+-      "neededBy": "libsasl2-2"
++      "neededBy": "requested"
+     },
+     {
+-      "package": "libssh-4",
+-      "version": "0.10.6-2ubuntu0.5",
++      "package": "netbase",
++      "version": "6.4",
++      "architecture": "all",
++      "filename": "pool/main/n/netbase/netbase_6.4_all.deb",
++      "sha256": "8cdbc9c3dca01e660759bf9d840f72e45ac72faf5d19ca1faecacaf6a60c1a87",
++      "size": 13112,
++      "installedSize": 36,
++      "upgradesBase": null,
++      "neededBy": "libpython3.12-stdlib"
++    },
++    {
++      "package": "ninja-build",
++      "version": "1.11.1-2",
+       "architecture": "amd64",
+-      "filename": "pool/main/libs/libssh/libssh-4_0.10.6-2ubuntu0.5_amd64.deb",
+-      "sha256": "2448ce5f99e49721d12f8b227f2472dd08ed7a78184dd819fd03a42693024a16",
+-      "size": 191284,
+-      "installedSize": 502,
++      "filename": "pool/universe/n/ninja-build/ninja-build_1.11.1-2_amd64.deb",
++      "sha256": "6a17f76a0f75586f1292f6c61a9b07fd0dec963baf6a102b17673f601c6b323a",
++      "size": 128926,
++      "installedSize": 355,
+       "upgradesBase": null,
+-      "neededBy": "libcurl3t64-gnutls"
++      "neededBy": "requested"
++    },
++    {
++      "package": "openjdk-21-jdk-headless",
++      "version": "21.0.13.1+2-1~24.04.1",
++      "architecture": "amd64",
++      "filename": "pool/main/o/openjdk-21/openjdk-21-jdk-headless_21.0.13.1+2-1~24.04.1_amd64.deb",
++      "sha256": "db23fc27acd8e3931a94a1bd0ce3f6c9cdac0f0f5fd2ff655529b35b858b4bbb",
++      "size": 82959514,
++      "installedSize": 94194,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "openjdk-21-jre-headless",
++      "version": "21.0.13.1+2-1~24.04.1",
++      "architecture": "amd64",
++      "filename": "pool/main/o/openjdk-21/openjdk-21-jre-headless_21.0.13.1+2-1~24.04.1_amd64.deb",
++      "sha256": "18d6aabaf7232290322d53afff075e412d93832253dd9fc2c769d5579362e9ba",
++      "size": 46674706,
++      "installedSize": 198645,
++      "upgradesBase": null,
++      "neededBy": "openjdk-21-jdk-headless"
+     },
+     {
+       "package": "openssl",
+-      "version": "3.0.13-0ubuntu3.16",
++      "version": "3.0.13-0ubuntu3.18",
+       "architecture": "amd64",
+-      "filename": "pool/main/o/openssl/openssl_3.0.13-0ubuntu3.16_amd64.deb",
+-      "sha256": "675b84971ffd4467707008c25ef7520f90ea7c23ef27b7a76b0dccf1d7c4dc3f",
+-      "size": 1003702,
++      "filename": "pool/main/o/openssl/openssl_3.0.13-0ubuntu3.18_amd64.deb",
++      "sha256": "613feb6d98ad1d1b11738063dd075c4d1695295f4fe62e6b28ea020bedb534cd",
++      "size": 1002200,
+       "installedSize": 1885,
+       "upgradesBase": null,
+       "neededBy": "ca-certificates"
+     },
++    {
++      "package": "patch",
++      "version": "2.7.6-7ubuntu0.24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/main/p/patch/patch_2.7.6-7ubuntu0.24.04.2_amd64.deb",
++      "sha256": "a8741fed962a5999e88e93d41710c750efbca63ff2f47ee5e032bbbd8d526cf9",
++      "size": 104394,
++      "installedSize": 219,
++      "upgradesBase": null,
++      "neededBy": "dpkg-dev"
++    },
+     {
+       "package": "perl",
+-      "version": "5.38.2-3.2ubuntu0.6",
++      "version": "5.38.2-3.2ubuntu0.9",
+       "architecture": "amd64",
+-      "filename": "pool/main/p/perl/perl_5.38.2-3.2ubuntu0.6_amd64.deb",
+-      "sha256": "1a2341674a1c69e3247537ab243dc3d5878b74a39a696964232e1a4f5a27502d",
+-      "size": 231438,
++      "filename": "pool/main/p/perl/perl_5.38.2-3.2ubuntu0.9_amd64.deb",
++      "sha256": "fac87010cabe4c2967fccc6498d49296407fde7a18ac5399696ee34f9f3d6fa4",
++      "size": 231450,
+       "installedSize": 674,
+       "upgradesBase": null,
+       "neededBy": "git"
+     },
+     {
+       "package": "perl-base",
+-      "version": "5.38.2-3.2ubuntu0.6",
++      "version": "5.38.2-3.2ubuntu0.9",
+       "architecture": "amd64",
+-      "filename": "pool/main/p/perl/perl-base_5.38.2-3.2ubuntu0.6_amd64.deb",
+-      "sha256": "50e1b2c2646387a94664fbea144af1d1b16cf6e0778426baa198166ca3246697",
+-      "size": 1825574,
+-      "installedSize": 7919,
++      "filename": "pool/main/p/perl/perl-base_5.38.2-3.2ubuntu0.9_amd64.deb",
++      "sha256": "ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7",
++      "size": 1829902,
++      "installedSize": 7922,
+       "upgradesBase": "5.38.2-3.2ubuntu0.4",
+       "neededBy": "perl"
+     },
+     {
+       "package": "perl-modules-5.38",
+-      "version": "5.38.2-3.2ubuntu0.6",
++      "version": "5.38.2-3.2ubuntu0.9",
+       "architecture": "all",
+-      "filename": "pool/main/p/perl/perl-modules-5.38_5.38.2-3.2ubuntu0.6_all.deb",
+-      "sha256": "9c4c90145209d4f85be9255417008e8decb9cd5d189f446fd39ad096e31199cf",
+-      "size": 3110182,
+-      "installedSize": 19165,
++      "filename": "pool/main/p/perl/perl-modules-5.38_5.38.2-3.2ubuntu0.9_all.deb",
++      "sha256": "7792f163446341a1769213b28bcc5208957fe9cba6989f7e701efe995f419a1e",
++      "size": 3110870,
++      "installedSize": 19171,
+       "upgradesBase": null,
+       "neededBy": "perl"
+     },
++    {
++      "package": "pkg-config",
++      "version": "1.8.1-2build1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/pkgconf/pkg-config_1.8.1-2build1_amd64.deb",
++      "sha256": "16bda455d9216da31ad55d72df5a7380cb9d5ac32a2393941cab262a4e5b526f",
++      "size": 7264,
++      "installedSize": 29,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "pkgconf",
++      "version": "1.8.1-2build1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/pkgconf/pkgconf_1.8.1-2build1_amd64.deb",
++      "sha256": "834a58031069d97d7cfb8b2f5bfd5effc69cecf7f30cc362071875f1f8dc1828",
++      "size": 16790,
++      "installedSize": 65,
++      "upgradesBase": null,
++      "neededBy": "pkg-config"
++    },
++    {
++      "package": "pkgconf-bin",
++      "version": "1.8.1-2build1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/pkgconf/pkgconf-bin_1.8.1-2build1_amd64.deb",
++      "sha256": "7a812f05ee1610154b433e2ad54f6e4163fcbb306b9fb31afe959afb2e5e1545",
++      "size": 20730,
++      "installedSize": 81,
++      "upgradesBase": null,
++      "neededBy": "pkgconf"
++    },
++    {
++      "package": "python3",
++      "version": "3.12.3-0ubuntu2.1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3-defaults/python3_3.12.3-0ubuntu2.1_amd64.deb",
++      "sha256": "e691b9cc40841c41bbdc50bd794c876cb1b1801306ea27b06e9a1458180df1e9",
++      "size": 23004,
++      "installedSize": 81,
++      "upgradesBase": null,
++      "neededBy": "python3-pip"
++    },
++    {
++      "package": "python3-dev",
++      "version": "3.12.3-0ubuntu2.1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3-defaults/python3-dev_3.12.3-0ubuntu2.1_amd64.deb",
++      "sha256": "cf5400446de32904368763c387066fa1ab6951f3981116030f308174193bff0d",
++      "size": 26698,
++      "installedSize": 151,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "python3-minimal",
++      "version": "3.12.3-0ubuntu2.1",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3-defaults/python3-minimal_3.12.3-0ubuntu2.1_amd64.deb",
++      "sha256": "9ba5dd55cdcf6121c147dc5cb87403169b5933e3a56da0de57774f2ce819cf06",
++      "size": 27442,
++      "installedSize": 112,
++      "upgradesBase": null,
++      "neededBy": "python3"
++    },
++    {
++      "package": "python3-pip",
++      "version": "24.0+dfsg-1ubuntu1.3",
++      "architecture": "all",
++      "filename": "pool/universe/p/python-pip/python3-pip_24.0+dfsg-1ubuntu1.3_all.deb",
++      "sha256": "4e1af0b6f0b52c847ffa7b192b9f650845b99ff300138af05ab9a6252eb75682",
++      "size": 1319940,
++      "installedSize": 6862,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "python3-pip-whl",
++      "version": "24.0+dfsg-1ubuntu1.3",
++      "architecture": "all",
++      "filename": "pool/universe/p/python-pip/python3-pip-whl_24.0+dfsg-1ubuntu1.3_all.deb",
++      "sha256": "4b7c50db8f261b208c1d9cde8db148c1f682cc516957b986ada5088cfcee1359",
++      "size": 1706638,
++      "installedSize": 1809,
++      "upgradesBase": null,
++      "neededBy": "python3.12-venv"
++    },
++    {
++      "package": "python3-pkg-resources",
++      "version": "68.1.2-2ubuntu1.3",
++      "architecture": "all",
++      "filename": "pool/main/s/setuptools/python3-pkg-resources_68.1.2-2ubuntu1.3_all.deb",
++      "sha256": "4ba804bcdabfae11d4dc2cf73facd079c524bf6ef70df125af500f735368e155",
++      "size": 168098,
++      "installedSize": 742,
++      "upgradesBase": null,
++      "neededBy": "python3-setuptools"
++    },
++    {
++      "package": "python3-setuptools",
++      "version": "68.1.2-2ubuntu1.3",
++      "architecture": "all",
++      "filename": "pool/main/s/setuptools/python3-setuptools_68.1.2-2ubuntu1.3_all.deb",
++      "sha256": "f82baf6c6cb7b7fd937a5e3c0d7fcaed0cb00b631b949780e477103127ce588b",
++      "size": 397124,
++      "installedSize": 2234,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "python3-setuptools-whl",
++      "version": "68.1.2-2ubuntu1.3",
++      "architecture": "all",
++      "filename": "pool/universe/s/setuptools/python3-setuptools-whl_68.1.2-2ubuntu1.3_all.deb",
++      "sha256": "c4b2912515968660c23a77de762926e28d603cd3bbf3ed5e430eda2b26c58719",
++      "size": 717118,
++      "installedSize": 876,
++      "upgradesBase": null,
++      "neededBy": "python3.12-venv"
++    },
++    {
++      "package": "python3-venv",
++      "version": "3.12.3-0ubuntu2.1",
++      "architecture": "amd64",
++      "filename": "pool/universe/p/python3-defaults/python3-venv_3.12.3-0ubuntu2.1_amd64.deb",
++      "sha256": "16d50387b7656796b79e2c059d06774dfe9fe3f42808d8d50b332ceb780f508a",
++      "size": 1032,
++      "installedSize": 6,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "python3-wheel",
++      "version": "0.42.0-2",
++      "architecture": "all",
++      "filename": "pool/universe/w/wheel/python3-wheel_0.42.0-2_all.deb",
++      "sha256": "e1a4076425d3d1f1772b11bff6a025055723b2d0a4972f9519849ddaa8cd3953",
++      "size": 53052,
++      "installedSize": 238,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "python3.12",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/python3.12_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "c24a9c2ad1185acaaec0850920d8c99c15180bda1d61c7f70144c3533060e5a4",
++      "size": 650714,
++      "installedSize": 742,
++      "upgradesBase": null,
++      "neededBy": "python3"
++    },
++    {
++      "package": "python3.12-dev",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/python3.12-dev_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "df6665acf9a7f5b4f21e14f2a5b1e49bba1f13c22e3f02c8642de2e6ab37b75b",
++      "size": 497934,
++      "installedSize": 502,
++      "upgradesBase": null,
++      "neededBy": "python3-dev"
++    },
++    {
++      "package": "python3.12-minimal",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/main/p/python3.12/python3.12-minimal_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "88a2a37ce8d1d0bbf3a55728ece8c93b79542b9cbcac267a5431d766075498cd",
++      "size": 2333698,
++      "installedSize": 7925,
++      "upgradesBase": null,
++      "neededBy": "python3-minimal"
++    },
++    {
++      "package": "python3.12-venv",
++      "version": "3.12.3-1ubuntu0.19",
++      "architecture": "amd64",
++      "filename": "pool/universe/p/python3.12/python3.12-venv_3.12.3-1ubuntu0.19_amd64.deb",
++      "sha256": "e3cf0c8d7cbe500cdf031fdd935c4e37ea560136f732d5546760c1403c365de6",
++      "size": 5680,
++      "installedSize": 28,
++      "upgradesBase": null,
++      "neededBy": "python3-venv"
++    },
++    {
++      "package": "readline-common",
++      "version": "8.2-4build1",
++      "architecture": "all",
++      "filename": "pool/main/r/readline/readline-common_8.2-4build1_all.deb",
++      "sha256": "879bfd7f8a9bc4c0f7cdc777cdd8bc6de5f8c4a2ac80c060322a1b22f13504bb",
++      "size": 56484,
++      "installedSize": 77,
++      "upgradesBase": null,
++      "neededBy": "libreadline8t64"
++    },
++    {
++      "package": "ripgrep",
++      "version": "14.1.0-1",
++      "architecture": "amd64",
++      "filename": "pool/universe/r/rust-ripgrep/ripgrep_14.1.0-1_amd64.deb",
++      "sha256": "c5ae63c7bee915b1cfc9f0bd07c55b4ce7f2bcd1133cba4da56719aac26101a4",
++      "size": 1551362,
++      "installedSize": 5210,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "rpcsvc-proto",
++      "version": "1.4.2-0ubuntu7",
++      "architecture": "amd64",
++      "filename": "pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.2-0ubuntu7_amd64.deb",
++      "sha256": "7eb710fe148d224c159ddec1ceb0ba53ead52a80a6793dcdae1474acf20d8f71",
++      "size": 67446,
++      "installedSize": 245,
++      "upgradesBase": null,
++      "neededBy": "libc6-dev"
++    },
++    {
++      "package": "rustc",
++      "version": "1.75.0+dfsg0ubuntu1-0ubuntu7.4",
++      "architecture": "amd64",
++      "filename": "pool/main/r/rustc/rustc_1.75.0+dfsg0ubuntu1-0ubuntu7.4_amd64.deb",
++      "sha256": "3a93935dacc3f6d6b85160506dadeedc0cfd311d83313f9e1f5135a065184449",
++      "size": 3371866,
++      "installedSize": 9672,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "strace",
++      "version": "6.8-0ubuntu2",
++      "architecture": "amd64",
++      "filename": "pool/main/s/strace/strace_6.8-0ubuntu2_amd64.deb",
++      "sha256": "d588810ae26b06fee6678dc81e5b54f6efcde8e718e4589adb4d11d254b9820b",
++      "size": 584172,
++      "installedSize": 2103,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "tree",
++      "version": "2.1.1-2ubuntu3.24.04.2",
++      "architecture": "amd64",
++      "filename": "pool/universe/t/tree/tree_2.1.1-2ubuntu3.24.04.2_amd64.deb",
++      "sha256": "56edc302c11b1d35975ded0a38d52e98e82280b12a7a1c7a1b03e4772061731e",
++      "size": 47360,
++      "installedSize": 108,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
+     {
+       "package": "tzdata",
+-      "version": "2026e-0ubuntu0.24.04.1",
++      "version": "2026f-0ubuntu0.24.04.1",
++      "architecture": "all",
++      "filename": "pool/main/t/tzdata/tzdata_2026f-0ubuntu0.24.04.1_all.deb",
++      "sha256": "9e6592d18ebbe2ac04f931089bb1d01836fc9702eb2514e3ad4a65eac5b50ca3",
++      "size": 283204,
++      "installedSize": 1391,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "ucf",
++      "version": "3.0043+nmu1",
+       "architecture": "all",
+-      "filename": "pool/main/t/tzdata/tzdata_2026e-0ubuntu0.24.04.1_all.deb",
+-      "sha256": "2f6794a7f31753fc947d9ac02ff03ea46510f34864f9d132a93d7b105e3c4447",
+-      "size": 282136,
+-      "installedSize": 1389,
++      "filename": "pool/main/u/ucf/ucf_3.0043+nmu1_all.deb",
++      "sha256": "397e541af11db776ed7facf1674ee37b56e7de51348c9f077d7a283912c4b458",
++      "size": 56522,
++      "installedSize": 214,
++      "upgradesBase": null,
++      "neededBy": "libdebuginfod-common"
++    },
++    {
++      "package": "unzip",
++      "version": "6.0-28ubuntu4.1",
++      "architecture": "amd64",
++      "filename": "pool/main/u/unzip/unzip_6.0-28ubuntu4.1_amd64.deb",
++      "sha256": "a505b9d491386167bd8e14e3383315a4a7d6539e4406745901ccf009a7988271",
++      "size": 174454,
++      "installedSize": 375,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "xz-utils",
++      "version": "5.6.1+really5.4.5-1ubuntu0.4",
++      "architecture": "amd64",
++      "filename": "pool/main/x/xz-utils/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb",
++      "sha256": "18ef3c30308990626cfbda8b6336ef6ef5a412d1991bdad0cdaa226fd2041ffe",
++      "size": 267426,
++      "installedSize": 732,
++      "upgradesBase": null,
++      "neededBy": "dpkg-dev"
++    },
++    {
++      "package": "zip",
++      "version": "3.0-13ubuntu0.3",
++      "architecture": "amd64",
++      "filename": "pool/main/z/zip/zip_3.0-13ubuntu0.3_amd64.deb",
++      "sha256": "f4a0f2b04dc371f4a0177ffabcbbcf4b5043a60b28a51419e80fabf2707361be",
++      "size": 175912,
++      "installedSize": 536,
++      "upgradesBase": null,
++      "neededBy": "requested"
++    },
++    {
++      "package": "zlib1g",
++      "version": "1:1.3.dfsg-3.1ubuntu2.3",
++      "architecture": "amd64",
++      "filename": "pool/main/z/zlib/zlib1g_1.3.dfsg-3.1ubuntu2.3_amd64.deb",
++      "sha256": "376249c8de139568221dbb242318cc8cb8f02299e3a62b7432948e1754fbddf9",
++      "size": 63158,
++      "installedSize": 163,
++      "upgradesBase": "1:1.3.dfsg-3.1ubuntu2.2",
++      "neededBy": "zlib1g-dev"
++    },
++    {
++      "package": "zlib1g-dev",
++      "version": "1:1.3.dfsg-3.1ubuntu2.3",
++      "architecture": "amd64",
++      "filename": "pool/main/z/zlib/zlib1g-dev_1.3.dfsg-3.1ubuntu2.3_amd64.deb",
++      "sha256": "419902a649e1078f24596cdf31ced9c839519828790f59888056fcdcd58e8a28",
++      "size": 894134,
++      "installedSize": 1322,
+       "upgradesBase": null,
+       "neededBy": "requested"
+     }
+diff --git a/runtime/tests/test_runtime_layers.py b/runtime/tests/test_runtime_layers.py
+index d729759..9173236 100644
+--- a/runtime/tests/test_runtime_layers.py
++++ b/runtime/tests/test_runtime_layers.py
+@@ -243,6 +243,56 @@ class LayerPackaging(unittest.TestCase):
+         self.assertEqual(embedded['baseCompatibility'], manifest['baseCompatibility'])
+         self.assertIn('python3Sha256', embedded['baseCompatibility'])
+ 
++    def test_app_plugin_entry_is_nonempty_regular_file_before_archive(self):
++        for layered in (False, True):
++            mode = 'layers' if layered else 'legacy'
++            for name in ('missing', 'empty', 'directory', 'symlink'):
++                with self.subTest(mode=mode, case=name):
++                    plugin = self.root / ('plugin-' + mode + '-' + name)
++                    lib = plugin / 'lib'
++                    lib.mkdir(parents=True)
++                    entry = lib / 'index.js'
++                    if name == 'empty':
++                        entry.touch()
++                    elif name == 'directory':
++                        entry.mkdir()
++                    elif name == 'symlink':
++                        (lib / 'real.js').write_text('export default {}\\n')
++                        entry.symlink_to('real.js')
++
++                    # A stale file already in the DSH prefix must not satisfy the
++                    # contract when the current app-plugin input is invalid.
++                    stale = self.root / 'dsh/node_modules/zichuan-suite/lib/index.js'
++                    stale.parent.mkdir(parents=True, exist_ok=True)
++                    stale.write_text('stale prefix entry\\n')
++
++                    out, command = self.command('out-plugin-' + mode + '-' + name, layered=layered)
++                    command += ['--app-plugin', str(plugin)]
++                    result = subprocess.run(command, capture_output=True, text=True)
++                    self.assertNotEqual(result.returncode, 0)
++                    self.assertIn('--app-plugin must supply a non-empty regular file', result.stderr)
++                    self.assertFalse((out / 'report.json').exists())
++                    self.assertFalse(list(out.glob('*.tar.*')))
++
++            with self.subTest(mode=mode, case='valid'):
++                plugin = self.root / ('plugin-' + mode + '-valid')
++                lib = plugin / 'lib'
++                lib.mkdir(parents=True)
++                entry = lib / 'index.js'
++                payload = 'export default {}\\n'
++                entry.write_text(payload)
++                out, command = self.command('out-plugin-' + mode + '-valid', layered=layered)
++                command += ['--app-plugin', str(plugin)]
++                result = subprocess.run(command, capture_output=True, text=True)
++                self.assertEqual(result.returncode, 0, result.stderr)
++                report = json.loads((out / 'report.json').read_text())
++                archives = [out / report['layers']['engine']['asset']] if layered else [out / report['archive']]
++                engine = members(archives[0])
++                self.assertEqual(engine['opt/dsh/node_modules/zichuan-suite/lib/index.js'][3],
++                                 payload.encode())
++                patch = engine['etc/dsh-app/dsh-web.patch.yml'][3].decode()
++                self.assertIn('name: ' + rt.DSH_APP_PLUGIN_ENTRY, patch)
++
+     def test_tree_read_error_aborts_assembly_without_success_report(self):
+         real_scandir = os.scandir
+         for layered in (False, True):

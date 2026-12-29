@@ -1,0 +1,72 @@
+{
+  "case": "wrong-name",
+  "expected": "reject before registration",
+  "exit": 0,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "no half-active plugin",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta",
+    "handles and requests back to baseline"
+  ],
+  "failed": [
+    "no registration attempt",
+    "explicit failure",
+    "no half-active plugin",
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    },
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 2,
+    "route": 3,
+    "section": 1,
+    "closed": 1
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

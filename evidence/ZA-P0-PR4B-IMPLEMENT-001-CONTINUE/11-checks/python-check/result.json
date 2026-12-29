@@ -1,0 +1,25 @@
+{
+  "cmd": [
+    "python3",
+    "-B",
+    "-c",
+    "import ast,sys,pathlib;[ast.parse(pathlib.Path(f).read_bytes()) for f in sys.argv[1:]]",
+    "runtime/lib/rtbuild.py",
+    "runtime/tests/test_runtime_layers.py",
+    "runtime/tests/run-suite-profile.py"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:44:27.586680+08:00",
+  "env": {
+    "PATH": "<OLD_PRIVATE_ROOT>/tools/usr/bin:/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "LD_LIBRARY_PATH": "<OLD_PRIVATE_ROOT>/tools/usr/lib/aarch64-linux-gnu",
+    "MAGIC": "<OLD_PRIVATE_ROOT>/tools/usr/lib/file/magic.mgc",
+    "LANG": "C.UTF-8",
+    "HOME": "<PRIVATE_ROOT>/buildhome",
+    "TMPDIR": "<PRIVATE_ROOT>/buildtmp",
+    "RUNTIME_OUT": "<PRIVATE_ROOT>/runtime-output",
+    "TZ": "Asia/Taipei"
+  },
+  "exit": 0,
+  "end": "2026-12-30T02:44:27.646860+08:00"
+}

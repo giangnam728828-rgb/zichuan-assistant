@@ -1,0 +1,114 @@
+{
+  "case": "duplicate",
+  "expected": "reject activation, roll back partial registrations",
+  "exit": 0,
+  "errors": [
+    {
+      "seq": 32,
+      "cycle": 1,
+      "ns": "33868794513920",
+      "type": "fiber.error",
+      "name": "Error",
+      "message": "tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)",
+      "stack": "Error: tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)\n    at NamedEntries.duplicateError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:496:59)\n    at NamedEntries.insert (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:29:34)\n    at layers.effect.label (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:62)\n    at ScopedLayers.<anonymous> (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:206:12)\n    at ScopedLayers.effect (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:192:14)\n    at Proxy.register (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:22)\n    at Object.apply (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:147:13)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#include"
+    },
+    {
+      "seq": 37,
+      "cycle": 1,
+      "ns": "33869743087232",
+      "type": "fiber.rejected",
+      "name": "Error",
+      "message": "tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)",
+      "stack": "Error: tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)\n    at NamedEntries.duplicateError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:496:59)\n    at NamedEntries.insert (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:29:34)\n    at layers.effect.label (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:62)\n    at ScopedLayers.<anonymous> (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:206:12)\n    at ScopedLayers.effect (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:192:14)\n    at Proxy.register (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:22)\n    at Object.apply (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:147:13)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#include"
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "fiber propagates original failure",
+    "partial activation exercised",
+    "no half-active plugin",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta"
+  ],
+  "failed": [
+    "no forced exit",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    }
+  ],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 2,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [
+    {
+      "state": 3,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [
+    {
+      "type": "earlyExit",
+      "cycle": 1,
+      "code": 0,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": false,
+      "state": 4,
+      "probe": 0,
+      "listeners": {
+        "newListener": 2,
+        "removeListener": 2,
+        "warning": 1,
+        "exit": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        },
+        {
+          "kind": "Socket",
+          "fd": 0
+        }
+      ],
+      "requests": [],
+      "resources": [
+        "PipeWrap",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "reaped": true,
+  "group_gone": true
+}

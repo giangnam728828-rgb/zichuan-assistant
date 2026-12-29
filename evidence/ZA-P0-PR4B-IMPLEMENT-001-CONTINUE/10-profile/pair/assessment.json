@@ -1,0 +1,100 @@
+{
+  "case": "pair",
+  "expected": "activate once per boot, dispose completely",
+  "exit": 0,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "active inventory",
+    "package identity",
+    "real profile loader",
+    "entry and profile base",
+    "actual entry resolution",
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/dsh-tools",
+    "registry identity/count",
+    "context and apply count",
+    "registration order and count",
+    "no activation error",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta",
+    "handles and requests back to baseline"
+  ],
+  "failed": [
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "exit": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    },
+    {
+      "SIGINT": 2,
+      "SIGTERM": 2,
+      "exit": 1,
+      "uncaughtException": 2,
+      "unhandledRejection": 2
+    },
+    {
+      "SIGINT": 2,
+      "SIGTERM": 2,
+      "exit": 1,
+      "uncaughtException": 2,
+      "unhandledRejection": 2
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 2,
+    "apply": 2,
+    "tool": 4,
+    "route": 6,
+    "section": 2,
+    "closed": 2
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    },
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

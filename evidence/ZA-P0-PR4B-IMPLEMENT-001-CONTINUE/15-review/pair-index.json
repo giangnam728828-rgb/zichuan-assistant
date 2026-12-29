@@ -1,0 +1,310 @@
+[
+  {
+    "line": 1,
+    "type": "watch"
+  },
+  {
+    "line": 2,
+    "type": "watch"
+  },
+  {
+    "line": 3,
+    "type": "watch"
+  },
+  {
+    "line": 4,
+    "type": "watch"
+  },
+  {
+    "line": 5,
+    "type": "watch"
+  },
+  {
+    "line": 6,
+    "type": "watch"
+  },
+  {
+    "line": 7,
+    "type": "watch"
+  },
+  {
+    "line": 8,
+    "type": "watch"
+  },
+  {
+    "line": 9,
+    "type": "watch"
+  },
+  {
+    "line": 10,
+    "type": "watch"
+  },
+  {
+    "line": 11,
+    "type": "watch"
+  },
+  {
+    "line": 12,
+    "type": "watch"
+  },
+  {
+    "line": 13,
+    "type": "watch"
+  },
+  {
+    "line": 14,
+    "type": "watch"
+  },
+  {
+    "line": 15,
+    "type": "start"
+  },
+  {
+    "line": 16,
+    "type": "boot.Loader"
+  },
+  {
+    "line": 17,
+    "type": "ProfileRuntimeResolution"
+  },
+  {
+    "line": 18,
+    "type": "Entry._init"
+  },
+  {
+    "line": 19,
+    "type": "EntryTree.import"
+  },
+  {
+    "line": 20,
+    "type": "resolver"
+  },
+  {
+    "line": 21,
+    "type": "resolver"
+  },
+  {
+    "line": 22,
+    "type": "resolver"
+  },
+  {
+    "line": 23,
+    "type": "resolver"
+  },
+  {
+    "line": 24,
+    "type": "resolver"
+  },
+  {
+    "line": 25,
+    "type": "resolver"
+  },
+  {
+    "line": 26,
+    "type": "resolver"
+  },
+  {
+    "line": 27,
+    "type": "registry.plugin"
+  },
+  {
+    "line": 28,
+    "type": "resolver"
+  },
+  {
+    "line": 29,
+    "type": "apply"
+  },
+  {
+    "line": 30,
+    "type": "tool"
+  },
+  {
+    "line": 31,
+    "type": "tool"
+  },
+  {
+    "line": 32,
+    "type": "resolver"
+  },
+  {
+    "line": 33,
+    "type": "section"
+  },
+  {
+    "line": 34,
+    "type": "route"
+  },
+  {
+    "line": 35,
+    "type": "route"
+  },
+  {
+    "line": 36,
+    "type": "route"
+  },
+  {
+    "line": 37,
+    "type": "resolver"
+  },
+  {
+    "line": 38,
+    "type": "audit"
+  },
+  {
+    "line": 39,
+    "type": "audit"
+  },
+  {
+    "line": 41,
+    "type": "fiber.ready"
+  },
+  {
+    "line": 42,
+    "type": "live"
+  },
+  {
+    "line": 43,
+    "type": "closing"
+  },
+  {
+    "line": 44,
+    "type": "shutdown.concurrent"
+  },
+  {
+    "line": 45,
+    "type": "unload"
+  },
+  {
+    "line": 46,
+    "type": "unload"
+  },
+  {
+    "line": 47,
+    "type": "unload"
+  },
+  {
+    "line": 48,
+    "type": "unload"
+  },
+  {
+    "line": 49,
+    "type": "closed"
+  },
+  {
+    "line": 50,
+    "type": "start"
+  },
+  {
+    "line": 51,
+    "type": "boot.Loader"
+  },
+  {
+    "line": 52,
+    "type": "ProfileRuntimeResolution"
+  },
+  {
+    "line": 53,
+    "type": "Entry._init"
+  },
+  {
+    "line": 54,
+    "type": "EntryTree.import"
+  },
+  {
+    "line": 55,
+    "type": "resolver"
+  },
+  {
+    "line": 56,
+    "type": "registry.plugin"
+  },
+  {
+    "line": 57,
+    "type": "resolver"
+  },
+  {
+    "line": 58,
+    "type": "apply"
+  },
+  {
+    "line": 59,
+    "type": "tool"
+  },
+  {
+    "line": 60,
+    "type": "tool"
+  },
+  {
+    "line": 61,
+    "type": "resolver"
+  },
+  {
+    "line": 62,
+    "type": "section"
+  },
+  {
+    "line": 63,
+    "type": "route"
+  },
+  {
+    "line": 64,
+    "type": "route"
+  },
+  {
+    "line": 65,
+    "type": "route"
+  },
+  {
+    "line": 66,
+    "type": "resolver"
+  },
+  {
+    "line": 67,
+    "type": "audit"
+  },
+  {
+    "line": 68,
+    "type": "audit"
+  },
+  {
+    "line": 70,
+    "type": "fiber.ready"
+  },
+  {
+    "line": 71,
+    "type": "live"
+  },
+  {
+    "line": 72,
+    "type": "closing"
+  },
+  {
+    "line": 73,
+    "type": "shutdown.concurrent"
+  },
+  {
+    "line": 74,
+    "type": "unload"
+  },
+  {
+    "line": 75,
+    "type": "unload"
+  },
+  {
+    "line": 76,
+    "type": "unload"
+  },
+  {
+    "line": 77,
+    "type": "unload"
+  },
+  {
+    "line": 78,
+    "type": "closed"
+  },
+  {
+    "line": 79,
+    "type": "beforeExit"
+  }
+]

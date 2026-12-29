@@ -1,0 +1,14 @@
+{
+  "cmd": [
+    "git",
+    "switch",
+    "-c",
+    "ai/phase0-pr4a-dsh-suite-security",
+    "f567728ac489115953ed7f110d2c3c39caaea68f"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:29:18.141926+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:29:21.102916+08:00"
+}

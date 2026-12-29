@@ -1,0 +1,49 @@
+{
+  "mode": "positive",
+  "cmd": [
+    "/usr/sbin/chroot",
+    "<PRIVATE_ROOT>/rootfs",
+    "/bin/sh",
+    "-c",
+    "cd \"$HOME\" && exec \"$@\"",
+    "profile",
+    "/opt/node/bin/node",
+    "--unhandled-rejections=strict",
+    "--trace-warnings",
+    "--trace-exit",
+    "--import=/opt/dsh-go/boot-cache.mjs",
+    "./suite-profile.mjs",
+    "web",
+    "positive",
+    "/etc/dsh-app/dsh-web.patch.yml"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "env": {
+    "HOME": "/tmp/za-profile-positive",
+    "DSH_HOME": "/tmp/za-profile-positive/home",
+    "TMPDIR": "/tmp/za-profile-positive",
+    "LANG": "C.UTF-8",
+    "PATH": "/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "DSH_TELEMETRY_DISABLED": "1",
+    "NO_COLOR": "1"
+  },
+  "pid": 30853,
+  "exit": 0,
+  "timeout": false,
+  "start": 1798569473.5379975,
+  "end": 1798569481.5543225,
+  "streams": {
+    "stdout": {
+      "redactions": 1,
+      "raw_sha256": "964a97692810ec9fbc42ec25825339f8d90c5f8351709bdee27c49fff52fa61e",
+      "sha256": "317f5e107bf40fe44d8f56361053074bfb38600929b15fe1cf2e294bd3dd19a5"
+    },
+    "stderr": {
+      "redactions": 0,
+      "raw_sha256": "96800b53287e8ef2f67c0e061e73306610913bbfd907a9e54d20a7a6837e0067",
+      "sha256": "96800b53287e8ef2f67c0e061e73306610913bbfd907a9e54d20a7a6837e0067"
+    }
+  },
+  "driver": "c5d3680107b1d01e977263ff311e8be9da72fe9527f48b769439c6400d5b4465",
+  "reaped": true
+}

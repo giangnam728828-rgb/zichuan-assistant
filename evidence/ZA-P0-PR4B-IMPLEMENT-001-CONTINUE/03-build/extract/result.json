@@ -1,0 +1,18 @@
+{
+  "cmd": [
+    "tar",
+    "--extract",
+    "--no-same-owner",
+    "--no-same-permissions",
+    "--keep-old-files",
+    "--directory",
+    "<PRIVATE_ROOT>/rootfs",
+    "--file",
+    "<PRIVATE_ROOT>/rootfs.tar"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "start": "2026-12-30T02:37:27.758165+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:37:36.745803+08:00"
+}

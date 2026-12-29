@@ -1,0 +1,2 @@
+rootfs /tmp/tmpzz2wguzs/out-layers-valid/base-arm64-v8a.tar.gz + /tmp/tmpzz2wguzs/out-layers-valid/engine-arm64-v8a.tar.gz: 57 files, 47 dirs, 33 symlinks, 0.1 MiB unpacked, 0.0 MiB archive
+base cache rebuilt: 3a0af28e6b1d29240d5df3f9af68e8a8e59b6d60fab38ab4099e9f62b725288a (missing cache archive or metadata)

@@ -1,0 +1,12 @@
+{
+  "cmd": [
+    "git",
+    "status",
+    "--porcelain=v1"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:46:29.513717+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:29.599012+08:00"
+}

@@ -1,0 +1,114 @@
+{
+  "case": "restart",
+  "expected": "activate once per boot, dispose completely",
+  "exit": 0,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "active inventory",
+    "package identity",
+    "real profile loader",
+    "entry and profile base",
+    "actual entry resolution",
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/dsh-tools",
+    "registry identity/count",
+    "context and apply count",
+    "registration order and count",
+    "repeat load idempotent",
+    "real fiber restart",
+    "no activation error",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta"
+  ],
+  "failed": [
+    "no forced exit",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    }
+  ],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 2,
+    "tool": 4,
+    "route": 6,
+    "section": 2,
+    "closed": 0
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [
+    {
+      "type": "earlyExit",
+      "cycle": 1,
+      "code": 0,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": false,
+      "state": 4,
+      "probe": 0,
+      "listeners": {
+        "newListener": 2,
+        "removeListener": 2,
+        "warning": 1,
+        "exit": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        },
+        {
+          "kind": "Socket",
+          "fd": 0
+        }
+      ],
+      "requests": [],
+      "resources": [
+        "PipeWrap",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "reaped": true,
+  "group_gone": true
+}

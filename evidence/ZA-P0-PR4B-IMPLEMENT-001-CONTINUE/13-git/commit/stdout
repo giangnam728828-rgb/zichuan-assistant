@@ -1,0 +1,4 @@
+[ai/phase0-pr4a-dsh-suite-security d76a9b2] fix(runtime): pin the suite entry and exercise the real web profile
+ 4 files changed, 570 insertions(+), 1 deletion(-)
+ create mode 100644 runtime/tests/run-suite-profile.py
+ create mode 100644 runtime/tests/suite-profile.mjs

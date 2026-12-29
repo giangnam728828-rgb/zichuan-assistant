@@ -1,0 +1,619 @@
+diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
+index 2dfa8d43b568f0cd98fd3ef724be62d2acc7dabf..d7a3434053c42770188f787103ae2d28712b48f5 100644
+--- a/runtime/lib/rtbuild.py
++++ b/runtime/lib/rtbuild.py
+@@ -31,6 +31,7 @@ DSH_WEB_PATCH = "/etc/dsh-app/dsh-web.patch.yml"
+ DSH_GO_BRIDGE = "/opt/dsh-go/dsh-go-bridge"
+ # The app-owned native workflow plugin lives beside the DSH packages.
+ DSH_APP_PLUGIN = "/opt/dsh/node_modules/zichuan-suite"
++DSH_APP_PLUGIN_ENTRY = DSH_APP_PLUGIN + "/lib/index.js"
+ # runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
+ BOOT_CACHE = "/opt/dsh-go/boot-cache.mjs"
+ BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "boot-cache.mjs")
+@@ -1188,7 +1189,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
+                       "# 子川助手原生构建与交付操作。该包随 runtime 一起提供，不经远端插件仓库安装。\n"
+                       "- insert:\n"
+                       "    - id: zichuan-suite\n"
+-                      "      name: zichuan-suite\n")
++                      "      name: %s\n" % DSH_APP_PLUGIN_ENTRY)
+         f(DSH_WEB_PATCH.lstrip("/"), patch)
+     d("root/.dsh", 0o700)
+     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
+@@ -1697,6 +1698,10 @@ def cmd_assemble(args):
+         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip("/"), "bridge", lambda rel, abi, prune: None)
+     if args.app_plugin:
+         add_tree(args.app_plugin, DSH_APP_PLUGIN.lstrip("/"), "app-plugin", lambda rel, abi, prune: None)
++        # Do not let a stale prefix file stand in for the app's own entry.
++        entry = entries.get(DSH_APP_PLUGIN_ENTRY.lstrip("/"))
++        if entry is None or entry.origin != "app-plugin" or entry.kind != "file" or not entry.size():
++            raise SystemExit("--app-plugin must supply a non-empty regular file: " + DSH_APP_PLUGIN_ENTRY)
+ 
+     # 4. dsh-app overlay (wins over everything above)
+     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),
+diff --git a/runtime/tests/run-suite-profile.py b/runtime/tests/run-suite-profile.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b8d982bd3b7e32c95b5e8ee47b1e0cb338bc379
+--- /dev/null
++++ b/runtime/tests/run-suite-profile.py
+@@ -0,0 +1,346 @@
++#!/usr/bin/env python3
++"""Opt-in test for a trusted, locally built, native-architecture Runtime.
++
++Run with Python 3.12 and chroot, NOT against a live DSH installation:
++  python3 runtime/tests/run-suite-profile.py ROOTFS.tar MANIFEST.json NEW_EVIDENCE_DIR
++Use the uncompressed monolithic tar and its ABI manifest. No npm install or
++external search path is used. All mutations are in a fresh temporary root.
++"""
++import argparse
++from contextlib import contextmanager
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import selectors
++import shutil
++import signal
++import subprocess
++import tarfile
++import tempfile
++import time
++
++HERE = Path(__file__).resolve().parent
++ENTRY = '/opt/dsh/node_modules/zichuan-suite/lib/index.js'
++PATCH = '/etc/dsh-app/dsh-web.patch.yml'
++DRIVER = HERE / 'suite-profile.mjs'
++CHROOT = '/usr/sbin/chroot'
++CASES = ('positive', 'pair', 'second', 'restart', 'missing', 'dependency', 'tools-missing', 'invalid', 'throw', 'duplicate',
++         'wrong-name', 'wrong-version', 'permission', 'dir-permission', 'syntax', 'recovery')
++TOOLS = ['zichuan_build', 'zichuan_deliver']
++ROUTES = ['/zichuan/api/status', '/zichuan/api/build', '/zichuan/api/ping']
++SECTIONS = ['zichuan-workflow']
++
++
++def digest(path):
++    with path.open('rb') as stream:
++        return hashlib.file_digest(stream, 'sha256').hexdigest()
++
++
++def store(path, data):
++    with path.open('x', encoding='utf8') as stream:
++        json.dump(data, stream, ensure_ascii=False, indent=2)
++        stream.write('\n')
++
++
++def inside(root, path):
++    p = root / path.lstrip('/')
++    if p.resolve() != p or not p.is_relative_to(root) or not p.is_file():
++        raise ValueError(f'not an isolated regular file: {path}')
++    return p
++
++
++def replace_once(text, old, new):
++    if text.count(old) != 1:
++        raise ValueError(f'expected unique fixture anchor: {old}')
++    return text.replace(old, new)
++
++
++@contextmanager
++def variant(root, mode, out):
++    entry = inside(root, ENTRY)
++    target = entry
++    if mode == 'invalid':
++        target = inside(root, PATCH)
++    elif mode == 'tools-missing':
++        target = inside(root, '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js')
++    elif mode == 'dependency':
++        target = inside(root, str(Path(ENTRY).with_name('security.js')))
++    elif mode in ('wrong-name', 'wrong-version'):
++        target = inside(root, str(Path(ENTRY).parents[1] / 'package.json'))
++    old = target.read_text()
++    original = digest(target)
++    permission_target = target.parent if mode == 'dir-permission' else target
++    permissions = permission_target.stat().st_mode & 0o777
++    new = old
++    if mode == 'invalid':
++        new = replace_once(old, 'name: ' + ENTRY, 'name: /opt/dsh/node_modules/zichuan-suite/lib/')
++    elif mode == 'throw':
++        new = replace_once(old, '  /* ---------------------------------------------------------------- 工具 2 */', '''
++  ctx.effect(() => {
++    const fn = () => {}
++    process.on('za:partial', fn)
++    const timer = setInterval(fn, 60000)
++    return () => {
++      clearInterval(timer)
++      process.off('za:partial', fn)
++      console.log('PARTIAL_DISPOSED')
++    }
++  }, 'partial activation sentinel')
++  console.log('PARTIAL_STARTED')
++  throw new Error('ZA deliberate init failure')''')
++    elif mode == 'duplicate':
++        new = replace_once(old, "name: 'zichuan_deliver'", "name: 'zichuan_build'")
++    elif mode in ('wrong-name', 'wrong-version'):
++        key = mode.split('-')[1]
++        bad = 'foreign-suite' if key == 'name' else '9.9.9'
++        new = replace_once(old, f'"{key}": "{json.loads(old)[key]}"', f'"{key}": "{bad}"')
++    elif mode == 'syntax':
++        new = old + '\nexport const = ;\n'
++    hidden = target.with_name(target.name + '.absent')
++    if hidden.exists() or hidden.is_symlink():
++        raise FileExistsError(hidden)
++    try:
++        if mode in ('missing', 'dependency', 'tools-missing'):
++            target.rename(hidden)
++        elif mode in ('permission', 'dir-permission'):
++            permission_target.chmod(0)
++        elif new != old:
++            target.write_text(new)
++            (out / ('fixture-' + target.name)).write_text(new)
++        store(out / 'mutation.json', dict(mode=mode, path='/' + str(target.relative_to(root)),
++              before=original, during=None if mode in ('missing', 'dependency', 'tools-missing') else hashlib.sha256(new.encode()).hexdigest(),
++              permission_path='/' + str(permission_target.relative_to(root)),
++              permissions=oct(permission_target.stat().st_mode & 0o777) if permission_target.exists() else None))
++        yield
++    finally:
++        if mode in ('permission', 'dir-permission'):
++            permission_target.chmod(permissions)
++        elif hidden.exists():
++            if target.exists() or hidden.resolve() != hidden or not hidden.is_relative_to(root):
++                raise ValueError('unexpected fixture replacement')
++            hidden.rename(target)
++        elif new != old:
++            target.write_text(old)
++        if digest(target) != original or permission_target.stat().st_mode & 0o777 != permissions:
++            raise ValueError('fixture restoration failed')
++
++
++def capture(root, mode, out):
++    guest = '/tmp/za-profile-' + mode
++    wd = root / guest.lstrip('/')
++    if wd.resolve() != wd or not wd.is_relative_to(root):
++        raise ValueError(wd)
++    wd.mkdir(mode=0o700)
++    env = dict(HOME=guest, DSH_HOME=guest + '/home', TMPDIR=guest, LANG='C.UTF-8',
++               PATH='/opt/node/bin:/usr/local/bin:/usr/bin:/bin', DSH_TELEMETRY_DISABLED='1', NO_COLOR='1')
++    if mode in ('cli', 'dump'):
++        args = ['/usr/local/bin/dsh', 'web', '--patch', PATCH]
++        args += ['--dump-config'] if mode == 'dump' else ['--host', '127.0.0.1', '--port', '0', '--no-open']
++    else:
++        shutil.copyfile(DRIVER, wd / DRIVER.name)
++        args = ['/opt/node/bin/node', '--unhandled-rejections=strict', '--trace-warnings', '--trace-exit',
++                '--import=/opt/dsh-go/boot-cache.mjs', './' + DRIVER.name, 'web', mode, PATCH]
++    cmd = [CHROOT, str(root), '/bin/sh', '-c', 'cd "$HOME" && exec "$@"', 'profile', *args]
++    start = time.time()
++    timed_out = False
++    ready = False
++    prefix = {'stdout': b'', 'stderr': b''}
++    with subprocess.Popen(cmd, env=env, cwd=root.parent, stdout=subprocess.PIPE,
++                          stderr=subprocess.PIPE, start_new_session=True) as child:
++        try:
++            if mode == 'cli':
++                deadline = time.monotonic() + 60
++                with selectors.DefaultSelector() as selector:
++                    selector.register(child.stdout, selectors.EVENT_READ, 'stdout')
++                    selector.register(child.stderr, selectors.EVENT_READ, 'stderr')
++                    while selector.get_map() and not ready and time.monotonic() < deadline:
++                        for key, _ in selector.select(max(0, deadline - time.monotonic())):
++                            chunk = os.read(key.fd, 65536)
++                            if not chunk:
++                                selector.unregister(key.fd)
++                                continue
++                            prefix[key.data] += chunk
++                            if b'dsh web: http://127.0.0.1:' in prefix[key.data]:
++                                ready = True
++                    if ready:
++                        child.terminate()
++            stdout, stderr = child.communicate(timeout=90 if mode != 'cli' else 10)
++        except subprocess.TimeoutExpired:
++            timed_out = True
++            os.killpg(child.pid, signal.SIGKILL)
++            stdout, stderr = child.communicate()
++    stdout = prefix['stdout'] + stdout
++    stderr = prefix['stderr'] + stderr
++    streams = {}
++    for label, data in [('stdout', stdout), ('stderr', stderr)]:
++        safe, count = re.subn(rb'([?&](?:token|auth_token|access_token|code)=)[^\s"\'&\x1b]+', rb'\1[REDACTED]', data)
++        (out / label).write_bytes(safe)
++        streams[label] = dict(redactions=count, raw_sha256=hashlib.sha256(data).hexdigest(), sha256=digest(out / label))
++    profile = wd / 'home/profiles/web'
++    for name in ('package.json', 'cordis.yml', 'cordis.patch.yml', 'pnpm-workspace.yaml'):
++        if (profile / name).is_file():
++            shutil.copyfile(profile / name, out / name)
++    try:
++        os.killpg(child.pid, 0)
++        group_gone = False
++    except ProcessLookupError:
++        group_gone = True
++    result = dict(group_gone=group_gone, mode=mode, cmd=cmd, cwd=str(root.parent), env=env, pid=child.pid,
++                  exit=child.returncode, timeout=timed_out, start=start, end=time.time(), streams=streams,
++                  driver=None if mode in ('dump', 'cli') else digest(DRIVER), cli_sigterm=ready,
++                  reaped=not Path(f'/proc/{child.pid}').exists())
++    store(out / 'command.json', result)
++    return result
++
++
++def assess(out, result, pins):
++    mode = result['mode']
++    text = (out / 'stdout').read_text()
++    stderr = (out / 'stderr').read_text()
++    trace = [json.loads(line[6:]) for line in text.splitlines() if line.startswith('TRACE ')]
++    failures = []
++    checks = []
++
++    def check(valid, label):
++        checks.append(label)
++        if not valid:
++            failures.append(label)
++
++    def rows(kind):
++        return [x for x in trace if x['type'] == kind]
++
++    def empty(x):
++        return all(x.get(k) == [] for k in ('tools', 'sections', 'routes')) and x.get('probe') == 0
++
++    def active(x):
++        return (x.get('state') == 2 and x['listening'] and x['tools'] == TOOLS and
++                x['routes'] == ROUTES and x['sections'] == SECTIONS)
++
++    good = mode in ('positive', 'pair', 'second', 'restart', 'recovery')
++    cycles = 2 if mode in ('positive', 'pair') else 1
++    expected = 'activate once per boot, dispose completely' if good else 'reject before registration'
++    if mode in ('throw', 'duplicate'):
++        expected = 'reject activation, roll back partial registrations'
++    check(result['reaped'] and result['group_gone'] and not result['timeout'], 'child and process group gone')
++    check(not rows('earlyExit') and 'forceExitOnce' not in stderr, 'no forced exit')
++    errors = [x for x in trace if x['type'] in ('import.error', 'fiber.error', 'fiber.rejected', 'boot.rejected')]
++    live = rows('live')
++    if good:
++        check(len(live) == cycles and all(active(x) and x['targetCount'] == 1 for x in live), 'active inventory')
++        check(all(x['name'] == 'zichuan-suite' and x['version'] == '1.0.0' for x in rows('start')), 'package identity')
++        check(len(rows('boot.Loader')) == cycles and len(rows('ProfileRuntimeResolution')) == cycles, 'real profile loader')
++        check(len(rows('EntryTree.import')) == cycles and all(x['name'] == 'file://' + ENTRY and
++              x['base'].endswith('/home/profiles/web/') for x in rows('EntryTree.import')), 'entry and profile base')
++        check(any(x.get('url') == 'file://' + ENTRY and x['parent'].endswith('/home/profiles/web/')
++                  for x in rows('resolver')), 'actual entry resolution')
++        for name, version in pins.items():
++            deps = [d for x in live for d in x['dependencies'] if d['request'] == name]
++            check(bool(deps) and all(d.get('name') == name and d.get('version') == version and
++                  d['path'].startswith('/opt/dsh/node_modules/' + name + '/') for d in deps), name)
++        check(len(rows('registry.plugin')) == cycles and all(x['namespace'] == 'zichuan-suite'
++              for x in rows('registry.plugin')), 'registry identity/count')
++        times = cycles + int(mode == 'restart')
++        check(len(rows('apply')) == times and all(x['id'] == 'zichuan-suite' and x['tools'] and
++              'tools' in x['inject'] for x in rows('apply')), 'context and apply count')
++        order = [x['name'] for x in trace if x['type'] in ('tool', 'section', 'route')]
++        check(order == (TOOLS + SECTIONS + ROUTES) * times, 'registration order and count')
++        if mode in ('positive', 'restart'):
++            check(len(rows('repeat')) == cycles and all(x['sameFiber'] and x['targets'] == 1 and active(x)
++                  for x in rows('repeat')), 'repeat load idempotent')
++        if mode == 'restart':
++            check(len(rows('restart')) == 1 and active(rows('restart')[0]), 'real fiber restart')
++        check(not errors, 'no activation error')
++    elif mode in ('throw', 'duplicate'):
++        needle = 'ZA deliberate init failure' if mode == 'throw' else 'already registered'
++        check(any(needle in e['message'] for e in rows('fiber.rejected')), 'fiber propagates original failure')
++        check(len(rows('apply')) == 1 and len(rows('tool')) == (1 if mode == 'throw' else 2), 'partial activation exercised')
++        if mode == 'throw':
++            check(text.count('PARTIAL_STARTED') == text.count('PARTIAL_DISPOSED') == 1, 'sentinel disposed once')
++    else:
++        check(not any(rows(k) for k in ('registry.plugin', 'apply', 'tool', 'section', 'route')), 'no registration attempt')
++        check(bool(rows('start')) and bool(rows('boot.Loader')), 'failure reached real boot')
++        check(bool(errors), 'explicit failure')
++        if mode == 'tools-missing':
++            check('dsh-tools' in stderr and 'watch (file:' not in stderr, 'missing shared module diagnosed by DSH')
++    if not good:
++        check(all(empty(x) and x.get('state') != 2 for x in live), 'no half-active plugin')
++    if good or live:
++        check(len(rows('shutdown.concurrent')) == cycles and all(x['same'] for x in rows('shutdown.concurrent')),
++              'shutdown calls coalesced')
++        check(result['exit'] == 0 and len(rows('beforeExit')) == 1, 'natural process exit')
++        check(len(rows('closed')) == cycles and all(x['same'] and empty(x) and not x['listening']
++              for x in rows('closed')), 'repeated shutdown and registration cleanup')
++    else:
++        check(result['exit'] != 0 and not rows('apply'), 'rejected before activation')
++    baseline = next(iter(rows('start')), None)
++    deltas = []
++    if baseline:
++        for end in rows('closed') + rows('beforeExit') + rows('earlyExit'):
++            diff = {k: end['listeners'].get(k, 0) - baseline['listeners'].get(k, 0)
++                    for k in sorted(end['listeners'].keys() | baseline['listeners'].keys())}
++            deltas.append({k: v for k, v in diff.items() if v})
++        check(not any(deltas), 'no process listener delta')
++        for end in rows('beforeExit'):
++            check(end['resources'] == baseline['resources'] and end['handles'] == baseline['handles']
++                  and not end['requests'], 'handles and requests back to baseline')
++    summary = dict(case=mode, expected=expected, exit=result['exit'], errors=errors, checks=checks,
++                   failed=failures, listener_delta=deltas, beforeExit=len(rows('beforeExit')),
++                   counts={k: len(rows(k)) for k in ('registry.plugin', 'apply', 'tool', 'route', 'section', 'closed')},
++                   live=[{k: x.get(k) for k in ('state', 'tools', 'routes', 'sections', 'listening', 'probe')} for x in live],
++                   early=rows('earlyExit'), reaped=result['reaped'], group_gone=result['group_gone'])
++    store(out / 'assessment.json', summary)
++    return summary
++
++
++def run(root, out):
++    lock = json.loads((HERE.parent / 'locks/dsh-0.2.2-rc.1/package-lock.json').read_text())
++    pins = {name: lock['packages']['node_modules/' + name]['version']
++            for name in ('@deepseek-ai/schemastery', '@deepseek-ai/dsh-tools')}
++    entry = inside(root, ENTRY)
++    patch = inside(root, PATCH)
++    if (digest(entry) != digest(HERE.parents[1] / 'dsh-suite/lib/index.js') or
++            patch.read_text().count('    - id: zichuan-suite\n      name: ' + ENTRY + '\n') != 1):
++        raise ValueError('unexpected entry or overlay')
++    shutil.copyfile(patch, out / 'dsh-web.patch.yml')
++    matrix = []
++    for mode in ('dump', 'cli', *CASES):
++        d = out / mode
++        d.mkdir()
++        with variant(root, mode, d):
++            result = capture(root, mode, d)
++        if mode in ('dump', 'cli'):
++            if (result['exit'] or result['timeout'] or not result['group_gone'] or
++                    (mode == 'cli' and not result['cli_sigterm']) or
++                    (mode == 'dump' and 'name: file://' + ENTRY not in (d / 'stdout').read_text())):
++                raise RuntimeError(f'product CLI failure, see {d}')
++            continue
++        row = assess(d, result, pins)
++        matrix.append(row)
++        print(mode, row['exit'], row['counts'], row['failed'], flush=True)
++        if mode in ('positive', 'pair', 'second', 'restart', 'recovery') and not (row['live'] and row['live'][0]['state'] == 2):
++            raise RuntimeError('absolute entry did not activate: stop, inspect positive logs')
++    store(out / 'matrix.json', matrix)
++    return int(any(row['failed'] for row in matrix))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    for key in ('tar', 'manifest', 'out'):
++        parser.add_argument(key, type=Path)
++    args = parser.parse_args()
++    meta = json.loads(args.manifest.read_text())
++    if (meta['tarSha256'] != digest(args.tar) or meta['nodeVersion'] != '24.22.1' or
++            meta['dshVersion'] != '0.2.2-rc.1'):
++        raise ValueError('unexpected archive or runtime version')
++    args.out.mkdir(parents=True, exist_ok=False)
++    with tempfile.TemporaryDirectory(prefix='suite-profile-') as temp:
++        root = Path(temp).resolve()
++        with tarfile.open(args.tar, 'r:') as archive:
++            archive.extractall(root, filter='data')
++        return run(root, args.out.resolve())
++
++
++if __name__ == '__main__':
++    raise SystemExit(main())
+diff --git a/runtime/tests/suite-profile.mjs b/runtime/tests/suite-profile.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..855456f10e77db1e30893fc28ec415e69c9fbdbc
+--- /dev/null
++++ b/runtime/tests/suite-profile.mjs
+@@ -0,0 +1,163 @@
++// Run only in the fresh archive root prepared by run-suite-profile.py.
++// V8 logpoints observe the production code; no resolution or registration hooks.
++import assert from 'node:assert/strict';
++import { Session } from 'node:inspector/promises';
++import { writeSync, readFileSync, realpathSync, existsSync } from 'node:fs';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { setImmediate as turn } from 'node:timers/promises';
++import { createHash } from 'node:crypto';
++import { runProfile } from '/opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot.js';
++import { loadLayeredEnv } from '/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js';
++
++const [, , profile, mode, patch] = process.argv;
++const id = 'zichuan-suite', modules = '/opt/dsh/node_modules/';
++const pkg = modules + id, entry = pkg + '/lib/index.js';
++const dir = process.env.DSH_HOME + '/profiles/' + profile;
++const url = path => pathToFileURL(path).href;
++const source = p => readFileSync(p, 'utf8');
++const json = p => JSON.parse(source(p));
++const hash = p => createHash('sha256').update(readFileSync(p)).digest('hex');
++const lib = name => `${modules}@deepseek-ai/${name}/lib/index.js`;
++assert.equal(process.versions.node, '24.22.1');
++assert.equal(profile, 'web');
++assert.equal(process.env.HOME, process.cwd());
++assert.equal(process.env.DSH_HOME, process.cwd() + '/home');
++assert.ok(!process.env.NODE_OPTIONS && !process.env.NODE_PATH && !existsSync('node_modules'));
++const manifest = json(pkg + '/package.json');
++const versions = Object.fromEntries(['dsh', 'dsh-app-boot', 'cordis', 'cordis-plugin-loader', 'dsh-plugin-manager'].map(name =>
++  [name, json(`${modules}@deepseek-ai/${name}/package.json`).version]));
++assert.equal(versions.dsh, '0.2.2-rc.1');
++const error = e => ({ name: e.name, code: e.code, message: e.message, stack: e.stack, cause: e.cause && error(e.cause) });
++let cycle = 0, seq = 0;
++const events = [];
++function emit(type, data = {}) {
++  const row = { seq: ++seq, cycle, ns: String(process.hrtime.bigint()), type, ...data };
++  events.push(row);
++  console.log('TRACE ' + JSON.stringify(row));
++}
++function resources() {
++  return {
++    listeners: Object.fromEntries(process.eventNames().map(k => [String(k), process.listenerCount(k)])),
++    handles: process._getActiveHandles().map(h => ({ kind: h.constructor.name, fd: h.fd, pid: h.pid, listening: h.listening })),
++    requests: process._getActiveRequests().map(r => r.constructor.name),
++    resources: process.getActiveResourcesInfo().sort(),
++  };
++}
++const session = new Session();
++session.connect();
++globalThis.__profileTrace = { emit, error };
++await session.post('Debugger.enable');
++async function watch(path, statement, action, when = 'true') {
++  const lines = source(path).split('\n');
++  const hits = lines.flatMap((line, i) => line.trim().startsWith(statement) &&
++    (statement !== 'this.ctx.logger.error(error);' || lines[i - 2].includes('this.parent.tree.import(')) ? [i] : []);
++  assert.equal(hits.length, 1, `${path}: ${statement}`);
++  const condition = `(${when}) && (globalThis.__profileTrace.emit(${action}), false)`;
++  await session.post('Debugger.setBreakpointByUrl', { url: url(path), lineNumber: hits[0], condition });
++  emit('watch', { path, line: hits[0] + 1, statement, condition });
++}
++const boot = lib('dsh-app-boot'), loader = lib('cordis-plugin-loader');
++const own = `this.options.id === '${id}'`;
++await watch(boot, 'const interception = installRuntimeInterception(config.resolution);',
++  `'ProfileRuntimeResolution', { dir:config.resolution.profileDir, entries:config.resolution.entries.filter(x=>['${id}','@deepseek-ai/schemastery','@deepseek-ai/dsh-tools'].includes(x.name)) }`);
++await watch(boot, 'await ctx.plugin(Loader);', `'boot.Loader', {absoluteConfigPath,base:ctx.baseUrl}`);
++await watch(boot, 'return result instanceof Promise ? result.then((resolved) => relocate(',
++  `'resolver', {request,parent,url:result.url}`, `request.includes('zichuan-suite') || parent === '${url(entry)}'`);
++await watch(boot, 'const required = new Set(failures.filter(', `'audit', {inactive:failures.map(x=>x.entry.options.id)}`);
++await watch(loader, 'moduleNamespace = await this.parent.tree.import(', `'Entry._init', {name:this.options.name}`, own);
++await watch(loader, 'if (this.ctx.loader.internal) return await this.ctx.loader.internal.import(',
++  `'EntryTree.import', {name,base:this.ctx.baseUrl,internal:this.ctx.loader.internal?.version}`, `name.includes('${id}')`);
++await watch(loader, 'this.ctx.logger.error(error);', `'import.error', globalThis.__profileTrace.error(error)`, own);
++await watch(loader, 'this.fiber = this.ctx.registry.plugin(', `'registry.plugin', {id:this.options.id,namespace:moduleNamespace.name}`, own);
++await watch(lib('cordis'), 'this._error = reason;', `'fiber.error', globalThis.__profileTrace.error(reason)`, `this.entry?.options.id==='${id}'`);
++await watch(lib('cordis'), 'await Promise.all(this._disposables.clear().map(', `'unload',{uid:this.uid,count:this._disposables.length}`, `this.entry?.options.id==='${id}'`);
++// The missing-file test must fail inside DSH, never while installing a logpoint.
++if (mode !== 'tools-missing') {
++  await watch(lib('dsh-tools'), 'const name = definition.name;', `'tool',{name:definition.name}`, `definition.name.startsWith('zichuan_')`);
++}
++await watch(lib('dsh-host-webserver'), 'table.set(route.path, route);', `'route',{name:route.path}`, `route.path.startsWith('/zichuan/')`);
++await watch(lib('dsh-system-prompt'), 'return this.layers.effect(this.ctx, (layer) => layer.sections.insert(',
++  `'section',{name:section.name}`, `section.name==='zichuan-workflow'`);
++if (!['missing', 'permission', 'dir-permission'].includes(mode)) {
++  await watch(entry, 'const settings = {', `'apply',{id:ctx.fiber.entry.options.id, uid:ctx.fiber.uid, context:ctx.constructor.name, inject:Object.keys(ctx.fiber.inject), tools:!!ctx.tools}`);
++}
++function resolution() {
++  const seen = events.filter(e => e.type === 'resolver' && e.parent === url(entry));
++  return seen.map(({ request, url }) => {
++    if (!url?.startsWith('file:')) return { request, url, version: process.versions.node };
++    const path = realpathSync(fileURLToPath(url));
++    const meta = request.startsWith('.') ? manifest : json(modules + request + '/package.json');
++    return { request, url, path, name: meta.name, version: meta.version, sha256: hash(path) };
++  });
++}
++let pending;
++process.once('exit', code => {
++  if (!pending) return;
++  let inventory;
++  try { inventory = pending(); } catch (e) { inventory = { observationError: error(e) }; }
++  writeSync(1, 'TRACE ' + JSON.stringify({type:'earlyExit', cycle, code, ...inventory, ...resources()}) + '\n');
++});
++async function round() {
++  emit('start', { mode, dir, patch, patchSha: hash(patch), versions, pid: process.pid,
++    name: manifest.name, version: manifest.version, cwd: process.cwd(), ...resources() });
++  const app = await runProfile({ profile, environment: loadLayeredEnv('dsh'), patchFiles: [patch],
++    args: ['--host', '127.0.0.1', '--port', '0', '--no-open'] }).catch(e => {
++    emit('boot.rejected', error(e));
++    throw e;
++  });
++  let inventory, fiber;
++  try {
++    const { ctx } = app, tree = ctx.get('loader'), tools = ctx.get('tools');
++    const web = ctx.get('webServer'), server = web.server, prompt = ctx.get('systemPrompt');
++    const plugins = [...tree.entries()].map(e => ({ id:e.options.id, name:e.options.name,
++      namespace:e.moduleNamespace?.name, state:e.fiber?.state, disabled:e.disabled }));
++    const rows = [...tree.entries()].filter(e => e.options.id === id);
++    const target = rows[0];
++    fiber = target?.fiber;
++    inventory = () => ({
++      tools: [...tools.view().visible.keys()].filter(k => k.startsWith('zichuan_')),
++      routes: [...web.exact.keys(), ...web.prefixes.keys()].filter(k => k.startsWith('/zichuan/')),
++      sections: [...prompt.layers.global.sections.entries()].map(([k]) => k).filter(k => k === 'zichuan-workflow'),
++      listening: server.listening, state: fiber?.state, probe: process.listenerCount('za:partial'),
++    });
++    if (fiber) {
++      try { await fiber.await(); emit('fiber.ready'); }
++      catch (e) { emit('fiber.rejected', error(e)); }
++    }
++    emit('live', { ...inventory(), plugins, allTools:[...tools.view().visible.keys()], allRoutes:[...web.exact.keys(), ...web.prefixes.keys()],
++      root:ctx.constructor.name, targetCount:rows.length, dependencies:resolution(), ...resources() });
++    if (['positive', 'restart'].includes(mode) && fiber?.state === 2) {
++      await Promise.all([target.refresh(), target.refresh()]);
++      await target.update({ name:target.options.name });
++      await tree.await();
++      emit('repeat', { ...inventory(), sameFiber:target.fiber === fiber, targets:[...tree.entries()].filter(e=>e.options.id===id).length });
++    }
++    if (mode === 'restart' && fiber?.state === 2) {
++      await fiber.restart();
++      await tree.await();
++      emit('restart', { ...inventory(), targets:[...tree.entries()].filter(e=>e.options.id===id).length });
++    }
++  } finally {
++    pending = inventory;
++    emit('closing');
++    const first = app.shutdown.shutdown(0), concurrent = app.shutdown.shutdown(0);
++    emit('shutdown.concurrent', { same: first === concurrent });
++    await first;
++    const again = app.shutdown.shutdown(0);
++    await again;
++    await turn(); await turn();
++    pending = undefined;
++    emit('closed', { same: first === concurrent && first === again, ...inventory?.(), ...resources() });
++  }
++}
++try {
++  const rounds = ['positive', 'pair'].includes(mode) ? 2 : 1;
++  for (let i = 1; i <= rounds; i++) {
++    cycle = i;
++    await round();
++  }
++} finally {
++  session.disconnect();
++  delete globalThis.__profileTrace;
++  process.once('beforeExit', code => emit('beforeExit', { code, ...resources() }));
++}
+diff --git a/runtime/tests/test_runtime_layers.py b/runtime/tests/test_runtime_layers.py
+index d7297599145d4b9b19e544ba8390b77ee91bf57e..d67e6131f95cf7058a10c59c1fee1474c6f5eccb 100644
+--- a/runtime/tests/test_runtime_layers.py
++++ b/runtime/tests/test_runtime_layers.py
+@@ -243,6 +243,61 @@ class LayerPackaging(unittest.TestCase):
+         self.assertEqual(embedded['baseCompatibility'], manifest['baseCompatibility'])
+         self.assertIn('python3Sha256', embedded['baseCompatibility'])
+ 
++    def test_app_plugin_entry_is_nonempty_regular_file_before_archive(self):
++        for layered in (False, True):
++            mode = 'layers' if layered else 'legacy'
++            for name in ('missing', 'empty', 'directory', 'symlink'):
++                with self.subTest(mode=mode, case=name):
++                    plugin = self.root / ('plugin-' + mode + '-' + name)
++                    lib = plugin / 'lib'
++                    lib.mkdir(parents=True)
++                    entry = lib / 'index.js'
++                    if name == 'empty':
++                        entry.touch()
++                    elif name == 'directory':
++                        entry.mkdir()
++                    elif name == 'symlink':
++                        (lib / 'real.js').write_text('export default {}\n')
++                        entry.symlink_to('real.js')
++
++                    # A stale file already in the DSH prefix must not satisfy the
++                    # contract when the current app-plugin input is invalid.
++                    stale = self.root / 'dsh/node_modules/zichuan-suite/lib/index.js'
++                    stale.parent.mkdir(parents=True, exist_ok=True)
++                    stale.write_text('stale prefix entry\n')
++
++                    out, command = self.command('out-plugin-' + mode + '-' + name, layered=layered)
++                    command += ['--app-plugin', str(plugin)]
++                    result = subprocess.run(command, capture_output=True, text=True)
++                    self.assertNotEqual(result.returncode, 0)
++                    self.assertIn('--app-plugin must supply a non-empty regular file', result.stderr)
++                    self.assertFalse((out / 'report.json').exists())
++                    self.assertFalse(list(out.glob('*.tar.*')))
++
++            with self.subTest(mode=mode, case='valid'):
++                plugin = self.root / ('plugin-' + mode + '-valid')
++                lib = plugin / 'lib'
++                lib.mkdir(parents=True)
++                entry = lib / 'index.js'
++                payload = 'export default {}\n'
++                entry.write_text(payload)
++                out, command = self.command('out-plugin-' + mode + '-valid', layered=layered)
++                command += ['--app-plugin', str(plugin)]
++                result = subprocess.run(command, capture_output=True, text=True)
++                self.assertEqual(result.returncode, 0, result.stderr)
++                report = json.loads((out / 'report.json').read_text())
++                asset = report['layers']['engine']['asset'] if layered else report['archive']
++                engine = members(out / asset)
++                path = '/opt/dsh/node_modules/zichuan-suite/lib/index.js'
++                self.assertEqual(rt.DSH_APP_PLUGIN_ENTRY, path)
++                member = engine[path.lstrip('/')]
++                self.assertEqual(member[0], tarfile.REGTYPE)
++                self.assertEqual(member[3], payload.encode())
++                patch = engine['etc/dsh-app/dsh-web.patch.yml'][3].decode()
++                self.assertEqual(patch.count('    - id: zichuan-suite\n'), 1)
++                self.assertIn('    - id: zichuan-suite\n      name: ' + path + '\n', patch)
++                self.assertNotIn('name: zichuan-suite\n', patch)
++
+     def test_tree_read_error_aborts_assembly_without_success_report(self):
+         real_scandir = os.scandir
+         for layered in (False, True):

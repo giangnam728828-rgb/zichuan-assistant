@@ -1,0 +1,1384 @@
+[
+  {
+    "case": "positive",
+    "expected": "activate once per boot, dispose completely",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "active inventory",
+      "package identity",
+      "real profile loader",
+      "entry and profile base",
+      "actual entry resolution",
+      "@deepseek-ai/schemastery",
+      "@deepseek-ai/dsh-tools",
+      "registry identity/count",
+      "context and apply count",
+      "registration order and count",
+      "repeat load idempotent",
+      "no activation error",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "failed": [
+      "no forced exit",
+      "active inventory",
+      "real profile loader",
+      "entry and profile base",
+      "registry identity/count",
+      "context and apply count",
+      "registration order and count",
+      "repeat load idempotent",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 0,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 2,
+      "route": 3,
+      "section": 1,
+      "closed": 0
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [
+      {
+        "type": "earlyExit",
+        "cycle": 1,
+        "code": 0,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": false,
+        "state": 4,
+        "probe": 0,
+        "listeners": {
+          "newListener": 2,
+          "removeListener": 2,
+          "warning": 1,
+          "exit": 1,
+          "SIGTERM": 1,
+          "SIGINT": 1,
+          "unhandledRejection": 1,
+          "uncaughtException": 1
+        },
+        "handles": [
+          {
+            "kind": "Socket",
+            "fd": 1
+          },
+          {
+            "kind": "Socket",
+            "fd": 2
+          },
+          {
+            "kind": "Socket",
+            "fd": 0
+          }
+        ],
+        "requests": [],
+        "resources": [
+          "PipeWrap",
+          "PipeWrap",
+          "PipeWrap"
+        ]
+      }
+    ],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "pair",
+    "expected": "activate once per boot, dispose completely",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "active inventory",
+      "package identity",
+      "real profile loader",
+      "entry and profile base",
+      "actual entry resolution",
+      "@deepseek-ai/schemastery",
+      "@deepseek-ai/dsh-tools",
+      "registry identity/count",
+      "context and apply count",
+      "registration order and count",
+      "no activation error",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 2,
+        "SIGTERM": 2,
+        "exit": 1,
+        "uncaughtException": 2,
+        "unhandledRejection": 2
+      },
+      {
+        "SIGINT": 2,
+        "SIGTERM": 2,
+        "exit": 1,
+        "uncaughtException": 2,
+        "unhandledRejection": 2
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 2,
+      "apply": 2,
+      "tool": 4,
+      "route": 6,
+      "section": 2,
+      "closed": 2
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      },
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "second",
+    "expected": "activate once per boot, dispose completely",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "active inventory",
+      "package identity",
+      "real profile loader",
+      "entry and profile base",
+      "actual entry resolution",
+      "@deepseek-ai/schemastery",
+      "@deepseek-ai/dsh-tools",
+      "registry identity/count",
+      "context and apply count",
+      "registration order and count",
+      "no activation error",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 2,
+      "route": 3,
+      "section": 1,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "restart",
+    "expected": "activate once per boot, dispose completely",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "active inventory",
+      "package identity",
+      "real profile loader",
+      "entry and profile base",
+      "actual entry resolution",
+      "@deepseek-ai/schemastery",
+      "@deepseek-ai/dsh-tools",
+      "registry identity/count",
+      "context and apply count",
+      "registration order and count",
+      "repeat load idempotent",
+      "real fiber restart",
+      "no activation error",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "failed": [
+      "no forced exit",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 0,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 2,
+      "tool": 4,
+      "route": 6,
+      "section": 2,
+      "closed": 0
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [
+      {
+        "type": "earlyExit",
+        "cycle": 1,
+        "code": 0,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": false,
+        "state": 4,
+        "probe": 0,
+        "listeners": {
+          "newListener": 2,
+          "removeListener": 2,
+          "warning": 1,
+          "exit": 1,
+          "SIGTERM": 1,
+          "SIGINT": 1,
+          "unhandledRejection": 1,
+          "uncaughtException": 1
+        },
+        "handles": [
+          {
+            "kind": "Socket",
+            "fd": 1
+          },
+          {
+            "kind": "Socket",
+            "fd": 2
+          },
+          {
+            "kind": "Socket",
+            "fd": 0
+          }
+        ],
+        "requests": [],
+        "resources": [
+          "PipeWrap",
+          "PipeWrap",
+          "PipeWrap"
+        ]
+      }
+    ],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "missing",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 19,
+        "cycle": 1,
+        "ns": "33847660533376",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_MODULE_NOT_FOUND",
+        "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/index.js' imported from /tmp/za-profile-missing/home/profiles/web/",
+        "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/index.js' imported from /tmp/za-profile-missing/home/profiles/web/\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2652:35)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      },
+      {
+        "seq": 29,
+        "cycle": 1,
+        "ns": "33849286533888",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_MODULE_NOT_FOUND",
+        "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/index.js' imported from /tmp/za-profile-missing/home/profiles/web/",
+        "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/index.js' imported from /tmp/za-profile-missing/home/profiles/web/\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2652:35)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 0,
+      "apply": 0,
+      "tool": 0,
+      "route": 0,
+      "section": 0,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": null,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "dependency",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 23,
+        "cycle": 1,
+        "ns": "33851250760064",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_MODULE_NOT_FOUND",
+        "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+        "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      },
+      {
+        "seq": 42,
+        "cycle": 1,
+        "ns": "33852833907456",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_MODULE_NOT_FOUND",
+        "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+        "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 0,
+      "apply": 0,
+      "tool": 0,
+      "route": 0,
+      "section": 0,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": null,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "tools-missing",
+    "expected": "reject before registration",
+    "exit": 1,
+    "errors": [
+      {
+        "seq": 25,
+        "cycle": 1,
+        "ns": "33854848732416",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_MODULE_NOT_FOUND",
+        "message": "Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+        "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      },
+      {
+        "seq": 42,
+        "cycle": 1,
+        "ns": "33856186527360",
+        "type": "boot.rejected",
+        "name": "Error",
+        "message": "dsh: startup failed: 2 required plugins did not activate\n\nFailed plugins (10):\n  tool-working-directory\n    Package: @deepseek-ai/dsh-tool-working-directory\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-working-directory/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  subagent\n    Package: @deepseek-ai/dsh-subagent\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  session-checkpoint-policy\n    Package: @deepseek-ai/dsh-session-checkpoint-policy\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-session-checkpoint-policy/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  mcp-resources\n    Package: @deepseek-ai/dsh-mcp-resources\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tools\n    Package: @deepseek-ai/dsh-tools\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /tmp/za-profile-tools-missing/home/profiles/web/\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2682:15)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tool-executor-native (required)\n    Package: @deepseek-ai/dsh-tool-executor-native\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  agent-loop (required)\n    Package: @deepseek-ai/dsh-agent-loop\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  schedule\n    Package: @deepseek-ai/dsh-schedule\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  cordis-host-runner\n    Package: @deepseek-ai/dsh-cordis-host-runner\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-cordis-host-runner/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  zichuan-suite\n    Package: file:///opt/dsh/node_modules/zichuan-suite/lib/index.js\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n\nPlugins waiting for services (5):\n  Plugin                     Missing services\n  subagent-spawn-in-process  subagents\n  subagent-fork-in-process   subagents\n  timeout-policy             tools\n  spill-policy               tools\n  cordis-inspect-providers   cordisInspect, tools",
+        "stack": "Error: dsh: startup failed: 2 required plugins did not activate\n\nFailed plugins (10):\n  tool-working-directory\n    Package: @deepseek-ai/dsh-tool-working-directory\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-working-directory/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  subagent\n    Package: @deepseek-ai/dsh-subagent\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  session-checkpoint-policy\n    Package: @deepseek-ai/dsh-session-checkpoint-policy\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-session-checkpoint-policy/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  mcp-resources\n    Package: @deepseek-ai/dsh-mcp-resources\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tools\n    Package: @deepseek-ai/dsh-tools\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /tmp/za-profile-tools-missing/home/profiles/web/\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2682:15)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tool-executor-native (required)\n    Package: @deepseek-ai/dsh-tool-executor-native\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  agent-loop (required)\n    Package: @deepseek-ai/dsh-agent-loop\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  schedule\n    Package: @deepseek-ai/dsh-schedule\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  cordis-host-runner\n    Package: @deepseek-ai/dsh-cordis-host-runner\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-cordis-host-runner/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  zichuan-suite\n    Package: file:///opt/dsh/node_modules/zichuan-suite/lib/index.js\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n\nPlugins waiting for services (5):\n  Plugin                     Missing services\n  subagent-spawn-in-process  subagents\n  subagent-fork-in-process   subagents\n  timeout-policy             tools\n  spill-policy               tools\n  cordis-inspect-providers   cordisInspect, tools\n    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5227:31)\n    at async boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:3)\n    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:303:15)\n    at async round (file:///tmp/za-profile-tools-missing/suite-profile.mjs:103:15)\n    at async file:///tmp/za-profile-tools-missing/suite-profile.mjs:157:5",
+        "cause": {
+          "name": "AggregateError",
+          "message": "Plugin activation failures",
+          "stack": "AggregateError: Plugin activation failures\n    at new StartupError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5068:49)\n    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5227:31)\n    at async boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:3)\n    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:303:15)\n    at async round (file:///tmp/za-profile-tools-missing/suite-profile.mjs:103:15)\n    at async file:///tmp/za-profile-tools-missing/suite-profile.mjs:157:5"
+        }
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "missing shared module diagnosed by DSH",
+      "no half-active plugin",
+      "rejected before activation",
+      "no process listener delta"
+    ],
+    "failed": [],
+    "listener_delta": [],
+    "beforeExit": 0,
+    "counts": {
+      "registry.plugin": 0,
+      "apply": 0,
+      "tool": 0,
+      "route": 0,
+      "section": 0,
+      "closed": 0
+    },
+    "live": [],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "invalid",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 20,
+        "cycle": 1,
+        "ns": "33857356455040",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_UNSUPPORTED_DIR_IMPORT",
+        "message": "Directory import '/opt/dsh/node_modules/zichuan-suite/lib' is not supported resolving ES modules imported from /tmp/za-profile-invalid/home/profiles/web/\nDid you mean to import \"/opt/dsh/node_modules/zichuan-suite/lib/index.js\"?",
+        "stack": "Error [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '/opt/dsh/node_modules/zichuan-suite/lib' is not supported resolving ES modules imported from /tmp/za-profile-invalid/home/profiles/web/\nDid you mean to import \"/opt/dsh/node_modules/zichuan-suite/lib/index.js\"?\n    at finalizeResolution (node:internal/modules/esm/resolve:260:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2652:35)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      },
+      {
+        "seq": 30,
+        "cycle": 1,
+        "ns": "33858800300928",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_UNSUPPORTED_DIR_IMPORT",
+        "message": "Directory import '/opt/dsh/node_modules/zichuan-suite/lib' is not supported resolving ES modules imported from /tmp/za-profile-invalid/home/profiles/web/\nDid you mean to import \"/opt/dsh/node_modules/zichuan-suite/lib/index.js\"?",
+        "stack": "Error [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '/opt/dsh/node_modules/zichuan-suite/lib' is not supported resolving ES modules imported from /tmp/za-profile-invalid/home/profiles/web/\nDid you mean to import \"/opt/dsh/node_modules/zichuan-suite/lib/index.js\"?\n    at finalizeResolution (node:internal/modules/esm/resolve:260:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2652:35)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 0,
+      "apply": 0,
+      "tool": 0,
+      "route": 0,
+      "section": 0,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": null,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "throw",
+    "expected": "reject activation, roll back partial registrations",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 31,
+        "cycle": 1,
+        "ns": "33860777958528",
+        "type": "fiber.error",
+        "name": "Error",
+        "message": "ZA deliberate init failure",
+        "stack": "Error: ZA deliberate init failure\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:158:9)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-throw/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-throw/home/profiles/web/#include"
+      },
+      {
+        "seq": 36,
+        "cycle": 1,
+        "ns": "33861630895872",
+        "type": "fiber.rejected",
+        "name": "Error",
+        "message": "ZA deliberate init failure",
+        "stack": "Error: ZA deliberate init failure\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:158:9)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-throw/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-throw/home/profiles/web/#include"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "fiber propagates original failure",
+      "partial activation exercised",
+      "sentinel disposed once",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "failed": [
+      "no forced exit",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 0,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 1,
+      "route": 0,
+      "section": 0,
+      "closed": 0
+    },
+    "live": [
+      {
+        "state": 3,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [
+      {
+        "type": "earlyExit",
+        "cycle": 1,
+        "code": 0,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": false,
+        "state": 4,
+        "probe": 0,
+        "listeners": {
+          "newListener": 2,
+          "removeListener": 2,
+          "warning": 1,
+          "exit": 1,
+          "SIGTERM": 1,
+          "SIGINT": 1,
+          "unhandledRejection": 1,
+          "uncaughtException": 1
+        },
+        "handles": [
+          {
+            "kind": "Socket",
+            "fd": 1
+          },
+          {
+            "kind": "Socket",
+            "fd": 2
+          },
+          {
+            "kind": "Socket",
+            "fd": 0
+          }
+        ],
+        "requests": [],
+        "resources": [
+          "PipeWrap",
+          "PipeWrap",
+          "PipeWrap"
+        ]
+      }
+    ],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "duplicate",
+    "expected": "reject activation, roll back partial registrations",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 32,
+        "cycle": 1,
+        "ns": "33868794513920",
+        "type": "fiber.error",
+        "name": "Error",
+        "message": "tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)",
+        "stack": "Error: tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)\n    at NamedEntries.duplicateError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:496:59)\n    at NamedEntries.insert (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:29:34)\n    at layers.effect.label (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:62)\n    at ScopedLayers.<anonymous> (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:206:12)\n    at ScopedLayers.effect (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:192:14)\n    at Proxy.register (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:22)\n    at Object.apply (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:147:13)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#include"
+      },
+      {
+        "seq": 37,
+        "cycle": 1,
+        "ns": "33869743087232",
+        "type": "fiber.rejected",
+        "name": "Error",
+        "message": "tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)",
+        "stack": "Error: tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)\n    at NamedEntries.duplicateError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:496:59)\n    at NamedEntries.insert (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:29:34)\n    at layers.effect.label (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:62)\n    at ScopedLayers.<anonymous> (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:206:12)\n    at ScopedLayers.effect (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:192:14)\n    at Proxy.register (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:22)\n    at Object.apply (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:147:13)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-duplicate/home/profiles/web/#include"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "fiber propagates original failure",
+      "partial activation exercised",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "failed": [
+      "no forced exit",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 0,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 2,
+      "route": 0,
+      "section": 0,
+      "closed": 0
+    },
+    "live": [
+      {
+        "state": 3,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [
+      {
+        "type": "earlyExit",
+        "cycle": 1,
+        "code": 0,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": false,
+        "state": 4,
+        "probe": 0,
+        "listeners": {
+          "newListener": 2,
+          "removeListener": 2,
+          "warning": 1,
+          "exit": 1,
+          "SIGTERM": 1,
+          "SIGINT": 1,
+          "unhandledRejection": 1,
+          "uncaughtException": 1
+        },
+        "handles": [
+          {
+            "kind": "Socket",
+            "fd": 1
+          },
+          {
+            "kind": "Socket",
+            "fd": 2
+          },
+          {
+            "kind": "Socket",
+            "fd": 0
+          }
+        ],
+        "requests": [],
+        "resources": [
+          "PipeWrap",
+          "PipeWrap",
+          "PipeWrap"
+        ]
+      }
+    ],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "wrong-name",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no registration attempt",
+      "explicit failure",
+      "no half-active plugin",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 2,
+      "route": 3,
+      "section": 1,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "wrong-version",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no registration attempt",
+      "explicit failure",
+      "no half-active plugin",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 2,
+      "route": 3,
+      "section": 1,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "permission",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no registration attempt",
+      "explicit failure",
+      "no half-active plugin",
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 0,
+      "tool": 2,
+      "route": 3,
+      "section": 1,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "dir-permission",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 24,
+        "cycle": 1,
+        "ns": "33887767353600",
+        "type": "import.error",
+        "name": "Error",
+        "code": "ERR_MODULE_NOT_FOUND",
+        "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/index.js' imported from /tmp/za-profile-dir-permission/home/profiles/web/",
+        "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/index.js' imported from /tmp/za-profile-dir-permission/home/profiles/web/\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2652:35)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 0,
+      "apply": 0,
+      "tool": 0,
+      "route": 0,
+      "section": 0,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": null,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "syntax",
+    "expected": "reject before registration",
+    "exit": 0,
+    "errors": [
+      {
+        "seq": 21,
+        "cycle": 1,
+        "ns": "33889757622656",
+        "type": "import.error",
+        "name": "SyntaxError",
+        "message": "Unexpected token '='",
+        "stack": "SyntaxError: Unexpected token '='\n    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)\n    at #translate (node:internal/modules/esm/loader:438:20)\n    at afterLoad (node:internal/modules/esm/loader:506:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)\n    at afterResolve (node:internal/modules/esm/loader:611:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)\n    at node:internal/modules/esm/loader:636:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:370:14)"
+      },
+      {
+        "seq": 34,
+        "cycle": 1,
+        "ns": "33891272875904",
+        "type": "import.error",
+        "name": "SyntaxError",
+        "message": "Unexpected token '='",
+        "stack": "SyntaxError: Unexpected token '='\n    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)\n    at #translate (node:internal/modules/esm/loader:438:20)\n    at afterLoad (node:internal/modules/esm/loader:506:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)\n    at afterResolve (node:internal/modules/esm/loader:611:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)\n    at node:internal/modules/esm/loader:636:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:370:14)"
+      }
+    ],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "no registration attempt",
+      "failure reached real boot",
+      "explicit failure",
+      "no half-active plugin",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 0,
+      "apply": 0,
+      "tool": 0,
+      "route": 0,
+      "section": 0,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": null,
+        "tools": [],
+        "routes": [],
+        "sections": [],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  },
+  {
+    "case": "recovery",
+    "expected": "activate once per boot, dispose completely",
+    "exit": 0,
+    "errors": [],
+    "checks": [
+      "child and process group gone",
+      "no forced exit",
+      "active inventory",
+      "package identity",
+      "real profile loader",
+      "entry and profile base",
+      "actual entry resolution",
+      "@deepseek-ai/schemastery",
+      "@deepseek-ai/dsh-tools",
+      "registry identity/count",
+      "context and apply count",
+      "registration order and count",
+      "no activation error",
+      "shutdown calls coalesced",
+      "natural process exit",
+      "repeated shutdown and registration cleanup",
+      "no process listener delta",
+      "handles and requests back to baseline"
+    ],
+    "failed": [
+      "no process listener delta"
+    ],
+    "listener_delta": [
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      },
+      {
+        "SIGINT": 1,
+        "SIGTERM": 1,
+        "exit": 1,
+        "uncaughtException": 1,
+        "unhandledRejection": 1
+      }
+    ],
+    "beforeExit": 1,
+    "counts": {
+      "registry.plugin": 1,
+      "apply": 1,
+      "tool": 2,
+      "route": 3,
+      "section": 1,
+      "closed": 1
+    },
+    "live": [
+      {
+        "state": 2,
+        "tools": [
+          "zichuan_build",
+          "zichuan_deliver"
+        ],
+        "routes": [
+          "/zichuan/api/status",
+          "/zichuan/api/build",
+          "/zichuan/api/ping"
+        ],
+        "sections": [
+          "zichuan-workflow"
+        ],
+        "listening": true,
+        "probe": 0
+      }
+    ],
+    "early": [],
+    "reaped": true,
+    "group_gone": true
+  }
+]

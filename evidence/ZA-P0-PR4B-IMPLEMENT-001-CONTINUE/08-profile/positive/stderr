@@ -1,0 +1,8 @@
+(node:20417) WARNING: Exited the environment with code 0
+    at exit (node:internal/process/per_thread:241:13)
+    at forceExit (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:23:10)
+    at forceExitOnce (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:39:3)
+    at file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:50:4
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+

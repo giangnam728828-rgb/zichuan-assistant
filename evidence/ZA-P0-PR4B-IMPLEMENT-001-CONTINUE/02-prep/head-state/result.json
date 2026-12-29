@@ -1,0 +1,14 @@
+{
+  "cmd": [
+    "git",
+    "--no-optional-locks",
+    "status",
+    "--short",
+    "--branch"
+  ],
+  "cwd": "<OLD_PRIVATE_ROOT>/head",
+  "start": "2026-12-30T02:29:11.603130+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:29:11.846335+08:00"
+}

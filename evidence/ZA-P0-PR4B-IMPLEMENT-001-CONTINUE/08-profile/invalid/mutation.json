@@ -1,0 +1,7 @@
+{
+  "mode": "invalid",
+  "path": "/etc/dsh-app/dsh-web.patch.yml",
+  "before": "b329a2551fe857f30dcb2bce92a49c1f690b6adcbf397fee46a10b4a7932b97f",
+  "during": "5ee20261fd76228b854ed70e0bccabd1f3c4e48ba470cda774c060c8128907bd",
+  "permissions": "0o644"
+}

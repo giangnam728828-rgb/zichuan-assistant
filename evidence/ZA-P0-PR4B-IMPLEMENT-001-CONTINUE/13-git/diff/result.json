@@ -1,0 +1,15 @@
+{
+  "cmd": [
+    "git",
+    "diff",
+    "--full-index",
+    "--binary",
+    "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "d76a9b208ee73aed692d04dfa9ecd05d3310f2a5"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:46:29.502777+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:29.512667+08:00"
+}

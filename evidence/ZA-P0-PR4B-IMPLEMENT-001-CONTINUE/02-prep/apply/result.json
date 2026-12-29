@@ -1,0 +1,12 @@
+{
+  "cmd": [
+    "git",
+    "apply",
+    "<PRIVATE_ROOT>/evidence/00-original/t1/stdout"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:29:21.280820+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:29:21.322067+08:00"
+}

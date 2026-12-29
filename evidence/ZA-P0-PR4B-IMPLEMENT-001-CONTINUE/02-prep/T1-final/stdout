@@ -1,0 +1,98 @@
+diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
+index 2dfa8d43b568f0cd98fd3ef724be62d2acc7dabf..d7a3434053c42770188f787103ae2d28712b48f5 100644
+--- a/runtime/lib/rtbuild.py
++++ b/runtime/lib/rtbuild.py
+@@ -31,6 +31,7 @@ DSH_WEB_PATCH = "/etc/dsh-app/dsh-web.patch.yml"
+ DSH_GO_BRIDGE = "/opt/dsh-go/dsh-go-bridge"
+ # The app-owned native workflow plugin lives beside the DSH packages.
+ DSH_APP_PLUGIN = "/opt/dsh/node_modules/zichuan-suite"
++DSH_APP_PLUGIN_ENTRY = DSH_APP_PLUGIN + "/lib/index.js"
+ # runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
+ BOOT_CACHE = "/opt/dsh-go/boot-cache.mjs"
+ BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "boot-cache.mjs")
+@@ -1188,7 +1189,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
+                       "# 子川助手原生构建与交付操作。该包随 runtime 一起提供，不经远端插件仓库安装。\n"
+                       "- insert:\n"
+                       "    - id: zichuan-suite\n"
+-                      "      name: zichuan-suite\n")
++                      "      name: %s\n" % DSH_APP_PLUGIN_ENTRY)
+         f(DSH_WEB_PATCH.lstrip("/"), patch)
+     d("root/.dsh", 0o700)
+     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
+@@ -1697,6 +1698,10 @@ def cmd_assemble(args):
+         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip("/"), "bridge", lambda rel, abi, prune: None)
+     if args.app_plugin:
+         add_tree(args.app_plugin, DSH_APP_PLUGIN.lstrip("/"), "app-plugin", lambda rel, abi, prune: None)
++        # Do not let a stale prefix file stand in for the app's own entry.
++        entry = entries.get(DSH_APP_PLUGIN_ENTRY.lstrip("/"))
++        if entry is None or entry.origin != "app-plugin" or entry.kind != "file" or not entry.size():
++            raise SystemExit("--app-plugin must supply a non-empty regular file: " + DSH_APP_PLUGIN_ENTRY)
+ 
+     # 4. dsh-app overlay (wins over everything above)
+     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),
+diff --git a/runtime/tests/test_runtime_layers.py b/runtime/tests/test_runtime_layers.py
+index d7297599145d4b9b19e544ba8390b77ee91bf57e..d67e6131f95cf7058a10c59c1fee1474c6f5eccb 100644
+--- a/runtime/tests/test_runtime_layers.py
++++ b/runtime/tests/test_runtime_layers.py
+@@ -243,6 +243,61 @@ class LayerPackaging(unittest.TestCase):
+         self.assertEqual(embedded['baseCompatibility'], manifest['baseCompatibility'])
+         self.assertIn('python3Sha256', embedded['baseCompatibility'])
+ 
++    def test_app_plugin_entry_is_nonempty_regular_file_before_archive(self):
++        for layered in (False, True):
++            mode = 'layers' if layered else 'legacy'
++            for name in ('missing', 'empty', 'directory', 'symlink'):
++                with self.subTest(mode=mode, case=name):
++                    plugin = self.root / ('plugin-' + mode + '-' + name)
++                    lib = plugin / 'lib'
++                    lib.mkdir(parents=True)
++                    entry = lib / 'index.js'
++                    if name == 'empty':
++                        entry.touch()
++                    elif name == 'directory':
++                        entry.mkdir()
++                    elif name == 'symlink':
++                        (lib / 'real.js').write_text('export default {}\n')
++                        entry.symlink_to('real.js')
++
++                    # A stale file already in the DSH prefix must not satisfy the
++                    # contract when the current app-plugin input is invalid.
++                    stale = self.root / 'dsh/node_modules/zichuan-suite/lib/index.js'
++                    stale.parent.mkdir(parents=True, exist_ok=True)
++                    stale.write_text('stale prefix entry\n')
++
++                    out, command = self.command('out-plugin-' + mode + '-' + name, layered=layered)
++                    command += ['--app-plugin', str(plugin)]
++                    result = subprocess.run(command, capture_output=True, text=True)
++                    self.assertNotEqual(result.returncode, 0)
++                    self.assertIn('--app-plugin must supply a non-empty regular file', result.stderr)
++                    self.assertFalse((out / 'report.json').exists())
++                    self.assertFalse(list(out.glob('*.tar.*')))
++
++            with self.subTest(mode=mode, case='valid'):
++                plugin = self.root / ('plugin-' + mode + '-valid')
++                lib = plugin / 'lib'
++                lib.mkdir(parents=True)
++                entry = lib / 'index.js'
++                payload = 'export default {}\n'
++                entry.write_text(payload)
++                out, command = self.command('out-plugin-' + mode + '-valid', layered=layered)
++                command += ['--app-plugin', str(plugin)]
++                result = subprocess.run(command, capture_output=True, text=True)
++                self.assertEqual(result.returncode, 0, result.stderr)
++                report = json.loads((out / 'report.json').read_text())
++                asset = report['layers']['engine']['asset'] if layered else report['archive']
++                engine = members(out / asset)
++                path = '/opt/dsh/node_modules/zichuan-suite/lib/index.js'
++                self.assertEqual(rt.DSH_APP_PLUGIN_ENTRY, path)
++                member = engine[path.lstrip('/')]
++                self.assertEqual(member[0], tarfile.REGTYPE)
++                self.assertEqual(member[3], payload.encode())
++                patch = engine['etc/dsh-app/dsh-web.patch.yml'][3].decode()
++                self.assertEqual(patch.count('    - id: zichuan-suite\n'), 1)
++                self.assertIn('    - id: zichuan-suite\n      name: ' + path + '\n', patch)
++                self.assertNotIn('name: zichuan-suite\n', patch)
++
+     def test_tree_read_error_aborts_assembly_without_success_report(self):
+         real_scandir = os.scandir
+         for layered in (False, True):

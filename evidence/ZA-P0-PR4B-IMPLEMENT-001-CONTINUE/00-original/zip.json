@@ -1,0 +1,28 @@
+{
+  "path": "<LOCAL_ORIGINAL_ZIP>",
+  "sha": "9fee521dd2b11c68a5975080f6bf5da28728c790e462173fdc38ea1efbf8c4c6",
+  "members": {
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/source/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/source/runtime/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/source/runtime/lib/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/source/runtime/lib/rtbuild.py": "098d327d75265aa8b2c1544f6ca60eef8672ff1929923d79920dac313bc59e8e",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/source/runtime/tests/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/source/runtime/tests/test_runtime_layers.py": "40672e8653477fb011925cbe5493cd85ec4f167eccc3f89f60a56b563823328a",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/git-status.txt": "1308a57b569a857c3662104017fc1c6dafe7e44902b4344b2d7948a435e00b7e",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/diff-stat.txt": "fd796008ded44fc1eec9de1334c0b971d93a7182f77d694dd862e1e15e49459c",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/diff-check.txt": "5116431e68244862518c710f04c176661357f89bf0ab1c6913b9536e05269031",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/pr4b-t1.diff": "3e2a1cb3defa83c8c59e5dc1a030f0db75159e2b643532c581721de3fcb3835b",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/01-pycompile.txt": "8ef81205e7531cc0a09edf4346aefe1a90916c8bc32da91a94d9010523df5d37",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/02-runtime-layers.txt": "7f9aa15699405115815f25249fba355242067db4b333b9847fa369e32f6b7dfd",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/03-toolchain.txt": "c638f3ab446049973b6c05711472e26bf72bef6be132600e721896782a827944",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/04-pr5-stage2-contract.txt": "0af3f7c37f6b705e51c83716fcd5e52a364bc5d9c2131e99854f6f1176bf45cf",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/sha256sums.txt": "d86d5ec20166bcc1b7eabcfc710a75e83f3e4f54778e877a71f84a90fea4f0c3",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/manifest.txt": "f0770871ce0478fc6118ec9f91f2ac6e5b25fc6532da0ba3baf63a57d19cebed",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/evidence/sha256sums-all.txt": "9b01e2ec0f160c35cdd40c65e0c1da55b28f7aed54ac2636b899fe56c16f4e62",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/docs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/docs/σ╖ÑΣ╜£σñçσ┐ÿσ╜ò_σ╜ôσëìσë»µ£¼.md": "397ed83f3c341b3b7dc2a392fd099f53a0f1338b21ea7bbf6752b5222d10be18",
+    "ZA-MASTER-001_PR4B-T1_µ£¼Φ╜«Σ║ñΣ╗ÿ_20261227/docs/Σ║ñΣ╗ÿΦ»┤µÿÄ.md": "41afe696563bee8612fa3309b3500a53125b48f975b7e9ec63a6c6d2786702b1"
+  }
+}

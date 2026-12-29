@@ -1,0 +1,17 @@
+{
+  "cmd": [
+    "git",
+    "clone",
+    "--no-local",
+    "--depth=1",
+    "--no-checkout",
+    "--no-tags",
+    "<OLD_PRIVATE_ROOT>/head",
+    "<PRIVATE_ROOT>/repo"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "start": "2026-12-30T02:29:11.854380+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:29:18.140996+08:00"
+}

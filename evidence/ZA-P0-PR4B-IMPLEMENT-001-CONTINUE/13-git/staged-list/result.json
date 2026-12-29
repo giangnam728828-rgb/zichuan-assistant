@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "git",
+    "diff",
+    "--cached",
+    "--name-only"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:46:29.316437+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:29.324270+08:00"
+}

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "abis": {
+    "arm64-v8a": {
+      "runtimeVersion": "r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-00f6081964dd",
+      "rootfs": "rootfs-arm64-v8a.tar.xz",
+      "rootfsSha256": "ecaf93c90ecf0c0e4c4ac8b5c6098f022147b76323c706a44668b566daf487c7",
+      "rootfsBytes": 554348716,
+      "uncompressedBytes": 2422660161,
+      "entries": {
+        "dir": 7426,
+        "file": 49268,
+        "symlink": 2100
+      },
+      "dshVersion": "0.2.2-rc.1",
+      "nodeVersion": "24.22.1",
+      "pnpmVersion": "11.28.5",
+      "ubuntuVersion": "24.04.5",
+      "prootVersion": "5.1.107.105",
+      "baseCompatibility": {
+        "osRelease": {
+          "ID": "ubuntu",
+          "VERSION_ID": "24.04"
+        },
+        "python3Sha256": "de526a2604e34a8011b7a90f149ffd9e59034c3846e954212aafc6f45aee3a1b",
+        "schema": 1
+      },
+      "upgrade": {
+        "baseId": "affb2aed9595ed84ddc40bb2bf24372fdb227fbb0d55567006d1c9efe691c0f0",
+        "compatibleFromBaseIds": [
+          "836cacc51ab7a8f0137caf6a72f524c4d1847f95573da492928f6b6cb6c253d5"
+        ],
+        "paths": [
+          "opt/dsh",
+          "opt/node",
+          "opt/dsh-go",
+          "etc/dsh-app",
+          "etc/profile.d/dsh-app.sh",
+          "usr/local/lib/node_modules/pnpm",
+          "usr/local/bin/dsh",
+          "usr/local/bin/node",
+          "usr/local/bin/npm",
+          "usr/local/bin/npx",
+          "usr/local/bin/corepack",
+          "usr/local/bin/pnpm",
+          "usr/local/bin/pnpx",
+          "usr/local/bin/pn",
+          "usr/local/bin/pnx"
+        ],
+        "schema": 1,
+        "ubuntuVersion": "24.04.5"
+      },
+      "jniLibs": {
+        "libproot.so": {
+          "sha256": "052423fcc8a4c8c67f7b438ef9970f4c2360a37d9cb7c06f863aaeaa2473c2bd",
+          "bytes": 295928
+        },
+        "libproot-loader.so": {
+          "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
+          "bytes": 18136
+        },
+        "libtalloc.so": {
+          "sha256": "17e06b4ce2556d2f644730e2ed5484ea2162e2ac6875e45dda6ac6f571624874",
+          "bytes": 34096
+        },
+        "libandroid-shmem.so": {
+          "sha256": "84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731",
+          "bytes": 14432
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "cmd": [
+    "git",
+    "diff",
+    "--binary",
+    "--full-index",
+    "--",
+    "runtime/lib/rtbuild.py",
+    "runtime/tests/test_runtime_layers.py"
+  ],
+  "cwd": "<LOCAL_WORKSPACE>/zichuan-assistant-audit",
+  "start": "2026-12-30T02:46:34.536884+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:34.581327+08:00"
+}

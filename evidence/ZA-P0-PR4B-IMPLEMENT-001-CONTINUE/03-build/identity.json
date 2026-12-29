@@ -1,0 +1,16 @@
+{
+  "checked": "2026-12-30T02:37:40.593966+08:00",
+  "archive": "<PRIVATE_ROOT>/runtime-output/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz",
+  "archiveSha": "ecaf93c90ecf0c0e4c4ac8b5c6098f022147b76323c706a44668b566daf487c7",
+  "tarSha": "6d38c57b0936e165b279c294fb7dda5528ab70129e58fb2009077f25f1975842",
+  "entries": 58794,
+  "engineDigests": 16134,
+  "entry": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "entrySize": 10425,
+  "entrySha": "9a6bc76a36c80b7bddccd9721d88b3d6d632c87f3be4ab2942c225a935a44b07",
+  "patchSha": "b329a2551fe857f30dcb2bce92a49c1f690b6adcbf397fee46a10b4a7932b97f",
+  "versions": [
+    "24.22.1",
+    "0.2.2-rc.1"
+  ]
+}

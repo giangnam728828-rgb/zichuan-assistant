@@ -1,0 +1,7 @@
+{
+  "mode": "tools-missing",
+  "path": "/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js",
+  "before": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+  "during": null,
+  "permissions": null
+}

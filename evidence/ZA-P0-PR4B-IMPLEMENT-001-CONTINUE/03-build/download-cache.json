@@ -1,0 +1,977 @@
+[
+  {
+    "path": "ubuntu/24.04.5/ubuntu-base-24.04.5-base-arm64.tar.gz",
+    "sha256": "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2",
+    "bytes": 29936675
+  },
+  {
+    "path": "node/v24.22.1/node-v24.22.1-linux-arm64.tar.xz",
+    "sha256": "dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e",
+    "bytes": 30978868
+  },
+  {
+    "path": "node/v24.22.1/node-v24.22.1-linux-x64.tar.xz",
+    "sha256": "6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6",
+    "bytes": 32026916
+  },
+  {
+    "path": "termux/proot_5.1.107.105_aarch64.deb",
+    "sha256": "da329490a50b9708d3be17357013cb3cd1c20b84c1849b51d437cb19ea2b1439",
+    "bytes": 116476
+  },
+  {
+    "path": "termux/libtalloc_2.6.0_aarch64.deb",
+    "sha256": "9e1a28ccd53d96cf3f45ee51275f006f642cada4ee551dc38a1a96d4978d753d",
+    "bytes": 34444
+  },
+  {
+    "path": "termux/libandroid-shmem_0.7_aarch64.deb",
+    "sha256": "0da3a24d558b93c92bcf8d611e0826a99ff96e396b148e6cdf33b47c47c57ff6",
+    "bytes": 7216
+  },
+  {
+    "path": "python/20261021/cpython-3.12.15+20261021-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+    "sha256": "b4567aa5a11f51b540c4dfd9e082ebf23e554f8ac17b85caa6cea23e83693394",
+    "bytes": 29198711
+  },
+  {
+    "path": "termux/proot-v5.1.107.105.zip",
+    "sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
+    "bytes": 646222
+  },
+  {
+    "path": "ubuntu/debs/binutils_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "6fce4c28a57ffeb8b4e89f9c7ed52888901758034682224c7b50d92e97dc243d",
+    "bytes": 18096
+  },
+  {
+    "path": "ubuntu/debs/binutils-aarch64-linux-gnu_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "09bef0a7169677325806467c3f22311478e0bcc71afa0077f0a1aa77e1721282",
+    "bytes": 3305008
+  },
+  {
+    "path": "ubuntu/debs/binutils-common_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "3a1eda00eb1ccf64c608f93cada0170d4f9f60614238df19ca0ff3983929c1f8",
+    "bytes": 241056
+  },
+  {
+    "path": "ubuntu/debs/build-essential_12.10ubuntu1_arm64.deb",
+    "sha256": "6242b151676903160a5eeaffcddaba3d1c77b1d94d60dfad28c2d8c505cd9dee",
+    "bytes": 4932
+  },
+  {
+    "path": "ubuntu/debs/bzip2_1.0.8-5.1ubuntu0.1_arm64.deb",
+    "sha256": "1e07aa20c5f052c13b878367c397777886df1abc5253d29a7d36becb982cfca2",
+    "bytes": 34022
+  },
+  {
+    "path": "ubuntu/debs/ca-certificates_20261130ubuntu0.24.04.1_all.deb",
+    "sha256": "6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364",
+    "bytes": 131432
+  },
+  {
+    "path": "ubuntu/debs/ca-certificates-java_20240118ubuntu0.24.04.2_all.deb",
+    "sha256": "d5b079654ea92b35d7ea5a0fc05bd205f911a90dfa34b6e91e1b74c9278a0ef5",
+    "bytes": 12386
+  },
+  {
+    "path": "ubuntu/debs/cargo_1.75.0+dfsg0ubuntu1-0ubuntu7.4_arm64.deb",
+    "sha256": "600c8b7de1619914f1a39cf02c150bde290debc4c32e82fb56f40f90a2086026",
+    "bytes": 5902136
+  },
+  {
+    "path": "ubuntu/debs/clang_18.0-59~exp2_arm64.deb",
+    "sha256": "f351ba05afe32548884b3684b85e4000e0ebb071dbc08e75126fdbd46f64c0f3",
+    "bytes": 5854
+  },
+  {
+    "path": "ubuntu/debs/clang-18_18.1.3-1ubuntu1_arm64.deb",
+    "sha256": "e3a70e054d3c0d0841cd7d1555deeab82d75609d34438b1cfc1b187b0add7d77",
+    "bytes": 78398
+  },
+  {
+    "path": "ubuntu/debs/cmake_3.28.3-1build7_arm64.deb",
+    "sha256": "0bf2a58f636ad286e7f4552e709dfd1209a4d70056548a6c0c4965d7067e95a5",
+    "bytes": 10305022
+  },
+  {
+    "path": "ubuntu/debs/cmake-data_3.28.3-1build7_all.deb",
+    "sha256": "20a3b644211ce82f35c24f1f5052199adeb0ac159978a8740fd6c0959611557f",
+    "bytes": 2154936
+  },
+  {
+    "path": "ubuntu/debs/cpp_13.2.0-7ubuntu1_arm64.deb",
+    "sha256": "133d40380f18509cf137347f7c470d87ccaf75fd1fa488c3b42b7d6ca3c09d30",
+    "bytes": 22438
+  },
+  {
+    "path": "ubuntu/debs/cpp-13_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "0f3245c804313d970a2eabb72b68b0f6d8119905e1babdccfcf66f771fa3d9f1",
+    "bytes": 1038
+  },
+  {
+    "path": "ubuntu/debs/cpp-13-aarch64-linux-gnu_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "5de37686322fdee9432cabbab469088fe15ff99323fd0302139fd73ddb83e0fe",
+    "bytes": 9559928
+  },
+  {
+    "path": "ubuntu/debs/cpp-aarch64-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+    "sha256": "52822e3b33c0ccf29b86c6366683ebf61549973b02eda0643437a1fe8a099b9a",
+    "bytes": 5316
+  },
+  {
+    "path": "ubuntu/debs/dpkg-dev_1.22.6ubuntu6.6_all.deb",
+    "sha256": "70da073557dbed76dc14eb1e682e7ec30fcb736f3d98812490a4c785b4c481cb",
+    "bytes": 1074218
+  },
+  {
+    "path": "ubuntu/debs/fd-find_9.0.0-1_arm64.deb",
+    "sha256": "5c739d4fb19ca7625ee518d83f764ad6720b96b5e3a7a5c4f5b9f603228195d4",
+    "bytes": 1269182
+  },
+  {
+    "path": "ubuntu/debs/g++_13.2.0-7ubuntu1_arm64.deb",
+    "sha256": "1c0786b509b97ebce60d6c98de64c7f8a9ed0e68ccdbc908a3feb6045123b89c",
+    "bytes": 1082
+  },
+  {
+    "path": "ubuntu/debs/g++-13_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "2bc3b9363781481b5b3b1c24baa18a3876e12126f355181db83303e9e0bede3b",
+    "bytes": 16046
+  },
+  {
+    "path": "ubuntu/debs/g++-13-aarch64-linux-gnu_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "2b172a55a06c454608e3004d446779b6f31792b2007d17f93d292c007e336c8f",
+    "bytes": 10892156
+  },
+  {
+    "path": "ubuntu/debs/g++-aarch64-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+    "sha256": "5920bf2675f86e65338fdc9f7753f7891e07a74616c01c437ba2a7c086c7e42a",
+    "bytes": 962
+  },
+  {
+    "path": "ubuntu/debs/gcc_13.2.0-7ubuntu1_arm64.deb",
+    "sha256": "11dec7614bba0bd5b7cfad6a9890a4680dac5de6908ae625dd07105679bad67c",
+    "bytes": 5018
+  },
+  {
+    "path": "ubuntu/debs/gcc-13_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "04b729a6c728b92c941926be688f8c1a90a89602b10f131516a1e7574cc5b418",
+    "bytes": 484024
+  },
+  {
+    "path": "ubuntu/debs/gcc-13-aarch64-linux-gnu_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "618086c3f64d780d0d8ffff2a07bef6115a301e71ee364bcf92c10b9b7dd499c",
+    "bytes": 18708214
+  },
+  {
+    "path": "ubuntu/debs/gcc-13-base_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "1c1ca489da0d48237036318189a9b6525abe7703b75495f257f68bccae8c45a7",
+    "bytes": 51632
+  },
+  {
+    "path": "ubuntu/debs/gcc-aarch64-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+    "sha256": "14bd5f429f7e91c23fcae70ddc1acf1438adfe246fa3078273f5a0629f64e2dc",
+    "bytes": 1198
+  },
+  {
+    "path": "ubuntu/debs/gdb_15.1-1ubuntu1~24.04.1_arm64.deb",
+    "sha256": "02c05784365c1f6b183c905d7f7074ff82316ca239bbc122cbefeee2b9aac3a5",
+    "bytes": 4522604
+  },
+  {
+    "path": "ubuntu/debs/git_2.43.0-1ubuntu7.5_arm64.deb",
+    "sha256": "10e1c3b8ae696529518a1b7e01b80caa1ee833d30845b684a1ef1b959bcd3a6c",
+    "bytes": 3786098
+  },
+  {
+    "path": "ubuntu/debs/git-lfs_3.4.1-1ubuntu0.4_arm64.deb",
+    "sha256": "f250265824df0e0c346c8d0341f7367c978c772ba780416c47f5de148a23fe0b",
+    "bytes": 3533312
+  },
+  {
+    "path": "ubuntu/debs/git-man_2.43.0-1ubuntu7.5_all.deb",
+    "sha256": "d647180da36836a43e2dbac4a589a6e882dd3b18f96885853aa35f48bfb458bf",
+    "bytes": 1101244
+  },
+  {
+    "path": "ubuntu/debs/golang-1.22-go_1.22.2-2ubuntu0.5_arm64.deb",
+    "sha256": "7d36f4527574ed63b540d78772c68d2148ae8bc9c1784565b22421ee1a8bed5c",
+    "bytes": 23615924
+  },
+  {
+    "path": "ubuntu/debs/golang-1.22-src_1.22.2-2ubuntu0.5_all.deb",
+    "sha256": "50cc678f435130bfb01b0710ca33774dd7579cf56b5a6640d95d5937c48e63ff",
+    "bytes": 19733924
+  },
+  {
+    "path": "ubuntu/debs/golang-go_1.22~2build1_arm64.deb",
+    "sha256": "e047753016940ee18f935c8287d4f54fefae6c99a9f01b6a411a3a022c3b3ecf",
+    "bytes": 43946
+  },
+  {
+    "path": "ubuntu/debs/golang-src_1.22~2build1_all.deb",
+    "sha256": "92687969720f44e7fbd6ac3469397e0c8eabd4f685c70dfadd3672cf6f166552",
+    "bytes": 5078
+  },
+  {
+    "path": "ubuntu/debs/java-common_0.75+exp1_all.deb",
+    "sha256": "9029d787c97f9b9e9bb04e7a4fb92bfc12fbd10b5809aab8694a8735b85bc070",
+    "bytes": 6798
+  },
+  {
+    "path": "ubuntu/debs/jq_1.7.1-3ubuntu0.24.04.3_arm64.deb",
+    "sha256": "59a3914f2b73efe9f5df6c7c0a885f6b4e3944a0cdcee99c2baa46970d9a5bcc",
+    "bytes": 64732
+  },
+  {
+    "path": "ubuntu/debs/libarchive13t64_3.7.2-2ubuntu0.9_arm64.deb",
+    "sha256": "957be45cc63f6c43e83be561c42bca9d41f11301376fa7b82279eca17935cc72",
+    "bytes": 377834
+  },
+  {
+    "path": "ubuntu/debs/libasan8_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "0b7957bc5bbc5d30eabe8b71bab06e624ac530be7b1b1315d2bd54629cf2559f",
+    "bytes": 2927874
+  },
+  {
+    "path": "ubuntu/debs/libatomic1_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "fdeab74e7ad8572cf69c7024e8040c7ac851f6e667d35f0d429e7a0352840f73",
+    "bytes": 11604
+  },
+  {
+    "path": "ubuntu/debs/libbabeltrace1_1.5.11-3build3_arm64.deb",
+    "sha256": "a48b0e3fb469ae55ff246efdc31f64b5b0b4363174ebc2325f57d0f607d23ebb",
+    "bytes": 158776
+  },
+  {
+    "path": "ubuntu/debs/libbinutils_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "a0c4833d63530dd6c476cdbaa2bc2ae22e4d86344a82c4c1a003d5122c062992",
+    "bytes": 777490
+  },
+  {
+    "path": "ubuntu/debs/libbrotli1_1.1.0-2ubuntu0.1_arm64.deb",
+    "sha256": "911411fb6fdfb4ab91dd4242f5a0a5e1f47b38e003a25c8dc7730238cb323e18",
+    "bytes": 339950
+  },
+  {
+    "path": "ubuntu/debs/libbsd0_0.12.1-1build1.1_arm64.deb",
+    "sha256": "cdf9ff601244e64482584d9d9b98aa54a573c081ab5956227c737307196c1ce3",
+    "bytes": 40970
+  },
+  {
+    "path": "ubuntu/debs/libbz2-dev_1.0.8-5.1ubuntu0.1_arm64.deb",
+    "sha256": "0e286e6d531e4aeee0b03791bfb7ea798e41f9effdc0febe02aa0043f3dab5d3",
+    "bytes": 35790
+  },
+  {
+    "path": "ubuntu/debs/libc-dev-bin_2.39-0ubuntu8.12_arm64.deb",
+    "sha256": "ecc2636c0d5cee59dc90ffb174807675f4f4c92b8fe6a2b745670682716ab48c",
+    "bytes": 19700
+  },
+  {
+    "path": "ubuntu/debs/libc6_2.39-0ubuntu8.12_arm64.deb",
+    "sha256": "2578bc27d4e077f5e93c283d2502bc693c516d9590a20a27840b548a4d436820",
+    "bytes": 2774244
+  },
+  {
+    "path": "ubuntu/debs/libc6-dev_2.39-0ubuntu8.12_arm64.deb",
+    "sha256": "b8411b504a468c19a2acf4ff38a2015997853d078138afac76ff89c9599794b2",
+    "bytes": 1596322
+  },
+  {
+    "path": "ubuntu/debs/libcc1-0_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "a72eb7353138e671ce46cdb7afc09cd400eaa8ae20e2e7750d40fbbdf63a3811",
+    "bytes": 49734
+  },
+  {
+    "path": "ubuntu/debs/libclang-common-18-dev_18.1.3-1ubuntu1_arm64.deb",
+    "sha256": "b9475c49e5613ce2f98630a269864fb34651e3de275d40dffb2dbdc9863f7fb9",
+    "bytes": 735998
+  },
+  {
+    "path": "ubuntu/debs/libclang-cpp18_18.1.3-1ubuntu1_arm64.deb",
+    "sha256": "f04cf0e22e25fb4706b2175a7c262c20caae8259b442816207fc68a142e63627",
+    "bytes": 13166642
+  },
+  {
+    "path": "ubuntu/debs/libclang1-18_18.1.3-1ubuntu1_arm64.deb",
+    "sha256": "11d80aca24ad71a7d659870941456b4884970d3326afe640c571299f8a7f4e8e",
+    "bytes": 7533024
+  },
+  {
+    "path": "ubuntu/debs/libcrypt-dev_4.4.36-4build1_arm64.deb",
+    "sha256": "cadcc00021aa1082a8cb5cd1c2686b25b7a4d396f2029eaa1b12159ca46f1766",
+    "bytes": 118238
+  },
+  {
+    "path": "ubuntu/debs/libctf-nobfd0_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "78b713134fe3ba8129984428f0cfa3b19927cac4a14535265168ce2128c0664b",
+    "bytes": 101598
+  },
+  {
+    "path": "ubuntu/debs/libctf0_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "743fd8197b0fb290d3789a61c3446a35e5c3fb97693c3b578cfb8a6e58b6960d",
+    "bytes": 95740
+  },
+  {
+    "path": "ubuntu/debs/libcurl3t64-gnutls_8.5.0-2ubuntu10.16_arm64.deb",
+    "sha256": "057490ffc9901df7fe09913e381442fc7615bb972a1dc4198e38bcf840447e77",
+    "bytes": 331078
+  },
+  {
+    "path": "ubuntu/debs/libcurl4t64_8.5.0-2ubuntu10.16_arm64.deb",
+    "sha256": "41fa5964da7f422e0729d2355317254e3ee1a28eda9eba70423ed43f77cc7477",
+    "bytes": 337276
+  },
+  {
+    "path": "ubuntu/debs/libdebuginfod-common_0.190-1.1ubuntu0.2_all.deb",
+    "sha256": "76ad09cbbf43b8d99455f61317025292aac814cd04fe1bf492773423ea504454",
+    "bytes": 14798
+  },
+  {
+    "path": "ubuntu/debs/libdebuginfod1t64_0.190-1.1ubuntu0.2_arm64.deb",
+    "sha256": "1f4a49f2fe4e713db9510d16d74d79999ebc5aa31adf767948c79f7798038d37",
+    "bytes": 16146
+  },
+  {
+    "path": "ubuntu/debs/libdpkg-perl_1.22.6ubuntu6.6_all.deb",
+    "sha256": "db57f9f0608f78001b5f468e03541fdb88b7e30a07b46d0bcdb57a916a6e8c11",
+    "bytes": 268420
+  },
+  {
+    "path": "ubuntu/debs/libdw1t64_0.190-1.1ubuntu0.2_arm64.deb",
+    "sha256": "9577384a039e4ad15c73c0702d6c0829a558ad9b0e12151d16658f55414f4f15",
+    "bytes": 257654
+  },
+  {
+    "path": "ubuntu/debs/libedit2_3.1-20230828-1build1_arm64.deb",
+    "sha256": "cf642fec16d86517e0e715520c3a7cdaee650e7ae8a4993f82d0e1e7a5883efb",
+    "bytes": 97526
+  },
+  {
+    "path": "ubuntu/debs/libelf1t64_0.190-1.1ubuntu0.2_arm64.deb",
+    "sha256": "10ea480f1dffd40caf87639a0685d5b6a99dbb1649d4f2326cc1c1b21a320a50",
+    "bytes": 58636
+  },
+  {
+    "path": "ubuntu/debs/liberror-perl_0.17029-2_all.deb",
+    "sha256": "1907af6bf33dd8684447c09f216c675d2b8559fadd8ddace29fbf83c6fb2a636",
+    "bytes": 25632
+  },
+  {
+    "path": "ubuntu/debs/libexpat1_2.6.1-2ubuntu0.8_arm64.deb",
+    "sha256": "9f29f7479cb9c9eb730175864b7fdb776bbe68713a2303feb9167e859088a546",
+    "bytes": 93986
+  },
+  {
+    "path": "ubuntu/debs/libexpat1-dev_2.6.1-2ubuntu0.8_arm64.deb",
+    "sha256": "159c04c06f9d6667d6877185b92fda2bd44f73bc8c23d56a6b728f9a42e14453",
+    "bytes": 139710
+  },
+  {
+    "path": "ubuntu/debs/libffi-dev_3.4.6-1build1_arm64.deb",
+    "sha256": "887755d6aa91c12ee0eb3404b61f6dc138c4c59234aa2add0264baf270337708",
+    "bytes": 59476
+  },
+  {
+    "path": "ubuntu/debs/libgc1_8.2.6-1build1_arm64.deb",
+    "sha256": "487546cfdc5c09a86461d245b8a9c7d337e6b24c278d47854a36ca4a60f891a8",
+    "bytes": 89052
+  },
+  {
+    "path": "ubuntu/debs/libgcc-13-dev_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "609a9410d9a1f25a1cb7847de92ee9f438336a0a3a82d282c3686f52ddd61526",
+    "bytes": 2473368
+  },
+  {
+    "path": "ubuntu/debs/libgdbm-compat4t64_1.23-5.1build1_arm64.deb",
+    "sha256": "e5788a4d0477e0b5bf5cad8950cbd591698828836818c180c20da6f86d68bd37",
+    "bytes": 6578
+  },
+  {
+    "path": "ubuntu/debs/libgdbm6t64_1.23-5.1build1_arm64.deb",
+    "sha256": "acc12af7e644ac336024c5d24028b20814fadd272588be30fb792982217e2dd4",
+    "bytes": 34352
+  },
+  {
+    "path": "ubuntu/debs/libgit2-1.7_1.7.2+ds-1ubuntu3.3_arm64.deb",
+    "sha256": "0ca6ab7372d7fa3f05a0b8d640ee2e437b94e03bd8bfc85ec48823061fe557cb",
+    "bytes": 528764
+  },
+  {
+    "path": "ubuntu/debs/libglib2.0-0t64_2.80.0-6ubuntu3.10_arm64.deb",
+    "sha256": "2bfe91a671013e938cdf228f87ea98123a93b328c0ab7654388c04a285e438b5",
+    "bytes": 1533346
+  },
+  {
+    "path": "ubuntu/debs/libgomp1_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "cd49d2e8834d41a6618f097b678980defeebc47271bc7c5aa8ea2c2f1a53b7a6",
+    "bytes": 144962
+  },
+  {
+    "path": "ubuntu/debs/libgprofng0_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "17ebaba04110f2ea2b84fc1a591a4de025160d0422d6f44c16c691a48b45d77c",
+    "bytes": 776728
+  },
+  {
+    "path": "ubuntu/debs/libgssapi-krb5-2_1.20.1-6ubuntu2.12_arm64.deb",
+    "sha256": "5e44d0198cac575e4b21bc95a43a91194749ae5717d4934b64f6e3aa1695dd16",
+    "bytes": 141732
+  },
+  {
+    "path": "ubuntu/debs/libhttp-parser2.9_2.9.4-6build1_arm64.deb",
+    "sha256": "4a7580966f3a9a67dce4ebd580f3060632d276cc7f2ddd94e4682101590302ab",
+    "bytes": 21892
+  },
+  {
+    "path": "ubuntu/debs/libhwasan0_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "44851293eede488ad89fd12db1bd8bfcb2b732f68ad4c13b83d6e0ce5d7b4bfa",
+    "bytes": 1604938
+  },
+  {
+    "path": "ubuntu/debs/libicu74_74.2-1ubuntu3.2_arm64.deb",
+    "sha256": "835c7dc6f64e7b5d9d3c81bb62a579ca24bca92fed26b1debb98128cc4fd416e",
+    "bytes": 10806740
+  },
+  {
+    "path": "ubuntu/debs/libisl23_0.26-3build1.1_arm64.deb",
+    "sha256": "250bff60f1405c2fa7cd8cdd839f83105c7fec9b42ed6cb5f62e1bcda709bbc2",
+    "bytes": 669128
+  },
+  {
+    "path": "ubuntu/debs/libitm1_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "7f7d7c5a26888e5e34eb62a193762eb6a8d5805c5d6f22248f638193d1804993",
+    "bytes": 28154
+  },
+  {
+    "path": "ubuntu/debs/libjansson4_2.14-2build2_arm64.deb",
+    "sha256": "a9d513eae76f4efb1c7370413bd21634fcfc0955e103d26af95f298af6c90abd",
+    "bytes": 34362
+  },
+  {
+    "path": "ubuntu/debs/libjpeg-turbo8_2.1.5-2ubuntu2_arm64.deb",
+    "sha256": "119ddd97c19d970c5e21b97cff353afef138b05f1a3bd9e2c01b814dd193adce",
+    "bytes": 162812
+  },
+  {
+    "path": "ubuntu/debs/libjpeg8_8c-2ubuntu11_arm64.deb",
+    "sha256": "6b4bc8f09e565284f72c99bb8f37365b6a49843f80b64bd2b0755ea0622523a4",
+    "bytes": 2148
+  },
+  {
+    "path": "ubuntu/debs/libjq1_1.7.1-3ubuntu0.24.04.3_arm64.deb",
+    "sha256": "a871136061a8cfd101795ab3ae0d61a431a6d3ea9e72188b0a88c34b31bad2d5",
+    "bytes": 136148
+  },
+  {
+    "path": "ubuntu/debs/libjs-jquery_3.6.1+dfsg+~3.5.14-1_all.deb",
+    "sha256": "8cd2eccd9c73c78c8dfdc5394861c63645f7e114553f29b4d9f15628625d191d",
+    "bytes": 327720
+  },
+  {
+    "path": "ubuntu/debs/libjs-sphinxdoc_7.2.6-6_all.deb",
+    "sha256": "3221a4bbc32830cef39def2e20fce04c0af523463444f0bcf27ded153f7c4055",
+    "bytes": 149488
+  },
+  {
+    "path": "ubuntu/debs/libjs-underscore_1.13.4~dfsg+~1.11.4-3_all.deb",
+    "sha256": "d5257b7b4aacb4ebfbe6deda3d672090b85674db457377084e47f12dcc63992b",
+    "bytes": 117876
+  },
+  {
+    "path": "ubuntu/debs/libjsoncpp25_1.9.5-6build1_arm64.deb",
+    "sha256": "2ddcee633e150bd656b149bc687507bdc276080d91a2fe1f508898db20d130bc",
+    "bytes": 78186
+  },
+  {
+    "path": "ubuntu/debs/libk5crypto3_1.20.1-6ubuntu2.12_arm64.deb",
+    "sha256": "f2ef096f8df6923b140d20d480a34d1727c1afe85b735cec51e2a8b1900d85a8",
+    "bytes": 85782
+  },
+  {
+    "path": "ubuntu/debs/libkeyutils1_1.6.3-3build1_arm64.deb",
+    "sha256": "d141e94ed3b32ea6540f2e927a83b3d42cd4378256a1aad60cda583ffdbd78af",
+    "bytes": 9654
+  },
+  {
+    "path": "ubuntu/debs/libkrb5-3_1.20.1-6ubuntu2.12_arm64.deb",
+    "sha256": "606a14a1ae216d02c4e1bdb326547ed3f2742a035fbed3924a23e89125f1cfdc",
+    "bytes": 349572
+  },
+  {
+    "path": "ubuntu/debs/libkrb5support0_1.20.1-6ubuntu2.12_arm64.deb",
+    "sha256": "8baf4d50b3777b44d8d29124850893110dcabe33574e747d51dc17d48b01c478",
+    "bytes": 36492
+  },
+  {
+    "path": "ubuntu/debs/liblcms2-2_2.14-2ubuntu0.1_arm64.deb",
+    "sha256": "76ac150c4e043772ad2c3218674c3a00b61dff07a4f3548809c9f51da787dd12",
+    "bytes": 161362
+  },
+  {
+    "path": "ubuntu/debs/libldap2_2.6.10+dfsg-0ubuntu0.24.04.1_arm64.deb",
+    "sha256": "60893ca2782c2e52dc3b7b192be0169228beb91f7c87e93abaeca5871c5f16ee",
+    "bytes": 195858
+  },
+  {
+    "path": "ubuntu/debs/libllvm17t64_17.0.6-9ubuntu1_arm64.deb",
+    "sha256": "aa1c6daed97b7579ccc2779b43b53adc16ac5efb187f5379bb1b8f897c742b3e",
+    "bytes": 25034872
+  },
+  {
+    "path": "ubuntu/debs/libllvm18_18.1.3-1ubuntu1_arm64.deb",
+    "sha256": "9fdecc60d0528466bfbbc141aefd2788ab3bc5459a9ff9c9261fe067a3af3b5c",
+    "bytes": 26341296
+  },
+  {
+    "path": "ubuntu/debs/liblsan0_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "21bb80325192b0cce6ccd041a8d823609c5e656bdda43368db6cdfe501593188",
+    "bytes": 1289238
+  },
+  {
+    "path": "ubuntu/debs/liblzma-dev_5.6.1+really5.4.5-1ubuntu0.4_arm64.deb",
+    "sha256": "e4f27c1f593c60917e03141cc442bf53b10ce964f7d3a4a7c7ef531509d30a5b",
+    "bytes": 178366
+  },
+  {
+    "path": "ubuntu/debs/liblzma5_5.6.1+really5.4.5-1ubuntu0.4_arm64.deb",
+    "sha256": "a1b42103a0fcf3264c3a124cf20ed89d593b8e27dfb6e05e71a0fe7504da827b",
+    "bytes": 126254
+  },
+  {
+    "path": "ubuntu/debs/libmpc3_1.3.1-1build1.1_arm64.deb",
+    "sha256": "efc4a44fb7382db33bf3adbfd0058201fd73d0e56fd48662d653e9a93f6139da",
+    "bytes": 56402
+  },
+  {
+    "path": "ubuntu/debs/libmpfr6_4.2.1-1build1.1_arm64.deb",
+    "sha256": "83517e4377082a35dcce66ec5310881a848486279f64d737919d1819b7884201",
+    "bytes": 329460
+  },
+  {
+    "path": "ubuntu/debs/libncurses-dev_6.4+20240113-1ubuntu2.2_arm64.deb",
+    "sha256": "78fe7b94467346e13a24101e10289be6e4f93664f45be6321ae78d0f75fa566e",
+    "bytes": 385156
+  },
+  {
+    "path": "ubuntu/debs/libncurses6_6.4+20240113-1ubuntu2.2_arm64.deb",
+    "sha256": "46cd7885975573fc669d93f66f2453e014e6ccae4f568659febd49e5011630d4",
+    "bytes": 109620
+  },
+  {
+    "path": "ubuntu/debs/libnghttp2-14_1.59.0-1ubuntu0.5_arm64.deb",
+    "sha256": "53358ea3e806c43b858c47b035137755cececb050cf059a6fa60b8ff438aa5fe",
+    "bytes": 74852
+  },
+  {
+    "path": "ubuntu/debs/libnspr4_4.35-1.1build1_arm64.deb",
+    "sha256": "0bd5994126c41aa05aa380954a3cb2ae56a0a8ebe368a0e01a411fdcc0cb9c68",
+    "bytes": 114244
+  },
+  {
+    "path": "ubuntu/debs/libnss3_3.98-1ubuntu0.3_arm64.deb",
+    "sha256": "dbdcb63bf349baea2c8dcbd28166ca2b659bed428e5712dbd667dfc068abfe1a",
+    "bytes": 1407408
+  },
+  {
+    "path": "ubuntu/debs/libobjc-13-dev_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "28014209291d7d0a2971e72d6d26e2fd0892225b140a9163e6ec715d9d8e39c5",
+    "bytes": 190244
+  },
+  {
+    "path": "ubuntu/debs/libobjc4_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "e327102d58ea40c4ab4d370e25fbe40e51567854af42ccd56135f48b9bc43055",
+    "bytes": 45498
+  },
+  {
+    "path": "ubuntu/debs/libonig5_6.9.9-1build1_arm64.deb",
+    "sha256": "12044a8919f3aae339652bfcd8b424245d6606a6124ae3ce08682485c12b124f",
+    "bytes": 171690
+  },
+  {
+    "path": "ubuntu/debs/libpcsclite1_2.0.3-1build1_arm64.deb",
+    "sha256": "5b107b3dc85fa6f3b051c63b4cbbd064d13543e9881dd777653f0e48c3d85d51",
+    "bytes": 21806
+  },
+  {
+    "path": "ubuntu/debs/libperl5.38t64_5.38.2-3.2ubuntu0.7_arm64.deb",
+    "sha256": "1fa28b3dfa9936d4689285737eada693e04263e78d9ce12814aa4cb0f2c54259",
+    "bytes": 4776664
+  },
+  {
+    "path": "ubuntu/debs/libpkgconf3_1.8.1-2build1_arm64.deb",
+    "sha256": "f476cb81e1ecec6bf974f21181469cf5edcc749c4ead621469cdbf584dfd3be8",
+    "bytes": 31226
+  },
+  {
+    "path": "ubuntu/debs/libpsl5t64_0.21.2-1.1build1_arm64.deb",
+    "sha256": "886d485c74567b855bcd19b6f353a769a08b58c111b2d8275a908a469c15d4bf",
+    "bytes": 57436
+  },
+  {
+    "path": "ubuntu/debs/libpython3-dev_3.12.3-0ubuntu2.1_arm64.deb",
+    "sha256": "8ad3d42b4993ff05679b3ae20b06ece8c6c39a70840792dcbebf05563a35a509",
+    "bytes": 10354
+  },
+  {
+    "path": "ubuntu/debs/libpython3-stdlib_3.12.3-0ubuntu2.1_arm64.deb",
+    "sha256": "b6bd0a5e6fa11f2bae6da48707abe6b8245412cbf34e376cb3b9af0968b7122a",
+    "bytes": 10088
+  },
+  {
+    "path": "ubuntu/debs/libpython3.12-dev_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "c3a91d8a5b5c3c789df12700389cfe15c2f6ad27349a07fb30136c38b0f83973",
+    "bytes": 5540748
+  },
+  {
+    "path": "ubuntu/debs/libpython3.12-minimal_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "2c3c206e41300c22533139235ada8e09b9c8328b6a3a188bcdd128b83afcb16a",
+    "bytes": 835982
+  },
+  {
+    "path": "ubuntu/debs/libpython3.12-stdlib_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "61785a9256d3839eb0935f8164572cfbe90a609a55d49d469e8c2a64abf8b38a",
+    "bytes": 2039256
+  },
+  {
+    "path": "ubuntu/debs/libpython3.12t64_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "93d4964042cee1ea725b3bd19668a2c2a6b05d305a6d6d1a75e6497f5efb94a3",
+    "bytes": 2284068
+  },
+  {
+    "path": "ubuntu/debs/libreadline-dev_8.2-4build1_arm64.deb",
+    "sha256": "8fdc3be2bc4545974f2625905346c6a6acd1610bb7606a96ff1b999803828779",
+    "bytes": 177426
+  },
+  {
+    "path": "ubuntu/debs/libreadline8t64_8.2-4build1_arm64.deb",
+    "sha256": "7f46b2f3ca588cd2f05d2cfb6844017309760b4201105cdfda4b339f9e6c69da",
+    "bytes": 153046
+  },
+  {
+    "path": "ubuntu/debs/librhash0_1.4.3-3build1_arm64.deb",
+    "sha256": "5406df3423dc0ce53a4f6ff0b786a597c7b5ad3b8e3a51a04bec85d5fe1ab82f",
+    "bytes": 126360
+  },
+  {
+    "path": "ubuntu/debs/librtmp1_2.4+20151223.gitfa8646d.1-2build7_arm64.deb",
+    "sha256": "fb771b2743120d9d44ee9989fd485205680976f7bf89f2f1ac5df50238ea1db7",
+    "bytes": 57804
+  },
+  {
+    "path": "ubuntu/debs/libsasl2-2_2.1.28+dfsg1-5ubuntu3.2_arm64.deb",
+    "sha256": "47366c8736850a4d661da6eba2d99cb0bcb88d379739cbfd1730190f1d16ccd8",
+    "bytes": 54678
+  },
+  {
+    "path": "ubuntu/debs/libsasl2-modules-db_2.1.28+dfsg1-5ubuntu3.2_arm64.deb",
+    "sha256": "12c83b8cb3964c983f2bfe17b204c19595c9c26a8e51f3cfe5f41b1dea999601",
+    "bytes": 21710
+  },
+  {
+    "path": "ubuntu/debs/libsframe1_2.42-4ubuntu2.11_arm64.deb",
+    "sha256": "9af2aeec32f64c7759e7009df293f04e99335e93f0123ae57cf316f2e3d10443",
+    "bytes": 16196
+  },
+  {
+    "path": "ubuntu/debs/libsource-highlight-common_3.1.9-4.3build1_all.deb",
+    "sha256": "3f331e390caadcff33f42f56acad1a8c7e8a1f282eb31316f489c38f6c2460a5",
+    "bytes": 64154
+  },
+  {
+    "path": "ubuntu/debs/libsource-highlight4t64_3.1.9-4.3build1_arm64.deb",
+    "sha256": "9b0470daf83d075417db51dd75d4aa666b20510cf23cb47faf5a8683b354c628",
+    "bytes": 243418
+  },
+  {
+    "path": "ubuntu/debs/libsqlite3-0_3.45.1-1ubuntu2.12_arm64.deb",
+    "sha256": "65c165d66a50d2d3a8244b1ff041e99febee8ed1d59f0fa5c2f0583866db521d",
+    "bytes": 706088
+  },
+  {
+    "path": "ubuntu/debs/libsqlite3-dev_3.45.1-1ubuntu2.12_arm64.deb",
+    "sha256": "ac1dc66447be8e44d93a30fe3b19e67901966c2ee43a54bc62c543c2ad9e5bc3",
+    "bytes": 916686
+  },
+  {
+    "path": "ubuntu/debs/libssh-4_0.10.6-2ubuntu0.6_arm64.deb",
+    "sha256": "bacd0de7be7b3ae2a623be826b3b1cfd31bff603d2cc9fd09ae11af1b1694205",
+    "bytes": 192794
+  },
+  {
+    "path": "ubuntu/debs/libssh2-1t64_1.11.0-4.1ubuntu0.24.04.4_arm64.deb",
+    "sha256": "00be138b7f571dce05bcebeef095d61aa0b2c5603fd0084b334490dc305cb6a5",
+    "bytes": 119974
+  },
+  {
+    "path": "ubuntu/debs/libssl-dev_3.0.13-0ubuntu3.18_arm64.deb",
+    "sha256": "41afe6daff79a70fc920829f5eff00e8e116c43905c7511d8649138a41c5433b",
+    "bytes": 2382086
+  },
+  {
+    "path": "ubuntu/debs/libssl3t64_3.0.13-0ubuntu3.18_arm64.deb",
+    "sha256": "c32cf1b23fd72bce119ddd73f742cbc988fab9cb72d183b6838f53e022eb0e61",
+    "bytes": 1838100
+  },
+  {
+    "path": "ubuntu/debs/libstd-rust-1.75_1.75.0+dfsg0ubuntu1-0ubuntu7.4_arm64.deb",
+    "sha256": "97878a90ddc8022e1ea0be1900ced98f88e697e736ffa76fbbabb91be7f532a6",
+    "bytes": 18967180
+  },
+  {
+    "path": "ubuntu/debs/libstd-rust-dev_1.75.0+dfsg0ubuntu1-0ubuntu7.4_arm64.deb",
+    "sha256": "d5d20196be47e5acb9ddab70c3467f342eb750287e32fdddd5eb0563d537bb25",
+    "bytes": 40189494
+  },
+  {
+    "path": "ubuntu/debs/libstdc++-13-dev_13.3.0-6ubuntu2~24.04.1_arm64.deb",
+    "sha256": "e4911c9281d73b318ca47cb7976011a7dc13e299a91a06bc6d3e2d174cc2ce51",
+    "bytes": 2397276
+  },
+  {
+    "path": "ubuntu/debs/libtsan2_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "00beb501f4979c7fd3a978b52a489ea7dbfc1203e5c56936e4c0ea5c2032fb3d",
+    "bytes": 2696830
+  },
+  {
+    "path": "ubuntu/debs/libubsan1_14.2.0-4ubuntu2~24.04.1_arm64.deb",
+    "sha256": "a5b4383f70f41cd949315c89e99e6416a0ee48037f7c5ea6b33f88f3c733757a",
+    "bytes": 1157016
+  },
+  {
+    "path": "ubuntu/debs/libuv1t64_1.48.0-1.1build1_arm64.deb",
+    "sha256": "28bd1e33e5ff44f1878e757c42951bfafd26e92a5865b72ad33622e1251f45c2",
+    "bytes": 95346
+  },
+  {
+    "path": "ubuntu/debs/libxml2_2.9.14+dfsg-1.3ubuntu3.10_arm64.deb",
+    "sha256": "a80d5bb7f41abae8cf3bd822672f732bd91eef8f2fabdadec3beab02acd1ca01",
+    "bytes": 735876
+  },
+  {
+    "path": "ubuntu/debs/linux-libc-dev_6.8.0-151.151_arm64.deb",
+    "sha256": "e9fe154b8357bfdba61fe4f95690be4aaccdc8fe14e08571dc396633185a170f",
+    "bytes": 1686490
+  },
+  {
+    "path": "ubuntu/debs/llvm-18-linker-tools_18.1.3-1ubuntu1_arm64.deb",
+    "sha256": "f043611a4de0370d5c1abff56b7666ed2db2f5e7be0380f71ae00753ddcba48d",
+    "bytes": 1234040
+  },
+  {
+    "path": "ubuntu/debs/lto-disabled-list_47_all.deb",
+    "sha256": "cac0f63c88188f376bb4df10a2af2b49a607bbef97a57db50ed58f678c21eee9",
+    "bytes": 12400
+  },
+  {
+    "path": "ubuntu/debs/make_4.3-4.1build2_arm64.deb",
+    "sha256": "3bbbf5d426bc68fc232fc4e20f135aaf3eb76a514839acf82eeffa0dce9c81d4",
+    "bytes": 178236
+  },
+  {
+    "path": "ubuntu/debs/media-types_10.1.0_all.deb",
+    "sha256": "31bfb7eec55ab6d34a50ba995150e1498d4cb897714085d8025e330d3b529747",
+    "bytes": 27474
+  },
+  {
+    "path": "ubuntu/debs/nano_7.2-2ubuntu0.2_arm64.deb",
+    "sha256": "518e290ba1e60495e69708a95b1ce9e8a4aacf6579bce5915078144da127af68",
+    "bytes": 281488
+  },
+  {
+    "path": "ubuntu/debs/netbase_6.4_all.deb",
+    "sha256": "8cdbc9c3dca01e660759bf9d840f72e45ac72faf5d19ca1faecacaf6a60c1a87",
+    "bytes": 13112
+  },
+  {
+    "path": "ubuntu/debs/ninja-build_1.11.1-2_arm64.deb",
+    "sha256": "b261a758b0c07e7ffa0d56b34e577d5c2d0122aa14f806a176e9b2609b2706b0",
+    "bytes": 124812
+  },
+  {
+    "path": "ubuntu/debs/openjdk-21-jdk-headless_21.0.13.1+2-1~24.04.1_arm64.deb",
+    "sha256": "3756b954d936379ca5fade1c7affbb72fe5ef6db0f80a876b95e5b198baf82c6",
+    "bytes": 82082676
+  },
+  {
+    "path": "ubuntu/debs/openjdk-21-jre-headless_21.0.13.1+2-1~24.04.1_arm64.deb",
+    "sha256": "ccf68247c534811000247bb606afd562567d583a7f191f33835e0554ec3a9ebb",
+    "bytes": 45898262
+  },
+  {
+    "path": "ubuntu/debs/openssl_3.0.13-0ubuntu3.18_arm64.deb",
+    "sha256": "13b2fc0a23be567e53e2012707c7aa8bd8d8ef187ba22470b5e1b546c877b80f",
+    "bytes": 984200
+  },
+  {
+    "path": "ubuntu/debs/patch_2.7.6-7build3_arm64.deb",
+    "sha256": "29c96f8e8cd1f6470c7a13cfd76d4127a977d849f83d616648369fd87c0a6907",
+    "bytes": 101264
+  },
+  {
+    "path": "ubuntu/debs/perl_5.38.2-3.2ubuntu0.7_arm64.deb",
+    "sha256": "4dabac4e1ae4b7a42f501cb447cd19af678687d820c216c5a3c9a7edf3221df7",
+    "bytes": 231404
+  },
+  {
+    "path": "ubuntu/debs/perl-base_5.38.2-3.2ubuntu0.7_arm64.deb",
+    "sha256": "d47a8ae46f4bc0c81281b613fe6d6a7f334e6491ba1e8b563d35dd8e62442766",
+    "bytes": 1780284
+  },
+  {
+    "path": "ubuntu/debs/perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb",
+    "sha256": "8d2652aa897458aa2482be38d1d0fb26745e87450ab5b620b33180ab0078190c",
+    "bytes": 3109958
+  },
+  {
+    "path": "ubuntu/debs/pkg-config_1.8.1-2build1_arm64.deb",
+    "sha256": "460d166c529651438347548fc1b2731440ce52c2643f678ec993a29dce5a3647",
+    "bytes": 7264
+  },
+  {
+    "path": "ubuntu/debs/pkgconf_1.8.1-2build1_arm64.deb",
+    "sha256": "818ac3b4ae09f3747098872c7d5a9e387118798155b0107bb1625c2ab675664b",
+    "bytes": 16768
+  },
+  {
+    "path": "ubuntu/debs/pkgconf-bin_1.8.1-2build1_arm64.deb",
+    "sha256": "bcd0d24c48b8b73ed7ba20ffc21a3575d5d9bdd53c3cee5a8051b7bde5fbf638",
+    "bytes": 20458
+  },
+  {
+    "path": "ubuntu/debs/python3_3.12.3-0ubuntu2.1_arm64.deb",
+    "sha256": "ea792b91e0fc9e249b96b960d14e04a8b7107029988546e8dd3511b74a693a6c",
+    "bytes": 23004
+  },
+  {
+    "path": "ubuntu/debs/python3-dev_3.12.3-0ubuntu2.1_arm64.deb",
+    "sha256": "d3e130e6e75cdb1cd7d8e36d74971ff2972d40906e378b096ab733a0281a4e42",
+    "bytes": 26698
+  },
+  {
+    "path": "ubuntu/debs/python3-minimal_3.12.3-0ubuntu2.1_arm64.deb",
+    "sha256": "883f362e7ea23d3de5483c0b5c31774f75897cc46d34840371b5fe7a0cc3a83c",
+    "bytes": 27444
+  },
+  {
+    "path": "ubuntu/debs/python3-pip_24.0+dfsg-1ubuntu1.3_all.deb",
+    "sha256": "4e1af0b6f0b52c847ffa7b192b9f650845b99ff300138af05ab9a6252eb75682",
+    "bytes": 1319940
+  },
+  {
+    "path": "ubuntu/debs/python3-pip-whl_24.0+dfsg-1ubuntu1.3_all.deb",
+    "sha256": "4b7c50db8f261b208c1d9cde8db148c1f682cc516957b986ada5088cfcee1359",
+    "bytes": 1706638
+  },
+  {
+    "path": "ubuntu/debs/python3-pkg-resources_68.1.2-2ubuntu1.2_all.deb",
+    "sha256": "13caaa69d5ba8b02e90087d4bcef714c0581e591e820804d15d12f582055147a",
+    "bytes": 167914
+  },
+  {
+    "path": "ubuntu/debs/python3-setuptools_68.1.2-2ubuntu1.2_all.deb",
+    "sha256": "27ede03d8c5046c30cf1dcdc8835708408d27bdd3561e881b5d66656e6ff23e7",
+    "bytes": 396614
+  },
+  {
+    "path": "ubuntu/debs/python3-setuptools-whl_68.1.2-2ubuntu1.2_all.deb",
+    "sha256": "edfa94cc1f6a33af99cfaf6ebfe35dbcd9c4bdd8555b90c0d8e78479faf5c8f0",
+    "bytes": 716284
+  },
+  {
+    "path": "ubuntu/debs/python3-venv_3.12.3-0ubuntu2.1_arm64.deb",
+    "sha256": "bc65fb7e4dc802383e21852f00fe1d69745faa5a17b7fbb5dd3b97c0ba738965",
+    "bytes": 1032
+  },
+  {
+    "path": "ubuntu/debs/python3-wheel_0.42.0-2_all.deb",
+    "sha256": "e1a4076425d3d1f1772b11bff6a025055723b2d0a4972f9519849ddaa8cd3953",
+    "bytes": 53052
+  },
+  {
+    "path": "ubuntu/debs/python3.12_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "3d64cfa12f79aa86d1ca157bd1998b61921ec7599fbc909f2a73f51607e5914b",
+    "bytes": 650734
+  },
+  {
+    "path": "ubuntu/debs/python3.12-dev_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "cf8b50b200dc22d02595c2c17e47f4ee5cd4faa03f4658f6b8292aece9852a74",
+    "bytes": 497928
+  },
+  {
+    "path": "ubuntu/debs/python3.12-minimal_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "724a0cf4929d94709bc2671c723af8024c8a835c40ccae04acbd4d8be303a6d7",
+    "bytes": 2234982
+  },
+  {
+    "path": "ubuntu/debs/python3.12-venv_3.12.3-1ubuntu0.18_arm64.deb",
+    "sha256": "9fd36af8090155db48e786aeb05f4b5cce7d2e70e14da52b947bd5f7e5be55ae",
+    "bytes": 5682
+  },
+  {
+    "path": "ubuntu/debs/readline-common_8.2-4build1_all.deb",
+    "sha256": "879bfd7f8a9bc4c0f7cdc777cdd8bc6de5f8c4a2ac80c060322a1b22f13504bb",
+    "bytes": 56484
+  },
+  {
+    "path": "ubuntu/debs/ripgrep_14.1.0-1_arm64.deb",
+    "sha256": "71fe8a5667bc87d2bca175a3426c6ec518e0679cc821d23ae7056de7096f04de",
+    "bytes": 1455230
+  },
+  {
+    "path": "ubuntu/debs/rpcsvc-proto_1.4.2-0ubuntu7_arm64.deb",
+    "sha256": "ae527152fc2bf9c1a645c2620d802b0849db32c8aa48328b4ae94c59cc57bcc9",
+    "bytes": 64816
+  },
+  {
+    "path": "ubuntu/debs/rustc_1.75.0+dfsg0ubuntu1-0ubuntu7.4_arm64.deb",
+    "sha256": "c71a5b2706b4c05c901f4f53533ae036c1ede02a3d8a7c10de5f23b7ecab7a78",
+    "bytes": 3214752
+  },
+  {
+    "path": "ubuntu/debs/strace_6.8-0ubuntu2_arm64.deb",
+    "sha256": "41a1f7409e46251b6e66db834456cbda1e4f0bf58c52d015a0130630f6ef0a24",
+    "bytes": 477478
+  },
+  {
+    "path": "ubuntu/debs/tree_2.1.1-2ubuntu3.24.04.2_arm64.deb",
+    "sha256": "db73aefa02220d220343a66005f956cb7beec74d1b3f72bdcbe6e29ee0b90743",
+    "bytes": 46224
+  },
+  {
+    "path": "ubuntu/debs/tzdata_2026f-0ubuntu0.24.04.1_all.deb",
+    "sha256": "9e6592d18ebbe2ac04f931089bb1d01836fc9702eb2514e3ad4a65eac5b50ca3",
+    "bytes": 283204
+  },
+  {
+    "path": "ubuntu/debs/ucf_3.0043+nmu1_all.deb",
+    "sha256": "397e541af11db776ed7facf1674ee37b56e7de51348c9f077d7a283912c4b458",
+    "bytes": 56522
+  },
+  {
+    "path": "ubuntu/debs/unzip_6.0-28ubuntu4.1_arm64.deb",
+    "sha256": "6c03087d20f67ec7333b65090e4bbcb7f680d4c045b1e81c8421634e87297d23",
+    "bytes": 171314
+  },
+  {
+    "path": "ubuntu/debs/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_arm64.deb",
+    "sha256": "1f7132ef96fa045322084a64693e775e755db3d035cf4681865471020d1004bd",
+    "bytes": 268390
+  },
+  {
+    "path": "ubuntu/debs/zip_3.0-13ubuntu0.3_arm64.deb",
+    "sha256": "1e8fd97fbbaf02bcac973719fa2dd126780cd8c20420987cb1bee1ef90f671e2",
+    "bytes": 171376
+  },
+  {
+    "path": "ubuntu/debs/zlib1g_1.3.dfsg-3.1ubuntu2.3_arm64.deb",
+    "sha256": "84536bcf440cf0f988899b24b6c7df32cb9ff9f0dfa97d5e7efcc2dc088d15dc",
+    "bytes": 62084
+  },
+  {
+    "path": "ubuntu/debs/zlib1g-dev_1.3.dfsg-3.1ubuntu2.3_arm64.deb",
+    "sha256": "5ad30e35e9bb0a66a1af4d1bac3d9f2035658040affec533e058001259e2796f",
+    "bytes": 893626
+  }
+]

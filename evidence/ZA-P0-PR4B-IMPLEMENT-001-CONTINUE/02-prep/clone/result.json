@@ -1,0 +1,16 @@
+{
+  "cmd": [
+    "git",
+    "clone",
+    "--no-local",
+    "--no-checkout",
+    "--no-tags",
+    "<LOCAL_WORKSPACE>/zichuan-assistant-audit",
+    "<PRIVATE_ROOT>/repo"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "start": "2026-12-30T02:27:09.660857+08:00",
+  "env": null,
+  "exit": 128,
+  "end": "2026-12-30T02:28:17.421213+08:00"
+}

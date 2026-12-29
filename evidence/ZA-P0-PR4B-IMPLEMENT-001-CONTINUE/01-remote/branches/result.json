@@ -1,0 +1,23 @@
+{
+  "cmd": [
+    "git",
+    "-c",
+    "credential.helper=",
+    "ls-remote",
+    "https://github.com/giangnam728828-rgb/zichuan-assistant.git",
+    "refs/heads/ai/phase0-pr4a-dsh-suite-security",
+    "refs/heads/feat/pet-integration-prep",
+    "refs/heads/ai/phase0-pr5-complete-ci-gates",
+    "refs/pull/4/head",
+    "refs/pull/5/head"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "start": "2026-12-30T02:26:29.957045+08:00",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "<PRIVATE_ROOT>",
+    "GIT_TERMINAL_PROMPT": "0"
+  },
+  "exit": 0,
+  "end": "2026-12-30T02:26:30.958847+08:00"
+}

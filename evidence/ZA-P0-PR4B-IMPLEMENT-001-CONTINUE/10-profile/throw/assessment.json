@@ -1,0 +1,115 @@
+{
+  "case": "throw",
+  "expected": "reject activation, roll back partial registrations",
+  "exit": 0,
+  "errors": [
+    {
+      "seq": 31,
+      "cycle": 1,
+      "ns": "33860777958528",
+      "type": "fiber.error",
+      "name": "Error",
+      "message": "ZA deliberate init failure",
+      "stack": "Error: ZA deliberate init failure\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:158:9)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-throw/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-throw/home/profiles/web/#include"
+    },
+    {
+      "seq": 36,
+      "cycle": 1,
+      "ns": "33861630895872",
+      "type": "fiber.rejected",
+      "name": "Error",
+      "message": "ZA deliberate init failure",
+      "stack": "Error: ZA deliberate init failure\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:158:9)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-throw/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-throw/home/profiles/web/#include"
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "fiber propagates original failure",
+    "partial activation exercised",
+    "sentinel disposed once",
+    "no half-active plugin",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta"
+  ],
+  "failed": [
+    "no forced exit",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "no process listener delta"
+  ],
+  "listener_delta": [
+    {
+      "SIGINT": 1,
+      "SIGTERM": 1,
+      "uncaughtException": 1,
+      "unhandledRejection": 1
+    }
+  ],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 1,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [
+    {
+      "state": 3,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [
+    {
+      "type": "earlyExit",
+      "cycle": 1,
+      "code": 0,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": false,
+      "state": 4,
+      "probe": 0,
+      "listeners": {
+        "newListener": 2,
+        "removeListener": 2,
+        "warning": 1,
+        "exit": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        },
+        {
+          "kind": "Socket",
+          "fd": 0
+        }
+      ],
+      "requests": [],
+      "resources": [
+        "PipeWrap",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "reaped": true,
+  "group_gone": true
+}

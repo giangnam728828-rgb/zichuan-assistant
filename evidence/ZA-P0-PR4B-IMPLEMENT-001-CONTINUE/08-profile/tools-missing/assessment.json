@@ -1,0 +1,29 @@
+{
+  "case": "tools-missing",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "explicit failure",
+    "no half-active plugin",
+    "rejected before activation"
+  ],
+  "failed": [],
+  "listener_delta": [],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

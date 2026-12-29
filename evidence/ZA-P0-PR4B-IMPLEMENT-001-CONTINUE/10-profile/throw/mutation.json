@@ -1,0 +1,8 @@
+{
+  "mode": "throw",
+  "path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "before": "9a6bc76a36c80b7bddccd9721d88b3d6d632c87f3be4ab2942c225a935a44b07",
+  "during": "fb121c87183e2d4314251c713a20f7a1e7fb724960ee6403c020fcad38b71283",
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "permissions": "0o644"
+}

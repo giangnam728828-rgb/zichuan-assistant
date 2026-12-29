@@ -1,0 +1,16 @@
+{
+  "cmd": [
+    "git",
+    "add",
+    "--",
+    "runtime/lib/rtbuild.py",
+    "runtime/tests/test_runtime_layers.py",
+    "runtime/tests/run-suite-profile.py",
+    "runtime/tests/suite-profile.mjs"
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:46:29.291379+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:29.314906+08:00"
+}

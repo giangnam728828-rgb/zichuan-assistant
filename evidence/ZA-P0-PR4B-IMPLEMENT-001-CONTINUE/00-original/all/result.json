@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "git",
+    "diff",
+    "--binary",
+    "--full-index"
+  ],
+  "cwd": "<LOCAL_WORKSPACE>/zichuan-assistant-audit",
+  "start": "2026-12-30T02:26:29.372700+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:26:29.473124+08:00"
+}

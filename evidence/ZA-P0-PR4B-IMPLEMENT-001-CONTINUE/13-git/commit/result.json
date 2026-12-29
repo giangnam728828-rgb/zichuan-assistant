@@ -1,0 +1,19 @@
+{
+  "cmd": [
+    "git",
+    "-c",
+    "user.name=ZA Coding AI",
+    "-c",
+    "user.email=za-coding-ai@users.invalid",
+    "commit",
+    "-m",
+    "fix(runtime): pin the suite entry and exercise the real web profile",
+    "-m",
+    "Validate the app-owned entry before packaging. Add an opt-in archive test for the actual DSH loader, registration and teardown. It exposes unresolved identity and shutdown failures; no loader or lock patches are included."
+  ],
+  "cwd": "<PRIVATE_ROOT>/repo",
+  "start": "2026-12-30T02:46:29.351877+08:00",
+  "env": null,
+  "exit": 0,
+  "end": "2026-12-30T02:46:29.442829+08:00"
+}

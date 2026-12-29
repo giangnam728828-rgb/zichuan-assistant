@@ -1,0 +1,19 @@
+{
+  "cmd": [
+    "git",
+    "-c",
+    "credential.helper=",
+    "ls-remote",
+    "https://github.com/deepseek-ai/deepseek-harness.git",
+    "refs/tags/*0.2.2-rc.1*"
+  ],
+  "cwd": "<PRIVATE_ROOT>",
+  "start": "2026-12-30T02:41:23.467631+08:00",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "<PRIVATE_ROOT>",
+    "GIT_TERMINAL_PROMPT": "0"
+  },
+  "exit": 0,
+  "end": "2026-12-30T02:41:24.919224+08:00"
+}

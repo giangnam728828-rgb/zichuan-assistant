@@ -1,0 +1,19 @@
+{
+  "number": 4,
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "changed_files": 6,
+  "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/pull/4",
+  "checked": "2026-12-30T02:46:26.174778+08:00",
+  "head": [
+    "giangnam728828-rgb/zichuan-assistant",
+    "ai/phase0-pr4a-dsh-suite-security",
+    "f567728ac489115953ed7f110d2c3c39caaea68f"
+  ],
+  "base": [
+    "giangnam728828-rgb/zichuan-assistant",
+    "feat/pet-integration-prep",
+    "cc8ffdb4590871360a15ef2fcd072ff8103840cc"
+  ]
+}
