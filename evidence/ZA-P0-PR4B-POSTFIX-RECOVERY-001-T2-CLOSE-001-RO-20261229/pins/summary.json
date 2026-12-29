@@ -1,0 +1,114 @@
+{
+  "source": 107,
+  "product": 100,
+  "expected_pruned": [
+    "P037",
+    "P039",
+    "P041",
+    "P043",
+    "P044",
+    "P094",
+    "P095"
+  ],
+  "unexplained_missing": 0,
+  "hash_conflicts": 0,
+  "broken_byte_links": 0,
+  "transitions": 220,
+  "chain_links": 113,
+  "matching_positions": 512,
+  "mismatches": 43,
+  "steps_with_mismatch": [
+    85,
+    86,
+    88,
+    93,
+    94,
+    95,
+    96,
+    103,
+    108,
+    110,
+    112,
+    113,
+    116,
+    132,
+    143,
+    153,
+    155,
+    203,
+    204
+  ],
+  "affected_ids": {
+    "P049": [
+      "H194",
+      "H195",
+      "H236",
+      "H237",
+      "H238",
+      "H239",
+      "H254",
+      "H255",
+      "H256",
+      "H263",
+      "H264",
+      "H265",
+      "H266",
+      "H269",
+      "H270",
+      "H271"
+    ],
+    "P010": [
+      "H196"
+    ],
+    "P065": [
+      "H198"
+    ],
+    "P074": [
+      "H207",
+      "H208",
+      "H209",
+      "H211",
+      "H212"
+    ],
+    "P082": [
+      "H274"
+    ],
+    "P014": [
+      "H311",
+      "H312"
+    ],
+    "P058": [
+      "H330",
+      "H331",
+      "H332"
+    ],
+    "P001": [
+      "H351",
+      "H352",
+      "H353",
+      "H354",
+      "H355",
+      "H356",
+      "H357",
+      "H365",
+      "H366",
+      "H367",
+      "H368",
+      "H369"
+    ],
+    "P107": [
+      "H510",
+      "H511"
+    ]
+  },
+  "strict_position_exit": 1,
+  "initial_pins_exit": 1,
+  "initial_result": "NOT_SATISFIED",
+  "historical_elf": 23,
+  "historical_D1_HMR": 2,
+  "U09": "PARTIALLY_AVAILABLE / SUPPORT_COPY_PRESENT",
+  "new_external_xz_scan": true,
+  "role": "evidence reconciliation only",
+  "python": "BLOCKED / NOT_RUN",
+  "T2": "BLOCKED / NOT_GRANTED"
+}

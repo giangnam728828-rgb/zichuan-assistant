@@ -1,0 +1,3 @@
+Identity: DSH 0.2.2-rc.1 r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-587d04b00412 Android 159/201; 88 SRI; 107 original files, including unpatched fs-local in RAW.
+220 byte chains; historical positions 512/555 match, 43 differ; strict FAIL preserved.
+Reconciled source 107, product 100, expected pruned 7; strict Pins historical exit 1 NOT_SATISFIED. No acceptance.

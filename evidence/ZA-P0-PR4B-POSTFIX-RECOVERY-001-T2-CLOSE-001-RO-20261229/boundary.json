@@ -1,0 +1,45 @@
+{
+  "task": "ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-CLOSE-001",
+  "original_task_utf8_sha256": "876309874c777e169e09ec429cc2f113b4f2b4e98320328aa513c9e5bf8bf2b5",
+  "independent_permission_utf8_sha256": "6e66e4c3d62ccb74457c6313e44d0c9b1fae0da5764fe06a3e8152fedbc149ad",
+  "gate": "BLOCKED",
+  "python_pair": "NOT_RUN",
+  "Head_exit": null,
+  "Candidate_exit": null,
+  "added_test_exit": null,
+  "failure_signatures": "NOT_COMPARABLE / UNRESOLVED",
+  "T2": "BLOCKED / NOT_GRANTED",
+  "refs": {
+    "before": {
+      "sha256": "9d152f49ba714ffeb6b97844bf0302547672ad32b0e5351b59651ecfe52d5ee9",
+      "mtime": "2026-12-29T23:44:20.373000+08:00",
+      "count": 9
+    },
+    "after": {
+      "sha256": "9d152f49ba714ffeb6b97844bf0302547672ad32b0e5351b59651ecfe52d5ee9",
+      "mtime": "2026-12-29T23:53:07.293000+08:00",
+      "count": 9
+    }
+  },
+  "remote_operation": "ls-remote only, no writes",
+  "local_existing_audit_tree": {
+    "base": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "shared_status_equals_before": true,
+    "status_sha256": "d1d9f98e26da98f2a035cb6d89ec3bc7d7c0af72bd4e65d47ebef38683289c80",
+    "existing_three_M": {
+      "runtime/lib/rtbuild.py": "098d327d75265aa8b2c1544f6ca60eef8672ff1929923d79920dac313bc59e8e",
+      "runtime/locks/ubuntu-noble-amd64.json": "e894fdd96e35532e1e3ef02e9ebd569a597d5df2548b347ed61bd08e45d090dc",
+      "runtime/tests/test_runtime_layers.py": "b508076a3abf05c7160aec2d917b43e5a15503c2f329f14bfa92eee7c722e705"
+    },
+    "diff_abbrev7_matches_historical": "14facd550a0970dc666a6f45493d082395b9fd60696d41b74e4c527362148eef",
+    "diff_abbrev8_matches_current_default": "04ae0abf6de6749debfb4f738caac3d2779a03d0374d5cb3c74351990c459668",
+    "only_index_lines_differ": true,
+    "staged": 0
+  },
+  "product_writes": 0,
+  "rebuilds": 0,
+  "history_changed": false,
+  "pr_writes": 0,
+  "initial_shallow_lookup_exit": 128,
+  "resolution": "Original RAW and Head objects read using second local object database; no checkout or substitution."
+}

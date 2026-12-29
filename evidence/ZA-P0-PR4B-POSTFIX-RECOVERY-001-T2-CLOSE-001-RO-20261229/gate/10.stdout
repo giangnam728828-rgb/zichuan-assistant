@@ -1,0 +1,3 @@
+Filesystem       Type  1024-blocks      Used Available Capacity Mounted on
+/dev/fuse        fuse    474974176 415953264  58484044      88% /storage/emulated
+/dev/block/dm-15 erofs   474974176 415953264  58484044      88% /

@@ -1,0 +1,1 @@
+2026-12-29T23:42:40.567+08:00 uname -m != x86_64; BLOCKED. Host metadata and independent evidence only.

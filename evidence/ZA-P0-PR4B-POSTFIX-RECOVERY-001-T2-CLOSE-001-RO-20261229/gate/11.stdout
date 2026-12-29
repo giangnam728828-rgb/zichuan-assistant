@@ -1,0 +1,10 @@
+  File: "."
+    ID: 0        Namelen: 255     Type: fuseblk
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 118743544  Free: 14755223   Available: 14621006
+Inodes: Total: 11880957   Free: 9020363
+  File: "/root/workspace"
+    ID: fe4100000000 Namelen: 255     Type: f2fs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 118743544  Free: 14755223   Available: 14621006
+Inodes: Total: 11880957   Free: 9020363
