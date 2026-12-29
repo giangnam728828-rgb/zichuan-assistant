@@ -1,0 +1,33 @@
+{
+  "task": "ZA-P0-PR4B-T2-PINS-AUDITOR-FIX-002",
+  "baseline": "fef76e6ce507ed0a6d1a8f7b36070d174a7b8cd8",
+  "record": "U09",
+  "target": "P041",
+  "subject": "P041 retained runtime JS bytes",
+  "previous_status": "UNAVAILABLE",
+  "corrected_status": "PARTIALLY_AVAILABLE / SUPPORT_COPY_PRESENT",
+  "declaration_status_unchanged": "EXPECTED_PRUNED",
+  "direct_export": {
+    "path": "archive/members/opt/dsh/node_modules/@deepseek-ai/dsh-llm/lib/types/types.js",
+    "present": false
+  },
+  "support_copies": [
+    {
+      "path": "archive/support/opt/dsh/node_modules/@deepseek-ai/dsh-llm/lib/types/types.js",
+      "member_id": "M0107",
+      "archive_members_csv_line": 108,
+      "bytes": 284,
+      "sha256": "14106d660103de2db746964fbb5be90c5eb2a7ff736779e2501e9faff956cbf5"
+    },
+    {
+      "path": "assembly-support/node_modules/@deepseek-ai/dsh-llm/lib/types/types.js",
+      "member_id": "M0219",
+      "archive_members_csv_line": 220,
+      "bytes": 284,
+      "sha256": "14106d660103de2db746964fbb5be90c5eb2a7ff736779e2501e9faff956cbf5"
+    }
+  ],
+  "full_rootfs_xz_in_raw_zip": false,
+  "full_rootfs_xz_independently_verified_in_this_task": false,
+  "original_bytes_generated_reconstructed_or_replaced": false
+}
