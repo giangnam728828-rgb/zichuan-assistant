@@ -1,0 +1,372 @@
+name: ZA-P0-PR4B T2 RUN-001 — isolated native x86_64 Python pair
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: "Explicit one-shot execution confirmation"
+        required: true
+        type: choice
+        options:
+          - RUN-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: za-p0-pr4b-t2-run-001
+  cancel-in-progress: false
+
+jobs:
+  t2-python-pair:
+    name: Fixed Head/Candidate Python dual baseline
+    if: github.ref == 'refs/heads/evidence/za-p0-pr4b-t2-run-001' && inputs.authorization == 'RUN-001'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      TZ: UTC
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout exact dispatched evidence branch with full Git history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up exact Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.15"
+          check-latest: false
+          cache: false
+
+      - name: Set up exact Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.1"
+          check-latest: false
+          package-manager-cache: false
+
+      - name: Install required host utilities
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl file patch xz-utils zstd
+          command -v bash
+          command -v timeout
+          command -v git
+          command -v curl
+          command -v xz
+          command -v zstd
+          command -v file
+          command -v patch
+
+      - name: Verify GitHub-hosted VM provenance and hard environment gates
+        id: host
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/preflight"
+          {
+            echo "GITHUB_WORKFLOW=$GITHUB_WORKFLOW"
+            echo "GITHUB_RUN_ID=$GITHUB_RUN_ID"
+            echo "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
+            echo "GITHUB_SHA=$GITHUB_SHA"
+            echo "GITHUB_REF=$GITHUB_REF"
+            echo "RUNNER_OS=$RUNNER_OS"
+            echo "RUNNER_ARCH=$RUNNER_ARCH"
+            echo "RUNNER_NAME=$RUNNER_NAME"
+            echo "ImageOS=${ImageOS:-unset}"
+            echo "ImageVersion=${ImageVersion:-unset}"
+            uname -a
+            uname -m
+            uname -s
+            id
+            id -u
+            id -ru
+            python3 --version
+            command -v python3
+            node --version
+            npm --version
+            bash --version | head -n 1
+            timeout --version | head -n 1
+            git --version
+            curl --version | head -n 1
+            xz --version | head -n 1
+            zstd --version | head -n 1
+            file --version | head -n 1
+            patch --version | head -n 1
+            cat /etc/os-release
+            df -PT "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+            if [ -e /.dockerenv ] || [ -e /run/.containerenv ]; then
+              echo "container marker detected" >&2
+              exit 1
+            fi
+          } 2>&1 | tee "$RUNNER_TEMP/t2-evidence/preflight/host-provenance.txt"
+
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" -ne 0
+          test "$(id -ru)" -ne 0
+          test "$(python3 --version)" = "Python 3.12.15"
+          test "$(node --version)" = "v24.22.1"
+          python3 - <<'PY'
+          import json, os, platform, sys
+          from pathlib import Path
+          assert platform.system() == "Linux"
+          assert platform.machine() == "x86_64"
+          assert sys.version_info[:3] == (3, 12, 15)
+          assert os.getuid() != 0 and os.geteuid() != 0
+          assert os.getuid() == os.geteuid()
+          assert all(Path(p).is_absolute() for p in os.environ["PATH"].split(":"))
+          for name in ("NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONHOME", "LD_PRELOAD"):
+              assert not os.environ.get(name), name
+          payload = {
+              "provider": "GitHub-hosted standard ubuntu-24.04 runner",
+              "runner_os": os.environ.get("RUNNER_OS"),
+              "runner_arch": os.environ.get("RUNNER_ARCH"),
+              "runner_name": os.environ.get("RUNNER_NAME"),
+              "image_os": os.environ.get("ImageOS"),
+              "image_version": os.environ.get("ImageVersion"),
+              "platform": platform.platform(),
+              "machine": platform.machine(),
+              "python": sys.version,
+              "python_executable": sys.executable,
+              "node": os.popen("node --version").read().strip(),
+              "npm": os.popen("npm --version").read().strip(),
+              "uid": os.getuid(),
+              "euid": os.geteuid(),
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "dispatched_sha": os.environ["GITHUB_SHA"],
+              "dispatched_ref": os.environ["GITHUB_REF"],
+              "host_type": "standard hosted VM; not ubuntu-slim; not self-hosted",
+              "container_markers_absent": True,
+          }
+          Path(os.environ["RUNNER_TEMP"], "t2-evidence/preflight/environment.json").write_text(
+              json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Verify and unpack exact immutable RUN-001 helper inputs
+        id: packet
+        run: |
+          set -euo pipefail
+          PACKET_ARCHIVE="$GITHUB_WORKSPACE/evidence/za-p0-pr4b-t2-run-001/T2-RUN-INPUTS.tar.gz"
+          test -f "$PACKET_ARCHIVE"
+          echo "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332  $PACKET_ARCHIVE" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/t2-packet"
+          python3 - "$PACKET_ARCHIVE" "$RUNNER_TEMP/t2-packet" <<'PY'
+          import hashlib, pathlib, sys, tarfile
+          archive, destination = map(pathlib.Path, sys.argv[1:])
+          expected = {
+              "00/head-to-v3.diff": ("671ea044d1c3328263083a98704a3c882688bbba2cf1a6020f3dc8dad7c699e5", 115566),
+              "00/v3-to-postfix-tests.diff": ("664df7012d7ea24212717590ae668327fbef0a2c71bbd42319f3edf60e532641", 11995),
+              "04-python/README.md": ("c13c55f9227c2bfba6e34dcfac03cb19585df725fe9f7069cc935e6be72b9841", 2748),
+              "04-python/run-pair.py": ("12806329470375ac82acaa1f95dbd45d0d2da217ec8f09a28d76d8ca688aecb4", 6458),
+              "04-python/check_python.py": ("503b2a53cedad7e357dbef8c098c6f480be51660d6b99c131f1f042392ff0cc5", 5490),
+              "04-python/parse_discovery.py": ("e7917d5f0ed3a30f2a963700201e584f57d637a48cfa4b7dfd51f7eb511dea48", 2720),
+          }
+          destination.mkdir(parents=True, exist_ok=True)
+          with tarfile.open(archive, "r:gz") as tf:
+              members = tf.getmembers()
+              assert {m.name for m in members} == set(expected), [m.name for m in members]
+              for member in members:
+                  assert member.isfile() and not member.issym() and not member.islnk()
+                  assert member.name in expected
+                  out = (destination / member.name).resolve()
+                  assert out.is_relative_to(destination.resolve())
+                  data = tf.extractfile(member).read()
+                  digest, size = expected[member.name]
+                  assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, member.name
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  out.write_bytes(data)
+          print("Exact original helper scripts and both original diffs verified.")
+          PY
+          {
+            sha256sum "$PACKET_ARCHIVE"
+            find "$RUNNER_TEMP/t2-packet" -type f -print0 | sort -z | xargs -0 sha256sum
+          } > "$RUNNER_TEMP/t2-evidence/preflight/helper-inputs.sha256"
+
+      - name: Verify fixed Head object and generate exact historical source manifests
+        id: manifests
+        run: |
+          set -euo pipefail
+          export TASK_PACKET="$RUNNER_TEMP/t2-packet"
+          export SOURCE_REPO="$GITHUB_WORKSPACE"
+          export PREP_ROOT="$RUNNER_TEMP/t2-prep"
+          mkdir -p "$PREP_ROOT"
+          python3 - <<'PY'
+          import hashlib, os, pathlib, subprocess
+          packet = pathlib.Path(os.environ["TASK_PACKET"])
+          repo = pathlib.Path(os.environ["SOURCE_REPO"])
+          prep = pathlib.Path(os.environ["PREP_ROOT"])
+          head = "f567728ac489115953ed7f110d2c3c39caaea68f"
+          expected = {
+              "head": ("e1e9a4a1baa880eac332d3c1929a2cd3530dcc127ecdaa05c314b44a031f5585",
+                       "ba051334ebc33f3162a4fd5be48615e03c8dac8ec7977e7c2752dbc1cf981841", 8888),
+              "candidate": ("7d815443f1d4e5077f27ace279f14d85c0d1c249c079509fafd580c5b07c8758",
+                            "19965347e3b5fda829ed6c33b079a7d46c55bfe293f5a63c4bbc7968428c9186", 8903),
+          }
+          def run(args, cwd=None):
+              return subprocess.check_output(args, cwd=cwd, stderr=subprocess.STDOUT)
+          run(["git", "-C", str(repo), "cat-file", "-e", head + "^{commit}"])
+          run(["git", "-C", str(repo), "merge-base", "--is-ancestor", head, os.environ["GITHUB_SHA"]])
+          lock = run(["git", "-C", str(repo), "show", head + ":runtime/locks/dsh-0.2.2-rc.1/package-lock.json"])
+          assert hashlib.sha256(lock).hexdigest() == "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+          def clone(tag):
+              target = prep / tag
+              run(["git", "clone", "--no-hardlinks", "--no-checkout", "--no-tags", "--template=", str(repo), str(target)])
+              run(["git", "-C", str(target), "checkout", "--detach", head])
+              assert run(["git", "-C", str(target), "rev-parse", "HEAD"]).decode().strip() == head
+              return target
+          def write_inventory(tag, target):
+              rows = []
+              for root, dirs, files in os.walk(target):
+                  root_path = pathlib.Path(root)
+                  if root_path == target and ".git" in dirs:
+                      dirs.remove(".git")
+                  dirs.sort()
+                  for name in sorted(files):
+                      p = root_path / name
+                      assert not p.is_symlink() and p.is_file(), p
+                      rel = p.relative_to(target).as_posix()
+                      rows.append((rel, hashlib.sha256(p.read_bytes()).hexdigest()))
+              rows.sort()
+              data = "".join(f"{digest}  {name}\n" for name, digest in rows).encode()
+              source_dir = packet / "03-source" / tag
+              source_dir.mkdir(parents=True, exist_ok=True)
+              (source_dir / "source.sha256").write_bytes(data)
+              status = run(["git", "-C", str(target), "status", "--short", "--branch", "-uall"])
+              (source_dir / "git.status").write_bytes(status)
+              exp_manifest, exp_status, count = expected[tag]
+              assert len(rows) == count, (tag, len(rows), count)
+              assert hashlib.sha256(data).hexdigest() == exp_manifest, (tag, hashlib.sha256(data).hexdigest())
+              assert hashlib.sha256(status).hexdigest() == exp_status, (tag, hashlib.sha256(status).hexdigest())
+              print(f"{tag}: files={len(rows)} manifest_sha256={exp_manifest} status_sha256={exp_status}")
+          head_tree = clone("head")
+          write_inventory("head", head_tree)
+          candidate_tree = clone("candidate")
+          for diff in ("head-to-v3.diff", "v3-to-postfix-tests.diff"):
+              patch = packet / "00" / diff
+              run(["git", "-C", str(candidate_tree), "apply", "--check", str(patch)])
+              run(["git", "-C", str(candidate_tree), "apply", str(patch)])
+          write_inventory("candidate", candidate_tree)
+          PY
+          echo "Fixed Head, ordered diffs, 8,888/8,903 file manifests, and historical Git status identities verified." | tee "$RUNNER_TEMP/t2-evidence/preflight/source-manifests.txt"
+
+      - name: Fetch lock-pinned original npm tarball and extract original JS
+        id: original-js
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-npm"
+          export SOURCE_REPO="$GITHUB_WORKSPACE"
+          export NPM_DIR="$RUNNER_TEMP/t2-npm"
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess, tarfile, urllib.request
+          repo = pathlib.Path(os.environ["SOURCE_REPO"])
+          npm_dir = pathlib.Path(os.environ["NPM_DIR"])
+          lock_bytes = subprocess.check_output([
+              "git", "-C", str(repo), "show",
+              "f567728ac489115953ed7f1102a3968eb762786:runtime/locks/dsh-0.2.2-rc.1/package-lock.json"
+          ])
+          lock = json.loads(lock_bytes)
+          entry = lock["packages"]["node_modules/@deepseek-ai/dsh-fs-local"]
+          assert entry["version"] == "0.2.2-rc.1"
+          assert entry["integrity"] == "sha512-tibC9z4YJx7C6DhiWmTc9AYeF+GSh22XVaaDdumwTgBgvFuiNITNGn3E0DTL3skugB3MKnvAvrjybdveNQ7MmQ=="
+          url = entry["resolved"]
+          assert url == "https://registry.npmmirror.com/@deepseek-ai/dsh-fs-local/-/dsh-fs-local-0.2.2-rc.1.tgz"
+          tarball = npm_dir / "dsh-fs-local-0.2.2-rc.1.tgz"
+          urllib.request.urlretrieve(url, tarball)
+          blob = tarball.read_bytes()
+          actual_integrity = "sha512-" + base64.b64encode(hashlib.sha512(blob).digest()).decode()
+          assert actual_integrity == entry["integrity"], (actual_integrity, entry["integrity"])
+          with tarfile.open(tarball, "r:gz") as tf:
+              member = tf.getmember("package/lib/index.js")
+              assert member.isfile() and not member.issym() and not member.islnk()
+              js = tf.extractfile(member).read()
+          assert hashlib.sha256(js).hexdigest() == "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90"
+          js_path = npm_dir / "original.js"
+          js_path.write_bytes(js)
+          record = {
+              "package": "@deepseek-ai/dsh-fs-local",
+              "version": entry["version"],
+              "resolved": url,
+              "integrity": actual_integrity,
+              "tarball_bytes": len(blob),
+              "tarball_sha256": hashlib.sha256(blob).hexdigest(),
+              "member": "package/lib/index.js",
+              "member_bytes": len(js),
+              "member_sha256": hashlib.sha256(js).hexdigest(),
+              "source_lock_sha256": hashlib.sha256(lock_bytes).hexdigest(),
+          }
+          (npm_dir / "original-js.json").write_text(json.dumps(record, indent=2) + "\n")
+          print(json.dumps(record, indent=2))
+          PY
+          cp "$RUNNER_TEMP/t2-npm/original-js.json" "$RUNNER_TEMP/t2-evidence/preflight/"
+
+      - name: Run original unmodified Python Head/Candidate pair
+        id: pair
+        run: |
+          set +e
+          python3 -IB "$RUNNER_TEMP/t2-packet/04-python/run-pair.py" --confirmed-native \
+            "$GITHUB_WORKSPACE" "$RUNNER_TEMP/t2-npm/original.js" "$RUNNER_TEMP/t2-run-001"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/t2-evidence/preflight/run-pair.exit"
+          echo "run_pair_exit=$rc" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -ne 0 ]; then
+            echo "RUN-001 produced a non-zero status. Preserve and review all raw outputs; this is not an automatic acceptance." >&2
+            exit "$rc"
+          fi
+
+      - name: Assemble minimal complete audit evidence and SHA256 manifest
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/package"
+          cp -a "$RUNNER_TEMP/t2-evidence/preflight" "$RUNNER_TEMP/t2-evidence/package/" 2>/dev/null || true
+          if [ -d "$RUNNER_TEMP/t2-run-001" ]; then
+            mkdir -p "$RUNNER_TEMP/t2-evidence/package/run-pair"
+            for side in head candidate; do
+              if [ -d "$RUNNER_TEMP/t2-run-001/$side/out" ]; then
+                mkdir -p "$RUNNER_TEMP/t2-evidence/package/run-pair/$side"
+                cp -a "$RUNNER_TEMP/t2-run-001/$side/out" "$RUNNER_TEMP/t2-evidence/package/run-pair/$side/"
+                [ ! -f "$RUNNER_TEMP/t2-run-001/$side/original.js" ] || {
+                  sha256sum "$RUNNER_TEMP/t2-run-001/$side/original.js" > "$RUNNER_TEMP/t2-evidence/package/run-pair/$side/original-js.sha256"
+                }
+              fi
+            done
+            [ ! -d "$RUNNER_TEMP/t2-run-001/comparison" ] || cp -a "$RUNNER_TEMP/t2-run-001/comparison" "$RUNNER_TEMP/t2-evidence/package/run-pair/"
+          fi
+          python3 - <<'PY'
+          import hashlib, pathlib
+          root = pathlib.Path("$RUNNER_TEMP/t2-evidence/package")
+          rows = []
+          for p in sorted(x for x in root.rglob("*") if x.is_file()):
+              rows.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root).as_posix()}\n")
+          (root / "SHA256SUMS.txt").write_text("".join(rows), encoding="utf-8")
+          PY
+          tar -czf "$RUNNER_TEMP/t2-run-001-evidence.tar.gz" -C "$RUNNER_TEMP/t2-evidence/package" .
+          sha256sum "$RUNNER_TEMP/t2-run-001-evidence.tar.gz" | tee "$RUNNER_TEMP/t2-evidence/artifact.sha256"
+
+      - name: Upload raw RUN-001 evidence (no test trees; exact inputs and full logs retained)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ZA-P0-PR4B-T2-RUN-001-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/t2-run-001-evidence.tar.gz
+            ${{ runner.temp }}/t2-evidence/preflight/host-provenance.txt
+            ${{ runner.temp }}/t2-evidence/preflight/environment.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
