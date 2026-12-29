@@ -1,0 +1,2 @@
+Byte-offset report check: 220 edges, 555 ordered spans and block hashes, 107 assembled outputs agree.
+Strict disagreements: 43 hunks, 19 steps, 19 patches, 9 targets; earlier state with same text at old_start: 28.

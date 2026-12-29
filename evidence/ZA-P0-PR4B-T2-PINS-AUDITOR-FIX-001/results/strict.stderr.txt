@@ -1,0 +1,1 @@
+STRICT FAIL: step 85 zzzzzzzzz-plugin-manager-metadata-inventory.diff node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js: diff line 32 (-3106,7 +3119,7): old lines do not match declared position

@@ -1,0 +1,11 @@
+SHA256SUMS 615 entries, package members 616
+88 locked npm tarballs, 107 original and 107 assembly files checked
+159 selected Android diffs, 220 transitions, 555 hunks: recomputed end states byte-identical to assembly
+Full header stream matches 58,794 path rows, offsets, modes, sizes, extended names, symlinks, and zero tail
+Optional original compressed archive verified: all headers, payload hashes and selected raw bytes agree
+Evidence cross-check: 100 exact archive payloads, 7 absent with type and build-rule evidence. Historical strict exit 1 retained. No acceptance decision.
+P041 EXPECTED_PRUNED; retained JS archive/members=UNAVAILABLE; archive/support and assembly-support: 284 bytes each 14106d660103de2db746964fbb5be90c5eb2a7ff736779e2501e9faff956cbf5
+Historical strict pins: exit 1 / NOT_SATISFIED; retained warnings: ELF 23, D1 HMR 2 (15,16)
+Recomputed byte-identical indexes: {'index/targets-107.json': '227899f0361965b4d9904b733ebdf7a4e518722e5faa8122c8eb0ab296ddaf4e', 'index/transitions-220.csv': 'e0cca0deae4e0b7fd42fed28e3e813e9c9d4793d06927dd03604cd3f28036819', 'index/absent-7.json': '449ed182dd6392aaaf7ebfb6978dbf475bc6af04fdae9450c91e378bfd88d29a'}
+DIAGNOSTIC: historical byte replay 220/220; strict per-input matches 201/220 steps, 512/555 hunks
+STRICT FAIL: 43 position mismatches across 19 steps: H194,H195,H196,H198,H207,H208,H209,H211,H212,H236,H237,H238,H239,H254,H255,H256,H263,H264,H265,H266,H269,H270,H271,H274,H311,H312,H330,H331,H332,H351,H352,H353,H354,H355,H356,H357,H365,H366,H367,H368,H369,H510,H511

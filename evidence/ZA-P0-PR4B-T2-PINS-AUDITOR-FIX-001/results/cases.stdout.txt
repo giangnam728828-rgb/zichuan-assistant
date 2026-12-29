@@ -1,0 +1,99 @@
+normal expected_exit=0 exit=0 ok
+ACCEPT
+old_start_only expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-1,1 +2,1): new boundary must be 0 (zero-based)
+new_start_only expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-2,1 +1,1): new boundary must be 1 (zero-based)
+both_starts_only expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-1,1 +1,1): old lines do not match declared position
+source_changed expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-2,1 +2,1): old lines do not match declared position
+context_changed expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-1,2 +1,2): old lines do not match declared position
+wrong_deletion expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-2,1 +2,1): old lines do not match declared position
+wrong_addition expected_exit=1 exit=1 ok
+REJECT: after pin mismatch
+reversed expected_exit=1 exit=1 ok
+REJECT: diff line 6 (-1,1 +1,1): reversed, overlapping or out of bounds
+overlap expected_exit=1 exit=1 ok
+REJECT: diff line 7 (-2,1 +2,1): reversed, overlapping or out of bounds
+second_hunk_unmatched expected_exit=1 exit=1 ok
+REJECT: diff line 6 (-3,1 +3,1): old lines do not match declared position
+adjacent_grow_shrink expected_exit=0 exit=0 ok
+ACCEPT
+later_delta_wrong expected_exit=1 exit=1 ok
+REJECT: diff line 7 (-2,2 +2,1): new boundary must be 2 (zero-based)
+gap_and_delta expected_exit=0 exit=0 ok
+ACCEPT
+before_first expected_exit=0 exit=0 ok
+ACCEPT
+at_eof expected_exit=0 exit=0 ok
+ACCEPT
+empty_input expected_exit=0 exit=0 ok
+ACCEPT
+empty_output expected_exit=0 exit=0 ok
+ACCEPT
+delete_then_insert expected_exit=0 exit=0 ok
+ACCEPT
+insertion_past_eof expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-4,0 +5,1): reversed, overlapping or out of bounds
+zero_nonempty_start expected_exit=1 exit=1 ok
+REJECT: invalid range at diff line 3
+invalid_count expected_exit=1 exit=1 ok
+REJECT: truncated hunk at diff line 3
+body_overflow expected_exit=1 exit=1 ok
+REJECT: expected file headers at diff line 6
+extra_old_line expected_exit=1 exit=1 ok
+REJECT: count or EOF marker mismatch at diff line 5
+header_missing_sign expected_exit=1 exit=1 ok
+REJECT: bad hunk header at diff line 3
+premature_end expected_exit=1 exit=1 ok
+REJECT: invalid body or missing diff LF at line 5
+unterminated_both expected_exit=0 exit=0 ok
+ACCEPT
+unterminated_new expected_exit=0 exit=0 ok
+ACCEPT
+unterminated_old expected_exit=0 exit=0 ok
+ACCEPT
+unterminated_context expected_exit=0 exit=0 ok
+ACCEPT
+false_old_eof expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-1,1 +1,1): old lines do not match declared position
+false_new_eof expected_exit=1 exit=1 ok
+REJECT: unterminated new line before EOF
+marker_in_middle expected_exit=1 exit=1 ok
+REJECT: count or EOF marker mismatch at diff line 5
+stray_marker expected_exit=1 exit=1 ok
+REJECT: expected file headers at diff line 7
+crlf_payload expected_exit=0 exit=0 ok
+ACCEPT
+crlf_not_lf expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-2,1 +2,1): old lines do not match declared position
+bare_blank_context expected_exit=0 exit=0 ok
+ACCEPT
+unicode_separator_not_lf expected_exit=0 exit=0 ok
+ACCEPT
+header_like_content expected_exit=0 exit=0 ok
+ACCEPT
+substring_not_a_line expected_exit=1 exit=1 ok
+REJECT: diff line 3 (-2,1 +2,1): old lines do not match declared position
+repeated_text_at_exact_line expected_exit=0 exit=0 ok
+ACCEPT
+repeated_text_wrong_pin expected_exit=1 exit=1 ok
+REJECT: after pin mismatch
+multiple_files expected_exit=0 exit=0 ok
+ACCEPT
+mismatched_paths expected_exit=1 exit=1 ok
+REJECT: inconsistent or repeated file: node_modules/a
+relative_escape expected_exit=1 exit=1 ok
+REJECT: invalid patch path: 'node_modules/../a'
+repeated_path expected_exit=1 exit=1 ok
+REJECT: inconsistent or repeated file: node_modules/a
+no_file expected_exit=1 exit=1 ok
+REJECT: expected file headers at diff line 1
+dangling_file expected_exit=1 exit=1 ok
+REJECT: no hunks: node_modules/b
+git_paths expected_exit=1 exit=1 ok
+REJECT: inconsistent or repeated file: node_modules/a
+cases=49 expected_rejections=31 failures=0

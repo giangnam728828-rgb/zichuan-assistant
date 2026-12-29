@@ -1,0 +1,11 @@
+SHA256SUMS 615 entries, package members 616
+88 locked npm tarballs, 107 original and 107 assembly files checked
+159 selected Android diffs, 220 transitions, 555 hunks: recomputed end states byte-identical to assembly
+Full header stream matches 58,794 path rows, offsets, modes, sizes, extended names, symlinks, and zero tail
+No --rootfs: full XZ/TAR digest is not independently recomputed in this mode.
+Evidence cross-check: 100 exact archive payloads, 7 absent with type and build-rule evidence. Historical strict exit 1 retained. No acceptance decision.
+H001 step=1; in-memory layer only; archive/patch files not written
+@@ -470,12 +470,26 @@ body=same legacy=ACCEPT after=b8b87360ebc67df2d0aabea214b8ed30d4bde3767e354ebb1b85fc6c15b45a05 strict=ACCEPT
+@@ -471,12 +470,26 @@ body=same legacy=ACCEPT after=b8b87360ebc67df2d0aabea214b8ed30d4bde3767e354ebb1b85fc6c15b45a05 strict=REJECT: diff line 3 (-471,12 +470,26): new boundary must be 470 (zero-based)
+@@ -470,12 +471,26 @@ body=same legacy=ACCEPT after=b8b87360ebc67df2d0aabea214b8ed30d4bde3767e354ebb1b85fc6c15b45a05 strict=REJECT: diff line 3 (-470,12 +471,26): new boundary must be 469 (zero-based)
+@@ -471,12 +471,26 @@ body=same legacy=ACCEPT after=b8b87360ebc67df2d0aabea214b8ed30d4bde3767e354ebb1b85fc6c15b45a05 strict=REJECT: diff line 3 (-471,12 +471,26): old lines do not match declared position
