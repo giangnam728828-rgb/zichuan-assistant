@@ -5,7 +5,7 @@ on:
     branches:
       - evidence/za-p0-pr4b-t2-run-001
     paths:
-      - evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz
+      - evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001-RETRY-001.txt
 
 permissions:
   contents: read
@@ -27,9 +27,11 @@ jobs:
       LC_ALL: C.UTF-8
       TZ: UTC
       PYTHONUNBUFFERED: "1"
+      GITHUB_EVENT_BEFORE: ${{ github.event.before }}
 
     steps:
-      - name: Checkout exact dispatched evidence branch with full Git history
+      - name: Checkout exact push with full Git history
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -37,55 +39,90 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - name: Verify one-time isolated input-only push
-        env:
-          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+      - name: Authorize only the first marker push immediately after the fix
+        id: trigger
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = "refs/heads/evidence/za-p0-pr4b-t2-run-001"
-          test "$GITHUB_EVENT_BEFORE" != "0000000000000000000000000000000000000000"
-          python3 - "$GITHUB_EVENT_PATH" <<'PY'
-          import json, os, pathlib, sys
-          event = json.loads(pathlib.Path(sys.argv[1]).read_text())
-          expected = "evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
-          assert event["ref"] == "refs/heads/evidence/za-p0-pr4b-t2-run-001"
-          assert len(event.get("commits", [])) == 1, "only one input-only commit is allowed"
-          added, modified, removed = set(), set(), set()
-          for commit in event["commits"]:
-              added.update(commit.get("added", []))
-              modified.update(commit.get("modified", []))
-              removed.update(commit.get("removed", []))
-          assert added == {expected} and not modified and not removed, {"added": added, "modified": modified, "removed": removed}
-          assert event["after"] == os.environ["GITHUB_SHA"]
-          assert event["before"] == os.environ["GITHUB_EVENT_BEFORE"]
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/trigger.log") 2>&1
+          trap 'echo "trigger failed at shell line $LINENO (exit $?)" >&2' ERR
+          mkdir -p "$RUNNER_TEMP/t2-evidence/preflight"
+          python3 -I - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+          env = os.environ
+          event = json.loads(Path(env['GITHUB_EVENT_PATH']).read_bytes())
+          sha, before = env['GITHUB_SHA'], env['GITHUB_EVENT_BEFORE']
+          branch = 'refs/heads/evidence/za-p0-pr4b-t2-run-001'
+          base = 'c3a0a07e74102c8cd97588577c1e931f066ed5b2'
+          workflow = '.github/workflows/za-p0-pr4b-t2-run-001.yml'
+          marker = 'evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001-RETRY-001.txt'
+          readme = 'evidence/ZA-P0-PR4B-T2-RUN-001/README.md'
+          archive = 'evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz'
+          digest = 'fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332'
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          def check(ok, reason):
+              if not ok:
+                  raise SystemExit('Rejected push: ' + reason)
+          check(env['GITHUB_REPOSITORY'] == 'giangnam728828-rgb/zichuan-assistant', 'repository')
+          check(env['GITHUB_EVENT_NAME'] == 'push' and env['GITHUB_RUN_ATTEMPT'] == '1', 'event/attempt')
+          check(event['ref'] == env['GITHUB_REF'] == branch and event['forced'] is False, 'ref/force')
+          check(all(re.fullmatch('[0-9a-f]{40}', x) and x != '0'*40 for x in (sha, before)), 'SHA format')
+          check(event['after'] == sha == git('rev-parse', 'HEAD').decode().strip(), 'trigger SHA')
+          check(event['before'] == before, 'before SHA')
+          for child, parent in ((sha, before), (before, base)):
+              lineage = git('rev-list', '--parents', '-n', '1', child).decode().split()
+              print('lineage:', lineage)
+              check(lineage == [child, parent], 'expected one parent ' + parent)
+          def changes(old, new):
+              return git('diff', '--name-status', '--no-renames', '-z', old, new, '--')
+          # Bind C1 to the immutable upload, so deleting and re-adding the marker cannot authorize a run.
+          check(changes(base, before) == f'M\0{workflow}\0M\0{readme}\0'.encode(), 'fix scope')
+          check(not git('ls-tree', '-z', before, '--', marker), 'marker already present')
+          check(changes(before, sha) == f'A\0{marker}\0'.encode(), 'not exactly one marker addition')
+          check(git('ls-tree', sha, '--', marker).startswith(b'100644 blob '), 'marker mode')
+          check(git('show', sha + ':' + marker).splitlines()[0] == b'ZA-P0-PR4B-T2-RUN-001-WORKFLOW-FIX-001', 'task ID')
+          hashes = {}
+          for rev in (base, before, sha):
+              obj = rev + ':' + archive
+              check(git('rev-parse', obj).strip() == b'20ffe881b3aa30dc41aec2fc47d55350a250f29e', 'archive blob')
+              hashes[rev] = hashlib.sha256(git('cat-file', 'blob', obj)).hexdigest()
+          check(Path(archive).is_file() and not Path(archive).is_symlink(), 'archive file')
+          hashes['workspace'] = hashlib.sha256(Path(archive).read_bytes()).hexdigest()
+          print('A', marker, 'archive SHA-256:', hashes)
+          check(set(hashes.values()) == {digest} and Path(archive).stat().st_size == 42409, 'archive bytes')
+          proof = dict(trigger=sha, parent=before, base=base, change=['A', marker], archive=archive, sha256=hashes)
+          Path(env['RUNNER_TEMP'], 't2-evidence/preflight/trigger.json').write_text(json.dumps(proof, indent=2)+'\n')
           PY
-          INPUT_PATH="evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
-          if git cat-file -e "$GITHUB_EVENT_BEFORE:$INPUT_PATH" 2>/dev/null; then
-            echo "RUN-001 input archive already existed before this push; refusing repeat execution." >&2
-            exit 1
-          fi
-          changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_EVENT_BEFORE" "$GITHUB_SHA")"
-          test "$changed" = "$INPUT_PATH"
 
       - name: Set up exact Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12.15"
           check-latest: false
-          cache: false
 
       - name: Set up exact Node
+        id: node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24.22.1"
           check-latest: false
           package-manager-cache: false
 
-      - name: Install required host utilities
+      - name: Require preinstalled host utilities as the non-root runner
+        id: tools
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends curl file patch xz-utils zstd
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/tools.log") 2>&1
+          trap 'echo "tools failed at shell line $LINENO (exit $?)" >&2' ERR
+          test "$(id -u)" -ne 0
+          test "$(id -ru)" -ne 0
+          command -v python3
+          command -v node
+          command -v npm
           command -v bash
           command -v timeout
           command -v git
@@ -94,13 +131,20 @@ jobs:
           command -v zstd
           command -v file
           command -v patch
+          timeout --version | grep -F "GNU coreutils"
 
       - name: Verify GitHub-hosted VM provenance and hard environment gates
         id: host
+        env:
+          HOST_SOURCE: ${{ runner.environment }}
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/host.log") 2>&1
+          trap 'echo "host failed at shell line $LINENO (exit $?)" >&2' ERR
           mkdir -p "$RUNNER_TEMP/t2-evidence/preflight"
           {
+            echo "HOST_SOURCE=$HOST_SOURCE"
             echo "GITHUB_WORKFLOW=$GITHUB_WORKFLOW"
             echo "GITHUB_RUN_ID=$GITHUB_RUN_ID"
             echo "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
@@ -137,6 +181,9 @@ jobs:
             fi
           } 2>&1 | tee "$RUNNER_TEMP/t2-evidence/preflight/host-provenance.txt"
 
+          test "$HOST_SOURCE" = github-hosted
+          test -n "${ImageOS:-}"
+          test -n "${ImageVersion:-}"
           test "$RUNNER_OS" = Linux
           test "$RUNNER_ARCH" = X64
           test "$(uname -s)" = Linux
@@ -148,6 +195,11 @@ jobs:
           python3 - <<'PY'
           import json, os, platform, sys
           from pathlib import Path
+          release = platform.freedesktop_os_release()
+          assert (release['ID'], release['VERSION_ID']) == ('ubuntu', '24.04')
+          assert not any(name.startswith('PROOT_') for name in os.environ)
+          cpu = Path('/proc/cpuinfo').read_text().lower()
+          assert 'qemu virtual cpu' not in cpu and 'tcg' not in cpu
           assert platform.system() == "Linux"
           assert platform.machine() == "x86_64"
           assert sys.version_info[:3] == (3, 12, 15)
@@ -157,7 +209,9 @@ jobs:
           for name in ("NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONHOME", "LD_PRELOAD"):
               assert not os.environ.get(name), name
           payload = {
-              "provider": "GitHub-hosted standard ubuntu-24.04 runner",
+              "provider": "GitHub-hosted VM",
+              "runner_environment": os.environ["HOST_SOURCE"],
+              "ubuntu": release["VERSION_ID"],
               "runner_os": os.environ.get("RUNNER_OS"),
               "runner_arch": os.environ.get("RUNNER_ARCH"),
               "runner_name": os.environ.get("RUNNER_NAME"),
@@ -187,6 +241,9 @@ jobs:
         id: packet
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/packet.log") 2>&1
+          trap 'echo "packet failed at shell line $LINENO (exit $?)" >&2' ERR
           PACKET_ARCHIVE="$GITHUB_WORKSPACE/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
           test -f "$PACKET_ARCHIVE"
           echo "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332  $PACKET_ARCHIVE" | sha256sum -c -
@@ -205,6 +262,7 @@ jobs:
           destination.mkdir(parents=True, exist_ok=True)
           with tarfile.open(archive, "r:gz") as tf:
               members = tf.getmembers()
+              assert len(members) == len(expected)
               assert {m.name for m in members} == set(expected), [m.name for m in members]
               for member in members:
                   assert member.isfile() and not member.issym() and not member.islnk()
@@ -215,6 +273,7 @@ jobs:
                   digest, size = expected[member.name]
                   assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, member.name
                   out.parent.mkdir(parents=True, exist_ok=True)
+                  print(member.name, size, digest)
                   out.write_bytes(data)
           print("Exact original helper scripts and both original diffs verified.")
           PY
@@ -227,6 +286,9 @@ jobs:
         id: manifests
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/manifests.log") 2>&1
+          trap 'echo "manifests failed at shell line $LINENO (exit $?)" >&2' ERR
           export TASK_PACKET="$RUNNER_TEMP/t2-packet"
           export SOURCE_REPO="$GITHUB_WORKSPACE"
           export PREP_ROOT="$RUNNER_TEMP/t2-prep"
@@ -244,11 +306,16 @@ jobs:
                             "19965347e3b5fda829ed6c33b079a7d46c55bfe293f5a63c4bbc7968428c9186", 8903),
           }
           def run(args, cwd=None):
-              return subprocess.check_output(args, cwd=cwd, stderr=subprocess.STDOUT)
+              try:
+                  return subprocess.check_output(args, cwd=cwd, stderr=subprocess.STDOUT)
+              except subprocess.CalledProcessError as exc:
+                  print(exc.output.decode(errors='replace'))
+                  raise
           run(["git", "-C", str(repo), "cat-file", "-e", head + "^{commit}"])
           run(["git", "-C", str(repo), "merge-base", "--is-ancestor", head, os.environ["GITHUB_SHA"]])
           lock = run(["git", "-C", str(repo), "show", head + ":runtime/locks/dsh-0.2.2-rc.1/package-lock.json"])
           assert hashlib.sha256(lock).hexdigest() == "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+          print('Fixed Head:', head, 'lock SHA-256:', hashlib.sha256(lock).hexdigest())
           def clone(tag):
               target = prep / tag
               run(["git", "clone", "--no-hardlinks", "--no-checkout", "--no-tags", "--template=", str(repo), str(target)])
@@ -295,6 +362,9 @@ jobs:
         id: original-js
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/original-js.log") 2>&1
+          trap 'echo "original-js failed at shell line $LINENO (exit $?)" >&2' ERR
           mkdir -p "$RUNNER_TEMP/t2-npm"
           export SOURCE_REPO="$GITHUB_WORKSPACE"
           export NPM_DIR="$RUNNER_TEMP/t2-npm"
@@ -318,7 +388,7 @@ jobs:
           actual_integrity = "sha512-" + base64.b64encode(hashlib.sha512(blob).digest()).decode()
           assert actual_integrity == entry["integrity"], (actual_integrity, entry["integrity"])
           with tarfile.open(tarball, "r:gz") as tf:
-              member = tf.getmember("package/lib/index.js")
+              member, = [m for m in tf if m.name == "package/lib/index.js"]
               assert member.isfile() and not member.issym() and not member.islnk()
               js = tf.extractfile(member).read()
           assert hashlib.sha256(js).hexdigest() == "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90"
@@ -344,60 +414,130 @@ jobs:
       - name: Run original unmodified Python Head/Candidate pair
         id: pair
         run: |
-          set +e
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2-evidence/logs"
+          exec > >(tee "$RUNNER_TEMP/t2-evidence/logs/pair.log") 2>&1
+          trap 'echo "pair failed at shell line $LINENO (exit $?)" >&2' ERR
+          rc=0
           python3 -IB "$RUNNER_TEMP/t2-packet/04-python/run-pair.py" --confirmed-native \
-            "$GITHUB_WORKSPACE" "$RUNNER_TEMP/t2-npm/original.js" "$RUNNER_TEMP/t2-run-001"
-          rc=$?
-          set -e
+            "$GITHUB_WORKSPACE" "$RUNNER_TEMP/t2-npm/original.js" "$RUNNER_TEMP/t2-run-001" \
+            >"$RUNNER_TEMP/t2-evidence/pair.stdout" 2>"$RUNNER_TEMP/t2-evidence/pair.stderr" || rc=$?
           printf '%s\n' "$rc" > "$RUNNER_TEMP/t2-evidence/preflight/run-pair.exit"
           echo "run_pair_exit=$rc" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/t2-evidence/pair.stdout"
+          cat "$RUNNER_TEMP/t2-evidence/pair.stderr" >&2
           if [ "$rc" -ne 0 ]; then
             echo "RUN-001 produced a non-zero status. Preserve and review all raw outputs; this is not an automatic acceptance." >&2
             exit "$rc"
           fi
 
-      - name: Assemble minimal complete audit evidence and SHA256 manifest
+      - name: Record actual progress and collect raw evidence even before preflight
+        id: collect
         if: always()
+        env:
+          STEP_RESULTS: ${{ toJSON(steps) }}
+          HOST_SOURCE: ${{ runner.environment }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/t2-evidence/package"
-          if [ -d "$RUNNER_TEMP/t2-evidence/preflight" ]; then
-            cp -a "$RUNNER_TEMP/t2-evidence/preflight" "$RUNNER_TEMP/t2-evidence/package/"
-          fi
-          if [ -d "$RUNNER_TEMP/t2-run-001" ]; then
-            mkdir -p "$RUNNER_TEMP/t2-evidence/package/run-pair"
-            for side in head candidate; do
-              if [ -d "$RUNNER_TEMP/t2-run-001/$side/out" ]; then
-                mkdir -p "$RUNNER_TEMP/t2-evidence/package/run-pair/$side"
-                cp -a "$RUNNER_TEMP/t2-run-001/$side/out" "$RUNNER_TEMP/t2-evidence/package/run-pair/$side/"
-                [ ! -f "$RUNNER_TEMP/t2-run-001/$side/original.js" ] || {
-                  sha256sum "$RUNNER_TEMP/t2-run-001/$side/original.js" > "$RUNNER_TEMP/t2-evidence/package/run-pair/$side/original-js.sha256"
-                }
-              fi
-            done
-            [ ! -d "$RUNNER_TEMP/t2-run-001/comparison" ] || cp -a "$RUNNER_TEMP/t2-run-001/comparison" "$RUNNER_TEMP/t2-evidence/package/run-pair/"
-          fi
-          python3 - <<'PY'
-          import hashlib, os, pathlib
-          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "t2-evidence/package"
-          rows = []
-          for p in sorted(x for x in root.rglob("*") if x.is_file()):
-              rows.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root).as_posix()}\n")
-          (root / "SHA256SUMS.txt").write_text("".join(rows), encoding="utf-8")
+          # Use the image interpreter even if language setup failed.
+          /usr/bin/python3 -I - <<'PY'
+          import hashlib, json, os, re, shutil, sys
+          from pathlib import Path
+          env = os.environ
+          tmp = Path(env['RUNNER_TEMP'])
+          root = tmp / 't2-evidence'
+          root.mkdir(exist_ok=True)
+          run = tmp / 't2-run-001'
+          prior = json.loads(env['STEP_RESULTS'])
+          order = ('checkout', 'trigger', 'python', 'node', 'tools', 'host', 'packet', 'manifests', 'original-js', 'pair')
+          steps = {s: {k: prior.get(s, {}).get(k, 'unknown') for k in ('outcome', 'conclusion')} for s in order}
+          phase = next((s for s in order if steps[s]['outcome'] != 'success'), 'pair')
+          status = {k: env.get(k) for k in ('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_SHA', 'GITHUB_REF',
+                    'GITHUB_EVENT_BEFORE', 'GITHUB_REPOSITORY', 'GITHUB_JOB', 'HOST_SOURCE', 'RUNNER_OS',
+                    'RUNNER_ARCH', 'RUNNER_NAME', 'ImageOS', 'ImageVersion')}
+          status.update(steps=steps, phase=phase, acceptance='NOT_GRANTED', comparison='NOT_RUN')
+          status['actions_log'] = f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}/attempts/{env['GITHUB_RUN_ATTEMPT']}"
+          def save():
+              (root/'status.json').write_text(json.dumps(status, indent=2) + '\n')
+          def number(path):
+              if path.is_file() and re.fullmatch(rb'-?\d+\s*', path.read_bytes()):
+                  return int(path.read_bytes())
+              return None
+          status['run_pair_exit'] = number(root/'preflight/run-pair.exit')
+          for side in ('head', 'candidate'):
+              out = run / side / 'out'
+              code = number(out/'discovery.code')
+              stderr = out/'discovery.stderr'
+              stream = stderr.is_file() or (out/'discovery.stdout').is_file()
+              # Both trees and environment records exist before either discovery starts.
+              started = code is not None or (stderr.is_file() and stderr.stat().st_size > 0)
+              parsed = (out/'tests.json').is_file() and (out/'wrapper.json').is_file() and code in (0, 1)
+              state = 'PARSED' if parsed else 'EXIT_RECORDED' if code is not None else 'INCOMPLETE' if started else 'UNCONFIRMED' if stream else 'NOT_RUN'
+              status[side] = dict(started=True if started else None if stream else False, discovery=state, exit=code)
+              if phase == 'pair' and state != 'NOT_RUN':
+                  status['phase'] = side + '_discovery'
+          starts = [status[k]['started'] for k in ('head', 'candidate')]
+          status['discovery_started'] = True if any(starts) else None if None in starts else False
+          if (run/'comparison').is_dir():
+              status['phase'] = 'comparison'
+              status['comparison'] = 'REVIEW_WRITTEN' if (run/'comparison/review.json').is_file() else 'INCOMPLETE'
+          save()
+          print(json.dumps(status, indent=2))
+          def copy(source, target):
+              if source.is_dir():
+                  shutil.copytree(source, root/target, symlinks=True)
+          try:
+              copy(tmp/'t2-packet/03-source', 'preflight/03-source')
+              for side in ('head', 'candidate'):
+                  copy(run/side/'out', f'run-pair/{side}/out')
+                  js = run/side/'original.js'
+                  if js.is_file():
+                      dest = root/'run-pair'/side
+                      dest.mkdir(parents=True, exist_ok=True)
+                      (dest/'original-js.sha256').write_text(hashlib.sha256(js.read_bytes()).hexdigest()+'  original.js\n')
+              copy(run/'comparison', 'run-pair/comparison')
+              for side in ('head', 'candidate'):
+                  out = root/'run-pair'/side/'out'
+                  if (out/'tests.json').is_file():
+                      tests = json.loads((out/'tests.json').read_bytes())
+                      status[side]['summary'] = tests['summary']
+                      print(side, tests['summary'])
+                  if (out/'discovery.stderr').is_file():
+                      for n, line in enumerate((out/'discovery.stderr').read_text(errors='replace').splitlines(), 1):
+                          if 'test_app_plugin_entry_is_nonempty_regular_file_before_archive' in line:
+                              print(f'{side} discovery.stderr:{n}: {line}')
+              review = root/'run-pair/comparison/review.json'
+              if review.is_file():
+                  result = json.loads(review.read_bytes())
+                  for key in ('added_test', 'blockers', 'manual_review', 'root_causes'):
+                      print(key, result[key])
+              if steps['pair']['outcome'] == 'success' and (not review.is_file() or
+                      any(status[side]['discovery'] != 'PARSED' for side in ('head', 'candidate'))):
+                  raise RuntimeError('Missing complete pair evidence')
+          except Exception as error:
+              status['collection_error'] = str(error)
+              raise
+          finally:
+              save()
+              rows = []
+              for p in sorted(root.rglob('*')):
+                  if p.is_symlink():
+                      raise RuntimeError('Unexpected link: ' + str(p))
+                  if p.is_file():
+                      rows.append(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root)}\n')
+              (root/'SHA256SUMS.txt').write_text(''.join(rows))
           PY
-          tar -czf "$RUNNER_TEMP/t2-run-001-evidence.tar.gz" -C "$RUNNER_TEMP/t2-evidence/package" .
-          sha256sum "$RUNNER_TEMP/t2-run-001-evidence.tar.gz" | tee "$RUNNER_TEMP/t2-evidence/artifact.sha256"
+          cd "$RUNNER_TEMP/t2-evidence"
+          sha256sum -c SHA256SUMS.txt
+          sha256sum SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
-      - name: Upload raw RUN-001 evidence (no test trees; exact inputs and full logs retained)
+      - name: Upload independently verifiable evidence, including partial and NOT_RUN states
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ZA-P0-PR4B-T2-RUN-001-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/t2-run-001-evidence.tar.gz
-            ${{ runner.temp }}/t2-evidence/preflight/host-provenance.txt
-            ${{ runner.temp }}/t2-evidence/preflight/environment.json
-            ${{ runner.temp }}/t2-evidence/preflight/artifact.sha256
+          path: ${{ runner.temp }}/t2-evidence/
           if-no-files-found: error
           retention-days: 14
-          compression-level: 0
+          compression-level: 6

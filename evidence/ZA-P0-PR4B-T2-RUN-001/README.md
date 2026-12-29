@@ -4,11 +4,11 @@
 - 创建起点：`4cbe292e90aca3eb858d6bd1702a3968eb762786`
 - 原始 Head：`f567728ac489115953ed7f110d2c3c39caaea68f`
 - 执行入口：`.github/workflows/za-p0-pr4b-t2-run-001.yml`
-- 当前状态：工作流已建立，尚未启动测试。
+- 任务：`ZA-P0-PR4B-T2-RUN-001-WORKFLOW-FIX-001`。原 Run `52567948380` 在事件校验时退出，未启动测试。本修复不代表验收。
 
 ## 输入归档
 
-只需把本任务提供的原始辅助输入包上传为：
+原件已在 `c3a0a07e74102c8cd97588577c1e931f066ed5b2` 中，禁止重传、覆盖或重打包：
 
 `evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz`
 
@@ -18,7 +18,11 @@
 
 该归档只含原始包中六个文件：两份原始差分、原始 `run-pair.py`、`check_python.py`、`parse_discovery.py` 和其 README。工作流会逐文件核验成员集合、字节数与 SHA-256，然后解包到 Runner 临时目录。它不包含产品构建产物。
 
-**重要：上传归档必须单独形成一个 commit，且该 commit 只能新增上述一个文件。** 工作流只监听此专用分支上的该路径首次新增 push；工作流文件自身、README 及其他提交不会触发。若路径此前已经存在，或该 commit 同时改动其他文件，工作流会 fail-closed。
+## 仅一次的受控触发
+
+1. 先在原件提交上只修改本说明和专用工作流，单独快进推送并回读；此步不触发执行。
+2. 确认上一笔没有启动 Run、父树无标记，才可单独新增 `evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001-RETRY-001.txt`，以任务 ID 为第一行。仅此路径在专项分支上的 push 匹配触发器。
+3. 只允许 attempt 1。以事件 before / after、本地 HEAD、两层单父关系、无重命名的完整 Git 差异和归档 blob、SHA-256 核验授权。不依赖事件中的变更文件数组。拒绝重跑、修改标记、删除后重加、夹带文件和任意后续提交。失败仅留证，不追加执行。
 
 ## 执行环境
 
@@ -36,4 +40,6 @@
 
 ## 触发结果
 
-成功触发后，Actions Run 会绑定输入归档新增 commit 的 SHA。若环境门禁、输入身份、清单哈希、差分应用、npm 完整性或任一测试/比较条件失败，原始失败必须保留并交主管复核。工作流结束不等于 T2 PASS。
+Run 绑定标记提交。核对 GitHub 提供的 artifact SHA-256 后解压，在根目录执行 `sha256sum -c SHA256SUMS.txt`。`status.json` 记录触发信息、步骤结果、运行阶段和两侧 discovery 的实际状态。`logs/`、`preflight/` 为工作流执行日志及门禁材料；平台自带步骤（如 checkout 和 setup）的完整控制台日志由对应 Actions Run 提供。
+
+若已执行，核对 `pair.stdout`、`pair.stderr`、`run-pair/{head,candidate}/out/` 的原始输出、退出码和测试行，以及 `run-pair/comparison/`。未启动写 `NOT_RUN`；只有重定向文件且无启动证据写 `UNCONFIRMED`；解析结束不表示测试通过。单侧结果、比较失败、同名失败、跳过和人工复核项不得当作双基线通过。最终由 ChatGPT 主管裁决。
