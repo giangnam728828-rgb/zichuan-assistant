@@ -38,6 +38,8 @@ jobs:
           submodules: false
 
       - name: Verify one-time isolated input-only push
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/evidence/za-p0-pr4b-t2-run-001"
