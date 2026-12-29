@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "original ZIP SHA-256 and size",
+      "result": "PASS",
+      "detail": "16,254,941 bytes; SHA-256 matches declared"
+    },
+    {
+      "name": "original ZIP CRC32 (all members)",
+      "result": "PASS",
+      "detail": "zipfile.testzip() returned None; 616/616"
+    },
+    {
+      "name": "original internal SHA-256 manifest",
+      "result": "PASS",
+      "detail": "615/615 original internal entries match"
+    },
+    {
+      "name": "all source members exported with SHA-256 and CRC32",
+      "result": "PASS",
+      "detail": "616/616 rows; all export bytes equal original ZIP bytes"
+    },
+    {
+      "name": "text/binary classification and deterministic split reassembly",
+      "result": "PASS",
+      "detail": {
+        "text": 527,
+        "binary": 89,
+        "split_members": 5,
+        "parts": 25,
+        "limit_bytes": 1000000
+      }
+    },
+    {
+      "name": "107 target mapping, 100 archive bytes and 7 prune proof",
+      "result": "PASS",
+      "detail": {
+        "matched": 100,
+        "archive_absent": 7,
+        "retained_js_present": 6,
+        "retained_js_unavailable": [
+          "P041"
+        ]
+      }
+    },
+    {
+      "name": "88 npm tarballs SHA-256 and SHA-512 vs lock integrity",
+      "result": "PASS",
+      "detail": "88/88 OK; blocked=0"
+    },
+    {
+      "name": "original dsh-fs-local JS hash",
+      "result": "PASS",
+      "detail": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90"
+    },
+    {
+      "name": "159 patches / 220 transitions / 555 hunks / 100 runtime target hashes",
+      "result": "PASS",
+      "detail": {
+        "patches": 159,
+        "transitions": 220,
+        "hunks": 555,
+        "runtime_js_matches": 100
+      }
+    },
+    {
+      "name": "original warnings and strict pins record preserved",
+      "result": "PASS",
+      "detail": {
+        "ELf_warnings": 23,
+        "D1_warning_lines": 2,
+        "strict_old_exit": 1,
+        "strict_old_status": "NOT_SATISFIED"
+      }
+    },
+    {
+      "name": "no symbolic links in delivery",
+      "result": "PASS",
+      "detail": "0"
+    }
+  ],
+  "counts": {
+    "member_count": 616,
+    "text_members": 527,
+    "binary_members": 89,
+    "split_members": 5,
+    "split_parts": 25,
+    "targets": 107,
+    "archive_matches": 100,
+    "pruned": 7,
+    "retained_js_available": 6,
+    "retained_js_unavailable": 1,
+    "npm_packages": 88,
+    "patches": 159,
+    "transitions": 220,
+    "hunks": 555,
+    "runtime_js_matches": 100,
+    "paths_index_entries": 58794
+  },
+  "unavailable_retained_js": [
+    "P041"
+  ]
+}

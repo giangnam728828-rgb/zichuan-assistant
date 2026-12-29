@@ -1,0 +1,41 @@
+{
+  "counts": {
+    "file": 49268,
+    "symlink": 2100,
+    "dir": 7426
+  },
+  "file_bytes": 2422670413,
+  "entries": 58794,
+  "tar_bytes": 2467297280,
+  "end_marker_offset": 2467289600,
+  "zero_tail_bytes": 7680,
+  "extension_headers": {
+    "longlink": 3,
+    "longname": 1202
+  },
+  "header_bytes": 31344128,
+  "headers_sha256": "9d8858d0f5479397da8de8a0750157f21fe5801512c0b3a33b6032a4ae80396c",
+  "unique_paths": 58794,
+  "complete_zero_tail": true,
+  "tar_sha256": "fbf7a4010e8cfcdfb772090c635421092ae8c9d2cbe7258ba327ae408418e5be",
+  "start": "2026-12-29T18:57:08+08:00",
+  "end": "2026-12-29T18:57:41+08:00",
+  "archive": "rootfs-arm64-v8a.tar.xz",
+  "archive_sha256": "43d279dcee8a551d908fcb293c6c9b9cd57acf8b06e8f518e5e71b76d29aa7b1",
+  "archive_bytes": 554325164,
+  "index_sha256": "a740753126bbee195b752999225d862c9d0a174b2f33739b44b524826105120d",
+  "expected_targets": 107,
+  "present": 100,
+  "absent": [
+    "opt/dsh/node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.d.ts",
+    "opt/dsh/node_modules/@deepseek-ai/dsh-llm/lib/types/index.d.ts",
+    "opt/dsh/node_modules/@deepseek-ai/dsh-llm/lib/types/types.d.ts",
+    "opt/dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/index.d.ts",
+    "opt/dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts",
+    "opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/types/contracts.d.ts",
+    "opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/types/events.d.ts"
+  ],
+  "support_files": 6,
+  "second_reader": "tarfile supplied existing new-rootfs.tar; all headers, offsets, selected payloads and zero tail compared",
+  "extracted_root": "existing new-rootfs; all selected files and support bytes compared; 7 paths lexists=false"
+}

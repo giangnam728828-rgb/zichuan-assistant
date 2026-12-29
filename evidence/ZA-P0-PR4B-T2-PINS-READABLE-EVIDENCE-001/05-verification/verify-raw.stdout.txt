@@ -1,0 +1,6 @@
+SHA256SUMS 615 entries, package members 616
+88 locked npm tarballs, 107 original and 107 assembly files checked
+159 selected Android diffs, 220 transitions, 555 hunks: recomputed end states byte-identical to assembly
+Full header stream matches 58,794 path rows, offsets, modes, sizes, extended names, symlinks, and zero tail
+Optional original compressed archive verified: all headers, payload hashes and selected raw bytes agree
+Evidence cross-check: 100 exact archive payloads, 7 absent with type and build-rule evidence. Historical strict exit 1 retained. No acceptance decision.

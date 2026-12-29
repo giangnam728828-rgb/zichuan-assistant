@@ -1,0 +1,9 @@
+{
+  "ended": "2026-12-29T17:12:28+08:00",
+  "exit": 0,
+  "stdout_sha256": "3ef27e1bbf778c092d4a302813ed10e00c76261afec7653dab276c95a57d8bd5",
+  "stderr_sha256": "d83b72620eccd0bb2efeea6367d30e663490af3897854e439a8ec67e94d73e7d",
+  "locks_intact": true,
+  "has_index": true,
+  "has_archive": true
+}

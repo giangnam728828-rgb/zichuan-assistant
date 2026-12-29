@@ -1,0 +1,19 @@
+def dsh_drop_reason(rel, abi, prune_dev):
+    parts = rel.split("/")
+    if "prebuilds" in parts:
+        i = parts.index("prebuilds")
+        if i + 1 < len(parts) and not parts[i + 1].startswith("linux-" + ABI[abi]["npm_cpu"]):
+            return "foreign-prebuild"
+        if i + 1 < len(parts) and "musl" in parts[i + 1]:
+            return "foreign-prebuild"
+    low = rel.lower()
+    if low.endswith((".exe", ".dll", ".pdb", ".dylib")):
+        return "foreign-binary"
+    if "node-pty/third_party/conpty" in rel:
+        return "foreign-binary"
+    if prune_dev:
+        if "/typescript/" not in "/" + rel and low.endswith((".d.ts", ".d.mts", ".d.cts", ".tsbuildinfo")):
+            return "dev-metadata"
+        if low.endswith((".js.map", ".mjs.map", ".cjs.map", ".ts.map", ".css.map")):
+            return "dev-metadata"
+    return None

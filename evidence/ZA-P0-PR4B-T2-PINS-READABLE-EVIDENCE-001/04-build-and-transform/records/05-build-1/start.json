@@ -1,0 +1,36 @@
+{
+  "start": "2026-12-29T16:53:57+08:00",
+  "cmd": [
+    "runtime/build-runtime.sh",
+    "arm64-v8a"
+  ],
+  "cwd": "/root/workspace/za-postfix-recovery-7RZssjeI/build-1/source",
+  "env": {
+    "PATH": "/root/workspace/za-postfix-recovery-7RZssjeI/tools/usr/bin:/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "LD_LIBRARY_PATH": "/root/workspace/za-postfix-recovery-7RZssjeI/tools/usr/lib/aarch64-linux-gnu",
+    "MAGIC": "/root/workspace/za-postfix-recovery-7RZssjeI/tools/usr/lib/file/magic.mgc",
+    "LANG": "C.UTF-8",
+    "HOME": "/root/workspace/za-postfix-recovery-7RZssjeI/build-1/home",
+    "TMPDIR": "/root/workspace/za-postfix-recovery-7RZssjeI/build-1/tmp",
+    "RUNTIME_OUT": "/root/workspace/za-postfix-recovery-7RZssjeI/build-1/output",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "Asia/Taipei"
+  },
+  "tools": {
+    "uname -sm": "Linux aarch64",
+    "id": "uid=0(root) gid=0(root) groups=0(root)",
+    "node -v": "v24.22.1",
+    "npm -v": "11.19.1",
+    "python3 -V": "Python 3.12.15",
+    "file --version": "file-5.45",
+    "curl --version": "curl 8.5.0 (aarch64-unknown-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10",
+    "zstd --version": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***",
+    "xz --version": "xz (XZ Utils) 5.4.5"
+  },
+  "source_matches": 8903,
+  "proot_sha256": "da329490a50b9708d3be17357013cb3cd1c20b84c1849b51d437cb19ea2b1439",
+  "output_existed": false,
+  "source_build_sha256": "51d13d27ed2d69b261ac978eec7c06f7613f5b1f100be68dab62d7138e761764",
+  "host_path": "original host_npm non-x86_64 branch; not a qualified T2 host",
+  "patcher": "\"${PY[@]}\" patch-dsh --prefix \"$prefix\" --dsh-version \"$DSH_VERSION\" --target android --patches \"$HERE/patches\" \\\n    --out \"$work/dsh-patches.json\" --target-report \"$work/dsh-patch-target.json\" >&2"
+}

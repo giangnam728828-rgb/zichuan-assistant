@@ -1,0 +1,91 @@
+{
+  "task": "ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001",
+  "repository": "https://github.com/giangnam728828-rgb/zichuan-assistant",
+  "original_branch": "evidence/za-p0-pr4b-postfix-recovery-001-t2-pins-raw",
+  "original_commit": "431f86b811e060bfb91e8fc8b103a0e5d53af64d",
+  "original_parent_commit": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "original_zip_path": "evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip",
+  "original_git_blob_sha1": "59a06e1d3978cec2ffebdbb11ce2f027bc0b11dc",
+  "declaared_bytes": 16254941,
+  "actual_bytes": 16254941,
+  "declaared_sha256": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+  "actual_sha256": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+  "sha256_match": true,
+  "git_blob_sha1_actual": "59a06e1d3978cec2ffebdbb11ce2f027bc0b11dc",
+  "download": {
+    "method": "anonymous HTTPS GET via DSH urllib.request",
+    "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/431f86b811e060bfb91e8fc8b103a0e5d53af64d/evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip",
+    "started": "2026-12-29T20:46:07+08:00",
+    "ended": "2026-12-29T20:46:13+08:00",
+    "http_status": 200,
+    "final_url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/431f86b811e060bfb91e8fc8b103a0e5d53af64d/evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip",
+    "bytes": 16254941,
+    "sha256_declared": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+    "sha256_actual": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+    "match": true,
+    "git_blob_sha1": "59a06e1d3978cec2ffebdbb11ce2f027bc0b11dc"
+  },
+  "extraction": {
+    "tool": "DSH zipfile.ZipFile",
+    "file": "/opt/python/lib/python3.12/zipfile/__init__.py",
+    "version_constants": {
+      "DEFAULT_VERSION": 20,
+      "ZIP64_VERSION": 45,
+      "MAX_EXTRACT_VERSION": 63,
+      "LZMA_VERSION": 63
+    },
+    "exit_code": 0,
+    "errors": "",
+    "crc_checker_result": "None (OK)",
+    "all_internal_sha256_match": true,
+    "members": 616,
+    "files": 616,
+    "uncompressed_bytes": 79921264,
+    "complete_extraction": true
+  },
+  "internal_manifest": {
+    "path": "00-original-archive/SHA256SUMS.txt",
+    "members": 615,
+    "matched": 615,
+    "sha256": "b15033d97a6fd4fec9dc3d77feeaaae4621bf0700156356c7dfb9c5317e08394"
+  },
+  "environment": {
+    "os": "Linux",
+    "os_release": {
+      "NAME": "Ubuntu",
+      "ID": "ubuntu",
+      "PRETTY_NAME": "Ubuntu 24.04.5 LTS",
+      "VERSION_ID": "24.04",
+      "VERSION": "24.04.5 LTS (Noble Numbat)",
+      "VERSION_CODENAME": "noble",
+      "ID_LIKE": "debian",
+      "HOME_URL": "https://www.ubuntu.com/",
+      "SUPPORT_URL": "https://help.ubuntu.com/",
+      "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+      "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+      "UBUNTU_CODENAME": "noble",
+      "LOGO": "ubuntu-logo"
+    },
+    "uname_m": "aarch64",
+    "uid_euid": "uid=0(root) gid=0(root) groups=0(root)",
+    "uid": 0,
+    "euid": 0,
+    "python": "Python 3.12.15",
+    "node": "v24.22.1",
+    "working_directory": "/root/workspace/za-pins-readable-VcxFF7uy",
+    "zip_tool": {
+      "implementation": "DeepSeek Harness Python zlib zipfile.ZipFile",
+      "file": "/opt/python/lib/python3.12/zipfile/__init__.py",
+      "DEFAULT_VERSION": 20,
+      "ZIP64_VERSION": 45,
+      "MAX_EXTRACT_VERSION": 63,
+      "LZMA_VERSION": 63
+    },
+    "sha256_tool": "/usr/bin/sha256sum",
+    "download_method": "anonymous HTTPS GET via DSH urllib.request; HTTP 200; fixed commit raw URL",
+    "unzip_command": "command unavailable: /usr/bin/unzip",
+    "root_check": "running as uid=0(root) in Android-hosted Ubuntu PRoot, not native x86_64"
+  },
+  "actual_check_time": "2026-12-29T21:08:39+08:00",
+  "extraction_error": "none"
+}

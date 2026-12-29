@@ -1,0 +1,51 @@
+--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+@@ -78 +78 @@
+-		entry.fiber?.dispose();
++		entry._retire()?.catch((error) => this.ctx.logger.error(error));
+@@ -205,3 +205,4 @@
+-	root;
+-	store = Object.create(null);
+-	constructor(ctx) {
++	root;
++	store = Object.create(null);
++	retiring = new Map();
++	constructor(ctx) {
+@@ -232,2 +233,4 @@
+-			if (!tasks.length) return;
+-			await Promise.allSettled(tasks);
++			if (!tasks.length) return;
++			// A stale refresh must not join the unload that is itself draining that refresh.
++			this.root.ctx.fiber.assertActive();
++			await Promise.allSettled(tasks);
+@@ -270,2 +273,3 @@
+-		const group = this.resolveGroup(parent);
+-		const id = group.tree.ensureId(options);
++		const group = this.resolveGroup(parent);
++		group.ctx.fiber.assertActive();
++		const id = group.tree.ensureId(options);
+@@ -492,1 +496,13 @@
+-	async refresh() {
++	// The Entry can disappear synchronously; its tree-local slot outlives it until cleanup settles.
++	_retire() {
++		const { retiring } = this.parent.tree;
++		const { id } = this.options;
++		if (retiring.has(id)) return retiring.get(id);
++		const task = this.fiber?.dispose();
++		if (!task) return;
++		retiring.set(id, task);
++		const clear = () => { if (retiring.get(id) === task) retiring.delete(id); };
++		task.then(clear, clear);
++		return task;
++	}
++	async refresh() {
+@@ -505 +521 @@
+-			await this.fiber?.dispose();
++			await this._retire();
+@@ -592,2 +608,4 @@
+-		await this._patchContext([]);
+-		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
++		await this._patchContext([]);
++		const retiring = this.parent.tree.retiring.get(this.options.id);
++		if (retiring) await retiring;
++		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;

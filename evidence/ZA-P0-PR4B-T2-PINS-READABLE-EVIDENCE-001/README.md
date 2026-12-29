@@ -1,0 +1,3 @@
+# ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001
+
+Read-only evidence readabilisation delivery. Start with [01-index/README.md](01-index/README.md), [00-original-archive/archive-identity.json](00-original-archive/archive-identity.json), [01-index/evidence-index.csv](01-index/evidence-index.csv), [02-pins-source-and-output/target-mapping.csv](02-pins-source-and-output/target-mapping.csv) and [05-verification/verification-report.md](05-verification/verification-report.md). All paths are relative to this directory. This delivery does not modify or retest the product and is not an acceptance ruling; the original raw evidence ZIP stays in its original commit and branch.

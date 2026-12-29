@@ -1,0 +1,53 @@
+{
+  "start": "2026-12-29T16:46:31+08:00",
+  "checked": "2026-12-29T16:46:41+08:00",
+  "task": "ZA-P0-PR4B-POSTFIX-RECOVERY-001",
+  "repository": "giangnam728828-rgb/zichuan-assistant",
+  "refs_checked_via_github_get": {
+    "refs/heads/feat/pet-integration-prep": "cc8ffdb4590871360a15ef2fcd072ff8103840cc",
+    "refs/heads/ai/phase0-pr4a-dsh-suite-security": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "refs/pull/4/head": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "refs/heads/ai/phase0-pr5-complete-ci-gates": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+    "refs/pull/5/head": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22"
+  },
+  "pr5_immediate_parent": "c07328807fd9217733b3e2975b607874b5db0c2d",
+  "deb": "proot_5.1.107.105_aarch64.deb",
+  "sha256": "da329490a50b9708d3be17357013cb3cd1c20b84c1849b51d437cb19ea2b1439",
+  "inputs": {
+    "fix": {
+      "name": "ZA-P0-PR4B-HMR-SHUTDOWN-FIX-001.zip",
+      "size": 2457128,
+      "sha256": "fd9e5631ef5f701bae4f5ed8267be766ca094478d3f0d4e6993bd7235ae8e977",
+      "crc": "OK",
+      "entries": 899,
+      "verified_rows": 898,
+      "manifest_sha256": "f5fe05f9e712a6727b7286b24b37634840eba7d4db36c7b8a62cec70af3e0c6d",
+      "selected": {
+        "02-patch/head-to-v3.diff": "671ea044d1c3328263083a98704a3c882688bbba2cf1a6020f3dc8dad7c699e5",
+        "02-patch/profile-recompose-shutdown-fence.diff": "8f701f17483a7e0873a3f877bd9d0bbb44d2a7f9e000d2d9749fbd5eb77b3e43",
+        "02-patch/loader-profile-update-fence.diff": "ccc8b3b9cf19b1814cc372ed4031ad7e650c8ae4011b9f066f36ce9db6d33883"
+      }
+    },
+    "blocked": {
+      "name": "ZA-P0-PR4B-HMR-POSTFIX-VERIFY-001-BLOCKED.zip",
+      "size": 2265865,
+      "sha256": "7f936fe1c531c396210ce2269d1be63bd987fa00758f07a00312d9a1f9b2eba0",
+      "crc": "OK",
+      "entries": 723,
+      "verified_rows": 722,
+      "manifest_sha256": "69352edc158d414bc7c3b7509afba2786dd9ba1b30bae648338d7532163aa392",
+      "selected": {
+        "12-git/v3-to-postfix-tests.diff": "664df7012d7ea24212717590ae668327fbef0a2c71bbd42319f3edf60e532641",
+        "12-git/extra.json": "1fc19b259d59ce76ed80f8baecfece887d36a41c099400604ae3828f60cb3a74",
+        "12-git/final-check.json": "08f6c53c0dfb8e838c418c94cf25ed5876d2f26e8675bb17444fc67edda50acb",
+        "02-inputs/before.json": "8b6545c4cd127b19f687acfeb75213ff69b41b8456aa6bdbbd957111b96fbaba",
+        "02-inputs/after.json": "cdd0e62cb3bcb0f85490edd497ca34ebf8f0dc5d6bcfc54182360c51d3dfa42c",
+        "02-inputs/delta.json": "197e38b29a17a7d8b1f7977a2f0c9b7cb292707c18863a45fe03bccfeaaf9fc0",
+        "13-guest/complete-input-verification.json": "6a4832e46c9e5d4c872b2a1bfbefab599694f11b90ca1689207d836b96c9735a",
+        "05-chain/pins.json": "c918367f7d2b6f526b5bc16b4b512b50c0dc2bbbd582578fabc6cf75c58acde3",
+        "05-chain/series": "4319a75a0ec6d40a7eb3a3795740ac0d336266383b90ab014b2f2bff67b39d34",
+        "verify.py": "14c5b71dc31146085d370c463cbd94ac78a3d543c9cba417bfb7abcdae51a993"
+      }
+    }
+  }
+}

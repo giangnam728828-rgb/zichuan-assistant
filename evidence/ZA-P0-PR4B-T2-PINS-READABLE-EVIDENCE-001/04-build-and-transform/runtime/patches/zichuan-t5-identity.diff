@@ -1,0 +1,89 @@
+diff --git a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+@@ -3,2 +3,3 @@
+ import { deepEqual, defineProperty, isNonNullable, isNullable, updateVolatile, valueMap, volatileEntries } from "@deepseek-ai/cosmokit";
++import Schema from "@deepseek-ai/schemastery";
+ import fs from "node:fs";
+@@ -435,2 +436,59 @@
+ }
++// The app overlay's /opt/dsh path becomes a file: URL. Anchor it to this
++// installation, not to the profile, CWD, or a matching package-directory suffix.
++const suiteId = "zichuan-suite";
++const suiteURL = new URL("../../../zichuan-suite/lib/index.js", import.meta.url).href;
++const suiteFile = url.fileURLToPath(suiteURL);
++function suiteEntry({ id, name }) {
++	return id === suiteId || name === suiteURL || name === suiteFile || name === suiteId;
++}
++// DSH's startup audit retries imports of inactive entries. Quarantine the
++// rejected Entry until update, without changing the profile's options.
++const rejectedSuites = new WeakSet();
++function rejectSuite(entry, field) {
++	rejectedSuites.add(entry);
++	// Optional entries may otherwise produce only a generic "failed to import".
++	process.stderr.write(`[zichuan-suite] rejected: ${field}\n`);
++	return false;
++}
++function checkSuitePackage(entry) {
++	const { id, name } = entry.options;
++	if (id !== suiteId) return rejectSuite(entry, "entry.id");
++	if (name !== suiteURL && name !== suiteFile) return rejectSuite(entry, "entry.path");
++	const loader = entry.loader.internal;
++	if (!loader) return rejectSuite(entry, "entry.resolver");
++	try {
++		// Use the same ESM resolver and parent as EntryTree.import, before evaluation.
++		const base = entry.parent.tree.ctx.baseUrl;
++		const resolved = loader.version === "v2" ? loader.resolveSync(base, { specifier: name, attributes: {} })
++			: loader.resolveSync(name, base, {});
++		if (resolved.url !== suiteURL || fs.realpathSync(suiteFile) !== suiteFile || !fs.statSync(suiteFile).isFile())
++			return rejectSuite(entry, "entry.path");
++	} catch {
++		return rejectSuite(entry, "entry.path");
++	}
++	try {
++		const root = path.dirname(path.dirname(suiteFile));
++		const file = path.join(root, "package.json");
++		if (findScope(path.dirname(suiteFile)) !== root || !fs.lstatSync(file).isFile()) return rejectSuite(entry, "package.manifest");
++		const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
++		if (pkg?.name !== suiteId) return rejectSuite(entry, "package.name");
++		if (pkg.version !== "1.0.0") return rejectSuite(entry, "package.version");
++		if (pkg.engines?.dsh !== "0.2.2-rc.1") return rejectSuite(entry, "engines.dsh");
++		return true;
++	} catch {
++		return rejectSuite(entry, "package.manifest");
++	}
++}
++function checkSuiteExports(entry, ns, plugin) {
++	if (ns?.name !== suiteId) return rejectSuite(entry, "namespace.name");
++	if (plugin !== ns) return rejectSuite(entry, "namespace.default");
++	if (!ns.inject || typeof ns.inject !== "object" || !Object.hasOwn(Inject.resolve(ns.inject), "tools"))
++		return rejectSuite(entry, "namespace.inject");
++	if (typeof ns.apply !== "function") return rejectSuite(entry, "namespace.apply");
++	const schema = ns.Config;
++	if (typeof schema !== "function" || !(schema instanceof Schema) || schema.type !== "object" ||
++		typeof schema["~standard"]?.validate !== "function") return rejectSuite(entry, "namespace.Config");
++	return true;
++}
+ /** One configured plugin node inside an `EntryTree`. */
+@@ -463 +521,2 @@
+-	get disabled() {
++	get disabled() {
++		if (rejectedSuites.has(this)) return true;
+@@ -498 +557,2 @@
+-	async update(options, create = false, force = false) {
++	async update(options, create = false, force = false) {
++		rejectedSuites.delete(this);
+@@ -580 +640,4 @@
+-	async _init() {
++	async _init() {
++		const suite = suiteEntry(this.options);
++		const requested = this.options.name;
++		if (suite && !checkSuitePackage(this)) return;
+@@ -595 +658,6 @@
+-		this.loader.showLog(this, "apply");
++		// Do not publish stale options across import / patch-context awaits.
++		if (suite || suiteEntry(this.options) || moduleNamespace?.name === suiteId) {
++			if (!suite || this.options.id !== suiteId || this.options.name !== requested) return rejectSuite(this, "entry.identity");
++			if (!checkSuiteExports(this, moduleNamespace, plugin)) return;
++		}
++		this.loader.showLog(this, "apply");

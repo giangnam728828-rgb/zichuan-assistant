@@ -1,0 +1,14 @@
+{
+  "package": "@deepseek-ai/dsh-fs-local",
+  "version": "0.2.2-rc.1",
+  "target_id": "P027",
+  "expected_sha256": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+  "actual_sha256": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+  "bytes": 48449,
+  "matches": true,
+  "original_export": "02-pins-source-and-output/original/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js",
+  "direct_export": "03-npm-integrity/source-js/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js",
+  "npm_tarball_export": "03-npm-integrity/npm/N027.tgz",
+  "from_tarball_member": "package/lib/index.js",
+  "tarball_member_equals_original": true
+}

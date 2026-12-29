@@ -1,0 +1,36 @@
+{
+  "files": 8903,
+  "bytes": 422552748,
+  "canonical_sha256": "5112058305a95d9c071babcb7e3886e23455cf358b45148c5002a677b5778a75",
+  "android_files": 848,
+  "kotlin": "03279a4be9f82065ee85ee8960179638027fcf87bf22b4329e4ede4312be5047",
+  "locks": {
+    "runtime/locks/android-recipe-compat.json": "6800505351990003a26525c16cbf492ade72d883da89cea48c050691eb8144ae",
+    "runtime/locks/ubuntu-noble-amd64.json": "1bc6594d3bd013cf5e19232514371fcf799d30f994f8ea86f540e446fdf9b822",
+    "runtime/locks/ubuntu-noble-arm64.json": "9d6cf2102d2ada9aa89582d854644772461525cdfe746986aa8e73bfaf861afc",
+    "runtime/locks/dsh-0.2.1-rc.4/package-lock.json": "9b61c5b60c82a3b64fb252af5c142d40d0c86aff30a17cdd5e1ca9d73df9a25c",
+    "runtime/locks/dsh-0.2.1-rc.4/package.json": "0c9a02c2e4b7722e03eb8ead50bc4e5386ab0e3fc2c4b47e303bbc9ecb758c93",
+    "runtime/locks/dsh-0.2.2-rc.1/package-lock.json": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab",
+    "runtime/locks/dsh-0.2.2-rc.1/package.json": "ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f",
+    "runtime/locks/pnpm-11.28.5/package-lock.json": "633a66498008c9477994d1a5ce645d41ab41f1bc7e434dfb519cf2e34998e3da",
+    "runtime/locks/pnpm-11.28.5/package.json": "649b6fb6fb2b4888b40a7317279963f35ffe17f3f5086dc5e10e36aa99375910"
+  },
+  "patch_inputs": {
+    "pins.json": "c918367f7d2b6f526b5bc16b4b512b50c0dc2bbbd582578fabc6cf75c58acde3",
+    "series": "4319a75a0ec6d40a7eb3a3795740ac0d336266383b90ab014b2f2bff67b39d34"
+  },
+  "build": "51d13d27ed2d69b261ac978eec7c06f7613f5b1f100be68dab62d7138e761764",
+  "head": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "git_status": "19965347e3b5fda829ed6c33b079a7d46c55bfe293f5a63c4bbc7968428c9186",
+  "tracked_diff": "b4b550e8011238545b87a8a8b156659cc2725496e56d033848bafcdfd15123cd",
+  "original_js": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+  "original_integrity": "sha512-tibC9z4YJx7C6DhiWmTc9AYeF+GSh22XVaaDdumwTgBgvFuiNITNGn3E0DTL3skugB3MKnvAvrjybdveNQ7MmQ==",
+  "versions": {
+    "dsh": "0.2.2-rc.1",
+    "cordis": "4.1.0",
+    "cordis-plugin-loader": "1.1.0",
+    "dsh-fs-local": "0.2.2-rc.1"
+  },
+  "staged": 0,
+  "diff_check": 0
+}

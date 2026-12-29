@@ -1,0 +1,32 @@
+Evidence read-through verification commands — actual execution in current workspace
+Task: ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001
+Generated: 2026-12-29T21:15:06+08:00
+[001] exit=0 | python3 -IB download.py
+      purpose: download original ZIP from fixed GitHub raw URL (anonymous HTTPS GET)
+      observed: HTTP 200; 16254941 bytes; SHA-256 match; Git blob match
+[002] exit=0 | sha256sum original.zip
+      purpose: recompute external SHA-256 of downloaded original ZIP
+      observed: 68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53
+[003] exit=0 | python3 -IB extract_archive.py
+      purpose: verify ZIP CRC32 and extract all 616 members; verify internal SHA-256 manifest
+      observed: CRC OK; 616/616 extracted; internal 615/615 matched; 79921264 uncompressed bytes
+[004] exit=0 | python3 -IB build_readable.py
+      purpose: generate read-through exports, split parts, indexes and derived evidence maps
+      observed: 616 source members exported; 5 split members / 25 parts; 88 npm integrity OK; 159 patches; 220 transitions; 555 hunks; 100 runtime targets
+[005] exit=0 | python3 -IB verify_readable.py original.zip delivery/evidence/ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001
+      purpose: independent read-only verification of delivery tree against original ZIP
+      observed: PASS; 11 checks; failed=0
+[006] exit=0 | python3 -IB extracted/verify-raw.py original.zip --rootfs /root/workspace/za-postfix-recovery-7RZssjeI/build-1/output/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz
+      purpose: run original read-only verify-raw.py with original external XZ (full stream check)
+      observed: PASS; six summary lines; full XZ/TAR and headers selected payloads agree
+[007] exit=0 | sha256sum verify_readable.py 05-verification/verify-readable.py
+      purpose: verify that the delivered script equals the executed verification script
+      observed: same bytes; copied verbatim (echoed below after copy)
+Local generator development attempts (no delivery content from failed attempts was kept):
+[D01] exit=1 | first build_readable attempt stopped on local script TypeError in environment string join -> fixed local script, deleted only generated partial delivery, reran
+[D02] exit=1 | second build attempt stopped on wrong archive path mapping (missing opt/dsh prefix) -> corrected mapping to archive_path and reran
+[D03] exit=1 | third build attempt stopped on target field name npm_tarball vs tarball -> corrected local generator and reran
+[D04] exit=1 | fourth build attempt stopped on absent P041 retained JS not present in ZIP -> corrected to report UNAVAILABLE (no generated replacement), reran
+[D05] exit=1 | first read-only verify attempt stopped on local path concatenation type bug -> fixed path join and reran verify to exit 0
+Not run by this task: product build, dependency install, product/Python test execution, Android device test, Git PR changes.
+Exact execution environment is in 05-verification/verification-results.json -> environment, and 00-original-archive/archive-identity.json -> environment.

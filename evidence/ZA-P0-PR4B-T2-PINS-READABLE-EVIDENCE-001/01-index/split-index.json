@@ -1,0 +1,297 @@
+{
+  "task": "ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001",
+  "limit_bytes": 1000000,
+  "method": "For each text member > limit_bytes, split the exact original bytes into contiguous UTF-8-safe parts no larger than limit_bytes. Read part files in seq order and concatenate; result size and sha256 must equal the original export.",
+  "entries": [
+    {
+      "id": "S000",
+      "id_extra": "S001",
+      "original_path": "archive/members/opt/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "export_path": "02-pins-source-and-output/archive/members/opt/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "original_bytes": 1393269,
+      "original_sha256": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+      "part_limit_bytes": 1000000,
+      "part_count": 2,
+      "parts_directory": "02-pins-source-and-output/archive/members/opt/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts",
+      "parts": [
+        {
+          "seq": 1,
+          "path": "02-pins-source-and-output/archive/members/opt/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts/part-001.txt",
+          "byte_start": 0,
+          "byte_end": 1000000,
+          "bytes": 1000000,
+          "sha256": "32c807bc32026bfebe6c6a034908ecdd437486bf4fcd66a87d0e4ea5d430684e"
+        },
+        {
+          "seq": 2,
+          "path": "02-pins-source-and-output/archive/members/opt/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts/part-002.txt",
+          "byte_start": 1000000,
+          "byte_end": 1393269,
+          "bytes": 393269,
+          "sha256": "4545b734c2990e0d5fbed2bbc69b9eacc30974b5c1aaa1eab9ab3ba1d44cd6c7"
+        }
+      ],
+      "reassembly": {
+        "method": "concatenate part files in ascending seq (byte_start..byte_end); verify length and original sha256",
+        "sha256_expected": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411"
+      },
+      "scope": "source_member"
+    },
+    {
+      "id": "S001",
+      "id_extra": "S002",
+      "original_path": "archive/paths.jsonl",
+      "export_path": "04-build-and-transform/archive/paths.jsonl",
+      "original_bytes": 16857826,
+      "original_sha256": "a740753126bbee195b752999225d862c9d0a174b2f33739b44b524826105120d",
+      "part_limit_bytes": 1000000,
+      "part_count": 17,
+      "parts_directory": "04-build-and-transform/archive/paths.jsonl.parts",
+      "parts": [
+        {
+          "seq": 1,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-001.txt",
+          "byte_start": 0,
+          "byte_end": 1000000,
+          "bytes": 1000000,
+          "sha256": "a18aceb9c1fb7dd13a25c65d2b2a84591ebc34a9c571d0c31de090ec57452ef1"
+        },
+        {
+          "seq": 2,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-002.txt",
+          "byte_start": 1000000,
+          "byte_end": 2000000,
+          "bytes": 1000000,
+          "sha256": "9467add05582ef673d5b649545e7bd9553d5b625ef19ad5d2d7788f344aaf27b"
+        },
+        {
+          "seq": 3,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-003.txt",
+          "byte_start": 2000000,
+          "byte_end": 3000000,
+          "bytes": 1000000,
+          "sha256": "01b3b97f05eb93a4bd82518de6b018dc4dfd046290e5627f3cbb5f69111031d9"
+        },
+        {
+          "seq": 4,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-004.txt",
+          "byte_start": 3000000,
+          "byte_end": 4000000,
+          "bytes": 1000000,
+          "sha256": "cf8c8a01cf61f67fdc28c556f6fee54fc70661238723de7a5d0e184a258c66df"
+        },
+        {
+          "seq": 5,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-005.txt",
+          "byte_start": 4000000,
+          "byte_end": 5000000,
+          "bytes": 1000000,
+          "sha256": "351a068f4cb70a632f8dce672e985e2aa618aa73bd61ce5ce95974c0c5fcdc53"
+        },
+        {
+          "seq": 6,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-006.txt",
+          "byte_start": 5000000,
+          "byte_end": 6000000,
+          "bytes": 1000000,
+          "sha256": "c71e8b92ac3155c0a70d41b7e9ff594fb04a8b0ed0cc24a01ca9e3e00159f652"
+        },
+        {
+          "seq": 7,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-007.txt",
+          "byte_start": 6000000,
+          "byte_end": 7000000,
+          "bytes": 1000000,
+          "sha256": "14aa176a95d664074bd0c554f4e9a522a0b8e7dbd6ab22ca9777201394afc673"
+        },
+        {
+          "seq": 8,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-008.txt",
+          "byte_start": 7000000,
+          "byte_end": 8000000,
+          "bytes": 1000000,
+          "sha256": "2c93f1e93c24be6b672e4aa9134baed486e04ffb0d3b0e9217b2262ec168c0c0"
+        },
+        {
+          "seq": 9,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-009.txt",
+          "byte_start": 8000000,
+          "byte_end": 9000000,
+          "bytes": 1000000,
+          "sha256": "c8501633d449c343ad60d0b0ce6a04e5b84b263232d39e926037e37d281617c0"
+        },
+        {
+          "seq": 10,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-010.txt",
+          "byte_start": 9000000,
+          "byte_end": 10000000,
+          "bytes": 1000000,
+          "sha256": "08b7d3b48613a6c706ae0eaf1fee7c93be5f3ec2334daf3ecc6e4cd99f6a0da0"
+        },
+        {
+          "seq": 11,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-011.txt",
+          "byte_start": 10000000,
+          "byte_end": 11000000,
+          "bytes": 1000000,
+          "sha256": "4861becd275fc95b239c86e8ba339a80f84e6e7640c618934b66abc5b86a5e06"
+        },
+        {
+          "seq": 12,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-012.txt",
+          "byte_start": 11000000,
+          "byte_end": 12000000,
+          "bytes": 1000000,
+          "sha256": "ad245943dfc93a2456c6d0ae05afdda4408c2590afbb4e70ae1a56936883b3b4"
+        },
+        {
+          "seq": 13,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-013.txt",
+          "byte_start": 12000000,
+          "byte_end": 13000000,
+          "bytes": 1000000,
+          "sha256": "550c388b5563c3d25ab7f6f7d2196f1aac2b30e5745a9c3a55bcad23c74acdf1"
+        },
+        {
+          "seq": 14,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-014.txt",
+          "byte_start": 13000000,
+          "byte_end": 14000000,
+          "bytes": 1000000,
+          "sha256": "d820da3914c50369858e1726bd6f8b69933f5423ecc73a96cd52fc70be5c839c"
+        },
+        {
+          "seq": 15,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-015.txt",
+          "byte_start": 14000000,
+          "byte_end": 15000000,
+          "bytes": 1000000,
+          "sha256": "5514f7c456e13d379c88e2c6d08fc52916f33f1919bde130bc7a2d32a8fbb1c8"
+        },
+        {
+          "seq": 16,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-016.txt",
+          "byte_start": 15000000,
+          "byte_end": 16000000,
+          "bytes": 1000000,
+          "sha256": "0af519c30045f013818b3b087f6634c45e8e4e9ceeaec056da4166defbaa8a96"
+        },
+        {
+          "seq": 17,
+          "path": "04-build-and-transform/archive/paths.jsonl.parts/part-017.txt",
+          "byte_start": 16000000,
+          "byte_end": 16857826,
+          "bytes": 857826,
+          "sha256": "3f9a311099d7be70759c33029e0cbf82e5e38cb6ef651d3f7cfdee0e808aa956"
+        }
+      ],
+      "reassembly": {
+        "method": "concatenate part files in ascending seq (byte_start..byte_end); verify length and original sha256",
+        "sha256_expected": "a740753126bbee195b752999225d862c9d0a174b2f33739b44b524826105120d"
+      },
+      "scope": "source_member"
+    },
+    {
+      "id": "S002",
+      "id_extra": "S003",
+      "original_path": "assembled/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "export_path": "02-pins-source-and-output/assembled/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "original_bytes": 1393269,
+      "original_sha256": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+      "part_limit_bytes": 1000000,
+      "part_count": 2,
+      "parts_directory": "02-pins-source-and-output/assembled/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts",
+      "parts": [
+        {
+          "seq": 1,
+          "path": "02-pins-source-and-output/assembled/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts/part-001.txt",
+          "byte_start": 0,
+          "byte_end": 1000000,
+          "bytes": 1000000,
+          "sha256": "32c807bc32026bfebe6c6a034908ecdd437486bf4fcd66a87d0e4ea5d430684e"
+        },
+        {
+          "seq": 2,
+          "path": "02-pins-source-and-output/assembled/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts/part-002.txt",
+          "byte_start": 1000000,
+          "byte_end": 1393269,
+          "bytes": 393269,
+          "sha256": "4545b734c2990e0d5fbed2bbc69b9eacc30974b5c1aaa1eab9ab3ba1d44cd6c7"
+        }
+      ],
+      "reassembly": {
+        "method": "concatenate part files in ascending seq (byte_start..byte_end); verify length and original sha256",
+        "sha256_expected": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411"
+      },
+      "scope": "source_member"
+    },
+    {
+      "id": "S003",
+      "id_extra": "S004",
+      "original_path": "original/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "export_path": "02-pins-source-and-output/original/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "original_bytes": 1381996,
+      "original_sha256": "7e2fb3438bddc44c65a5448842b23397ce8a31b0591490386072a19d6b8ddf6c",
+      "part_limit_bytes": 1000000,
+      "part_count": 2,
+      "parts_directory": "02-pins-source-and-output/original/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts",
+      "parts": [
+        {
+          "seq": 1,
+          "path": "02-pins-source-and-output/original/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts/part-001.txt",
+          "byte_start": 0,
+          "byte_end": 1000000,
+          "bytes": 1000000,
+          "sha256": "f000698de908a9fd83a25fe9cfc1a48742c200c8144952faf411ac461a707987"
+        },
+        {
+          "seq": 2,
+          "path": "02-pins-source-and-output/original/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js.parts/part-002.txt",
+          "byte_start": 1000000,
+          "byte_end": 1381996,
+          "bytes": 381996,
+          "sha256": "d6e6b5456b3d01a4ed9a16e306f0a31c6ed20e8941b0ff9bb8da39ddad4662f5"
+        }
+      ],
+      "reassembly": {
+        "method": "concatenate part files in ascending seq (byte_start..byte_end); verify length and original sha256",
+        "sha256_expected": "7e2fb3438bddc44c65a5448842b23397ce8a31b0591490386072a19d6b8ddf6c"
+      },
+      "scope": "source_member"
+    },
+    {
+      "id": "S004",
+      "id_extra": "S005",
+      "original_path": "records/03-source/candidate/source.sha256",
+      "export_path": "04-build-and-transform/records/03-source/candidate/source.sha256",
+      "original_bytes": 1033998,
+      "original_sha256": "7d815443f1d4e5077f27ace279f14d85c0d1c249c079509fafd580c5b07c8758",
+      "part_limit_bytes": 1000000,
+      "part_count": 2,
+      "parts_directory": "04-build-and-transform/records/03-source/candidate/source.sha256.parts",
+      "parts": [
+        {
+          "seq": 1,
+          "path": "04-build-and-transform/records/03-source/candidate/source.sha256.parts/part-001.txt",
+          "byte_start": 0,
+          "byte_end": 1000000,
+          "bytes": 1000000,
+          "sha256": "383c358f15cc0d73585459dff4e1ced20953485c889d04ee5dd60194fe2aecc9"
+        },
+        {
+          "seq": 2,
+          "path": "04-build-and-transform/records/03-source/candidate/source.sha256.parts/part-002.txt",
+          "byte_start": 1000000,
+          "byte_end": 1033998,
+          "bytes": 33998,
+          "sha256": "22c57a9ec1f1ea77ff4f0ee7f48b791971d8af1652468af40144b5eb82c00c1c"
+        }
+      ],
+      "reassembly": {
+        "method": "concatenate part files in ascending seq (byte_start..byte_end); verify length and original sha256",
+        "sha256_expected": "7d815443f1d4e5077f27ace279f14d85c0d1c249c079509fafd580c5b07c8758"
+      },
+      "scope": "source_member"
+    }
+  ]
+}

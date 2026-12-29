@@ -1,0 +1,46 @@
+{
+  "arm64-v8a/assets/runtime/licenses/libandroid-shmem-copyright.txt": {
+    "sha256": "0dd43abe17196b0224cb0b159819af798cd508a82a21e5870126fff4e899a7eb",
+    "bytes": 1529
+  },
+  "arm64-v8a/assets/runtime/licenses/libtalloc-notice.txt": {
+    "sha256": "ffde7dbdefef9fb7d779f55497b86d2e4012cb2428aadaa06cf8547561d3b8d4",
+    "bytes": 1025
+  },
+  "arm64-v8a/assets/runtime/licenses/proot-COPYING.txt": {
+    "sha256": "0ffa6454acbe7e410ac6f0007df83b9b3161fe55484c1f4b87487c0f2d228a6d",
+    "bytes": 19106
+  },
+  "arm64-v8a/assets/runtime/manifest.json": {
+    "sha256": "21656d7739e6c4a692fa88ba327bc2d628e29548b8101bed7f7bbedd3e5b3a5b",
+    "bytes": 17391
+  },
+  "arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz": {
+    "sha256": "43d279dcee8a551d908fcb293c6c9b9cd57acf8b06e8f518e5e71b76d29aa7b1",
+    "bytes": 554325164
+  },
+  "arm64-v8a/build-report.json": {
+    "sha256": "270a917c6b62da03af0d9f8ec23fee7c48bd20c8d82e5f39a506275ff97827f5",
+    "bytes": 525345
+  },
+  "arm64-v8a/jniLibs/arm64-v8a/libandroid-shmem.so": {
+    "sha256": "84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731",
+    "bytes": 14432
+  },
+  "arm64-v8a/jniLibs/arm64-v8a/libproot-loader.so": {
+    "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
+    "bytes": 18136
+  },
+  "arm64-v8a/jniLibs/arm64-v8a/libproot.so": {
+    "sha256": "052423fcc8a4c8c67f7b438ef9970f4c2360a37d9cb7c06f863aaeaa2473c2bd",
+    "bytes": 295928
+  },
+  "arm64-v8a/jniLibs/arm64-v8a/libtalloc.so": {
+    "sha256": "17e06b4ce2556d2f644730e2ed5484ea2162e2ac6875e45dda6ac6f571624874",
+    "bytes": 34096
+  },
+  "manifest.json": {
+    "sha256": "e0829bc5e1b984630e35ef415267e180194137c3e93d1bb915fa08574c208c11",
+    "bytes": 2277
+  }
+}

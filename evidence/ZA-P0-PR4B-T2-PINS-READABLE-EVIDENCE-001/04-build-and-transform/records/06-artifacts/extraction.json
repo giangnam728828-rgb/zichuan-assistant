@@ -1,0 +1,19 @@
+{
+  "checked": "2026-12-29T17:15:37+08:00",
+  "archive_sha256": "43d279dcee8a551d908fcb293c6c9b9cd57acf8b06e8f518e5e71b76d29aa7b1",
+  "tar_sha256": "fbf7a4010e8cfcdfb772090c635421092ae8c9d2cbe7258ba327ae408418e5be",
+  "tar_bytes": 2467297280,
+  "uncompressed_bytes": 2422670413,
+  "entries": {
+    "dir": 7426,
+    "file": 49268,
+    "symlink": 2100
+  },
+  "engine_files_compared_to_tar": 16134,
+  "engine_sha256": "eaf3e1f2a93721500aae979cb52e60d5f9a1a2847673a7429e6fa9d70df146fc",
+  "index_jni_matches": true,
+  "elf_count": 1171,
+  "wrong_arch": 0,
+  "warnings": 23,
+  "artifact_files": 11
+}

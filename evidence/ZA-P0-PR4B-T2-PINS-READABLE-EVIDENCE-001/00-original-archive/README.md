@@ -1,0 +1,3 @@
+# Original archive identity
+
+This directory is the identity and member-CRC proof for the original evidence ZIP read from GitHub commit `431f86b811e060bfb91e8fc8b103a0e5d53af64d`. It was not modified. `archive-identity.json` contains the original URL, Git blob, declared and recomputed size/SHA-256, extraction-tool identity, exit code, and environment. `archive-members.csv` lists all **616** members with the original path, size, CRC32, SHA-256, export path, split flag and missing reason. The original `SHA256SUMS.txt` member is exported as `SHA256SUMS.txt` in this directory. All 616 entries were extracted; there are no unexported members.

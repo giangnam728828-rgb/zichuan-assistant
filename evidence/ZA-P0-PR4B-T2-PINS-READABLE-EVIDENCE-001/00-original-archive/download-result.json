@@ -1,0 +1,13 @@
+{
+  "method": "anonymous HTTPS GET via DSH urllib.request",
+  "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/431f86b811e060bfb91e8fc8b103a0e5d53af64d/evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip",
+  "started": "2026-12-29T20:46:07+08:00",
+  "ended": "2026-12-29T20:46:13+08:00",
+  "http_status": 200,
+  "final_url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/431f86b811e060bfb91e8fc8b103a0e5d53af64d/evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip",
+  "bytes": 16254941,
+  "sha256_declared": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+  "sha256_actual": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+  "match": true,
+  "git_blob_sha1": "59a06e1d3978cec2ffebdbb11ce2f027bc0b11dc"
+}

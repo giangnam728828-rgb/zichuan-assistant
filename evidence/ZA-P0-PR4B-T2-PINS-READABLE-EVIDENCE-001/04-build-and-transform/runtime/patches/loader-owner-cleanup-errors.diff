@@ -1,0 +1,146 @@
+--- a/node_modules/@deepseek-ai/cordis/lib/index.js
++++ b/node_modules/@deepseek-ai/cordis/lib/index.js
+@@ -252,1 +252,4 @@
+-function runDisposable(dispose) {
++// A grouped effect still throws its first error to a direct caller. Loader teardown
++// needs every original reason, even when a nested group threw more than once.
++const cleanupReasons = new WeakMap();
++function runDisposable(dispose) {
+@@ -346,1 +349,3 @@
+-			this.ctx = this.context = parent.extend({ fiber: this });
++			this._cleanupOrder = this.uid;
++			this._cleanupScope = parent.fiber._cleanupScope;
++			this.ctx = this.context = parent.extend({ fiber: this });
+@@ -373,1 +378,3 @@
+-					emitPluginDisposed(this.context, this);
++					const scope = this._cleanupScope;
++					if (scope?.owner === this) scope.begin();
++					emitPluginDisposed(this.context, this);
+@@ -384,2 +391,5 @@
+-				};
+-			}, "ctx.plugin()");
++					// Never reject the shared lifecycle barrier. Only the owner's disposer
++					// consumes the shutdown outcome after all child transitions settled.
++					if (scope?.owner === this) await scope.finish();
++				};
++			}, "ctx.plugin()");
+@@ -475,1 +485,6 @@
+-			const capture = (error) => {
++			const capture = (error, disposable) => {
++				if (this._cleanupScope) {
++					const reasons = cleanupReasons.get(wrapper) ?? [];
++					reasons.push(...(cleanupReasons.get(disposable) ?? [error]));
++					cleanupReasons.set(wrapper, reasons);
++				}
+@@ -482,3 +497,3 @@
+-					if (isObject(result) && "then" in result) return Promise.resolve(result).catch(capture);
+-				} catch (error) {
+-					capture(error);
++					if (isObject(result) && "then" in result) return Promise.resolve(result).catch((error) => capture(error, disposable));
++				} catch (error) {
++					capture(error, disposable);
+@@ -710,6 +725,16 @@
+-		await Promise.all(this._disposables.clear().map(async (dispose) => {
+-			try {
+-				await composeError(async (info) => {
+-					await Promise.resolve();
+-					info.error = /* @__PURE__ */ new Error();
+-					await runDisposable(dispose);
++		await Promise.all(this._disposables.clear().map(async (dispose, slot) => {
++			try {
++				await composeError(async (info) => {
++					await Promise.resolve();
++					info.error = /* @__PURE__ */ new Error();
++					try {
++						await runDisposable(dispose);
++					} catch (reason) {
++						// Capture before composeError can rewrite a non-Error reason. An
++						// activation rollback or hot reload is not a retired owner's fault.
++						const scope = this._cleanupScope;
++						if (scope && (this.uid === null || scope.owner.uid === null)) {
++							scope.record(this._cleanupOrder, slot, cleanupReasons.get(dispose) ?? [reason]);
++						}
++						throw reason;
++					}
+--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+@@ -78,1 +78,1 @@
+-		entry._retire()?.catch((error) => this.ctx.logger.error(error));
++		entry._retire();
+@@ -233,4 +233,7 @@
+-			if (!tasks.length) return;
+-			// A stale refresh must not join the unload that is itself draining that refresh.
+-			this.root.ctx.fiber.assertActive();
+-			await Promise.allSettled(tasks);
++			tasks.push(...this.retiring.values());
++			if (!tasks.length) return;
++			// A stale refresh must not join the unload that is itself draining that refresh.
++			this.root.ctx.fiber.assertActive();
++			const scope = this.root.ctx.fiber._cleanupScope;
++			if (scope) await scope.wait(tasks);
++			else await Promise.all(tasks);
+@@ -501,2 +504,6 @@
+-		const task = this.fiber?.dispose();
+-		if (!task) return;
++		const fiber = this.fiber?.ctx.fiber;
++		if (!fiber) return;
++		const scope = fiber._cleanupScope;
++		const disposal = fiber.dispose();
++		if (!disposal) return;
++		const task = scope ? scope.track(disposal, fiber._cleanupOrder) : disposal;
+@@ -746,1 +753,48 @@
+-var Loader = class extends EntryTree {
++// One scope per Loader activation. ID slots order publication; this independent
++// ledger outlives removed entries and is consumed only by the owner disposer.
++class CleanupScope {
++	pending = new Set();
++	waiters = new Set();
++	failures = [];
++	constructor(owner) {
++		this.owner = owner;
++	}
++	record(order, slot, reasons) {
++		this.failures.push({ order, slot, reasons });
++	}
++	track(task, order) {
++		// Attach a rejection observer in the same turn, including synchronous remove.
++		const done = Promise.resolve(task).catch((error) => this.record(order, -1, [error]));
++		this.pending.add(done);
++		done.then(() => this.pending.delete(done));
++		return done;
++	}
++	begin() {
++		// Break in-flight HMR joins before owner teardown waits for HMR itself.
++		for (const wake of this.waiters) wake();
++		this.waiters.clear();
++	}
++	async wait(tasks) {
++		this.owner.assertActive();
++		const stop = Promise.withResolvers();
++		this.waiters.add(stop.resolve);
++		try {
++			const results = await Promise.race([Promise.allSettled(tasks), stop.promise]);
++			this.owner.assertActive();
++			const errors = results.filter(r => r.status === "rejected").map(r => r.reason);
++			if (errors.length === 1) throw errors[0];
++			if (errors.length) throw new AggregateError(errors, "Loader refresh failed");
++		} finally {
++			this.waiters.delete(stop.resolve);
++		}
++	}
++	async finish() {
++		while (this.pending.size) await Promise.all(this.pending);
++		// Newer fibers first, then DisposableList.clear() order, then group LIFO.
++		// Never use completion order or deduplicate equal error identities.
++		const errors = this.failures.splice(0).sort((a, b) => b.order - a.order || a.slot - b.slot).flatMap(row => row.reasons);
++		if (errors.length === 1) throw errors[0];
++		if (errors.length) throw new AggregateError(errors, "Loader cleanup failed");
++	}
++}
++var Loader = class extends EntryTree {
+@@ -754,2 +808,3 @@
+-		this.config = config;
+-		if (config.baseUrl) this.ctx.baseUrl = config.baseUrl;
++		ctx.fiber._cleanupScope = new CleanupScope(ctx.fiber);
++		this.config = config;
++		if (config.baseUrl) this.ctx.baseUrl = config.baseUrl;

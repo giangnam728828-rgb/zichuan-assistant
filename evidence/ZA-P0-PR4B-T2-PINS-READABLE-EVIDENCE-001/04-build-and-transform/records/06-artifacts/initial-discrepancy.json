@@ -1,0 +1,56 @@
+{
+  "checker": "pins.py",
+  "exit": 1,
+  "first_error": "AssertionError: opt/dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/index.d.ts",
+  "all_issues": [
+    {
+      "name": "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/index.d.ts",
+      "last": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+      "expected": "8a62f38641cb39f122bbacc801a897b71b2448f63cdceb1f6405a9c198dc3b50",
+      "tar": null,
+      "exists": false
+    },
+    {
+      "name": "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts",
+      "last": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+      "expected": "0bd873abe12af48b5a6552fe26f75fb478518d93d05daca2de5fc9e1b7f2bfb8",
+      "tar": null,
+      "exists": false
+    },
+    {
+      "name": "node_modules/@deepseek-ai/dsh-tools/lib/types/contracts.d.ts",
+      "last": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+      "expected": "1ffde725339118581cb60ae10e67fdc423a51ff14a545661e6a56124418ec5f8",
+      "tar": null,
+      "exists": false
+    },
+    {
+      "name": "node_modules/@deepseek-ai/dsh-tools/lib/types/events.d.ts",
+      "last": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+      "expected": "2a8c42015d2cf4f276ce1ddc507e87ed03353a34b45d64fe45639333489941a4",
+      "tar": null,
+      "exists": false
+    },
+    {
+      "name": "node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.d.ts",
+      "last": "provider-discovery-headers.diff",
+      "expected": "2d1f5fa5fa358957f4315a2889984a83dc624d5d2e582464aa469f53b50bee42",
+      "tar": null,
+      "exists": false
+    },
+    {
+      "name": "node_modules/@deepseek-ai/dsh-llm/lib/types/index.d.ts",
+      "last": "provider-discovery-headers.diff",
+      "expected": "79fbbc98f2685727edb12978e3cb68585b12077201fcdb80708217a231cdf876",
+      "tar": null,
+      "exists": false
+    },
+    {
+      "name": "node_modules/@deepseek-ai/dsh-llm/lib/types/types.d.ts",
+      "last": "provider-discovery-headers.diff",
+      "expected": "29ea5d2268eee5da763bd324be45b661bd5bb0b41b78d76a44b902a231ce9510",
+      "tar": null,
+      "exists": false
+    }
+  ]
+}

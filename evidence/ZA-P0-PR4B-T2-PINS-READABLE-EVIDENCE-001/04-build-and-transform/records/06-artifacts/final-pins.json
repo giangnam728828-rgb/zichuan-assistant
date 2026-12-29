@@ -1,0 +1,965 @@
+{
+  "node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+    "pin": "66b4e53960b497e98a389f8147583ac386ff04f475b8371a72f6de84e09f62ea",
+    "assembled": "66b4e53960b497e98a389f8147583ac386ff04f475b8371a72f6de84e09f62ea",
+    "tar": "66b4e53960b497e98a389f8147583ac386ff04f475b8371a72f6de84e09f62ea",
+    "actual": "66b4e53960b497e98a389f8147583ac386ff04f475b8371a72f6de84e09f62ea",
+    "last_patch": "loader-profile-update-fence.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/cordis/lib/index.js": {
+    "pin": "4e6a94973bc141b9dccc67c27f34a282f158369c10e6cd2dbea779021814e001",
+    "assembled": "4e6a94973bc141b9dccc67c27f34a282f158369c10e6cd2dbea779021814e001",
+    "tar": "4e6a94973bc141b9dccc67c27f34a282f158369c10e6cd2dbea779021814e001",
+    "actual": "4e6a94973bc141b9dccc67c27f34a282f158369c10e6cd2dbea779021814e001",
+    "last_patch": "loader-owner-cleanup-errors.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-agent-default-model/lib/index.js": {
+    "pin": "0ae601df6d8e7eb66264f6a554c4abb87f45c8d94c6411f0de2f32d02e169acc",
+    "assembled": "0ae601df6d8e7eb66264f6a554c4abb87f45c8d94c6411f0de2f32d02e169acc",
+    "tar": "0ae601df6d8e7eb66264f6a554c4abb87f45c8d94c6411f0de2f32d02e169acc",
+    "actual": "0ae601df6d8e7eb66264f6a554c4abb87f45c8d94c6411f0de2f32d02e169acc",
+    "last_patch": "zzzzzzzz-model-defaults.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js": {
+    "pin": "9cec071823953a5ebd52e98618484918a208af468ab8bd3a4f7d50e2397c5603",
+    "assembled": "9cec071823953a5ebd52e98618484918a208af468ab8bd3a4f7d50e2397c5603",
+    "tar": "9cec071823953a5ebd52e98618484918a208af468ab8bd3a4f7d50e2397c5603",
+    "actual": "9cec071823953a5ebd52e98618484918a208af468ab8bd3a4f7d50e2397c5603",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-instruction-encoding-reuse.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js": {
+    "pin": "bd6312f32ed51becac225e349061817c4c27ca0cf587124f923ce0fa860e94b1",
+    "assembled": "bd6312f32ed51becac225e349061817c4c27ca0cf587124f923ce0fa860e94b1",
+    "tar": "bd6312f32ed51becac225e349061817c4c27ca0cf587124f923ce0fa860e94b1",
+    "actual": "bd6312f32ed51becac225e349061817c4c27ca0cf587124f923ce0fa860e94b1",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-agent-preset-registry/lib/index.js": {
+    "pin": "41079aff8f543ddab5b3f00b4cac222b87da9fc093400f1a63b45f6e585e9fcd",
+    "assembled": "41079aff8f543ddab5b3f00b4cac222b87da9fc093400f1a63b45f6e585e9fcd",
+    "tar": "41079aff8f543ddab5b3f00b4cac222b87da9fc093400f1a63b45f6e585e9fcd",
+    "actual": "41079aff8f543ddab5b3f00b4cac222b87da9fc093400f1a63b45f6e585e9fcd",
+    "last_patch": "zzzzzzz-preset-owner-dispose.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-agent-preset/lib/index.js": {
+    "pin": "5c8452bdb9954acd98737297512a3d8cb8d4ea534ee6e6ea5c2050aba8cf08e9",
+    "assembled": "5c8452bdb9954acd98737297512a3d8cb8d4ea534ee6e6ea5c2050aba8cf08e9",
+    "tar": "5c8452bdb9954acd98737297512a3d8cb8d4ea534ee6e6ea5c2050aba8cf08e9",
+    "actual": "5c8452bdb9954acd98737297512a3d8cb8d4ea534ee6e6ea5c2050aba8cf08e9",
+    "last_patch": "preset-legacy-delegation.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-api-job-controller/lib/index.js": {
+    "pin": "d44f9cc5a6d70a8dcb9ff5773b42cea00f00a437586494e89e5feb6f537f03f7",
+    "assembled": "d44f9cc5a6d70a8dcb9ff5773b42cea00f00a437586494e89e5feb6f537f03f7",
+    "tar": "d44f9cc5a6d70a8dcb9ff5773b42cea00f00a437586494e89e5feb6f537f03f7",
+    "actual": "d44f9cc5a6d70a8dcb9ff5773b42cea00f00a437586494e89e5feb6f537f03f7",
+    "last_patch": "zzzzzzz-job-follow-removal.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js": {
+    "pin": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+    "assembled": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+    "tar": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+    "actual": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+    "pin": "5e14c333b6e401448f17205b5afc4abfcd52b8ed706ff9253a43215a061c73cd",
+    "assembled": "5e14c333b6e401448f17205b5afc4abfcd52b8ed706ff9253a43215a061c73cd",
+    "tar": "5e14c333b6e401448f17205b5afc4abfcd52b8ed706ff9253a43215a061c73cd",
+    "actual": "5e14c333b6e401448f17205b5afc4abfcd52b8ed706ff9253a43215a061c73cd",
+    "last_patch": "fork-default-effort.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js": {
+    "pin": "8f0f14f1699e177509f421466ad28a5b84f4274610f58b4ab84b536f1e59439a",
+    "assembled": "8f0f14f1699e177509f421466ad28a5b84f4274610f58b4ab84b536f1e59439a",
+    "tar": "8f0f14f1699e177509f421466ad28a5b84f4274610f58b4ab84b536f1e59439a",
+    "actual": "8f0f14f1699e177509f421466ad28a5b84f4274610f58b4ab84b536f1e59439a",
+    "last_patch": "zzzzzzzzzz-workspace-watch-error.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
+    "pin": "728b7a1722fb717ff0d8ef2c6ea6e05a74de6c2479b6ba0d1842d7181ac42283",
+    "assembled": "728b7a1722fb717ff0d8ef2c6ea6e05a74de6c2479b6ba0d1842d7181ac42283",
+    "tar": "728b7a1722fb717ff0d8ef2c6ea6e05a74de6c2479b6ba0d1842d7181ac42283",
+    "actual": "728b7a1722fb717ff0d8ef2c6ea6e05a74de6c2479b6ba0d1842d7181ac42283",
+    "last_patch": "profile-recompose-shutdown-fence.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-atomic-write/lib/index.js": {
+    "pin": "000b8994abcbec4e01b2b714fe8c2a37e61670c52e7d3acaf40ec8d39f484dc7",
+    "assembled": "000b8994abcbec4e01b2b714fe8c2a37e61670c52e7d3acaf40ec8d39f484dc7",
+    "tar": "000b8994abcbec4e01b2b714fe8c2a37e61670c52e7d3acaf40ec8d39f484dc7",
+    "actual": "000b8994abcbec4e01b2b714fe8c2a37e61670c52e7d3acaf40ec8d39f484dc7",
+    "last_patch": "zzzzzzz-atomic-lock-write-failure.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js": {
+    "pin": "3c17ef1ee80f8e1c9dc9229df4dd680e63387af750a4d26c3d9d056841e2911d",
+    "assembled": "3c17ef1ee80f8e1c9dc9229df4dd680e63387af750a4d26c3d9d056841e2911d",
+    "tar": "3c17ef1ee80f8e1c9dc9229df4dd680e63387af750a4d26c3d9d056841e2911d",
+    "actual": "3c17ef1ee80f8e1c9dc9229df4dd680e63387af750a4d26c3d9d056841e2911d",
+    "last_patch": "attachment-direct-boundary.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-client-hmr/lib/index.js": {
+    "pin": "b5abcec230011f25b6ab8eab9c1da41eddc9e050ce4ca57d8bda5715982edd30",
+    "assembled": "b5abcec230011f25b6ab8eab9c1da41eddc9e050ce4ca57d8bda5715982edd30",
+    "tar": "b5abcec230011f25b6ab8eab9c1da41eddc9e050ce4ca57d8bda5715982edd30",
+    "actual": "b5abcec230011f25b6ab8eab9c1da41eddc9e050ce4ca57d8bda5715982edd30",
+    "last_patch": "client-hmr-closed-response.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-client-ui-agent-preset/lib/client.js": {
+    "pin": "d6e0ec30a1b851b6aa3f82699ba40f7a02b71e7cc9508b94764d1dbb7c4776cc",
+    "assembled": "d6e0ec30a1b851b6aa3f82699ba40f7a02b71e7cc9508b94764d1dbb7c4776cc",
+    "tar": "d6e0ec30a1b851b6aa3f82699ba40f7a02b71e7cc9508b94764d1dbb7c4776cc",
+    "actual": "d6e0ec30a1b851b6aa3f82699ba40f7a02b71e7cc9508b94764d1dbb7c4776cc",
+    "last_patch": "web-preset-save-freshness.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js": {
+    "pin": "0925ad851ec8ff4ab56d2153e6138018aa70889853a9b8eded4405c35f33d3e4",
+    "assembled": "0925ad851ec8ff4ab56d2153e6138018aa70889853a9b8eded4405c35f33d3e4",
+    "tar": "0925ad851ec8ff4ab56d2153e6138018aa70889853a9b8eded4405c35f33d3e4",
+    "actual": "0925ad851ec8ff4ab56d2153e6138018aa70889853a9b8eded4405c35f33d3e4",
+    "last_patch": "web-empty-reply-notice.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js": {
+    "pin": "f67cd7cbcf2ac824887396acd68a4f6f159be5f4bd880cd6f0014da3edb6c673",
+    "assembled": "f67cd7cbcf2ac824887396acd68a4f6f159be5f4bd880cd6f0014da3edb6c673",
+    "tar": "f67cd7cbcf2ac824887396acd68a4f6f159be5f4bd880cd6f0014da3edb6c673",
+    "actual": "f67cd7cbcf2ac824887396acd68a4f6f159be5f4bd880cd6f0014da3edb6c673",
+    "last_patch": "web-composer-mobile-newline.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js": {
+    "pin": "efd7a41a7dc2d3554d2e210371c3248f80d472a3b5c17ad7b1d5edef1da267de",
+    "assembled": "efd7a41a7dc2d3554d2e210371c3248f80d472a3b5c17ad7b1d5edef1da267de",
+    "tar": "efd7a41a7dc2d3554d2e210371c3248f80d472a3b5c17ad7b1d5edef1da267de",
+    "actual": "efd7a41a7dc2d3554d2e210371c3248f80d472a3b5c17ad7b1d5edef1da267de",
+    "last_patch": "input-trigger-source-recovery.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-client-ui-settings-web-search/lib/client.js": {
+    "pin": "88445a93f6145c0e29521f257f7706516aef249fc262afa4365fb2d08cffbede",
+    "assembled": "88445a93f6145c0e29521f257f7706516aef249fc262afa4365fb2d08cffbede",
+    "tar": "88445a93f6145c0e29521f257f7706516aef249fc262afa4365fb2d08cffbede",
+    "actual": "88445a93f6145c0e29521f257f7706516aef249fc262afa4365fb2d08cffbede",
+    "last_patch": "web-search-key-write-result.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js": {
+    "pin": "50f2ad189f66e5828f3953acd631f42be7b078de9c85d0bc8f4e8bb339805f70",
+    "assembled": "50f2ad189f66e5828f3953acd631f42be7b078de9c85d0bc8f4e8bb339805f70",
+    "tar": "50f2ad189f66e5828f3953acd631f42be7b078de9c85d0bc8f4e8bb339805f70",
+    "actual": "50f2ad189f66e5828f3953acd631f42be7b078de9c85d0bc8f4e8bb339805f70",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-compaction-tool-result-pruner/lib/index.js": {
+    "pin": "641f5f51dc284725247978b9cec63941cdbe24acfe7f64117e4b32bfce7bb128",
+    "assembled": "641f5f51dc284725247978b9cec63941cdbe24acfe7f64117e4b32bfce7bb128",
+    "tar": "641f5f51dc284725247978b9cec63941cdbe24acfe7f64117e4b32bfce7bb128",
+    "actual": "641f5f51dc284725247978b9cec63941cdbe24acfe7f64117e4b32bfce7bb128",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzz-tool-result-codepoint-count.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-config-editor/lib/index.js": {
+    "pin": "5afb26351f03086d97f5c3028bf80c49c495c367dd68f26473a1da0424601427",
+    "assembled": "5afb26351f03086d97f5c3028bf80c49c495c367dd68f26473a1da0424601427",
+    "tar": "5afb26351f03086d97f5c3028bf80c49c495c367dd68f26473a1da0424601427",
+    "actual": "5afb26351f03086d97f5c3028bf80c49c495c367dd68f26473a1da0424601427",
+    "last_patch": "config-editor-lock-order.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js": {
+    "pin": "75668bd81bab207ad782fc6681f14b108268b8ceb512aff23d30721cfeb3c2d8",
+    "assembled": "75668bd81bab207ad782fc6681f14b108268b8ceb512aff23d30721cfeb3c2d8",
+    "tar": "75668bd81bab207ad782fc6681f14b108268b8ceb512aff23d30721cfeb3c2d8",
+    "actual": "75668bd81bab207ad782fc6681f14b108268b8ceb512aff23d30721cfeb3c2d8",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-credentials-record-own-key.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/index.js": {
+    "pin": "8a9443665d439b5c1aee020a53896e1365439ed3b17df39e0cd302f3fbf187bf",
+    "assembled": "8a9443665d439b5c1aee020a53896e1365439ed3b17df39e0cd302f3fbf187bf",
+    "tar": "8a9443665d439b5c1aee020a53896e1365439ed3b17df39e0cd302f3fbf187bf",
+    "actual": "8a9443665d439b5c1aee020a53896e1365439ed3b17df39e0cd302f3fbf187bf",
+    "last_patch": "zzzzzzzzzz-agent-team-input-recovery.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-file-reference-local/lib/index.js": {
+    "pin": "158927a41db5c86c781e9e03073f76e7e0c4fa6b69f7eb4ec4345021fbd26921",
+    "assembled": "158927a41db5c86c781e9e03073f76e7e0c4fa6b69f7eb4ec4345021fbd26921",
+    "tar": "158927a41db5c86c781e9e03073f76e7e0c4fa6b69f7eb4ec4345021fbd26921",
+    "actual": "158927a41db5c86c781e9e03073f76e7e0c4fa6b69f7eb4ec4345021fbd26921",
+    "last_patch": "zzzzzzz-file-reference-owner-dispose.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+    "pin": "4f36f666d2b2e707d795fa2b9c1b673926fd7609d3bea99dd0e2e105f9ce06f4",
+    "assembled": "4f36f666d2b2e707d795fa2b9c1b673926fd7609d3bea99dd0e2e105f9ce06f4",
+    "tar": "4f36f666d2b2e707d795fa2b9c1b673926fd7609d3bea99dd0e2e105f9ce06f4",
+    "actual": "4f36f666d2b2e707d795fa2b9c1b673926fd7609d3bea99dd0e2e105f9ce06f4",
+    "last_patch": "fs-publication-short-names.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-fs-patch/lib/index.js": {
+    "pin": "e92639f30b2afde10e83a2d359ae6268527f455c33ee8d8bb6472291d71ee0a3",
+    "assembled": "e92639f30b2afde10e83a2d359ae6268527f455c33ee8d8bb6472291d71ee0a3",
+    "tar": "e92639f30b2afde10e83a2d359ae6268527f455c33ee8d8bb6472291d71ee0a3",
+    "actual": "e92639f30b2afde10e83a2d359ae6268527f455c33ee8d8bb6472291d71ee0a3",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-patch-equal-width.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-hmr/lib/index.js": {
+    "pin": "79393bda41d85d71d09bbe74d36c6702926b03513efeb931b6d1332587847ad8",
+    "assembled": "79393bda41d85d71d09bbe74d36c6702926b03513efeb931b6d1332587847ad8",
+    "tar": "79393bda41d85d71d09bbe74d36c6702926b03513efeb931b6d1332587847ad8",
+    "actual": "79393bda41d85d71d09bbe74d36c6702926b03513efeb931b6d1332587847ad8",
+    "last_patch": "profile-recompose-shutdown-fence.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-home-paths/lib/index.js": {
+    "pin": "b1ad9ebed6c9fa18b88c3ef4281e8cc07dc60323b171143da6d885e22b34d5f5",
+    "assembled": "b1ad9ebed6c9fa18b88c3ef4281e8cc07dc60323b171143da6d885e22b34d5f5",
+    "tar": "b1ad9ebed6c9fa18b88c3ef4281e8cc07dc60323b171143da6d885e22b34d5f5",
+    "actual": "b1ad9ebed6c9fa18b88c3ef4281e8cc07dc60323b171143da6d885e22b34d5f5",
+    "last_patch": "zz-direct-runtime.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js": {
+    "pin": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+    "assembled": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+    "tar": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+    "actual": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+    "last_patch": "webserver-resource-abort.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-jobs-local/lib/index.js": {
+    "pin": "223f6569c2be54c26cf537ed8014b3330ea2f69cc0a3e3d5bba46c2fc413cbf8",
+    "assembled": "223f6569c2be54c26cf537ed8014b3330ea2f69cc0a3e3d5bba46c2fc413cbf8",
+    "tar": "223f6569c2be54c26cf537ed8014b3330ea2f69cc0a3e3d5bba46c2fc413cbf8",
+    "actual": "223f6569c2be54c26cf537ed8014b3330ea2f69cc0a3e3d5bba46c2fc413cbf8",
+    "last_patch": "zzzzzzz-job-ring-trim.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js": {
+    "pin": "0ace65d8cf477ebaeaeaaf3af7080ea4695d46f5cc8a34c7f92d5107715e08a9",
+    "assembled": "0ace65d8cf477ebaeaeaaf3af7080ea4695d46f5cc8a34c7f92d5107715e08a9",
+    "tar": "0ace65d8cf477ebaeaeaaf3af7080ea4695d46f5cc8a34c7f92d5107715e08a9",
+    "actual": "0ace65d8cf477ebaeaeaaf3af7080ea4695d46f5cc8a34c7f92d5107715e08a9",
+    "last_patch": "deepseek-unnamed-stream-error.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js": {
+    "pin": "71bef2194ebc72d9d86a0ce3a0fe24345b808208a4752fb077f71cf6603b04aa",
+    "assembled": "71bef2194ebc72d9d86a0ce3a0fe24345b808208a4752fb077f71cf6603b04aa",
+    "tar": "71bef2194ebc72d9d86a0ce3a0fe24345b808208a4752fb077f71cf6603b04aa",
+    "actual": "71bef2194ebc72d9d86a0ce3a0fe24345b808208a4752fb077f71cf6603b04aa",
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/index.js": {
+    "pin": "e498311537374b963f955f57c9628961d55fdb518e9de77e86cc56f33f3562b3",
+    "assembled": "e498311537374b963f955f57c9628961d55fdb518e9de77e86cc56f33f3562b3",
+    "tar": "e498311537374b963f955f57c9628961d55fdb518e9de77e86cc56f33f3562b3",
+    "actual": "e498311537374b963f955f57c9628961d55fdb518e9de77e86cc56f33f3562b3",
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/typert.host.js": {
+    "pin": "911c981a5985c8116b0ef4c756b8456eeec957b314089c976d2ca1b6defc63a4",
+    "assembled": "911c981a5985c8116b0ef4c756b8456eeec957b314089c976d2ca1b6defc63a4",
+    "tar": "911c981a5985c8116b0ef4c756b8456eeec957b314089c976d2ca1b6defc63a4",
+    "actual": "911c981a5985c8116b0ef4c756b8456eeec957b314089c976d2ca1b6defc63a4",
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.d.ts": {
+    "pin": "2d1f5fa5fa358957f4315a2889984a83dc624d5d2e582464aa469f53b50bee42",
+    "assembled": "2d1f5fa5fa358957f4315a2889984a83dc624d5d2e582464aa469f53b50bee42",
+    "tar": null,
+    "actual": null,
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.js": {
+    "pin": "4f9413826f8dac7cb1b3a97d3ef0b9d0be403826258f36ce7a79fd798372a402",
+    "assembled": "4f9413826f8dac7cb1b3a97d3ef0b9d0be403826258f36ce7a79fd798372a402",
+    "tar": "4f9413826f8dac7cb1b3a97d3ef0b9d0be403826258f36ce7a79fd798372a402",
+    "actual": "4f9413826f8dac7cb1b3a97d3ef0b9d0be403826258f36ce7a79fd798372a402",
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/types/index.d.ts": {
+    "pin": "79fbbc98f2685727edb12978e3cb68585b12077201fcdb80708217a231cdf876",
+    "assembled": "79fbbc98f2685727edb12978e3cb68585b12077201fcdb80708217a231cdf876",
+    "tar": null,
+    "actual": null,
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/types/index.js": {
+    "pin": "efb126db36aa547f23077e4523c020cad555ab5e027e769fb93403d3a9753c73",
+    "assembled": "efb126db36aa547f23077e4523c020cad555ab5e027e769fb93403d3a9753c73",
+    "tar": "efb126db36aa547f23077e4523c020cad555ab5e027e769fb93403d3a9753c73",
+    "actual": "efb126db36aa547f23077e4523c020cad555ab5e027e769fb93403d3a9753c73",
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-llm/lib/types/types.d.ts": {
+    "pin": "29ea5d2268eee5da763bd324be45b661bd5bb0b41b78d76a44b902a231ce9510",
+    "assembled": "29ea5d2268eee5da763bd324be45b661bd5bb0b41b78d76a44b902a231ce9510",
+    "tar": null,
+    "actual": null,
+    "last_patch": "provider-discovery-headers.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js": {
+    "pin": "00e0f6f5fed9adaeb78000cd0f00ae37037c48a88d441586be936b142178d343",
+    "assembled": "00e0f6f5fed9adaeb78000cd0f00ae37037c48a88d441586be936b142178d343",
+    "tar": "00e0f6f5fed9adaeb78000cd0f00ae37037c48a88d441586be936b142178d343",
+    "actual": "00e0f6f5fed9adaeb78000cd0f00ae37037c48a88d441586be936b142178d343",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-live-retry.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/index.d.ts": {
+    "pin": "8a62f38641cb39f122bbacc801a897b71b2448f63cdceb1f6405a9c198dc3b50",
+    "assembled": "8a62f38641cb39f122bbacc801a897b71b2448f63cdceb1f6405a9c198dc3b50",
+    "tar": null,
+    "actual": null,
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts": {
+    "pin": "0bd873abe12af48b5a6552fe26f75fb478518d93d05daca2de5fc9e1b7f2bfb8",
+    "assembled": "0bd873abe12af48b5a6552fe26f75fb478518d93d05daca2de5fc9e1b7f2bfb8",
+    "tar": null,
+    "actual": null,
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js": {
+    "pin": "e83553528bae3b31fe2e4c6eab1d38747b61983fecc817015fa95e02a7ef8737",
+    "assembled": "e83553528bae3b31fe2e4c6eab1d38747b61983fecc817015fa95e02a7ef8737",
+    "tar": "e83553528bae3b31fe2e4c6eab1d38747b61983fecc817015fa95e02a7ef8737",
+    "actual": "e83553528bae3b31fe2e4c6eab1d38747b61983fecc817015fa95e02a7ef8737",
+    "last_patch": "zzzzzzz-mcp-resource-lookup.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-output-retention/lib/index.js": {
+    "pin": "e08b90d36da41a918c44060ea30971d54613c2538e323f404040c3c38985840a",
+    "assembled": "e08b90d36da41a918c44060ea30971d54613c2538e323f404040c3c38985840a",
+    "tar": "e08b90d36da41a918c44060ea30971d54613c2538e323f404040c3c38985840a",
+    "actual": "e08b90d36da41a918c44060ea30971d54613c2538e323f404040c3c38985840a",
+    "last_patch": "zzzzzzz-retainer-decode-copy.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js": {
+    "pin": "c60a770d64661cdc7131a9e27f960f6596ca41c8c51c2dfc5887276b9be44cdd",
+    "assembled": "c60a770d64661cdc7131a9e27f960f6596ca41c8c51c2dfc5887276b9be44cdd",
+    "tar": "c60a770d64661cdc7131a9e27f960f6596ca41c8c51c2dfc5887276b9be44cdd",
+    "actual": "c60a770d64661cdc7131a9e27f960f6596ca41c8c51c2dfc5887276b9be44cdd",
+    "last_patch": "zzzzzzzzzzzzz-plan-failed-command-pending.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-plugin-detail/lib/index.js": {
+    "pin": "a82f66cb893c532708890a055c5a7bd4fdf3405381f3d962d7305ee5aa98ef85",
+    "assembled": "a82f66cb893c532708890a055c5a7bd4fdf3405381f3d962d7305ee5aa98ef85",
+    "tar": "a82f66cb893c532708890a055c5a7bd4fdf3405381f3d962d7305ee5aa98ef85",
+    "actual": "a82f66cb893c532708890a055c5a7bd4fdf3405381f3d962d7305ee5aa98ef85",
+    "last_patch": "zzzzzzzzz-plugin-detail-body-cancel.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+    "pin": "b3aae8aed987887d9c43c1f9c0ddd0c70e69d084fc35780589dd2d59fdfafe76",
+    "assembled": "b3aae8aed987887d9c43c1f9c0ddd0c70e69d084fc35780589dd2d59fdfafe76",
+    "tar": "b3aae8aed987887d9c43c1f9c0ddd0c70e69d084fc35780589dd2d59fdfafe76",
+    "actual": "b3aae8aed987887d9c43c1f9c0ddd0c70e69d084fc35780589dd2d59fdfafe76",
+    "last_patch": "zzzzzzzzzzzzzz-plugin-manager-lock-lifetime.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js": {
+    "pin": "c7d72b35b81443a16f6a57f91087ba2f88812d0e5db7b9cdf131d852adcff9c8",
+    "assembled": "c7d72b35b81443a16f6a57f91087ba2f88812d0e5db7b9cdf131d852adcff9c8",
+    "tar": "c7d72b35b81443a16f6a57f91087ba2f88812d0e5db7b9cdf131d852adcff9c8",
+    "actual": "c7d72b35b81443a16f6a57f91087ba2f88812d0e5db7b9cdf131d852adcff9c8",
+    "last_patch": "zzzzzzzzzzz-plugin-operations-log-utf8.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js": {
+    "pin": "07160bc51a4246d5473a0704e9f3f97cdec1ed70ce0b87d0c1e7f19a542345c6",
+    "assembled": "07160bc51a4246d5473a0704e9f3f97cdec1ed70ce0b87d0c1e7f19a542345c6",
+    "tar": "07160bc51a4246d5473a0704e9f3f97cdec1ed70ce0b87d0c1e7f19a542345c6",
+    "actual": "07160bc51a4246d5473a0704e9f3f97cdec1ed70ce0b87d0c1e7f19a542345c6",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzz-repeat-preview-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js": {
+    "pin": "5b5dc0b170f902a084b851147f08121bc7b8bcc75c7920d99110ba93ba70d3bf",
+    "assembled": "5b5dc0b170f902a084b851147f08121bc7b8bcc75c7920d99110ba93ba70d3bf",
+    "tar": "5b5dc0b170f902a084b851147f08121bc7b8bcc75c7920d99110ba93ba70d3bf",
+    "actual": "5b5dc0b170f902a084b851147f08121bc7b8bcc75c7920d99110ba93ba70d3bf",
+    "last_patch": "zz-direct-runtime.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-sandbox/lib/index.js": {
+    "pin": "cc4f6b7e84eaff0bb692413f59c1bc8de457dbe5569d02985ea8e87f68281ea7",
+    "assembled": "cc4f6b7e84eaff0bb692413f59c1bc8de457dbe5569d02985ea8e87f68281ea7",
+    "tar": "cc4f6b7e84eaff0bb692413f59c1bc8de457dbe5569d02985ea8e87f68281ea7",
+    "actual": "cc4f6b7e84eaff0bb692413f59c1bc8de457dbe5569d02985ea8e87f68281ea7",
+    "last_patch": "zz-direct-runtime.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-schedule/lib/index.js": {
+    "pin": "303e9cfbc7f0f9816cfae71169d8a6ab262706b791192f20dc0dea61cbc72a98",
+    "assembled": "303e9cfbc7f0f9816cfae71169d8a6ab262706b791192f20dc0dea61cbc72a98",
+    "tar": "303e9cfbc7f0f9816cfae71169d8a6ab262706b791192f20dc0dea61cbc72a98",
+    "actual": "303e9cfbc7f0f9816cfae71169d8a6ab262706b791192f20dc0dea61cbc72a98",
+    "last_patch": "schedule-authorization-availability.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-log-export/lib/index.js": {
+    "pin": "d2f855e6fbf65df195fb17d47d5611c737c88e636909802fa98472c30c5dc773",
+    "assembled": "d2f855e6fbf65df195fb17d47d5611c737c88e636909802fa98472c30c5dc773",
+    "tar": "d2f855e6fbf65df195fb17d47d5611c737c88e636909802fa98472c30c5dc773",
+    "actual": "d2f855e6fbf65df195fb17d47d5611c737c88e636909802fa98472c30c5dc773",
+    "last_patch": "zzzzzzzzzz-session-export-descendant-refs.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+    "pin": "267a53ae30ee0e6d33097f7c78fb94c25f905bbffb4896c258d856f1973bc4d3",
+    "assembled": "267a53ae30ee0e6d33097f7c78fb94c25f905bbffb4896c258d856f1973bc4d3",
+    "tar": "267a53ae30ee0e6d33097f7c78fb94c25f905bbffb4896c258d856f1973bc4d3",
+    "actual": "267a53ae30ee0e6d33097f7c78fb94c25f905bbffb4896c258d856f1973bc4d3",
+    "last_patch": "jsonl-migration-link-fallback.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-projection-cache/lib/index.js": {
+    "pin": "65a891a363a289f006a24a0dd13dc42906158a0a69e73e7e5fd335cfbd97d015",
+    "assembled": "65a891a363a289f006a24a0dd13dc42906158a0a69e73e7e5fd335cfbd97d015",
+    "tar": "65a891a363a289f006a24a0dd13dc42906158a0a69e73e7e5fd335cfbd97d015",
+    "actual": "65a891a363a289f006a24a0dd13dc42906158a0a69e73e7e5fd335cfbd97d015",
+    "last_patch": "zzzzzz-session-deletion.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js": {
+    "pin": "6a70f328528d9c799b9f15a0c4505712ebb259163d4e9abe7a6a7dfa0557730b",
+    "assembled": "6a70f328528d9c799b9f15a0c4505712ebb259163d4e9abe7a6a7dfa0557730b",
+    "tar": "6a70f328528d9c799b9f15a0c4505712ebb259163d4e9abe7a6a7dfa0557730b",
+    "actual": "6a70f328528d9c799b9f15a0c4505712ebb259163d4e9abe7a6a7dfa0557730b",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-document-count.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-query/lib/index.js": {
+    "pin": "e93cf89b4a677d828a16774f7dbc3b3ced87a896079420c3998628a6b4541a82",
+    "assembled": "e93cf89b4a677d828a16774f7dbc3b3ced87a896079420c3998628a6b4541a82",
+    "tar": "e93cf89b4a677d828a16774f7dbc3b3ced87a896079420c3998628a6b4541a82",
+    "actual": "e93cf89b4a677d828a16774f7dbc3b3ced87a896079420c3998628a6b4541a82",
+    "last_patch": "zzzzzzzzz-session-id-membership.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-reference/lib/index.js": {
+    "pin": "fa7d1fb76f062a19a3e8f2b19a072d86b9a9dd7435a8aad527458def09e783cc",
+    "assembled": "fa7d1fb76f062a19a3e8f2b19a072d86b9a9dd7435a8aad527458def09e783cc",
+    "tar": "fa7d1fb76f062a19a3e8f2b19a072d86b9a9dd7435a8aad527458def09e783cc",
+    "actual": "fa7d1fb76f062a19a3e8f2b19a072d86b9a9dd7435a8aad527458def09e783cc",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-reference-retention-size.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-stats/lib/index.js": {
+    "pin": "415022b9305f021b7a007b7bf249b4799b35956a95d0590531d154b6aa2ec8d7",
+    "assembled": "415022b9305f021b7a007b7bf249b4799b35956a95d0590531d154b6aa2ec8d7",
+    "tar": "415022b9305f021b7a007b7bf249b4799b35956a95d0590531d154b6aa2ec8d7",
+    "actual": "415022b9305f021b7a007b7bf249b4799b35956a95d0590531d154b6aa2ec8d7",
+    "last_patch": "zzzzzzzzz-stats-attempt-token.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-title-llm/lib/index.js": {
+    "pin": "00621f421b1dffb0062e6e63cc482016221a8f768c64bc02f18cf7734eb3cf11",
+    "assembled": "00621f421b1dffb0062e6e63cc482016221a8f768c64bc02f18cf7734eb3cf11",
+    "tar": "00621f421b1dffb0062e6e63cc482016221a8f768c64bc02f18cf7734eb3cf11",
+    "actual": "00621f421b1dffb0062e6e63cc482016221a8f768c64bc02f18cf7734eb3cf11",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-title/lib/index.js": {
+    "pin": "65ac662fd5f1552b1aa0048dc9bd054357a3aae4853d0ba21fe0870ed811c50c",
+    "assembled": "65ac662fd5f1552b1aa0048dc9bd054357a3aae4853d0ba21fe0870ed811c50c",
+    "tar": "65ac662fd5f1552b1aa0048dc9bd054357a3aae4853d0ba21fe0870ed811c50c",
+    "actual": "65ac662fd5f1552b1aa0048dc9bd054357a3aae4853d0ba21fe0870ed811c50c",
+    "last_patch": "session-title-word-prefix.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session-turn-outline/lib/index.js": {
+    "pin": "8df29b7ad951745340ec6d9a8af4abc77bc9b9a3d570ce4e5b0dba30e60f0e7b",
+    "assembled": "8df29b7ad951745340ec6d9a8af4abc77bc9b9a3d570ce4e5b0dba30e60f0e7b",
+    "tar": "8df29b7ad951745340ec6d9a8af4abc77bc9b9a3d570ce4e5b0dba30e60f0e7b",
+    "actual": "8df29b7ad951745340ec6d9a8af4abc77bc9b9a3d570ce4e5b0dba30e60f0e7b",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzz-turn-outline-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session/lib/index.js": {
+    "pin": "39c4181a4c132f42c7d639d2fdeac9a7794e92a127c789f87eb7c0f7f7db5925",
+    "assembled": "39c4181a4c132f42c7d639d2fdeac9a7794e92a127c789f87eb7c0f7f7db5925",
+    "tar": "39c4181a4c132f42c7d639d2fdeac9a7794e92a127c789f87eb7c0f7f7db5925",
+    "actual": "39c4181a4c132f42c7d639d2fdeac9a7794e92a127c789f87eb7c0f7f7db5925",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-session/lib/types/surface.js": {
+    "pin": "572eea7556695ae57b6dc25366aceb12241a4eda481b09a7aa986407d446e2f3",
+    "assembled": "572eea7556695ae57b6dc25366aceb12241a4eda481b09a7aa986407d446e2f3",
+    "tar": "572eea7556695ae57b6dc25366aceb12241a4eda481b09a7aa986407d446e2f3",
+    "actual": "572eea7556695ae57b6dc25366aceb12241a4eda481b09a7aa986407d446e2f3",
+    "last_patch": "zzzzzzzzz-developer-header-lookup.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-settings/lib/index.js": {
+    "pin": "d5b2a68d7d04b86d0798e2627a76bfb16b703fd1c08d57ae03a6ceee51add8dd",
+    "assembled": "d5b2a68d7d04b86d0798e2627a76bfb16b703fd1c08d57ae03a6ceee51add8dd",
+    "tar": "d5b2a68d7d04b86d0798e2627a76bfb16b703fd1c08d57ae03a6ceee51add8dd",
+    "actual": "d5b2a68d7d04b86d0798e2627a76bfb16b703fd1c08d57ae03a6ceee51add8dd",
+    "last_patch": "zzzzzzz-settings-local-redaction.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js": {
+    "pin": "5000e40f6eb3b6416c741c8a7300d8427fb10a9a995649d3ed3cbe2e7d8bff5d",
+    "assembled": "5000e40f6eb3b6416c741c8a7300d8427fb10a9a995649d3ed3cbe2e7d8bff5d",
+    "tar": "5000e40f6eb3b6416c741c8a7300d8427fb10a9a995649d3ed3cbe2e7d8bff5d",
+    "actual": "5000e40f6eb3b6416c741c8a7300d8427fb10a9a995649d3ed3cbe2e7d8bff5d",
+    "last_patch": "zzzzzzz-skill-watcher-recheck.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-spill-local/lib/index.js": {
+    "pin": "c56338cbb612b1ba597a0971ec5528df5b496619aae58b3e57f0738632ef3fe2",
+    "assembled": "c56338cbb612b1ba597a0971ec5528df5b496619aae58b3e57f0738632ef3fe2",
+    "tar": "c56338cbb612b1ba597a0971ec5528df5b496619aae58b3e57f0738632ef3fe2",
+    "actual": "c56338cbb612b1ba597a0971ec5528df5b496619aae58b3e57f0738632ef3fe2",
+    "last_patch": "zzzzzzz-spill-write-cleanup.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js": {
+    "pin": "910ceb1907427dc53f1444461c4b440610d99f5631ab7ccb05a2ff03a6d8f4b5",
+    "assembled": "910ceb1907427dc53f1444461c4b440610d99f5631ab7ccb05a2ff03a6d8f4b5",
+    "tar": "910ceb1907427dc53f1444461c4b440610d99f5631ab7ccb05a2ff03a6d8f4b5",
+    "actual": "910ceb1907427dc53f1444461c4b440610d99f5631ab7ccb05a2ff03a6d8f4b5",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-recovery-index.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-storage-json/lib/index.js": {
+    "pin": "30b255f943d5e24670cda9817c149700e88c490f17e7c244bfb6c0ce9685103f",
+    "assembled": "30b255f943d5e24670cda9817c149700e88c490f17e7c244bfb6c0ce9685103f",
+    "tar": "30b255f943d5e24670cda9817c149700e88c490f17e7c244bfb6c0ce9685103f",
+    "actual": "30b255f943d5e24670cda9817c149700e88c490f17e7c244bfb6c0ce9685103f",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-storage-json-postpublish.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-subagent-fork-in-process/lib/index.js": {
+    "pin": "ebabfb40f4eaba72aad1b424d7277503ab110560d83a67ceaaee103f83cad604",
+    "assembled": "ebabfb40f4eaba72aad1b424d7277503ab110560d83a67ceaaee103f83cad604",
+    "tar": "ebabfb40f4eaba72aad1b424d7277503ab110560d83a67ceaaee103f83cad604",
+    "actual": "ebabfb40f4eaba72aad1b424d7277503ab110560d83a67ceaaee103f83cad604",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-subprocess-local/lib/index.js": {
+    "pin": "4784084d8dd7abf217b75fe546dec6c87975a167e1a20ed035e220d279080d1c",
+    "assembled": "4784084d8dd7abf217b75fe546dec6c87975a167e1a20ed035e220d279080d1c",
+    "tar": "4784084d8dd7abf217b75fe546dec6c87975a167e1a20ed035e220d279080d1c",
+    "actual": "4784084d8dd7abf217b75fe546dec6c87975a167e1a20ed035e220d279080d1c",
+    "last_patch": "zz-direct-runtime.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {
+    "pin": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+    "assembled": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+    "tar": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+    "actual": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+    "last_patch": "zzzzzzzzz-subprocess-zzzero-tail.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js": {
+    "pin": "4b458e437e3274765db5fbe430b6d3284fbdab361318c13ed6d14ba070ed388a",
+    "assembled": "4b458e437e3274765db5fbe430b6d3284fbdab361318c13ed6d14ba070ed388a",
+    "tar": "4b458e437e3274765db5fbe430b6d3284fbdab361318c13ed6d14ba070ed388a",
+    "actual": "4b458e437e3274765db5fbe430b6d3284fbdab361318c13ed6d14ba070ed388a",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js": {
+    "pin": "ccdf61346ef620db66886ba835377eb7e1300dc942b4fe7e881d13f9f15fbded",
+    "assembled": "ccdf61346ef620db66886ba835377eb7e1300dc942b4fe7e881d13f9f15fbded",
+    "tar": "ccdf61346ef620db66886ba835377eb7e1300dc942b4fe7e881d13f9f15fbded",
+    "actual": "ccdf61346ef620db66886ba835377eb7e1300dc942b4fe7e881d13f9f15fbded",
+    "last_patch": "zzzzzzzzzz-terminal-readiness-clock.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-time-context/lib/index.js": {
+    "pin": "9a4a08f9183d53f89661a55f6e824ac3d5532252dadb2132f5ba2c9d654a6d55",
+    "assembled": "9a4a08f9183d53f89661a55f6e824ac3d5532252dadb2132f5ba2c9d654a6d55",
+    "tar": "9a4a08f9183d53f89661a55f6e824ac3d5532252dadb2132f5ba2c9d654a6d55",
+    "actual": "9a4a08f9183d53f89661a55f6e824ac3d5532252dadb2132f5ba2c9d654a6d55",
+    "last_patch": "zzzzzzz-time-zone-dedup.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js": {
+    "pin": "7f5a2c438a9b32eb5c7beac97a6e589e1908b3df79b18abebb22ea192300cad1",
+    "assembled": "7f5a2c438a9b32eb5c7beac97a6e589e1908b3df79b18abebb22ea192300cad1",
+    "tar": "7f5a2c438a9b32eb5c7beac97a6e589e1908b3df79b18abebb22ea192300cad1",
+    "actual": "7f5a2c438a9b32eb5c7beac97a6e589e1908b3df79b18abebb22ea192300cad1",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js": {
+    "pin": "9211121d034ec6cd28e22fa78111ee27a3f7134295e99eb760219cb0d546957e",
+    "assembled": "9211121d034ec6cd28e22fa78111ee27a3f7134295e99eb760219cb0d546957e",
+    "tar": "9211121d034ec6cd28e22fa78111ee27a3f7134295e99eb760219cb0d546957e",
+    "actual": "9211121d034ec6cd28e22fa78111ee27a3f7134295e99eb760219cb0d546957e",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-executor-ptc/lib/index.js": {
+    "pin": "ab3c91f18752f6c1f89754baf816a560b878f06d4e77ca518d708a317004488b",
+    "assembled": "ab3c91f18752f6c1f89754baf816a560b878f06d4e77ca518d708a317004488b",
+    "tar": "ab3c91f18752f6c1f89754baf816a560b878f06d4e77ca518d708a317004488b",
+    "actual": "ab3c91f18752f6c1f89754baf816a560b878f06d4e77ca518d708a317004488b",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js": {
+    "pin": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+    "assembled": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+    "tar": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+    "actual": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+    "last_patch": "zzzzzzz-grep-retention-preview.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js": {
+    "pin": "7272a6bfd420207046882ad93de64fd70146965e39b7f9c6ceefc6d1f64cc70e",
+    "assembled": "7272a6bfd420207046882ad93de64fd70146965e39b7f9c6ceefc6d1f64cc70e",
+    "tar": "7272a6bfd420207046882ad93de64fd70146965e39b7f9c6ceefc6d1f64cc70e",
+    "actual": "7272a6bfd420207046882ad93de64fd70146965e39b7f9c6ceefc6d1f64cc70e",
+    "last_patch": "zzzzzzzzzzzzzzzz-read-line-cr-truncation.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-jobs/lib/index.js": {
+    "pin": "4665ff461072a1b26c163c17d8bd9d6b5d1a2ff81e8c8fcda7515ba5a5919c2b",
+    "assembled": "4665ff461072a1b26c163c17d8bd9d6b5d1a2ff81e8c8fcda7515ba5a5919c2b",
+    "tar": "4665ff461072a1b26c163c17d8bd9d6b5d1a2ff81e8c8fcda7515ba5a5919c2b",
+    "actual": "4665ff461072a1b26c163c17d8bd9d6b5d1a2ff81e8c8fcda7515ba5a5919c2b",
+    "last_patch": "zzzzzzzzz-job-result-bytes.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-ralph/lib/index.js": {
+    "pin": "b3fb4b6dc932b3020d22e5d2427e912463a56f92471b21ed9a30ff6d857f7c8a",
+    "assembled": "b3fb4b6dc932b3020d22e5d2427e912463a56f92471b21ed9a30ff6d857f7c8a",
+    "tar": "b3fb4b6dc932b3020d22e5d2427e912463a56f92471b21ed9a30ff6d857f7c8a",
+    "actual": "b3fb4b6dc932b3020d22e5d2427e912463a56f92471b21ed9a30ff6d857f7c8a",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzz-ralph-result-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js": {
+    "pin": "171aca26959573cd7906bcd90121d8cc2ae9016f01f64a60a36414f30cf2953c",
+    "assembled": "171aca26959573cd7906bcd90121d8cc2ae9016f01f64a60a36414f30cf2953c",
+    "tar": "171aca26959573cd7906bcd90121d8cc2ae9016f01f64a60a36414f30cf2953c",
+    "actual": "171aca26959573cd7906bcd90121d8cc2ae9016f01f64a60a36414f30cf2953c",
+    "last_patch": "schedule-authorization-availability.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-skill/lib/index.js": {
+    "pin": "2cb9d675b941690582dde93c810c6c269d7413e9d21c810a4f3fe560e89467e2",
+    "assembled": "2cb9d675b941690582dde93c810c6c269d7413e9d21c810a4f3fe560e89467e2",
+    "tar": "2cb9d675b941690582dde93c810c6c269d7413e9d21c810a4f3fe560e89467e2",
+    "actual": "2cb9d675b941690582dde93c810c6c269d7413e9d21c810a4f3fe560e89467e2",
+    "last_patch": "zzzzzzzzzzzzzzzzzz-skill-catalog-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js": {
+    "pin": "1c8526ee27d12ea6dc70a9d3fbf49b396b3bd5cd57cb3280a6047977a842b42f",
+    "assembled": "1c8526ee27d12ea6dc70a9d3fbf49b396b3bd5cd57cb3280a6047977a842b42f",
+    "tar": "1c8526ee27d12ea6dc70a9d3fbf49b396b3bd5cd57cb3280a6047977a842b42f",
+    "actual": "1c8526ee27d12ea6dc70a9d3fbf49b396b3bd5cd57cb3280a6047977a842b42f",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-str-editor-bom.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js": {
+    "pin": "64c970e2ad8e78b09aee7b377ca18320d696be8c98bff3069660224ef5bbb3cd",
+    "assembled": "64c970e2ad8e78b09aee7b377ca18320d696be8c98bff3069660224ef5bbb3cd",
+    "tar": "64c970e2ad8e78b09aee7b377ca18320d696be8c98bff3069660224ef5bbb3cd",
+    "actual": "64c970e2ad8e78b09aee7b377ca18320d696be8c98bff3069660224ef5bbb3cd",
+    "last_patch": "terminal-job-cancel.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-web/lib/index.js": {
+    "pin": "08a37554c57a8a1a98b47489cd6a0c53c43b646060bdcc94b2b211bf04c2498c",
+    "assembled": "08a37554c57a8a1a98b47489cd6a0c53c43b646060bdcc94b2b211bf04c2498c",
+    "tar": "08a37554c57a8a1a98b47489cd6a0c53c43b646060bdcc94b2b211bf04c2498c",
+    "actual": "08a37554c57a8a1a98b47489cd6a0c53c43b646060bdcc94b2b211bf04c2498c",
+    "last_patch": "zzzzzzzzzzzzzzzzz-web-fetch-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tool-workflow/lib/index.js": {
+    "pin": "e8f701007332dbd36ce764608a434db6a4ab5387c71570b05e221a8daac3adc3",
+    "assembled": "e8f701007332dbd36ce764608a434db6a4ab5387c71570b05e221a8daac3adc3",
+    "tar": "e8f701007332dbd36ce764608a434db6a4ab5387c71570b05e221a8daac3adc3",
+    "actual": "e8f701007332dbd36ce764608a434db6a4ab5387c71570b05e221a8daac3adc3",
+    "last_patch": "zzzzzzzzzzzzzzz-workflow-result-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tools/lib/index.js": {
+    "pin": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+    "assembled": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+    "tar": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+    "actual": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js": {
+    "pin": "ffc614ba600aaf9f3c2a4497dff441c8e8c228c22212741b9de43a0958b0b907",
+    "assembled": "ffc614ba600aaf9f3c2a4497dff441c8e8c228c22212741b9de43a0958b0b907",
+    "tar": "ffc614ba600aaf9f3c2a4497dff441c8e8c228c22212741b9de43a0958b0b907",
+    "actual": "ffc614ba600aaf9f3c2a4497dff441c8e8c228c22212741b9de43a0958b0b907",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tools/lib/types/batch.js": {
+    "pin": "dc556cd5a3cbd9cdc48b1e9d161baefc29ca5990609d590171c90e2792058fd7",
+    "assembled": "dc556cd5a3cbd9cdc48b1e9d161baefc29ca5990609d590171c90e2792058fd7",
+    "tar": "dc556cd5a3cbd9cdc48b1e9d161baefc29ca5990609d590171c90e2792058fd7",
+    "actual": "dc556cd5a3cbd9cdc48b1e9d161baefc29ca5990609d590171c90e2792058fd7",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-tools/lib/types/contracts.d.ts": {
+    "pin": "1ffde725339118581cb60ae10e67fdc423a51ff14a545661e6a56124418ec5f8",
+    "assembled": "1ffde725339118581cb60ae10e67fdc423a51ff14a545661e6a56124418ec5f8",
+    "tar": null,
+    "actual": null,
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-tools/lib/types/events.d.ts": {
+    "pin": "2a8c42015d2cf4f276ce1ddc507e87ed03353a34b45d64fe45639333489941a4",
+    "assembled": "2a8c42015d2cf4f276ce1ddc507e87ed03353a34b45d64fe45639333489941a4",
+    "tar": null,
+    "actual": null,
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+    "drop_reason": "dev-metadata",
+    "status": "ABSENT_IN_ARCHIVE"
+  },
+  "node_modules/@deepseek-ai/dsh-tools/lib/types/pipeline.js": {
+    "pin": "6b5dd713195a14603da23a3602ce251142dae15503f04b3850fd145308239243",
+    "assembled": "6b5dd713195a14603da23a3602ce251142dae15503f04b3850fd145308239243",
+    "tar": "6b5dd713195a14603da23a3602ce251142dae15503f04b3850fd145308239243",
+    "actual": "6b5dd713195a14603da23a3602ce251142dae15503f04b3850fd145308239243",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-util-values/lib/index.js": {
+    "pin": "5182011611180fcc1f7efc1506075848e6ffd3194f77f2afcf76fb21cab2c504",
+    "assembled": "5182011611180fcc1f7efc1506075848e6ffd3194f77f2afcf76fb21cab2c504",
+    "tar": "5182011611180fcc1f7efc1506075848e6ffd3194f77f2afcf76fb21cab2c504",
+    "actual": "5182011611180fcc1f7efc1506075848e6ffd3194f77f2afcf76fb21cab2c504",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzz-json-equality-own-keys.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js": {
+    "pin": "4d6ebdc8be0404361aad52f75c4f4b3e264ba068dfaa0ba2a40f955d2337c064",
+    "assembled": "4d6ebdc8be0404361aad52f75c4f4b3e264ba068dfaa0ba2a40f955d2337c064",
+    "tar": "4d6ebdc8be0404361aad52f75c4f4b3e264ba068dfaa0ba2a40f955d2337c064",
+    "actual": "4d6ebdc8be0404361aad52f75c4f4b3e264ba068dfaa0ba2a40f955d2337c064",
+    "last_patch": "zzzzzzzzzzzzzzzzz-web-fetch-unicode.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-working-directory/lib/index.js": {
+    "pin": "ee0876bbfa11c8d52dcdb663810d6a042c65274f1088bca3f6dd7b8446ed8e09",
+    "assembled": "ee0876bbfa11c8d52dcdb663810d6a042c65274f1088bca3f6dd7b8446ed8e09",
+    "tar": "ee0876bbfa11c8d52dcdb663810d6a042c65274f1088bca3f6dd7b8446ed8e09",
+    "actual": "ee0876bbfa11c8d52dcdb663810d6a042c65274f1088bca3f6dd7b8446ed8e09",
+    "last_patch": "zz-direct-runtime.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-workspace-changes/lib/index.js": {
+    "pin": "b73138187c8b251cf1da086fddf959fe3cca46df9c68d3aaca95bad01f3e9a62",
+    "assembled": "b73138187c8b251cf1da086fddf959fe3cca46df9c68d3aaca95bad01f3e9a62",
+    "tar": "b73138187c8b251cf1da086fddf959fe3cca46df9c68d3aaca95bad01f3e9a62",
+    "actual": "b73138187c8b251cf1da086fddf959fe3cca46df9c68d3aaca95bad01f3e9a62",
+    "last_patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-capture-recovery.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/dsh-workspace/lib/index.js": {
+    "pin": "97d891ee0bc2ee8a1867a3c2420cf3ea8787b8000293771244f923de3b362658",
+    "assembled": "97d891ee0bc2ee8a1867a3c2420cf3ea8787b8000293771244f923de3b362658",
+    "tar": "97d891ee0bc2ee8a1867a3c2420cf3ea8787b8000293771244f923de3b362658",
+    "actual": "97d891ee0bc2ee8a1867a3c2420cf3ea8787b8000293771244f923de3b362658",
+    "last_patch": "zzzzzzzzz-workspace-domain-close.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/schemastery/lib/index.cjs": {
+    "pin": "2fbe78040e031fe1cb5aa29166901a300fab7587481cc7837230edcb7c16ce4e",
+    "assembled": "2fbe78040e031fe1cb5aa29166901a300fab7587481cc7837230edcb7c16ce4e",
+    "tar": "2fbe78040e031fe1cb5aa29166901a300fab7587481cc7837230edcb7c16ce4e",
+    "actual": "2fbe78040e031fe1cb5aa29166901a300fab7587481cc7837230edcb7c16ce4e",
+    "last_patch": "schemastery-json-context.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@deepseek-ai/schemastery/lib/index.mjs": {
+    "pin": "f9caeae34766dc34b091d52ec9a8308f2cedd8a4cd0d5528dd59f6284bef9cee",
+    "assembled": "f9caeae34766dc34b091d52ec9a8308f2cedd8a4cd0d5528dd59f6284bef9cee",
+    "tar": "f9caeae34766dc34b091d52ec9a8308f2cedd8a4cd0d5528dd59f6284bef9cee",
+    "actual": "f9caeae34766dc34b091d52ec9a8308f2cedd8a4cd0d5528dd59f6284bef9cee",
+    "last_patch": "schemastery-json-context.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@earendil-works/pi-ai/dist/api/anthropic-messages.js": {
+    "pin": "26430731ff87ce6cd3b7fa038784dbbffd7fcab072bdf70e4ef9132c2af6764b",
+    "assembled": "26430731ff87ce6cd3b7fa038784dbbffd7fcab072bdf70e4ef9132c2af6764b",
+    "tar": "26430731ff87ce6cd3b7fa038784dbbffd7fcab072bdf70e4ef9132c2af6764b",
+    "actual": "26430731ff87ce6cd3b7fa038784dbbffd7fcab072bdf70e4ef9132c2af6764b",
+    "last_patch": "piai-anthropic-opus55-thinking.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": {
+    "pin": "f10502eab12993c68c1f886e5de5d3aa707604f504660cb861fc1b45faffecaf",
+    "assembled": "f10502eab12993c68c1f886e5de5d3aa707604f504660cb861fc1b45faffecaf",
+    "tar": "f10502eab12993c68c1f886e5de5d3aa707604f504660cb861fc1b45faffecaf",
+    "actual": "f10502eab12993c68c1f886e5de5d3aa707604f504660cb861fc1b45faffecaf",
+    "last_patch": "piai-google-openai-store.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/@earendil-works/pi-ai/dist/utils/overflow.js": {
+    "pin": "9607498e3da8815d4f52ae1193d4f1d70cb2708930233903f2b4db3c7088e0e4",
+    "assembled": "9607498e3da8815d4f52ae1193d4f1d70cb2708930233903f2b4db3c7088e0e4",
+    "tar": "9607498e3da8815d4f52ae1193d4f1d70cb2708930233903f2b4db3c7088e0e4",
+    "actual": "9607498e3da8815d4f52ae1193d4f1d70cb2708930233903f2b4db3c7088e0e4",
+    "last_patch": "piai-overflow-output-limit.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  },
+  "node_modules/rrule/dist/es5/rrule.js": {
+    "pin": "ba775df437da7265acc536d406fdf72311b3d157e5053d72d9a8c3a7d32bc324",
+    "assembled": "ba775df437da7265acc536d406fdf72311b3d157e5053d72d9a8c3a7d32bc324",
+    "tar": "ba775df437da7265acc536d406fdf72311b3d157e5053d72d9a8c3a7d32bc324",
+    "actual": "ba775df437da7265acc536d406fdf72311b3d157e5053d72d9a8c3a7d32bc324",
+    "last_patch": "rrule-mixed-byday.diff",
+    "drop_reason": null,
+    "status": "MATCH"
+  }
+}

@@ -1,0 +1,46 @@
+import runpy,shutil,stat,base64,re
+from pathlib import Path
+cfg=runpy.run_path(str(Path(__file__).with_name('lock.py')));globals().update({k:v for k,v in cfg.items() if not k.startswith('_')})
+idx=sys.argv[1];assert idx.isdigit();stage=R/('build-'+idx);stage.mkdir();q=E/('05-build-'+idx);q.mkdir();w=stage/'source';out=stage/'output';w.mkdir();cache=w/'runtime/.cache';pre=load(E/'03-source/candidate/summary.json');env=load(R/'tool-env.json');env.update(RUNTIME_OUT=str(out),HOME=str(stage/'home'),TMPDIR=str(stage/'tmp'),LC_ALL='C.UTF-8',TZ='Asia/Taipei');P(env['HOME']).mkdir();P(env['TMPDIR']).mkdir()
+expected=load(R/'refs/after.json')|load(R/'refs/extra.json')
+def copy(src,dst,digest):
+ assert not dst.exists() and dst.resolve().is_relative_to(stage.resolve()) and src.is_file() and not src.is_symlink();dst.parent.mkdir(exist_ok=True,parents=True);shutil.copy2(src,dst);assert sha(dst.read_bytes())==digest and not dst.samefile(src),src
+for n,h in expected.items():copy(R/'candidate'/n,w/n,h)
+assert len(expected)==8903 and pre['build']==sha((w/'runtime/build-runtime.sh').read_bytes())
+script=(w/'runtime/build-runtime.sh').read_text();assert 'PROOT_VERSION="5.1.107.105"' in script and '['+deb+']='+fixed in script
+assert load(w/'runtime/locks/ubuntu-noble-arm64.json')['want']==re.search(r'UBUNTU_EXTRA="\$\{UBUNTU_EXTRA:-([^}]+)',script).group(1).split()
+cachelist=load(old/'readback-postfix/15-build/preflight-final.json');assert len(cachelist)==195
+rows=[]
+for rec in cachelist:
+ n=rec['path'];src=E/'01-mirrors'/deb if n=='termux/'+deb else old/'verified-cache'/n
+ copy(src,cache/n,rec['expected']);rows.append(dict(path=n,sha256=rec['expected'],bytes=src.stat().st_size))
+assert sha((cache/'termux'/deb).read_bytes())==fixed
+put(q/'cache.json',rows);print('source and cache confirmed',len(expected),len(rows),sum(r['bytes'] for r in rows),now(),flush=True)
+npm=cache/'npm/_cacache';pool=old/'npm-cache/_cacache';assert not any(p.is_symlink() for p in pool.rglob('*'));shutil.copytree(pool,npm);nc={}
+for pkg in ['dsh-0.2.2-rc.1','pnpm-11.28.5']:
+ packages=load(w/('runtime/locks/'+pkg+'/package-lock.json'))['packages'];nc[pkg]={'verified':0,'not_cached':[]}
+ for k,m in packages.items():
+  if not k:continue
+  alg,b=m['integrity'].split('-',1);h=base64.b64decode(b).hex();p=npm/'content-v2'/alg/h[:2]/h[2:4]/h[4:]
+  if p.is_file():assert H.new(alg,p.read_bytes()).hexdigest()==h;nc[pkg]['verified']+=1
+  else:nc[pkg]['not_cached'].append(k)
+put(q/'npm-preflight.json',nc)
+def frozen():
+ files=list(pre['locks'])+['runtime/build-runtime.sh','runtime/patches/pins.json','runtime/patches/series','dsh-suite/package.json'];a={n:sha((w/n).read_bytes()) for n in files};assert all(v==expected[k] for k,v in a.items());return a
+before=frozen();put(q/'before.json',before)
+cmd=['runtime/build-runtime.sh','arm64-v8a'];tools={}
+for c in ['uname -sm','id','node -v','npm -v','python3 -V','file --version','curl --version','zstd --version','xz --version']:
+ tools[c]=sp.check_output(c.split(),env=env,cwd=w,stderr=sp.STDOUT).decode().strip().splitlines()[0]
+assert tools['node -v']=='v24.22.1' and tools['python3 -V']=='Python 3.12.15'
+assert not out.exists() and not (w/'runtime/.work').exists() and (w/'runtime/build-runtime.sh').stat().st_mode & 0o100
+for target in [out,out/'arm64-v8a',cache/'host-node/node-v24.22.1-linux-x64',w/'runtime/.work/arm64-v8a',w/'runtime/.work/arm64-v8a/debs',w/'runtime/.work/arm64-v8a/dsh-prefix',w/'runtime/.work/arm64-v8a/pnpm-prefix']:
+ assert not target.exists() and target.resolve()==target and target.is_relative_to(stage)
+put(q/'start.json',dict(start=now(),cmd=cmd,cwd=str(w),env=env,tools=tools,source_matches=8903,proot_sha256=fixed,output_existed=False,source_build_sha256=pre['build'],host_path='original host_npm non-x86_64 branch; not a qualified T2 host',patcher=script[script.index('  "${PY[@]}" patch-dsh'):script.index('  local bridge=',script.index('  "${PY[@]}" patch-dsh'))].strip()))
+print('BEGIN',cmd,now(),flush=True)
+with (q/'build.stdout').open('xb') as stdout,(q/'build.stderr').open('xb') as stderr:
+ res=sp.run(cmd,env=env,cwd=w,stdout=stdout,stderr=stderr)
+write(q/'build.code',f'{res.returncode}\n'.encode());print('END',res.returncode,now(),flush=True);after=frozen();put(q/'after.json',after);assert before==after
+for name in ['dsh-patches.json','dsh-patch-target.json','jni-elf.json','jnilibs.json']:
+ path=w/'runtime/.work/arm64-v8a'/name
+ if path.is_file():write(q/name,path.read_bytes())
+put(q/'exit.json',dict(ended=now(),exit=res.returncode,stdout_sha256=sha((q/'build.stdout').read_bytes()),stderr_sha256=sha((q/'build.stderr').read_bytes()),locks_intact=before==after,has_index=(out/'manifest.json').is_file(),has_archive=(out/'arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz').is_file()));sys.exit(res.returncode)

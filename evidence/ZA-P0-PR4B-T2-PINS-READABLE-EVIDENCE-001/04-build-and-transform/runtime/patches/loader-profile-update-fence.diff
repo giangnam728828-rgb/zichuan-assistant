@@ -1,0 +1,60 @@
+--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+@@ -545,12 +545,15 @@
+-	evaluate(expr) {
+-		return evaluate(this.ctx, expr);
+-	}
+-	async _patchContext(diff) {
+-		await this.context.waterfall("loader/patch-context", this, async () => {
+-			Object.setPrototypeOf(this.ctx, this.parent.ctx);
+-			if (this.fiber?.uid && (diff.includes("config") || this.options.group)) {
+-				const fiber = this.fiber.ctx.fiber;
+-				for (const name of Object.keys(fiber.inject)) fiber._checkImpl(name);
+-				await fiber.update(this.options.config, true);
+-			}
+-		});
++	evaluate(expr) {
++		return evaluate(this.ctx, expr);
++	}
++	async _patchContext(diff, assertCurrent) {
++		await this.context.waterfall("loader/patch-context", this, async () => {
++			Object.setPrototypeOf(this.ctx, this.parent.ctx);
++			if (this.fiber?.uid && (diff.includes("config") || this.options.group)) {
++				const fiber = this.fiber.ctx.fiber;
++				for (const name of Object.keys(fiber.inject)) fiber._checkImpl(name);
++				// Only the Profile owner supplies this fence. A waterfall listener
++				// can yield until unload, when a non-null uid is not enough.
++				assertCurrent?.();
++				await fiber.update(this.options.config, true);
++			}
++		});
+@@ -577,7 +580,7 @@
+-		await this.init();
+-	}
+-	/** Merge new options, restart as needed, and persist through the parent tree. */
+-	async update(options, create = false, force = false) {
+-		rejectedSuites.delete(this);
+-		const legacy = { ...this.options };
+-		if (create) this.options = options;
++		await this.init();
++	}
++	/** Merge new options, restart as needed, and persist through the parent tree. */
++	async update(options, create = false, force = false, assertCurrent) {
++		rejectedSuites.delete(this);
++		const legacy = { ...this.options };
++		if (create) this.options = options;
+@@ -598,7 +601,7 @@
+-			const pending = volatileOnly && this._commitVolatile() ? [] : changes;
+-			if (!pending.length && !force) return;
+-			this.context.emit("loader/partial-dispose", this, legacy, true);
+-			await this._patchContext(pending);
+-		} else await this.init();
+-	}
+-	/**
++			const pending = volatileOnly && this._commitVolatile() ? [] : changes;
++			if (!pending.length && !force) return;
++			this.context.emit("loader/partial-dispose", this, legacy, true);
++			await this._patchContext(pending, assertCurrent);
++		} else await this.init();
++	}
++	/**

@@ -1,0 +1,296 @@
+{
+  "task": "ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001",
+  "generated_at": "2026-12-29T21:15:06+08:00",
+  "delivery_status": "EVIDENCE_READABLE_DELIVERY_COMPLETED",
+  "acceptance": "NOT_GRANTED",
+  "not_claimed": "This is evidence-readability delivery only; not T2 Pins acceptance, not T2 baseline pass, not PR-4B acceptance.",
+  "environment": {
+    "os": "Linux",
+    "os_release": {
+      "NAME": "Ubuntu",
+      "ID": "ubuntu",
+      "PRETTY_NAME": "Ubuntu 24.04.5 LTS",
+      "VERSION_ID": "24.04",
+      "VERSION": "24.04.5 LTS (Noble Numbat)",
+      "VERSION_CODENAME": "noble",
+      "ID_LIKE": "debian",
+      "HOME_URL": "https://www.ubuntu.com/",
+      "SUPPORT_URL": "https://help.ubuntu.com/",
+      "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+      "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+      "UBUNTU_CODENAME": "noble",
+      "LOGO": "ubuntu-logo"
+    },
+    "uname_m": "aarch64",
+    "uid_euid": "uid=0(root) gid=0(root) groups=0(root)",
+    "uid": 0,
+    "euid": 0,
+    "python": "Python 3.12.15",
+    "node": "v24.22.1",
+    "working_directory": "/root/workspace/za-pins-readable-VcxFF7uy",
+    "zip_tool": {
+      "implementation": "DeepSeek Harness Python zlib zipfile.ZipFile",
+      "file": "/opt/python/lib/python3.12/zipfile/__init__.py",
+      "DEFAULT_VERSION": 20,
+      "ZIP64_VERSION": 45,
+      "MAX_EXTRACT_VERSION": 63,
+      "LZMA_VERSION": 63
+    },
+    "sha256_tool": "/usr/bin/sha256sum",
+    "download_method": "anonymous HTTPS GET via DSH urllib.request; HTTP 200; fixed commit raw URL",
+    "unzip_command": "command unavailable: /usr/bin/unzip",
+    "root_check": "running as uid=0(root) in Android-hosted Ubuntu PRoot, not native x86_64"
+  },
+  "original_archive": {
+    "branch": "evidence/za-p0-pr4b-postfix-recovery-001-t2-pins-raw",
+    "commit": "431f86b811e060bfb91e8fc8b103a0e5d53af64d",
+    "git_blob_sha1": "59a06e1d3978cec2ffebdbb11ce2f027bc0b11dc",
+    "path": "evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip",
+    "declared_bytes": 16254941,
+    "actual_bytes": 16254941,
+    "declared_sha256": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+    "actual_sha256": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53",
+    "sha256_match": true,
+    "http_status": 200,
+    "download_method": "anonymous HTTPS GET via DSH urllib.request"
+  },
+  "zip_crc": {
+    "tool": "DSH zipfile.ZipFile",
+    "check": "testzip() returned None",
+    "status": "OK",
+    "members_checked": 616
+  },
+  "internal_sha256": {
+    "file": "00-original-archive/SHA256SUMS.txt",
+    "entries": 615,
+    "matched": 615,
+    "manifest_sha256": "b15033d97a6fd4fec9dc3d77feeaaae4621bf0700156356c7dfb9c5317e08394"
+  },
+  "delivery_counts": {
+    "built_at": "2026-12-29T21:08:40+08:00",
+    "text_members": 527,
+    "binary_members": 89,
+    "member_count": 616,
+    "source_split_count": 5,
+    "source_split_parts": 25,
+    "npm_count": 88,
+    "npm_ok": 88,
+    "hunks": 555,
+    "patches": 159,
+    "transitions": 220,
+    "targets": 107,
+    "archive_matches": 100,
+    "pruned": 7,
+    "allpaths": 58794,
+    "js_expected": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+    "js_actual": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+    "delivery_root": "/root/workspace/za-pins-readable-VcxFF7uy/delivery/evidence/ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001"
+  },
+  "read_only_verifier": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "original ZIP SHA-256 and size",
+        "result": "PASS",
+        "detail": "16,254,941 bytes; SHA-256 matches declared"
+      },
+      {
+        "name": "original ZIP CRC32 (all members)",
+        "result": "PASS",
+        "detail": "zipfile.testzip() returned None; 616/616"
+      },
+      {
+        "name": "original internal SHA-256 manifest",
+        "result": "PASS",
+        "detail": "615/615 original internal entries match"
+      },
+      {
+        "name": "all source members exported with SHA-256 and CRC32",
+        "result": "PASS",
+        "detail": "616/616 rows; all export bytes equal original ZIP bytes"
+      },
+      {
+        "name": "text/binary classification and deterministic split reassembly",
+        "result": "PASS",
+        "detail": {
+          "text": 527,
+          "binary": 89,
+          "split_members": 5,
+          "parts": 25,
+          "limit_bytes": 1000000
+        }
+      },
+      {
+        "name": "107 target mapping, 100 archive bytes and 7 prune proof",
+        "result": "PASS",
+        "detail": {
+          "matched": 100,
+          "archive_absent": 7,
+          "retained_js_present": 6,
+          "retained_js_unavailable": [
+            "P041"
+          ]
+        }
+      },
+      {
+        "name": "88 npm tarballs SHA-256 and SHA-512 vs lock integrity",
+        "result": "PASS",
+        "detail": "88/88 OK; blocked=0"
+      },
+      {
+        "name": "original dsh-fs-local JS hash",
+        "result": "PASS",
+        "detail": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90"
+      },
+      {
+        "name": "159 patches / 220 transitions / 555 hunks / 100 runtime target hashes",
+        "result": "PASS",
+        "detail": {
+          "patches": 159,
+          "transitions": 220,
+          "hunks": 555,
+          "runtime_js_matches": 100
+        }
+      },
+      {
+        "name": "original warnings and strict pins record preserved",
+        "result": "PASS",
+        "detail": {
+          "ELf_warnings": 23,
+          "D1_warning_lines": 2,
+          "strict_old_exit": 1,
+          "strict_old_status": "NOT_SATISFIED"
+        }
+      },
+      {
+        "name": "no symbolic links in delivery",
+        "result": "PASS",
+        "detail": "0"
+      }
+    ],
+    "counts": {
+      "member_count": 616,
+      "text_members": 527,
+      "binary_members": 89,
+      "split_members": 5,
+      "split_parts": 25,
+      "targets": 107,
+      "archive_matches": 100,
+      "pruned": 7,
+      "retained_js_available": 6,
+      "retained_js_unavailable": 1,
+      "npm_packages": 88,
+      "patches": 159,
+      "transitions": 220,
+      "hunks": 555,
+      "runtime_js_matches": 100,
+      "paths_index_entries": 58794
+    },
+    "unavailable_retained_js": [
+      "P041"
+    ]
+  },
+  "command_results": [
+    {
+      "seq": 1,
+      "purpose": "download original ZIP from fixed GitHub raw URL (anonymous HTTPS GET)",
+      "command": "python3 -IB download.py",
+      "exit_code": 0,
+      "result": "HTTP 200; 16254941 bytes; SHA-256 match; Git blob match"
+    },
+    {
+      "seq": 2,
+      "purpose": "recompute external SHA-256 of downloaded original ZIP",
+      "command": "sha256sum original.zip",
+      "exit_code": 0,
+      "result": "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53"
+    },
+    {
+      "seq": 3,
+      "purpose": "verify ZIP CRC32 and extract all 616 members; verify internal SHA-256 manifest",
+      "command": "python3 -IB extract_archive.py",
+      "exit_code": 0,
+      "result": "CRC OK; 616/616 extracted; internal 615/615 matched; 79921264 uncompressed bytes"
+    },
+    {
+      "seq": 4,
+      "purpose": "generate read-through exports, split parts, indexes and derived evidence maps",
+      "command": "python3 -IB build_readable.py",
+      "exit_code": 0,
+      "result": "616 source members exported; 5 split members / 25 parts; 88 npm integrity OK; 159 patches; 220 transitions; 555 hunks; 100 runtime targets"
+    },
+    {
+      "seq": 5,
+      "purpose": "independent read-only verification of delivery tree against original ZIP",
+      "command": "python3 -IB verify_readable.py original.zip delivery/evidence/ZA-P0-PR4B-T2-PINS-READABLE-EVIDENCE-001",
+      "exit_code": 0,
+      "result": "PASS; 11 checks; failed=0"
+    },
+    {
+      "seq": 6,
+      "purpose": "run original read-only verify-raw.py with original external XZ (full stream check)",
+      "command": "python3 -IB extracted/verify-raw.py original.zip --rootfs /root/workspace/za-postfix-recovery-7RZssjeI/build-1/output/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz",
+      "exit_code": 0,
+      "result": "PASS; six summary lines; full XZ/TAR and headers selected payloads agree"
+    },
+    {
+      "seq": 7,
+      "purpose": "verify that the delivered script equals the executed verification script",
+      "command": "sha256sum verify_readable.py 05-verification/verify-readable.py",
+      "exit_code": 0,
+      "result": "same bytes; copied verbatim (echoed below after copy)"
+    }
+  ],
+  "local_development_failures": [
+    {
+      "sequence": "D01",
+      "purpose": "first build_readable attempt stopped on local script TypeError in environment string join",
+      "exit_code": 1,
+      "changed_delivery": false,
+      "resolution": "fixed local script, deleted only generated partial delivery, reran"
+    },
+    {
+      "sequence": "D02",
+      "purpose": "second build attempt stopped on wrong archive path mapping (missing opt/dsh prefix)",
+      "exit_code": 1,
+      "changed_delivery": false,
+      "resolution": "corrected mapping to archive_path and reran"
+    },
+    {
+      "sequence": "D03",
+      "purpose": "third build attempt stopped on target field name npm_tarball vs tarball",
+      "exit_code": 1,
+      "changed_delivery": false,
+      "resolution": "corrected local generator and reran"
+    },
+    {
+      "sequence": "D04",
+      "purpose": "fourth build attempt stopped on absent P041 retained JS not present in ZIP",
+      "exit_code": 1,
+      "changed_delivery": false,
+      "resolution": "corrected to report UNAVAILABLE (no generated replacement), reran"
+    },
+    {
+      "sequence": "D05",
+      "purpose": "first read-only verify attempt stopped on local path concatenation type bug",
+      "exit_code": 1,
+      "changed_delivery": false,
+      "resolution": "fixed path join and reran verify to exit 0"
+    }
+  ],
+  "failure_count_in_final_verifier": 0,
+  "failures": [],
+  "historical_claims_not_reexecuted": [
+    "Original ARM64 build exit 0: present only as original log and recorded outputs; no build was run now.",
+    "Historical HMR 58/58, regression T5 24/24, T6 617/617, repeat 118/118: existing records only, not rerun.",
+    "Historical ARM64 chroot Profile smoke: not Android device acceptance and not rerun.",
+    "Original strict pins first check exit 1 / NOT_SATISFIED is preserved; layered 107/100/7 conclusion is evidence mapping, not new acceptance.",
+    "P041 retained JS from the older absent-7 record has no bytes in the original ZIP; old hash is retained but actual byte verification is UNAVAILABLE."
+  ],
+  "not_independently_verifiable_here": [
+    "full rootfs-arm64-v8a.tar.xz payload is outside the original raw ZIP; full digest checked only with user-retained external XZ",
+    "explicit PRUNE_DEV_METADATA env assignment and per-file prune event log were not in original ZIP",
+    "unredacted D1 original stdout and unmasked original ABI manifest were not in original ZIP"
+  ],
+  "unavail_evidence": "05-verification/unavail-evidence.csv"
+}
