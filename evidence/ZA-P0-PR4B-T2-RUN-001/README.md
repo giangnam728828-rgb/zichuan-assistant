@@ -2,7 +2,7 @@
 
 - 专项分支：`evidence/za-p0-pr4b-t2-run-001`
 - 创建起点：`4cbe292e90aca3eb858d6bd1702a3968eb762786`
-- 原始 Head：`f567728ac489115953ed7f1102a3968eb762786`
+- 原始 Head：`f567728ac489115953ed7f110d2c3c39caaea68f`
 - 执行入口：`.github/workflows/za-p0-pr4b-t2-run-001.yml`
 - 当前状态：工作流已建立，尚未启动测试。
 
