@@ -1,0 +1,4 @@
+ZA-P0-PR4B-T2-RUN-001-WORKFLOW-FIX-001
+原 RUN-001（52567948380）因 push 事件校验缺陷未启动测试。本次为修复后唯一授权的受控重执行，不授权后续重跑。
+原始输入归档 T2-RUN-INPUTS.tar.gz 保持不变，未重新上传或打包。
+SHA-256: fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332
