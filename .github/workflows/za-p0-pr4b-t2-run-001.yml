@@ -186,7 +186,7 @@ jobs:
         id: packet
         run: |
           set -euo pipefail
-          PACKET_ARCHIVE="$GITHUB_WORKSPACE/evidence/za-p0-pr4b-t2-run-001/T2-RUN-INPUTS.tar.gz"
+          PACKET_ARCHIVE="$GITHUB_WORKSPACE/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
           test -f "$PACKET_ARCHIVE"
           echo "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332  $PACKET_ARCHIVE" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/t2-packet"
@@ -260,6 +260,7 @@ jobs:
                   root_path = pathlib.Path(root)
                   if root_path == target and ".git" in dirs:
                       dirs.remove(".git")
+                  assert all(not (root_path / name).is_symlink() for name in dirs), root_path
                   dirs.sort()
                   for name in sorted(files):
                       p = root_path / name
@@ -302,7 +303,7 @@ jobs:
           npm_dir = pathlib.Path(os.environ["NPM_DIR"])
           lock_bytes = subprocess.check_output([
               "git", "-C", str(repo), "show",
-              "f567728ac489115953ed7f1102a3968eb762786:runtime/locks/dsh-0.2.2-rc.1/package-lock.json"
+              "f567728ac489115953ed7f110d2c3c39caaea68f:runtime/locks/dsh-0.2.2-rc.1/package-lock.json"
           ])
           lock = json.loads(lock_bytes)
           entry = lock["packages"]["node_modules/@deepseek-ai/dsh-fs-local"]
