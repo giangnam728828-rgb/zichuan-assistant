@@ -1,0 +1,143 @@
+{
+  "run": 52574032342,
+  "attempt": 1,
+  "job": 162673325225,
+  "sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+  "artifact_id": 18167207753,
+  "artifact_size": 1687388,
+  "artifact_sha256": "a007a1012fd4f3d6209eeb25100f8db18548d62973d262a658b183c2072fb676",
+  "github_digest_matches": true,
+  "sha256sums_sha256": "9f7a74a2b90df4d8b1a33006207bb1b4e406acd3de51046d8e28b8d7e287f025",
+  "verified_members": 42,
+  "extra_members": 0,
+  "pair_exit": 1,
+  "comparison": "REVIEW_WRITTEN",
+  "acceptance": "NOT_GRANTED",
+  "sides": {
+    "head": {
+      "started": true,
+      "discovery": "PARSED",
+      "exit": 0,
+      "summary": {
+        "ran": 140,
+        "top_level": {
+          "ok": 140
+        },
+        "summary": "OK",
+        "exception_sections": 0
+      },
+      "raw_sha256": "d8cf03428578a4e78fb872b49f4fbba28d69ada0e1db572ed56616c4c1c22b36",
+      "raw_tail": [
+        "Ran 140 tests in 10.810s",
+        "",
+        "OK"
+      ],
+      "new_test_raw": [],
+      "internal_timeout": false,
+      "wrapper_exit": 0,
+      "discovery_code": 0,
+      "tests_json": {
+        "ran": 140,
+        "top_level": {
+          "ok": 140
+        },
+        "summary": "OK",
+        "exception_sections": 0
+      },
+      "subtest_events": 0,
+      "added_test": null,
+      "seconds": "10.810",
+      "unittest_counts": {
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source.sha256": {
+        "bytes": 1032421,
+        "lines": 8888,
+        "sha256": "e1e9a4a1baa880eac332d3c1929a2cd3530dcc127ecdaa05c314b44a031f5585"
+      },
+      "git.status": {
+        "bytes": 20,
+        "lines": 1,
+        "sha256": "ba051334ebc33f3162a4fd5be48615e03c8dac8ec7977e7c2752dbc1cf981841"
+      }
+    },
+    "candidate": {
+      "started": true,
+      "discovery": "PARSED",
+      "exit": 0,
+      "summary": {
+        "ran": 141,
+        "top_level": {
+          "ok": 141
+        },
+        "summary": "OK",
+        "exception_sections": 0
+      },
+      "raw_sha256": "86b764b8f612980bcc04a1f5a248bcad1470d197d720a94518841f03328bcd37",
+      "raw_tail": [
+        "Ran 141 tests in 9.251s",
+        "",
+        "OK"
+      ],
+      "new_test_raw": [
+        {
+          "line": 150,
+          "text": "test_app_plugin_entry_is_nonempty_regular_file_before_archive (test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive) ... ok"
+        }
+      ],
+      "internal_timeout": false,
+      "wrapper_exit": 0,
+      "discovery_code": 0,
+      "tests_json": {
+        "ran": 141,
+        "top_level": {
+          "ok": 141
+        },
+        "summary": "OK",
+        "exception_sections": 0
+      },
+      "subtest_events": 0,
+      "added_test": {
+        "line": 150,
+        "status": "ok",
+        "details": []
+      },
+      "seconds": "9.251",
+      "unittest_counts": {
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source.sha256": {
+        "bytes": 1033998,
+        "lines": 8903,
+        "sha256": "7d815443f1d4e5077f27ace279f14d85c0d1c249c079509fafd580c5b07c8758"
+      },
+      "git.status": {
+        "bytes": 773,
+        "lines": 20,
+        "sha256": "19965347e3b5fda829ed6c33b079a7d46c55bfe293f5a63c4bbc7968428c9186"
+      }
+    }
+  },
+  "review": {
+    "manual_review": [
+      "test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive"
+    ],
+    "blockers": [],
+    "acceptance": "NOT_GRANTED",
+    "root_causes": "UNRESOLVED until traceback review. Same test name alone is insufficient.",
+    "added_test": {
+      "line": 150,
+      "status": "ok",
+      "details": []
+    },
+    "classification": {
+      "unchanged": 140,
+      "candidate only": 1
+    },
+    "signatures": {}
+  }
+}

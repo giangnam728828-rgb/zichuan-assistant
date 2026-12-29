@@ -1,0 +1,4 @@
+{
+  "exit": 0,
+  "command": "set +e\npython3 -B -m unittest discover -s runtime/tests -p 'test_*.py' -v >\"${OUT:?}/discovery.stdout\" 2>\"${OUT:?}/discovery.stderr\"\nrc=$?\nprintf '%s\\n' \"$rc\" >\"${OUT:?}/discovery.code\"\nexit \"$rc\""
+}

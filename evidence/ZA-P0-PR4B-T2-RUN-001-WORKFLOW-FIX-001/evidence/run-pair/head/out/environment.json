@@ -1,0 +1,16 @@
+{
+  "uname -m": "x86_64",
+  "uname -s": "Linux",
+  "id": "uid=1001(runner) gid=1001(runner) groups=1001(runner),4(adm),100(users),116(docker),999(systemd-journal)",
+  "python3 -V": "Python 3.12.15",
+  "node -v": "v24.22.1",
+  "npm -v": "11.19.1",
+  "xz --version": "xz (XZ Utils) 5.4.5\nliblzma 5.4.5",
+  "file --version": "file-5.45\nmagic file from /etc/magic:/usr/share/misc/magic",
+  "zstd --version": "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***",
+  "curl --version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\nRelease-Date: 2023-12-06, security patched: 8.5.0-2ubuntu10.16\nProtocols: dict file ftp ftps gopher gophers http https imap imaps ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp\nFeatures: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd",
+  "timestamp": "2026-12-29T17:24:24.086126+00:00",
+  "js_sha256": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+  "host_attestation": "operator --confirmed-native; not independently proven by uname",
+  "outer_seconds": 3600
+}

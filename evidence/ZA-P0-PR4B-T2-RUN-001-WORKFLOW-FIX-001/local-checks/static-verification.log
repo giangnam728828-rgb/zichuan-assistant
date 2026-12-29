@@ -1,0 +1,23 @@
+Actions, static gates, bash -n: 8 compile: 6
+All packet entries and exact digests verified without unpacking into the repository
+rejected retry Rejected push: event/attempt
+rejected forced Rejected push: ref/force
+rejected checkout Rejected push: trigger SHA
+rejected parent Rejected push: before SHA
+rejected merge Rejected push: expected one parent 2222222222222222222222222222222222222222
+rejected later Rejected push: expected one parent c3a0a07e74102c8cd97588577c1e931f066ed5b2
+rejected badfix Rejected push: fix scope
+rejected exists Rejected push: marker already present
+rejected A Rejected push: not exactly one marker addition
+rejected M Rejected push: not exactly one marker addition
+rejected D Rejected push: not exactly one marker addition
+rejected badpacket Rejected push: archive bytes
+rejected branch Rejected push: ref/force
+fixture checkout checkout NOT_RUN NOT_RUN SHA256SUMS checked
+fixture trigger trigger NOT_RUN NOT_RUN SHA256SUMS checked
+fixture host host NOT_RUN NOT_RUN SHA256SUMS checked
+fixture pair-prep pair NOT_RUN NOT_RUN SHA256SUMS checked
+fixture one-side head_discovery PARSED NOT_RUN SHA256SUMS checked
+fixture early-timeout head_discovery INCOMPLETE NOT_RUN SHA256SUMS checked
+fixture review comparison PARSED PARSED SHA256SUMS checked
+Static and isolated fixture checks only; no product tests; no marker

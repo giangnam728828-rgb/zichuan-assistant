@@ -1,0 +1,14 @@
+{
+  "added_test": {
+    "line": 150,
+    "status": "ok",
+    "details": []
+  },
+  "signature_review": {},
+  "blockers": [],
+  "manual_review": [
+    "test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive"
+  ],
+  "root_causes": "UNRESOLVED until traceback review. Same test name alone is insufficient.",
+  "acceptance": "NOT_GRANTED"
+}

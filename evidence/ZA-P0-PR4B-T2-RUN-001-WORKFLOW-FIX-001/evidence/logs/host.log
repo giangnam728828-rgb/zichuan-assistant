@@ -1,0 +1,45 @@
+HOST_SOURCE=github-hosted
+GITHUB_WORKFLOW=ZA-P0-PR4B T2 RUN-001 — isolated native x86_64 Python pair
+GITHUB_RUN_ID=52574032342
+GITHUB_RUN_ATTEMPT=1
+GITHUB_SHA=20e1412bf6412cc9c45da85f4cf8d492bf21dae0
+GITHUB_REF=refs/heads/evidence/za-p0-pr4b-t2-run-001
+RUNNER_OS=Linux
+RUNNER_ARCH=X64
+RUNNER_NAME=GitHub Actions 1000003478
+ImageOS=ubuntu24
+ImageVersion=20261129.29.1
+Linux HOST_REDACTED 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+x86_64
+Linux
+uid=1001(runner) gid=1001(runner) groups=1001(runner),4(adm),100(users),116(docker),999(systemd-journal)
+1001
+1001
+Python 3.12.15
+/opt/hostedtoolcache/Python/3.12.15/x64/bin/python3
+v24.22.1
+11.19.1
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+timeout (GNU coreutils) 9.4
+git version 2.56.1
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+xz (XZ Utils) 5.4.5
+*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***
+file-5.45
+GNU patch 2.7.6
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+Filesystem           Type 1024-blocks     Used Available Capacity Mounted on
+/dev/mapper/cow-root ext4   151263856 63310432  87937040      42% /
+/dev/mapper/cow-root ext4   151263856 63310432  87937040      42% /

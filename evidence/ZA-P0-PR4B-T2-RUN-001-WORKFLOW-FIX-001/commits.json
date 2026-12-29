@@ -1,0 +1,117 @@
+{
+  "repo": "giangnam728828-rgb/zichuan-assistant",
+  "branch": "evidence/za-p0-pr4b-t2-run-001",
+  "base": "c3a0a07e74102c8cd97588577c1e931f066ed5b2",
+  "source": "independent anonymous remote fetch + raw.githubusercontent.com at each immutable commit",
+  "ref_counts": [
+    27,
+    27,
+    27
+  ],
+  "changed_refs": [
+    [
+      "refs/heads/evidence/za-p0-pr4b-t2-run-001"
+    ],
+    [
+      "refs/heads/evidence/za-p0-pr4b-t2-run-001"
+    ]
+  ],
+  "commits": [
+    {
+      "sha": "960a747bb050307e82f503dbc30b64a4bfc81f9a",
+      "only_parent": "c3a0a07e74102c8cd97588577c1e931f066ed5b2",
+      "changes": [
+        [
+          "M",
+          ".github/workflows/za-p0-pr4b-t2-run-001.yml"
+        ],
+        [
+          "M",
+          "evidence/ZA-P0-PR4B-T2-RUN-001/README.md"
+        ]
+      ],
+      "url": "https://github.com/giangnam728828-rgb/zichuan-assistant/commit/960a747bb050307e82f503dbc30b64a4bfc81f9a",
+      "marker_present_in_parent": false
+    },
+    {
+      "sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+      "only_parent": "960a747bb050307e82f503dbc30b64a4bfc81f9a",
+      "changes": [
+        [
+          "A",
+          "evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001-RETRY-001.txt"
+        ]
+      ],
+      "url": "https://github.com/giangnam728828-rgb/zichuan-assistant/commit/20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+      "marker_present_in_parent": false
+    }
+  ],
+  "readback": [
+    {
+      "sha": "c3a0a07e74102c8cd97588577c1e931f066ed5b2",
+      "path": "evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz",
+      "http": 200,
+      "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/c3a0a07e74102c8cd97588577c1e931f066ed5b2/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz",
+      "bytes": 42409,
+      "blob": "20ffe881b3aa30dc41aec2fc47d55350a250f29e",
+      "sha256": "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332",
+      "matches_local_bytes": true
+    },
+    {
+      "sha": "960a747bb050307e82f503dbc30b64a4bfc81f9a",
+      "path": "evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz",
+      "http": 200,
+      "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/960a747bb050307e82f503dbc30b64a4bfc81f9a/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz",
+      "bytes": 42409,
+      "blob": "20ffe881b3aa30dc41aec2fc47d55350a250f29e",
+      "sha256": "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332",
+      "matches_local_bytes": true
+    },
+    {
+      "sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+      "path": "evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz",
+      "http": 200,
+      "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/20e1412bf6412cc9c45da85f4cf8d492bf21dae0/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz",
+      "bytes": 42409,
+      "blob": "20ffe881b3aa30dc41aec2fc47d55350a250f29e",
+      "sha256": "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332",
+      "matches_local_bytes": true
+    },
+    {
+      "sha": "960a747bb050307e82f503dbc30b64a4bfc81f9a",
+      "path": ".github/workflows/za-p0-pr4b-t2-run-001.yml",
+      "http": 200,
+      "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/960a747bb050307e82f503dbc30b64a4bfc81f9a/.github/workflows/za-p0-pr4b-t2-run-001.yml",
+      "bytes": 28672,
+      "blob": "da57ef9328ef0c03cf4d54b67022865db6ec3185",
+      "sha256": "2688a62e9cc7b232aa7a895cc337d2fb8adaf1f7dc5cfdf91b4f956d8de2e884",
+      "matches_local_bytes": true
+    },
+    {
+      "sha": "960a747bb050307e82f503dbc30b64a4bfc81f9a",
+      "path": "evidence/ZA-P0-PR4B-T2-RUN-001/README.md",
+      "http": 200,
+      "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/960a747bb050307e82f503dbc30b64a4bfc81f9a/evidence/ZA-P0-PR4B-T2-RUN-001/README.md",
+      "bytes": 3485,
+      "blob": "c6ffde7af73869bc45ed25dc767d8b2a1de42d81",
+      "sha256": "d556f0c32836be27a03e741e4edd3c5811b6fea01acbef0cd5cbf749aee654a2",
+      "matches_local_bytes": true
+    },
+    {
+      "sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+      "path": "evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001-RETRY-001.txt",
+      "http": 200,
+      "url": "https://raw.githubusercontent.com/giangnam728828-rgb/zichuan-assistant/20e1412bf6412cc9c45da85f4cf8d492bf21dae0/evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001-RETRY-001.txt",
+      "bytes": 345,
+      "blob": "a9c68949caf5103695b1dbde41c672a504ecdbb5",
+      "sha256": "7f9a377d8a3440617281bd8d5e71b005d4309f07f2931ef93a0cd69e83b509ae",
+      "matches_local_bytes": true
+    }
+  ],
+  "c1_runs": 0,
+  "c2_workflow_push_runs": [
+    52574032342
+  ],
+  "ref_observed": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+  "at": "2026-12-30T01:25:20.059502+08:00"
+}

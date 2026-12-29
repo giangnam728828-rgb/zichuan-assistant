@@ -1,0 +1,24 @@
+{
+  "head": {
+    "ran": 140,
+    "top_level": {
+      "ok": 140
+    },
+    "summary": "OK",
+    "exception_sections": 0
+  },
+  "candidate": {
+    "ran": 141,
+    "top_level": {
+      "ok": 141
+    },
+    "summary": "OK",
+    "exception_sections": 0
+  },
+  "classification": {
+    "unchanged": 140,
+    "candidate only": 1
+  },
+  "head_subtests": [],
+  "candidate_subtests": []
+}

@@ -1,0 +1,12 @@
+{
+  "package": "@deepseek-ai/dsh-fs-local",
+  "version": "0.2.2-rc.1",
+  "resolved": "https://registry.npmmirror.com/@deepseek-ai/dsh-fs-local/-/dsh-fs-local-0.2.2-rc.1.tgz",
+  "integrity": "sha512-tibC9z4YJx7C6DhiWmTc9AYeF+GSh22XVaaDdumwTgBgvFuiNITNGn3E0DTL3skugB3MKnvAvrjybdveNQ7MmQ==",
+  "tarball_bytes": 30916,
+  "tarball_sha256": "74c814046c66e8f5c19ed04613c9bf01191ee52a05fa24fd9fb6b45e0ed16e61",
+  "member": "package/lib/index.js",
+  "member_bytes": 48449,
+  "member_sha256": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90",
+  "source_lock_sha256": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+}

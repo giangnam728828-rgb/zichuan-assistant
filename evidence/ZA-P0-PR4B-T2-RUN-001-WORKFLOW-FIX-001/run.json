@@ -1,0 +1,19 @@
+{
+  "id": 52574032342,
+  "run_number": 2,
+  "run_attempt": 1,
+  "workflow_id": 473251982,
+  "path": ".github/workflows/za-p0-pr4b-t2-run-001.yml",
+  "status": "completed",
+  "conclusion": "failure",
+  "head_sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+  "head_branch": "evidence/za-p0-pr4b-t2-run-001",
+  "event": "push",
+  "created_at": "2026-12-29T17:23:05Z",
+  "run_started_at": "2026-12-29T17:23:05Z",
+  "updated_at": "2026-12-29T17:25:15Z",
+  "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342",
+  "jobs_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342/jobs",
+  "artifacts_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342/artifacts",
+  "logs_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342/logs"
+}

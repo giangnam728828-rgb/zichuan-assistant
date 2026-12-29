@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 18167207753,
+      "node_id": "MDg6QXJ0aWZhY3QxODE2NzIwNzc1Mw==",
+      "name": "ZA-P0-PR4B-T2-RUN-001-52574032342-1",
+      "size_in_bytes": 1687388,
+      "url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18167207753",
+      "archive_download_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18167207753/zip",
+      "expired": false,
+      "digest": "sha256:a007a1012fd4f3d6209eeb25100f8db18548d62973d262a658b183c2072fb676",
+      "created_at": "2026-12-29T17:25:12Z",
+      "updated_at": "2026-12-29T17:25:12Z",
+      "expires_at": "2027-01-12T17:25:11Z",
+      "workflow_run": {
+        "id": 52574032342,
+        "repository_id": 1464701806,
+        "head_repository_id": 1464701806,
+        "head_branch": "evidence/za-p0-pr4b-t2-run-001",
+        "head_sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0"
+      }
+    }
+  ]
+}

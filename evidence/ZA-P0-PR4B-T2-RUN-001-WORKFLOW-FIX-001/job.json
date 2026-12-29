@@ -1,0 +1,164 @@
+{
+  "id": 162673325225,
+  "run_id": 52574032342,
+  "workflow_name": "ZA-P0-PR4B T2 RUN-001 — isolated native x86_64 Python pair",
+  "head_branch": "evidence/za-p0-pr4b-t2-run-001",
+  "run_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342",
+  "run_attempt": 1,
+  "node_id": "CR_kwDOV02Tbs8AAAAl4BX0qQ",
+  "head_sha": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+  "url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/jobs/162673325225",
+  "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342/job/162673325225",
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-12-29T17:23:06Z",
+  "started_at": "2026-12-29T17:23:08Z",
+  "completed_at": "2026-12-29T17:25:14Z",
+  "name": "Fixed Head/Candidate Python dual baseline",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-29T17:23:09Z",
+      "completed_at": "2026-12-29T17:23:11Z"
+    },
+    {
+      "name": "Checkout exact push with full Git history",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-29T17:23:11Z",
+      "completed_at": "2026-12-29T17:23:49Z"
+    },
+    {
+      "name": "Authorize only the first marker push immediately after the fix",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-29T17:23:49Z",
+      "completed_at": "2026-12-29T17:23:50Z"
+    },
+    {
+      "name": "Set up exact Python",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-29T17:23:50Z",
+      "completed_at": "2026-12-29T17:23:56Z"
+    },
+    {
+      "name": "Set up exact Node",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-12-29T17:23:56Z",
+      "completed_at": "2026-12-29T17:24:04Z"
+    },
+    {
+      "name": "Require preinstalled host utilities as the non-root runner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-12-29T17:24:04Z",
+      "completed_at": "2026-12-29T17:24:04Z"
+    },
+    {
+      "name": "Verify GitHub-hosted VM provenance and hard environment gates",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-12-29T17:24:04Z",
+      "completed_at": "2026-12-29T17:24:04Z"
+    },
+    {
+      "name": "Verify and unpack exact immutable RUN-001 helper inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-12-29T17:24:04Z",
+      "completed_at": "2026-12-29T17:24:04Z"
+    },
+    {
+      "name": "Verify fixed Head object and generate exact historical source manifests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-29T17:24:04Z",
+      "completed_at": "2026-12-29T17:24:23Z"
+    },
+    {
+      "name": "Fetch lock-pinned original npm tarball and extract original JS",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-29T17:24:23Z",
+      "completed_at": "2026-12-29T17:24:23Z"
+    },
+    {
+      "name": "Run original unmodified Python Head/Candidate pair",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 11,
+      "started_at": "2026-12-29T17:24:23Z",
+      "completed_at": "2026-12-29T17:25:11Z"
+    },
+    {
+      "name": "Record actual progress and collect raw evidence even before preflight",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12,
+      "started_at": "2026-12-29T17:25:11Z",
+      "completed_at": "2026-12-29T17:25:11Z"
+    },
+    {
+      "name": "Upload independently verifiable evidence, including partial and NOT_RUN states",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13,
+      "started_at": "2026-12-29T17:25:11Z",
+      "completed_at": "2026-12-29T17:25:12Z"
+    },
+    {
+      "name": "Post Set up exact Node",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 24,
+      "started_at": "2026-12-29T17:25:12Z",
+      "completed_at": "2026-12-29T17:25:12Z"
+    },
+    {
+      "name": "Post Set up exact Python",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 25,
+      "started_at": "2026-12-29T17:25:12Z",
+      "completed_at": "2026-12-29T17:25:12Z"
+    },
+    {
+      "name": "Post Checkout exact push with full Git history",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26,
+      "started_at": "2026-12-29T17:25:12Z",
+      "completed_at": "2026-12-29T17:25:12Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27,
+      "started_at": "2026-12-29T17:25:13Z",
+      "completed_at": "2026-12-29T17:25:13Z"
+    }
+  ],
+  "check_run_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/check-runs/162673325225",
+  "labels": [
+    "ubuntu-24.04"
+  ],
+  "runner_id": 1000003478,
+  "runner_name": "GitHub Actions 1000003478",
+  "runner_group_id": 0,
+  "runner_group_name": "GitHub Actions"
+}

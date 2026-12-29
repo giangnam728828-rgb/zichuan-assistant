@@ -1,0 +1,4 @@
+{'ran': 140, 'top_level': {'ok': 140}, 'summary': 'OK', 'exception_sections': 0} {'ran': 141, 'top_level': {'ok': 141}, 'summary': 'OK', 'exception_sections': 0} {'unchanged': 140, 'candidate only': 1}
+['test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive']
+Review comparison/review.json. No acceptance.
+RUN-001 produced a non-zero status. Preserve and review all raw outputs; this is not an automatic acceptance.

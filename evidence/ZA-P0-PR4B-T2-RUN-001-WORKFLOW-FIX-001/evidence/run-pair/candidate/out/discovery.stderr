@@ -1,0 +1,185 @@
+test_inventory_and_tar_use_the_same_snapshot_if_source_changes (test_direct_inventory.DirectInventory.test_inventory_and_tar_use_the_same_snapshot_if_source_changes) ... ok
+test_only_regular_bundled_addons_grant_native_loading (test_direct_inventory.DirectInventory.test_only_regular_bundled_addons_grant_native_loading) ... ok
+test_later_guest_override_remains_authoritative (test_font_environment.FontEnvironment.test_later_guest_override_remains_authoritative) ... ok
+test_launcher_discovers_android_fonts_after_existing_system_roots (test_font_environment.FontEnvironment.test_launcher_discovers_android_fonts_after_existing_system_roots) ... ok
+test_login_shell_has_same_default (test_font_environment.FontEnvironment.test_login_shell_has_same_default) ... ok
+test_login_shell_preserves_custom_and_explicit_empty (test_font_environment.FontEnvironment.test_login_shell_preserves_custom_and_explicit_empty) ... ok
+test_cached_object_is_reverified_without_network (test_input_store.InputStoreTest.test_cached_object_is_reverified_without_network) ... ok
+test_cli_has_machine_readable_nonzero_error (test_input_store.InputStoreTest.test_cli_has_machine_readable_nonzero_error) ... ok
+test_collect_exports_sha256_files_and_import_restores_original_sri_keys (test_input_store.InputStoreTest.test_collect_exports_sha256_files_and_import_restores_original_sri_keys) ... ok
+test_collect_original_bytes_under_extensionless_digest_name (test_input_store.InputStoreTest.test_collect_original_bytes_under_extensionless_digest_name) ... ok
+test_current_inventory_covers_two_abis_host_and_all_npm_locks (test_input_store.InputStoreTest.test_current_inventory_covers_two_abis_host_and_all_npm_locks) ... ok
+test_current_pnpm_pin_and_lock_must_agree (test_input_store.InputStoreTest.test_current_pnpm_pin_and_lock_must_agree) ... ok
+test_default_and_all_lock_selections_require_current_locks (test_input_store.InputStoreTest.test_default_and_all_lock_selections_require_current_locks) ... ok
+test_exact_size_and_unknown_limit_allow_complete_verified_objects (test_input_store.InputStoreTest.test_exact_size_and_unknown_limit_allow_complete_verified_objects) ... ok
+test_export_retains_verified_subset_and_reports_unavailable_input (test_input_store.InputStoreTest.test_export_retains_verified_subset_and_reports_unavailable_input) ... ok
+test_http_early_eof_uses_mirror_but_complete_wrong_bytes_stop (test_input_store.InputStoreTest.test_http_early_eof_uses_mirror_but_complete_wrong_bytes_stop) ... ok
+test_http_protocol_open_error_uses_mirror_or_returns_json_error (test_input_store.InputStoreTest.test_http_protocol_open_error_uses_mirror_or_returns_json_error) ... ok
+test_import_identifies_bytes_not_names_and_verify_reports_all_errors (test_input_store.InputStoreTest.test_import_identifies_bytes_not_names_and_verify_reports_all_errors) ... ok
+test_inventory_reads_changed_pin_and_selected_lock (test_input_store.InputStoreTest.test_inventory_reads_changed_pin_and_selected_lock) ... ok
+test_inventory_rejects_uncovered_and_unparsed_pin_entries (test_input_store.InputStoreTest.test_inventory_rejects_uncovered_and_unparsed_pin_entries) ... ok
+test_mirror_is_explicit_https_or_local_file_base (test_input_store.InputStoreTest.test_mirror_is_explicit_https_or_local_file_base) ... ok
+test_npm_missing_integrity_fails_instead_of_silently_omitting (test_input_store.InputStoreTest.test_npm_missing_integrity_fails_instead_of_silently_omitting) ... ok
+test_partial_read_can_fall_back_and_leaves_no_partial_file (test_input_store.InputStoreTest.test_partial_read_can_fall_back_and_leaves_no_partial_file) ... ok
+test_real_npm_warms_extensionless_cas_then_installs_offline (test_input_store.InputStoreTest.test_real_npm_warms_extensionless_cas_then_installs_offline) ... ok
+test_size_and_atomic_replace_failures_do_not_publish (test_input_store.InputStoreTest.test_size_and_atomic_replace_failures_do_not_publish) ... ok
+test_stream_limit_stops_after_one_extra_byte_and_keeps_existing_object (test_input_store.InputStoreTest.test_stream_limit_stops_after_one_extra_byte_and_keeps_existing_object) ... ok
+test_transport_failure_uses_explicit_flat_mirror (test_input_store.InputStoreTest.test_transport_failure_uses_explicit_flat_mirror) ... ok
+test_unavailable_reports_missing_without_publishing (test_input_store.InputStoreTest.test_unavailable_reports_missing_without_publishing) ... ok
+test_warm_batches_and_npm_failure_remove_only_temporary_aliases (test_input_store.InputStoreTest.test_warm_batches_and_npm_failure_remove_only_temporary_aliases) ... ok
+test_warm_checksum_failure_does_not_start_npm (test_input_store.InputStoreTest.test_warm_checksum_failure_does_not_start_npm) ... ok
+test_warm_requires_empty_explicit_npm_configs (test_input_store.InputStoreTest.test_warm_requires_empty_explicit_npm_configs) ... ok
+test_wrong_checksum_stops_without_mirror_or_later_object (test_input_store.InputStoreTest.test_wrong_checksum_stops_without_mirror_or_later_object) ... ok
+test_android_checks_excluded_original_in_ohos_application_order (test_patch_dsh.PatchDsh.test_android_checks_excluded_original_in_ohos_application_order) ... ok
+test_android_input_fingerprint_excludes_unselected_patch_bytes (test_patch_dsh.PatchDsh.test_android_input_fingerprint_excludes_unselected_patch_bytes) ... ok
+test_android_refuses_excluded_changes_before_any_selected_write (test_patch_dsh.PatchDsh.test_android_refuses_excluded_changes_before_any_selected_write) ... ok
+test_android_refuses_ohos_final_state_on_shared_file (test_patch_dsh.PatchDsh.test_android_refuses_ohos_final_state_on_shared_file) ... ok
+test_broken_hash_chain_fails_before_writing_any_file (test_patch_dsh.PatchDsh.test_broken_hash_chain_fails_before_writing_any_file) ... ok
+test_deletion_generator_replays_only_the_explicit_prefix (test_patch_dsh.PatchDsh.test_deletion_generator_replays_only_the_explicit_prefix) ... ok
+test_drifted_original_fails (test_patch_dsh.PatchDsh.test_drifted_original_fails) ... ok
+test_every_known_intermediate_of_three_stage_chain_is_accepted (test_patch_dsh.PatchDsh.test_every_known_intermediate_of_three_stage_chain_is_accepted) ... ok
+test_explicit_android_uses_only_declared_common_set (test_patch_dsh.PatchDsh.test_explicit_android_uses_only_declared_common_set) ... ok
+test_interrupted_record_preserves_pins_for_a_fresh_prefix_retry (test_patch_dsh.PatchDsh.test_interrupted_record_preserves_pins_for_a_fresh_prefix_retry) ... /home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:493: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_1/patches/pins.json' mode='r' encoding='UTF-8'>
+  pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:496: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_1/patches/guard.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:496: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_1/patches/zz-later.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:558: ResourceWarning: unclosed file <_io.BufferedReader name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_1/prefix/node_modules/@x/web/lib/index.js'>
+  raw = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_invalid_or_valueless_target_rejects_before_any_write (test_patch_dsh.PatchDsh.test_invalid_or_valueless_target_rejects_before_any_write) ... ok
+test_invalid_series_fails_before_recording_or_writing (test_patch_dsh.PatchDsh.test_invalid_series_fails_before_recording_or_writing) ... ok
+test_legacy_schema_cannot_silently_classify_new_patches_as_android (test_patch_dsh.PatchDsh.test_legacy_schema_cannot_silently_classify_new_patches_as_android) ... ok
+test_missing_later_pin_is_rejected_before_first_patch_changes_bytes (test_patch_dsh.PatchDsh.test_missing_later_pin_is_rejected_before_first_patch_changes_bytes) ... ok
+test_missing_or_duplicated_target_entries_are_rejected (test_patch_dsh.PatchDsh.test_missing_or_duplicated_target_entries_are_rejected) ... ok
+test_missing_series_has_no_filename_order_fallback (test_patch_dsh.PatchDsh.test_missing_series_has_no_filename_order_fallback) ... ok
+test_missing_target_rejects_pinned_apply_before_any_write (test_patch_dsh.PatchDsh.test_missing_target_rejects_pinned_apply_before_any_write) ... ok
+test_missing_target_rejects_record_before_creating_outputs (test_patch_dsh.PatchDsh.test_missing_target_rejects_record_before_creating_outputs) ... ok
+test_ohos_declared_overlay_follows_android_even_if_name_sorts_first (test_patch_dsh.PatchDsh.test_ohos_declared_overlay_follows_android_even_if_name_sorts_first) ... ok
+test_ordered_hash_chain_is_idempotent_at_final_and_intermediate (test_patch_dsh.PatchDsh.test_ordered_hash_chain_is_idempotent_at_final_and_intermediate) ... ok
+test_parse_hunks (test_patch_dsh.PatchDsh.test_parse_hunks) ... ok
+test_record_refuses_ambiguous_or_missing_context (test_patch_dsh.PatchDsh.test_record_refuses_ambiguous_or_missing_context) ... ok
+test_record_then_apply_pinned (test_patch_dsh.PatchDsh.test_record_then_apply_pinned) ... ok
+test_series_controls_order_even_when_filenames_disagree (test_patch_dsh.PatchDsh.test_series_controls_order_even_when_filenames_disagree) ... ok
+test_shipped_android_chain_is_the_ohos_prefix (test_patch_dsh.PatchDsh.test_shipped_android_chain_is_the_ohos_prefix) ... ok
+test_shipped_exclusive_create_patch_applies_and_rejects_drift (test_patch_dsh.PatchDsh.test_shipped_exclusive_create_patch_applies_and_rejects_drift) ... ok
+test_shipped_patch_parses_against_pins (test_patch_dsh.PatchDsh.test_shipped_patch_parses_against_pins) ... ok
+test_targets_follow_series_order_if_declaration_is_reversed (test_patch_dsh.PatchDsh.test_targets_follow_series_order_if_declaration_is_reversed) ... ok
+test_three_stage_chain_resumes_after_interrupted_third_replace (test_patch_dsh.PatchDsh.test_three_stage_chain_resumes_after_interrupted_third_replace) ... /home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:493: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_2/patches/pins.json' mode='r' encoding='UTF-8'>
+  pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:496: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_2/patches/guard.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:496: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_2/patches/zz-later.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:496: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_2/patches/zzz-final.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:523: ResourceWarning: unclosed file <_io.BufferedReader name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_2/prefix/node_modules/@x/web/lib/index.js'>
+  actual = hashlib.sha256(open(os.path.join(args.prefix, rel), "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/tests/../lib/rtbuild.py:558: ResourceWarning: unclosed file <_io.BufferedReader name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_2/prefix/node_modules/@x/web/lib/index.js'>
+  raw = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_diff_is_rejected_even_when_recording (test_patch_dsh.PatchDsh.test_unknown_diff_is_rejected_even_when_recording) ... ok
+test_unknown_hash_is_not_accepted_by_chain_idempotency (test_patch_dsh.PatchDsh.test_unknown_hash_is_not_accepted_by_chain_idempotency) ... ok
+test_unlisted_patch_fails_before_writing (test_patch_dsh.PatchDsh.test_unlisted_patch_fails_before_writing) ... ok
+test_unpinned_version_fails (test_patch_dsh.PatchDsh.test_unpinned_version_fails) ... ok
+test_failed_write_preserves_patch_and_retry_replaces_it (test_provider_discovery_publish.ProviderDiscoveryPublish.test_failed_write_preserves_patch_and_retry_replaces_it) ... ok
+test_build_arguments_keep_default_and_quote_paths (test_runtime_consumers.RuntimeConsumers.test_build_arguments_keep_default_and_quote_paths) ... ok
+test_host_and_direct_unpack_all_archives_from_another_directory (test_runtime_consumers.RuntimeConsumers.test_host_and_direct_unpack_all_archives_from_another_directory) ... ok
+test_host_selects_legacy_or_base_then_engine (test_runtime_consumers.RuntimeConsumers.test_host_selects_legacy_or_base_then_engine) ... ok
+test_index_preserves_legacy_then_layered_format (test_runtime_consumers.RuntimeConsumers.test_index_preserves_legacy_then_layered_format) ... ok
+test_interrupted_manifest_does_not_block_the_other_abi_index (test_runtime_consumers.RuntimeConsumers.test_interrupted_manifest_does_not_block_the_other_abi_index) ... /home/runner/work/_temp/t2-run-001/candidate/tree/runtime/lib/rtbuild.py:1943: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_3/consumers/x86_64/build-report.json' mode='r' encoding='UTF-8'>
+  report = json.load(open(args.report))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/lib/rtbuild.py:1944: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_3/jni.json' mode='r' encoding='UTF-8'>
+  jni = json.load(open(args.jnilibs))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/_temp/t2-run-001/candidate/tree/runtime/lib/rtbuild.py:1943: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/runner/work/_temp/t2-run-001/candidate/tmp/TEMP_3/consumers/arm64-v8a/build-report.json' mode='r' encoding='UTF-8'>
+  report = json.load(open(args.report))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_all_transports_fail_even_when_called_in_condition (test_runtime_fetch.RuntimeFetchTest.test_all_transports_fail_even_when_called_in_condition) ... ok
+test_checksum_mismatch_never_falls_through_to_store (test_runtime_fetch.RuntimeFetchTest.test_checksum_mismatch_never_falls_through_to_store) ... ok
+test_complete_host_node_cache_is_reused (test_runtime_fetch.RuntimeFetchTest.test_complete_host_node_cache_is_reused) ... ok
+test_configured_locked_npm_warms_same_cache_then_runs_offline (test_runtime_fetch.RuntimeFetchTest.test_configured_locked_npm_warms_same_cache_then_runs_offline) ... ok
+test_destination_setup_failure_cannot_report_success (test_runtime_fetch.RuntimeFetchTest.test_destination_setup_failure_cannot_report_success) ... ok
+test_download_is_checked_before_publication (test_runtime_fetch.RuntimeFetchTest.test_download_is_checked_before_publication) ... ok
+test_existing_locks_use_fixed_basename_for_both_architectures (test_runtime_fetch.RuntimeFetchTest.test_existing_locks_use_fixed_basename_for_both_architectures) ... ok
+test_failed_later_deb_fetch_stops_the_build_caller (test_runtime_fetch.RuntimeFetchTest.test_failed_later_deb_fetch_stops_the_build_caller) ... ok
+test_failed_metadata_download_cannot_publish_from_command_substitution (test_runtime_fetch.RuntimeFetchTest.test_failed_metadata_download_cannot_publish_from_command_substitution) ... ok
+test_failed_move_cannot_report_success (test_runtime_fetch.RuntimeFetchTest.test_failed_move_cannot_report_success) ... ok
+test_failed_transports_remove_partial_download (test_runtime_fetch.RuntimeFetchTest.test_failed_transports_remove_partial_download) ... ok
+test_file_store_uses_real_local_transport (test_runtime_fetch.RuntimeFetchTest.test_file_store_uses_real_local_transport) ... ok
+test_first_lock_rename_failure_can_retry_then_reuse_the_committed_pin (test_runtime_fetch.RuntimeFetchTest.test_first_lock_rename_failure_can_retry_then_reuse_the_committed_pin) ... ok
+test_first_lock_short_copy_can_retry_then_reuse_the_committed_pin (test_runtime_fetch.RuntimeFetchTest.test_first_lock_short_copy_can_retry_then_reuse_the_committed_pin) ... ok
+test_host_node_extraction_failure_cannot_select_system_npm (test_runtime_fetch.RuntimeFetchTest.test_host_node_extraction_failure_cannot_select_system_npm) ... ok
+test_interrupted_host_node_cache_is_reextracted_on_retry (test_runtime_fetch.RuntimeFetchTest.test_interrupted_host_node_cache_is_reextracted_on_retry) ... ok
+test_lock_reader_error_cannot_accept_a_partial_input_list (test_runtime_fetch.RuntimeFetchTest.test_lock_reader_error_cannot_accept_a_partial_input_list) ... ok
+test_pinned_distributions_do_not_require_live_checksum_lists (test_runtime_fetch.RuntimeFetchTest.test_pinned_distributions_do_not_require_live_checksum_lists) ... ok
+test_pinned_termux_inputs_do_not_require_live_package_index (test_runtime_fetch.RuntimeFetchTest.test_pinned_termux_inputs_do_not_require_live_package_index) ... ok
+test_primary_success_does_not_call_backup (test_runtime_fetch.RuntimeFetchTest.test_primary_success_does_not_call_backup) ... ok
+test_python_mirror_still_falls_back_to_official (test_runtime_fetch.RuntimeFetchTest.test_python_mirror_still_falls_back_to_official) ... ok
+test_store_is_last_fallback_and_only_for_expected_digest (test_runtime_fetch.RuntimeFetchTest.test_store_is_last_fallback_and_only_for_expected_digest) ... ok
+test_store_requires_explicit_https_or_local_file_url (test_runtime_fetch.RuntimeFetchTest.test_store_requires_explicit_https_or_local_file_url) ... ok
+test_transport_failure_uses_backup_with_same_checksum (test_runtime_fetch.RuntimeFetchTest.test_transport_failure_uses_backup_with_same_checksum) ... ok
+test_unconfigured_locked_npm_needs_no_store_helper (test_runtime_fetch.RuntimeFetchTest.test_unconfigured_locked_npm_needs_no_store_helper) ... ok
+test_unconfigured_store_is_explicit_only_when_fallback_is_needed (test_runtime_fetch.RuntimeFetchTest.test_unconfigured_store_is_explicit_only_when_fallback_is_needed) ... ok
+test_unknown_overrides_still_resolve_original_metadata (test_runtime_fetch.RuntimeFetchTest.test_unknown_overrides_still_resolve_original_metadata) ... ok
+test_unlocked_override_retains_original_online_install (test_runtime_fetch.RuntimeFetchTest.test_unlocked_override_retains_original_online_install) ... ok
+test_verified_cache_needs_no_network (test_runtime_fetch.RuntimeFetchTest.test_verified_cache_needs_no_network) ... ok
+test_warm_failure_stops_before_npm_even_in_conditional_call (test_runtime_fetch.RuntimeFetchTest.test_warm_failure_stops_before_npm_even_in_conditional_call) ... ok
+test_wrong_backup_checksum_is_fatal (test_runtime_fetch.RuntimeFetchTest.test_wrong_backup_checksum_is_fatal) ... ok
+test_wrong_primary_checksum_is_fatal_without_backup (test_runtime_fetch.RuntimeFetchTest.test_wrong_primary_checksum_is_fatal_without_backup) ... ok
+test_wrong_store_bytes_are_not_published (test_runtime_fetch.RuntimeFetchTest.test_wrong_store_bytes_are_not_published) ... ok
+test_compatibility_resolves_parent_and_file_links_without_host_reads (test_runtime_layers.BaseCache.test_compatibility_resolves_parent_and_file_links_without_host_reads) ... ok
+test_failed_rebuild_does_not_publish_a_valid_cache_record (test_runtime_layers.BaseCache.test_failed_rebuild_does_not_publish_a_valid_cache_record) ... ok
+test_invalid_cache_is_rebuilt_including_tar_hash_only_mismatch (test_runtime_layers.BaseCache.test_invalid_cache_is_rebuilt_including_tar_hash_only_mismatch) ... ok
+test_key_covers_inputs_and_final_tree_without_changing_base_id (test_runtime_layers.BaseCache.test_key_covers_inputs_and_final_tree_without_changing_base_id) ... ok
+test_layer_xz_policy_ignores_ambient_options (test_runtime_layers.BaseCache.test_layer_xz_policy_ignores_ambient_options) ... ok
+test_valid_xz_cache_is_reused_without_any_compressor_call (test_runtime_layers.BaseCache.test_valid_xz_cache_is_reused_without_any_compressor_call) ... ok
+test_app_plugin_entry_is_nonempty_regular_file_before_archive (test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive) ... ok
+test_assembly_without_file_digest_keeps_archives_and_report (test_runtime_layers.LayerPackaging.test_assembly_without_file_digest_keeps_archives_and_report) ... ok
+test_cli_requires_one_mode_and_stable_layer_names (test_runtime_layers.LayerPackaging.test_cli_requires_one_mode_and_stable_layer_names) ... ok
+test_engine_only_changes_reuse_base_bytes (test_runtime_layers.LayerPackaging.test_engine_only_changes_reuse_base_bytes) ... ok
+test_layers_reconstruct_legacy_tree_and_manifest_contract (test_runtime_layers.LayerPackaging.test_layers_reconstruct_legacy_tree_and_manifest_contract) ... ok
+test_manifest_rejects_mixed_or_wrong_abi_report (test_runtime_layers.LayerPackaging.test_manifest_rejects_mixed_or_wrong_abi_report) ... ok
+test_no_python_is_explicit_null_in_both_documents (test_runtime_layers.LayerPackaging.test_no_python_is_explicit_null_in_both_documents) ... ok
+test_real_xz_layer_cli_and_manifest (test_runtime_layers.LayerPackaging.test_real_xz_layer_cli_and_manifest) ... ok
+test_tree_read_error_aborts_assembly_without_success_report (test_runtime_layers.LayerPackaging.test_tree_read_error_aborts_assembly_without_success_report) ... ok
+test_a_reviewed_transition_is_returned_for_its_exact_target (test_runtime_upgrade.RuntimeCompatibilityPolicy.test_a_reviewed_transition_is_returned_for_its_exact_target) ... ok
+test_a_transition_cannot_hide_behind_a_different_ubuntu_or_python (test_runtime_upgrade.RuntimeCompatibilityPolicy.test_a_transition_cannot_hide_behind_a_different_ubuntu_or_python) ... ok
+test_an_empty_policy_blocks_every_old_base_without_failing_the_build (test_runtime_upgrade.RuntimeCompatibilityPolicy.test_an_empty_policy_blocks_every_old_base_without_failing_the_build) ... ok
+test_duplicate_and_other_abi_rows_are_kept_apart (test_runtime_upgrade.RuntimeCompatibilityPolicy.test_duplicate_and_other_abi_rows_are_kept_apart) ... ok
+test_malformed_policy_rows_stop_the_build (test_runtime_upgrade.RuntimeCompatibilityPolicy.test_malformed_policy_rows_stop_the_build) ... ok
+test_the_transition_only_applies_to_the_base_id_it_names (test_runtime_upgrade.RuntimeCompatibilityPolicy.test_the_transition_only_applies_to_the_base_id_it_names) ... ok
+test_android_and_builder_share_the_exact_non_overlapping_owned_paths (test_runtime_upgrade.RuntimeUpgradePackaging.test_android_and_builder_share_the_exact_non_overlapping_owned_paths) ... ok
+test_real_assembler_and_manifest_emit_the_same_upgrade_contract (test_runtime_upgrade.RuntimeUpgradePackaging.test_real_assembler_and_manifest_emit_the_same_upgrade_contract) ... ok
+test_system_identity_ignores_engine_versions_and_deb_order (test_runtime_upgrade.RuntimeUpgradePackaging.test_system_identity_ignores_engine_versions_and_deb_order) ... ok
+test_archive_import_and_reuse_without_file_digest (test_tawcroot_build.TawcrootBuildTests.test_archive_import_and_reuse_without_file_digest) ... ok
+test_archive_is_verified_and_reused_without_network (test_tawcroot_build.TawcrootBuildTests.test_archive_is_verified_and_reused_without_network) ... ok
+test_audit_rejects_wrong_machine_dependencies_alignment_and_entry (test_tawcroot_build.TawcrootBuildTests.test_audit_rejects_wrong_machine_dependencies_alignment_and_entry) ... ok
+test_build_publishes_both_abis_and_keeps_previous_output_on_failure (test_tawcroot_build.TawcrootBuildTests.test_build_publishes_both_abis_and_keeps_previous_output_on_failure) ... ok
+test_default_ndk_comes_from_the_sdk (test_tawcroot_build.TawcrootBuildTests.test_default_ndk_comes_from_the_sdk) ... ok
+test_default_ndk_decodes_local_properties_unicode (test_tawcroot_build.TawcrootBuildTests.test_default_ndk_decodes_local_properties_unicode) ... ok
+test_extracts_only_production_sources_and_license (test_tawcroot_build.TawcrootBuildTests.test_extracts_only_production_sources_and_license) ... ok
+test_recipe_targets_each_abi_with_the_upstream_flags (test_tawcroot_build.TawcrootBuildTests.test_recipe_targets_each_abi_with_the_upstream_flags) ... ok
+test_toolchain_needs_the_pinned_ndk (test_tawcroot_build.TawcrootBuildTests.test_toolchain_needs_the_pinned_ndk) ... ok
+test_go_cross_arch_objects_are_not_runtime_elf (test_toolchain_recipe.ToolchainRecipe.test_go_cross_arch_objects_are_not_runtime_elf) ... ok
+test_java_home_is_fixed_for_each_abi (test_toolchain_recipe.ToolchainRecipe.test_java_home_is_fixed_for_each_abi) ... ok
+test_universe_sources_match_runtime_architecture (test_toolchain_recipe.ToolchainRecipe.test_universe_sources_match_runtime_architecture) ... ok
+test_versioned_compiler_aliases_resolve_inside_rootfs (test_toolchain_recipe.ToolchainRecipe.test_versioned_compiler_aliases_resolve_inside_rootfs) ... ok
+
+----------------------------------------------------------------------
+Ran 141 tests in 9.251s
+
+OK

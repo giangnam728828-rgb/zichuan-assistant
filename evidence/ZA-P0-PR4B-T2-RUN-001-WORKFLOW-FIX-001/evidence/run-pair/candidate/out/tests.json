@@ -1,0 +1,719 @@
+{
+  "summary": {
+    "ran": 141,
+    "top_level": {
+      "ok": 141
+    },
+    "summary": "OK",
+    "exception_sections": 0
+  },
+  "tests": {
+    "test_direct_inventory.DirectInventory.test_inventory_and_tar_use_the_same_snapshot_if_source_changes": {
+      "line": 1,
+      "status": "ok",
+      "details": []
+    },
+    "test_direct_inventory.DirectInventory.test_only_regular_bundled_addons_grant_native_loading": {
+      "line": 2,
+      "status": "ok",
+      "details": []
+    },
+    "test_font_environment.FontEnvironment.test_later_guest_override_remains_authoritative": {
+      "line": 3,
+      "status": "ok",
+      "details": []
+    },
+    "test_font_environment.FontEnvironment.test_launcher_discovers_android_fonts_after_existing_system_roots": {
+      "line": 4,
+      "status": "ok",
+      "details": []
+    },
+    "test_font_environment.FontEnvironment.test_login_shell_has_same_default": {
+      "line": 5,
+      "status": "ok",
+      "details": []
+    },
+    "test_font_environment.FontEnvironment.test_login_shell_preserves_custom_and_explicit_empty": {
+      "line": 6,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_cached_object_is_reverified_without_network": {
+      "line": 7,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_cli_has_machine_readable_nonzero_error": {
+      "line": 8,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_collect_exports_sha256_files_and_import_restores_original_sri_keys": {
+      "line": 9,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_collect_original_bytes_under_extensionless_digest_name": {
+      "line": 10,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_current_inventory_covers_two_abis_host_and_all_npm_locks": {
+      "line": 11,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_current_pnpm_pin_and_lock_must_agree": {
+      "line": 12,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_default_and_all_lock_selections_require_current_locks": {
+      "line": 13,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_exact_size_and_unknown_limit_allow_complete_verified_objects": {
+      "line": 14,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_export_retains_verified_subset_and_reports_unavailable_input": {
+      "line": 15,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_http_early_eof_uses_mirror_but_complete_wrong_bytes_stop": {
+      "line": 16,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_http_protocol_open_error_uses_mirror_or_returns_json_error": {
+      "line": 17,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_import_identifies_bytes_not_names_and_verify_reports_all_errors": {
+      "line": 18,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_inventory_reads_changed_pin_and_selected_lock": {
+      "line": 19,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_inventory_rejects_uncovered_and_unparsed_pin_entries": {
+      "line": 20,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_mirror_is_explicit_https_or_local_file_base": {
+      "line": 21,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_npm_missing_integrity_fails_instead_of_silently_omitting": {
+      "line": 22,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_partial_read_can_fall_back_and_leaves_no_partial_file": {
+      "line": 23,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_real_npm_warms_extensionless_cas_then_installs_offline": {
+      "line": 24,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_size_and_atomic_replace_failures_do_not_publish": {
+      "line": 25,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_stream_limit_stops_after_one_extra_byte_and_keeps_existing_object": {
+      "line": 26,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_transport_failure_uses_explicit_flat_mirror": {
+      "line": 27,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_unavailable_reports_missing_without_publishing": {
+      "line": 28,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_warm_batches_and_npm_failure_remove_only_temporary_aliases": {
+      "line": 29,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_warm_checksum_failure_does_not_start_npm": {
+      "line": 30,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_warm_requires_empty_explicit_npm_configs": {
+      "line": 31,
+      "status": "ok",
+      "details": []
+    },
+    "test_input_store.InputStoreTest.test_wrong_checksum_stops_without_mirror_or_later_object": {
+      "line": 32,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_android_checks_excluded_original_in_ohos_application_order": {
+      "line": 33,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_android_input_fingerprint_excludes_unselected_patch_bytes": {
+      "line": 34,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_android_refuses_excluded_changes_before_any_selected_write": {
+      "line": 35,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_android_refuses_ohos_final_state_on_shared_file": {
+      "line": 36,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_broken_hash_chain_fails_before_writing_any_file": {
+      "line": 37,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_deletion_generator_replays_only_the_explicit_prefix": {
+      "line": 38,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_drifted_original_fails": {
+      "line": 39,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_every_known_intermediate_of_three_stage_chain_is_accepted": {
+      "line": 40,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_explicit_android_uses_only_declared_common_set": {
+      "line": 41,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_interrupted_record_preserves_pins_for_a_fresh_prefix_retry": {
+      "line": 42,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_invalid_or_valueless_target_rejects_before_any_write": {
+      "line": 55,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_invalid_series_fails_before_recording_or_writing": {
+      "line": 56,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_legacy_schema_cannot_silently_classify_new_patches_as_android": {
+      "line": 57,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_missing_later_pin_is_rejected_before_first_patch_changes_bytes": {
+      "line": 58,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_missing_or_duplicated_target_entries_are_rejected": {
+      "line": 59,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_missing_series_has_no_filename_order_fallback": {
+      "line": 60,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_missing_target_rejects_pinned_apply_before_any_write": {
+      "line": 61,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_missing_target_rejects_record_before_creating_outputs": {
+      "line": 62,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_ohos_declared_overlay_follows_android_even_if_name_sorts_first": {
+      "line": 63,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_ordered_hash_chain_is_idempotent_at_final_and_intermediate": {
+      "line": 64,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_parse_hunks": {
+      "line": 65,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_record_refuses_ambiguous_or_missing_context": {
+      "line": 66,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_record_then_apply_pinned": {
+      "line": 67,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_series_controls_order_even_when_filenames_disagree": {
+      "line": 68,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_shipped_android_chain_is_the_ohos_prefix": {
+      "line": 69,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_shipped_exclusive_create_patch_applies_and_rejects_drift": {
+      "line": 70,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_shipped_patch_parses_against_pins": {
+      "line": 71,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_targets_follow_series_order_if_declaration_is_reversed": {
+      "line": 72,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_three_stage_chain_resumes_after_interrupted_third_replace": {
+      "line": 73,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_unknown_diff_is_rejected_even_when_recording": {
+      "line": 92,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_unknown_hash_is_not_accepted_by_chain_idempotency": {
+      "line": 93,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_unlisted_patch_fails_before_writing": {
+      "line": 94,
+      "status": "ok",
+      "details": []
+    },
+    "test_patch_dsh.PatchDsh.test_unpinned_version_fails": {
+      "line": 95,
+      "status": "ok",
+      "details": []
+    },
+    "test_provider_discovery_publish.ProviderDiscoveryPublish.test_failed_write_preserves_patch_and_retry_replaces_it": {
+      "line": 96,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_consumers.RuntimeConsumers.test_build_arguments_keep_default_and_quote_paths": {
+      "line": 97,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_consumers.RuntimeConsumers.test_host_and_direct_unpack_all_archives_from_another_directory": {
+      "line": 98,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_consumers.RuntimeConsumers.test_host_selects_legacy_or_base_then_engine": {
+      "line": 99,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_consumers.RuntimeConsumers.test_index_preserves_legacy_then_layered_format": {
+      "line": 100,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_consumers.RuntimeConsumers.test_interrupted_manifest_does_not_block_the_other_abi_index": {
+      "line": 101,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_all_transports_fail_even_when_called_in_condition": {
+      "line": 111,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_checksum_mismatch_never_falls_through_to_store": {
+      "line": 112,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_complete_host_node_cache_is_reused": {
+      "line": 113,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_configured_locked_npm_warms_same_cache_then_runs_offline": {
+      "line": 114,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_destination_setup_failure_cannot_report_success": {
+      "line": 115,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_download_is_checked_before_publication": {
+      "line": 116,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_existing_locks_use_fixed_basename_for_both_architectures": {
+      "line": 117,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_failed_later_deb_fetch_stops_the_build_caller": {
+      "line": 118,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_failed_metadata_download_cannot_publish_from_command_substitution": {
+      "line": 119,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_failed_move_cannot_report_success": {
+      "line": 120,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_failed_transports_remove_partial_download": {
+      "line": 121,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_file_store_uses_real_local_transport": {
+      "line": 122,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_first_lock_rename_failure_can_retry_then_reuse_the_committed_pin": {
+      "line": 123,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_first_lock_short_copy_can_retry_then_reuse_the_committed_pin": {
+      "line": 124,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_host_node_extraction_failure_cannot_select_system_npm": {
+      "line": 125,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_interrupted_host_node_cache_is_reextracted_on_retry": {
+      "line": 126,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_lock_reader_error_cannot_accept_a_partial_input_list": {
+      "line": 127,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_pinned_distributions_do_not_require_live_checksum_lists": {
+      "line": 128,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_pinned_termux_inputs_do_not_require_live_package_index": {
+      "line": 129,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_primary_success_does_not_call_backup": {
+      "line": 130,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_python_mirror_still_falls_back_to_official": {
+      "line": 131,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_store_is_last_fallback_and_only_for_expected_digest": {
+      "line": 132,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_store_requires_explicit_https_or_local_file_url": {
+      "line": 133,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_transport_failure_uses_backup_with_same_checksum": {
+      "line": 134,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_unconfigured_locked_npm_needs_no_store_helper": {
+      "line": 135,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_unconfigured_store_is_explicit_only_when_fallback_is_needed": {
+      "line": 136,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_unknown_overrides_still_resolve_original_metadata": {
+      "line": 137,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_unlocked_override_retains_original_online_install": {
+      "line": 138,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_verified_cache_needs_no_network": {
+      "line": 139,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_warm_failure_stops_before_npm_even_in_conditional_call": {
+      "line": 140,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_wrong_backup_checksum_is_fatal": {
+      "line": 141,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_wrong_primary_checksum_is_fatal_without_backup": {
+      "line": 142,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_fetch.RuntimeFetchTest.test_wrong_store_bytes_are_not_published": {
+      "line": 143,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.BaseCache.test_compatibility_resolves_parent_and_file_links_without_host_reads": {
+      "line": 144,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.BaseCache.test_failed_rebuild_does_not_publish_a_valid_cache_record": {
+      "line": 145,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.BaseCache.test_invalid_cache_is_rebuilt_including_tar_hash_only_mismatch": {
+      "line": 146,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.BaseCache.test_key_covers_inputs_and_final_tree_without_changing_base_id": {
+      "line": 147,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.BaseCache.test_layer_xz_policy_ignores_ambient_options": {
+      "line": 148,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.BaseCache.test_valid_xz_cache_is_reused_without_any_compressor_call": {
+      "line": 149,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_app_plugin_entry_is_nonempty_regular_file_before_archive": {
+      "line": 150,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_assembly_without_file_digest_keeps_archives_and_report": {
+      "line": 151,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_cli_requires_one_mode_and_stable_layer_names": {
+      "line": 152,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_engine_only_changes_reuse_base_bytes": {
+      "line": 153,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_layers_reconstruct_legacy_tree_and_manifest_contract": {
+      "line": 154,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_manifest_rejects_mixed_or_wrong_abi_report": {
+      "line": 155,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_no_python_is_explicit_null_in_both_documents": {
+      "line": 156,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_real_xz_layer_cli_and_manifest": {
+      "line": 157,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_layers.LayerPackaging.test_tree_read_error_aborts_assembly_without_success_report": {
+      "line": 158,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeCompatibilityPolicy.test_a_reviewed_transition_is_returned_for_its_exact_target": {
+      "line": 159,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeCompatibilityPolicy.test_a_transition_cannot_hide_behind_a_different_ubuntu_or_python": {
+      "line": 160,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeCompatibilityPolicy.test_an_empty_policy_blocks_every_old_base_without_failing_the_build": {
+      "line": 161,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeCompatibilityPolicy.test_duplicate_and_other_abi_rows_are_kept_apart": {
+      "line": 162,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeCompatibilityPolicy.test_malformed_policy_rows_stop_the_build": {
+      "line": 163,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeCompatibilityPolicy.test_the_transition_only_applies_to_the_base_id_it_names": {
+      "line": 164,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeUpgradePackaging.test_android_and_builder_share_the_exact_non_overlapping_owned_paths": {
+      "line": 165,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeUpgradePackaging.test_real_assembler_and_manifest_emit_the_same_upgrade_contract": {
+      "line": 166,
+      "status": "ok",
+      "details": []
+    },
+    "test_runtime_upgrade.RuntimeUpgradePackaging.test_system_identity_ignores_engine_versions_and_deb_order": {
+      "line": 167,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_archive_import_and_reuse_without_file_digest": {
+      "line": 168,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_archive_is_verified_and_reused_without_network": {
+      "line": 169,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_audit_rejects_wrong_machine_dependencies_alignment_and_entry": {
+      "line": 170,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_build_publishes_both_abis_and_keeps_previous_output_on_failure": {
+      "line": 171,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_default_ndk_comes_from_the_sdk": {
+      "line": 172,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_default_ndk_decodes_local_properties_unicode": {
+      "line": 173,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_extracts_only_production_sources_and_license": {
+      "line": 174,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_recipe_targets_each_abi_with_the_upstream_flags": {
+      "line": 175,
+      "status": "ok",
+      "details": []
+    },
+    "test_tawcroot_build.TawcrootBuildTests.test_toolchain_needs_the_pinned_ndk": {
+      "line": 176,
+      "status": "ok",
+      "details": []
+    },
+    "test_toolchain_recipe.ToolchainRecipe.test_go_cross_arch_objects_are_not_runtime_elf": {
+      "line": 177,
+      "status": "ok",
+      "details": []
+    },
+    "test_toolchain_recipe.ToolchainRecipe.test_java_home_is_fixed_for_each_abi": {
+      "line": 178,
+      "status": "ok",
+      "details": []
+    },
+    "test_toolchain_recipe.ToolchainRecipe.test_universe_sources_match_runtime_architecture": {
+      "line": 179,
+      "status": "ok",
+      "details": []
+    },
+    "test_toolchain_recipe.ToolchainRecipe.test_versioned_compiler_aliases_resolve_inside_rootfs": {
+      "line": 180,
+      "status": "ok",
+      "details": []
+    }
+  },
+  "subTest_events": [],
+  "exception_signatures": {}
+}

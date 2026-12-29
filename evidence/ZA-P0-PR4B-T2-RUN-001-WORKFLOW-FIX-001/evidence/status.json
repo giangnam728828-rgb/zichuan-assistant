@@ -1,0 +1,89 @@
+{
+  "GITHUB_RUN_ID": "52574032342",
+  "GITHUB_RUN_ATTEMPT": "1",
+  "GITHUB_SHA": "20e1412bf6412cc9c45da85f4cf8d492bf21dae0",
+  "GITHUB_REF": "refs/heads/evidence/za-p0-pr4b-t2-run-001",
+  "GITHUB_EVENT_BEFORE": "960a747bb050307e82f503dbc30b64a4bfc81f9a",
+  "GITHUB_REPOSITORY": "giangnam728828-rgb/zichuan-assistant",
+  "GITHUB_JOB": "t2-python-pair",
+  "HOST_SOURCE": "github-hosted",
+  "RUNNER_OS": "Linux",
+  "RUNNER_ARCH": "X64",
+  "RUNNER_NAME": "GitHub Actions 1000003478",
+  "ImageOS": "ubuntu24",
+  "ImageVersion": "20261129.29.1",
+  "steps": {
+    "checkout": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "trigger": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "python": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "node": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "tools": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "host": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "packet": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "manifests": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "original-js": {
+      "outcome": "success",
+      "conclusion": "success"
+    },
+    "pair": {
+      "outcome": "failure",
+      "conclusion": "failure"
+    }
+  },
+  "phase": "comparison",
+  "acceptance": "NOT_GRANTED",
+  "comparison": "REVIEW_WRITTEN",
+  "actions_log": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52574032342/attempts/1",
+  "run_pair_exit": 1,
+  "head": {
+    "started": true,
+    "discovery": "PARSED",
+    "exit": 0,
+    "summary": {
+      "ran": 140,
+      "top_level": {
+        "ok": 140
+      },
+      "summary": "OK",
+      "exception_sections": 0
+    }
+  },
+  "candidate": {
+    "started": true,
+    "discovery": "PARSED",
+    "exit": 0,
+    "summary": {
+      "ran": 141,
+      "top_level": {
+        "ok": 141
+      },
+      "summary": "OK",
+      "exception_sections": 0
+    }
+  },
+  "discovery_started": true
+}

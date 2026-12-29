@@ -1,0 +1,8 @@
+/home/runner/work/zichuan-assistant/zichuan-assistant/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz: OK
+00/head-to-v3.diff 115566 671ea044d1c3328263083a98704a3c882688bbba2cf1a6020f3dc8dad7c699e5
+00/v3-to-postfix-tests.diff 11995 664df7012d7ea24212717590ae668327fbef0a2c71bbd42319f3edf60e532641
+04-python/README.md 2748 c13c55f9227c2bfba6e34dcfac03cb19585df725fe9f7069cc935e6be72b9841
+04-python/run-pair.py 6458 12806329470375ac82acaa1f95dbd45d0d2da217ec8f09a28d76d8ca688aecb4
+04-python/check_python.py 5490 503b2a53cedad7e357dbef8c098c6f480be51660d6b99c131f1f042392ff0cc5
+04-python/parse_discovery.py 2720 e7917d5f0ed3a30f2a963700201e584f57d637a48cfa4b7dfd51f7eb511dea48
+Exact original helper scripts and both original diffs verified.

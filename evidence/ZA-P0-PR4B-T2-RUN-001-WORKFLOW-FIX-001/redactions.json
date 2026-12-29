@@ -1,0 +1,38 @@
+{
+  "original_artifact": 18167207753,
+  "original_zip_sha256": "a007a1012fd4f3d6209eeb25100f8db18548d62973d262a658b183c2072fb676",
+  "original_manifest_sha256": "9f7a74a2b90df4d8b1a33006207bb1b4e406acd3de51046d8e28b8d7e287f025",
+  "public_manifest_sha256": "afe59c29cd543a8bdd76be466380c7049019ca1d2b6538129bf1ad32c0cf88d5",
+  "byte_identical_records": 38,
+  "records_with_redacted_infrastructure_identifiers": [
+    {
+      "path": "logs/host.log",
+      "original_sha256": "bd4226909c6fefcd7c2d17ac459f23a40ca0e29ea5686c48c13c07ccac3b93a5",
+      "public_sha256": "98185446b0f1fe378303c495b856f22f0ef47c254251ce4bce9917384dda5b86",
+      "host_replacements": 1,
+      "temporary_path_replacements": 0
+    },
+    {
+      "path": "preflight/host-provenance.txt",
+      "original_sha256": "bd4226909c6fefcd7c2d17ac459f23a40ca0e29ea5686c48c13c07ccac3b93a5",
+      "public_sha256": "98185446b0f1fe378303c495b856f22f0ef47c254251ce4bce9917384dda5b86",
+      "host_replacements": 1,
+      "temporary_path_replacements": 0
+    },
+    {
+      "path": "run-pair/candidate/out/discovery.stderr",
+      "original_sha256": "86b764b8f612980bcc04a1f5a248bcad1470d197d720a94518841f03328bcd37",
+      "public_sha256": "bd5e17091ab421ea8d36e35571af7280af0856efbfb7f8dcb16af5e47d1af747",
+      "host_replacements": 0,
+      "temporary_path_replacements": 13
+    },
+    {
+      "path": "run-pair/head/out/discovery.stderr",
+      "original_sha256": "d8cf03428578a4e78fb872b49f4fbba28d69ada0e1db572ed56616c4c1c22b36",
+      "public_sha256": "21f5ce96579c075ddf162e488f29bafedd3c8bbc48ccd2790b4a5741bd229dd4",
+      "host_replacements": 0,
+      "temporary_path_replacements": 13
+    }
+  ],
+  "line_numbers_preserved": true
+}
