@@ -5,7 +5,7 @@ on:
     branches:
       - evidence/za-p0-pr4b-t2-run-001
     paths:
-      - evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz
+      - evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001.txt
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           python3 - "$GITHUB_EVENT_PATH" <<'PY'
           import json, os, pathlib, sys
           event = json.loads(pathlib.Path(sys.argv[1]).read_text())
-          expected = "evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
+          expected = "evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001.txt"
           assert event["ref"] == "refs/heads/evidence/za-p0-pr4b-t2-run-001"
           paths = set()
           for commit in event.get("commits", []):
@@ -58,7 +58,7 @@ jobs:
           assert event["after"] == os.environ["GITHUB_SHA"]
           assert event["before"] == os.environ["GITHUB_EVENT_BEFORE"]
           PY
-          INPUT_PATH="evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
+          INPUT_PATH="evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001.txt"
           if git cat-file -e "$GITHUB_EVENT_BEFORE:$INPUT_PATH" 2>/dev/null; then
             echo "RUN-001 input archive already existed before this push; refusing repeat execution." >&2
             exit 1
@@ -182,17 +182,18 @@ jobs:
           )
           PY
 
-      - name: Verify and unpack exact immutable RUN-001 helper inputs
+      - name: Verify and unpack exact immutable original recovery ZIP inputs
         id: packet
         run: |
           set -euo pipefail
-          PACKET_ARCHIVE="$GITHUB_WORKSPACE/evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
-          test -f "$PACKET_ARCHIVE"
-          echo "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332  $PACKET_ARCHIVE" | sha256sum -c -
+          RAW_ZIP="$GITHUB_WORKSPACE/evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip"
+          test -f "$RAW_ZIP"
+          echo "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53  $RAW_ZIP" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/t2-packet"
-          python3 - "$PACKET_ARCHIVE" "$RUNNER_TEMP/t2-packet" <<'PY'
-          import hashlib, pathlib, sys, tarfile
+          python3 - "$RAW_ZIP" "$RUNNER_TEMP/t2-packet" <<'PY'
+          import hashlib, pathlib, sys, zipfile
           archive, destination = map(pathlib.Path, sys.argv[1:])
+          root = "ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/"
           expected = {
               "00/head-to-v3.diff": ("671ea044d1c3328263083a98704a3c882688bbba2cf1a6020f3dc8dad7c699e5", 115566),
               "00/v3-to-postfix-tests.diff": ("664df7012d7ea24212717590ae668327fbef0a2c71bbd42319f3edf60e532641", 11995),
@@ -202,23 +203,22 @@ jobs:
               "04-python/parse_discovery.py": ("e7917d5f0ed3a30f2a963700201e584f57d637a48cfa4b7dfd51f7eb511dea48", 2720),
           }
           destination.mkdir(parents=True, exist_ok=True)
-          with tarfile.open(archive, "r:gz") as tf:
-              members = tf.getmembers()
-              assert {m.name for m in members} == set(expected), [m.name for m in members]
-              for member in members:
-                  assert member.isfile() and not member.issym() and not member.islnk()
-                  assert member.name in expected
-                  out = (destination / member.name).resolve()
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None, "original recovery ZIP CRC failure"
+              names = set(z.namelist())
+              for name, (digest, size) in expected.items():
+                  member = root + name
+                  assert member in names, member
+                  data = z.read(member)
+                  assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, member
+                  out = (destination / name).resolve()
                   assert out.is_relative_to(destination.resolve())
-                  data = tf.extractfile(member).read()
-                  digest, size = expected[member.name]
-                  assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, member.name
                   out.parent.mkdir(parents=True, exist_ok=True)
                   out.write_bytes(data)
-          print("Exact original helper scripts and both original diffs verified.")
+          print("Original recovery ZIP, CRC, exact helper members and hashes verified.")
           PY
           {
-            sha256sum "$PACKET_ARCHIVE"
+            sha256sum "$RAW_ZIP"
             find "$RUNNER_TEMP/t2-packet" -type f -print0 | sort -z | xargs -0 sha256sum
           } > "$RUNNER_TEMP/t2-evidence/preflight/helper-inputs.sha256"
 
