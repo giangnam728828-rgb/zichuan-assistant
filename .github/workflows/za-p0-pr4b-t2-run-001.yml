@@ -5,7 +5,14 @@ on:
     branches:
       - evidence/za-p0-pr4b-t2-run-001
     paths:
-      - evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001.txt
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-001.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-002.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-003.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-004.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-005.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-006.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-007.b64
+      - evidence/za-p0-pr4b-t2-run-001-inputs/part-008.b64
 
 permissions:
   contents: read
@@ -47,24 +54,37 @@ jobs:
           python3 - "$GITHUB_EVENT_PATH" <<'PY'
           import json, os, pathlib, sys
           event = json.loads(pathlib.Path(sys.argv[1]).read_text())
-          expected = "evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001.txt"
+          expected = {
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-001.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-002.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-003.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-004.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-005.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-006.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-007.b64",
+              "evidence/za-p0-pr4b-t2-run-001-inputs/part-008.b64",
+          }
           assert event["ref"] == "refs/heads/evidence/za-p0-pr4b-t2-run-001"
-          paths = set()
-          for commit in event.get("commits", []):
-              paths.update(commit.get("added", []))
-              paths.update(commit.get("modified", []))
-              paths.update(commit.get("removed", []))
-          assert paths == {expected}, paths
+          assert len(event.get("commits", [])) == 1, "only one input-only commit is allowed"
+          added, modified, removed = set(), set(), set()
+          for commit in event["commits"]:
+              added.update(commit.get("added", []))
+              modified.update(commit.get("modified", []))
+              removed.update(commit.get("removed", []))
+          assert added == expected and not modified and not removed, {"added": added, "modified": modified, "removed": removed}
           assert event["after"] == os.environ["GITHUB_SHA"]
           assert event["before"] == os.environ["GITHUB_EVENT_BEFORE"]
           PY
-          INPUT_PATH="evidence/ZA-P0-PR4B-T2-RUN-001/EXECUTE-RUN-001.txt"
-          if git cat-file -e "$GITHUB_EVENT_BEFORE:$INPUT_PATH" 2>/dev/null; then
-            echo "RUN-001 input archive already existed before this push; refusing repeat execution." >&2
-            exit 1
-          fi
+          INPUT_DIR="evidence/za-p0-pr4b-t2-run-001-inputs"
+          for name in part-001.b64 part-002.b64 part-003.b64 part-004.b64 part-005.b64 part-006.b64 part-007.b64 part-008.b64; do
+            if git cat-file -e "$GITHUB_EVENT_BEFORE:$INPUT_DIR/$name" 2>/dev/null; then
+              echo "RUN-001 input fragment already existed before this push; refusing repeat execution." >&2
+              exit 1
+            fi
+          done
           changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_EVENT_BEFORE" "$GITHUB_SHA")"
-          test "$changed" = "$INPUT_PATH"
+          expected_changed="$(printf '%s\\n' "evidence/za-p0-pr4b-t2-run-001-inputs/part-001.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-002.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-003.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-004.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-005.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-006.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-007.b64" "evidence/za-p0-pr4b-t2-run-001-inputs/part-008.b64")"
+          test "$changed" = "$expected_changed"
 
       - name: Set up exact Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -182,18 +202,23 @@ jobs:
           )
           PY
 
-      - name: Verify and unpack exact immutable original recovery ZIP inputs
+      - name: Reassemble and verify immutable RUN-001 helper input archive
         id: packet
         run: |
           set -euo pipefail
-          RAW_ZIP="$GITHUB_WORKSPACE/evidence/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001.zip"
-          test -f "$RAW_ZIP"
-          echo "68550207434a9fdc5ea7786d62e2b107531c52dfee21c1b43dd558a6d2754d53  $RAW_ZIP" | sha256sum -c -
+          INPUT_DIR="$GITHUB_WORKSPACE/evidence/za-p0-pr4b-t2-run-001-inputs"
+          INPUT_B64="$RUNNER_TEMP/T2-RUN-INPUTS.tar.gz.b64"
+          INPUT_ARCHIVE="$RUNNER_TEMP/T2-RUN-INPUTS.tar.gz"
+          : > "$INPUT_B64"
+          for name in part-001.b64 part-002.b64 part-003.b64 part-004.b64 part-005.b64 part-006.b64 part-007.b64 part-008.b64; do
+            cat "$INPUT_DIR/$name" >> "$INPUT_B64"
+          done
+          base64 --decode "$INPUT_B64" > "$INPUT_ARCHIVE"
+          echo "fe9729bfebbeba0015e2a39950fa3974ce549af5126e5d38320e8f8c2fb95332  $INPUT_ARCHIVE" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/t2-packet"
-          python3 - "$RAW_ZIP" "$RUNNER_TEMP/t2-packet" <<'PY'
-          import hashlib, pathlib, sys, zipfile
+          python3 - "$INPUT_ARCHIVE" "$RUNNER_TEMP/t2-packet" <<'PY'
+          import hashlib, pathlib, sys, tarfile
           archive, destination = map(pathlib.Path, sys.argv[1:])
-          root = "ZA-P0-PR4B-POSTFIX-RECOVERY-001-T2-PINS-RAW-EVIDENCE-SUPPLEMENT-001/"
           expected = {
               "00/head-to-v3.diff": ("671ea044d1c3328263083a98704a3c882688bbba2cf1a6020f3dc8dad7c699e5", 115566),
               "00/v3-to-postfix-tests.diff": ("664df7012d7ea24212717590ae668327fbef0a2c71bbd42319f3edf60e532641", 11995),
@@ -203,20 +228,26 @@ jobs:
               "04-python/parse_discovery.py": ("e7917d5f0ed3a30f2a963700201e584f57d637a48cfa4b7dfd51f7eb511dea48", 2720),
           }
           destination.mkdir(parents=True, exist_ok=True)
-          with zipfile.ZipFile(archive) as z:
-              assert z.testzip() is None, "original recovery ZIP CRC failure"
-              names = set(z.namelist())
-              for name, (digest, size) in expected.items():
-                  member = root + name
-                  assert member in names, member
-                  data = z.read(member)
-                  assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, member
-                  out = (destination / name).resolve()
+          with tarfile.open(archive, "r:gz") as tf:
+              members = tf.getmembers()
+              assert {m.name for m in members} == set(expected), [m.name for m in members]
+              for member in members:
+                  assert member.isfile() and not member.issym() and not member.islnk()
+                  assert member.name in expected
+                  out = (destination / member.name).resolve()
                   assert out.is_relative_to(destination.resolve())
+                  data = tf.extractfile(member).read()
+                  digest, size = expected[member.name]
+                  assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, member.name
                   out.parent.mkdir(parents=True, exist_ok=True)
                   out.write_bytes(data)
-          print("Original recovery ZIP, CRC, exact helper members and hashes verified.")
+          print("Exact original helper scripts and both original diffs verified.")
           PY
+          {
+            sha256sum "$INPUT_ARCHIVE"
+            find "$RUNNER_TEMP/t2-packet" -type f -print0 | sort -z | xargs -0 sha256sum
+          } > "$RUNNER_TEMP/t2-evidence/preflight/helper-inputs.sha256"
+
           {
             sha256sum "$RAW_ZIP"
             find "$RUNNER_TEMP/t2-packet" -type f -print0 | sort -z | xargs -0 sha256sum
