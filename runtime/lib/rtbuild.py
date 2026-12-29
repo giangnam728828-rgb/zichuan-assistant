@@ -31,6 +31,7 @@ DSH_WEB_PATCH = "/etc/dsh-app/dsh-web.patch.yml"
 DSH_GO_BRIDGE = "/opt/dsh-go/dsh-go-bridge"
 # The app-owned native workflow plugin lives beside the DSH packages.
 DSH_APP_PLUGIN = "/opt/dsh/node_modules/zichuan-suite"
+DSH_APP_PLUGIN_ENTRY = DSH_APP_PLUGIN + "/lib/index.js"
 # runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
 BOOT_CACHE = "/opt/dsh-go/boot-cache.mjs"
 BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "boot-cache.mjs")
@@ -1188,7 +1189,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "# 子川助手原生构建与交付操作。该包随 runtime 一起提供，不经远端插件仓库安装。\n"
                       "- insert:\n"
                       "    - id: zichuan-suite\n"
-                      "      name: zichuan-suite\n")
+                      "      name: %s\n" % DSH_APP_PLUGIN_ENTRY)
         f(DSH_WEB_PATCH.lstrip("/"), patch)
     d("root/.dsh", 0o700)
     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
@@ -1697,6 +1698,10 @@ def cmd_assemble(args):
         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip("/"), "bridge", lambda rel, abi, prune: None)
     if args.app_plugin:
         add_tree(args.app_plugin, DSH_APP_PLUGIN.lstrip("/"), "app-plugin", lambda rel, abi, prune: None)
+        # Do not let a stale prefix file stand in for the app's own entry.
+        entry = entries.get(DSH_APP_PLUGIN_ENTRY.lstrip("/"))
+        if entry is None or entry.origin != "app-plugin" or entry.kind != "file" or not entry.size():
+            raise SystemExit("--app-plugin must supply a non-empty regular file: " + DSH_APP_PLUGIN_ENTRY)
 
     # 4. dsh-app overlay (wins over everything above)
     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),
