@@ -1,14 +1,11 @@
 name: ZA-P0-PR4B T2 RUN-001 — isolated native x86_64 Python pair
 
 on:
-  workflow_dispatch:
-    inputs:
-      authorization:
-        description: "Explicit one-shot execution confirmation"
-        required: true
-        type: choice
-        options:
-          - RUN-001
+  push:
+    branches:
+      - evidence/za-p0-pr4b-t2-run-001
+    paths:
+      - evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz
 
 permissions:
   contents: read
@@ -20,7 +17,7 @@ concurrency:
 jobs:
   t2-python-pair:
     name: Fixed Head/Candidate Python dual baseline
-    if: github.ref == 'refs/heads/evidence/za-p0-pr4b-t2-run-001' && inputs.authorization == 'RUN-001'
+    if: github.ref == 'refs/heads/evidence/za-p0-pr4b-t2-run-001'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
@@ -39,6 +36,33 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           submodules: false
+
+      - name: Verify one-time isolated input-only push
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/evidence/za-p0-pr4b-t2-run-001"
+          test "$GITHUB_EVENT_BEFORE" != "0000000000000000000000000000000000000000"
+          python3 - "$GITHUB_EVENT_PATH" <<'PY'
+          import json, os, pathlib, sys
+          event = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          expected = "evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
+          assert event["ref"] == "refs/heads/evidence/za-p0-pr4b-t2-run-001"
+          paths = set()
+          for commit in event.get("commits", []):
+              paths.update(commit.get("added", []))
+              paths.update(commit.get("modified", []))
+              paths.update(commit.get("removed", []))
+          assert paths == {expected}, paths
+          assert event["after"] == os.environ["GITHUB_SHA"]
+          assert event["before"] == os.environ["GITHUB_EVENT_BEFORE"]
+          PY
+          INPUT_PATH="evidence/za-p0-pr4b-t2-run-001-inputs/T2-RUN-INPUTS.tar.gz"
+          if git cat-file -e "$GITHUB_EVENT_BEFORE:$INPUT_PATH" 2>/dev/null; then
+            echo "RUN-001 input archive already existed before this push; refusing repeat execution." >&2
+            exit 1
+          fi
+          changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_EVENT_BEFORE" "$GITHUB_SHA")"
+          test "$changed" = "$INPUT_PATH"
 
       - name: Set up exact Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
