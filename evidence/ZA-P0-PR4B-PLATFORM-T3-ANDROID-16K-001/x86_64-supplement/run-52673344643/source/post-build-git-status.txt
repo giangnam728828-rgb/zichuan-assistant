@@ -1,0 +1,9 @@
+ M runtime/locks/ubuntu-noble-amd64.json
+--- porcelain all (untracked included) ---
+ M runtime/locks/ubuntu-noble-amd64.json
+?? runtime/out-tawcroot/jniLibs/arm64-v8a/libtawcroot.so
+?? runtime/out-tawcroot/jniLibs/x86_64/libtawcroot.so
+?? runtime/out-tawcroot/manifest.json
+--- git diff --stat ---
+ runtime/locks/ubuntu-noble-amd64.json | 2191 ++++++++++++++++++++++++++++++---
+ 1 file changed, 2013 insertions(+), 178 deletions(-)

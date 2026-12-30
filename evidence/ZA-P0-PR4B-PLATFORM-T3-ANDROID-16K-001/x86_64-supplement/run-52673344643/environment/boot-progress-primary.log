@@ -1,0 +1,5 @@
+emulator pid=20597 launch at 2026-12-30T04:10:27Z
+poll=1 t=20s state=offline boot_completed= emu_alive=yes
+poll=2 t=40s state=offline boot_completed= emu_alive=yes
+poll=3 t=60s state=device boot_completed= emu_alive=yes
+poll=4 t=80s state=device boot_completed=1 emu_alive=yes

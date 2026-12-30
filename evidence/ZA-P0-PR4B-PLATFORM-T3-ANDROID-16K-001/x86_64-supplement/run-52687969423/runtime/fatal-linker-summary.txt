@@ -1,0 +1,3 @@
+Scanned filtered logcat files for SIGBUS/SIGSEGV/dlopen failed/Fatal signal/linker errors.
+Match count: 1
+12-30 05:41:09.836  3705  3788 D nativeloader: Load libgeller_jni_lib_split.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes3.dex): dlopen failed: library "libgeller_jni_lib_split.so" not found

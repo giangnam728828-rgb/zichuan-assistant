@@ -1,0 +1,210 @@
+# Filtered crash/linker/Native/Runtime/Activity log slice for case-F-23; redacted for credentials, emails and device IDs.
+12-30 04:27:02.904   828   858 D ActivityManager: sync unfroze 7993 com.google.android.gms for 3
+12-30 04:27:03.701   828   858 D ActivityManager: sync unfroze 8373 com.google.android.gms.unstable for 10
+12-30 04:27:33.757   828   929 D ActivityManager: freezing 7993 com.google.android.gms
+12-30 04:27:33.758   828   929 D ActivityManager: freezing 8373 com.google.android.gms.unstable
+12-30 04:29:59.845   828   921 D ActivityManager: sync unfroze 8080 com.google.android.googlequicksearchbox:search for 6
+12-30 04:29:59.913   828   859 W ActivityManager: Slow operation: 61ms so far, now at startProcess: returned from zygote!
+12-30 04:29:59.918   828   921 D ActivityManager: sync unfroze 8740 com.google.android.apps.photos for 6
+12-30 04:29:59.928   828   859 W ActivityManager: Slow operation: 76ms so far, now at startProcess: done updating battery stats
+12-30 04:29:59.928   828   859 W ActivityManager: Slow operation: 76ms so far, now at startProcess: building log message
+12-30 04:29:59.928   828   859 I ActivityManager: Start proc 11881:com.google.android.configupdater/u0a132 for broadcast {com.google.android.configupdater/com.google.android.configupdater.PhenotypeBroadcastReceiver}
+12-30 04:29:59.928   828   859 W ActivityManager: Slow operation: 76ms so far, now at startProcess: starting to update pids map
+12-30 04:29:59.932   828   859 I ActivityManager: ProcessObserver broadcast disabled
+12-30 04:29:59.932   828   859 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-30 04:30:00.010 11881 11881 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:30:00.091 11881 11881 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 04:30:00.091 11881 11881 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/ConfigUpdater/ConfigUpdater.apk. target_sdk_version=30, uses_libraries=, library_path=/product/priv-app/ConfigUpdater/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.configupdater:/product/lib64:/system/product/lib64
+12-30 04:30:00.091 11881 11881 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+12-30 04:30:00.442   828  3136 D ActivityManager: sync unfroze 7993 com.google.android.gms for 6
+12-30 04:30:00.499   232   232 I lowmemorykiller: Kill 'android.process.acore' (7932), uid 10094, oom_score_adj 955 to free 125228kB rss, 6616kB swap; reason: low watermark is breached
+12-30 04:30:00.678   828  1210 D ActivityManager: sync unfroze 8373 com.google.android.gms.unstable for 6
+12-30 04:30:00.691   828  1787 I ActivityManager: Process android.process.acore (pid 7932) has died: cch+55 CEM 
+12-30 04:30:00.808   232   232 I lowmemorykiller: Kill 'com.google.android.dialer' (8352), uid 10146, oom_score_adj 945 to free 155420kB rss, 15232kB swap; reason: low watermark is breached
+12-30 04:30:00.931   828  1210 I ActivityManager: Process com.google.android.dialer (pid 8352) has died: cch+45 CEM 
+12-30 04:30:01.010  8373  8397 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 04:30:01.010  8373  8397 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 04:30:01.106   232   232 I lowmemorykiller: Kill 'com.google.android.apps.photos' (8740), uid 10172, oom_score_adj 905 to free 170732kB rss, 11456kB swap; reason: low watermark is breached
+12-30 04:30:01.122   232   244 E lowmemorykiller: process_mrelease 8740 failed: No such process
+12-30 04:30:01.214   828   905 I ActivityManager: Process com.google.android.apps.photos (pid 8740) has died: cch+5 CEM 
+12-30 04:30:01.421   232   232 I lowmemorykiller: Kill 'com.google.android.googlequicksearchbox:search' (8080), uid 10147, oom_score_adj 905 to free 246520kB rss, 6540kB swap; reason: low watermark is breached
+12-30 04:30:01.457   232   243 E lowmemorykiller: process_mrelease 8080 failed: No such process
+12-30 04:30:01.482   828  1210 I ActivityManager: Process com.google.android.googlequicksearchbox:search (pid 8080) has died: cch+5 CEM 
+12-30 04:30:01.582   232   232 I lowmemorykiller: Kill 'com.google.android.configupdater' (11881), uid 10132, oom_score_adj 905 to free 114844kB rss, 0kB swap; reason: low watermark is breached
+12-30 04:30:01.596   828  3135 I ActivityManager: Process com.google.android.configupdater (pid 11881) has died: cch+5 CEM 
+12-30 04:30:01.601   232   244 W lowmemorykiller: Failed to open /proc/11881/task; errno=2: process pid(11881) might have died
+12-30 04:30:01.601   232   244 E lowmemorykiller: process_mrelease 11881 failed: No such process
+12-30 04:30:01.697   232   232 I lowmemorykiller: Kill 'com.google.android.gms' (7993), uid 10140, oom_score_adj 905 to free 194592kB rss, 7240kB swap; reason: low watermark is breached
+12-30 04:30:01.709   232   243 E lowmemorykiller: process_mrelease 7993 failed: No such process
+12-30 04:30:01.730   828  3135 I ActivityManager: Process com.google.android.gms (pid 7993) has died: cch+5 CEM 
+12-30 04:30:02.382   828 11912 I ActivityManager: Low on memory:
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   24009: surfaceflinger (pid 694) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   23879: zygote64 (pid 621) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   18702: media.swcodec (pid 768) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   12423: mediaserver (pid 763) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   12295: audioserver (pid 690) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   11551: webview_zygote (pid 1306) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   10806: media.extractor (pid 761) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??   10243: cameraserver (pid 747) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    8022: android.hardware.graphics.composer3-service.ranchu (pid 650) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    7654: android.hardware.audio.service (pid 632) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    7296: adbd (pid 703) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    6561: android.hardware.media.c2@1.0-service-goldfish (pid 637) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    6504: android.hardware.graphics.allocator-service.ranchu (pid 635) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    6275: keystore2 (pid 262) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    6004: android.hardware.camera.provider@2.7-service-google (pid 634) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    5816: init (pid 1) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    5279: netd (pid 618) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3926: android.hardware.camera.provider.ranchu (pid 633) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3682: media.metrics (pid 762) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3681: logd (pid 227) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3654: ueventd (pid 104) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3647: wpa_supplicant (pid 1446) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3503: vold (pid 241) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3408: android.hardware.neuralnetworks-service-sample-all (pid 678) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3318: android.hardware.drm-service.widevine (pid 689) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3209: android.hardware.security.keymint-service (pid 263) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3021: init (pid 103) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3020: android.hardware.neuralnetworks-shim-service-sample (pid 682) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    3008: gpuservice (pid 692) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2801: android.hardware.radio-service.ranchu (pid 640) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2779: drmserver (pid 730) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2761: installd (pid 759) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2721: servicemanager (pid 233) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2677: credstore (pid 691) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2604: android.hardware.neuralnetworks-service-sample-limited (pid 681) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2550: statsd (pid 620) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2408: ot-daemon (pid 1212) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2334: hwservicemanager (pid 235) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2287: wificond (pid 767) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2254: android.hardware.sensors-service.multihal (pid 641) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    2087: prng_seeder (pid 224) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1990: android.hardware.wifi-service (pid 643) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1895: android.hardware.power-service.example (pid 683) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1795: gatekeeperd (pid 773) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1767: android.hardware.lights-service.example (pid 652) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1756: android.hardware.power.stats-service.example (pid 684) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1749: android.hardware.gatekeeper-service.nonsecure (pid 264) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1737: android.system.suspend-service (pid 261) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1722: android.hardware.uwb-service (pid 705) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1681: traced (pid 736) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1668: storaged (pid 764) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1656: android.hardware.health-service.example (pid 636) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1628: lmkd (pid 232) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1625: incidentd (pid 757) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1604: android.hardware.bluetooth-service.default (pid 644) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1572: android.hardware.usb-service.example (pid 642) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1553: android.hardware.gnss-service.ranchu (pid 1290) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1535: android.hardware.identity-service.example (pid 651) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1471: android.hardware.biometrics.fingerprint-service.ranchu (pid 1191) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1457: logcat (pid 745) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1427: abb (pid 3062) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1365: sh (pid 237) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1353: ip6tables-restore (pid 630) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1310: mdnsd (pid 721) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1290: iptables-restore (pid 628) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1274: traced_probes (pid 732) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1265: android.hardware.contexthub-service.example (pid 674) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1257: android.hardware.vibrator-service.example (pid 688) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1198: android.hardware.thermal-service.example (pid 686) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1181: android.hidl.allocator@1.0-service (pid 629) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1181: android.hardware.cas-service.example (pid 660) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1176: android.hardware.threadnetwork-service (pid 687) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1133: android.hardware.rebootescrow-service.default (pid 685) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1118: android.hardware.authsecret-service.example (pid 659) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??    1057: qemu-props (pid 238) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??     992: tombstoned (pid 303) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??     948: bt_vhci_forwarder (pid 746) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   ntv   ??     772: ot-rcp (pid 1219) native
+12-30 04:30:02.382   828 11912 I ActivityManager:   sys    PER   278978: system (pid 828) fixed
+12-30 04:30:02.382   828 11912 I ActivityManager:   pers   PER   106142: com.android.systemui (pid 1233) fixed
+12-30 04:30:02.382   828 11912 I ActivityManager:   pers   PER    31756: com.android.phone (pid 1383) fixed
+12-30 04:30:02.382   828 11912 I ActivityManager:   pers   PER    20681: com.android.networkstack.process (pid 1328) fixed
+12-30 04:30:02.382   828 11912 I ActivityManager:   pers   PER     9593: com.android.se (pid 1379) fixed
+12-30 04:30:02.382   828 11912 I ActivityManager:   pers   PER     9587: com.android.emulator.multidisplay (pid 1901) fixed
+12-30 04:30:02.382   828 11912 I ActivityManager:   psvc   PER    27440: com.google.android.providers.media.module (pid 1834) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:   psvc   PER    21559: com.google.android.bluetooth (pid 1369) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.bluetooth/com.android.bluetooth.btservice.AdapterService<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:   fg     TOP   145093: app.zichuan.assistant (pid 11591) top-activity
+12-30 04:30:02.382   828 11912 I ActivityManager:   fg     BFGS  118609: com.google.android.gms.persistent (pid 4351) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.gms/.chimera.PersistentBoundBrokerService<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:   vis    BFGS  115535: com.google.android.googlequicksearchbox:interactor (pid 4805) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:   vis    BFGS   91003: com.google.android.as (pid 4279) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSearchUiService<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:   vis    BFGS   57426: com.google.android.apps.nexuslauncher (pid 4327) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService<=Proc{1233:com.android.systemui/u0a182}
+12-30 04:30:02.382   828 11912 I ActivityManager:   vis    BFGS   42203: com.google.android.apps.wellbeing (pid 4569) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.apps.wellbeing/.azr.impl.AzrConditionProviderService<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:   vis    BFGS   39192: com.google.android.gms.unstable (pid 8373) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.gms/.droidguard.DroidGuardService<=Proc{4351:com.google.android.gms.persistent/u0a140}
+12-30 04:30:02.382   828 11912 I ActivityManager:   prcp   IMPB   92167: com.google.android.inputmethod.latin (pid 5121) service
+12-30 04:30:02.382   828 11912 I ActivityManager:                        com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME<=Proc{828:system/1000}
+12-30 04:30:02.382   828 11912 I ActivityManager:            1514781: TOTAL
+12-30 04:30:02.382   828 11912 I ActivityManager:   MemInfo:   206,992K slab,    10,468K shmem,    50,972K vm alloc,    42,748K page tables    22,352K kernel stack
+12-30 04:30:02.382   828 11912 I ActivityManager:               25,548K buffers, 2,362,348K cached,   700,740K mapped,   450,480K free
+12-30 04:30:02.382   828 11912 I ActivityManager:   ZRAM:    14,128K RAM, 3,010,336K swap total, 2,971,712K swap free
+12-30 04:30:02.382   828 11912 I ActivityManager:   Free RAM: 2,207,372K
+12-30 04:30:02.382   828 11912 I ActivityManager: DMA-BUF:         0K
+12-30 04:30:02.382   828 11912 I ActivityManager: DMA-BUF Heap:         0K
+12-30 04:30:02.382   828 11912 I ActivityManager: DMA-BUF Heaps pool:         0K
+12-30 04:30:02.382   828 11912 I ActivityManager:        GPU:         0K
+12-30 04:30:02.382   828 11912 I ActivityManager:   Used RAM: 1,756,225K
+12-30 04:30:02.382   828 11912 I ActivityManager:   Lost RAM:    70,035K
+12-30 04:30:06.740   828   858 I ActivityManager: Test idle passed
+12-30 04:30:11.547   828   859 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-30 04:30:11.547   828   859 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-30 04:30:11.547   828   859 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+12-30 04:30:11.547   828   859 I ActivityManager: Start proc 11929:com.google.android.googlequicksearchbox:search/u0a147 for service {com.google.android.googlequicksearchbox/com.google.android.apps.gsa.publicsearch.PublicSearchService}
+12-30 04:30:11.547   828   859 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-30 04:30:11.547   828   859 I ActivityManager: ProcessObserver broadcast disabled
+12-30 04:30:11.547   828   859 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-30 04:30:11.600 11929 11929 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:30:11.613 11929 11929 D nativeloader: Configuring clns-9 for other apk /system_ext/framework/com.android.extensions.appfunctions.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/product/priv-app/Velvet/lib/x86_64:/product/priv-app/Velvet/Velvet.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.googlequicksearchbox
+12-30 04:30:11.633 11929 11929 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 04:30:11.633 11929 11929 D nativeloader: Configuring product-clns-10 for unbundled product apk /product/priv-app/Velvet/Velvet.apk. target_sdk_version=35, uses_libraries=, library_path=/product/priv-app/Velvet/lib/x86_64:/product/priv-app/Velvet/Velvet.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.googlequicksearchbox:/product/lib64:/system/product/lib64
+12-30 04:30:11.635 11929 11929 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+12-30 04:30:11.735 11929 11948 D nativeloader: Load /product/priv-app/Velvet/Velvet.apk!/lib/x86_64/libnative_crash_handler_jni.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes2.dex): ok
+12-30 04:30:11.773   828   859 I ActivityManager: Start proc 11953:com.google.android.gms/u0a140 for service {com.google.android.gms/com.google.android.gms.chimera.GmsBoundBrokerService}
+12-30 04:30:11.773   828   859 I ActivityManager: ProcessObserver broadcast disabled
+12-30 04:30:11.801   828   858 I ActivityManager: Test idle passed
+12-30 04:30:11.856 11953 11953 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:30:11.938 11953 11953 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 04:30:11.938 11953 11953 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=36, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-30 04:30:11.938 11953 11953 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+12-30 04:30:11.945 11929 11940 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-30 04:30:12.060 11929 11945 D nativeloader: Load /product/priv-app/Velvet/Velvet.apk!/lib/x86_64/libmappedcountercacheversionjni.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes3.dex): ok
+12-30 04:30:12.087 11953 11953 D nativeloader: Load /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64/libconscrypt_gmscore_jni.so using class loader ns product-clns-9 (caller=/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk): ok
+12-30 04:30:16.119   828   929 D ActivityManager: freezing 8373 com.google.android.gms.unstable
+12-30 04:30:16.806   828   858 I ActivityManager: Test idle passed
+12-30 04:30:21.815   828   858 I ActivityManager: Test idle passed
+12-30 04:30:26.818   828   858 I ActivityManager: Test idle passed
+12-30 04:30:31.825   828   858 I ActivityManager: Test idle passed
+12-30 04:30:33.199   828   929 D ActivityManager: freezing 11929 com.google.android.googlequicksearchbox:search
+12-30 04:30:36.829   828   858 I ActivityManager: Test idle passed
+12-30 04:30:38.234   828   929 D ActivityManager: freezing 11953 com.google.android.gms
+12-30 04:30:41.835   828   858 I ActivityManager: Test idle passed
+12-30 04:30:46.841   828   858 I ActivityManager: Test idle passed
+12-30 04:30:51.847   828   858 I ActivityManager: Test idle passed
+12-30 04:30:56.849   828   858 I ActivityManager: Test idle passed
+12-30 04:30:59.856   828   868 E BluetoothPowerStatsCollector: java.util.concurrent.ExecutionException: java.lang.RuntimeException: error: 11
+12-30 04:30:59.856   828   868 E BluetoothPowerStatsCollector: Caused by: java.lang.RuntimeException: error: 11
+12-30 04:31:01.850   828   858 I ActivityManager: Test idle passed
+12-30 04:31:06.854   828   858 I ActivityManager: Test idle passed
+12-30 04:31:11.867   828   858 I ActivityManager: Test idle passed
+12-30 04:31:16.869   828   858 I ActivityManager: Test idle passed
+12-30 04:31:21.873   828   858 I ActivityManager: Test idle passed
+12-30 04:32:21.870   828   859 I ActivityManager: Start proc 12121:com.google.android.dialer/u0a146 for service {com.google.android.dialer/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 04:32:21.870   828   859 I ActivityManager: ProcessObserver broadcast disabled
+12-30 04:32:21.915 12121 12121 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:32:21.952 12121 12121 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 04:32:21.953 12121 12121 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/framework/com.google.android.dialer.support.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/product/priv-app/GoogleDialer/lib/x86_64:/product/priv-app/GoogleDialer/GoogleDialer.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.dialer:/product/lib64:/system/product/lib64
+12-30 04:32:21.954 12121 12121 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+12-30 04:32:21.969 12121 12121 D nativeloader: Configuring product-clns-10 for unbundled product apk /product/priv-app/GoogleDialer/GoogleDialer.apk. target_sdk_version=35, uses_libraries=, library_path=/product/priv-app/GoogleDialer/lib/x86_64:/product/priv-app/GoogleDialer/GoogleDialer.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.dialer:/product/lib64:/system/product/lib64
+12-30 04:32:22.414 12121 12121 I DialerDefaultProcessValidator: com.google.apps.tiktok.contrib.work.impl.DefaultProcessValidator.validateAsynchronouslyAndMaybeCrash:68 Validating WorkManager process
+12-30 04:32:22.521   828   858 D ActivityManager: sync unfroze 11953 com.google.android.gms for 10
+12-30 04:32:22.526   828   858 D ActivityManager: sync unfroze 8373 com.google.android.gms.unstable for 10
+12-30 04:32:32.851   828   929 D ActivityManager: freezing 12121 com.google.android.dialer
+12-30 04:32:52.599   828   929 D ActivityManager: freezing 11953 com.google.android.gms
+12-30 04:32:52.601   828   929 D ActivityManager: freezing 8373 com.google.android.gms.unstable

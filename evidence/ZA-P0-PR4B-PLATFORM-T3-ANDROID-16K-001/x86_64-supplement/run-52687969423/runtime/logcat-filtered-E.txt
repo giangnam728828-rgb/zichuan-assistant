@@ -1,0 +1,446 @@
+12-30 05:50:24.358  7484  7484 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:50:24.359  7484  7484 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:50:25.563  7484  7484 D AndroidRuntime: Shutting down VM
+12-30 05:50:41.664  7504  7504 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:50:41.668  7504  7504 I AndroidRuntime: Using default boot image
+12-30 05:50:41.668  7504  7504 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:50:41.753  7504  7504 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:50:41.808  7504  7504 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:50:41.814  7504  7504 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:50:41.815  7504  7504 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:50:41.815  7504  7504 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:50:41.820  7504  7504 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:50:42.928  7504  7504 D AndroidRuntime: Shutting down VM
+12-30 05:50:59.240  7524  7524 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:50:59.244  7524  7524 I AndroidRuntime: Using default boot image
+12-30 05:50:59.244  7524  7524 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:50:59.340  7524  7524 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:50:59.398  7524  7524 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:50:59.404  7524  7524 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:50:59.405  7524  7524 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:50:59.409  7524  7524 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:50:59.414  7524  7524 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:51:00.550  7524  7524 D AndroidRuntime: Shutting down VM
+12-30 05:51:17.559  7564  7564 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:51:17.564  7564  7564 I AndroidRuntime: Using default boot image
+12-30 05:51:17.564  7564  7564 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:51:17.641  7564  7564 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:51:17.709  7564  7564 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:51:17.718  7564  7564 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:51:17.718  7564  7564 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:51:17.720  7564  7564 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:51:17.724  7564  7564 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:51:18.795  7564  7564 D AndroidRuntime: Shutting down VM
+12-30 05:51:34.808  7584  7584 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:51:34.812  7584  7584 I AndroidRuntime: Using default boot image
+12-30 05:51:34.812  7584  7584 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:51:34.880  7584  7584 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:51:34.942  7584  7584 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:51:34.963  7584  7584 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:51:34.963  7584  7584 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:51:34.964  7584  7584 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:51:34.968  7584  7584 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:51:36.105  7584  7584 D AndroidRuntime: Shutting down VM
+12-30 05:51:52.247  7603  7603 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:51:52.250  7603  7603 I AndroidRuntime: Using default boot image
+12-30 05:51:52.251  7603  7603 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:51:52.331  7603  7603 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:51:52.422  7603  7603 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:51:52.428  7603  7603 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:51:52.428  7603  7603 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:51:52.433  7603  7603 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:51:52.437  7603  7603 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:51:53.497  7603  7603 D AndroidRuntime: Shutting down VM
+12-30 05:52:09.725  7623  7623 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:52:09.744  7623  7623 I AndroidRuntime: Using default boot image
+12-30 05:52:09.744  7623  7623 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:52:09.841  7623  7623 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:52:09.882  7623  7623 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:52:09.887  7623  7623 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:52:09.887  7623  7623 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:52:09.887  7623  7623 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:52:09.888  7623  7623 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:52:11.067  7623  7623 D AndroidRuntime: Shutting down VM
+12-30 05:52:27.282  7643  7643 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:52:27.286  7643  7643 I AndroidRuntime: Using default boot image
+12-30 05:52:27.286  7643  7643 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:52:27.376  7643  7643 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:52:27.422  7643  7643 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:52:27.430  7643  7643 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:52:27.430  7643  7643 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:52:27.431  7643  7643 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:52:27.432  7643  7643 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:52:28.558  7643  7643 D AndroidRuntime: Shutting down VM
+12-30 05:52:45.490  7670  7670 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:52:45.495  7670  7670 I AndroidRuntime: Using default boot image
+12-30 05:52:45.495  7670  7670 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:52:45.582  7670  7670 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:52:45.614  7670  7670 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:52:45.618  7670  7670 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:52:45.618  7670  7670 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:52:45.619  7670  7670 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:52:45.622  7670  7670 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:52:46.732  7670  7670 D AndroidRuntime: Shutting down VM
+12-30 05:53:02.901  7689  7689 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:53:02.915  7689  7689 I AndroidRuntime: Using default boot image
+12-30 05:53:02.915  7689  7689 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:53:03.018  7689  7689 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:53:03.068  7689  7689 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:53:03.080  7689  7689 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:53:03.081  7689  7689 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:53:03.083  7689  7689 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:53:03.085  7689  7689 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:53:04.236  7689  7689 D AndroidRuntime: Shutting down VM
+12-30 05:53:20.332  7708  7708 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:53:20.336  7708  7708 I AndroidRuntime: Using default boot image
+12-30 05:53:20.336  7708  7708 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:53:20.427  7708  7708 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:53:20.506  7708  7708 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:53:20.514  7708  7708 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:53:20.514  7708  7708 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:53:20.514  7708  7708 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:53:20.522  7708  7708 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:53:21.699  7708  7708 D AndroidRuntime: Shutting down VM
+12-30 05:53:38.055  7754  7754 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:53:38.064  7754  7754 I AndroidRuntime: Using default boot image
+12-30 05:53:38.065  7754  7754 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:53:38.148  7754  7754 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:53:38.197  7754  7754 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:53:38.208  7754  7754 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:53:38.208  7754  7754 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:53:38.209  7754  7754 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:53:38.211  7754  7754 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:53:39.291  7754  7754 D AndroidRuntime: Shutting down VM
+12-30 05:53:41.934   824   863 E BluetoothPowerStatsCollector: java.util.concurrent.ExecutionException: java.lang.RuntimeException: error: 11
+12-30 05:53:41.934   824   863 E BluetoothPowerStatsCollector: Caused by: java.lang.RuntimeException: error: 11
+12-30 05:53:55.569  7782  7782 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:53:55.575  7782  7782 I AndroidRuntime: Using default boot image
+12-30 05:53:55.575  7782  7782 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:53:55.647  7782  7782 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:53:55.715  7782  7782 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:53:55.725  7782  7782 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:53:55.725  7782  7782 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:53:55.726  7782  7782 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:53:55.731  7782  7782 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:53:56.905  7782  7782 D AndroidRuntime: Shutting down VM
+12-30 05:54:14.329  7806  7806 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:54:14.335  7806  7806 I AndroidRuntime: Using default boot image
+12-30 05:54:14.336  7806  7806 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:54:14.480  7806  7806 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:54:14.508  7806  7806 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:54:14.519  7806  7806 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:54:14.519  7806  7806 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:54:14.519  7806  7806 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:54:14.521  7806  7806 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:54:15.592  7806  7806 D AndroidRuntime: Shutting down VM
+12-30 05:54:31.659  7828  7828 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:54:31.664  7828  7828 I AndroidRuntime: Using default boot image
+12-30 05:54:31.667  7828  7828 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:54:31.742  7828  7828 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:54:31.799  7828  7828 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:54:31.809  7828  7828 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:54:31.810  7828  7828 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:54:31.810  7828  7828 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:54:31.813  7828  7828 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:54:32.931  7828  7828 D AndroidRuntime: Shutting down VM
+12-30 05:54:48.994  7847  7847 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:54:49.004  7847  7847 I AndroidRuntime: Using default boot image
+12-30 05:54:49.004  7847  7847 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:54:49.089  7847  7847 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:54:49.142  7847  7847 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:54:49.147  7847  7847 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:54:49.147  7847  7847 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:54:49.148  7847  7847 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:54:49.149  7847  7847 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:54:50.197  7847  7847 D AndroidRuntime: Shutting down VM
+12-30 05:55:06.285  7865  7865 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:55:06.290  7865  7865 I AndroidRuntime: Using default boot image
+12-30 05:55:06.290  7865  7865 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:55:06.393  7865  7865 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:55:06.452  7865  7865 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:55:06.461  7865  7865 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:55:06.461  7865  7865 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:55:06.462  7865  7865 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:55:06.470  7865  7865 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:55:07.567  7865  7865 D AndroidRuntime: Shutting down VM
+12-30 05:55:23.925  7886  7886 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:55:23.929  7886  7886 I AndroidRuntime: Using default boot image
+12-30 05:55:23.929  7886  7886 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:55:23.986  7886  7886 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:55:24.057  7886  7886 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:55:24.062  7886  7886 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:55:24.062  7886  7886 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:55:24.063  7886  7886 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:55:24.065  7886  7886 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:55:25.208  7886  7886 D AndroidRuntime: Shutting down VM
+12-30 05:55:42.526  7919  7919 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:55:42.533  7919  7919 I AndroidRuntime: Using default boot image
+12-30 05:55:42.533  7919  7919 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:55:42.647  7919  7919 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:55:42.688  7919  7919 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:55:42.695  7919  7919 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:55:42.696  7919  7919 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:55:42.701  7919  7919 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:55:42.703  7919  7919 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:55:43.844  7919  7919 D AndroidRuntime: Shutting down VM
+12-30 05:55:59.967  7937  7937 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:55:59.978  7937  7937 I AndroidRuntime: Using default boot image
+12-30 05:55:59.978  7937  7937 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:00.058  7937  7937 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:00.135  7937  7937 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:00.143  7937  7937 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:00.143  7937  7937 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:00.143  7937  7937 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:00.150  7937  7937 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:01.420  7937  7937 D AndroidRuntime: Shutting down VM
+12-30 05:56:17.590  7957  7957 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:17.596  7957  7957 I AndroidRuntime: Using default boot image
+12-30 05:56:17.596  7957  7957 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:17.674  7957  7957 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:17.725  7957  7957 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:17.732  7957  7957 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:17.732  7957  7957 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:17.733  7957  7957 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:17.745  7957  7957 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:18.928  7957  7957 D AndroidRuntime: Shutting down VM
+12-30 05:56:35.973  7979  7979 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:35.981  7979  7979 I AndroidRuntime: Using default boot image
+12-30 05:56:35.981  7979  7979 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:36.041  7979  7979 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:36.091  7979  7979 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:36.101  7979  7979 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:36.101  7979  7979 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:36.102  7979  7979 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:36.106  7979  7979 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:37.169  7979  7979 D AndroidRuntime: Shutting down VM
+12-30 05:56:38.255  7999  7999 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:38.259  7999  7999 I AndroidRuntime: Using default boot image
+12-30 05:56:38.259  7999  7999 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:38.329  7999  7999 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:38.364  7999  7999 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:38.372  7999  7999 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:38.375  7999  7999 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:38.376  7999  7999 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:38.380  7999  7999 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:39.576  7999  7999 D AndroidRuntime: Shutting down VM
+12-30 05:56:40.581  8017  8017 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:40.585  8017  8017 I AndroidRuntime: Using default boot image
+12-30 05:56:40.585  8017  8017 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:40.636  8017  8017 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:40.805  8017  8017 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:40.810  8017  8017 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:40.810  8017  8017 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:40.812  8017  8017 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:40.813  8017  8017 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:41.988  8017  8017 D AndroidRuntime: Shutting down VM
+12-30 05:56:43.384  1498  1498 D RecentsView: onGestureAnimationStart - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:56:43.385  1498  1498 D RecentsView: showCurrentTask(onGestureAnimationStart) - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:56:44.268   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:56:48.631  8051  8051 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:48.643  8051  8051 I AndroidRuntime: Using default boot image
+12-30 05:56:48.643  8051  8051 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:48.739  8051  8051 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:48.797  8051  8051 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:48.827  8051  8051 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:48.827  8051  8051 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:48.827  8051  8051 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:48.835  8051  8051 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:49.904  8051  8051 D AndroidRuntime: Shutting down VM
+12-30 05:56:51.824  8074  8074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:51.830  8074  8074 I AndroidRuntime: Using default boot image
+12-30 05:56:51.830  8074  8074 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:51.906  8074  8074 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:51.953  8074  8074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:51.968  8074  8074 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:51.968  8074  8074 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:51.968  8074  8074 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:51.978  8074  8074 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:53.209  8074  8074 D AndroidRuntime: Shutting down VM
+12-30 05:56:54.268  8094  8094 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:56:54.271  8094  8094 I AndroidRuntime: Using default boot image
+12-30 05:56:54.271  8094  8094 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:56:54.362  8094  8094 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:56:54.391  8094  8094 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:56:54.396  8094  8094 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:56:54.396  8094  8094 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:56:54.398  8094  8094 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:56:54.399  8094  8094 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:56:55.436  8094  8094 D AndroidRuntime: Shutting down VM
+12-30 05:56:56.544  1498  1498 D RecentsView: onGestureAnimationStart - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:56:56.545  1498  1498 D RecentsView: showCurrentTask(onGestureAnimationStart) - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:56:56.901   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:57:01.719  8125  8125 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:01.725  8125  8125 I AndroidRuntime: Using default boot image
+12-30 05:57:01.725  8125  8125 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:01.803  8125  8125 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:01.828  8125  8125 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:01.836  8125  8125 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:01.836  8125  8125 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:01.836  8125  8125 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:01.838  8125  8125 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:02.950  8125  8125 D AndroidRuntime: Shutting down VM
+12-30 05:57:05.812  8148  8148 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:05.826  8148  8148 I AndroidRuntime: Using default boot image
+12-30 05:57:05.826  8148  8148 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:05.927  8148  8148 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:05.986  8148  8148 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:05.992  8148  8148 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:05.992  8148  8148 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:05.992  8148  8148 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:05.998  8148  8148 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:07.251  8148  8148 D AndroidRuntime: Shutting down VM
+12-30 05:57:08.363  8168  8168 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:08.367  8168  8168 I AndroidRuntime: Using default boot image
+12-30 05:57:08.367  8168  8168 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:08.422  8168  8168 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:08.505  8168  8168 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:08.515  8168  8168 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:08.515  8168  8168 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:08.516  8168  8168 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:08.517  8168  8168 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:09.701  8168  8168 D AndroidRuntime: Shutting down VM
+12-30 05:57:10.777  1498  1498 D RecentsView: onGestureAnimationStart - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:57:10.777  1498  1498 D RecentsView: showCurrentTask(onGestureAnimationStart) - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:57:11.235   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:57:14.941  8199  8199 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:14.947  8199  8199 I AndroidRuntime: Using default boot image
+12-30 05:57:14.949  8199  8199 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:15.025  8199  8199 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:15.072  8199  8199 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:15.079  8199  8199 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:15.079  8199  8199 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:15.080  8199  8199 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:15.083  8199  8199 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:16.243  8199  8199 D AndroidRuntime: Shutting down VM
+12-30 05:57:20.967  8228  8228 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:20.980  8228  8228 I AndroidRuntime: Using default boot image
+12-30 05:57:20.980  8228  8228 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:21.104  8228  8228 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:21.154  8228  8228 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:21.159  8228  8228 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:21.160  8228  8228 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:21.160  8228  8228 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:21.166  8228  8228 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:22.407  8228  8228 D AndroidRuntime: Shutting down VM
+12-30 05:57:23.476  8247  8247 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:23.479  8247  8247 I AndroidRuntime: Using default boot image
+12-30 05:57:23.480  8247  8247 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:23.535  8247  8247 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:23.589  8247  8247 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:23.595  8247  8247 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:23.595  8247  8247 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:23.596  8247  8247 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:23.597  8247  8247 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:24.819  8247  8247 D AndroidRuntime: Shutting down VM
+12-30 05:57:25.987  1498  1498 D RecentsView: onGestureAnimationStart - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:57:25.987  1498  1498 D RecentsView: showCurrentTask(onGestureAnimationStart) - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:57:26.481   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:57:30.711  8287  8287 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:30.715  8287  8287 I AndroidRuntime: Using default boot image
+12-30 05:57:30.715  8287  8287 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:30.799  8287  8287 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:30.828  8287  8287 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:30.832  8287  8287 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:30.832  8287  8287 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:30.833  8287  8287 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:30.835  8287  8287 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:31.929  8287  8287 D AndroidRuntime: Shutting down VM
+12-30 05:57:33.023  8307  8307 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:33.028  8307  8307 I AndroidRuntime: Using default boot image
+12-30 05:57:33.028  8307  8307 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:33.126  8307  8307 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:33.160  8307  8307 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:33.166  8307  8307 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:33.166  8307  8307 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:33.169  8307  8307 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:33.173  8307  8307 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:34.353  8307  8307 D AndroidRuntime: Shutting down VM
+12-30 05:57:35.520  1498  1498 D RecentsView: onGestureAnimationStart - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:57:35.521  1498  1498 D RecentsView: showCurrentTask(onGestureAnimationStart) - groupedTaskInfo: Desk ID= -1, Desk Display ID=-1, Tasks=[id=8 winMode=fullscreen visReq=true vis=true excluded=false baseIntent=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist], Type=FULLSCREEN, Minimized Task IDs=null
+12-30 05:57:35.817   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:57:39.716  8340  8340 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:39.720  8340  8340 I AndroidRuntime: Using default boot image
+12-30 05:57:39.720  8340  8340 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:39.784  8340  8340 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:39.820  8340  8340 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:57:39.827  8340  8340 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:39.827  8340  8340 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:39.828  8340  8340 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:39.836  8340  8340 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:40.932  8340  8340 D AndroidRuntime: Shutting down VM
+12-30 05:57:44.308   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:57:44.947  6310  6310 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first
+12-30 05:57:44.947  6310  6310 I EmojiCompatManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:57:50.765  8383  8383 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:57:50.767  8383  8383 I AndroidRuntime: Using default boot image
+12-30 05:57:50.767  8383  8383 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:57:50.813  8383  8383 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:57:50.833  8383  8383 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-30 05:57:50.836  8383  8383 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:57:50.836  8383  8383 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:57:50.836  8383  8383 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:57:50.837  8383  8383 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:57:50.892   824  2243 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+12-30 05:57:50.892  1225  1326 V WindowManagerShell: Transition requested (#17): android.os.BinderProxy@9da480d TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=1 lastActiveTime=1083938 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{ff575d3 io.github.ccch1mneyyy.dsh_app.LauncherMist} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2337) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 17 }
+12-30 05:57:50.894  1225  1326 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity}, wasVisible=false
+12-30 05:57:50.898  8383  8383 I AndroidRuntime: VM exiting with result code 0.
+12-30 05:57:50.901   824   844 V WindowManager: Sent Transition (#17) createdAt=12-30 05:57:50.890 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=1 lastActiveTime=1083938 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{f7d9078 io.github.ccch1mneyyy.dsh_app.LauncherMist} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2337) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 17 }
+12-30 05:57:50.901   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:57:52.120  6310  6310 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first
+12-30 05:57:52.120  6310  6310 I EmojiCompatManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:58:00.681   824  2313 W ActivityTaskManager: Force removing ActivityRecord{150715589 u0 app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist t8 f}}: app died, no saved state
+12-30 05:58:00.683  1225  1326 V WindowManagerShell: Transition requested (#18): android.os.BinderProxy@8e5a553 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=null topActivity=null origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=0 lastActiveTime=1091433 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=undefined}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 18 }
+12-30 05:58:00.701   824  1165 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10213, cmp:ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.companion.CompanionWidgetProvider}}}
+12-30 05:58:00.756   824  3100 I WindowManager: WIN DEATH: Window{233a385 u0 app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}
+12-30 05:58:00.922   824   844 V WindowManager: Sent Transition (#18) createdAt=12-30 05:58:00.681 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=null topActivity=null origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=0 lastActiveTime=1091433 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=undefined}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 18 }
+12-30 05:58:00.922   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:58:01.074  6310  6310 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first
+12-30 05:58:01.074  6310  6310 I EmojiCompatManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:58:01.421   824  2313 W WindowManager: Exception thrown during dispatchAppVisibility Window{233a385 u0 app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist EXITING}
+12-30 05:58:01.421   824  2313 W WindowManager: android.os.DeadObjectException
+12-30 05:58:04.876  8413  8413 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:58:04.880  8413  8413 I AndroidRuntime: Using default boot image
+12-30 05:58:04.880  8413  8413 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:58:04.973  8413  8413 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:58:05.027  8413  8413 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-30 05:58:05.031  8413  8413 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:58:05.031  8413  8413 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:58:05.031  8413  8413 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:58:05.038  8413  8413 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:58:05.128   824  2313 V SplashScreenExceptionList: SplashScreen checking exception for package app.zichuan.assistant (target sdk:28) -> false
+12-30 05:58:05.130   824  2313 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 05:58:05.139  1225  1326 V WindowManagerShell: Transition requested (#19): android.os.BinderProxy@cf435aa TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=1 lastActiveTime=1105667 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{5e25d38 io.github.ccch1mneyyy.dsh_app.LauncherMist} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2337) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 19 }
+12-30 05:58:05.187  8413  8413 I AndroidRuntime: VM exiting with result code 0.
+12-30 05:58:05.189   824   854 I ActivityManager: Start proc 8424:app.zichuan.assistant/u0a213 for next-top-activity {app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}
+12-30 05:58:05.301   824   844 V WindowManager: Sent Transition (#19) createdAt=12-30 05:58:05.122 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=1 lastActiveTime=1105667 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> Task{9048ae9 #9 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{1beebef io.github.ccch1mneyyy.dsh_app.LauncherMist} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2337) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 19 }
+12-30 05:58:05.301   824   844 V WindowManager:         {WCT{RemoteToken{11620ce Task{9048ae9 #9 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xe899f64 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:58:05.431  8424  8445 D nativeloader: Load /data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/lib/x86_64/libflutter.so using class loader ns clns-9 (caller=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/base.apk): ok
+12-30 05:58:05.733  8424  8424 I DshPet  : overlay hidden: off
+12-30 05:58:05.938  8424  8447 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-30 05:58:06.040   824  2313 D CoreBackPreview: Window{6bae7c7 u0 app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a8ac960, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-30 05:58:06.142  8424  8424 D WindowLayoutComponentImpl: Register WindowLayoutInfoListener on Context=io.github.ccch1mneyyy.dsh_app.MainActivity@a7d3fd9, of which baseContext=android.app.ContextImpl@d3bd62d
+12-30 05:58:06.453   824   844 I ActivityTaskManager: Displayed app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist for user 0: +1s326ms
+12-30 05:58:06.453   824   844 I ActivityTaskManager: Fully drawn app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist: +1s326ms
+12-30 05:58:06.483   824  2313 I ActivityManager: Background started FGS: Allowed [callingPackage: app.zichuan.assistant; callingUid: 10213; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=io.github.ccch1mneyyy.dsh_app.START xflg=0x4 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.runtime.DshService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:28; callerTargetSdkVersion:28; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-30 05:58:06.884  8424  8424 I DshLaunch: splash: handed to the app, icon elsewhere: [109.71428571428571, 361.14285714285717, 192.0, 192.0]
+12-30 05:58:06.931  6310  6310 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first
+12-30 05:58:06.931  6310  6310 I EmojiCompatManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:58:06.932  8522  8522 W libproot.so: type=1400 audit(0.0:56): avc:  denied  { search } for  name="tests" dev="dm-54" ino=65540 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.zichuan.assistant
+12-30 05:58:06.948  8522  8522 W libproot.so: type=1400 audit(0.0:57): avc:  denied  { search } for  name="tests" dev="dm-54" ino=65540 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.zichuan.assistant
+12-30 05:58:06.948  8522  8522 W libproot.so: type=1400 audit(0.0:58): avc:  denied  { search } for  name="tests" dev="dm-54" ino=65540 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.zichuan.assistant
+12-30 05:58:06.948  8522  8522 W libproot.so: type=1400 audit(0.0:59): avc:  denied  { search } for  name="tests" dev="dm-54" ino=65540 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.zichuan.assistant
+12-30 05:58:06.992  8522  8522 W libproot.so: type=1400 audit(0.0:60): avc:  granted  { execute } for  name="env" dev="dm-54" ino=379688 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c213,c256,c512,c768 tclass=file app=app.zichuan.assistant
+12-30 05:58:06.996  8522  8522 W libproot.so: type=1400 audit(0.0:61): avc:  granted  { execute } for  name="ld-linux-x86-64.so.2" dev="dm-54" ino=229761 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c213,c256,c512,c768 tclass=file app=app.zichuan.assistant
+12-30 05:58:06.996  8532  8532 W libproot-loader: type=1400 audit(0.0:62): avc:  granted  { execute } for  path="/data/user/0/app.zichuan.assistant/files/runtime/rootfs/usr/bin/env" dev="dm-54" ino=379688 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c213,c256,c512,c768 tclass=file
+12-30 05:58:07.004  8532  8532 W libproot-loader: type=1400 audit(0.0:63): avc:  granted  { execute } for  path="/data/user/0/app.zichuan.assistant/files/runtime/rootfs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2" dev="dm-54" ino=229761 scontext=u:r:untrusted_app_27:s0:c213,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c213,c256,c512,c768 tclass=file
+12-30 05:58:08.864  8424  8424 I DshLaunch: [dsh-app] launch: first frame 941 ms, ready 1242 ms, handed over 1915 ms, gone 3617 ms
+12-30 05:58:25.276  8548  8548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:58:25.281  8548  8548 I AndroidRuntime: Using default boot image
+12-30 05:58:25.281  8548  8548 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:58:25.379  8548  8548 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:58:25.451  8548  8548 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 05:58:25.465  8548  8548 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:58:25.465  8548  8548 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:58:25.465  8548  8548 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:58:25.473  8548  8548 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:58:26.700  8548  8548 D AndroidRuntime: Shutting down VM

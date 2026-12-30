@@ -1,0 +1,29 @@
+{
+  "mode": "arm64",
+  "source_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+  "build_runtime_rc": 0,
+  "build_apk_rc": 0,
+  "static": {
+    "apk": "/home/runner/work/zichuan-assistant/zichuan-assistant/product/app/build/app/outputs/flutter-apk/app-arm64-release.apk",
+    "sha256": "08902240ad0289cc4e51522b8ae1f922b0116fd5568b28cc9fa600e05176cd31",
+    "size": 662277290,
+    "target_abi": "arm64-v8a",
+    "abi_counts": {
+      "arm64-v8a": 20
+    },
+    "target_so_count": 20,
+    "elf_pass": 0,
+    "relro_pass": 20,
+    "elf_static_pass": false,
+    "relro_static_pass": true,
+    "static_pass": false,
+    "target_elf_relro_pass": false,
+    "zipalign_exit": 0,
+    "zipalign_pass": true,
+    "apksigner_exit": 0,
+    "apksigner_pass": true,
+    "cert_sha256": []
+  },
+  "runtime_auto": {},
+  "selected_image": "NONE"
+}

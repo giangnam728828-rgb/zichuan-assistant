@@ -1,0 +1,11 @@
+SELECTED_IMAGE_PACKAGE=system-images;android-36;google_apis_ps16k;x86_64
+WINNER_TAG=primary
+GUEST_ABI_AT_GATE=x86_64
+HOST_UNAME_M=x86_64
+AVD_NAME=ZA_T3_x64_16K
+LAUNCH_FLAGS=-no-window -no-audio -no-boot-anim -wipe-data -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4
+ACCEL_CHECK:
+accel:
+0
+KVM (version 12) is installed and usable.
+accel

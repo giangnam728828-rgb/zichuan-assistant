@@ -1,0 +1,2 @@
+RUNTIME_INPUT_STORE_URL=file:///home/runner/work/zichuan-assistant/zichuan-assistant/product/runtime/.cache/input-store
+PREFETCH_RC=0

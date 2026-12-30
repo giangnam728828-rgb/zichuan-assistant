@@ -1,0 +1,31 @@
+{
+  "run_id": 52676522615,
+  "run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52676522615",
+  "jobs": [
+    {
+      "id": 163020043657,
+      "labels": [
+        "macos-14"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "started_at": "2026-12-30T04:08:28Z",
+      "completed_at": "2026-12-30T04:08:28Z",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/giangnam728828-rgb/zichuan-assistant/blob/1c3f2cc0374e24294e35a1d7ea746d61e8ab49f5/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The configuration 'macos-14-arm64-us-default' is not supported",
+          "raw_details": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+TARGET_ABI=arm64-v8a
+SELECTED_IMAGE_PACKAGE=system-images;android-36;google_apis_ps16k;arm64-v8a
+CAPTURED_PAGE_SIZE=
+GUEST_ABI=
+PAGE_SIZE_16384_VERIFIED=false
+STATUS=T3_EMULATOR_NOT_16K / ARM64 16KB guest runtime NOT_RUN (guest emulator never reached boot_completed on any reachable cloud host).
+
+--- raw page-size.txt from macOS ARM64 attempt ---
+

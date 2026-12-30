@@ -1,0 +1,4 @@
+zipalign: /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
+ZIPALIGN_EXIT=0
+apksigner: /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
+aapt2 badging:

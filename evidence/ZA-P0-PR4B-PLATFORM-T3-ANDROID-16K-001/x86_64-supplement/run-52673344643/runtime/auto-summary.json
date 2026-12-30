@@ -1,0 +1,37 @@
+{
+  "gate_pass": true,
+  "page_size": "16384",
+  "guest_abi": "x86_64",
+  "expected_abi": "x86_64",
+  "abi_ok": true,
+  "install_ok": true,
+  "reached_home_shell": false,
+  "terminal_opened_by_automation": false,
+  "cases": [
+    {
+      "case": "A",
+      "result": "PASS"
+    },
+    {
+      "case": "B",
+      "result": "PASS"
+    },
+    {
+      "case": "C",
+      "result": "NOT_RUN"
+    },
+    {
+      "case": "D",
+      "result": "PASS"
+    },
+    {
+      "case": "E",
+      "result": "PASS"
+    },
+    {
+      "case": "F",
+      "result": "PASS"
+    }
+  ],
+  "fatal_total_logcat": 0
+}

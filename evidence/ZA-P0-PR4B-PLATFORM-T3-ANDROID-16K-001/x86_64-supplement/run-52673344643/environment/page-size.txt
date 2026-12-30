@@ -1,0 +1,7 @@
+SELECTED_IMAGE_PACKAGE=system-images;android-36;google_apis_ps16k;x86_64
+primary: CAPTURED_PAGE_SIZE=16384 GUEST_ABI=x86_64
+
+--- smoke.py gate re-verification ---
+getconf PAGE_SIZE=16384
+ro.product.cpu.abi=x86_64
+expected APK ABI=x86_64

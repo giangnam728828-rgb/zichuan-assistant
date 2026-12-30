@@ -1,0 +1,21 @@
+IMAGE=system-images;android-36;google_apis_ps16k;arm64-v8a
+AVD_NAME=ZA_T3_arm64_16K_mac
+AvdId=ZA_T3_arm64_16K_mac
+avd.ini.encoding=UTF-8
+abi.type=arm64-v8a
+hw.cpu.arch=arm64
+hw.cpu.ncore=4
+hw.ramSize=3072
+disk.dataPartition.size=8192
+hw.lcd.width=1080
+hw.lcd.height=2400
+hw.lcd.density=420
+image.sysdir.1=system-images/android-36/google_apis_ps16k/arm64-v8a/
+tag.id=google_apis_ps16k
+tag.display=Google APIs
+PlayStore.enabled=false
+=== accel-check ===
+accel:
+0
+Hypervisor.Framework OS X Version 15.8
+accel

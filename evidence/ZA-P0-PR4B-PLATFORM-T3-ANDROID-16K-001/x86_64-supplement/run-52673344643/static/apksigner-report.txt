@@ -1,0 +1,27 @@
+COMMAND=/usr/local/lib/android/sdk/build-tools/37.0.0/apksigner verify --verbose /home/runner/work/zichuan-assistant/zichuan-assistant/product/app/build/app/outputs/flutter-apk/app-x64-release.apk
+APKSIGNER=/usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
+EXIT_CODE=0
+--- STDOUT ---
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+
+--- STDERR ---
+
+
+COMMAND=/usr/local/lib/android/sdk/build-tools/37.0.0/apksigner verify --print-certs /home/runner/work/zichuan-assistant/zichuan-assistant/product/app/build/app/outputs/flutter-apk/app-x64-release.apk
+EXIT_CODE=0
+--- STDOUT ---
+V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+V2 Signer: certificate SHA-256 digest: 0fe03788cbdb7cc058e681ba7e225a854dc5691203df274dc8920cb371d269d1
+V2 Signer: certificate SHA-1 digest: 1a0c6608d8f8097ec773641f33fd1540345cf8a1
+V2 Signer: certificate MD5 digest: f455bfe2a4d86105ff1831f4a5f34300
+
+--- STDERR ---
+

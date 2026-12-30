@@ -1,0 +1,10 @@
+replace /Users/runner/work/_temp/apk-audit-arm64-v8a/res/9n.9.png? [y]es, [n]o, [A]ll, [N]one, [r]ename:  NULL
+(EOF or read error, treating as "[N]one" ...)
+Traceback (most recent call last):
+  File "/Users/runner/work/_temp/drivers/audit_apk.py", line 31, in <module>
+    subprocess.run(['unzip', '-q', str(apk), '-d', str(work)], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 722, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['unzip', '-q', '/Users/runner/work/_temp/arm64-mac-work/apk/app-arm64-release.apk', '-d', '/Users/runner/work/_temp/apk-audit-arm64-v8a'] returned non-zero exit status 1.

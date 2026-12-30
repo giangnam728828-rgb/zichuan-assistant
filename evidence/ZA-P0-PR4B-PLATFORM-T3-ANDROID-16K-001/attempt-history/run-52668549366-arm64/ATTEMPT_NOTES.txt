@@ -1,0 +1,4 @@
+SUPERSEDED ROUND 2 (run 52668549366, product source unchanged at 2e7f4fe):
+- Runtime and APK builds SUCCEEDED from fixed SHA (ARM64 APK sha256 e29e4801a80b28a372140eca17327af95e56bb7224b1fec0d44850cacb3a1a5b, identical bytes later verified again in round 3).
+- Round-2 executor audit script unpacked wrong ELF header indices, producing false CSV p_align; fixed before round 3. Round-3 canonical static/ uses NDK 28.2.13676358 llvm-readelf/llvm-objdump cross-checked outputs and PT_LOAD count check.
+- Round-2 emulator did not start due to PATH/avdmanager/.ini/libpulse environment setup issues (fixed in round 3).

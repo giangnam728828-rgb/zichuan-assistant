@@ -1,0 +1,25 @@
+{
+  "fixed_source_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+  "expected_tree": "08a6a1f5e8c235c917d0ec209395997e783ae8bd",
+  "canonical_arm64_build_and_static_run": {
+    "run_id": 52673344643,
+    "run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52673344643",
+    "head_branch": "ci/za-t3-16k-temp",
+    "inner_sha256sums_verified": true
+  },
+  "macos_arm64_static_recheck_and_emulator_attempt_run": {
+    "run_id": 52690018586,
+    "run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52690018586",
+    "inner_sha256sums_verified": true
+  },
+  "other_attempt_runs": {
+    "linux_arm64_on_x64_refusal": 52673344643,
+    "macos14_label_unsupported_cancelled": 52676522615,
+    "macos15_probe_success": 52687358056,
+    "macos_arm64_hvf_hv_unsupported": 52687973217,
+    "macos_arm64_accel_off_hint": 52688620425,
+    "x64_16k_smoke_r4_aborted_automation": 52681006999,
+    "x64_16k_smoke_r5_rerun": 52687969423
+  },
+  "note": "Temporary driver branch head SHAs only ran evidence scripts; every build job checked out and verified exact product SHA 2e7f4fe807c172395c43503135e7789500e84e48 and clean tree. Temporary ci/* branches are deleted after final verification."
+}

@@ -1,0 +1,46 @@
+total 4463920
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:39 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:39 ..
+-rw-r--r-- 1 runner runner    5878953 Dec 30 05:38 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 05:38 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        791 Dec 30 05:38 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       5641 Dec 30 05:38 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:38 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 05:38 encryptionkey.img
+-rw-r--r-- 1 runner runner   20489216 Dec 30 05:38 kernel-ranchu
+-rw-r--r-- 1 runner runner         46 Dec 30 05:38 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19452 Dec 30 05:39 package.xml
+-rw-r--r-- 1 runner runner    2184133 Dec 30 05:38 ramdisk.img
+-rw-r--r-- 1 runner runner        400 Dec 30 05:38 source.properties
+-rw-r--r-- 1 runner runner 4415553536 Dec 30 05:38 system.img
+-rw-r--r-- 1 runner runner  108003328 Dec 30 05:39 vendor.img
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:repository xmlns:ns2="http://schemas.android.com/repository/android/common/02" xmlns:ns3="http://schemas.android.com/repository/android/common/01" xmlns:ns4="http://schemas.android.com/repository/android/generic/01" xmlns:ns5="http://schemas.android.com/repository/android/generic/02" xmlns:ns6="http://schemas.android.com/sdk/android/repo/repository2/01" xmlns:ns7="http://schemas.android.com/sdk/android/repo/repository2/02" xmlns:ns8="http://schemas.android.com/sdk/android/repo/repository2/03" xmlns:ns9="http://schemas.android.com/sdk/android/repo/addon2/01" xmlns:ns10="http://schemas.android.com/sdk/android/repo/addon2/02" xmlns:ns11="http://schemas.android.com/sdk/android/repo/addon2/03" xmlns:ns12="http://schemas.android.com/sdk/android/repo/sys-img2/04" xmlns:ns13="http://schemas.android.com/sdk/android/repo/sys-img2/03" xmlns:ns14="http://schemas.android.com/sdk/android/repo/sys-img2/02" xmlns:ns15="http://schemas.android.com/sdk/android/repo/sys-img2/01">
+    <license id="android-sdk-license" type="text">Terms and Conditions
+
+This is the Android Software Development Kit License Agreement
+
+1. Introduction
+
+1.1 The Android Software Development Kit (referred to in the License Agreement as the "SDK" and specifically including the Android system files, packaged APIs, and Google APIs add-ons) is licensed to you subject to the terms of the License Agreement. The License Agreement forms a legally binding contract between you and Google in relation to your use of the SDK.
+
+1.2 "Android" means the Android software stack for devices, as made available under the Android Open Source Project, which is located at the following URL: http://source.android.com/, as updated from time to time.
+
+1.3 A "compatible implementation" means any Android device that (i) complies with the Android Compatibility Definition document, which can be found at the Android compatibility website (http://source.android.com/compatibility) and which may be updated from time to time; and (ii) successfully passes the Android Compatibility Test Suite (CTS).
+
+1.4 "Google" means Google Inc., a Delaware corporation with principal place of business at 1600 Amphitheatre Parkway, Mountain View, CA 94043, United States.
+
+
+2. Accepting the License Agreement
+
+2.1 In order to use the SDK, you must first agree to the License Agreement. You may not use the SDK if you do not accept the License Agreement.
+
+2.2 By clicking to accept, you hereby agree to the terms of the License Agreement.
+
+2.3 You may not use the SDK and may not accept the License Agreement if you are a person barred from receiving the SDK under the laws of the United States or other countries, including the country in which you are resident or from which you use the SDK.
+
+2.4 If you are agreeing to be bound by the License Agreement on behalf of your employer or other entity, you represent and warrant that you have full legal authority to bind your employer or such entity to the License Agreement. If you do not have the requisite authority, you may not accept the License Agreement or use the SDK on behalf of your employer or other entity.
+
+
+3. SDK License from Google
+

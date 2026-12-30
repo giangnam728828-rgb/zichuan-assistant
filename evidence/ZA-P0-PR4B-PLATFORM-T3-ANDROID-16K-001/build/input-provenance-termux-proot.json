@@ -1,0 +1,20 @@
+{
+  "source": "Termux official termux-packages GitHub Actions build (not repacked, original .deb bytes)",
+  "termux_repo_commit": "a24abd65ff9ce4f8dfd9963fe064083f8ed206dc",
+  "termux_commit_message": "bump(main/proot): 5.1.107.105",
+  "termux_workflow_run_id": 48487732979,
+  "termux_workflow_run_url": "https://github.com/termux/termux-packages/actions/runs/48487732979",
+  "artifact_debs_id": 16373446172,
+  "artifact_debs_api_digest": "sha256:85dfb9e09f2a16ee4b8da6e9b52346621c50989a17071b4f79e17e2db35e58a4",
+  "artifact_debs_downloaded_zip_sha256": "85dfb9e09f2a16ee4b8da6e9b52346621c50989a17071b4f79e17e2db35e58a4",
+  "artifact_checksums_id": 16373346612,
+  "artifact_checksums_api_digest": "sha256:4aad7cb12136026fa46ccf0e64cae0b549f7f4b70360cdb18d86752a247fb2ca",
+  "artifact_checksums_downloaded_zip_sha256": "4aad7cb12136026fa46ccf0e64cae0b549f7f4b70360cdb18d86752a247fb2ca",
+  "official_checksum_line": "34ffe5451db21351365202c4932b0713d668628c34aad4a04046fe2dacc9e388  debs/proot_5.1.107.105_x86_64.deb",
+  "deb_filename": "proot_5.1.107.105_x86_64.deb",
+  "deb_bytes": 128880,
+  "deb_sha256": "34ffe5451db21351365202c4932b0713d668628c34aad4a04046fe2dacc9e388",
+  "repo_pin_sha256": "34ffe5451db21351365202c4932b0713d668628c34aad4a04046fe2dacc9e388",
+  "matches_repo_pin": true,
+  "why_used": "Live packages.termux.dev pool now returns HTTP 404 for this superseded version; exact pinned bytes recovered from official Termux CI artifact (expires 2027-03-10T06:29:17Z) and verified by SHA-256."
+}

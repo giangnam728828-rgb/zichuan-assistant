@@ -1,0 +1,6 @@
+{
+  "mode": "x64",
+  "build_runtime_rc": 1,
+  "build_apk_rc": 0,
+  "final": "BUILD_FAIL"
+}

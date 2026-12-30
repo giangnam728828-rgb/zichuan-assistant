@@ -1,0 +1,21 @@
+[
+  {
+    "artifact_id": 18215957471,
+    "name": "za-t3-x64-smoke-r5-evidence-52687969423",
+    "api_size_in_bytes": 6922236,
+    "downloaded_size_in_bytes": 6922236,
+    "api_digest": "sha256:3de8687d6c51a4b28fe9be9cb16ef31304ab98c68dc6b53fefc60764b2e35486",
+    "downloaded_zip_sha256": "3de8687d6c51a4b28fe9be9cb16ef31304ab98c68dc6b53fefc60764b2e35486",
+    "digest_match": true,
+    "size_match": true,
+    "created_at": "2026-12-30T06:08:46Z",
+    "expires_at": "2027-01-29T06:08:45Z",
+    "expired": false,
+    "archive_download_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18215957471/zip",
+    "workflow_run_head_sha": "b9956247a0fb416618cefafd5c77d84500200840",
+    "workflow_run_id": 52687969423,
+    "local_zip_path": "/tmp/za/t3-x64-r5-rerun-downloads/zips/18215957471-za-t3-x64-smoke-r5-evidence-52687969423.zip",
+    "local_extract_dir": "/tmp/za/t3-x64-r5-rerun-downloads/unpacked/za-t3-x64-smoke-r5-evidence-52687969423",
+    "files_in_zip": 129
+  }
+]

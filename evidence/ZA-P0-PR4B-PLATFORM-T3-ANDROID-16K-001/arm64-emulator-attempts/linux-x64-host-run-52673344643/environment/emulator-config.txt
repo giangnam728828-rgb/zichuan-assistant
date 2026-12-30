@@ -1,0 +1,11 @@
+SELECTED_IMAGE_PACKAGE=NONE
+WINNER_TAG=NONE
+GUEST_ABI_AT_GATE=UNKNOWN
+HOST_UNAME_M=x86_64
+AVD_NAME=ZA_T3_arm64_16K
+LAUNCH_FLAGS=-no-window -no-audio -no-boot-anim -wipe-data -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4
+ACCEL_CHECK:
+accel:
+0
+KVM (version 12) is installed and usable.
+accel

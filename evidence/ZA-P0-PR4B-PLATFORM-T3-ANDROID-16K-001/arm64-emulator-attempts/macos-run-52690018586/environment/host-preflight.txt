@@ -1,0 +1,49 @@
+=== date -u ===
+Wed Dec 30 05:57:20 UTC 2026
+=== uname -a ===
+Darwin sjc22-bt147-59f9c9dd-fc64-4cd3-8e59-50cce54a5c9e-7AE086D4BF56.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+=== uname -m ===
+arm64
+=== sysctl machdep.cpu.brand_string ===
+Apple M1 (Virtual)
+=== sysctl hw.memsize / hw.ncpu ===
+7516192768
+3
+=== sw_vers ===
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+=== df -h ===
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk2s1s1   320Gi    10Gi    44Gi    20%    426k  457M    0%   /
+devfs            206Ki   206Ki     0Bi   100%     714     0  100%   /dev
+/dev/disk2s6     320Gi    20Ki    44Gi     1%       0  457M    0%   /System/Volumes/VM
+/dev/disk2s2     320Gi   6.0Gi    44Gi    13%     693  457M    0%   /System/Volumes/Preboot
+/dev/disk2s4     320Gi    41Mi    44Gi     1%      54  457M    0%   /System/Volumes/Update
+/dev/disk1s2     500Mi    20Ki   495Mi     1%       0  5.1M    0%   /System/Volumes/xarts
+/dev/disk1s1     500Mi   132Ki   495Mi     1%      30  5.1M    0%   /System/Volumes/iSCPreboot
+/dev/disk1s3     500Mi   216Ki   495Mi     1%      18  5.1M    0%   /System/Volumes/Hardware
+/dev/disk2s5     320Gi   258Gi    44Gi    86%    2.3M  457M    0%   /System/Volumes/Data
+/dev/disk4s1     4.0Mi   688Ki   3.0Mi    19%      20   31k    0%   /Volumes/Creedence11M6270.SECUREPKITRUSTSTOREASSETS_SECUREPKITRUSTSTORE_Cryptex
+map auto_home      0Bi     0Bi     0Bi   100%       0     0     -   /System/Volumes/Data/home
+/dev/disk6s1     4.0Mi   688Ki   3.0Mi    19%      20   31k    0%   /Volumes/Creedence11M6270.SECUREPKITRUSTSTOREASSETS_SECUREPKITRUSTSTORE_Cryptex 1
+/dev/disk8s1     4.0Mi   688Ki   3.0Mi    19%      20   31k    0%   /Volumes/Creedence11M6270.SECUREPKITRUSTSTOREASSETS_SECUREPKITRUSTSTORE_Cryptex 2
+/dev/disk10s1    4.0Mi   688Ki   3.0Mi    19%      20   31k    0%   /Volumes/Creedence11M6270.SECUREPKITRUSTSTOREASSETS_SECUREPKITRUSTSTORE_Cryptex 3
+=== java -version ===
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+=== python3 --version ===
+Python 3.15.3
+=== ANDROID_HOME ===
+/Users/runner/Library/Android/sdk
+=== adb version ===
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+Installed as /Users/runner/Library/Android/sdk/platform-tools/adb
+Running on Darwin 24.6.0 (arm64)
+=== emulator -accel-check (before install) ===
+accel:
+0
+Hypervisor.Framework OS X Version 15.8
+accel

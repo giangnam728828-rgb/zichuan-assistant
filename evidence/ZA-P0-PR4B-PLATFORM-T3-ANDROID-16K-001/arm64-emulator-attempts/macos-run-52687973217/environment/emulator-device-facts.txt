@@ -1,0 +1,17 @@
+=== adb devices -l ===
+List of devices attached
+
+=== uname -a ===
+adb: no devices/emulators found
+=== getconf PAGE_SIZE ===
+adb: no devices/emulators found
+=== getprop ro.build.version.sdk ===
+adb: no devices/emulators found
+=== getprop ro.build.fingerprint ===
+adb: no devices/emulators found
+=== getprop ro.product.cpu.abi ===
+adb: no devices/emulators found
+=== getprop ro.product.cpu.abilist ===
+adb: no devices/emulators found
+=== getprop ro.build.version.release ===
+adb: no devices/emulators found

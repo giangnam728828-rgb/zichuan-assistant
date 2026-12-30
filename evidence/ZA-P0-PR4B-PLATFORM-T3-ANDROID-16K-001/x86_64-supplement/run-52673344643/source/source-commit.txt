@@ -1,0 +1,7 @@
+=== source precheck ===
+expected=2e7f4fe807c172395c43503135e7789500e84e48
+actual=2e7f4fe807c172395c43503135e7789500e84e48
+tree=08a6a1f5e8c235c917d0ec209395997e783ae8bd
+expected_tree=08a6a1f5e8c235c917d0ec209395997e783ae8bd
+HEAD detached at 2e7f4fe
+nothing to commit, working tree clean

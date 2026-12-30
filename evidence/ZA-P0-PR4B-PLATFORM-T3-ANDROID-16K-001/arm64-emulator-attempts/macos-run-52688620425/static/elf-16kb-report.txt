@@ -1,0 +1,1951 @@
+APK Native ELF & GNU_RELRO 16 KB audit (final APK file itself)
+APK=/Users/runner/work/_temp/arm64-mac-work/apk/app-arm64-release.apk
+APK_SHA256=e29e4801a80b28a372140eca17327af95e56bb7224b1fec0d44850cacb3a1a5b
+APK_BYTES=662277418
+TARGET_ABI=arm64-v8a
+NDK_DIR=/Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64
+llvm-readelf=/Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf
+llvm-objdump=/Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump
+ABI_DIR_COUNTS={"arm64-v8a": 20}
+TARGET_SO_COUNT=20 ELF_PASS=20 RELRO_PASS=20 ELF_ALL=True RELRO_ALL=True
+RELRO_RULE=official 3 rules from https://developer.android.com/guide/practices/page-sizes (no RELRO; end%0x4000==0; or RELRO fills RW LOAD remainder)
+NON_TARGET_SO_COUNT=0
+Non-target explanation: any non-target ABI entries above were listed verbatim from the final APK via unzip -Z1 and audited below in CSV; none were deleted or hidden.
+
+=== lib/arm64-v8a/libandroid-shmem.so ===
+sha256=84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=28096 memsz=4672 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000002dc0 vaddr 0x0000000000006dc0 paddr 0x0000000000006dc0 align 2**14
+    LOAD off    0x00000000000030b8 vaddr 0x000000000000b0b8 paddr 0x000000000000b0b8 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libandroid-shmem.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x002dc0 0x002dc0 R E 0x4000
+  LOAD           0x002dc0 0x0000000000006dc0 0x0000000000006dc0 0x0002f8 0x001240 RW  0x4000
+  LOAD           0x0030b8 0x000000000000b0b8 0x000000000000b0b8 0x000000 0x000050 RW  0x4000
+  DYNAMIC        0x002dd8 0x0000000000006dd8 0x0000000000006dd8 0x000180 0x000180 RW  0x8
+  GNU_RELRO      0x002dc0 0x0000000000006dc0 0x0000000000006dc0 0x0002f8 0x001240 R   0x1
+  GNU_EH_FRAME   0x0014d8 0x00000000000014d8 0x00000000000014d8 0x000104 0x000104 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x000098 0x000098 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   03     .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libandroid-shmem.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libandroid-shmem.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000002dc0 memsz 0x0000000000002dc0 flags r-x
+    LOAD off    0x0000000000002dc0 vaddr 0x0000000000006dc0 paddr 0x0000000000006dc0 align 2**14
+         filesz 0x00000000000002f8 memsz 0x0000000000001240 flags rw-
+    LOAD off    0x00000000000030b8 vaddr 0x000000000000b0b8 paddr 0x000000000000b0b8 align 2**14
+         filesz 0x0000000000000000 memsz 0x0000000000000050 flags rw-
+ DYNAMIC off    0x0000000000002dd8 vaddr 0x0000000000006dd8 paddr 0x0000000000006dd8 align 2**3
+         filesz 0x0000000000000180 memsz 0x0000000000000180 flags rw-
+   RELRO off    0x0000000000002dc0 vaddr 0x0000000000006dc0 paddr 0x0000000000006dc0 align 2**0
+         filesz 0x00000000000002f8 memsz 0x0000000000001240 flags r--
+EH_FRAME off    0x00000000000014d8 vaddr 0x00000000000014d8 paddr 0x00000000000014d8 align 2**2
+         filesz 0x0000000000000104 memsz 0x0000000000000104 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x0000000000000098 memsz 0x0000000000000098 flags r--
+
+Dynamic Section:
+  RUNPATH      /data/data/com.termux/files/usr/lib
+  NEEDED       liblog.so
+  NEEDED       libc.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000000ac0
+  RELASZ       0x0000000000000048
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000000003
+  JMPREL       0x0000000000000b08
+  PLTRELSZ     0x00000000000003d8
+  PLTGOT       0x0000000000006f58
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002d0
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000000888
+  STRSZ        0x0000000000000236
+  GNU_HASH     0x0000000000000838
+  FINI_ARRAY   0x0000000000006dc8
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000007b0
+  VERNEED      0x0000000000000818
+  VERNEEDNUM   0x0000000000000001
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libapp.so ===
+sha256=850ef19bd40bb6985fc5c271ce26dc0d1b0a29318c63fe46fdabbc51827de83e
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x10000;0x10000;0x10000 (65536;65536;65536) -> PASS
+GNU_RELRO=false vaddr= memsz= end_mod_0x4000= rule=NO_GNU_RELRO -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**16
+    LOAD off    0x0000000000eb0000 vaddr 0x0000000000eb0000 paddr 0x0000000000eb0000 align 2**16
+    LOAD off    0x0000000002530000 vaddr 0x0000000002530000 paddr 0x0000000002530000 align 2**16
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libapp.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001c0 0x0001c0 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xea459d 0xea459d R   0x10000
+  LOAD           0xeb0000 0x0000000000eb0000 0x0000000000eb0000 0x1676080 0x1676080 R E 0x10000
+  LOAD           0x2530000 0x0000000002530000 0x0000000002530000 0x000068 0x000068 RW  0x10000
+  NOTE           0x000200 0x0000000000000200 0x0000000000000200 0x000020 0x000020 R   0x4
+  DYNAMIC        0x2530000 0x0000000002530000 0x0000000002530000 0x000060 0x000060 RW  0x8
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x1
+  GNU_PROPERTY   0x000220 0x0000000000000220 0x0000000000000220 0x000020 0x000020 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.gnu.build-id .note.gnu.property .dynstr .dynsym .hash .rodata .eh_frame 
+   02     .text 
+   03     .dynamic .bss 
+   04     .note.gnu.build-id 
+   05     .dynamic 
+   06     
+   07     .note.gnu.property 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libapp.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libapp.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001c0 memsz 0x00000000000001c0 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**16
+         filesz 0x0000000000ea459d memsz 0x0000000000ea459d flags r--
+    LOAD off    0x0000000000eb0000 vaddr 0x0000000000eb0000 paddr 0x0000000000eb0000 align 2**16
+         filesz 0x0000000001676080 memsz 0x0000000001676080 flags r-x
+    LOAD off    0x0000000002530000 vaddr 0x0000000002530000 paddr 0x0000000002530000 align 2**16
+         filesz 0x0000000000000068 memsz 0x0000000000000068 flags rw-
+    NOTE off    0x0000000000000200 vaddr 0x0000000000000200 paddr 0x0000000000000200 align 2**2
+         filesz 0x0000000000000020 memsz 0x0000000000000020 flags r--
+ DYNAMIC off    0x0000000002530000 vaddr 0x0000000002530000 paddr 0x0000000002530000 align 2**3
+         filesz 0x0000000000000060 memsz 0x0000000000000060 flags rw-
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**0
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+   PROPERTY off    0x0000000000000220 vaddr 0x0000000000000220 paddr 0x0000000000000220 align 2**2
+         filesz 0x0000000000000020 memsz 0x0000000000000020 flags r--
+
+Dynamic Section:
+  HASH   0x00000000000002e0
+  STRTAB 0x0000000000000240
+  STRSZ  0x000000000000003d
+  SYMTAB 0x0000000000000280
+  SYMENT 0x0000000000000018
+
+
+=== lib/arm64-v8a/libbarhopper_v3.so ===
+sha256=ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=4866048 memsz=49152 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x00000000004a4000 vaddr 0x00000000004a4000 paddr 0x00000000004a4000 align 2**14
+    LOAD off    0x00000000004af180 vaddr 0x00000000004b3180 paddr 0x00000000004b3180 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libbarhopper_v3.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x4a2520 0x4a2520 R E 0x4000
+  LOAD           0x4a4000 0x00000000004a4000 0x00000000004a4000 0x00b178 0x00c000 RW  0x4000
+  LOAD           0x4af180 0x00000000004b3180 0x00000000004b3180 0x0080e8 0x047d30 RW  0x4000
+  DYNAMIC        0x4ad118 0x00000000004ad118 0x00000000004ad118 0x000200 0x000200 RW  0x8
+  GNU_RELRO      0x4a4000 0x00000000004a4000 0x00000000004a4000 0x00b178 0x00c000 R   0x1
+  GNU_EH_FRAME   0x059e0c 0x0000000000059e0c 0x0000000000059e0c 0x01e5ec 0x01e5ec R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000b8 0x0000b8 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_d .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .rodata .gcc_except_table .eh_frame_hdr .eh_frame .text malloc_hook .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data pb_defaults .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libbarhopper_v3.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libbarhopper_v3.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x00000000004a2520 memsz 0x00000000004a2520 flags r-x
+    LOAD off    0x00000000004a4000 vaddr 0x00000000004a4000 paddr 0x00000000004a4000 align 2**14
+         filesz 0x000000000000b178 memsz 0x000000000000c000 flags rw-
+    LOAD off    0x00000000004af180 vaddr 0x00000000004b3180 paddr 0x00000000004b3180 align 2**14
+         filesz 0x00000000000080e8 memsz 0x0000000000047d30 flags rw-
+ DYNAMIC off    0x00000000004ad118 vaddr 0x00000000004ad118 paddr 0x00000000004ad118 align 2**3
+         filesz 0x0000000000000200 memsz 0x0000000000000200 flags rw-
+   RELRO off    0x00000000004a4000 vaddr 0x00000000004a4000 paddr 0x00000000004a4000 align 2**0
+         filesz 0x000000000000b178 memsz 0x000000000000c000 flags r--
+EH_FRAME off    0x0000000000059e0c vaddr 0x0000000000059e0c paddr 0x0000000000059e0c align 2**2
+         filesz 0x000000000001e5ec memsz 0x000000000001e5ec flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000b8 memsz 0x00000000000000b8 flags r--
+
+Dynamic Section:
+  NEEDED       libjnigraphics.so
+  NEEDED       liblog.so
+  NEEDED       libdl.so
+  NEEDED       libm.so
+  NEEDED       libc.so
+  SONAME       libbarhopper_v3.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000002848
+  RELASZ       0x0000000000021f18
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000001694
+  JMPREL       0x0000000000024760
+  PLTRELSZ     0x00000000000010c8
+  PLTGOT       0x00000000004aebc8
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f0
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000001da4
+  STRSZ        0x0000000000000aa1
+  GNU_HASH     0x0000000000001728
+  HASH         0x0000000000001794
+  INIT_ARRAY   0x00000000004ad098
+  INIT_ARRAYSZ 0x0000000000000080
+  FINI_ARRAY   0x00000000004ad068
+  FINI_ARRAYSZ 0x0000000000000030
+  VERSYM       0x0000000000001508
+  VERDEF       0x000000000000168c
+  VERDEFNUM    0x0000000000000002
+  VERNEED      0x00000000000016c4
+  VERNEEDNUM   0x0000000000000003
+
+Version definitions:
+1 0x01 0x09b0bbdf libbarhopper_v3.so
+2 0x00 0x0a7927b0 VERS_1.0
+
+Version References:
+  required from libdl.so:
+    0x00050d63 0x00 05 LIBC
+  required from libm.so:
+    0x00050d63 0x00 04 LIBC
+  required from libc.so:
+    0x00050d63 0x00 03 LIBC
+
+
+=== lib/arm64-v8a/libconscrypt_jni.so ===
+sha256=a3b78516ca2398d4ab233c71cf5c41ebb14c36ce157ebbaf1e5fd903e8220181
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=2694144 memsz=107520 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x000000000028dc00 vaddr 0x0000000000291c00 paddr 0x0000000000291c00 align 2**14
+    LOAD off    0x00000000002a58f8 vaddr 0x00000000002ad8f8 paddr 0x00000000002ad8f8 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libconscrypt_jni.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x28dc00 0x28dc00 R E 0x4000
+  LOAD           0x28dc00 0x0000000000291c00 0x0000000000291c00 0x017cf8 0x01a400 RW  0x4000
+  LOAD           0x2a58f8 0x00000000002ad8f8 0x00000000002ad8f8 0x002460 0x0049e8 RW  0x4000
+  DYNAMIC        0x2a1b48 0x00000000002a5b48 0x00000000002a5b48 0x0001d0 0x0001d0 RW  0x8
+  GNU_RELRO      0x28dc00 0x0000000000291c00 0x0000000000291c00 0x017cf8 0x01a400 R   0x1
+  GNU_EH_FRAME   0x0a36e0 0x00000000000a36e0 0x00000000000a36e0 0x00c53c 0x00c53c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .rodata .gcc_except_table .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libconscrypt_jni.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libconscrypt_jni.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x000000000028dc00 memsz 0x000000000028dc00 flags r-x
+    LOAD off    0x000000000028dc00 vaddr 0x0000000000291c00 paddr 0x0000000000291c00 align 2**14
+         filesz 0x0000000000017cf8 memsz 0x000000000001a400 flags rw-
+    LOAD off    0x00000000002a58f8 vaddr 0x00000000002ad8f8 paddr 0x00000000002ad8f8 align 2**14
+         filesz 0x0000000000002460 memsz 0x00000000000049e8 flags rw-
+ DYNAMIC off    0x00000000002a1b48 vaddr 0x00000000002a5b48 paddr 0x00000000002a5b48 align 2**3
+         filesz 0x00000000000001d0 memsz 0x00000000000001d0 flags rw-
+   RELRO off    0x000000000028dc00 vaddr 0x0000000000291c00 paddr 0x0000000000291c00 align 2**0
+         filesz 0x0000000000017cf8 memsz 0x000000000001a400 flags r--
+EH_FRAME off    0x00000000000a36e0 vaddr 0x00000000000a36e0 paddr 0x00000000000a36e0 align 2**2
+         filesz 0x000000000000c53c memsz 0x000000000000c53c flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       liblog.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libconscrypt_jni.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000039c20
+  RELASZ       0x000000000002bcb0
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000001a11
+  JMPREL       0x00000000000658d0
+  PLTRELSZ     0x0000000000009ea0
+  PLTGOT       0x00000000002a6400
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f8
+  SYMENT       0x0000000000000018
+  STRTAB       0x00000000000252e8
+  STRSZ        0x0000000000014937
+  GNU_HASH     0x0000000000017980
+  HASH         0x000000000001dfb8
+  INIT_ARRAY   0x00000000002a5b38
+  INIT_ARRAYSZ 0x0000000000000010
+  FINI_ARRAY   0x00000000002a5b28
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x0000000000015c70
+  VERNEED      0x000000000001793c
+  VERNEEDNUM   0x0000000000000002
+
+Version References:
+  required from libdl.so:
+    0x00050d63 0x00 03 LIBC
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libdartjni.so ===
+sha256=2e6fee7ba223e40c43f8a23e6fe3fadd21b2bef79d70837c09d9668cb6c8f10d
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=142352 memsz=5104 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x000000000001ec10 vaddr 0x0000000000022c10 paddr 0x0000000000022c10 align 2**14
+    LOAD off    0x000000000001f170 vaddr 0x0000000000027170 paddr 0x0000000000027170 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libdartjni.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x01ec10 0x01ec10 R E 0x4000
+  LOAD           0x01ec10 0x0000000000022c10 0x0000000000022c10 0x000560 0x0013f0 RW  0x4000
+  LOAD           0x01f170 0x0000000000027170 0x0000000000027170 0x0006f8 0x000978 RW  0x4000
+  DYNAMIC        0x01ec48 0x0000000000022c48 0x0000000000022c48 0x0001b0 0x0001b0 RW  0x8
+  GNU_RELRO      0x01ec10 0x0000000000022c10 0x0000000000022c10 0x000560 0x0013f0 R   0x1
+  GNU_EH_FRAME   0x008028 0x0000000000008028 0x0000000000008028 0x00084c 0x00084c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libdartjni.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libdartjni.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x000000000001ec10 memsz 0x000000000001ec10 flags r-x
+    LOAD off    0x000000000001ec10 vaddr 0x0000000000022c10 paddr 0x0000000000022c10 align 2**14
+         filesz 0x0000000000000560 memsz 0x00000000000013f0 flags rw-
+    LOAD off    0x000000000001f170 vaddr 0x0000000000027170 paddr 0x0000000000027170 align 2**14
+         filesz 0x00000000000006f8 memsz 0x0000000000000978 flags rw-
+ DYNAMIC off    0x000000000001ec48 vaddr 0x0000000000022c48 paddr 0x0000000000022c48 align 2**3
+         filesz 0x00000000000001b0 memsz 0x00000000000001b0 flags rw-
+   RELRO off    0x000000000001ec10 vaddr 0x0000000000022c10 paddr 0x0000000000022c10 align 2**0
+         filesz 0x0000000000000560 memsz 0x00000000000013f0 flags r--
+EH_FRAME off    0x0000000000008028 vaddr 0x0000000000008028 paddr 0x0000000000008028 align 2**2
+         filesz 0x000000000000084c memsz 0x000000000000084c flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       liblog.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libdartjni.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000005b10
+  RELASZ       0x0000000000001ad0
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000000003
+  JMPREL       0x00000000000075e0
+  PLTRELSZ     0x0000000000000438
+  PLTGOT       0x0000000000022ff0
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f8
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000003854
+  STRSZ        0x00000000000022b8
+  GNU_HASH     0x0000000000002588
+  HASH         0x0000000000002db4
+  FINI_ARRAY   0x0000000000022c38
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000022c0
+  VERNEED      0x0000000000002568
+  VERNEEDNUM   0x0000000000000001
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libdatastore_shared_counter.so ===
+sha256=178f89a2c6c9234ddf980dd4cd1f3616186a46b2b932aafa6707abd04c5fd76a
+elf_class=ELF64 machine=AArch64 pt_load_count=4
+p_align=0x4000;0x4000;0x4000;0x4000 (16384;16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=37952 memsz=11200 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000000ce8 vaddr 0x0000000000004ce8 paddr 0x0000000000004ce8 align 2**14
+    LOAD off    0x0000000000001440 vaddr 0x0000000000009440 paddr 0x0000000000009440 align 2**14
+    LOAD off    0x0000000000001690 vaddr 0x000000000000d690 paddr 0x000000000000d690 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libdatastore_shared_counter.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 10 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000230 0x000230 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000ce8 0x000ce8 R   0x4000
+  LOAD           0x000ce8 0x0000000000004ce8 0x0000000000004ce8 0x000758 0x000758 R E 0x4000
+  LOAD           0x001440 0x0000000000009440 0x0000000000009440 0x000250 0x002bc0 RW  0x4000
+  LOAD           0x001690 0x000000000000d690 0x000000000000d690 0x000008 0x000008 RW  0x4000
+  DYNAMIC        0x001450 0x0000000000009450 0x0000000000009450 0x0001c0 0x0001c0 RW  0x8
+  GNU_RELRO      0x001440 0x0000000000009440 0x0000000000009440 0x000250 0x002bc0 R   0x1
+  GNU_EH_FRAME   0x000a6c 0x0000000000000a6c 0x0000000000000a6c 0x000074 0x000074 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000270 0x0000000000000270 0x0000000000000270 0x000098 0x000098 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .dynsym .gnu.version .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame 
+   02     .text .plt 
+   03     .fini_array .dynamic .got.plt .relro_padding 
+   04     .data 
+   05     .dynamic 
+   06     .fini_array .dynamic .got.plt .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+   09     .note.android.ident 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libdatastore_shared_counter.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libdatastore_shared_counter.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x0000000000000230 memsz 0x0000000000000230 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000000ce8 memsz 0x0000000000000ce8 flags r--
+    LOAD off    0x0000000000000ce8 vaddr 0x0000000000004ce8 paddr 0x0000000000004ce8 align 2**14
+         filesz 0x0000000000000758 memsz 0x0000000000000758 flags r-x
+    LOAD off    0x0000000000001440 vaddr 0x0000000000009440 paddr 0x0000000000009440 align 2**14
+         filesz 0x0000000000000250 memsz 0x0000000000002bc0 flags rw-
+    LOAD off    0x0000000000001690 vaddr 0x000000000000d690 paddr 0x000000000000d690 align 2**14
+         filesz 0x0000000000000008 memsz 0x0000000000000008 flags rw-
+ DYNAMIC off    0x0000000000001450 vaddr 0x0000000000009450 paddr 0x0000000000009450 align 2**3
+         filesz 0x00000000000001c0 memsz 0x00000000000001c0 flags rw-
+   RELRO off    0x0000000000001440 vaddr 0x0000000000009440 paddr 0x0000000000009440 align 2**0
+         filesz 0x0000000000000250 memsz 0x0000000000002bc0 flags r--
+EH_FRAME off    0x0000000000000a6c vaddr 0x0000000000000a6c paddr 0x0000000000000a6c align 2**2
+         filesz 0x0000000000000074 memsz 0x0000000000000074 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000270 vaddr 0x0000000000000270 paddr 0x0000000000000270 align 2**2
+         filesz 0x0000000000000098 memsz 0x0000000000000098 flags r--
+
+Dynamic Section:
+  NEEDED       libm.so
+  NEEDED       libandroid.so
+  NEEDED       liblog.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libdatastore_shared_counter.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x00000000000008d8
+  RELASZ       0x0000000000000048
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000000003
+  JMPREL       0x0000000000000920
+  PLTRELSZ     0x0000000000000138
+  PLTGOT       0x0000000000009610
+  PLTREL       0x0000000000000007
+  SYMTAB       0x0000000000000308
+  SYMENT       0x0000000000000018
+  STRTAB       0x00000000000005fc
+  STRSZ        0x00000000000002d6
+  GNU_HASH     0x0000000000000500
+  HASH         0x0000000000000564
+  FINI_ARRAY   0x0000000000009440
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000004b8
+  VERNEED      0x00000000000004dc
+  VERNEEDNUM   0x0000000000000001
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libflutter.so ===
+sha256=f84eed4d7f44fd61f23228c6c65ee69ca23e882e83233f9537978595a85794dd
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x10000;0x10000;0x10000 (65536;65536;65536) -> PASS
+GNU_RELRO=true vaddr=11026752 memsz=380608 end_mod_0x4000=4096 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**16
+    LOAD off    0x0000000000a74140 vaddr 0x0000000000a84140 paddr 0x0000000000a84140 align 2**16
+    LOAD off    0x0000000000ad01c0 vaddr 0x0000000000af01c0 paddr 0x0000000000af01c0 align 2**16
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libflutter.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xa74140 0xa74140 R E 0x10000
+  LOAD           0xa74140 0x0000000000a84140 0x0000000000a84140 0x05c080 0x05cec0 RW  0x10000
+  LOAD           0xad01c0 0x0000000000af01c0 0x0000000000af01c0 0x0016a8 0x010a50 RW  0x10000
+  DYNAMIC        0xacefd0 0x0000000000adefd0 0x0000000000adefd0 0x0001f0 0x0001f0 RW  0x8
+  GNU_RELRO      0xa74140 0x0000000000a84140 0x0000000000a84140 0x05c080 0x05cec0 R   0x1
+  GNU_EH_FRAME   0x2b7698 0x00000000002b7698 0x00000000002b7698 0x0433ac 0x0433ac R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text __lcxx_override malloc_hook .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libflutter.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libflutter.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**16
+         filesz 0x0000000000a74140 memsz 0x0000000000a74140 flags r-x
+    LOAD off    0x0000000000a74140 vaddr 0x0000000000a84140 paddr 0x0000000000a84140 align 2**16
+         filesz 0x000000000005c080 memsz 0x000000000005cec0 flags rw-
+    LOAD off    0x0000000000ad01c0 vaddr 0x0000000000af01c0 paddr 0x0000000000af01c0 align 2**16
+         filesz 0x00000000000016a8 memsz 0x0000000000010a50 flags rw-
+ DYNAMIC off    0x0000000000acefd0 vaddr 0x0000000000adefd0 paddr 0x0000000000adefd0 align 2**3
+         filesz 0x00000000000001f0 memsz 0x00000000000001f0 flags rw-
+   RELRO off    0x0000000000a74140 vaddr 0x0000000000a84140 paddr 0x0000000000a84140 align 2**0
+         filesz 0x000000000005c080 memsz 0x000000000005cec0 flags r--
+EH_FRAME off    0x00000000002b7698 vaddr 0x00000000002b7698 paddr 0x00000000002b7698 align 2**2
+         filesz 0x00000000000433ac memsz 0x00000000000433ac flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED         libc.so
+  NEEDED         libdl.so
+  NEEDED         libm.so
+  NEEDED         libandroid.so
+  NEEDED         libEGL.so
+  NEEDED         libGLESv2.so
+  NEEDED         liblog.so
+  NEEDED         libjnigraphics.so
+  SONAME         libflutter.so
+  FLAGS          0x0000000000000008
+  FLAGS_1        0x0000000000000001
+  ANDROID_RELA   0x0000000000006470
+  ANDROID_RELASZ 0x000000000001b613
+  RELAENT        0x0000000000000018
+  JMPREL         0x0000000000021a88
+  PLTRELSZ       0x0000000000002298
+  PLTGOT         0x0000000000adf620
+  PLTREL         0x0000000000000007
+  SYMTAB         0x00000000000002f8
+  SYMENT         0x0000000000000018
+  STRTAB         0x0000000000003ea0
+  STRSZ          0x00000000000025cc
+  GNU_HASH       0x0000000000003c80
+  INIT_ARRAY     0x0000000000ade3b0
+  INIT_ARRAYSZ   0x0000000000000c20
+  FINI_ARRAY     0x0000000000ade3a0
+  FINI_ARRAYSZ   0x0000000000000010
+  VERSYM         0x00000000000037a8
+  VERNEED        0x0000000000003c0c
+  VERNEEDNUM     0x0000000000000003
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+    0x050d693e 0x00 04 LIBC_N
+  required from libdl.so:
+    0x00050d63 0x00 03 LIBC
+  required from libm.so:
+    0x00050d63 0x00 05 LIBC
+
+
+=== lib/arm64-v8a/libimage_processing_util_jni.so ===
+sha256=0292b063fafccf734472cbb59588e756c2dbca907c72021ba6fbf126385508a2
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=45856 memsz=3296 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000007320 vaddr 0x000000000000b320 paddr 0x000000000000b320 align 2**14
+    LOAD off    0x0000000000007700 vaddr 0x000000000000f700 paddr 0x000000000000f700 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libimage_processing_util_jni.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x007320 0x007320 R E 0x4000
+  LOAD           0x007320 0x000000000000b320 0x000000000000b320 0x0003e0 0x000ce0 RW  0x4000
+  LOAD           0x007700 0x000000000000f700 0x000000000000f700 0x000000 0x000004 RW  0x4000
+  DYNAMIC        0x007338 0x000000000000b338 0x000000000000b338 0x0001e0 0x0001e0 RW  0x8
+  GNU_RELRO      0x007320 0x000000000000b320 0x000000000000b320 0x0003e0 0x000ce0 R   0x1
+  GNU_EH_FRAME   0x0010d8 0x00000000000010d8 0x00000000000010d8 0x00023c 0x00023c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_d .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .dynamic .got .got.plt .relro_padding 
+   03     .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libimage_processing_util_jni.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libimage_processing_util_jni.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000007320 memsz 0x0000000000007320 flags r-x
+    LOAD off    0x0000000000007320 vaddr 0x000000000000b320 paddr 0x000000000000b320 align 2**14
+         filesz 0x00000000000003e0 memsz 0x0000000000000ce0 flags rw-
+    LOAD off    0x0000000000007700 vaddr 0x000000000000f700 paddr 0x000000000000f700 align 2**14
+         filesz 0x0000000000000000 memsz 0x0000000000000004 flags rw-
+ DYNAMIC off    0x0000000000007338 vaddr 0x000000000000b338 paddr 0x000000000000b338 align 2**3
+         filesz 0x00000000000001e0 memsz 0x00000000000001e0 flags rw-
+   RELRO off    0x0000000000007320 vaddr 0x000000000000b320 paddr 0x000000000000b320 align 2**0
+         filesz 0x00000000000003e0 memsz 0x0000000000000ce0 flags r--
+EH_FRAME off    0x00000000000010d8 vaddr 0x00000000000010d8 paddr 0x00000000000010d8 align 2**2
+         filesz 0x000000000000023c memsz 0x000000000000023c flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       liblog.so
+  NEEDED       libandroid.so
+  NEEDED       libjnigraphics.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libimage_processing_util_jni.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000000a48
+  RELASZ       0x0000000000000408
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x000000000000002b
+  JMPREL       0x0000000000000e50
+  PLTRELSZ     0x00000000000001b0
+  PLTGOT       0x000000000000b658
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f8
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000000658
+  STRSZ        0x00000000000003e9
+  GNU_HASH     0x0000000000000610
+  FINI_ARRAY   0x000000000000b328
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x0000000000000580
+  VERDEF       0x00000000000005b8
+  VERDEFNUM    0x0000000000000002
+  VERNEED      0x00000000000005f0
+  VERNEEDNUM   0x0000000000000001
+
+Version definitions:
+1 0x01 0x0fde098f libimage_processing_util_jni.so
+2 0x00 0x0a7927b0 VERS_1.0
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 03 LIBC
+
+
+=== lib/arm64-v8a/libjingle_peerconnection_so.so ===
+sha256=2b561520298d9fec3e216baf58a53fbddf4a46dfd247880cbc3821875ed20200
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=12099232 memsz=180576 end_mod_0x4000=8192 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000b85ea0 vaddr 0x0000000000b89ea0 paddr 0x0000000000b89ea0 align 2**14
+    LOAD off    0x0000000000bb1220 vaddr 0x0000000000bb9220 paddr 0x0000000000bb9220 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libjingle_peerconnection_so.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 11 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000268 0x000268 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xb85e98 0xb85e98 R E 0x4000
+  LOAD           0xb85ea0 0x0000000000b89ea0 0x0000000000b89ea0 0x02b378 0x02c160 RW  0x4000
+  LOAD           0xbb1220 0x0000000000bb9220 0x0000000000bb9220 0x000ff0 0x097568 RW  0x4000
+  DYNAMIC        0xbaa798 0x0000000000bae798 0x0000000000bae798 0x0001d0 0x0001d0 RW  0x8
+  GNU_RELRO      0xb85ea0 0x0000000000b89ea0 0x0000000000b89ea0 0x02b378 0x02c160 R   0x1
+  GNU_EH_FRAME   0x125170 0x0000000000125170 0x0000000000125170 0x02a424 0x02a424 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  GNU_PROPERTY   0x000358 0x0000000000000358 0x0000000000000358 0x000020 0x000020 R   0x8
+  NOTE           0x0002a8 0x00000000000002a8 0x00000000000002a8 0x0000b0 0x0000b0 R   0x4
+  NOTE           0x000358 0x0000000000000358 0x0000000000000358 0x000020 0x000020 R   0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .note.gnu.property .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .gcc_except_table .eh_frame_hdr .eh_frame .text __lcxx_override .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.gnu.property 
+   09     .note.android.ident .note.gnu.build-id 
+   10     .note.gnu.property 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libjingle_peerconnection_so.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libjingle_peerconnection_so.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x0000000000000268 memsz 0x0000000000000268 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000b85e98 memsz 0x0000000000b85e98 flags r-x
+    LOAD off    0x0000000000b85ea0 vaddr 0x0000000000b89ea0 paddr 0x0000000000b89ea0 align 2**14
+         filesz 0x000000000002b378 memsz 0x000000000002c160 flags rw-
+    LOAD off    0x0000000000bb1220 vaddr 0x0000000000bb9220 paddr 0x0000000000bb9220 align 2**14
+         filesz 0x0000000000000ff0 memsz 0x0000000000097568 flags rw-
+ DYNAMIC off    0x0000000000baa798 vaddr 0x0000000000bae798 paddr 0x0000000000bae798 align 2**3
+         filesz 0x00000000000001d0 memsz 0x00000000000001d0 flags rw-
+   RELRO off    0x0000000000b85ea0 vaddr 0x0000000000b89ea0 paddr 0x0000000000b89ea0 align 2**0
+         filesz 0x000000000002b378 memsz 0x000000000002c160 flags r--
+EH_FRAME off    0x0000000000125170 vaddr 0x0000000000125170 paddr 0x0000000000125170 align 2**2
+         filesz 0x000000000002a424 memsz 0x000000000002a424 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+   PROPERTY off    0x0000000000000358 vaddr 0x0000000000000358 paddr 0x0000000000000358 align 2**3
+         filesz 0x0000000000000020 memsz 0x0000000000000020 flags r--
+    NOTE off    0x00000000000002a8 vaddr 0x00000000000002a8 paddr 0x00000000000002a8 align 2**2
+         filesz 0x00000000000000b0 memsz 0x00000000000000b0 flags r--
+    NOTE off    0x0000000000000358 vaddr 0x0000000000000358 paddr 0x0000000000000358 align 2**3
+         filesz 0x0000000000000020 memsz 0x0000000000000020 flags r--
+
+Dynamic Section:
+  NEEDED          libEGL.so
+  NEEDED          libdl.so
+  NEEDED          libm.so
+  NEEDED          liblog.so
+  NEEDED          libc.so
+  SONAME          libjingle_peerconnection_so.so
+  FLAGS           0x0000000000000008
+  FLAGS_1         0x0000000000000001
+  ANDROID_RELA    0x00000000000070e8
+  ANDROID_RELASZ  0x000000000000b6a1
+  RELAENT         0x0000000000000018
+  JMPREL          0x0000000000012790
+  PLTRELSZ        0x0000000000001428
+  PLTGOT          0x0000000000bb4b48
+  PLTREL          0x0000000000000007
+  AARCH64_BTI_PLT 0x0000000000000000
+  SYMTAB          0x0000000000000378
+  SYMENT          0x0000000000000018
+  STRTAB          0x00000000000037a0
+  STRSZ           0x0000000000003946
+  GNU_HASH        0x0000000000003128
+  INIT_ARRAY      0x0000000000bae780
+  INIT_ARRAYSZ    0x0000000000000018
+  FINI_ARRAY      0x0000000000bae770
+  FINI_ARRAYSZ    0x0000000000000010
+  VERSYM          0x0000000000002d48
+  VERNEED         0x00000000000030c4
+  VERNEEDNUM      0x0000000000000003
+
+Version References:
+  required from libdl.so:
+    0x00050d63 0x00 04 LIBC
+  required from libm.so:
+    0x00050d63 0x00 03 LIBC
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libmlkit_google_ocr_pipeline.so ===
+sha256=fa41d509a661e8aa8b3e3ac1a28541f8823f308414fcad733fe26d61feea2646
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=10272768 memsz=569344 end_mod_0x4000=12288 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x00000000009cc000 vaddr 0x00000000009cc000 paddr 0x00000000009cc000 align 2**14
+    LOAD off    0x0000000000a56a20 vaddr 0x0000000000a5aa20 paddr 0x0000000000a5aa20 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libmlkit_google_ocr_pipeline.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x9ca070 0x9ca070 R E 0x4000
+  LOAD           0x9cc000 0x00000000009cc000 0x00000000009cc000 0x08aa18 0x08b000 RW  0x4000
+  LOAD           0xa56a20 0x0000000000a5aa20 0x0000000000a5aa20 0x036168 0x07f270 RW  0x4000
+  DYNAMIC        0xa4ea58 0x0000000000a4ea58 0x0000000000a4ea58 0x000240 0x000240 RW  0x8
+  GNU_RELRO      0x9cc000 0x00000000009cc000 0x00000000009cc000 0x08aa18 0x08b000 R   0x1
+  GNU_EH_FRAME   0x268d50 0x0000000000268d50 0x0000000000268d50 0x049944 0x049944 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000b8 0x0000b8 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_d .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .rodata .gcc_except_table .eh_frame_hdr .eh_frame .text google_init_cold malloc_hook .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data filewrapper_toc pb_defaults .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libmlkit_google_ocr_pipeline.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x00000000009ca070 memsz 0x00000000009ca070 flags r-x
+    LOAD off    0x00000000009cc000 vaddr 0x00000000009cc000 paddr 0x00000000009cc000 align 2**14
+         filesz 0x000000000008aa18 memsz 0x000000000008b000 flags rw-
+    LOAD off    0x0000000000a56a20 vaddr 0x0000000000a5aa20 paddr 0x0000000000a5aa20 align 2**14
+         filesz 0x0000000000036168 memsz 0x000000000007f270 flags rw-
+ DYNAMIC off    0x0000000000a4ea58 vaddr 0x0000000000a4ea58 paddr 0x0000000000a4ea58 align 2**3
+         filesz 0x0000000000000240 memsz 0x0000000000000240 flags rw-
+   RELRO off    0x00000000009cc000 vaddr 0x00000000009cc000 paddr 0x00000000009cc000 align 2**0
+         filesz 0x000000000008aa18 memsz 0x000000000008b000 flags r--
+EH_FRAME off    0x0000000000268d50 vaddr 0x0000000000268d50 paddr 0x0000000000268d50 align 2**2
+         filesz 0x0000000000049944 memsz 0x0000000000049944 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000b8 memsz 0x00000000000000b8 flags r--
+
+Dynamic Section:
+  NEEDED       liblog.so
+  NEEDED       libdl.so
+  NEEDED       libjnigraphics.so
+  NEEDED       libandroid.so
+  NEEDED       libz.so
+  NEEDED       libm.so
+  NEEDED       libEGL.so
+  NEEDED       libGLESv2.so
+  NEEDED       libc.so
+  SONAME       libmlkit_google_ocr_pipeline.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000004ff0
+  RELASZ       0x00000000001343d0
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x000000000000cd54
+  JMPREL       0x00000000001393c0
+  PLTRELSZ     0x0000000000001b00
+  PLTGOT       0x0000000000a56100
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f0
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000003248
+  STRSZ        0x0000000000001da8
+  GNU_HASH     0x0000000000002678
+  HASH         0x0000000000002780
+  INIT_ARRAY   0x0000000000a4e138
+  INIT_ARRAYSZ 0x0000000000000920
+  FINI_ARRAY   0x0000000000a4e108
+  FINI_ARRAYSZ 0x0000000000000030
+  VERSYM       0x0000000000002330
+  VERDEF       0x00000000000025e0
+  VERDEFNUM    0x0000000000000002
+  VERNEED      0x0000000000002618
+  VERNEEDNUM   0x0000000000000003
+
+Version definitions:
+1 0x01 0x0adb81af libmlkit_google_ocr_pipeline.so
+2 0x00 0x0a7927b0 VERS_1.0
+
+Version References:
+  required from libdl.so:
+    0x00050d63 0x00 05 LIBC
+  required from libm.so:
+    0x00050d63 0x00 04 LIBC
+  required from libc.so:
+    0x00050d63 0x00 03 LIBC
+
+
+=== lib/arm64-v8a/libonnxruntime.so ===
+sha256=f9aefe58b331128fd33366f8c81218fe6dd5da5028a54438e5b301b23cb2f6ad
+elf_class=ELF64 machine=AArch64 pt_load_count=4
+p_align=0x4000;0x4000;0x4000;0x4000 (16384;16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=21246896 memsz=470096 end_mod_0x4000=8192 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x000000000052d8b0 vaddr 0x00000000005318b0 paddr 0x00000000005318b0 align 2**14
+    LOAD off    0x000000000143b3b0 vaddr 0x00000000014433b0 paddr 0x00000000014433b0 align 2**14
+    LOAD off    0x00000000014ad9a0 vaddr 0x00000000014b99a0 paddr 0x00000000014b99a0 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libonnxruntime.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 10 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000230 0x000230 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x52d8a8 0x52d8a8 R   0x4000
+  LOAD           0x52d8b0 0x00000000005318b0 0x00000000005318b0 0xf0db00 0xf0db00 R E 0x4000
+  LOAD           0x143b3b0 0x00000000014433b0 0x00000000014433b0 0x0725f0 0x072c50 RW  0x4000
+  LOAD           0x14ad9a0 0x00000000014b99a0 0x00000000014b99a0 0x000fc8 0x009640 RW  0x4000
+  DYNAMIC        0x14aaf08 0x00000000014b2f08 0x00000000014b2f08 0x0001f0 0x0001f0 RW  0x8
+  GNU_RELRO      0x143b3b0 0x00000000014433b0 0x00000000014433b0 0x0725f0 0x072c50 R   0x1
+  GNU_EH_FRAME   0x3766a4 0x00000000003766a4 0x00000000003766a4 0x042794 0x042794 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000270 0x0000000000000270 0x0000000000000270 0x000098 0x000098 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .dynsym .gnu.version .gnu.version_d .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .gcc_except_table .eh_frame_hdr .eh_frame 
+   02     .text malloc_hook .plt 
+   03     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   04     .data .bss 
+   05     .dynamic 
+   06     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+   09     .note.android.ident 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libonnxruntime.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libonnxruntime.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x0000000000000230 memsz 0x0000000000000230 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x000000000052d8a8 memsz 0x000000000052d8a8 flags r--
+    LOAD off    0x000000000052d8b0 vaddr 0x00000000005318b0 paddr 0x00000000005318b0 align 2**14
+         filesz 0x0000000000f0db00 memsz 0x0000000000f0db00 flags r-x
+    LOAD off    0x000000000143b3b0 vaddr 0x00000000014433b0 paddr 0x00000000014433b0 align 2**14
+         filesz 0x00000000000725f0 memsz 0x0000000000072c50 flags rw-
+    LOAD off    0x00000000014ad9a0 vaddr 0x00000000014b99a0 paddr 0x00000000014b99a0 align 2**14
+         filesz 0x0000000000000fc8 memsz 0x0000000000009640 flags rw-
+ DYNAMIC off    0x00000000014aaf08 vaddr 0x00000000014b2f08 paddr 0x00000000014b2f08 align 2**3
+         filesz 0x00000000000001f0 memsz 0x00000000000001f0 flags rw-
+   RELRO off    0x000000000143b3b0 vaddr 0x00000000014433b0 paddr 0x00000000014433b0 align 2**0
+         filesz 0x00000000000725f0 memsz 0x0000000000072c50 flags r--
+EH_FRAME off    0x00000000003766a4 vaddr 0x00000000003766a4 paddr 0x00000000003766a4 align 2**2
+         filesz 0x0000000000042794 memsz 0x0000000000042794 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000270 vaddr 0x0000000000000270 paddr 0x0000000000000270 align 2**2
+         filesz 0x0000000000000098 memsz 0x0000000000000098 flags r--
+
+Dynamic Section:
+  RUNPATH      $ORIGIN
+  NEEDED       libdl.so
+  NEEDED       liblog.so
+  NEEDED       libm.so
+  NEEDED       libc.so
+  SONAME       libonnxruntime.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000002468
+  RELASZ       0x0000000000136218
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x000000000000ceb6
+  JMPREL       0x0000000000138680
+  PLTRELSZ     0x00000000000013e0
+  PLTGOT       0x00000000014b52e8
+  PLTREL       0x0000000000000007
+  SYMTAB       0x0000000000000308
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000001a80
+  STRSZ        0x00000000000009e2
+  GNU_HASH     0x0000000000001a40
+  INIT_ARRAY   0x00000000014b2e20
+  INIT_ARRAYSZ 0x00000000000000e8
+  FINI_ARRAY   0x00000000014b2e10
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000017d8
+  VERDEF       0x0000000000001994
+  VERDEFNUM    0x0000000000000002
+  VERNEED      0x00000000000019cc
+  VERNEEDNUM   0x0000000000000003
+
+Version definitions:
+1 0x01 0x0fee26af libonnxruntime.so
+2 0x00 0x027bff80 VERS_1.27.0
+
+Version References:
+  required from libdl.so:
+    0x00050d63 0x00 04 LIBC
+  required from libm.so:
+    0x00050d63 0x00 05 LIBC
+  required from libc.so:
+    0x00050d63 0x00 03 LIBC
+    0x050d693e 0x00 06 LIBC_N
+
+
+=== lib/arm64-v8a/libonnxruntime4j_jni.so ===
+sha256=f86f2a5f56b907e4a25d67febc422ec13f5a265d36665f50e2808de6e4a515b6
+elf_class=ELF64 machine=AArch64 pt_load_count=2
+p_align=0x4000;0x4000 (16384;16384) -> PASS
+GNU_RELRO=true vaddr=96912 memsz=1392 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000013a90 vaddr 0x0000000000017a90 paddr 0x0000000000017a90 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libonnxruntime4j_jni.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001c0 0x0001c0 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x013a90 0x013a90 R E 0x4000
+  LOAD           0x013a90 0x0000000000017a90 0x0000000000017a90 0x000340 0x000570 RW  0x4000
+  DYNAMIC        0x013ac8 0x0000000000017ac8 0x0000000000017ac8 0x000190 0x000190 RW  0x8
+  GNU_RELRO      0x013a90 0x0000000000017a90 0x0000000000017a90 0x000340 0x000570 R   0x1
+  GNU_EH_FRAME   0x005e20 0x0000000000005e20 0x0000000000005e20 0x0006bc 0x0006bc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000200 0x0000000000000200 0x0000000000000200 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   03     .dynamic 
+   04     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   05     .eh_frame_hdr 
+   06     
+   07     .note.android.ident .note.gnu.build-id 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libonnxruntime4j_jni.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libonnxruntime4j_jni.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001c0 memsz 0x00000000000001c0 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000013a90 memsz 0x0000000000013a90 flags r-x
+    LOAD off    0x0000000000013a90 vaddr 0x0000000000017a90 paddr 0x0000000000017a90 align 2**14
+         filesz 0x0000000000000340 memsz 0x0000000000000570 flags rw-
+ DYNAMIC off    0x0000000000013ac8 vaddr 0x0000000000017ac8 paddr 0x0000000000017ac8 align 2**3
+         filesz 0x0000000000000190 memsz 0x0000000000000190 flags rw-
+   RELRO off    0x0000000000013a90 vaddr 0x0000000000017a90 paddr 0x0000000000017a90 align 2**0
+         filesz 0x0000000000000340 memsz 0x0000000000000570 flags r--
+EH_FRAME off    0x0000000000005e20 vaddr 0x0000000000005e20 paddr 0x0000000000005e20 align 2**2
+         filesz 0x00000000000006bc memsz 0x00000000000006bc flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000200 vaddr 0x0000000000000200 paddr 0x0000000000000200 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       libonnxruntime.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000004d78
+  RELASZ       0x00000000000000a8
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000000007
+  JMPREL       0x0000000000004e20
+  PLTRELSZ     0x0000000000000420
+  PLTGOT       0x0000000000017c58
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002c0
+  SYMENT       0x0000000000000018
+  STRTAB       0x000000000000204c
+  STRSZ        0x0000000000002d2b
+  GNU_HASH     0x0000000000001a18
+  FINI_ARRAY   0x0000000000017ab8
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000017f0
+  VERNEED      0x00000000000019b4
+  VERNEEDNUM   0x0000000000000003
+
+Version References:
+  required from libonnxruntime.so:
+    0x027bff80 0x00 03 VERS_1.27.0
+  required from libdl.so:
+    0x00050d63 0x00 04 LIBC
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libproot-loader.so ===
+sha256=1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5
+elf_class=ELF64 machine=AArch64 pt_load_count=2
+p_align=0x4000;0x4000 (16384;16384) -> PASS
+GNU_RELRO=false vaddr= memsz= end_mod_0x4000= rule=NO_GNU_RELRO -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000200000 paddr 0x0000000000200000 align 2**14
+    LOAD off    0x0000000000004000 vaddr 0x0000005400000000 paddr 0x0000005400000000 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libproot-loader.so (exit 0) --
+
+Elf file type is EXEC (Executable file)
+Entry point 0x5400000000
+There are 4 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000200040 0x0000000000200040 0x0000e0 0x0000e0 R   0x8
+  LOAD           0x000000 0x0000000000200000 0x0000000000200000 0x000120 0x000120 R   0x4000
+  LOAD           0x004000 0x0000005400000000 0x0000005400000000 0x000468 0x000468 R E 0x4000
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     
+   02     .text 
+   03     
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libproot-loader.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libproot-loader.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000200040 paddr 0x0000000000200040 align 2**3
+         filesz 0x00000000000000e0 memsz 0x00000000000000e0 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000200000 paddr 0x0000000000200000 align 2**14
+         filesz 0x0000000000000120 memsz 0x0000000000000120 flags r--
+    LOAD off    0x0000000000004000 vaddr 0x0000005400000000 paddr 0x0000005400000000 align 2**14
+         filesz 0x0000000000000468 memsz 0x0000000000000468 flags r-x
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+
+Dynamic Section:
+
+
+=== lib/arm64-v8a/libproot.so ===
+sha256=052423fcc8a4c8c67f7b438ef9970f4c2360a37d9cb7c06f863aaeaa2473c2bd
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=297232 memsz=9968 end_mod_0x4000=12288 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000044910 vaddr 0x0000000000048910 paddr 0x0000000000048910 align 2**14
+    LOAD off    0x0000000000046028 vaddr 0x000000000004e028 paddr 0x000000000004e028 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libproot.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x17d94
+There are 10 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000230 0x000230 R   0x8
+  INTERP         0x000270 0x0000000000000270 0x0000000000000270 0x000015 0x000015 R   0x1
+      [Requesting program interpreter: /system/bin/linker64]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x044910 0x044910 R E 0x4000
+  LOAD           0x044910 0x0000000000048910 0x0000000000048910 0x001718 0x0026f0 RW  0x4000
+  LOAD           0x046028 0x000000000004e028 0x000000000004e028 0x001ae8 0x0061e0 RW  0x4000
+  DYNAMIC        0x045880 0x0000000000049880 0x0000000000049880 0x000180 0x000180 RW  0x8
+  GNU_RELRO      0x044910 0x0000000000048910 0x0000000000048910 0x001718 0x0026f0 R   0x1
+  GNU_EH_FRAME   0x0118a0 0x00000000000118a0 0x00000000000118a0 0x000cac 0x000cac R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000288 0x0000000000000288 0x0000000000000288 0x000098 0x000098 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.android.ident .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   03     .data.rel.ro .dynamic .got .got.plt .relro_padding 
+   04     .data .bss 
+   05     .dynamic 
+   06     .data.rel.ro .dynamic .got .got.plt .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+   09     .note.android.ident 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libproot.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libproot.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x0000000000000230 memsz 0x0000000000000230 flags r--
+  INTERP off    0x0000000000000270 vaddr 0x0000000000000270 paddr 0x0000000000000270 align 2**0
+         filesz 0x0000000000000015 memsz 0x0000000000000015 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000044910 memsz 0x0000000000044910 flags r-x
+    LOAD off    0x0000000000044910 vaddr 0x0000000000048910 paddr 0x0000000000048910 align 2**14
+         filesz 0x0000000000001718 memsz 0x00000000000026f0 flags rw-
+    LOAD off    0x0000000000046028 vaddr 0x000000000004e028 paddr 0x000000000004e028 align 2**14
+         filesz 0x0000000000001ae8 memsz 0x00000000000061e0 flags rw-
+ DYNAMIC off    0x0000000000045880 vaddr 0x0000000000049880 paddr 0x0000000000049880 align 2**3
+         filesz 0x0000000000000180 memsz 0x0000000000000180 flags rw-
+   RELRO off    0x0000000000044910 vaddr 0x0000000000048910 paddr 0x0000000000048910 align 2**0
+         filesz 0x0000000000001718 memsz 0x00000000000026f0 flags r--
+EH_FRAME off    0x00000000000118a0 vaddr 0x00000000000118a0 paddr 0x00000000000118a0 align 2**2
+         filesz 0x0000000000000cac memsz 0x0000000000000cac flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000288 vaddr 0x0000000000000288 paddr 0x0000000000000288 align 2**2
+         filesz 0x0000000000000098 memsz 0x0000000000000098 flags r--
+
+Dynamic Section:
+  RUNPATH    /data/data/com.termux/files/usr/lib
+  NEEDED     libtalloc.so
+  NEEDED     libandroid-shmem.so
+  NEEDED     libc.so
+  FLAGS      0x0000000000000008
+  FLAGS_1    0x0000000000000001
+  DEBUG      0x0000000000000000
+  RELA       0x0000000000001c58
+  RELASZ     0x0000000000003d38
+  RELAENT    0x0000000000000018
+  RELACOUNT  0x0000000000000289
+  JMPREL     0x0000000000005990
+  PLTRELSZ   0x0000000000000ff0
+  PLTGOT     0x0000000000049ac0
+  PLTREL     0x0000000000000007
+  SYMTAB     0x0000000000000320
+  SYMENT     0x0000000000000018
+  STRTAB     0x0000000000001534
+  STRSZ      0x0000000000000722
+  GNU_HASH   0x0000000000001518
+  VERSYM     0x0000000000001388
+  VERNEED    0x00000000000014e8
+  VERNEEDNUM 0x0000000000000001
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+    0x050d693e 0x00 03 LIBC_N
+
+
+=== lib/arm64-v8a/libsherpa-onnx-c-api.so ===
+sha256=cb0fe5f4d26e8f66a5466cfc760caafaf50c60128321e491f538d60857324f56
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=4390192 memsz=66256 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x000000000042bd30 vaddr 0x000000000042fd30 paddr 0x000000000042fd30 align 2**14
+    LOAD off    0x000000000043baf0 vaddr 0x0000000000443af0 paddr 0x0000000000443af0 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libsherpa-onnx-c-api.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x42bd30 0x42bd30 R E 0x4000
+  LOAD           0x42bd30 0x000000000042fd30 0x000000000042fd30 0x00fdc0 0x0102d0 RW  0x4000
+  LOAD           0x43baf0 0x0000000000443af0 0x0000000000443af0 0x0002e0 0x016b70 RW  0x4000
+  DYNAMIC        0x43ae90 0x000000000043ee90 0x000000000043ee90 0x0001f0 0x0001f0 RW  0x8
+  GNU_RELRO      0x42bd30 0x000000000042fd30 0x000000000042fd30 0x00fdc0 0x0102d0 R   0x1
+  GNU_EH_FRAME   0x0ac1a0 0x00000000000ac1a0 0x00000000000ac1a0 0x00a2fc 0x00a2fc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .gcc_except_table .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libsherpa-onnx-c-api.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libsherpa-onnx-c-api.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x000000000042bd30 memsz 0x000000000042bd30 flags r-x
+    LOAD off    0x000000000042bd30 vaddr 0x000000000042fd30 paddr 0x000000000042fd30 align 2**14
+         filesz 0x000000000000fdc0 memsz 0x00000000000102d0 flags rw-
+    LOAD off    0x000000000043baf0 vaddr 0x0000000000443af0 paddr 0x0000000000443af0 align 2**14
+         filesz 0x00000000000002e0 memsz 0x0000000000016b70 flags rw-
+ DYNAMIC off    0x000000000043ae90 vaddr 0x000000000043ee90 paddr 0x000000000043ee90 align 2**3
+         filesz 0x00000000000001f0 memsz 0x00000000000001f0 flags rw-
+   RELRO off    0x000000000042bd30 vaddr 0x000000000042fd30 paddr 0x000000000042fd30 align 2**0
+         filesz 0x000000000000fdc0 memsz 0x00000000000102d0 flags r--
+EH_FRAME off    0x00000000000ac1a0 vaddr 0x00000000000ac1a0 paddr 0x00000000000ac1a0 align 2**2
+         filesz 0x000000000000a2fc memsz 0x000000000000a2fc flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       libandroid.so
+  NEEDED       liblog.so
+  NEEDED       libonnxruntime.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libsherpa-onnx-c-api.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000005778
+  RELASZ       0x0000000000028680
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000001aed
+  JMPREL       0x000000000002ddf8
+  PLTRELSZ     0x0000000000000fc0
+  PLTGOT       0x000000000043f598
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f8
+  SYMENT       0x0000000000000018
+  STRTAB       0x00000000000036f8
+  STRSZ        0x000000000000207f
+  GNU_HASH     0x00000000000026a0
+  HASH         0x0000000000002c20
+  INIT_ARRAY   0x000000000043ee20
+  INIT_ARRAYSZ 0x0000000000000070
+  FINI_ARRAY   0x000000000043ee10
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x0000000000002368
+  VERNEED      0x000000000000261c
+  VERNEEDNUM   0x0000000000000004
+
+Version References:
+  required from libonnxruntime.so:
+    0x027bff80 0x00 03 VERS_1.27.0
+  required from libm.so:
+    0x00050d63 0x00 05 LIBC
+  required from libdl.so:
+    0x00050d63 0x00 04 LIBC
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libsherpa-onnx-cxx-api.so ===
+sha256=f961acd4fc2582ed8bea395c941e8c7b51fd8b41cffb2855779103764d6e7247
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=432736 memsz=21920 end_mod_0x4000=12288 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000065a60 vaddr 0x0000000000069a60 paddr 0x0000000000069a60 align 2**14
+    LOAD off    0x000000000006a560 vaddr 0x0000000000072560 paddr 0x0000000000072560 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libsherpa-onnx-cxx-api.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x065a60 0x065a60 R E 0x4000
+  LOAD           0x065a60 0x0000000000069a60 0x0000000000069a60 0x004b00 0x0055a0 RW  0x4000
+  LOAD           0x06a560 0x0000000000072560 0x0000000000072560 0x000158 0x001130 RW  0x4000
+  DYNAMIC        0x069870 0x000000000006d870 0x000000000006d870 0x000200 0x000200 RW  0x8
+  GNU_RELRO      0x065a60 0x0000000000069a60 0x0000000000069a60 0x004b00 0x0055a0 R   0x1
+  GNU_EH_FRAME   0x0242e0 0x00000000000242e0 0x00000000000242e0 0x001ddc 0x001ddc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .gcc_except_table .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident .note.gnu.build-id 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libsherpa-onnx-cxx-api.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libsherpa-onnx-cxx-api.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000065a60 memsz 0x0000000000065a60 flags r-x
+    LOAD off    0x0000000000065a60 vaddr 0x0000000000069a60 paddr 0x0000000000069a60 align 2**14
+         filesz 0x0000000000004b00 memsz 0x00000000000055a0 flags rw-
+    LOAD off    0x000000000006a560 vaddr 0x0000000000072560 paddr 0x0000000000072560 align 2**14
+         filesz 0x0000000000000158 memsz 0x0000000000001130 flags rw-
+ DYNAMIC off    0x0000000000069870 vaddr 0x000000000006d870 paddr 0x000000000006d870 align 2**3
+         filesz 0x0000000000000200 memsz 0x0000000000000200 flags rw-
+   RELRO off    0x0000000000065a60 vaddr 0x0000000000069a60 paddr 0x0000000000069a60 align 2**0
+         filesz 0x0000000000004b00 memsz 0x00000000000055a0 flags r--
+EH_FRAME off    0x00000000000242e0 vaddr 0x00000000000242e0 paddr 0x00000000000242e0 align 2**2
+         filesz 0x0000000000001ddc memsz 0x0000000000001ddc flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       libsherpa-onnx-c-api.so
+  NEEDED       libandroid.so
+  NEEDED       liblog.so
+  NEEDED       libonnxruntime.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libsherpa-onnx-cxx-api.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000012b60
+  RELASZ       0x000000000000aab8
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x000000000000050a
+  JMPREL       0x000000000001d618
+  PLTRELSZ     0x0000000000001ce0
+  PLTGOT       0x000000000006dba8
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002f8
+  SYMENT       0x0000000000000018
+  STRTAB       0x000000000000959c
+  STRSZ        0x00000000000095c2
+  GNU_HASH     0x0000000000006248
+  HASH         0x0000000000007854
+  INIT_ARRAY   0x000000000006d860
+  INIT_ARRAYSZ 0x0000000000000010
+  FINI_ARRAY   0x000000000006d850
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x0000000000005ab8
+  VERNEED      0x0000000000006208
+  VERNEEDNUM   0x0000000000000002
+
+Version References:
+  required from libdl.so:
+    0x00050d63 0x00 03 LIBC
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libspake2.so ===
+sha256=2c243f1aef14dedb6b289bf913858d9b7244fb783e5886c3b8ef286a20677d78
+elf_class=ELF64 machine=AArch64 pt_load_count=2
+p_align=0x4000;0x4000 (16384;16384) -> PASS
+GNU_RELRO=true vaddr=42304 memsz=2752 end_mod_0x4000=12288 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x0000000000006540 vaddr 0x000000000000a540 paddr 0x000000000000a540 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libspake2.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001c0 0x0001c0 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x006540 0x006540 R E 0x4000
+  LOAD           0x006540 0x000000000000a540 0x000000000000a540 0x000280 0x000ac0 RW  0x4000
+  DYNAMIC        0x0065b8 0x000000000000a5b8 0x000000000000a5b8 0x0001a0 0x0001a0 RW  0x8
+  GNU_RELRO      0x006540 0x000000000000a540 0x000000000000a540 0x000280 0x000ac0 R   0x1
+  GNU_EH_FRAME   0x001860 0x0000000000001860 0x0000000000001860 0x000104 0x000104 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000200 0x0000000000000200 0x0000000000000200 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   03     .dynamic 
+   04     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   05     .eh_frame_hdr 
+   06     
+   07     .note.android.ident .note.gnu.build-id 
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libspake2.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libspake2.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001c0 memsz 0x00000000000001c0 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x0000000000006540 memsz 0x0000000000006540 flags r-x
+    LOAD off    0x0000000000006540 vaddr 0x000000000000a540 paddr 0x000000000000a540 align 2**14
+         filesz 0x0000000000000280 memsz 0x0000000000000ac0 flags rw-
+ DYNAMIC off    0x00000000000065b8 vaddr 0x000000000000a5b8 paddr 0x000000000000a5b8 align 2**3
+         filesz 0x00000000000001a0 memsz 0x00000000000001a0 flags rw-
+   RELRO off    0x0000000000006540 vaddr 0x000000000000a540 paddr 0x000000000000a540 align 2**0
+         filesz 0x0000000000000280 memsz 0x0000000000000ac0 flags r--
+EH_FRAME off    0x0000000000001860 vaddr 0x0000000000001860 paddr 0x0000000000001860 align 2**2
+         filesz 0x0000000000000104 memsz 0x0000000000000104 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000200 vaddr 0x0000000000000200 paddr 0x0000000000000200 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libspake2.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x0000000000000530
+  RELASZ       0x0000000000000168
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x000000000000000f
+  JMPREL       0x0000000000000698
+  PLTRELSZ     0x00000000000000f0
+  PLTGOT       0x000000000000a758
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002c0
+  SYMENT       0x0000000000000018
+  STRTAB       0x00000000000004a0
+  STRSZ        0x000000000000008f
+  GNU_HASH     0x0000000000000418
+  HASH         0x0000000000000438
+  FINI_ARRAY   0x000000000000a5a8
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000003e0
+  VERNEED      0x00000000000003f8
+  VERNEEDNUM   0x0000000000000001
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libsurface_util_jni.so ===
+sha256=a5c9d1928ea92ec7a94dff8cf666e7739cd734198b9f0ae1d4e28ea3c86516ba
+elf_class=ELF64 machine=AArch64 pt_load_count=2
+p_align=0x4000;0x4000 (16384;16384) -> PASS
+GNU_RELRO=true vaddr=18864 memsz=1616 end_mod_0x4000=4096 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x00000000000009b0 vaddr 0x00000000000049b0 paddr 0x00000000000049b0 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libsurface_util_jni.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001c0 0x0001c0 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0009b0 0x0009b0 R E 0x4000
+  LOAD           0x0009b0 0x00000000000049b0 0x00000000000049b0 0x000238 0x000650 RW  0x4000
+  DYNAMIC        0x0009c8 0x00000000000049c8 0x00000000000049c8 0x0001c0 0x0001c0 RW  0x8
+  GNU_RELRO      0x0009b0 0x00000000000049b0 0x00000000000049b0 0x000238 0x000650 R   0x1
+  GNU_EH_FRAME   0x0006c8 0x00000000000006c8 0x00000000000006c8 0x000044 0x000044 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000200 0x0000000000000200 0x0000000000000200 0x0000bc 0x0000bc R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_d .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   03     .dynamic 
+   04     .data.rel.ro .fini_array .dynamic .got.plt .relro_padding 
+   05     .eh_frame_hdr 
+   06     
+   07     .note.android.ident .note.gnu.build-id 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libsurface_util_jni.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libsurface_util_jni.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001c0 memsz 0x00000000000001c0 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x00000000000009b0 memsz 0x00000000000009b0 flags r-x
+    LOAD off    0x00000000000009b0 vaddr 0x00000000000049b0 paddr 0x00000000000049b0 align 2**14
+         filesz 0x0000000000000238 memsz 0x0000000000000650 flags rw-
+ DYNAMIC off    0x00000000000009c8 vaddr 0x00000000000049c8 paddr 0x00000000000049c8 align 2**3
+         filesz 0x00000000000001c0 memsz 0x00000000000001c0 flags rw-
+   RELRO off    0x00000000000009b0 vaddr 0x00000000000049b0 paddr 0x00000000000049b0 align 2**0
+         filesz 0x0000000000000238 memsz 0x0000000000000650 flags r--
+EH_FRAME off    0x00000000000006c8 vaddr 0x00000000000006c8 paddr 0x00000000000006c8 align 2**2
+         filesz 0x0000000000000044 memsz 0x0000000000000044 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000200 vaddr 0x0000000000000200 paddr 0x0000000000000200 align 2**2
+         filesz 0x00000000000000bc memsz 0x00000000000000bc flags r--
+
+Dynamic Section:
+  NEEDED       libandroid.so
+  NEEDED       libm.so
+  NEEDED       libdl.so
+  NEEDED       libc.so
+  SONAME       libsurface_util_jni.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x00000000000005a8
+  RELASZ       0x0000000000000048
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000000003
+  JMPREL       0x00000000000005f0
+  PLTRELSZ     0x00000000000000d8
+  PLTGOT       0x0000000000004b88
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002c0
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000000458
+  STRSZ        0x0000000000000149
+  GNU_HASH     0x0000000000000438
+  FINI_ARRAY   0x00000000000049b8
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x00000000000003c8
+  VERDEF       0x00000000000003e0
+  VERDEFNUM    0x0000000000000002
+  VERNEED      0x0000000000000418
+  VERNEEDNUM   0x0000000000000001
+
+Version definitions:
+1 0x01 0x05b80dbf libsurface_util_jni.so
+2 0x00 0x0a7927b0 VERS_1.0
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 03 LIBC
+
+
+=== lib/arm64-v8a/libtalloc.so ===
+sha256=17e06b4ce2556d2f644730e2ed5484ea2162e2ac6875e45dda6ac6f571624874
+elf_class=ELF64 machine=AArch64 pt_load_count=3
+p_align=0x4000;0x4000;0x4000 (16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=47040 memsz=2112 end_mod_0x4000=0 rule=RELRO_END_16K_ALIGNED -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+    LOAD off    0x00000000000077c0 vaddr 0x000000000000b7c0 paddr 0x000000000000b7c0 align 2**14
+    LOAD off    0x0000000000007bf0 vaddr 0x000000000000fbf0 paddr 0x000000000000fbf0 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libtalloc.so (exit 0) --
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0077c0 0x0077c0 R E 0x4000
+  LOAD           0x0077c0 0x000000000000b7c0 0x000000000000b7c0 0x000430 0x000840 RW  0x4000
+  LOAD           0x007bf0 0x000000000000fbf0 0x000000000000fbf0 0x000004 0x000048 RW  0x4000
+  DYNAMIC        0x0077e0 0x000000000000b7e0 0x000000000000b7e0 0x0001a0 0x0001a0 RW  0x8
+  GNU_RELRO      0x0077c0 0x000000000000b7c0 0x000000000000b7c0 0x000430 0x000840 R   0x1
+  GNU_EH_FRAME   0x00250c 0x000000000000250c 0x000000000000250c 0x000554 0x000554 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+  NOTE           0x000238 0x0000000000000238 0x0000000000000238 0x000098 0x000098 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame .text .plt 
+   02     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   03     .data .bss 
+   04     .dynamic 
+   05     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+   08     .note.android.ident 
+   None   .comment .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libtalloc.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libtalloc.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000000000040 paddr 0x0000000000000040 align 2**3
+         filesz 0x00000000000001f8 memsz 0x00000000000001f8 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**14
+         filesz 0x00000000000077c0 memsz 0x00000000000077c0 flags r-x
+    LOAD off    0x00000000000077c0 vaddr 0x000000000000b7c0 paddr 0x000000000000b7c0 align 2**14
+         filesz 0x0000000000000430 memsz 0x0000000000000840 flags rw-
+    LOAD off    0x0000000000007bf0 vaddr 0x000000000000fbf0 paddr 0x000000000000fbf0 align 2**14
+         filesz 0x0000000000000004 memsz 0x0000000000000048 flags rw-
+ DYNAMIC off    0x00000000000077e0 vaddr 0x000000000000b7e0 paddr 0x000000000000b7e0 align 2**3
+         filesz 0x00000000000001a0 memsz 0x00000000000001a0 flags rw-
+   RELRO off    0x00000000000077c0 vaddr 0x000000000000b7c0 paddr 0x000000000000b7c0 align 2**0
+         filesz 0x0000000000000430 memsz 0x0000000000000840 flags r--
+EH_FRAME off    0x000000000000250c vaddr 0x000000000000250c paddr 0x000000000000250c align 2**2
+         filesz 0x0000000000000554 memsz 0x0000000000000554 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+    NOTE off    0x0000000000000238 vaddr 0x0000000000000238 paddr 0x0000000000000238 align 2**2
+         filesz 0x0000000000000098 memsz 0x0000000000000098 flags r--
+
+Dynamic Section:
+  RUNPATH      /data/data/com.termux/files/usr/lib
+  NEEDED       libc.so
+  SONAME       libtalloc.so
+  FLAGS        0x0000000000000008
+  FLAGS_1      0x0000000000000001
+  RELA         0x00000000000018a0
+  RELASZ       0x0000000000000078
+  RELAENT      0x0000000000000018
+  RELACOUNT    0x0000000000000004
+  JMPREL       0x0000000000001918
+  PLTRELSZ     0x00000000000006f0
+  PLTGOT       0x000000000000b988
+  PLTREL       0x0000000000000007
+  SYMTAB       0x00000000000002d0
+  SYMENT       0x0000000000000018
+  STRTAB       0x0000000000001100
+  STRSZ        0x000000000000079d
+  GNU_HASH     0x0000000000000f08
+  INIT_ARRAY   0x000000000000b7d8
+  INIT_ARRAYSZ 0x0000000000000008
+  FINI_ARRAY   0x000000000000b7c8
+  FINI_ARRAYSZ 0x0000000000000010
+  VERSYM       0x0000000000000df8
+  VERNEED      0x0000000000000ee8
+  VERNEEDNUM   0x0000000000000001
+
+Version References:
+  required from libc.so:
+    0x00050d63 0x00 02 LIBC
+
+
+=== lib/arm64-v8a/libtawcroot.so ===
+sha256=ea5392bcc4921d3ca110b6665907285f3e4c338b20a3a85b7a82f939d16108ec
+elf_class=ELF64 machine=AArch64 pt_load_count=4
+p_align=0x4000;0x4000;0x4000;0x4000 (16384;16384;16384;16384) -> PASS
+GNU_RELRO=true vaddr=137439102304 memsz=2720 end_mod_0x4000=4096 rule=NO_WRITABLE_DATA_AFTER_RELRO_IN_SAME_LOAD -> PASS
+overall=PASS notes=
+-- llvm-objdump -p LOAD lines --
+    LOAD off    0x0000000000000000 vaddr 0x0000002000000000 paddr 0x0000002000000000 align 2**14
+    LOAD off    0x00000000000008f0 vaddr 0x00000020000048f0 paddr 0x00000020000048f0 align 2**14
+    LOAD off    0x000000000001c560 vaddr 0x0000002000024560 paddr 0x0000002000024560 align 2**14
+    LOAD off    0x000000000001c660 vaddr 0x0000002000028660 paddr 0x0000002000028660 align 2**14
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-readelf -W -l lib/arm64-v8a/libtawcroot.so (exit 0) --
+
+Elf file type is EXEC (Executable file)
+Entry point 0x2000020518
+There are 7 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000002000000040 0x0000002000000040 0x000188 0x000188 R   0x8
+  LOAD           0x000000 0x0000002000000000 0x0000002000000000 0x0008f0 0x0008f0 R   0x4000
+  LOAD           0x0008f0 0x00000020000048f0 0x00000020000048f0 0x01bc6c 0x01bc6c R E 0x4000
+  LOAD           0x01c560 0x0000002000024560 0x0000002000024560 0x000100 0x000aa0 RW  0x4000
+  LOAD           0x01c660 0x0000002000028660 0x0000002000028660 0x000020 0x65739c RW  0x4000
+  GNU_RELRO      0x01c560 0x0000002000024560 0x0000002000024560 0x000100 0x000aa0 R   0x1
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata 
+   02     .text 
+   03     .data.rel.ro .got .relro_padding 
+   04     .data .bss 
+   05     .data.rel.ro .got .relro_padding 
+   06     
+   None   .shstrtab 
+
+-- command: /Users/runner/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump -p lib/arm64-v8a/libtawcroot.so (exit 0) --
+
+/Users/runner/work/_temp/apk-audit-arm64-v8a/lib/arm64-v8a/libtawcroot.so:	file format elf64-littleaarch64
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000002000000040 paddr 0x0000002000000040 align 2**3
+         filesz 0x0000000000000188 memsz 0x0000000000000188 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000002000000000 paddr 0x0000002000000000 align 2**14
+         filesz 0x00000000000008f0 memsz 0x00000000000008f0 flags r--
+    LOAD off    0x00000000000008f0 vaddr 0x00000020000048f0 paddr 0x00000020000048f0 align 2**14
+         filesz 0x000000000001bc6c memsz 0x000000000001bc6c flags r-x
+    LOAD off    0x000000000001c560 vaddr 0x0000002000024560 paddr 0x0000002000024560 align 2**14
+         filesz 0x0000000000000100 memsz 0x0000000000000aa0 flags rw-
+    LOAD off    0x000000000001c660 vaddr 0x0000002000028660 paddr 0x0000002000028660 align 2**14
+         filesz 0x0000000000000020 memsz 0x000000000065739c flags rw-
+   RELRO off    0x000000000001c560 vaddr 0x0000002000024560 paddr 0x0000002000024560 align 2**0
+         filesz 0x0000000000000100 memsz 0x0000000000000aa0 flags r--
+   STACK off    0x0000000000000000 vaddr 0x0000000000000000 paddr 0x0000000000000000 align 2**64
+         filesz 0x0000000000000000 memsz 0x0000000000000000 flags rw-
+
+Dynamic Section:
+

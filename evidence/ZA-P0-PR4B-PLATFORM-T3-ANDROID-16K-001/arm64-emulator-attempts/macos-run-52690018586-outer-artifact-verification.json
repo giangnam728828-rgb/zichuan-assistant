@@ -1,0 +1,21 @@
+[
+  {
+    "artifact_id": 18216066401,
+    "name": "za-t3-arm64-macos16k-evidence-52690018586",
+    "api_size_in_bytes": 91432,
+    "downloaded_size_in_bytes": 91432,
+    "api_digest": "sha256:4d2c56d565b20aa0f2c6e23d02cc551b970156185dd42aef3a1de863e266ce41",
+    "downloaded_zip_sha256": "4d2c56d565b20aa0f2c6e23d02cc551b970156185dd42aef3a1de863e266ce41",
+    "digest_match": true,
+    "size_match": true,
+    "created_at": "2026-12-30T06:00:27Z",
+    "expires_at": "2027-01-29T06:00:25Z",
+    "expired": false,
+    "archive_download_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18216066401/zip",
+    "workflow_run_head_sha": "1aa6cde4f1400cdb92ced85d0e7cde86295e16b4",
+    "workflow_run_id": 52690018586,
+    "local_zip_path": "/tmp/za/t3-arm64-mac16k-tcg2-downloads/zips/18216066401-za-t3-arm64-macos16k-evidence-52690018586.zip",
+    "local_extract_dir": "/tmp/za/t3-arm64-mac16k-tcg2-downloads/unpacked/za-t3-arm64-macos16k-evidence-52690018586",
+    "files_in_zip": 37
+  }
+]

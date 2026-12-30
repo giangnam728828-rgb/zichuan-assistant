@@ -1,0 +1,2 @@
+Status: SUPERSEDED ENVIRONMENT-SETUP ATTEMPT (retained for audit history, not overwritten or reclassified).
+Run 52666116645 x64 runtime build failed at Termux pool HTTP 404 for superseded proot_5.1.107.105_x86_64.deb (pin sha256 34ffe5451db21351365202c4932b0713d668628c34aad4a04046fe2dacc9e388); round 2 seeds exact original bytes verified from Termux official CI run 48487732979 artifact 16373446172. This is optional x64 supplement only.

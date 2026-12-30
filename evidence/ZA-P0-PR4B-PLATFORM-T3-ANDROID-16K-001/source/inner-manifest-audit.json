@@ -1,0 +1,20 @@
+{
+  "za-t3-arm64-evidence-52673344643": {
+    "present": true,
+    "ok": true,
+    "entries": 54,
+    "stderr": ""
+  },
+  "za-t3-x64-evidence-52673344643": {
+    "present": true,
+    "ok": false,
+    "entries": 198,
+    "stderr": "sha256sum: WARNING: 1 computed checksum did NOT match\n"
+  },
+  "za-t3-arm64-macos16k-evidence-52690018586": {
+    "present": false,
+    "ok": false,
+    "note": "SHA256SUMS.txt not present in artifact root"
+  },
+  "note": "Single authoritative manifest for the committed evidence package is root SHA256SUMS.txt (covers every file). Original inner CI manifests were removed from copied subdirs to avoid stale live-log entries; x64 r3 inner manifest had only ./environment/emulator-primary.log differ because emulator shutdown log lines were appended after inner manifest generation. The outer downloaded ZIP SHA-256 equals GitHub API digest sha256:0f2f48a3ee3bd7ed0c268ec2fb392a13ac3594ce2ae60e68f8b0d6883cc7f2b3 (digest_match=true, size_match=true), proving untampered download."
+}

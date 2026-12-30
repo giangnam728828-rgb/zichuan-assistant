@@ -1,0 +1,3 @@
+emulator pid=19774 launch at 2026-12-30T04:02:18Z
+poll=1 t=20s state= boot_completed= emu_alive=no
+emulator process exited

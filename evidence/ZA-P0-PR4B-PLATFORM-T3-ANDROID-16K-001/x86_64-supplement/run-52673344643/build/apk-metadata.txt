@@ -1,0 +1,13 @@
+SOURCE_SHA=2e7f4fe807c172395c43503135e7789500e84e48
+APK_PATH=/home/runner/work/zichuan-assistant/zichuan-assistant/product/app/build/app/outputs/flutter-apk/app-x64-release.apk
+APK_ABI=x86_64
+APK_SIZE_BYTES=701764367
+APK_SHA256=05633a8fb3dcb3530660d6dc4faf7036af844da8c5d8c20b3fac47e401ba217c
+AAPT2_BADGING_PACKAGE=package: name='app.zichuan.assistant' versionCode='12301159' versionName='2.6.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'28'
+native-code: 'x86_64'
+ZIPALIGN_EXIT=0
+APKSIGNER_VERIFY_EXIT=0
+CERT_VERIFY_EXIT=0
+CERT_PUBLIC_FINGERPRINTS=0fe03788cbdb7cc058e681ba7e225a854dc5691203df274dc8920cb371d269d1
+NDK_READELF_VERSION=LLVM (http://llvm.org/):

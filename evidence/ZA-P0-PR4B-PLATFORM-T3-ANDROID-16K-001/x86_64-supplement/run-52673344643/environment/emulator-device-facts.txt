@@ -1,0 +1,35 @@
+SCOPE_NOTE=Supplementary x86_64 ABI evidence only; never substitutes for ARM64 product conclusion.
+=== facts for system-images;android-36;google_apis_ps16k;x86_64 (primary) at 2026-12-30T04:11:48Z ===
+IMAGE_PACKAGE=system-images;android-36;google_apis_ps16k;x86_64
+BOOT_OK_FLAG=1
+=== adb devices -l ===
+List of devices attached
+emulator-5554          device product:sdk_gphone16k_x86_64 model:sdk_gphone16k_x86_64 device:emu64xa16k transport_id:1
+
+=== adb shell uname -a ===
+Linux localhost 6.6.66-android15-8-gd0c43a640eab-ab13812146 #1 SMP PREEMPT Mon Jul 21 17:41:13 UTC 2025 x86_64 Toybox
+=== adb shell getconf PAGE_SIZE ===
+16384
+=== adb shell getprop ro.build.version.sdk ===
+36
+=== adb shell getprop ro.build.fingerprint ===
+google/sdk_gphone16k_x86_64/emu64xa16k:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+=== additional ABI / accel props ===
+ro.product.cpu.abi=x86_64
+ro.product.cpu.abilist=x86_64,arm64-v8a
+ro.product.cpu.abilist64=x86_64,arm64-v8a
+ro.boot.hardware=ranchu
+ro.kernel.qemu=1
+ro.hardware=ranchu
+=== host acceleration check ===
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+CAPTURED_PAGE_SIZE=16384 GUEST_ABI=x86_64
+
+--- smoke.py adb devices -l ---
+List of devices attached
+emulator-5554          device product:sdk_gphone16k_x86_64 model:sdk_gphone16k_x86_64 device:emu64xa16k transport_id:1
+
+

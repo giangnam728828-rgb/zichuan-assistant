@@ -1,0 +1,27 @@
+=== facts for system-images;android-36;google_apis_ps16k;arm64-v8a (primary) at 2026-12-30T04:02:38Z ===
+IMAGE_PACKAGE=system-images;android-36;google_apis_ps16k;arm64-v8a
+BOOT_OK_FLAG=2
+=== adb devices -l ===
+List of devices attached
+
+=== adb shell uname -a ===
+adb: no devices/emulators found
+=== adb shell getconf PAGE_SIZE ===
+adb: no devices/emulators found
+=== adb shell getprop ro.build.version.sdk ===
+adb: no devices/emulators found
+=== adb shell getprop ro.build.fingerprint ===
+adb: no devices/emulators found
+=== additional ABI / accel props ===
+ro.product.cpu.abi=
+ro.product.cpu.abilist=
+ro.product.cpu.abilist64=
+ro.boot.hardware=
+ro.kernel.qemu=
+ro.hardware=
+=== host acceleration check ===
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+CAPTURED_PAGE_SIZE= GUEST_ABI=

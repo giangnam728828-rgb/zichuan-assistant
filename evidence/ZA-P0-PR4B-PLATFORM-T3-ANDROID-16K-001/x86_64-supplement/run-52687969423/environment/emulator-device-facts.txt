@@ -1,0 +1,87 @@
+=== adb devices -l ===
+List of devices attached
+emulator-5554          device product:sdk_gphone16k_x86_64 model:sdk_gphone16k_x86_64 device:emu64xa16k transport_id:1
+
+=== uname -a ===
+Linux localhost 6.6.66-android15-8-gd0c43a640eab-ab13812146 #1 SMP PREEMPT Mon Jul 21 17:41:13 UTC 2025 x86_64 Toybox
+=== getconf PAGE_SIZE ===
+16384
+=== getprop ro.build.version.sdk ===
+36
+=== getprop ro.build.fingerprint ===
+google/sdk_gphone16k_x86_64/emu64xa16k:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+=== getprop ro.product.cpu.abi ===
+x86_64
+=== getprop ro.build.version.release ===
+16
+=== free -m (guest) ===
+		total        used        free      shared     buffers
+Mem:             3919        3777         142           9         259
+-/+ buffers/cache:           3517         401
+Swap:            2939           5        2934
+=== df -h (guest) ===
+Filesystem        Size Used Avail Use% Mounted on
+/dev/block/dm-5   927M 863M   48M  95% /
+tmpfs             1.9G 3.1M  1.9G   1% /dev
+tmpfs             1.9G    0  1.9G   0% /mnt
+/dev/block/dm-4    99M  99M     0 100% /vendor
+/dev/block/dm-3   2.0G 2.0G     0 100% /product
+/dev/block/dm-2   228M 227M     0 100% /system_ext
+tmpfs             1.9G  20K  1.9G   1% /apex
+tmpfs             1.9G 4.0K  1.9G   1% /bootstrap-apex
+/dev/block/loop1  4.2M 4.1M     0 100% /bootstrap-apex/com.android.hardware.gatekeeper@1
+/dev/block/loop0   36M  36M     0 100% /bootstrap-apex/com.android.i18n@1
+/dev/block/loop2  4.7M 4.6M     0 100% /bootstrap-apex/com.android.runtime@1
+/dev/block/loop3  788K 756K   16K  98% /bootstrap-apex/com.android.tzdata@360499999
+/dev/block/loop4  956K 928K   12K  99% /bootstrap-apex/com.android.virt@3
+tmpfs             1.9G    0  1.9G   0% /tmp
+/dev/block/dm-54  5.8G 824M  4.8G  15% /data
+/dev/block/loop5  1.7M 1.7M     0 100% /apex/com.android.hardware.power@1
+/dev/block/loop6  360K 328K   28K  93% /apex/com.android.hardware.thermal@1
+/dev/block/loop8   14M  14M     0 100% /apex/com.android.hardware.neuralnetworks@1
+/dev/block/loop7  1.5M 1.5M     0 100% /apex/com.android.hardware.dumpstate@1
+/dev/block/loop9   24M  24M     0 100% /apex/com.android.bt@360499999
+/dev/block/loop10 340K 308K   28K  92% /apex/com.android.hardware.rebootescrow@1
+/dev/block/loop12 324K 292K   28K  92% /apex/com.android.hardware.authsecret@1
+/dev/block/loop11 1.4M 1.4M     0 100% /apex/com.android.hardware.contexthub@1
+/dev/block/loop13 1.2M 1.2M  8.0K 100% /apex/com.android.rkpd@360499999
+/dev/block/loop14 232K 140K   88K  62% /apex/com.android.hardware.cas@1
+/dev/block/loop15 788K 756K   16K  98% /apex/com.android.tzdata@360499999
+/dev/block/loop16 1.4M 1.3M     0 100% /apex/com.android.hardware.vibrator@1
+/dev/block/loop17 500K 472K   20K  96% /apex/com.android.hardware.threadnetwork@1
+/dev/block/loop18 1.3M 1.3M  4.0K 100% /apex/com.android.hardware.uwb@1
+/dev/block/loop21 4.7M 4.6M     0 100% /apex/com.android.runtime@1
+/dev/block/loop19 232K 112K  116K  50% /apex/com.android.apex.cts.shim@1
+/dev/block/loop22 5.3M 5.3M     0 100% /apex/com.google.android.widevine@190250226
+/dev/block/loop20 6.0M 6.0M     0 100% /apex/com.android.devicelock@1
+/dev/block/loop23 956K 928K   12K  99% /apex/com.android.virt@3
+/dev/block/loop24 4.2M 4.1M     0 100% /apex/com.android.hardware.gatekeeper@1
+/dev/block/loop25 2.8M 2.8M     0 100% /apex/com.android.os.statsd@360499999
+/dev/block/loop27  15M  15M     0 100% /apex/com.android.healthfitness@360499999
+/dev/block/loop26 776K 748K   12K  99% /apex/com.android.sdkext@360499999
+/dev/block/loop28  36M  36M     0 100% /apex/com.android.i18n@1
+/dev/block/dm-51  836K 808K   12K  99% /apex/com.android.ipsec@360499999
+/dev/block/dm-43  6.0M 6.0M     0 100% /apex/com.android.appsearch@360499999
+/dev/block/dm-48   26M  26M     0 100% /apex/com.android.mediaprovider@360499999
+/dev/block/dm-52   11M  11M     0 100% /apex/com.android.configinfrastructure@360499999
+/dev/block/dm-36  5.0M 5.0M     0 100% /apex/com.android.conscrypt@360499999
+/dev/block/dm-34   10M  10M     0 100% /apex/com.android.wifi@360499999
+/dev/block/dm-37  9.2M 9.2M     0 100% /apex/com.android.nfcservices@360499999
+/dev/block/dm-31  312K 280K   28K  91% /apex/com.android.crashrecovery@360499999
+/dev/block/dm-29  4.8M 4.7M     0 100% /apex/com.android.resolv@360499999
+/dev/block/dm-17   33M  33M     0 100% /apex/com.android.media.swcodec@360499999
+/dev/block/dm-19   25M  25M     0 100% /apex/com.android.permission@360499999
+/dev/block/dm-28  1.7M 1.7M     0 100% /apex/com.android.profiling@360499999
+/dev/block/dm-27  1.5M 1.4M     0 100% /apex/com.android.uprobestats@360499999
+/dev/block/dm-26  7.1M 7.1M     0 100% /apex/com.android.adbd@360499999
+/dev/block/dm-22   31M  30M     0 100% /apex/com.android.art@360499999
+/dev/block/dm-8    15M  15M     0 100% /apex/com.android.ondevicepersonalization@360499999
+/dev/block/dm-24   23M  23M     0 100% /apex/com.android.adservices@360499999
+/dev/block/dm-21   25M  25M     0 100% /apex/com.android.extservices@360499999
+/dev/block/dm-10  5.2M 5.2M     0 100% /apex/com.android.neuralnetworks@360499999
+/dev/block/dm-9   6.2M 6.1M     0 100% /apex/com.android.uwb@360499999
+/dev/block/dm-15   20M  20M     0 100% /apex/com.android.tethering@360499999
+/dev/block/dm-41  5.7M 5.7M     0 100% /apex/com.android.media@360499999
+/dev/block/dm-11   18M  18M     0 100% /apex/com.android.cellbroadcast@360499999
+/dev/block/dm-20  232K 104K  124K  46% /apex/com.android.scheduling@360499999
+/dev/fuse         5.8G 824M  4.8G  15% /storage/emulated

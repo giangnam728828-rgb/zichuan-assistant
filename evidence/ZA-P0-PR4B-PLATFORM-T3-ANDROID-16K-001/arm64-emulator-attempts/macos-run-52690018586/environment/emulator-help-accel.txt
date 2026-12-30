@@ -1,0 +1,3 @@
+    -accel <mode>                                                       Configure emulation acceleration
+    -netspeed <speed>                                                   maximum network download/upload speeds
+    -netdelay <delay>                                                   network latency emulation

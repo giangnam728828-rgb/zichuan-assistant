@@ -1,0 +1,49 @@
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+Copyright (C) 2006-2024 The Android Open Source Project and many others.
+This program is a derivative of the QEMU CPU emulator (www.qemu.org).
+
+  This software is licensed under the terms of the GNU General Public
+  License version 2, as published by the Free Software Foundation, and
+  may be copied, distributed, and modified under those terms.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+Installed as /Users/runner/Library/Android/sdk/platform-tools/adb
+Running on Darwin 24.6.0 (arm64)
+/Users/runner/Library/Android/sdk/build-tools/35.0.0
+/Users/runner/Library/Android/sdk/build-tools/35.0.1
+/Users/runner/Library/Android/sdk/build-tools/36.0.0
+/Users/runner/Library/Android/sdk/build-tools/36.1.0
+/Users/runner/Library/Android/sdk/build-tools/37.0.0
+/Users/runner/Library/Android/sdk/ndk/27.3.13750724
+/Users/runner/Library/Android/sdk/ndk/28.2.13676358
+/Users/runner/Library/Android/sdk/ndk/29.0.14206865
+/Users/runner/Library/Android/sdk/platforms/android-34
+/Users/runner/Library/Android/sdk/platforms/android-34-ext10
+/Users/runner/Library/Android/sdk/platforms/android-34-ext11
+/Users/runner/Library/Android/sdk/platforms/android-34-ext12
+/Users/runner/Library/Android/sdk/platforms/android-34-ext8
+/Users/runner/Library/Android/sdk/platforms/android-35
+/Users/runner/Library/Android/sdk/platforms/android-35-ext14
+/Users/runner/Library/Android/sdk/platforms/android-35-ext15
+/Users/runner/Library/Android/sdk/platforms/android-36
+/Users/runner/Library/Android/sdk/platforms/android-36-ext18
+/Users/runner/Library/Android/sdk/platforms/android-36-ext19
+/Users/runner/Library/Android/sdk/platforms/android-36.1
+/Users/runner/Library/Android/sdk/platforms/android-37.0
+/Users/runner/Library/Android/sdk/platforms/android-37.1
+/Users/runner/Library/Android/sdk/platforms/android-37.2
+/Users/runner/Library/Android/sdk/platforms/android-37.2-beta1
+/Users/runner/Library/Android/sdk/platforms/android-37.2-beta2
+/Users/runner/Library/Android/sdk/platforms/android-37.2-beta3
+/Users/runner/Library/Android/sdk/platforms/android-37.2-ext25
+/Users/runner/Library/Android/sdk/platforms/android-38.0-beta1
+accel:
+0
+Hypervisor.Framework OS X Version 15.8
+accel

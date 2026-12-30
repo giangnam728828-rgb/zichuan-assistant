@@ -1,0 +1,23 @@
+{
+  "apk": "/home/runner/work/zichuan-assistant/zichuan-assistant/product/app/build/app/outputs/flutter-apk/app-x64-release.apk",
+  "sha256": "05633a8fb3dcb3530660d6dc4faf7036af844da8c5d8c20b3fac47e401ba217c",
+  "size": 701764367,
+  "target_abi": "x86_64",
+  "abi_counts": {
+    "x86_64": 20
+  },
+  "target_so_count": 20,
+  "elf_pass": 20,
+  "relro_pass": 20,
+  "elf_static_pass": true,
+  "relro_static_pass": true,
+  "static_pass": true,
+  "target_elf_relro_pass": true,
+  "zipalign_exit": 0,
+  "zipalign_pass": true,
+  "apksigner_exit": 0,
+  "apksigner_pass": true,
+  "cert_sha256": [
+    "0fe03788cbdb7cc058e681ba7e225a854dc5691203df274dc8920cb371d269d1"
+  ]
+}

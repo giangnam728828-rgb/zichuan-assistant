@@ -1,0 +1,5 @@
+--- porcelain all (untracked included) ---
+?? runtime/out-tawcroot/jniLibs/arm64-v8a/libtawcroot.so
+?? runtime/out-tawcroot/jniLibs/x86_64/libtawcroot.so
+?? runtime/out-tawcroot/manifest.json
+--- git diff --stat ---

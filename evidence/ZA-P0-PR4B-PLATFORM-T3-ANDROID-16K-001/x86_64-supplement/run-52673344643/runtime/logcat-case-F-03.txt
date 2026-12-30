@@ -1,0 +1,3 @@
+# Filtered crash/linker/Native/Runtime/Activity log slice for case-F-03; redacted for credentials, emails and device IDs.
+12-30 04:27:02.904   828   858 D ActivityManager: sync unfroze 7993 com.google.android.gms for 3
+12-30 04:27:03.701   828   858 D ActivityManager: sync unfroze 8373 com.google.android.gms.unstable for 10

@@ -1,0 +1,25 @@
+{
+  "note": "Large APKs (~662 MB / ~701 MB) exceed GitHub git file limits and are NOT committed to git; they are retained as verified GitHub Actions artifacts with exact SHA-256, artifact ID, byte size, API digest and expiry below. Downloaded ZIP SHA-256 equals GitHub API digest sha256:<zip-sha>, and unpacked APK SHA-256 equals CI static summary and macOS recheck SHA-256.",
+  "artifacts": [
+    {
+      "abi": "arm64-v8a",
+      "artifact_id": 18209219355,
+      "artifact_name": "za-t3-apk-arm64-52673344643",
+      "apk_size_bytes": 662277418,
+      "apk_sha256": "e29e4801a80b28a372140eca17327af95e56bb7224b1fec0d44850cacb3a1a5b",
+      "artifact_api_digest": "sha256:4cd28d5fdd2c97753239bbc2c32a769da5807b7c6b63dd9d4d12ab7197c46a78",
+      "artifact_expires_at": "2027-01-29T04:04:05Z",
+      "artifact_run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52673344643/artifacts/18209219355"
+    },
+    {
+      "abi": "x86_64",
+      "artifact_id": 18212200329,
+      "artifact_name": "za-t3-apk-x64-52673344643",
+      "apk_size_bytes": 701764367,
+      "apk_sha256": "05633a8fb3dcb3530660d6dc4faf7036af844da8c5d8c20b3fac47e401ba217c",
+      "artifact_api_digest": "sha256:a4015c4de24b11e248f2df45e292a4135fb7fbca7fc274fea9e4eb8ae7e8e3c3",
+      "artifact_expires_at": "2027-01-29T04:36:29Z",
+      "artifact_run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52673344643/artifacts/18212200329"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+NOT_RUN: ARM64 16KB Android guest emulator never booted (getconf PAGE_SIZE=16384 never verified on arm64-v8a guest). No product process ran on an ARM64 16KB guest, so no ARM64 16KB logcat exists. x86_64 logs are kept separately under x86_64-supplement/ and never labelled as ARM64.

@@ -1,0 +1,5 @@
+emulator pid=16216 launched 2026-12-30T05:39:31Z
+poll=1 t=15s state=offline boot_completed= alive=yes
+poll=2 t=30s state=offline boot_completed= alive=yes
+poll=3 t=45s state=device boot_completed= alive=yes
+poll=4 t=60s state=device boot_completed=1 alive=yes

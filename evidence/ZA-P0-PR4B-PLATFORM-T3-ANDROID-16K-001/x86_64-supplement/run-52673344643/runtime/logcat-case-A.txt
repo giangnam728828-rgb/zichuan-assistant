@@ -1,0 +1,275 @@
+# Filtered crash/linker/Native/Runtime/Activity log slice for case-A; redacted for credentials, emails and device IDs.
+12-30 04:21:08.687  9978  9978 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-30 04:21:08.693  9978  9978 D AndroidRuntime: Shutting down VM
+12-30 04:21:16.037 10029 10029 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:21:16.048 10029 10029 I AndroidRuntime: Using default boot image
+12-30 04:21:16.049 10029 10029 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:21:16.183 10029 10029 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:21:16.193 10029 10029 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:16.194 10029 10029 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:16.195 10029 10029 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:16.216 10029 10029 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:21:16.216 10029 10029 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:21:16.223 10029 10029 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:21:17.292 10029 10029 W AccessibilityNodeInfoDumper: Fetch time: 7ms
+12-30 04:21:17.301 10029 10029 D AndroidRuntime: Shutting down VM
+12-30 04:21:23.994 10080 10080 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:21:24.015 10080 10080 I AndroidRuntime: Using default boot image
+12-30 04:21:24.015 10080 10080 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:21:24.169 10080 10080 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:21:24.187 10080 10080 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:24.189 10080 10080 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:24.190 10080 10080 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:24.246 10080 10080 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:21:24.249 10080 10080 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:21:24.257 10080 10080 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:21:25.328 10080 10080 W AccessibilityNodeInfoDumper: Fetch time: 28ms
+12-30 04:21:25.344 10080 10080 D AndroidRuntime: Shutting down VM
+12-30 04:21:32.421 10132 10132 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:21:32.427 10132 10132 I AndroidRuntime: Using default boot image
+12-30 04:21:32.427 10132 10132 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:21:32.548 10132 10132 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:21:32.563 10132 10132 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:32.564 10132 10132 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:32.565 10132 10132 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:32.601 10132 10132 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:21:32.602 10132 10132 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:21:32.623 10132 10132 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:21:33.768 10132 10132 W AccessibilityNodeInfoDumper: Fetch time: 9ms
+12-30 04:21:33.780 10132 10132 D AndroidRuntime: Shutting down VM
+12-30 04:21:40.459 10183 10183 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:21:40.464 10183 10183 I AndroidRuntime: Using default boot image
+12-30 04:21:40.464 10183 10183 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:21:40.558 10183 10183 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:21:40.589 10183 10183 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:40.590 10183 10183 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:40.596 10183 10183 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:40.677 10183 10183 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:21:40.680 10183 10183 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:21:40.689 10183 10183 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:21:40.833   828   929 D ActivityManager: freezing 8740 com.google.android.apps.photos
+12-30 04:21:41.519   828  3133 D ActivityManager: sync unfroze 8373 com.google.android.gms.unstable for 6
+12-30 04:21:41.619  8373 10205 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 04:21:41.621  8373 10205 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 04:21:41.793 10183 10183 W AccessibilityNodeInfoDumper: Fetch time: 15ms
+12-30 04:21:41.873 10183 10183 D AndroidRuntime: Shutting down VM
+12-30 04:21:44.794   828   858 D ActivityManager: sync unfroze 7993 com.google.android.gms for 10
+12-30 04:21:48.789 10250 10250 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:21:48.800 10250 10250 I AndroidRuntime: Using default boot image
+12-30 04:21:48.800 10250 10250 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:21:48.964 10250 10250 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:21:48.980 10250 10250 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:48.981 10250 10250 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:48.982 10250 10250 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:49.032 10250 10250 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:21:49.032 10250 10250 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:21:49.048 10250 10250 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:21:50.202 10250 10250 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-30 04:21:50.209 10250 10250 D AndroidRuntime: Shutting down VM
+12-30 04:21:56.954 10301 10301 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:21:56.970 10301 10301 I AndroidRuntime: Using default boot image
+12-30 04:21:56.970 10301 10301 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:21:57.087 10301 10301 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:21:57.099 10301 10301 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:57.101 10301 10301 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:57.103 10301 10301 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:21:57.132 10301 10301 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:21:57.133 10301 10301 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:21:57.139 10301 10301 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:21:58.361 10301 10301 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-30 04:21:58.400 10301 10301 D AndroidRuntime: Shutting down VM
+12-30 04:22:05.138 10354 10354 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:05.147 10354 10354 I AndroidRuntime: Using default boot image
+12-30 04:22:05.147 10354 10354 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:05.309 10354 10354 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:05.321 10354 10354 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:05.322 10354 10354 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:05.323 10354 10354 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:05.353 10354 10354 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:05.354 10354 10354 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:05.365 10354 10354 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:06.525 10354 10354 W AccessibilityNodeInfoDumper: Fetch time: 25ms
+12-30 04:22:06.582 10354 10354 D AndroidRuntime: Shutting down VM
+12-30 04:22:13.524 10407 10407 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:13.529 10407 10407 I AndroidRuntime: Using default boot image
+12-30 04:22:13.529 10407 10407 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:13.648 10407 10407 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:13.663 10407 10407 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:13.669 10407 10407 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:13.671 10407 10407 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:13.755 10407 10407 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:13.756 10407 10407 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:13.770 10407 10407 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:14.849   828   929 D ActivityManager: freezing 8373 com.google.android.gms.unstable
+12-30 04:22:14.850   828   929 D ActivityManager: freezing 7993 com.google.android.gms
+12-30 04:22:14.852 10407 10407 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-30 04:22:14.859 10407 10407 D AndroidRuntime: Shutting down VM
+12-30 04:22:21.696 10461 10461 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:21.703 10461 10461 I AndroidRuntime: Using default boot image
+12-30 04:22:21.703 10461 10461 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:21.908 10461 10461 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:21.929 10461 10461 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:21.930 10461 10461 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:21.931 10461 10461 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:21.978 10461 10461 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:21.981 10461 10461 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:21.989 10461 10461 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:23.138 10461 10461 W AccessibilityNodeInfoDumper: Fetch time: 6ms
+12-30 04:22:23.144 10461 10461 D AndroidRuntime: Shutting down VM
+12-30 04:22:29.682 10511 10511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:29.689 10511 10511 I AndroidRuntime: Using default boot image
+12-30 04:22:29.689 10511 10511 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:29.907 10511 10511 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:29.928 10511 10511 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:29.932 10511 10511 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:29.941 10511 10511 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:30.003 10511 10511 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:30.004 10511 10511 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:30.019 10511 10511 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:31.162 10511 10511 W AccessibilityNodeInfoDumper: Fetch time: 16ms
+12-30 04:22:31.173 10511 10511 D AndroidRuntime: Shutting down VM
+12-30 04:22:38.161 10564 10564 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:38.171 10564 10564 I AndroidRuntime: Using default boot image
+12-30 04:22:38.171 10564 10564 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:38.329 10564 10564 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:38.343 10564 10564 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:38.347 10564 10564 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:38.348 10564 10564 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:38.398 10564 10564 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:38.398 10564 10564 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:38.404 10564 10564 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:39.553 10564 10564 W AccessibilityNodeInfoDumper: Fetch time: 7ms
+12-30 04:22:39.566 10564 10564 D AndroidRuntime: Shutting down VM
+12-30 04:22:46.268 10616 10616 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:46.281 10616 10616 I AndroidRuntime: Using default boot image
+12-30 04:22:46.284 10616 10616 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:46.400 10616 10616 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:46.416 10616 10616 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:46.418 10616 10616 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:46.419 10616 10616 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:46.455 10616 10616 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:46.456 10616 10616 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:46.462 10616 10616 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:47.635 10616 10616 W AccessibilityNodeInfoDumper: Fetch time: 17ms
+12-30 04:22:47.641 10616 10616 D AndroidRuntime: Shutting down VM
+12-30 04:22:55.259 10669 10669 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:22:55.270 10669 10669 I AndroidRuntime: Using default boot image
+12-30 04:22:55.270 10669 10669 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:22:55.424 10669 10669 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:22:55.438 10669 10669 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:55.439 10669 10669 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:55.440 10669 10669 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:22:55.479 10669 10669 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:22:55.479 10669 10669 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:22:55.494 10669 10669 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:22:56.614 10669 10669 W AccessibilityNodeInfoDumper: Fetch time: 23ms
+12-30 04:22:56.624 10669 10669 D AndroidRuntime: Shutting down VM
+12-30 04:23:03.579 10720 10720 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:03.596 10720 10720 I AndroidRuntime: Using default boot image
+12-30 04:23:03.596 10720 10720 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:03.686 10720 10720 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:03.707 10720 10720 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:03.713 10720 10720 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:03.718 10720 10720 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:03.760 10720 10720 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:03.761 10720 10720 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:03.771 10720 10720 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:04.972 10720 10720 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-30 04:23:04.999 10720 10720 D AndroidRuntime: Shutting down VM
+12-30 04:23:11.831 10772 10772 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:11.839 10772 10772 I AndroidRuntime: Using default boot image
+12-30 04:23:11.839 10772 10772 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:11.978 10772 10772 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:12.007 10772 10772 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:12.012 10772 10772 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:12.013 10772 10772 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:12.043 10772 10772 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:12.047 10772 10772 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:12.057 10772 10772 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:13.275 10772 10772 W AccessibilityNodeInfoDumper: Fetch time: 20ms
+12-30 04:23:13.284 10772 10772 D AndroidRuntime: Shutting down VM
+12-30 04:23:20.668 10824 10824 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:20.675 10824 10824 I AndroidRuntime: Using default boot image
+12-30 04:23:20.676 10824 10824 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:20.788 10824 10824 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:20.804 10824 10824 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:20.822 10824 10824 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:20.834 10824 10824 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:20.873 10824 10824 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:20.874 10824 10824 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:20.887 10824 10824 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:22.020 10824 10824 W AccessibilityNodeInfoDumper: Fetch time: 12ms
+12-30 04:23:22.031 10824 10824 D AndroidRuntime: Shutting down VM
+12-30 04:23:28.723 10874 10874 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:28.735 10874 10874 I AndroidRuntime: Using default boot image
+12-30 04:23:28.735 10874 10874 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:28.861 10874 10874 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:28.885 10874 10874 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:28.886 10874 10874 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:28.887 10874 10874 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:28.936 10874 10874 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:28.936 10874 10874 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:28.949 10874 10874 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:30.269 10874 10874 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-30 04:23:30.295 10874 10874 D AndroidRuntime: Shutting down VM
+12-30 04:23:37.379 10926 10926 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:37.391 10926 10926 I AndroidRuntime: Using default boot image
+12-30 04:23:37.393 10926 10926 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:37.519 10926 10926 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:37.532 10926 10926 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:37.533 10926 10926 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:37.534 10926 10926 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:37.587 10926 10926 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:37.588 10926 10926 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:37.607 10926 10926 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:38.798 10926 10926 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-30 04:23:38.806 10926 10926 D AndroidRuntime: Shutting down VM
+12-30 04:23:45.672 10979 10979 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:45.678 10979 10979 I AndroidRuntime: Using default boot image
+12-30 04:23:45.680 10979 10979 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:45.869 10979 10979 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:45.893 10979 10979 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:45.895 10979 10979 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:45.898 10979 10979 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:45.947 10979 10979 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:45.948 10979 10979 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:45.962 10979 10979 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:47.091 10979 10979 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-30 04:23:47.100 10979 10979 D AndroidRuntime: Shutting down VM
+12-30 04:23:54.072 11030 11030 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:23:54.077 11030 11030 I AndroidRuntime: Using default boot image
+12-30 04:23:54.077 11030 11030 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:23:54.148 11030 11030 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:23:54.159 11030 11030 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:54.160 11030 11030 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:54.161 11030 11030 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:23:54.187 11030 11030 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:23:54.188 11030 11030 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:23:54.202 11030 11030 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:23:55.456 11030 11030 W AccessibilityNodeInfoDumper: Fetch time: 40ms
+12-30 04:23:55.461 11030 11030 D AndroidRuntime: Shutting down VM
+12-30 04:24:02.793 11084 11084 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:24:02.804 11084 11084 I AndroidRuntime: Using default boot image
+12-30 04:24:02.804 11084 11084 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:24:02.882 11084 11084 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:24:02.894 11084 11084 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:24:02.896 11084 11084 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:24:02.897 11084 11084 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:24:02.929 11084 11084 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:24:02.933 11084 11084 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:24:02.940 11084 11084 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:24:04.189 11084 11084 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-30 04:24:04.202 11084 11084 D AndroidRuntime: Shutting down VM
+12-30 04:24:06.255   828   921 D ActivityManager: sync unfroze 8740 com.google.android.apps.photos for 6
+12-30 04:24:11.306 11137 11137 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 04:24:11.310 11137 11137 I AndroidRuntime: Using default boot image
+12-30 04:24:11.310 11137 11137 I AndroidRuntime: Leaving lock profiling enabled
+12-30 04:24:11.390 11137 11137 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 04:24:11.403 11137 11137 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:24:11.404 11137 11137 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:24:11.405 11137 11137 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-30 04:24:11.470 11137 11137 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 04:24:11.470 11137 11137 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 04:24:11.474 11137 11137 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 04:24:12.632 11137 11137 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-30 04:24:12.643 11137 11137 D AndroidRuntime: Shutting down VM

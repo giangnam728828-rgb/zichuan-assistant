@@ -1,0 +1,3 @@
+prefetch command: python3 /home/runner/work/_temp/drivers/prefetch.py arm64-v8a
+{"total": 856, "npm_total": 661, "npm_missing": 0, "non_npm_missing": 0}
+PREFETCH_EXIT=0

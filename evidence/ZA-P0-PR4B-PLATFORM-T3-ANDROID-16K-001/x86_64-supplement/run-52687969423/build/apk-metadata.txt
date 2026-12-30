@@ -1,0 +1,13 @@
+package: name='app.zichuan.assistant' versionCode='12301159' versionName='2.6.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'28'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_SPECIAL_USE'
+artifact_zip_sha256=a4015c4de24b11e248f2df45e292a4135fb7fbca7fc274fea9e4eb8ae7e8e3c3 (API digest sha256:a4015c4de24b11e248f2df45e292a4135fb7fbca7fc274fea9e4eb8ae7e8e3c3)
+APK_PATH=/home/runner/work/_temp/x64-r5-work/apk/app-x64-release.apk
+APK_SIZE_BYTES=701764367
+APK_SHA256=05633a8fb3dcb3530660d6dc4faf7036af844da8c5d8c20b3fac47e401ba217c
+APK_SHA256_EXPECTED=05633a8fb3dcb3530660d6dc4faf7036af844da8c5d8c20b3fac47e401ba217c

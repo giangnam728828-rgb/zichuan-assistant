@@ -1,0 +1,13 @@
+SOURCE_SHA=
+APK_PATH=/Users/runner/work/_temp/arm64-mac-work/apk/app-arm64-release.apk
+APK_ABI=arm64-v8a
+APK_SIZE_BYTES=662277418
+APK_SHA256=e29e4801a80b28a372140eca17327af95e56bb7224b1fec0d44850cacb3a1a5b
+AAPT2_BADGING_PACKAGE=package: name='app.zichuan.assistant' versionCode='12301152' versionName='2.6.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'28'
+native-code: 'arm64-v8a'
+ZIPALIGN_EXIT=0
+APKSIGNER_VERIFY_EXIT=0
+CERT_VERIFY_EXIT=0
+CERT_PUBLIC_FINGERPRINTS=686c0c3174dc3061d31c604389b130c08ac17796af8bec2c0f05e820a26e2415
+NDK_READELF_VERSION=LLVM (http://llvm.org/):

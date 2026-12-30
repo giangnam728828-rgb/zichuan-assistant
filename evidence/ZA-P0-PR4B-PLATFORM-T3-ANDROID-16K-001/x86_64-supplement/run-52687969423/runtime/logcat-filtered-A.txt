@@ -1,0 +1,589 @@
+12-30 05:40:45.619  3475  3475 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:45.683  3490  3490 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:45.855  1962  2049 E fbby    : com.google.android.libraries.geller.portable.GellerException: Code: INVALID_ARGUMENT, Message: Account name is null.
+12-30 05:40:45.992   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:45.996   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:45.996   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:45.996   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:45.996   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:45.996   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.005   824  2298 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.006   824  2298 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.006   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.006   824  2298 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.006   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.006   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.018  3506  3506 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:46.089   824  3518 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.crashrecovery.CrashRecoveryModule$Lifecycle
+12-30 05:40:46.089   824  3518 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.crashrecovery.CrashRecoveryModule$Lifecycle took to complete: 0ms
+12-30 05:40:46.123   824  2298 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.127   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.127   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.128   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.128   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.128   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.144   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.145   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.145   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.145   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.145   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.145   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.195  3520  3520 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:46.308  3547  3547 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:46.465  3565  3565 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:46.532  1962  3588 I tflite  : Initialized TensorFlow Lite runtime.
+12-30 05:40:46.590   824   824 W InputMethodManagerService: Session failed to close due to remote exception
+12-30 05:40:46.590   824   824 W InputMethodManagerService: android.os.DeadObjectException
+12-30 05:40:46.590   824   824 W InputMethodManagerService: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:40:46.602   824  2242 W ActivityManager: Scheduling restart of crashed service com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME in 10000ms for connection
+12-30 05:40:46.602   824  2242 W ActivityManager: Scheduling restart of crashed service com.google.android.inputmethod.latin/androidx.work.impl.background.systemjob.SystemJobService in 30000ms for connection
+12-30 05:40:46.646  3590  3590 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:46.654   824   852 W ActivityManager: Rescheduling restart of crashed service com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME in 9948ms for mem-pressure-event
+12-30 05:40:46.733  1539  2383 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-30 05:40:46.905   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.907   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.909   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.910   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.910   824  1313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.910   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.915   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.915   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.915   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.915   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.915   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:46.915   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:47.064  3647  3647 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:47.093  2909  3051 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 05:40:47.094  2909  3051 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 05:40:47.110  3638  3638 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:47.149   824   839 W BinderNative: Uncaught exception from death notification
+12-30 05:40:47.149   824   839 W BinderNative: java.lang.SecurityException: Specified package "com.google.android.googlequicksearchbox" under uid 1000 but it is not
+12-30 05:40:47.154   824  3224 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.frameworks.client.data.android.server.tiktok.SearchProcessEndpointService in 29449ms for connection
+12-30 05:40:47.154   824  3224 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/androidx.work.impl.background.systemjob.SystemJobService in 49449ms for connection
+12-30 05:40:47.154   824  3224 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService in 69449ms for connection
+12-30 05:40:47.207  3667  3667 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:47.249  3683  3683 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:47.351  1225  1423 E ServiceManager: java.lang.SecurityException: SELinux denied for service.
+12-30 05:40:47.351  1225  1423 E ServiceManager: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-30 05:40:47.351  1225  1423 E ServiceManager: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 05:40:47.351  1225  1423 E ServiceManager: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 05:40:47.351  1225  1423 E ServiceManager: 	at android.os.Parcel.readException(Parcel.java:3249)
+12-30 05:40:47.471   824  2395 W WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10135, packageName=com.google.android.settings.intelligence, reason=java.lang.SecurityException: UID 10135 has no location permission
+12-30 05:40:47.533  3705  3705 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:47.552  1539  2359 W PhBaseOp: Phenotype API error. Event: # hfmj@83b97131, EventCode: SET_RUNTIME_PROPERTIES [CONTEXT service_id=51 ]
+12-30 05:40:47.552  1539  2359 W AsyncOperation: operation=SetRuntimePropertiesOperationCall, opStatusCode=29503 [CONTEXT service_id=51 ]
+12-30 05:40:47.552  1539  2359 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-30 05:40:47.585   824   852 W ActivityManager: Rescheduling restart of crashed service com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME in 18ms for mem-pressure-event
+12-30 05:40:47.618  3740  3740 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:47.660  3759  3759 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:47.664  3721  3733 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package com.android.settingslib.widget.theme.flags cannot be found on the device
+12-30 05:40:47.685  1539  2359 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-30 05:40:47.704  3705  3780 D nativeloader: Load /product/priv-app/Velvet/Velvet.apk!/lib/x86_64/libnative_crash_handler_jni.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes2.dex): ok
+12-30 05:40:47.738  3721  3753 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-30 05:40:47.909  2909  2929 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 05:40:47.909  2909  2929 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 05:40:47.929   824   846 D NativeLibraryHelper: Punching extracted elf file libconscrypt_jni.so on fs:61267
+12-30 05:40:47.932   824   846 D NativeLibraryHelper: Punching extracted elf file libtawcroot.so on fs:61267
+12-30 05:40:47.936   824   846 D NativeLibraryHelper: Punching extracted elf file libproot-loader.so on fs:61267
+12-30 05:40:48.058   824   846 D NativeLibraryHelper: Punching extracted elf file libproot.so on fs:61267
+12-30 05:40:48.111  3705  3824 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-30 05:40:48.111  3705  3824 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-30 05:40:48.285  3721  3754 W BaseSearchIndex: Error initializing controller in fragment: com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment$1@565fb15, e: java.lang.IllegalStateException: Cannot invoke setValue on a background thread
+12-30 05:40:48.286  3721  3734 W BaseSearchIndex: Error initializing controller in fragment: com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment$1@565fb15, e: java.lang.IllegalStateException: Cannot invoke setValue on a background thread
+12-30 05:40:48.369  3759  3834 I PhenotypeModule: PhenotypeModule.maybeSetRuntimeProperties():353 Skip register runtime properties as device mode is unknown.
+12-30 05:40:48.374  3721  3734 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-30 05:40:48.567  3759  3855 D nativeloader: Load /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk!/lib/x86_64/libnative_crash_handler_jni.so using class loader ns product-clns-9 (caller=/product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk!classes2.dex): ok
+12-30 05:40:48.622  3847  3847 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:48.655  3759  3853 W DataFileManager: java.io.FileNotFoundException: /data/user/0/com.google.android.inputmethod.latin/files/data_file_manager.pb: open failed: ENOENT (No such file or directory)
+12-30 05:40:48.655  3759  3853 W DataFileManager: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:40:48.655  3759  3853 W DataFileManager: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:40:48.655  3759  3853 W DataFileManager: 	at libcore.io.Linux.open(Native Method)
+12-30 05:40:48.655  3759  3853 W DataFileManager: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:40:48.655  3759  3853 W DataFileManager: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:40:48.655  3759  3853 W DataFileManager: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:40:48.655  3759  3853 W DataFileManager: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:40:48.750  3721  3753 W BaseSearchIndex: Error initializing controller in fragment: com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment$1@565fb15, e: java.lang.IllegalStateException: Cannot invoke setValue on a background thread
+12-30 05:40:48.754  3759  3837 I KeyboardGroupDefParser: KeyboardGroupDefParser.parseKeyboardGroupDef():86 parseKeyboardGroupDef() 2132213760 -> 0_resource_name_obfuscated : WaitTime = 0 ms : RunTime = 1 ms
+12-30 05:40:48.826  3759  3837 I KeyboardGroupDefParser: KeyboardGroupDefParser.parseKeyboardGroupDef():86 parseKeyboardGroupDef() 2132214032 -> 0_resource_name_obfuscated : WaitTime = 0 ms : RunTime = 9 ms
+12-30 05:40:48.827  3759  3759 E AbstractOpenableExtension: java.util.concurrent.CancellationException: Task was cancelled.
+12-30 05:40:48.827  3759  3759 E AbstractOpenableExtension: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:40:48.827  3759  3838 I KeyboardGroupDefParser: KeyboardGroupDefParser.parseKeyboardGroupDef():86 parseKeyboardGroupDef() 2132214032 -> 0_resource_name_obfuscated : WaitTime = 0 ms : RunTime = 0 ms
+12-30 05:40:48.891  3759  3838 I KeyboardGroupDefParser: KeyboardGroupDefParser.parseKeyboardGroupDef():86 parseKeyboardGroupDef() 2132214024 -> 0_resource_name_obfuscated : WaitTime = 3 ms : RunTime = 3 ms
+12-30 05:40:48.895  3759  3837 I KeyboardGroupDefParser: KeyboardGroupDefParser.parseKeyboardGroupDef():86 parseKeyboardGroupDef() 2132214028 -> 0_resource_name_obfuscated : WaitTime = 0 ms : RunTime = 1 ms
+12-30 05:40:48.903  3759  3838 I KeyboardGroupDefParser: KeyboardGroupDefParser.parseKeyboardGroupDef():86 parseKeyboardGroupDef() 2132214029 -> 0_resource_name_obfuscated : WaitTime = 4 ms : RunTime = 4 ms
+12-30 05:40:49.059  1539  2359 W FlagUpdateListenerRegis: Unable to invoke IFlagUpdateListener.onFlagUpdate. App: com.google.android.googlequicksearchbox. Process: com.google.android.googlequicksearchbox:search|255069028. Error: android.os.DeadObjectException. [CONTEXT service_id=51 ]
+12-30 05:40:49.060  3759  3857 D nativeloader: Load /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64/libcronet.139.0.7205.3.so using isolated ns clns-10 (caller=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk): ok
+12-30 05:40:49.087  3721  3754 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-30 05:40:49.111  1539  2390 W GLSUser : [AppCertManager] Exception while requesting key: 
+12-30 05:40:49.111  1539  2390 W GLSUser : java.util.concurrent.ExecutionException: cilv: Parse Proto Exception with response code 400
+12-30 05:40:49.111  1539  2390 W GLSUser : Caused by: cilv: Parse Proto Exception with response code 400
+12-30 05:40:49.214  3759  3759 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first
+12-30 05:40:49.214  3759  3759 I EmojiCompatManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:40:49.372   824   846 D NativeLibraryHelper: Punching extracted elf file libonnxruntime.so on fs:61267
+12-30 05:40:49.424  3721  3753 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-30 05:40:49.449   824   846 D NativeLibraryHelper: Punching extracted elf file libflutter.so on fs:61267
+12-30 05:40:49.468   824   846 D NativeLibraryHelper: Punching extracted elf file libonnxruntime4j_jni.so on fs:61267
+12-30 05:40:49.609   824   879 D NativeLibraryHelper: Punching extracted elf file libproot-loader.so on fs:61267
+12-30 05:40:49.732  3740  3782 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-30 05:40:49.748  3705  3777 D nativeloader: Load /product/priv-app/Velvet/Velvet.apk!/lib/x86_64/libcronet.135.0.7012.3.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes3.dex): ok
+12-30 05:40:49.773  3705  3976 W chromium: [1230/054049.773402:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-30 05:40:49.773  3705  3976 W chromium: 
+12-30 05:40:50.189  2054  2996 I Fido    : [FidoInitIntentOperation] Initializing Fido module, InitRuntimeState=12
+12-30 05:40:50.383   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libconscrypt_jni.so
+12-30 05:40:50.383   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libtawcroot.so
+12-30 05:40:50.383   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libproot-loader.so
+12-30 05:40:50.383   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libproot.so
+12-30 05:40:50.384   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libonnxruntime.so
+12-30 05:40:50.384   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libflutter.so
+12-30 05:40:50.384   824   879 I NativeLibraryHelper: extractNativeLibs specified, checking for extracted lib libonnxruntime4j_jni.so
+12-30 05:40:50.712  4001  4006 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10:11:12:13 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/base.apk --oat-fd=8 --oat-location=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context-fds=11:12:13 --class-loader-context=PCL[]{PCL[/system/framework/android.test.base.jar]#PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:28 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:app.zichuan.assistant,app-version-name:2.6.0,app-version-code:12301159,art-version:360499999
+12-30 05:40:50.832  4010  4010 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/base.apk --oat-fd=8 --oat-location=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context-fds=11:12:13 --class-loader-context=PCL[]{PCL[/system/framework/android.test.base.jar]#PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:28 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:app.zichuan.assistant,app-version-name:2.6.0,app-version-code:12301159,art-version:360499999
+12-30 05:40:51.025  2054  2996 I MlBenchmarkInstaller: onInitRuntimeState(), intent action=com.google.android.chimera.IntentOperation.NEW_MODULE [CONTEXT service_id=340 ]
+12-30 05:40:51.112  2054  2805 E humv    : java.lang.RuntimeException: ManagedChannel allocation site
+12-30 05:40:51.112  2054  2805 E humv    : java.lang.RuntimeException: ManagedChannel allocation site
+12-30 05:40:51.112  2054  2805 E humv    : java.lang.RuntimeException: ManagedChannel allocation site
+12-30 05:40:51.330  2054  2996 I motion_sickness: [Initializer] onInitRuntimeState, isMinSdk=true, isFeatureFlagEnabled=false, isDrivingDetectionEnabled=false isFeatureSettingEnabled=false [CONTEXT service_id=398 ]
+12-30 05:40:51.367  2054  3339 I MultideviceSync: [Common:MultideviceSyncInitIntentOperation] Init runtime state. flags: c [CONTEXT service_id=407 ]
+12-30 05:40:51.486  2054  2425 I NearbyFastPair: onInitRuntimeState isEnableWearableListener: false [CONTEXT service_id=265 ]
+12-30 05:40:51.543  1539  2229 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-30 05:40:51.629  4010  4023 W dex2oat64: Method java.util.Map io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.setBackgroundMode(java.lang.String, zf0) failed lock verification and will run slower.
+12-30 05:40:51.633  1539  1539 I NearbyDiscovery: DiscoveryService onStartCommand action: com.google.android.gms.nearby.discovery:ACTION_INIT_RUNTIME_STATE [CONTEXT service_id=265 ]
+12-30 05:40:51.633  1498  1525 E ZeroStateWebSuggestDataLoader: java.util.NoSuchElementException: No value present
+12-30 05:40:51.688  2054  2425 I NearbySharing: Runtime state initialization complete. Sharing is enabled.
+12-30 05:40:51.730  2054  3986 W libc    : Access denied finding property "ro.hardware.chipname"
+12-30 05:40:51.921  2054  2625 E FirstPartyBroadcaster: java.lang.SecurityException: GoogleCertificatesRslt: callingPackage not found (go/gsrlt)
+12-30 05:40:51.921  2054  2625 E FirstPartyBroadcaster: Caused by: android.content.pm.PackageManager$NameNotFoundException
+12-30 05:40:51.973  1539  2229 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-30 05:40:51.978  3759  3832 E PhenotypeModule: java.lang.IllegalStateException: Get empty configurations.
+12-30 05:40:51.978  3759  3832 E PhenotypeModule: java.lang.IllegalStateException: Get empty configurations.
+12-30 05:40:52.076  3705  3777 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-30 05:40:52.236  1232  4067 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.google.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.onRestoreDelayedRuntimePermissionsBackup(PermissionControllerServiceImpl.java:430)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.lambda$onApplyStagedRuntimePermissionBackup$4(PermissionControllerServiceImpl.java:424)
+12-30 05:40:52.236  1232  4067 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:40:52.236  1232  4067 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:40:52.340   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.341   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.341   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.342   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.342   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.342   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.382   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.384   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.384   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.384   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.384   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.384   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.424   824  2361 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.425   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.425   824  2361 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.425   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.426   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.426   824  1533 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:52.456  4071  4071 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 05:40:52.464  4071  4071 I AndroidRuntime: Using default boot image
+12-30 05:40:52.464  4071  4071 I AndroidRuntime: Leaving lock profiling enabled
+12-30 05:40:52.464  1831  2057 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=3000, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1754516416, writer=null, composer=null, bits_per_sample=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=80000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Andromeda.ogg, _size=24973, album=ringtones, genre=null, is_alarm=0, title=Andromeda, track=null, width=null, is_music=0, samplerate=44100, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-30 05:40:52.464  1831  2057 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-30 05:40:52.558  4071  4071 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 05:40:52.601  4071  4071 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-30 05:40:52.625  4071  4071 I AconfigPackage: com.android.libcore.readonly is mapped to system
+12-30 05:40:52.625  4071  4071 I AconfigPackage: android.crashrecovery.flags is mapped to system
+12-30 05:40:52.625  4071  4071 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-30 05:40:52.653  4071  4071 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-30 05:40:52.656  4074  4074 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:52.803   824   838 V SplashScreenExceptionList: SplashScreen checking exception for package app.zichuan.assistant (target sdk:28) -> false
+12-30 05:40:52.812   824   838 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 05:40:52.848  1225  1326 V WindowManagerShell: Transition requested (#8): android.os.BinderProxy@23f42fb TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=1 lastActiveTime=73345 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{6ef8d71 io.github.ccch1mneyyy.dsh_app.LauncherMist} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2337) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 8 }
+12-30 05:40:52.919  4123  4123 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:40:52.928  4071  4071 I AndroidRuntime: VM exiting with result code 0.
+12-30 05:40:52.945   824   854 I ActivityManager: Start proc 4133:app.zichuan.assistant/u0a213 for next-top-activity {app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}
+12-30 05:40:53.002  3705  3777 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-30 05:40:53.334   824   844 V WindowManager: Sent Transition (#8) createdAt=12-30 05:40:52.792 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=1 lastActiveTime=73345 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{f7d9078 io.github.ccch1mneyyy.dsh_app.LauncherMist} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2337) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 8 }
+12-30 05:40:53.334   824   844 V WindowManager:         {WCT{RemoteToken{357cddb Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x783a4bf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-30 05:40:53.612  2054  4029 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-30 05:40:53.696  3705  3777 W earchbox:search: Verification of org.chromium.net.ExperimentalUrlRequest$Builder m1.ky.newUrlRequestBuilder(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor) took 107.221ms (55.96 bytecodes/s) (0B arena alloc)
+12-30 05:40:53.826  3705  3777 W earchbox:search: Verification of org.chromium.net.UrlRequest$Builder m1.ky.newUrlRequestBuilder(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor) took 130.668ms (45.92 bytecodes/s) (0B arena alloc)
+12-30 05:40:53.880  3705  3777 D nativeloader: Load /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64/libcronet.139.0.7205.3.so using isolated ns clns-11 (caller=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk): ok
+12-30 05:40:53.920   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.923   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.923   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.924   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.924   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.924   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.968   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.976   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.978   824  1131 W FileUtils: android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-30 05:40:53.978   824  1131 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+12-30 05:40:53.978   824  1131 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-30 05:40:53.978   824  1131 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-30 05:40:53.986   824  2242 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.987   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.988   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:53.989   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.017   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.028   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.028   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.032   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.032   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.032   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.037  4133  4172 D nativeloader: Load /data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/lib/x86_64/libflutter.so using class loader ns clns-9 (caller=/data/app/~~8A4QHYUGvdP5PivtFyrBNg==/app.zichuan.assistant-CUacf4Y4cC9eumQobjbZ4Q==/base.apk): ok
+12-30 05:40:54.112  1833  2143 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-30 05:40:54.192  3705  3788 E akhi    : java.lang.NumberFormatException: For input string: "messages"
+12-30 05:40:54.211  4133  4184 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-30 05:40:54.224  4133  4133 W chuan.assistant: Method java.util.Map io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.setBackgroundMode(java.lang.String, zf0) failed lock verification and will run slower.
+12-30 05:40:54.258  1833  2261 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-30 05:40:54.284  3740  3782 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-30 05:40:54.295   824  2959 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.304   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.305   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.307   824   839 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.307   824   839 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.307   824   839 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.313   824  3391 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.314   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.318   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.321   824  2959 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.325   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.341   824  1192 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.416  4133  4133 I DshPet  : overlay hidden: off
+12-30 05:40:54.455  3705  4199 W chromium: [1230/054054.455065:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-30 05:40:54.455  3705  4199 W chromium: 
+12-30 05:40:54.469   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.470   824  3224 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.470   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.470   824  3224 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.471   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.471   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.480   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.480   824  1612 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.480   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.480   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.480   824  3100 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.480   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.500   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.501   824  2243 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.502   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.502   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.502   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.504   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.506  1539  2235 W Looper  : java.lang.RuntimeException: Handler (azpa) {d7575cf} sendMessageAtTime() called with no mQueue
+12-30 05:40:54.506  1539  2235 W Looper  : java.lang.RuntimeException: Handler (azpa) {d7575cf} sendMessageAtTime() called with no mQueue
+12-30 05:40:54.506  1539  2235 W Looper  : java.lang.RuntimeException: Handler (azpa) {d7575cf} sendMessageAtTime() called with no mQueue
+12-30 05:40:54.511   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.511   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.516   824  1352 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.516   824  1352 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.516   824  1352 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.517   824  1352 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.524  1539  2850 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-30 05:40:54.622   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.626   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.629   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.632   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.634   824  3224 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.634   824  3224 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.741   824  2312 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.758   824  2395 D CoreBackPreview: Window{233a385 u0 app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ec3b242, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-30 05:40:54.771   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.771   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.772   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.772   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.772   824  2240 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.794  3705  3788 W abjj    : (REDACTED) Exception while fetching versionCode for package[%s].
+12-30 05:40:54.794  3705  3788 W abjj    : android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.dreamx
+12-30 05:40:54.806  3705  3788 W abjj    : (REDACTED) Exception while fetching versionCode for package[%s].
+12-30 05:40:54.806  3705  3788 W abjj    : android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.launcherx
+12-30 05:40:54.869   824  3101 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.879   824  3101 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.886   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.886   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.886   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.886   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.934   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.935   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.938   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.939   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.939   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.939   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.953   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.955   824   838 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.956   824  2298 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.956   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.956   824  3100 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.956   824  2313 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.975   824  3100 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.976   824  2312 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.977   824  2934 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.977   824  2934 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.977   824  2934 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.977   824  2934 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.998   824  3224 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.999   824  3100 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.999   824  2243 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:54.999   824  3100 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:55.000   824  2243 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:55.000   824  3224 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:40:55.027  2909  4007 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 05:40:55.037  2909  4007 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 05:40:55.070  4133  4133 D WindowLayoutComponentImpl: Register WindowLayoutInfoListener on Context=io.github.ccch1mneyyy.dsh_app.MainActivity@a7d3fd9, of which baseContext=android.app.ContextImpl@d3bd62d
+12-30 05:40:55.116  1539  3211 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-30 05:40:55.290  1860  1860 E agtu    : java.lang.NoSuchMethodException: android.bluetooth.BluetoothHeadset.startScoUsingVirtualVoiceCall [class android.bluetooth.BluetoothDevice]
+12-30 05:40:55.290  1860  1860 E agtu    : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:40:55.385  1225  1326 V WindowManagerShell: Transition requested (#9): android.os.BinderProxy@8361df9 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=2 lastActiveTime=75880 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{9a82b9f com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 9 }
+12-30 05:40:55.606  1498  4051 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: CANCELLED
+12-30 05:40:55.702   824   844 I ActivityTaskManager: Displayed app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist for user 0: +2s922ms
+12-30 05:40:55.702   824   844 I ActivityTaskManager: Fully drawn app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist: +2s922ms
+12-30 05:40:55.801  1833  2261 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-30 05:40:56.207  4243  4243 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:40:56.317  4133  4133 I DshLaunch: splash: handed to the app, no icon
+12-30 05:40:56.982   824   844 V WindowManager: Sent Transition (#9) createdAt=12-30 05:40:55.210 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10213 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist } baseActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist} realActivity=ComponentInfo{app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.MainActivity} numActivities=2 lastActiveTime=75880 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=<REDACTED> Task{c11961a #8 type=standard I=app.zichuan.assistant/io.github.ccch1mneyyy.dsh_app.LauncherMist}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{5c2372a com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true isActivityStackTransparent=false lastNonFullscreenBounds=Rect(284, 660 - 796, 1740) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 9 }
+12-30 05:40:57.255  3759  3759 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first
+12-30 05:40:57.255  3759  3759 I EmojiCompatManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 05:40:57.485  1767  1795 W WellbeingSettingsProvid: java.util.concurrent.TimeoutException: Waited 5000 milliseconds (plus 2 milliseconds, 166543 nanoseconds delay) for lqt@305ede1[status=PENDING, info=[inputFuture=[lqs@5070706[status=PENDING, setFuture=[lqa@cc601c7[status=PENDING, info=[inputFuture=[lqt@bc393f4[status=PENDING, info=[inputFuture=[lqt@c12871d[status=PENDING, info=[inputFuture=[lrn@67c8d92[status=PENDING, info=[futures=[lqt@716f363[status=PENDING, info=[inputFuture=[lqt@47ffb60[status=PENDING, info=[inputFuture=[lsm@5557819[status=PENDING, info=[delegate=[ltr@c51f0de[status=PENDING, setFuture=[lqt@ffb62bf[status=PENDING, info=[inputFuture=[lqs@4d96d8c[status=PENDING, info=[inputFuture=[lsm@63c7cd5[status=PENDING, info=[delegate=[ltr@7883cea[status=PENDING, setFuture=[lqs@e8d6bdb[status=PENDING, setFuture=[lqt@f75d678[status=PENDING, info=[inputFuture=[lqt@5551151[status=PENDING, info=[inputFuture=[lqs@6253db6[status=PENDING, info=[inputFuture=[lqs@76ceab7[status=PENDING, setFuture=[lsy@96de224[Not completed]]]], function=[propagating=[cie@a88718d]]]]], function=[propagating=[cfu@ebf7f42]]]]], function=[propagating=[cfu@f5b7b53]]]]]]]]]]]], function=[propagating=[bxw@eb8fc90]]]]], function=[propagating=[bxy@9179989]]]]]]]]]], function=[propagating=[bxj@8ca4d8e]]]]], function=[propagating=[dfl@b9879af]]]]]]]], function=[propagating=[cxt@15951bc]]]]], function=[propagating=[buz@d574545]]]]], exceptionType=[class java.lang.Throwable], fallback=[propagating=[bxy@da1b49a]]]]]]], function=[propagating=[buz@bfd01cb]]]]
+12-30 05:40:58.381  2054  3339 W PeoplePU: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.gms/com.google.android.gms.people.sync.focus.ContactsSyncAdapterService}
+12-30 05:40:58.412  2054  3339 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-30 05:40:58.412  2054  3339 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3344)
+12-30 05:40:58.412  2054  3339 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 05:40:58.412  2054  3339 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 05:40:58.412  2054  3339 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3249)
+12-30 05:40:58.412  2054  3339 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+12-30 05:40:58.435  2054  3339 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3344)
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3249)
+12-30 05:40:58.435  2054  3339 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3344)
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 05:40:58.435  2054  3339 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3249)
+12-30 05:40:58.533  2054  2419 W Auth    : [PubsubPeriodicSyncherRuntimeInit] Initializing periodic tasks, IntentAction=android.intent.action.BOOT_COMPLETED, InitRuntimeState=2
+12-30 05:40:58.695  2054  2420 I AutofillModuleInitInten: AutofillModuleInitIntentOperation onInitRuntimeState(2) [CONTEXT service_id=177 ]
+12-30 05:40:58.772  2054  3338 E humv    : java.lang.RuntimeException: ManagedChannel allocation site
+12-30 05:40:58.830  4133  4133 I DshLaunch: [dsh-app] launch: first frame 1746 ms, handed over 2886 ms, ready 3425 ms, gone 5398 ms
+12-30 05:40:58.960  2054  3611 V Backup  : [SettingsModuleInit] onInitRuntimeState
+12-30 05:40:59.051  3705  4318 I tflite  : Initialized TensorFlow Lite runtime.
+12-30 05:40:59.161  2054  3339 I PersonalSafety: onInitRuntimeState [CONTEXT service_id=310 ]
+12-30 05:40:59.497  3705  3777 E akww    : java.lang.IllegalStateException: No account found.
+12-30 05:40:59.612  2054  3985 D nativeloader: Load /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64/libcronet.139.0.7205.3.so using isolated ns clns-10 (caller=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk): ok
+12-30 05:41:00.058  1831  1890 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-30 05:41:00.063  1831  1890 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-30 05:41:00.334  2054  2996 I GmsThreadNetwork: [ThreadNetworkModuleInitIntentOperation] Initializing runtime states: 12 [CONTEXT service_id=305 ]
+12-30 05:41:00.428  2054  3364 I Fido    : [FidoInitIntentOperation] Initializing Fido module, InitRuntimeState=2
+12-30 05:41:00.444  1539  2394 I SemanticLocation: [MDD] ModelBundleMetadata: File not found: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/default_model_bundle_metadata.pb: open failed: ENOENT (No such file or directory) [CONTEXT service_id=173 ]
+12-30 05:41:00.444  1539  2394 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/default_model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:00.444  1539  2394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: [MDD] ModelBundleMetadata: File not found: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory) [CONTEXT service_id=173 ]
+12-30 05:41:00.461  1539  2394 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:00.461  1539  2394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:41:00.728  2054  2420 I MlBenchmarkInstaller: onInitRuntimeState(), intent action=android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-30 05:41:00.752  2054  3985 I motion_sickness: [Initializer] onInitRuntimeState, isMinSdk=true, isFeatureFlagEnabled=false, isDrivingDetectionEnabled=false isFeatureSettingEnabled=false [CONTEXT service_id=398 ]
+12-30 05:41:00.758  2054  2998 I MultideviceSync: [Common:MultideviceSyncInitIntentOperation] Init runtime state. flags: 2 [CONTEXT service_id=407 ]
+12-30 05:41:00.763  2054  2420 I NearbyFastPair: onInitRuntimeState isEnableWearableListener: false [CONTEXT service_id=265 ]
+12-30 05:41:00.793  1539  1539 I NearbyDiscovery: DiscoveryService onStartCommand action: com.google.android.gms.nearby.discovery:ACTION_INIT_RUNTIME_STATE [CONTEXT service_id=265 ]
+12-30 05:41:00.814  2054  3985 W libc    : Access denied finding property "ro.hardware.chipname"
+12-30 05:41:00.949  2054  2998 I NearbySharing: Runtime state initialization complete. Sharing is enabled.
+12-30 05:41:01.149  1539  2394 I SemanticLocation: [MDD] ModelBundleMetadata: File not found: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory) [CONTEXT service_id=173 ]
+12-30 05:41:01.149  1539  2394 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:01.149  1539  2394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:41:01.222  1831  4208 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/08202014-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-metadata.txt
+12-30 05:41:01.394  2054  4288 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-30 05:41:01.420  2054  2996 I PersonalSafety: onInitRuntimeState [CONTEXT service_id=310 ]
+12-30 05:41:01.501  2054  3611 I GmsThreadNetwork: [ThreadNetworkModuleInitIntentOperation] Initializing runtime states: 2 [CONTEXT service_id=305 ]
+12-30 05:41:01.587  1831  2933 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/08202014-pins.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-pins.txt
+12-30 05:41:02.226  2909  4007 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 05:41:02.233  2909  4007 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 05:41:02.747  1831  2933 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/ifw-empty-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/ifw-empty-metadata.txt
+12-30 05:41:02.801  1831  2933 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/ifw-empty.xml: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/ifw-empty.xml
+12-30 05:41:03.428  2054  2425 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-30 05:41:03.578  2054  2425 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-30 05:41:03.745  1831  2933 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt
+12-30 05:41:03.773  1831  2933 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt
+12-30 05:41:03.896  2054  2425 W FileUtils: Failed to chmod(/data/user/0/com.google.android.gsf/files): android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: Cannot write token, exception in Context lookup [CONTEXT service_id=130 ]
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: java.io.FileNotFoundException: /data/user/0/com.google.android.gsf/files/security_token: <REDACTED> failed: ENOENT (No such file or directory)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: 	at libcore.io.Linux.open(Native Method)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:03.896  2054  2425 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:41:04.236   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.236   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.236   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.236   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.236   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.236   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.242   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.245   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.245   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.245   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.245   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.245   824   897 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:04.621  4395  4395 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:41:04.770  4388  4388 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-30 05:41:05.070  1833  1850 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-30 05:41:05.804  4388  4388 I DialerDefaultProcessValidator: com.google.apps.tiktok.contrib.work.impl.DefaultProcessValidator.validateAsynchronouslyAndMaybeCrash:68 Validating WorkManager process
+12-30 05:41:05.963  4388  4388 I DialerAndroidAutoStatusLookupImpl: com.android.dialer.androidautostatuslookup.impl.AndroidAutoStatusLookupImpl.awaitCallbackWithTimeout:133 liveData timeout exception.
+12-30 05:41:07.515  1539  2390 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-30 05:41:08.261  2909  4007 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 05:41:08.261  2909  4007 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 05:41:09.795   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.836  3705  3788 D nativeloader: Load libgeller_jni_lib_split.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes3.dex): dlopen failed: library "libgeller_jni_lib_split.so" not found
+12-30 05:41:09.908   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.908   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.908   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.908   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.908   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.908   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.909   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.950   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.954   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.954   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.965   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.965   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.979   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.979   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:09.979   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.173   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.202   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.208   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.209   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.217   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.233   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.240   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.241   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.329   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.609   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.613   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.614   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.615   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.616   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.617   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.617   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.618   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.626   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.630   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.636   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.643   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.643   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.643   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.643   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.644   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.645   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.652   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.652   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:10.691   824  1306 W ActivityManager: Scheduling restart of crashed service com.android.settings/.SettingsDumpService in 46000ms for start-requested
+12-30 05:41:10.825  3705  3790 W gauj    : java.lang.NoSuchMethodException: fjlr.getScopes []
+12-30 05:41:11.298  4532  4532 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.464   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:11.542  1539  3211 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-30 05:41:12.011  2054  2425 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-30 05:41:12.256   824   852 W ActivityManager: Rescheduling restart of crashed service com.android.settings/.SettingsDumpService in 44441ms for mem-pressure-event
+12-30 05:41:12.536  2054  2425 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-30 05:41:12.784  2054  2425 W FileUtils: Failed to chmod(/data/user/0/com.google.android.gsf/files): android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: Cannot write token, exception in Context lookup [CONTEXT service_id=130 ]
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: java.io.FileNotFoundException: /data/user/0/com.google.android.gsf/files/security_token: <REDACTED> failed: ENOENT (No such file or directory)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: 	at libcore.io.Linux.open(Native Method)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-30 05:41:12.785  2054  2425 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-30 05:41:13.550   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.554   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.555   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.558   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.558   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.558   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.559   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.559   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.567   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.567   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.570   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.572   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.572   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.573   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.749   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.896   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.896   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.896   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.897   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:13.897   824  4488 E SettingsToPropertiesMapper: java.io.IOException: No such file or directory
+12-30 05:41:14.250  4582  4582 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.133.0.6876.3.so:libservice-connectivity.so:libservice-thread-jni.so:stable_cronet_libcrypto.so:stable_cronet_libssl.so
+12-30 05:41:14.928   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.928   824  2244 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.929   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.929   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.929   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.929   824  2395 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.936   824  1306 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10142, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.956   824  1306 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.956   824  1306 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.956   824  1306 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.956   824  1306 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:14.956   824  1306 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+12-30 05:41:15.379  1539  4338 E .gms.persistent: hiddenapi: Accessing hidden method Landroid/net/ConnectivityManager;->isNetworkSupported(I)Z (runtime_flags=0, domain=platform, api=max-target-p) from Laztk; (domain=app) using reflection: denied

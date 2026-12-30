@@ -1,0 +1,7 @@
+case,name,start,end,expected,actual,result,evidence,notes
+A,冷启动,2026-12-30T06:00:25Z,2026-12-30T06:00:25Z,boot completed + PAGE_SIZE=16384,16KB ARM64 emulator failed to boot on macos-15,NOT_RUN,environment/boot-progress.log; environment/emulator.log,Guest did not boot
+B,页面导航,2026-12-30T06:00:25Z,2026-12-30T06:00:25Z,boot completed + PAGE_SIZE=16384,16KB ARM64 emulator failed to boot on macos-15,NOT_RUN,environment/boot-progress.log; environment/emulator.log,Guest did not boot
+C,本地 Runtime,2026-12-30T06:00:25Z,2026-12-30T06:00:25Z,boot completed + PAGE_SIZE=16384,16KB ARM64 emulator failed to boot on macos-15,NOT_RUN,environment/boot-progress.log; environment/emulator.log,Guest did not boot
+D,前后台,2026-12-30T06:00:25Z,2026-12-30T06:00:25Z,boot completed + PAGE_SIZE=16384,16KB ARM64 emulator failed to boot on macos-15,NOT_RUN,environment/boot-progress.log; environment/emulator.log,Guest did not boot
+E,进程重启,2026-12-30T06:00:25Z,2026-12-30T06:00:25Z,boot completed + PAGE_SIZE=16384,16KB ARM64 emulator failed to boot on macos-15,NOT_RUN,environment/boot-progress.log; environment/emulator.log,Guest did not boot
+F,持续运行,2026-12-30T06:00:25Z,2026-12-30T06:00:25Z,boot completed + PAGE_SIZE=16384,16KB ARM64 emulator failed to boot on macos-15,NOT_RUN,environment/boot-progress.log; environment/emulator.log,Guest did not boot

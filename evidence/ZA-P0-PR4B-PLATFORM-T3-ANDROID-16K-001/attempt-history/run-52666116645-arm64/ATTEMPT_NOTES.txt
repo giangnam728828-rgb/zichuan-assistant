@@ -1,0 +1,2 @@
+Status: SUPERSEDED ENVIRONMENT-SETUP ATTEMPT (retained for audit history, not overwritten or reclassified).
+Run 52666116645 arm64 build_runtime_rc=0 (runtime built cleanly from fixed SHA); APK build failed before Flutter packaging because runner pre-set ANDROID_NDK_HOME pointed to another NDK revision and tawcroot/build.py requires pinned 28.2.13676358 (run_variant.sh round 2 pins ANDROID_NDK_HOME exactly as android.yml does). No product source modified.
