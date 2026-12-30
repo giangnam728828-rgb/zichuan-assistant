@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+ref='refs/heads/ai/phase0-pr5-complete-ci-gates'
+old='5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22'
+new='956733dce1615de4fc8ff1c631c00eec9b2e1953'
+[ "$1" = origin ] && [ "$2" = https://github.com/giangnam728828-rgb/zichuan-assistant.git ] || exit 1
+read -r localref localsha remoteref remotesha
+[ "$localref" = "$ref" ] && [ "$remoteref" = "$ref" ] && [ "$localsha" = "$new" ] && [ "$remotesha" = "$old" ] || exit 1
+if read -r other; then exit 1; fi
+[ "$(git symbolic-ref HEAD)" = "$ref" ]
+[ "$(git rev-parse HEAD)" = "$new" ]
+[ "$(git log -1 --format=%P "$new")" = "$old" ]
+git merge-base --is-ancestor "$old" "$new"
+[ -z "$(git status --porcelain=v1 --ignored -uall)" ]
+[ "$(git diff --no-ext-diff --full-index "$old" "$new" | sha256sum)" = '8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8  -' ]
+printf 'pre-push: verified existing %s; single fast-forward %s -> %s; exact patch\n' "$ref" "$remotesha" "$localsha" >&2

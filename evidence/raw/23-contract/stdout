@@ -1,0 +1,24 @@
+RUN failed
+FAIL failed
+BLOCKED_NOT_RUN dependent
+RUN flutter-generator-probe
+PASS flutter-generator-probe
+RUN flutter-consumers
+INCOMPLETE flutter-consumers
+RUN source-selection
+FAIL source-selection
+BLOCKED_NOT_RUN dart-consumer
+RUN dart-bridge-inventory
+INCOMPLETE dart-bridge-inventory
+RUN skipped
+INCOMPLETE skipped
+{"status": "FAIL", "counts": {"PASS": 0, "FAIL": 0, "INCOMPLETE": 1, "BLOCKED_NOT_RUN": 0}, "summary": "/tmp/tmp9vw61vft/out/summary.json"}
+RUN passed
+PASS passed
+{"status": "PASS_SCOPED_LINUX_MATRIX", "counts": {"PASS": 1, "FAIL": 0, "INCOMPLETE": 0, "BLOCKED_NOT_RUN": 0}, "summary": "/tmp/tmp8njyp60q/out/summary.json"}
+RUN git-client-marker
+INCOMPLETE git-client-marker
+BLOCKED_NOT_RUN prefix-consumer
+RUN android-targets
+FAIL android-targets
+BLOCKED_NOT_RUN prefix-consumer

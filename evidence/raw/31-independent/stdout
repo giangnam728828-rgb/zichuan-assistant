@@ -1,0 +1,23 @@
+before {"labels": 460, "unique": 460, "duplicates": {}, "missing": [], "self_dependencies": [], "cycles": 0, "topological_count": 460, "unique_edges": 802, "android_targets_direct": 114, "kinds": {"internal": 23, "run": 256, "node_tests": 181}}
+after {"labels": 460, "unique": 460, "duplicates": {}, "missing": [], "self_dependencies": [], "cycles": 0, "topological_count": 460, "unique_edges": 822, "android_targets_direct": 134, "kinds": {"internal": 23, "run": 256, "node_tests": 181}}
+plugin-package-lifecycle plugin_contract_env strict targets/ohos-prefix +android-targets OK
+plugin-registry-fallback plugin_contract_env strict targets/ohos-prefix +android-targets OK
+plugin-market-capabilities-native plugin_contract_env plain targets/ohos-prefix +android-targets OK
+plugin-profile-recovery plugin_contract_env plain targets/ohos-prefix +android-targets OK
+plugin-write-failure plugin_contract_env plain targets/ohos-prefix +android-targets OK
+plugin-generation-boundaries-plain plugin_contract_env plain targets/ohos-prefix +android-targets OK
+plugin-generation-boundaries-strict plugin_contract_env strict targets/ohos-prefix +android-targets OK
+plugin-installer-sim plugin_hmr_env sim targets/ohos-prefix +android-targets OK
+plugin-installer-strict plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-linkless-resolution-sim plugin_hmr_env sim targets/ohos-prefix +android-targets OK
+plugin-linkless-resolution-strict plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-linkless-worker plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-internal-workers plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-effect-dispose plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-hmr-update plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-generation-reinstall plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-locale-bom plugin_hmr_env strict targets/ohos-prefix +android-targets OK
+plugin-hmr-write-failure plugin_hmr_env plain targets/ohos-prefix +android-targets OK
+plugin-hmr-remove-failure plugin_hmr_env plain targets/ohos-prefix +android-targets OK
+plugin-hmr-restart plugin_hmr_env plain targets/ohos-prefix +android-targets OK
+PASS: exact edge delta +20/-0; original ordered needs retained; all 440 other registrations unchanged; original 34+99 unchanged; all three dynamic families verified.

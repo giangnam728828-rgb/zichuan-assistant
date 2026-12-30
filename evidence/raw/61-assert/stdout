@@ -1,0 +1,7 @@
+Verified streams, result metadata and exit codes: 59
+Non-test exception: optional anonymous REST capture 04b 403; initial 04 curl did not launch.
+06-patch 14719 8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8
+18-diff 14719 8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8
+36-index 14719 8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8
+41-commit-diff 14719 8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8
+Remote PR head and branch synced; exactly two allowed files in HEAD^..HEAD; worktree clean.

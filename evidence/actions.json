@@ -1,0 +1,20 @@
+{
+  "provenance": "Selected fields manually transcribed from GitHub connector GraphQL HTTP 200, query keyed by the new commit. Not raw REST. The three suites without workflowRun are not Actions runs.",
+  "query": "query {repository(owner:\"giangnam728828-rgb\",name:\"zichuan-assistant\"){pr:pullRequest(number:5){state isDraft merged baseRefName baseRefOid baseRef{target{oid}} headRefName headRefOid} object(oid:\"956733dce1615de4fc8ff1c631c00eec9b2e1953\"){... on Commit{oid checkSuites(first:30){totalCount nodes{status conclusion workflowRun{databaseId event url workflow{name}}}}}}}}",
+  "as_of": "2026-12-30 20:26:45（Asia/Taipei，UTC+8）",
+  "head":"956733dce1615de4fc8ff1c631c00eec9b2e1953",
+  "base":"f567728ac489115953ed7f110d2c3c39caaea68f",
+  "baseBranchTip":"2e7f4fe807c172395c43503135e7789500e84e48",
+  "pr":{"number":5,"state":"OPEN","isDraft":true,"merged":false,"baseRefName":"ai/phase0-pr4a-dsh-suite-security","headRefName":"ai/phase0-pr5-complete-ci-gates"},
+  "checkSuitesTotal":9,
+  "workflowRunNull":3,
+  "columns":["run_id","event","workflow_key","checkSuite.status","checkSuite.conclusion"],
+  "runs":[
+    [52749124053,"push","PR-1","COMPLETED","SUCCESS"],
+    [52749131371,"pull_request","PR-1","COMPLETED","SUCCESS"],
+    [52749124059,"push","PR-2","COMPLETED","SUCCESS"],
+    [52749131311,"pull_request","PR-2","COMPLETED","SUCCESS"],
+    [52749124117,"push","PR-5","IN_PROGRESS",null],
+    [52749131363,"pull_request","PR-5","IN_PROGRESS",null]
+  ]
+}

@@ -1,0 +1,6 @@
+3.12.15 (main, Oct 21 2026, 17:46:20) [Clang 23.1.3 ]
+Linux-6.12.23-android16-5-g04551cdd79a7-abogki459932495-4k-aarch64-with-glibc2.39
+aarch64
+Ubuntu 24.04.5 LTS
+('CST', 'CST')
+sys.flags(debug=0, inspect=0, interactive=0, optimize=0, dont_write_bytecode=1, no_user_site=1, no_site=0, ignore_environment=1, verbose=0, bytes_warning=0, quiet=0, hash_randomization=1, isolated=1, dev_mode=False, utf8_mode=0, warn_default_encoding=0, safe_path=True, int_max_str_digits=4300)

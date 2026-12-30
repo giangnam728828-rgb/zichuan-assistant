@@ -1,0 +1,121 @@
+{
+  "before": {
+    "labels": 460,
+    "unique": 460,
+    "duplicates": {},
+    "missing": [],
+    "self_dependencies": [],
+    "cycles": 0,
+    "topological_count": 460,
+    "unique_edges": 802,
+    "android_targets_direct": 114,
+    "kinds": {
+      "internal": 23,
+      "run": 256,
+      "node_tests": 181
+    }
+  },
+  "after": {
+    "labels": 460,
+    "unique": 460,
+    "duplicates": {},
+    "missing": [],
+    "self_dependencies": [],
+    "cycles": 0,
+    "topological_count": 460,
+    "unique_edges": 822,
+    "android_targets_direct": 134,
+    "kinds": {
+      "internal": 23,
+      "run": 256,
+      "node_tests": 181
+    }
+  },
+  "added": [
+    [
+      "plugin-effect-dispose",
+      "android-targets"
+    ],
+    [
+      "plugin-generation-boundaries-plain",
+      "android-targets"
+    ],
+    [
+      "plugin-generation-boundaries-strict",
+      "android-targets"
+    ],
+    [
+      "plugin-generation-reinstall",
+      "android-targets"
+    ],
+    [
+      "plugin-hmr-remove-failure",
+      "android-targets"
+    ],
+    [
+      "plugin-hmr-restart",
+      "android-targets"
+    ],
+    [
+      "plugin-hmr-update",
+      "android-targets"
+    ],
+    [
+      "plugin-hmr-write-failure",
+      "android-targets"
+    ],
+    [
+      "plugin-installer-sim",
+      "android-targets"
+    ],
+    [
+      "plugin-installer-strict",
+      "android-targets"
+    ],
+    [
+      "plugin-internal-workers",
+      "android-targets"
+    ],
+    [
+      "plugin-linkless-resolution-sim",
+      "android-targets"
+    ],
+    [
+      "plugin-linkless-resolution-strict",
+      "android-targets"
+    ],
+    [
+      "plugin-linkless-worker",
+      "android-targets"
+    ],
+    [
+      "plugin-locale-bom",
+      "android-targets"
+    ],
+    [
+      "plugin-market-capabilities-native",
+      "android-targets"
+    ],
+    [
+      "plugin-package-lifecycle",
+      "android-targets"
+    ],
+    [
+      "plugin-profile-recovery",
+      "android-targets"
+    ],
+    [
+      "plugin-registry-fallback",
+      "android-targets"
+    ],
+    [
+      "plugin-write-failure",
+      "android-targets"
+    ]
+  ],
+  "removed": [],
+  "original_133_unchanged": true,
+  "non_consumers_unchanged": 99,
+  "other_registrations_unchanged": 440,
+  "exact_ordered_needs": true
+}

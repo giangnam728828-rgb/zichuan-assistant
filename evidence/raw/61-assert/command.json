@@ -1,0 +1,26 @@
+{
+  "start": "2026-12-30T20:24:14.074562+08:00",
+  "cwd": "/root/za-pr5-land.ndyxcTPz/repo",
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path as P; import hashlib as H,json; root=P(\"../out\"); raw=root/\"raw\"; results=sorted(raw.glob(\"*/result.json\")); seen=[]\nfor f in results:\n m=json.loads(f.read_text()); assert m[\"exit_code\"]==int((f.parent/\"exit-code\").read_text());\n for s in (\"stdout\",\"stderr\"):\n  body=(f.parent/s).read_bytes();assert m[s]==dict(bytes=len(body),sha256=H.sha256(body).hexdigest())\n if not f.parent.name.startswith(\"04\"):assert m[\"exit_code\"]==0\n seen.append(f.parent.name)\nprint(\"Verified streams, result metadata and exit codes:\",len(seen));print(\"Non-test exception: optional anonymous REST capture 04b 403; initial 04 curl did not launch.\")\nfor k in (\"06-patch\",\"18-diff\",\"36-index\",\"41-commit-diff\"):\n b=(raw/k/\"stdout\").read_bytes();assert H.sha256(b).hexdigest()==\"8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8\";print(k,len(b),H.sha256(b).hexdigest())\nassert (raw/\"58-commit-files/stdout\").read_text().splitlines()==[\"M\\ttooling/ohos/run-gates.py\",\"M\\ttooling/ohos/tests/run-gates.test.py\"]; assert (raw/\"43-postcommit/stdout\").stat().st_size==0; assert all(z.startswith(\"956733dce1615de4fc8ff1c631c00eec9b2e1953\") for z in (raw/\"52-prsync/stdout\").read_text().splitlines() if \"pr5-complete\" in z or \"pull/5/head\" in z);print(\"Remote PR head and branch synced; exactly two allowed files in HEAD^..HEAD; worktree clean.\")"
+  ],
+  "command": "python3 -I -B -c 'from pathlib import Path as P; import hashlib as H,json; root=P(\"../out\"); raw=root/\"raw\"; results=sorted(raw.glob(\"*/result.json\")); seen=[]\nfor f in results:\n m=json.loads(f.read_text()); assert m[\"exit_code\"]==int((f.parent/\"exit-code\").read_text());\n for s in (\"stdout\",\"stderr\"):\n  body=(f.parent/s).read_bytes();assert m[s]==dict(bytes=len(body),sha256=H.sha256(body).hexdigest())\n if not f.parent.name.startswith(\"04\"):assert m[\"exit_code\"]==0\n seen.append(f.parent.name)\nprint(\"Verified streams, result metadata and exit codes:\",len(seen));print(\"Non-test exception: optional anonymous REST capture 04b 403; initial 04 curl did not launch.\")\nfor k in (\"06-patch\",\"18-diff\",\"36-index\",\"41-commit-diff\"):\n b=(raw/k/\"stdout\").read_bytes();assert H.sha256(b).hexdigest()==\"8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8\";print(k,len(b),H.sha256(b).hexdigest())\nassert (raw/\"58-commit-files/stdout\").read_text().splitlines()==[\"M\\ttooling/ohos/run-gates.py\",\"M\\ttooling/ohos/tests/run-gates.test.py\"]; assert (raw/\"43-postcommit/stdout\").stat().st_size==0; assert all(z.startswith(\"956733dce1615de4fc8ff1c631c00eec9b2e1953\") for z in (raw/\"52-prsync/stdout\").read_text().splitlines() if \"pr5-complete\" in z or \"pull/5/head\" in z);print(\"Remote PR head and branch synced; exactly two allowed files in HEAD^..HEAD; worktree clean.\")'",
+  "program": "/usr/local/bin/python3",
+  "platform": "Linux-6.12.23-android16-5-g04551cdd79a7-abogki459932495-4k-aarch64-with-glibc2.39",
+  "python": "3.12.15 (main, Oct 21 2026, 17:46:20) [Clang 23.1.3 ]",
+  "os": "Ubuntu 24.04.5 LTS",
+  "selected_env": {
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_LFS_SKIP_SMUDGE": "1",
+    "TZ": "Asia/Taipei",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PYTHONUTF8": null,
+    "PYTHONDONTWRITEBYTECODE": null
+  },
+  "wrapper_sha256": "89eda768a9308752386a9d601e5c9021361734b75ad7a7c80d6b9f77ad0389b8"
+}

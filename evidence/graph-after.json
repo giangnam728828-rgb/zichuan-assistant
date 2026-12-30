@@ -1,0 +1,6433 @@
+{
+  "summary": {
+    "labels": 460,
+    "unique": 460,
+    "duplicates": {},
+    "missing": [],
+    "self_dependencies": [],
+    "cycles": 0,
+    "topological_count": 460,
+    "unique_edges": 822,
+    "android_targets_direct": 134,
+    "kinds": {
+      "internal": 23,
+      "run": 256,
+      "node_tests": 181
+    }
+  },
+  "registrations": [
+    {
+      "label": "tools",
+      "kind": "internal",
+      "needs": [],
+      "line": 530
+    },
+    {
+      "label": "pnpm-inputs",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 566
+    },
+    {
+      "label": "native-tools",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 571
+    },
+    {
+      "label": "image-container-facts",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 573,
+      "tests": [
+        "runtime/tests/ohos/image-host-components.py",
+        "runtime/tests/ohos/image-container-facts.c"
+      ]
+    },
+    {
+      "label": "image-encoding-ladder",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 574,
+      "tests": [
+        "runtime/tests/ohos/image-host-components.py",
+        "runtime/tests/ohos/image-encoding-ladder.c"
+      ]
+    },
+    {
+      "label": "image-ndk-fake-sdk",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 575,
+      "tests": [
+        "runtime/tests/ohos/image-host-components.py",
+        "runtime/tests/ohos/image-ndk-contract.c",
+        "runtime/tests/ohos/image-ndk-sdk-fake.c",
+        "runtime/tests/ohos/image-ndk-inputs.c"
+      ]
+    },
+    {
+      "label": "image-codec-bridge-plain",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 577,
+      "tests": [
+        "runtime/tests/ohos/image-host-components.py",
+        "runtime/tests/ohos/image-codec-bridge.test.mjs",
+        "runtime/tests/ohos/image-codec-fake.c"
+      ]
+    },
+    {
+      "label": "image-codec-bridge-jitless",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 577,
+      "tests": [
+        "runtime/tests/ohos/image-host-components.py",
+        "runtime/tests/ohos/image-codec-bridge.test.mjs",
+        "runtime/tests/ohos/image-codec-fake.c"
+      ]
+    },
+    {
+      "label": "tinyemu-poweroff",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 578,
+      "tests": [
+        "tooling/ohos/research/tinyemu-poweroff/run.py",
+        "tooling/ohos/research/tinyemu-poweroff/semantic-core.c",
+        "tooling/ohos/research/tinyemu-poweroff/clock-cpu.c"
+      ]
+    },
+    {
+      "label": "proc-mapping-tools",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 579
+    },
+    {
+      "label": "permission-tools",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 587
+    },
+    {
+      "label": "network-interface-tools",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 595
+    },
+    {
+      "label": "dart-tools",
+      "kind": "internal",
+      "needs": [],
+      "line": 604
+    },
+    {
+      "label": "flutter-tools",
+      "kind": "internal",
+      "needs": [],
+      "line": 605
+    },
+    {
+      "label": "prepared-inputs",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 628
+    },
+    {
+      "label": "android-targets",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 629,
+      "tests": []
+    },
+    {
+      "label": "ohos-test-helpers",
+      "kind": "internal",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 640
+    },
+    {
+      "label": "android-version-tree",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 641,
+      "tests": []
+    },
+    {
+      "label": "gate-runner-contract",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 642,
+      "tests": [
+        "tooling/ohos/tests/run-gates.test.py"
+      ]
+    },
+    {
+      "label": "native-static-resources",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 661
+    },
+    {
+      "label": "native-publication-build",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 662,
+      "tests": []
+    },
+    {
+      "label": "tinyemu-native",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 663,
+      "tests": [
+        "tooling/ohos/research/tinyemu-native/run.py",
+        "tooling/ohos/research/tinyemu-native/node-case.mjs",
+        "tooling/ohos/research/tinyemu-native/guest-case.mjs",
+        "tooling/ohos/research/tinyemu-native/build-guest-fixture.py",
+        "tooling/ohos/research/tinyemu-native/baseline-entry.c",
+        "tooling/ohos/research/tinyemu-native/fatal-call.c",
+        "tooling/ohos/research/tinyemu-native/network-call.c",
+        "tooling/ohos/research/tinyemu-native/join-fault.c",
+        "tooling/ohos/research/tinyemu-native/join-fault.mjs",
+        "tooling/ohos/research/tinyemu-native/socket-construction.mjs",
+        "tooling/ohos/research/tinyemu-native/semantic-core.c",
+        "tooling/ohos/research/tinyemu-native/clock-cpu.c"
+      ]
+    },
+    {
+      "label": "tinyemu-ram-retirement",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 664,
+      "tests": [
+        "tooling/ohos/research/tinyemu-ram-retire/run.py",
+        "tooling/ohos/research/tinyemu-ram-retire/monitor.c",
+        "tooling/ohos/research/tinyemu-ram-retire/node-case.mjs"
+      ]
+    },
+    {
+      "label": "hap-linux-stage",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 665,
+      "tests": [
+        "tooling/ohos/research/tinyemu-native/hap-stage.py"
+      ]
+    },
+    {
+      "label": "tinyemu-block-io",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 666,
+      "tests": [
+        "tooling/ohos/research/tinyemu-block-io/run.py",
+        "tooling/ohos/research/tinyemu-block-io/block-io.c"
+      ]
+    },
+    {
+      "label": "linux-device-measure",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 667,
+      "tests": [
+        "tooling/ohos/tests/linux-device-measure.test.mjs"
+      ]
+    },
+    {
+      "label": "native-zlib-build",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 668,
+      "tests": []
+    },
+    {
+      "label": "native-opener-build",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 669,
+      "tests": []
+    },
+    {
+      "label": "workspace-grants-build",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 670,
+      "tests": []
+    },
+    {
+      "label": "workspace-grants",
+      "kind": "run",
+      "needs": [
+        "workspace-grants-build"
+      ],
+      "line": 671,
+      "tests": []
+    },
+    {
+      "label": "workspace-grants-addon",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 672,
+      "tests": []
+    },
+    {
+      "label": "authorized-workspaces",
+      "kind": "node_tests",
+      "needs": [
+        "workspace-grants-addon"
+      ],
+      "line": 673,
+      "tests": [
+        "runtime/tests/ohos/authorized-workspaces.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "authorized-workspaces-dart",
+      "kind": "run",
+      "needs": [
+        "authorized-workspaces",
+        "dart-tools"
+      ],
+      "line": 674,
+      "tests": []
+    },
+    {
+      "label": "authorized-workspaces-channel",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "dart-tools"
+      ],
+      "line": 675,
+      "tests": [
+        "runtime/tests/ohos/authorized-workspaces-channel.test.py"
+      ]
+    },
+    {
+      "label": "phone-folder-permission",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 676,
+      "tests": [
+        "runtime/tests/ohos/phone-folders.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-runtime-dart",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "dart-tools"
+      ],
+      "line": 677,
+      "tests": [
+        "runtime/tests/ohos/linux-runtime-dart.py",
+        "runtime/tests/ohos/linux-runtime-probe.dart"
+      ]
+    },
+    {
+      "label": "file-access-build",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 678,
+      "tests": []
+    },
+    {
+      "label": "file-access",
+      "kind": "run",
+      "needs": [
+        "file-access-build"
+      ],
+      "line": 679,
+      "tests": []
+    },
+    {
+      "label": "napi-isolation",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 680,
+      "tests": []
+    },
+    {
+      "label": "host-embedded",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 681,
+      "tests": []
+    },
+    {
+      "label": "tinyemu-stop-boot",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 682,
+      "tests": [
+        "tooling/ohos/research/tinyemu-stop/run.py",
+        "tooling/ohos/research/tinyemu-stop/build-image.py",
+        "tooling/ohos/research/tinyemu-stop/stop-call.c",
+        "tooling/ohos/research/tinyemu-stop/boot-call.c",
+        "tooling/ohos/research/tinyemu-stop/semantic-core.c",
+        "tooling/ohos/research/tinyemu-stop/clock-cpu.c"
+      ]
+    },
+    {
+      "label": "linux-guest-jobs",
+      "kind": "run",
+      "needs": [
+        "tinyemu-stop-boot"
+      ],
+      "line": 683,
+      "tests": [
+        "runtime/ohos/linux/guest-agent.py",
+        "tooling/ohos/research/linux-job/run-test.py"
+      ]
+    },
+    {
+      "label": "linux-guest-clean-close",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 684,
+      "tests": [
+        "tooling/ohos/tests/guest-clean-close.test.py"
+      ]
+    },
+    {
+      "label": "linux-guest-mounts",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 685,
+      "tests": [
+        "tooling/ohos/tests/guest-mounts.test.py"
+      ]
+    },
+    {
+      "label": "linux-fs-export",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 686,
+      "tests": [
+        "tooling/ohos/tests/linux-fs-export.test.py",
+        "tooling/ohos/tests/linux-fs-export.c"
+      ]
+    },
+    {
+      "label": "host-startup",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 687,
+      "tests": []
+    },
+    {
+      "label": "publication-system-build",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 688,
+      "tests": []
+    },
+    {
+      "label": "patcher-contract",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 689,
+      "tests": [
+        "runtime/tests/test_patch_dsh.py"
+      ]
+    },
+    {
+      "label": "sim-contract",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 690,
+      "tests": [
+        "runtime/tests/ohos/sim.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "measurement-helpers",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 691,
+      "tests": [
+        "runtime/tests/ohos/measurement-loader.test.mjs",
+        "runtime/tests/ohos/measurement-publication-fixture.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "plugin-graph-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 693,
+      "tests": [
+        "runtime/tests/ohos/plugin-graph.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "plugin-graph-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 693,
+      "tests": [
+        "runtime/tests/ohos/plugin-graph.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "bash-producer-contract",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 694,
+      "tests": [
+        "runtime/tests/ohos/build-just-bash.test.py"
+      ]
+    },
+    {
+      "label": "licenses-registration",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 695,
+      "tests": []
+    },
+    {
+      "label": "output-utf8",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 696,
+      "tests": [
+        "runtime/tests/ohos/output-utf8.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "build-bash",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 697,
+      "tests": []
+    },
+    {
+      "label": "workspace-fid-identity-barrier",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 698,
+      "tests": [
+        "runtime/tests/ohos/workspace-fids.test.py",
+        "runtime/tests/ohos/workspace-fids.cpp",
+        "runtime/tests/ohos/workspace-fids-barrier.cpp"
+      ]
+    },
+    {
+      "label": "workspace-shell-host",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 699,
+      "tests": []
+    },
+    {
+      "label": "workspace-shell-addon",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 700,
+      "tests": []
+    },
+    {
+      "label": "workspace-shell-publisher",
+      "kind": "run",
+      "needs": [
+        "workspace-shell-host"
+      ],
+      "line": 701,
+      "tests": []
+    },
+    {
+      "label": "workspace-native-snapshot",
+      "kind": "node_tests",
+      "needs": [
+        "workspace-shell-publisher",
+        "workspace-shell-addon"
+      ],
+      "line": 702,
+      "tests": [
+        "runtime/tests/ohos/workspace-snapshot.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "workspace-shell-plain",
+      "kind": "node_tests",
+      "needs": [
+        "workspace-shell-publisher",
+        "workspace-shell-addon",
+        "build-bash"
+      ],
+      "line": 704,
+      "tests": [
+        "runtime/tests/ohos/workspace-shell.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "workspace-shell-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "workspace-shell-publisher",
+        "workspace-shell-addon",
+        "build-bash"
+      ],
+      "line": 704,
+      "tests": [
+        "runtime/tests/ohos/workspace-shell.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "workspace-cp-private-plain",
+      "kind": "node_tests",
+      "needs": [
+        "workspace-shell-publisher",
+        "workspace-shell-addon",
+        "build-bash"
+      ],
+      "line": 706,
+      "tests": [
+        "runtime/tests/ohos/workspace-cp-private.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "workspace-cp-private-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "workspace-shell-publisher",
+        "workspace-shell-addon",
+        "build-bash"
+      ],
+      "line": 706,
+      "tests": [
+        "runtime/tests/ohos/workspace-cp-private.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "build-regex",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 707,
+      "tests": []
+    },
+    {
+      "label": "rg-inputs",
+      "kind": "internal",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 741
+    },
+    {
+      "label": "grep-description-jit",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "line": 744,
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "grep-description-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "line": 744,
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "grep-description-android-old-env",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "line": 744,
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "grep-description-linux-old-env",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "line": 744,
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "grep-description-openharmony-no-marker",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "line": 744,
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "rg-selection-jit",
+      "kind": "run",
+      "needs": [
+        "rg-inputs",
+        "build-bash",
+        "build-regex",
+        "permission-tools"
+      ],
+      "line": 751,
+      "tests": [
+        "runtime/tests/ohos/process-rg-selection-oracle.py"
+      ]
+    },
+    {
+      "label": "rg-selection-strict",
+      "kind": "run",
+      "needs": [
+        "rg-inputs",
+        "build-bash",
+        "build-regex",
+        "permission-tools"
+      ],
+      "line": 751,
+      "tests": [
+        "runtime/tests/ohos/process-rg-selection-oracle.py"
+      ]
+    },
+    {
+      "label": "rg-gitfile-record",
+      "kind": "run",
+      "needs": [
+        "rg-inputs"
+      ],
+      "line": 761,
+      "tests": []
+    },
+    {
+      "label": "rg-gitfile-jit",
+      "kind": "run",
+      "needs": [
+        "rg-gitfile-record",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 765,
+      "tests": [
+        "runtime/tests/ohos/process-rg-gitfile-differential.mjs"
+      ]
+    },
+    {
+      "label": "rg-gitfile-strict",
+      "kind": "run",
+      "needs": [
+        "rg-gitfile-record",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 765,
+      "tests": [
+        "runtime/tests/ohos/process-rg-gitfile-differential.mjs"
+      ]
+    },
+    {
+      "label": "rg-unicode-scalars",
+      "kind": "run",
+      "needs": [
+        "rg-inputs",
+        "build-regex"
+      ],
+      "line": 769,
+      "tests": [
+        "runtime/tests/ohos/process-rg-unicode-differential.mjs"
+      ]
+    },
+    {
+      "label": "compose",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "build-regex"
+      ],
+      "line": 772,
+      "tests": []
+    },
+    {
+      "label": "image-attachment-admission",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 775,
+      "tests": [
+        "runtime/tests/ohos/image-attachment-admission.test.py"
+      ]
+    },
+    {
+      "label": "image-attachment-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "native-tools"
+      ],
+      "line": 779,
+      "tests": [
+        "runtime/tests/ohos/image-attachment-entry.py",
+        "runtime/tests/ohos/image-attachment-entry.mjs",
+        "runtime/tests/ohos/image-attachment-input-catalog.json",
+        "runtime/tests/ohos/image-attachment-oracle.json",
+        "runtime/tests/ohos/image-attachment-sdk.c",
+        "runtime/tests/ohos/image-attachment-inputs.c"
+      ]
+    },
+    {
+      "label": "image-attachment-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "native-tools"
+      ],
+      "line": 779,
+      "tests": [
+        "runtime/tests/ohos/image-attachment-entry.py",
+        "runtime/tests/ohos/image-attachment-entry.mjs",
+        "runtime/tests/ohos/image-attachment-input-catalog.json",
+        "runtime/tests/ohos/image-attachment-oracle.json",
+        "runtime/tests/ohos/image-attachment-sdk.c",
+        "runtime/tests/ohos/image-attachment-inputs.c"
+      ]
+    },
+    {
+      "label": "composition-inputs.test",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 796,
+      "tests": [
+        "runtime/tests/ohos/composition-inputs.test.py"
+      ]
+    },
+    {
+      "label": "composition-archive.test",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 796,
+      "tests": [
+        "runtime/tests/ohos/composition-archive.test.py"
+      ]
+    },
+    {
+      "label": "composition-boundaries",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 797,
+      "tests": []
+    },
+    {
+      "label": "composition-required",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 798,
+      "tests": [
+        "runtime/tests/ohos/composition-required.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "composition-import-audit",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 799,
+      "tests": [
+        "runtime/tests/ohos/composition-import-audit.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "composition-import-seams",
+      "kind": "node_tests",
+      "needs": [
+        "compose"
+      ],
+      "line": 800,
+      "tests": [
+        "runtime/tests/ohos/composition-import-seams.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "composition-process-matrix",
+      "kind": "run",
+      "needs": [
+        "compose"
+      ],
+      "line": 801,
+      "tests": []
+    },
+    {
+      "label": "host-core",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 802,
+      "tests": []
+    },
+    {
+      "label": "host-capture",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 803,
+      "tests": [
+        "runtime/tests/ohos/host-capture.py",
+        "runtime/tests/ohos/host-capture.cc"
+      ]
+    },
+    {
+      "label": "host-profile",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 806,
+      "tests": []
+    },
+    {
+      "label": "host-adapter",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 807,
+      "tests": []
+    },
+    {
+      "label": "round-native-libraries",
+      "kind": "internal",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 817
+    },
+    {
+      "label": "workspace-authority-entry",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "round-native-libraries",
+        "native-tools"
+      ],
+      "line": 818,
+      "tests": [
+        "runtime/tests/ohos/workspace-authority-entry.py",
+        "runtime/tests/ohos/workspace-authority-entry.mjs",
+        "runtime/tests/ohos/workspace-authority-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-authority-owner-probe.mjs"
+      ]
+    },
+    {
+      "label": "phone-folders-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 820,
+      "tests": [
+        "runtime/tests/ohos/phone-folders-linux.py",
+        "runtime/tests/ohos/phone-folders-entry.mjs",
+        "runtime/tests/ohos/phone-folders-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "phone-folders-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 820,
+      "tests": [
+        "runtime/tests/ohos/phone-folders-linux.py",
+        "runtime/tests/ohos/phone-folders-entry.mjs",
+        "runtime/tests/ohos/phone-folders-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-frontend-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 837,
+      "tests": [
+        "runtime/tests/ohos/workspace-frontend-entry.py",
+        "runtime/tests/ohos/workspace-frontend-entry.mjs",
+        "runtime/tests/ohos/workspace-frontend-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-frontend-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 837,
+      "tests": [
+        "runtime/tests/ohos/workspace-frontend-entry.py",
+        "runtime/tests/ohos/workspace-frontend-entry.mjs",
+        "runtime/tests/ohos/workspace-frontend-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-read-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 856,
+      "tests": [
+        "runtime/tests/ohos/workspace-read-entry.py",
+        "runtime/tests/ohos/workspace-read-entry.mjs",
+        "runtime/tests/ohos/workspace-read-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-read-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 856,
+      "tests": [
+        "runtime/tests/ohos/workspace-read-entry.py",
+        "runtime/tests/ohos/workspace-read-entry.mjs",
+        "runtime/tests/ohos/workspace-read-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-directory-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 875,
+      "tests": [
+        "runtime/tests/ohos/workspace-directory-entry.py",
+        "runtime/tests/ohos/workspace-directory-entry.mjs",
+        "runtime/tests/ohos/workspace-directory-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-directory-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 875,
+      "tests": [
+        "runtime/tests/ohos/workspace-directory-entry.py",
+        "runtime/tests/ohos/workspace-directory-entry.mjs",
+        "runtime/tests/ohos/workspace-directory-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-bytes-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 893,
+      "tests": [
+        "runtime/tests/ohos/workspace-bytes-entry.py",
+        "runtime/tests/ohos/workspace-bytes-entry.mjs",
+        "runtime/tests/ohos/workspace-bytes-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-bytes-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 893,
+      "tests": [
+        "runtime/tests/ohos/workspace-bytes-entry.py",
+        "runtime/tests/ohos/workspace-bytes-entry.mjs",
+        "runtime/tests/ohos/workspace-bytes-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-whole-bytes-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 911,
+      "tests": [
+        "runtime/tests/ohos/workspace-whole-bytes-entry.py",
+        "runtime/tests/ohos/workspace-whole-bytes-entry.mjs",
+        "runtime/tests/ohos/workspace-whole-bytes-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-whole-bytes-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 911,
+      "tests": [
+        "runtime/tests/ohos/workspace-whole-bytes-entry.py",
+        "runtime/tests/ohos/workspace-whole-bytes-entry.mjs",
+        "runtime/tests/ohos/workspace-whole-bytes-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-write-existing-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 929,
+      "tests": [
+        "runtime/tests/ohos/workspace-write-existing-entry.py",
+        "runtime/tests/ohos/workspace-write-existing-entry.mjs",
+        "runtime/tests/ohos/workspace-write-existing-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-write-existing-oracle.json"
+      ]
+    },
+    {
+      "label": "workspace-write-existing-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 929,
+      "tests": [
+        "runtime/tests/ohos/workspace-write-existing-entry.py",
+        "runtime/tests/ohos/workspace-write-existing-entry.mjs",
+        "runtime/tests/ohos/workspace-write-existing-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-write-existing-oracle.json"
+      ]
+    },
+    {
+      "label": "workspace-write-whole-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 947,
+      "tests": [
+        "runtime/tests/ohos/workspace-write-whole-entry.py",
+        "runtime/tests/ohos/workspace-write-whole-entry.mjs",
+        "runtime/tests/ohos/workspace-write-whole-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-write-whole-oracle.json"
+      ]
+    },
+    {
+      "label": "workspace-write-whole-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 947,
+      "tests": [
+        "runtime/tests/ohos/workspace-write-whole-entry.py",
+        "runtime/tests/ohos/workspace-write-whole-entry.mjs",
+        "runtime/tests/ohos/workspace-write-whole-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-write-whole-oracle.json"
+      ]
+    },
+    {
+      "label": "workspace-write-cancel-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 966,
+      "tests": [
+        "runtime/tests/ohos/workspace-write-cancel-entry.py",
+        "runtime/tests/ohos/workspace-write-cancel-entry.mjs",
+        "runtime/tests/ohos/workspace-write-cancel-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-write-cancel-oracle.json"
+      ]
+    },
+    {
+      "label": "workspace-write-cancel-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 966,
+      "tests": [
+        "runtime/tests/ohos/workspace-write-cancel-entry.py",
+        "runtime/tests/ohos/workspace-write-cancel-entry.mjs",
+        "runtime/tests/ohos/workspace-write-cancel-instrumentation.mjs",
+        "runtime/tests/ohos/workspace-write-cancel-oracle.json"
+      ]
+    },
+    {
+      "label": "workspace-edit-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 986,
+      "tests": [
+        "runtime/tests/ohos/workspace-edit-entry.py",
+        "runtime/tests/ohos/workspace-edit-entry.mjs",
+        "runtime/tests/ohos/workspace-edit-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-edit-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 986,
+      "tests": [
+        "runtime/tests/ohos/workspace-edit-entry.py",
+        "runtime/tests/ohos/workspace-edit-entry.mjs",
+        "runtime/tests/ohos/workspace-edit-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-patch-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1005,
+      "tests": [
+        "runtime/tests/ohos/workspace-patch-entry.py",
+        "runtime/tests/ohos/workspace-patch-entry.mjs",
+        "runtime/tests/ohos/workspace-patch-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-patch-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1005,
+      "tests": [
+        "runtime/tests/ohos/workspace-patch-entry.py",
+        "runtime/tests/ohos/workspace-patch-entry.mjs",
+        "runtime/tests/ohos/workspace-patch-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-delete-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1024,
+      "tests": [
+        "runtime/tests/ohos/workspace-delete-entry.py",
+        "runtime/tests/ohos/workspace-delete-entry.mjs",
+        "runtime/tests/ohos/workspace-delete-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-delete-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1024,
+      "tests": [
+        "runtime/tests/ohos/workspace-delete-entry.py",
+        "runtime/tests/ohos/workspace-delete-entry.mjs",
+        "runtime/tests/ohos/workspace-delete-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-move-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1043,
+      "tests": [
+        "runtime/tests/ohos/workspace-move-entry.py",
+        "runtime/tests/ohos/workspace-move-entry.mjs",
+        "runtime/tests/ohos/workspace-move-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-move-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1043,
+      "tests": [
+        "runtime/tests/ohos/workspace-move-entry.py",
+        "runtime/tests/ohos/workspace-move-entry.mjs",
+        "runtime/tests/ohos/workspace-move-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-move-overwrite-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1062,
+      "tests": [
+        "runtime/tests/ohos/workspace-move-overwrite-entry.py",
+        "runtime/tests/ohos/workspace-move-overwrite-entry.mjs",
+        "runtime/tests/ohos/workspace-move-overwrite-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-move-overwrite-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1062,
+      "tests": [
+        "runtime/tests/ohos/workspace-move-overwrite-entry.py",
+        "runtime/tests/ohos/workspace-move-overwrite-entry.mjs",
+        "runtime/tests/ohos/workspace-move-overwrite-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-move-parents-plain",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1081,
+      "tests": [
+        "runtime/tests/ohos/workspace-move-parents-entry.py",
+        "runtime/tests/ohos/workspace-move-parents-entry.mjs",
+        "runtime/tests/ohos/workspace-move-parents-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "workspace-move-parents-jitless",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "workspace-authority-entry",
+        "native-publication-build"
+      ],
+      "line": 1081,
+      "tests": [
+        "runtime/tests/ohos/workspace-move-parents-entry.py",
+        "runtime/tests/ohos/workspace-move-parents-entry.mjs",
+        "runtime/tests/ohos/workspace-move-parents-instrumentation.mjs"
+      ]
+    },
+    {
+      "label": "host-layout",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "native-static-resources",
+        "round-native-libraries"
+      ],
+      "line": 1097,
+      "tests": []
+    },
+    {
+      "label": "host-safe-profile",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1098,
+      "tests": [
+        "runtime/tests/ohos/host-safe-profile.py"
+      ]
+    },
+    {
+      "label": "mcp-loopback",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "native-static-resources",
+        "round-native-libraries"
+      ],
+      "line": 1100,
+      "tests": []
+    },
+    {
+      "label": "mcp-owned-http",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build",
+        "native-static-resources",
+        "round-native-libraries"
+      ],
+      "line": 1100,
+      "tests": []
+    },
+    {
+      "label": "mcp-start-close-plain",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1102,
+      "tests": [
+        "runtime/tests/ohos/mcp-start-close.py",
+        "runtime/tests/ohos/mcp-start-close-actor.mjs",
+        "runtime/tests/ohos/mcp-stdio-guest-fixture.mjs",
+        "runtime/tests/ohos/mcp-stdio-server.py",
+        "runtime/tests/ohos/linux-control-fixture.mjs"
+      ]
+    },
+    {
+      "label": "mcp-start-close-jitless",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1102,
+      "tests": [
+        "runtime/tests/ohos/mcp-start-close.py",
+        "runtime/tests/ohos/mcp-start-close-actor.mjs",
+        "runtime/tests/ohos/mcp-stdio-guest-fixture.mjs",
+        "runtime/tests/ohos/mcp-stdio-server.py",
+        "runtime/tests/ohos/linux-control-fixture.mjs"
+      ]
+    },
+    {
+      "label": "python-loader",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1110,
+      "tests": [
+        "runtime/tests/ohos/python-loader.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "python-build-inputs",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1111,
+      "tests": [
+        "runtime/tests/ohos/python-build-inputs.test.py"
+      ]
+    },
+    {
+      "label": "python-package",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1112,
+      "tests": [
+        "runtime/tests/ohos/python-package.test.py"
+      ]
+    },
+    {
+      "label": "linux-assets-package",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1113,
+      "tests": [
+        "runtime/tests/ohos/linux-assets-package.test.py"
+      ]
+    },
+    {
+      "label": "linux-tools-ownership",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1115,
+      "tests": [
+        "tooling/ohos/tests/linux-tools-ownership.test.py"
+      ]
+    },
+    {
+      "label": "linux-control-staging",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1121,
+      "tests": [
+        "tooling/ohos/tests/linux-control-staging.test.py"
+      ]
+    },
+    {
+      "label": "linux-assets-composition",
+      "kind": "run",
+      "needs": [
+        "compose"
+      ],
+      "line": 1127,
+      "tests": [
+        "runtime/tests/ohos/linux-assets-compose.py"
+      ]
+    },
+    {
+      "label": "python-production",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1128,
+      "tests": [
+        "runtime/tests/ohos/python-production.test.mjs",
+        "runtime/tests/ohos/python-owner.test.mjs",
+        "runtime/tests/ohos/python-native-symbols.test.mjs",
+        "runtime/tests/ohos/python-link-probe.c",
+        "runtime/tests/ohos/python-test-observation.mjs"
+      ]
+    },
+    {
+      "label": "python-backend",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1129,
+      "tests": [
+        "runtime/tests/ohos/python-backend.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "python-native",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1130,
+      "tests": [
+        "runtime/tests/ohos/python-native.test.cjs",
+        "runtime/tests/ohos/python-host.test.mjs"
+      ]
+    },
+    {
+      "label": "tinyemu-console-ready",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1131,
+      "tests": [
+        "tooling/ohos/research/tinyemu-console-ready/run.py",
+        "tooling/ohos/research/tinyemu-console-ready/console-ready.c"
+      ]
+    },
+    {
+      "label": "tinyemu-event-wake",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1132,
+      "tests": [
+        "runtime/tests/ohos/tinyemu-event-wake/run.py",
+        "runtime/tests/ohos/tinyemu-event-wake/component.py",
+        "runtime/tests/ohos/tinyemu-event-wake/wake-call.c",
+        "runtime/tests/ohos/tinyemu-event-wake/wake-boundary.c",
+        "runtime/tests/ohos/tinyemu-event-wake/wake-loop-bridge.c",
+        "runtime/tests/ohos/tinyemu-event-wake/slirp-deadline.c",
+        "runtime/tests/ohos/tinyemu-event-wake/owner-fault.c",
+        "runtime/tests/ohos/tinyemu-event-wake/owner-case.mjs",
+        "runtime/tests/ohos/tinyemu-event-wake/lifecycle-case.mjs",
+        "runtime/tests/ohos/tinyemu-event-wake/adoption-case.mjs"
+      ]
+    },
+    {
+      "label": "linux-startup-close",
+      "kind": "run",
+      "needs": [
+        "tinyemu-event-wake",
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1133,
+      "tests": [
+        "runtime/tests/ohos/linux-startup-close/run.py",
+        "runtime/tests/ohos/linux-startup-close/close-fault.c",
+        "runtime/tests/ohos/linux-startup-close/native-case.mjs",
+        "runtime/tests/ohos/linux-startup-close/owner-case.mjs",
+        "runtime/tests/ohos/linux-startup-close/partial-start.mjs"
+      ]
+    },
+    {
+      "label": "linux-creation-retirement",
+      "kind": "run",
+      "needs": [
+        "tinyemu-event-wake",
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1134,
+      "tests": [
+        "runtime/tests/ohos/linux-creation-retirement.py",
+        "runtime/tests/ohos/linux-creation-retirement.test.mjs"
+      ]
+    },
+    {
+      "label": "tinyemu-retire",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1135,
+      "tests": [
+        "tooling/ohos/research/tinyemu-retire/run.py",
+        "tooling/ohos/research/tinyemu-retire/build-image.py",
+        "tooling/ohos/research/tinyemu-retire/install-call.c",
+        "tooling/ohos/research/tinyemu-retire/retire-call.c",
+        "tooling/ohos/research/tinyemu-retire/fault-wrap.c",
+        "tooling/ohos/research/tinyemu-retire/semantic-core.c",
+        "tooling/ohos/research/tinyemu-retire/clock-cpu.c"
+      ]
+    },
+    {
+      "label": "spawn-boundary",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1136,
+      "tests": [
+        "runtime/tests/ohos/child-process-boundary.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "linux-base-download-jit",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1138,
+      "tests": [
+        "runtime/tests/ohos/linux-base-download.test.mjs"
+      ],
+      "mode": "jit",
+      "helper": null
+    },
+    {
+      "label": "linux-base-download-strict",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1138,
+      "tests": [
+        "runtime/tests/ohos/linux-base-download.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "linux-download-user-agent",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1139,
+      "tests": [
+        "tooling/ohos/tests/linux-download-ua.py",
+        "runtime/tests/ohos/linux-base-user-agent.test.mjs"
+      ]
+    },
+    {
+      "label": "tinyemu-clint-deadline",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1141,
+      "tests": [
+        "tooling/ohos/research/tinyemu-clint-deadline/run.py",
+        "tooling/ohos/research/tinyemu-clint-deadline/timer-boundary.c",
+        "tooling/ohos/research/tinyemu-clint-deadline/select-observer.c",
+        "tooling/ohos/research/tinyemu-clint-deadline/node-case.mjs",
+        "tooling/ohos/research/tinyemu-native/clock-cpu.c"
+      ]
+    },
+    {
+      "label": "tinyemu-sleep-micros",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1142,
+      "tests": [
+        "tooling/ohos/research/tinyemu-sleep-micros/run.py",
+        "tooling/ohos/research/tinyemu-sleep-micros/sleep-boundary.c",
+        "tooling/ohos/research/tinyemu-native/clock-cpu.c",
+        "tooling/ohos/research/tinyemu-clint-deadline/timer-boundary.c"
+      ]
+    },
+    {
+      "label": "slirp-udp-expiry",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1143,
+      "tests": [
+        "tooling/ohos/research/slirp-udp-expiry/run.py",
+        "tooling/ohos/research/slirp-udp-expiry/expiry.c",
+        "tooling/ohos/research/slirp-udp-expiry/first-poll.c"
+      ]
+    },
+    {
+      "label": "slirp-fasttimo",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1144,
+      "tests": [
+        "tooling/ohos/research/slirp-fasttimo/run.py",
+        "tooling/ohos/research/slirp-fasttimo/tcp-wire.c"
+      ]
+    },
+    {
+      "label": "tinyemu-install",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1145,
+      "tests": [
+        "tooling/ohos/research/tinyemu-install/run.py",
+        "tooling/ohos/research/tinyemu-install/build-image.py",
+        "tooling/ohos/research/tinyemu-install/install-call.c",
+        "tooling/ohos/research/tinyemu-install/prepare-fixture.mjs",
+        "tooling/ohos/research/tinyemu-install/semantic-core.c",
+        "tooling/ohos/research/tinyemu-install/clock-cpu.c"
+      ]
+    },
+    {
+      "label": "linux-prepare-images-jit",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1147,
+      "tests": [
+        "runtime/tests/ohos/linux-prepare-images.test.mjs"
+      ],
+      "mode": "jit",
+      "helper": null
+    },
+    {
+      "label": "linux-prepare-images-strict",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1147,
+      "tests": [
+        "runtime/tests/ohos/linux-prepare-images.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "linux-proxy-policy-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1149,
+      "tests": [
+        "runtime/tests/ohos/linux-proxy-policy.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "linux-guest-environment-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1151,
+      "tests": [
+        "runtime/tests/ohos/linux-guest-environment.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "linux-wake-retirement-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "native-publication-build"
+      ],
+      "line": 1153,
+      "tests": [
+        "runtime/tests/ohos/linux-wake-retirement.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "linked_env"
+    },
+    {
+      "label": "linux-off-retirement-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "native-publication-build"
+      ],
+      "line": 1156,
+      "tests": [
+        "runtime/tests/ohos/linux-off-retirement.test.mjs",
+        "runtime/tests/ohos/linux-off-retirement-adjacent.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-app-control-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "native-publication-build"
+      ],
+      "line": 1160,
+      "tests": [
+        "runtime/tests/ohos/linux-control-entry.test.mjs",
+        "runtime/tests/ohos/linux-owner-control.test.mjs",
+        "runtime/tests/ohos/linux-control.test.mjs",
+        "runtime/tests/ohos/linux-control-persistence.test.mjs",
+        "runtime/tests/ohos/linux-instance.test.mjs",
+        "runtime/tests/ohos/linux-proxy-control.test.mjs",
+        "runtime/tests/ohos/linux-ram-retirement.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "linked_env"
+    },
+    {
+      "label": "linux-routed-budget-plain",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1164,
+      "tests": [
+        "runtime/tests/ohos/linux-routed-budget.py",
+        "runtime/tests/ohos/linux-routed-budget-probe.mjs"
+      ]
+    },
+    {
+      "label": "linux-routed-disposal-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1170,
+      "tests": [
+        "runtime/tests/ohos/linux-routed-disposal.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "command-router-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1172,
+      "tests": [
+        "runtime/tests/ohos/node-streaming-stdin.test.mjs",
+        "runtime/tests/ohos/plugin-process.test.mjs",
+        "runtime/tests/ohos/mcp-command-router.test.mjs",
+        "runtime/tests/ohos/python-command-router.test.mjs",
+        "runtime/tests/ohos/command-router-ownership.test.mjs",
+        "runtime/tests/ohos/linux-command-routing.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-proxy-policy-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1149,
+      "tests": [
+        "runtime/tests/ohos/linux-proxy-policy.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "linux-guest-environment-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1151,
+      "tests": [
+        "runtime/tests/ohos/linux-guest-environment.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "linux-wake-retirement-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "native-publication-build"
+      ],
+      "line": 1153,
+      "tests": [
+        "runtime/tests/ohos/linux-wake-retirement.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "linked_env"
+    },
+    {
+      "label": "linux-off-retirement-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "native-publication-build"
+      ],
+      "line": 1156,
+      "tests": [
+        "runtime/tests/ohos/linux-off-retirement.test.mjs",
+        "runtime/tests/ohos/linux-off-retirement-adjacent.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-app-control-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "native-publication-build"
+      ],
+      "line": 1160,
+      "tests": [
+        "runtime/tests/ohos/linux-control-entry.test.mjs",
+        "runtime/tests/ohos/linux-owner-control.test.mjs",
+        "runtime/tests/ohos/linux-control.test.mjs",
+        "runtime/tests/ohos/linux-control-persistence.test.mjs",
+        "runtime/tests/ohos/linux-instance.test.mjs",
+        "runtime/tests/ohos/linux-proxy-control.test.mjs",
+        "runtime/tests/ohos/linux-ram-retirement.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "linked_env"
+    },
+    {
+      "label": "linux-routed-budget-strict",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1164,
+      "tests": [
+        "runtime/tests/ohos/linux-routed-budget.py",
+        "runtime/tests/ohos/linux-routed-budget-probe.mjs"
+      ]
+    },
+    {
+      "label": "linux-routed-disposal-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1170,
+      "tests": [
+        "runtime/tests/ohos/linux-routed-disposal.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "command-router-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1172,
+      "tests": [
+        "runtime/tests/ohos/node-streaming-stdin.test.mjs",
+        "runtime/tests/ohos/plugin-process.test.mjs",
+        "runtime/tests/ohos/mcp-command-router.test.mjs",
+        "runtime/tests/ohos/python-command-router.test.mjs",
+        "runtime/tests/ohos/command-router-ownership.test.mjs",
+        "runtime/tests/ohos/linux-command-routing.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-runtime-backend",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1177,
+      "tests": [
+        "tooling/ohos/research/linux-backend/run.py",
+        "tooling/ohos/research/linux-backend/protocol.test.mjs",
+        "tooling/ohos/research/linux-backend/clean-close.test.mjs",
+        "tooling/ohos/research/linux-backend/guest-test.mjs"
+      ]
+    },
+    {
+      "label": "mcp-stdio-plugin-plain",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1179,
+      "tests": [
+        "runtime/tests/ohos/mcp-stdio-entry.py",
+        "runtime/tests/ohos/mcp-stdio-plugin-entry.mjs",
+        "runtime/tests/ohos/mcp-stdio-guest-fixture.mjs",
+        "runtime/tests/ohos/mcp-stdio-server.py"
+      ]
+    },
+    {
+      "label": "mcp-stdio-plugin-jitless",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1179,
+      "tests": [
+        "runtime/tests/ohos/mcp-stdio-entry.py",
+        "runtime/tests/ohos/mcp-stdio-plugin-entry.mjs",
+        "runtime/tests/ohos/mcp-stdio-guest-fixture.mjs",
+        "runtime/tests/ohos/mcp-stdio-server.py"
+      ]
+    },
+    {
+      "label": "linux-instance-process",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1187,
+      "tests": [
+        "runtime/tests/ohos/linux-instance-process.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "linked_env"
+    },
+    {
+      "label": "linux-proxy-fixture",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1189,
+      "tests": [
+        "tooling/ohos/research/linux-proxy/proxy-fixture.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "linux-private-proxy",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1190,
+      "tests": [
+        "tooling/ohos/research/linux-proxy/run.py",
+        "tooling/ohos/research/linux-proxy/guest-proxy.mjs",
+        "tooling/ohos/research/linux-proxy/proxy-pair.mjs",
+        "tooling/ohos/research/linux-proxy/proxy-fixture.mjs",
+        "tooling/ohos/research/linux-proxy/proxy-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "linux-resume-witness",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1191,
+      "tests": [
+        "tooling/ohos/research/linux-resume/guest-witness.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "jobs-active-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1193,
+      "tests": [
+        "runtime/tests/ohos/jobs-active.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "jobs-active-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1193,
+      "tests": [
+        "runtime/tests/ohos/jobs-active.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-job-diagnostics",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1196,
+      "tests": [
+        "runtime/tests/ohos/linux-job-diagnostics.test.mjs",
+        "runtime/tests/ohos/linux-job-diagnostics-control.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "linux-clean-resume",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1197,
+      "tests": [
+        "tooling/ohos/research/linux-resume/run.py",
+        "tooling/ohos/research/linux-resume/guest-resume.mjs",
+        "tooling/ohos/research/linux-resume/guest-witness.mjs",
+        "tooling/ohos/research/linux-resume/guest-witness.test.mjs"
+      ]
+    },
+    {
+      "label": "linux-installation-owner",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1198,
+      "tests": [
+        "tooling/ohos/research/linux-owner/run.py",
+        "tooling/ohos/research/linux-owner/owner-test.mjs"
+      ]
+    },
+    {
+      "label": "linux-command-routing-guest",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1199,
+      "tests": [
+        "tooling/ohos/research/linux-routing/run.py",
+        "tooling/ohos/research/linux-routing/guest-routing.mjs"
+      ]
+    },
+    {
+      "label": "linux-app-control-guest",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1200,
+      "tests": [
+        "tooling/ohos/research/linux-control/run.py",
+        "tooling/ohos/research/linux-control/guest-control.mjs"
+      ]
+    },
+    {
+      "label": "plugin-archive-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1202,
+      "tests": [
+        "runtime/tests/ohos/plugin-archive.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "plugin-archive-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1202,
+      "tests": [
+        "runtime/tests/ohos/plugin-archive.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "net-test",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1204,
+      "tests": []
+    },
+    {
+      "label": "net-test-integration",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1204,
+      "tests": []
+    },
+    {
+      "label": "net-test-proxy-env",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "network-interface-tools"
+      ],
+      "line": 1204,
+      "tests": []
+    },
+    {
+      "label": "net-test-dispatcher-errors",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1204,
+      "tests": []
+    },
+    {
+      "label": "net-bootstrap",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 1205,
+      "tests": [
+        "runtime/tests/ohos/net-bootstrap.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "web-converter-lazy-plain",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1207,
+      "tests": [
+        "runtime/tests/ohos/web-converter-entry.py",
+        "runtime/tests/ohos/web-converter-entry.mjs",
+        "runtime/tests/ohos/web-converter-golden.json"
+      ]
+    },
+    {
+      "label": "web-converter-lazy-jitless",
+      "kind": "run",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1207,
+      "tests": [
+        "runtime/tests/ohos/web-converter-entry.py",
+        "runtime/tests/ohos/web-converter-entry.mjs",
+        "runtime/tests/ohos/web-converter-golden.json"
+      ]
+    },
+    {
+      "label": "plugin-store-recovery-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1217,
+      "tests": [
+        "runtime/tests/ohos/plugin-store.test.mjs",
+        "runtime/tests/ohos/plugin-linkless-recovery.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "plugin-store-recovery-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs"
+      ],
+      "line": 1217,
+      "tests": [
+        "runtime/tests/ohos/plugin-store.test.mjs",
+        "runtime/tests/ohos/plugin-linkless-recovery.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "provider-body-timeout",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1218,
+      "tests": [
+        "runtime/tests/ohos/provider-body-timeout.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "piai-text-preabort-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1220,
+      "tests": [
+        "runtime/tests/ohos/piai-text-preabort.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "piai-text-preabort-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1220,
+      "tests": [
+        "runtime/tests/ohos/piai-text-preabort.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "piai-empty-models-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1224,
+      "tests": [
+        "runtime/tests/ohos/piai-empty-models.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "piai-empty-models-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1224,
+      "tests": [
+        "runtime/tests/ohos/piai-empty-models.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "skill-root-events-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1228,
+      "tests": [
+        "runtime/tests/ohos/skill-root-events.test.mjs",
+        "runtime/tests/ohos/skill-root-events-fault.test.mjs",
+        "runtime/tests/skill-watcher-recheck.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "skill-root-events-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1228,
+      "tests": [
+        "runtime/tests/ohos/skill-root-events.test.mjs",
+        "runtime/tests/ohos/skill-root-events-fault.test.mjs",
+        "runtime/tests/skill-watcher-recheck.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "client-hmr-idle-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1232,
+      "tests": [
+        "runtime/tests/ohos/client-hmr-idle.test.mjs",
+        "runtime/tests/ohos/client-hmr-disposal.test.mjs",
+        "runtime/tests/client-hmr-closed-response.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "api-gateway-idle-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1236,
+      "tests": [
+        "runtime/tests/ohos/api-gateway-idle.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "client-hmr-idle-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1232,
+      "tests": [
+        "runtime/tests/ohos/client-hmr-idle.test.mjs",
+        "runtime/tests/ohos/client-hmr-disposal.test.mjs",
+        "runtime/tests/client-hmr-closed-response.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "api-gateway-idle-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1236,
+      "tests": [
+        "runtime/tests/ohos/api-gateway-idle.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "cordis-catalog-lazy-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1239,
+      "tests": [
+        "runtime/tests/ohos/cordis-catalog-lazy.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "cordis-catalog-lazy-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1239,
+      "tests": [
+        "runtime/tests/ohos/cordis-catalog-lazy.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-diagnostic-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1242,
+      "tests": [
+        "runtime/tests/ohos/attachment-error-recovery.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-diagnostic-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1242,
+      "tests": [
+        "runtime/tests/ohos/attachment-error-recovery.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-image-cache-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1246,
+      "tests": [
+        "runtime/tests/ohos/attachment-image-cache.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-image-cache-sim",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1246,
+      "tests": [
+        "runtime/tests/ohos/attachment-image-cache.test.mjs"
+      ],
+      "mode": "sim",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-cache-proof-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1250,
+      "tests": [
+        "runtime/tests/ohos/attachment-cache-proof.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-cache-proof-sim",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1250,
+      "tests": [
+        "runtime/tests/ohos/attachment-cache-proof.test.mjs"
+      ],
+      "mode": "sim",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "attachment-cache-proof-native-plain",
+      "kind": "run",
+      "needs": [
+        "image-attachment-plain"
+      ],
+      "line": 1253,
+      "tests": [
+        "runtime/tests/ohos/attachment-cache-proof.py",
+        "runtime/tests/ohos/attachment-cache-proof-native.mjs",
+        "runtime/tests/ohos/image-attachment-oracle.json"
+      ]
+    },
+    {
+      "label": "attachment-cache-proof-native-jitless",
+      "kind": "run",
+      "needs": [
+        "image-attachment-jitless"
+      ],
+      "line": 1253,
+      "tests": [
+        "runtime/tests/ohos/attachment-cache-proof.py",
+        "runtime/tests/ohos/attachment-cache-proof-native.mjs",
+        "runtime/tests/ohos/image-attachment-oracle.json"
+      ]
+    },
+    {
+      "label": "image-file-storage-native-plain",
+      "kind": "run",
+      "needs": [
+        "image-attachment-plain"
+      ],
+      "line": 1265,
+      "tests": [
+        "runtime/tests/ohos/image-file-storage.py",
+        "runtime/tests/ohos/image-file-storage-native.mjs",
+        "runtime/tests/ohos/image-file-storage-observer.mjs",
+        "runtime/tests/ohos/image-attachment-oracle.json"
+      ]
+    },
+    {
+      "label": "image-file-storage-native-jitless",
+      "kind": "run",
+      "needs": [
+        "image-attachment-jitless"
+      ],
+      "line": 1265,
+      "tests": [
+        "runtime/tests/ohos/image-file-storage.py",
+        "runtime/tests/ohos/image-file-storage-native.mjs",
+        "runtime/tests/ohos/image-file-storage-observer.mjs",
+        "runtime/tests/ohos/image-attachment-oracle.json"
+      ]
+    },
+    {
+      "label": "image-cancel-cache-miss-native-plain",
+      "kind": "run",
+      "needs": [
+        "image-attachment-plain"
+      ],
+      "line": 1277,
+      "tests": [
+        "runtime/tests/ohos/image-cancel-cache-miss.py",
+        "runtime/tests/ohos/image-cancel-cache-miss-native.mjs",
+        "runtime/tests/ohos/image-cancel-cache-miss-fs.mjs",
+        "runtime/tests/ohos/image-attachment-oracle.json"
+      ]
+    },
+    {
+      "label": "image-cancel-cache-miss-native-jitless",
+      "kind": "run",
+      "needs": [
+        "image-attachment-jitless"
+      ],
+      "line": 1277,
+      "tests": [
+        "runtime/tests/ohos/image-cancel-cache-miss.py",
+        "runtime/tests/ohos/image-cancel-cache-miss-native.mjs",
+        "runtime/tests/ohos/image-cancel-cache-miss-fs.mjs",
+        "runtime/tests/ohos/image-attachment-oracle.json"
+      ]
+    },
+    {
+      "label": "forge-github-unavailable",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1290,
+      "tests": [
+        "runtime/tests/ohos/forge-github-unavailable.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "liveshare-owner-unavailable",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1290,
+      "tests": [
+        "runtime/tests/ohos/liveshare-owner-unavailable.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "market-git-unavailable",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1290,
+      "tests": [
+        "runtime/tests/ohos/market-git-unavailable.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "plugin-install-refusal-ohos",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1294,
+      "tests": []
+    },
+    {
+      "label": "plugin-install-refusal-control",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1296,
+      "tests": []
+    },
+    {
+      "label": "plugin-registry-refusal-ohos",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1294,
+      "tests": []
+    },
+    {
+      "label": "plugin-registry-refusal-control",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1296,
+      "tests": []
+    },
+    {
+      "label": "plugin-package-lifecycle",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1302,
+      "tests": [
+        "runtime/tests/ohos/plugin-package-lifecycle.test.mjs",
+        "runtime/tests/ohos/plugin-market-capabilities.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-registry-fallback",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1304,
+      "tests": [
+        "runtime/tests/ohos/plugin-registry-fallback.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-market-capabilities-native",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1306,
+      "tests": [
+        "runtime/tests/ohos/plugin-market-capabilities.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-profile-recovery",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1308,
+      "tests": [
+        "runtime/tests/ohos/plugin-profile-recovery.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-write-failure",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1310,
+      "tests": [
+        "runtime/tests/ohos/plugin-write-failure.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "discovery-response-cleanup-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1313,
+      "tests": [
+        "runtime/tests/ohos/discovery-response-cleanup.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "discovery-response-cleanup-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1313,
+      "tests": [
+        "runtime/tests/ohos/discovery-response-cleanup.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "net-body-types-marker",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 1317,
+      "tests": [
+        "runtime/tests/ohos/net-body-types.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": null
+    },
+    {
+      "label": "net-body-types-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 1317,
+      "tests": [
+        "runtime/tests/ohos/net-body-types.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "host-link-fixture",
+      "kind": "node_tests",
+      "needs": [],
+      "line": 1318,
+      "tests": [
+        "runtime/tests/ohos/host-link-fixture.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "process-test",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1320,
+      "tests": []
+    },
+    {
+      "label": "process-test-roots",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1320,
+      "tests": []
+    },
+    {
+      "label": "process-extra-marker",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1322,
+      "tests": [
+        "runtime/tests/ohos/process-limit-effects.test.mjs",
+        "runtime/tests/ohos/process-rg-large.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": null
+    },
+    {
+      "label": "git-client-marker",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "git-oracle-marker",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "git-semantics-marker",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "git-worker-marker",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "owned-core-marker",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1326,
+      "tests": []
+    },
+    {
+      "label": "owned-rpc-marker",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1326,
+      "tests": []
+    },
+    {
+      "label": "owned-share-marker",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1326,
+      "tests": []
+    },
+    {
+      "label": "process-extra-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1322,
+      "tests": [
+        "runtime/tests/ohos/process-limit-effects.test.mjs",
+        "runtime/tests/ohos/process-rg-large.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": null
+    },
+    {
+      "label": "git-client-strict",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "git-oracle-strict",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "git-semantics-strict",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "git-worker-strict",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "build-bash"
+      ],
+      "line": 1324,
+      "tests": []
+    },
+    {
+      "label": "owned-core-strict",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1326,
+      "tests": []
+    },
+    {
+      "label": "owned-rpc-strict",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1326,
+      "tests": []
+    },
+    {
+      "label": "owned-share-strict",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1326,
+      "tests": []
+    },
+    {
+      "label": "rg-oracle-marker",
+      "kind": "run",
+      "needs": [
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1328,
+      "tests": [
+        "runtime/tests/ohos/process-rg-m4-differential.mjs"
+      ]
+    },
+    {
+      "label": "publication-installed-marker",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1329,
+      "tests": [
+        "runtime/tests/ohos/publication-integration.test.mjs",
+        "runtime/tests/ohos/publication-locks.test.mjs",
+        "runtime/tests/ohos/lock-node-contract.test.mjs"
+      ],
+      "mode": "sim",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "rg-oracle-strict",
+      "kind": "run",
+      "needs": [
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1328,
+      "tests": [
+        "runtime/tests/ohos/process-rg-m4-differential.mjs"
+      ]
+    },
+    {
+      "label": "publication-installed-strict",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1329,
+      "tests": [
+        "runtime/tests/ohos/publication-integration.test.mjs",
+        "runtime/tests/ohos/publication-locks.test.mjs",
+        "runtime/tests/ohos/lock-node-contract.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-native-boundaries",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "permission-tools"
+      ],
+      "line": 1332,
+      "tests": [
+        "runtime/tests/ohos/publication-native-boundaries.test.mjs",
+        "runtime/tests/ohos/publication-errno-boundaries.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "native_boundary_env"
+    },
+    {
+      "label": "hap-native-paths",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1333,
+      "tests": []
+    },
+    {
+      "label": "native-loader",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1334,
+      "tests": [
+        "runtime/tests/ohos/native-loader-probe.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "plugin-installer-sim",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1341,
+      "tests": [
+        "runtime/tests/ohos/plugin-installer.test.mjs"
+      ],
+      "mode": "sim",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-linkless-resolution-sim",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1343,
+      "tests": [
+        "runtime/tests/ohos/plugin-linkless-resolution.test.mjs"
+      ],
+      "mode": "sim",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-installer-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1341,
+      "tests": [
+        "runtime/tests/ohos/plugin-installer.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-linkless-resolution-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1343,
+      "tests": [
+        "runtime/tests/ohos/plugin-linkless-resolution.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-linkless-worker",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1345,
+      "tests": [
+        "runtime/tests/ohos/plugin-linkless-worker.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-internal-workers",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "build-bash",
+        "build-regex",
+        "android-targets"
+      ],
+      "line": 1347,
+      "tests": [
+        "runtime/tests/ohos/plugin-internal-workers.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-effect-dispose",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1350,
+      "tests": [
+        "runtime/tests/ohos/plugin-effect-dispose.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-hmr-update",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1352,
+      "tests": [
+        "runtime/tests/ohos/plugin-hmr-update.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-generation-reinstall",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1354,
+      "tests": [
+        "runtime/tests/ohos/plugin-generation-reinstall.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-locale-bom",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1356,
+      "tests": [
+        "runtime/tests/ohos/plugin-locale-bom.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-generation-boundaries-strict",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1359,
+      "tests": [
+        "runtime/tests/ohos/plugin-generation-boundaries.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-generation-boundaries-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "android-targets"
+      ],
+      "line": 1359,
+      "tests": [
+        "runtime/tests/ohos/plugin-generation-boundaries.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_contract_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-hmr-write-failure",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1361,
+      "tests": [
+        "runtime/tests/ohos/plugin-hmr-write-failure.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-hmr-remove-failure",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1363,
+      "tests": [
+        "runtime/tests/ohos/plugin-hmr-remove-failure.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "plugin-hmr-restart",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "ohos-test-helpers",
+        "native-loader",
+        "android-targets"
+      ],
+      "line": 1365,
+      "tests": [
+        "runtime/tests/ohos/plugin-hmr-restart.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "plugin_hmr_env",
+      "prefix": "targets/ohos-prefix"
+    },
+    {
+      "label": "background-parking-plain",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1370,
+      "tests": [
+        "runtime/tests/ohos/background-parking.py",
+        "runtime/tests/ohos/background-idle-native.cc",
+        "runtime/tests/ohos/background-idle-fixture.mjs",
+        "runtime/tests/ohos/background-idle.test.mjs",
+        "runtime/tests/ohos/background-foreground.test.mjs",
+        "runtime/tests/ohos/background-parking-boundaries.test.mjs"
+      ]
+    },
+    {
+      "label": "background-parking-jitless",
+      "kind": "run",
+      "needs": [
+        "native-tools"
+      ],
+      "line": 1370,
+      "tests": [
+        "runtime/tests/ohos/background-parking.py",
+        "runtime/tests/ohos/background-idle-native.cc",
+        "runtime/tests/ohos/background-idle-fixture.mjs",
+        "runtime/tests/ohos/background-idle.test.mjs",
+        "runtime/tests/ohos/background-foreground.test.mjs",
+        "runtime/tests/ohos/background-parking-boundaries.test.mjs"
+      ]
+    },
+    {
+      "label": "lifecycle-independent-activity-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1379,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-independent-activity.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-jobs-retirement-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1379,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-activity-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1379,
+      "tests": [
+        "runtime/tests/ohos/linux-activity.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-independent-activity-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1379,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-independent-activity.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-jobs-retirement-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1379,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "linux-activity-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1379,
+      "tests": [
+        "runtime/tests/ohos/linux-activity.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-idle-plain",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1383,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-idle.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "lifecycle-native-reader-plain",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1385,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-native-reader.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-idle-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1383,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-idle.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "lifecycle-native-reader-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "prepared-inputs",
+        "native-publication-build",
+        "round-native-libraries"
+      ],
+      "line": 1385,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-native-reader.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1391,
+      "tests": [
+        "runtime/tests/ohos/publication-atomic.test.mjs",
+        "runtime/tests/ohos/publication-atomic-fuse.test.mjs",
+        "runtime/tests/ohos/publication-ledger.test.mjs",
+        "runtime/tests/ohos/publication-ledger-lifecycle.test.mjs",
+        "runtime/tests/ohos/publication-capabilities.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "linked_env"
+    },
+    {
+      "label": "publication-lock-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1392,
+      "tests": [
+        "runtime/tests/ohos/publication-lock.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-xattr-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1396,
+      "tests": [
+        "runtime/tests/ohos/publication-xattr.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-journal-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-journal.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-budget-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose",
+        "android-targets"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-budget.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-tool-budgets-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose",
+        "android-targets"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-transport-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose",
+        "android-targets"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-transport.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-engine-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose",
+        "android-targets"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-engine.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-explicit-resume-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-explicit-resume.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "runtime-capabilities-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/runtime-capabilities.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1391,
+      "tests": [
+        "runtime/tests/ohos/publication-atomic.test.mjs",
+        "runtime/tests/ohos/publication-atomic-fuse.test.mjs",
+        "runtime/tests/ohos/publication-ledger.test.mjs",
+        "runtime/tests/ohos/publication-ledger-lifecycle.test.mjs",
+        "runtime/tests/ohos/publication-capabilities.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "linked_env"
+    },
+    {
+      "label": "publication-lock-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1392,
+      "tests": [
+        "runtime/tests/ohos/publication-lock.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-xattr-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1396,
+      "tests": [
+        "runtime/tests/ohos/publication-xattr.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-journal-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-journal.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-budget-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-budget.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-tool-budgets-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-transport-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-transport.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-engine-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-engine.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-explicit-resume-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-explicit-resume.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "runtime-capabilities-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "compose"
+      ],
+      "line": 1400,
+      "tests": [
+        "runtime/tests/ohos/runtime-capabilities.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-native-contract-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-native-contract.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-admission-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-admission.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-agent-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-agent.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-owner-before-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-owner-before.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-protocol-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-protocol.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-native-contract-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-native-contract.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-admission-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-admission.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-agent-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-agent.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-owner-before-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-owner-before.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "background-protocol-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs",
+        "android-targets"
+      ],
+      "line": 1407,
+      "tests": [
+        "runtime/tests/ohos/background-protocol.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-bridge-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-bridge.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-callback-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-callback.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-effects-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-effects.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-reminders-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-reminders.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-http-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-http.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-plugin-owner-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-plugin-owner.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-bridge-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-bridge.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-callback-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-callback.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-effects-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-effects.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-reminders-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-reminders.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-http-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-http.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-plugin-owner-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1413,
+      "tests": [
+        "runtime/tests/ohos/phone-plugin-owner.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-calendar-all-day-marker",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1417,
+      "tests": [
+        "runtime/tests/ohos/phone-calendar-all-day.test.mjs"
+      ],
+      "mode": "marker",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "phone-calendar-all-day-strict",
+      "kind": "node_tests",
+      "needs": [
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1417,
+      "tests": [
+        "runtime/tests/ohos/phone-calendar-all-day.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-crash",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "prepared-inputs",
+        "native-publication-build",
+        "build-bash",
+        "build-regex"
+      ],
+      "line": 1426,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-crash-controller.py"
+      ]
+    },
+    {
+      "label": "lifecycle-freeze",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "prepared-inputs",
+        "native-publication-build",
+        "build-bash",
+        "build-regex",
+        "proc-mapping-tools"
+      ],
+      "line": 1426,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-freeze-controller.py"
+      ]
+    },
+    {
+      "label": "lifecycle-platform",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 1427,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-platform.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "lifecycle-host-http",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs",
+        "native-publication-build"
+      ],
+      "line": 1429,
+      "tests": [
+        "runtime/tests/ohos/lifecycle-host-http.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-platform",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1430,
+      "tests": [
+        "runtime/tests/ohos/publication-platform.test.mjs",
+        "runtime/tests/ohos/fs-exclusive.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-capabilities-route",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "line": 1431,
+      "tests": [
+        "runtime/tests/ohos/publication-capabilities-route.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "publication-startup",
+      "kind": "run",
+      "needs": [
+        "native-publication-build"
+      ],
+      "line": 1432,
+      "tests": []
+    },
+    {
+      "label": "publication-fuse-jit",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1434,
+      "tests": []
+    },
+    {
+      "label": "publication-fuse-strict",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1434,
+      "tests": []
+    },
+    {
+      "label": "publication-scanners",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1435,
+      "tests": []
+    },
+    {
+      "label": "deletion-core",
+      "kind": "node_tests",
+      "needs": [
+        "compose"
+      ],
+      "line": 1436,
+      "tests": [
+        "runtime/tests/session-deletion-core.test.mjs",
+        "runtime/tests/session-deletion-route.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "session-resource-cleanup",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1437,
+      "tests": [
+        "runtime/tests/ohos/session-resource-cleanup.py",
+        "runtime/tests/ohos/session-resource-cleanup.test.mjs"
+      ]
+    },
+    {
+      "label": "deletion-publication",
+      "kind": "node_tests",
+      "needs": [
+        "compose",
+        "native-publication-build"
+      ],
+      "line": 1438,
+      "tests": [
+        "runtime/tests/ohos/session-deletion-publication.test.mjs"
+      ],
+      "mode": "strict",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "deletion-directory-sync",
+      "kind": "run",
+      "needs": [
+        "compose",
+        "native-publication-build"
+      ],
+      "line": 1439,
+      "tests": [
+        "runtime/tests/ohos/session-deletion-sync/directory-sync.test.mjs"
+      ]
+    },
+    {
+      "label": "native-files",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1441,
+      "tests": []
+    },
+    {
+      "label": "voice",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1441,
+      "tests": []
+    },
+    {
+      "label": "picture-shortcut-plain",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1443,
+      "tests": [
+        "runtime/tests/ohos/picture-shortcut.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "picture-shortcut-jitless",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1443,
+      "tests": [
+        "runtime/tests/ohos/picture-shortcut.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "pdf",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1445,
+      "tests": []
+    },
+    {
+      "label": "hms-share",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1445,
+      "tests": []
+    },
+    {
+      "label": "native-media",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1446,
+      "tests": []
+    },
+    {
+      "label": "media-video-plain",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1448,
+      "tests": [
+        "runtime/tests/ohos/media-video.test.mjs"
+      ]
+    },
+    {
+      "label": "media-video-jitless",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1448,
+      "tests": [
+        "runtime/tests/ohos/media-video.test.mjs"
+      ]
+    },
+    {
+      "label": "system-asr-native",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1449,
+      "tests": [
+        "runtime/tests/ohos/system-asr-native.test.mjs",
+        "runtime/tests/ohos/system-asr-channel.test.mjs",
+        "runtime/tests/ohos/system-asr-capture.test.mjs"
+      ]
+    },
+    {
+      "label": "pcm-stream-native",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1451,
+      "tests": [
+        "runtime/tests/ohos/pcm-stream.test.mjs",
+        "runtime/tests/ohos/pcm-stream-call.test.mjs"
+      ]
+    },
+    {
+      "label": "performance-dart",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "dart-tools"
+      ],
+      "line": 1452,
+      "tests": []
+    },
+    {
+      "label": "diagnostics-dart",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "dart-tools",
+        "native-zlib-build"
+      ],
+      "line": 1453,
+      "tests": []
+    },
+    {
+      "label": "diagnostic-evidence",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "native-zlib-build"
+      ],
+      "line": 1454,
+      "tests": [
+        "runtime/tests/ohos/diagnostic-evidence.test.mjs",
+        "runtime/tests/ohos/diagnostic-keyboard.test.mjs",
+        "runtime/tests/ohos/diagnostic-evidence-cold.mjs",
+        "runtime/tests/ohos/diagnostic-evidence-linux.py"
+      ]
+    },
+    {
+      "label": "dart-consumer-evidence",
+      "kind": "internal",
+      "needs": [
+        "diagnostics-dart",
+        "performance-dart"
+      ],
+      "line": 1458
+    },
+    {
+      "label": "arkts-compatibility",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1459,
+      "tests": [
+        "runtime/tests/ohos/arkts-compatibility.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "keyboard-geometry",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1460,
+      "tests": [
+        "runtime/tests/ohos/keyboard-geometry.test.mjs",
+        "runtime/tests/ohos/keyboard-log.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "companion-widget-plain",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1464,
+      "tests": [
+        "runtime/tests/ohos/companion-widget.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "companion-widget-jitless",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1464,
+      "tests": [
+        "runtime/tests/ohos/companion-widget.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "ets-channels",
+      "kind": "node_tests",
+      "needs": [
+        "native-opener-build"
+      ],
+      "line": 1466,
+      "tests": [
+        "runtime/tests/ohos/app-links-channel.test.mjs",
+        "runtime/tests/ohos/frame-rate-channel.test.mjs",
+        "runtime/tests/ohos/keyboard-log.test.mjs",
+        "runtime/tests/ohos/connectivity-channel.test.mjs",
+        "runtime/tests/ohos/notify-channel.test.mjs",
+        "runtime/tests/ohos/paste-channel.test.mjs",
+        "runtime/tests/ohos/voice-stop-control.test.mjs",
+        "runtime/tests/ohos/liveview-fallback.test.mjs",
+        "runtime/tests/ohos/files-media-channel.test.mjs",
+        "runtime/tests/ohos/usage-channel.test.mjs",
+        "runtime/tests/ohos/launch-channel.test.mjs",
+        "runtime/tests/ohos/launcher-icon-channel.test.mjs",
+        "runtime/tests/ohos/shortcuts-channel.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "embedding-package",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 1472
+    },
+    {
+      "label": "launch-clip",
+      "kind": "node_tests",
+      "needs": [
+        "embedding-package"
+      ],
+      "line": 1473,
+      "tests": [
+        "runtime/tests/ohos/launch-clip.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "speech-channel-plain",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1477,
+      "tests": [
+        "runtime/tests/ohos/speech-channel.test.mjs",
+        "runtime/tests/ohos/speech-channel-pcm.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "speech-channel-jitless",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1477,
+      "tests": [
+        "runtime/tests/ohos/speech-channel.test.mjs",
+        "runtime/tests/ohos/speech-channel-pcm.test.mjs",
+        "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+      ]
+    },
+    {
+      "label": "call-capture-plain",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1479,
+      "tests": [
+        "runtime/tests/ohos/call-capture.test.mjs",
+        "runtime/tests/ohos/call-control.test.mjs",
+        "runtime/tests/ohos/voice-pcm-tap.test.mjs",
+        "runtime/tests/ohos/speech-call-channel.test.mjs",
+        "runtime/tests/ohos/voice-channel.test.mjs",
+        "runtime/tests/ohos/call-route.test.mjs",
+        "runtime/tests/ohos/call-start-mute.test.mjs",
+        "runtime/tests/ohos/call-start-pause.test.mjs"
+      ]
+    },
+    {
+      "label": "system-tts-plain",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1482,
+      "tests": [
+        "runtime/tests/ohos/system-tts.test.mjs",
+        "runtime/tests/ohos/system-tts-init-retry.test.mjs"
+      ]
+    },
+    {
+      "label": "call-capture-jitless",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1479,
+      "tests": [
+        "runtime/tests/ohos/call-capture.test.mjs",
+        "runtime/tests/ohos/call-control.test.mjs",
+        "runtime/tests/ohos/voice-pcm-tap.test.mjs",
+        "runtime/tests/ohos/speech-call-channel.test.mjs",
+        "runtime/tests/ohos/voice-channel.test.mjs",
+        "runtime/tests/ohos/call-route.test.mjs",
+        "runtime/tests/ohos/call-start-mute.test.mjs",
+        "runtime/tests/ohos/call-start-pause.test.mjs"
+      ]
+    },
+    {
+      "label": "system-tts-jitless",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1482,
+      "tests": [
+        "runtime/tests/ohos/system-tts.test.mjs",
+        "runtime/tests/ohos/system-tts-init-retry.test.mjs"
+      ]
+    },
+    {
+      "label": "ets-runtime-tooling",
+      "kind": "node_tests",
+      "needs": [
+        "native-zlib-build",
+        "prepared-inputs"
+      ],
+      "line": 1484,
+      "tests": [
+        "tooling/ohos/tests/managed-skill.test.mjs",
+        "tooling/ohos/tests/native-host-lazy.test.mjs",
+        "tooling/ohos/tests/runtime-archive.test.mjs",
+        "tooling/ohos/tests/runtime-channel.test.mjs",
+        "tooling/ohos/tests/linux-control.test.mjs",
+        "tooling/ohos/tests/lifecycle-host.test.mjs",
+        "tooling/ohos/tests/web-files.test.mjs",
+        "tooling/ohos/tests/transient-task.test.mjs",
+        "tooling/ohos/tests/runtime-recovery.test.mjs",
+        "tooling/ohos/tests/recovery-storage.test.mjs",
+        "tooling/ohos/tests/native-recovery-gate.test.mjs",
+        "tooling/ohos/tests/last-known-good.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "runtime-background-idle",
+      "kind": "run",
+      "needs": [
+        "native-zlib-build"
+      ],
+      "line": 1485,
+      "tests": [
+        "tooling/ohos/tests/runtime-channel.test.mjs"
+      ]
+    },
+    {
+      "label": "runtime-archive-copy-plain",
+      "kind": "node_tests",
+      "needs": [
+        "native-zlib-build"
+      ],
+      "line": 1490,
+      "tests": [
+        "tooling/ohos/tests/runtime-archive-copy.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "runtime-archive-copy-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "native-zlib-build"
+      ],
+      "line": 1490,
+      "tests": [
+        "tooling/ohos/tests/runtime-archive-copy.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "install-record-wire",
+      "kind": "internal",
+      "needs": [
+        "ets-runtime-tooling"
+      ],
+      "line": 1491
+    },
+    {
+      "label": "secrets-picker-plain",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1493,
+      "tests": [
+        "runtime/tests/ohos/secrets.test.mjs",
+        "tooling/ohos/tests/attachment-files-channel.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "secrets-picker-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1493,
+      "tests": [
+        "runtime/tests/ohos/secrets.test.mjs",
+        "tooling/ohos/tests/attachment-files-channel.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": null
+    },
+    {
+      "label": "runtime-archive-audit.test",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1495,
+      "tests": [
+        "tooling/ohos/tests/runtime-archive-audit.test.py"
+      ]
+    },
+    {
+      "label": "audit-dart-bridges.test",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1495,
+      "tests": [
+        "tooling/ohos/tests/audit-dart-bridges.test.py"
+      ]
+    },
+    {
+      "label": "patch-framework.test",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1495,
+      "tests": [
+        "tooling/ohos/tests/patch-framework.test.py"
+      ]
+    },
+    {
+      "label": "hap-distribution",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1496,
+      "tests": [
+        "tooling/ohos/tests/hap-distribution.test.py"
+      ]
+    },
+    {
+      "label": "native-contract",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1497,
+      "tests": [
+        "tooling/ohos/tests/native-contract.test.py"
+      ]
+    },
+    {
+      "label": "hap-native-assets",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1498,
+      "tests": [
+        "tooling/ohos/tests/hap-native-assets.test.py"
+      ]
+    },
+    {
+      "label": "fork-installed-resolution",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1499,
+      "tests": [
+        "tooling/ohos/tests/prepare-forks-installed.test.py"
+      ]
+    },
+    {
+      "label": "archive-manifest",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1500,
+      "tests": []
+    },
+    {
+      "label": "scan-channel",
+      "kind": "node_tests",
+      "needs": [
+        "tools"
+      ],
+      "line": 1501,
+      "tests": [
+        "tooling/ohos/tests/scan-channel.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": null
+    },
+    {
+      "label": "hms-declarations",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1502,
+      "tests": [
+        "tooling/ohos/tests/prepare-hms-sdk.test.py"
+      ]
+    },
+    {
+      "label": "embedding-member-identity",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1503,
+      "tests": [
+        "tooling/ohos/tests/prepare-pasteboard.test.py"
+      ]
+    },
+    {
+      "label": "clipboard-settlement",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1504,
+      "tests": []
+    },
+    {
+      "label": "fork-contract",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1505,
+      "tests": [
+        "tooling/ohos/tests/prepare-forks-contract.py"
+      ]
+    },
+    {
+      "label": "fork-prepare",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1506,
+      "tests": []
+    },
+    {
+      "label": "webview-security",
+      "kind": "node_tests",
+      "needs": [
+        "fork-prepare"
+      ],
+      "line": 1507,
+      "tests": [
+        "tooling/ohos/tests/webview-security-contract.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "islands-channel",
+      "kind": "node_tests",
+      "needs": [
+        "fork-prepare"
+      ],
+      "line": 1508,
+      "tests": [
+        "tooling/ohos/tests/islands-channel.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "flutter-inputs",
+      "kind": "internal",
+      "needs": [
+        "tools",
+        "flutter-tools"
+      ],
+      "line": 1526
+    },
+    {
+      "label": "flutter-pub",
+      "kind": "run",
+      "needs": [
+        "flutter-inputs"
+      ],
+      "line": 1527,
+      "tests": []
+    },
+    {
+      "label": "flutter-vendor",
+      "kind": "internal",
+      "needs": [
+        "flutter-pub"
+      ],
+      "line": 1543
+    },
+    {
+      "label": "flutter-pub-vendored",
+      "kind": "run",
+      "needs": [
+        "flutter-vendor"
+      ],
+      "line": 1544,
+      "tests": []
+    },
+    {
+      "label": "flutter-l10n",
+      "kind": "run",
+      "needs": [
+        "flutter-pub-vendored"
+      ],
+      "line": 1545,
+      "tests": []
+    },
+    {
+      "label": "flutter-input-identity",
+      "kind": "internal",
+      "needs": [
+        "flutter-l10n",
+        "install-record-wire"
+      ],
+      "line": 1552
+    },
+    {
+      "label": "flutter-phone-folders",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity",
+        "phone-folders-plain"
+      ],
+      "line": 1553,
+      "tests": [
+        "runtime/tests/ohos/phone-folders-data_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-phone-folders-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1557,
+      "tests": [
+        "app/lib/runtime/authorized_workspaces.dart"
+      ]
+    },
+    {
+      "label": "speech-upper-host",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "dart-tools",
+        "flutter-input-identity",
+        "speech-channel-jitless",
+        "system-tts-jitless",
+        "pcm-stream-native"
+      ],
+      "line": 1560,
+      "tests": [
+        "runtime/tests/ohos/speech-upper.py",
+        "runtime/tests/ohos/speech-upper/host-speech-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-lifecycle-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-http-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-preview-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-compat-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-route-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-system-tests.dart",
+        "runtime/tests/ohos/speech-upper/host-native-integration.dart"
+      ]
+    },
+    {
+      "label": "companion-tts-preview-dart",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "flutter-input-identity"
+      ],
+      "line": 1569,
+      "tests": [
+        "runtime/tests/ohos/companion-external-data_test.dart",
+        "runtime/tests/ohos/companion-external-rpc.mjs",
+        "runtime/tests/ohos/system-tts-preview-data_test.dart",
+        "runtime/tests/ohos/system-tts-preview-rpc.mjs",
+        "app/test/companion/companion_voice_test.dart",
+        "app/test/companion/companion_voice_source_test.dart",
+        "app/test/speech/speech_out_test.dart",
+        "app/test/speech/voice_call_test.dart",
+        "app/test/settings/voice_settings_test.dart"
+      ]
+    },
+    {
+      "label": "companion-tts-preview-dart-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1585,
+      "tests": [
+        "app/lib/companion/companion_voice.dart",
+        "runtime/tests/ohos/companion-external-data_test.dart",
+        "runtime/tests/ohos/system-tts-preview-data_test.dart"
+      ]
+    },
+    {
+      "label": "call-route-dart",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "flutter-input-identity"
+      ],
+      "line": 1589,
+      "tests": [
+        "runtime/tests/ohos/audio-route-data_test.dart",
+        "runtime/tests/ohos/call-start-mute-data_test.dart",
+        "runtime/tests/ohos/call-start-mute-integration_test.dart",
+        "runtime/tests/ohos/call-start-mute-rpc.mjs",
+        "runtime/tests/ohos/call-start-pause-integration_test.dart",
+        "runtime/tests/ohos/call-start-pause-rpc.mjs",
+        "app/test/speech/voice_call_test.dart",
+        "app/test/speech/speech_out_test.dart"
+      ]
+    },
+    {
+      "label": "call-route-dart-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1599,
+      "tests": [
+        "app/lib/speech/speech_audio.dart",
+        "app/lib/speech/call/voice_call.dart"
+      ]
+    },
+    {
+      "label": "system-asr-dart",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1603,
+      "tests": [
+        "runtime/tests/ohos/system-asr-data_test.dart",
+        "app/test/voice/streaming_asr_test.dart",
+        "app/test/voice/streaming_pcm_test.dart",
+        "app/test/speech/voice_call_test.dart",
+        "app/test/speech/turn_words_test.dart",
+        "app/test/voice/native_trial_test.dart"
+      ]
+    },
+    {
+      "label": "system-asr-dart-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1610,
+      "tests": []
+    },
+    {
+      "label": "flutter-media-video-poster-data",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1614,
+      "tests": [
+        "runtime/tests/ohos/media-video-poster-data_test.dart",
+        "app/test/media/media_video_test.dart",
+        "app/test/media/media_card_test.dart",
+        "app/test/chat/artifact_card_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-media-video-poster-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1621,
+      "tests": [
+        "app/lib/media/video.dart",
+        "runtime/tests/ohos/media-video-poster-data_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-keyboard-geometry",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity",
+        "keyboard-geometry"
+      ],
+      "line": 1632,
+      "tests": [
+        "runtime/tests/ohos/keyboard-geometry-data_test.dart",
+        "app/test/diagnostics/system_ime_diagnostics_test.dart",
+        "app/test/diagnostics/diagnostics_refresh_test.dart",
+        "app/test/diagnostics/diagnostics_sections_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-keyboard-geometry-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1638,
+      "tests": []
+    },
+    {
+      "label": "flutter-consumers",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1640,
+      "tests": [
+        "app/test/secrets",
+        "app/test/ohos/attachment_files_test.dart",
+        "app/test/runtime/phone_callback_bridge_test.dart",
+        "app/test/runtime/runtime_recovery_test.dart",
+        "app/test/runtime/ohos_install_record_test.dart",
+        "app/test/usage/ohos_device_contract_test.dart",
+        "app/test/safe_mode/safe_mode_logic_test.dart",
+        "app/test/state/engine_control_test.dart",
+        "app/test/runtime/runtime_controller_test.dart",
+        "app/test/plugins/ohos_replace_cancel_test.dart",
+        "app/test/remote/pairing_system_scanner_test.dart",
+        "app/test/chat/artifact_ohos_workspace_materialize_test.dart",
+        "app/test/runtime/ohos_idle_diagnostics_test.dart",
+        "app/test/chat/attachment_file_budget_test.dart",
+        "app/test/remote/private_key_file_budget_test.dart",
+        "app/test/chat/attachment_owner_test.dart",
+        "app/test/remote/ssh_key_callback_lifetime_test.dart",
+        "app/test/share_hosted",
+        "app/test/share/share_panel_test.dart"
+      ]
+    },
+    {
+      "label": "diagnostic-cancel-wire",
+      "kind": "run",
+      "needs": [
+        "tools",
+        "native-zlib-build"
+      ],
+      "line": 1641,
+      "tests": [
+        "runtime/tests/ohos/automatic-diagnostics-cancel-wire.mjs"
+      ]
+    },
+    {
+      "label": "flutter-diagnostic-cancel-state",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity",
+        "diagnostic-cancel-wire"
+      ],
+      "line": 1646,
+      "tests": [
+        "runtime/tests/ohos/automatic-diagnostics-cancel-state_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-diagnostic-cancel-state-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1652,
+      "tests": [
+        "app/lib/diagnostics/automatic_diagnostics.dart",
+        "runtime/tests/ohos/automatic-diagnostics-cancel-state_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-diagnostic-evidence",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity",
+        "diagnostic-evidence"
+      ],
+      "line": 1656,
+      "tests": [
+        "runtime/tests/ohos/diagnostic-evidence-data_test.dart",
+        "app/test/diagnostics/automatic_diagnostics_test.dart",
+        "app/test/diagnostics/diagnostics_sections_test.dart",
+        "app/test/diagnostics/automatic_diagnostics_provider_test.dart",
+        "app/test/diagnostics/voice_diagnostics_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-diagnostic-evidence-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1664,
+      "tests": []
+    },
+    {
+      "label": "flutter-picture-shortcut-data",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1668,
+      "tests": [
+        "runtime/tests/ohos/picture_shortcut_data_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-companion-widget-data",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1669,
+      "tests": [
+        "runtime/tests/ohos/companion_widget_data_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-clipboard-consumer",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity",
+        "clipboard-settlement"
+      ],
+      "line": 1670,
+      "tests": [
+        "app/test/runtime/ohos_clipboard_consumer_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-paste-consumers",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1673,
+      "tests": [
+        "app/test/clipboard/paste_reader_test.dart",
+        "app/test/forum/paste_authorized_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-consumer-analyze",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1674,
+      "tests": []
+    },
+    {
+      "label": "flutter-plugin-install-recovery",
+      "kind": "run",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1675,
+      "tests": [
+        "app/test/plugins/ohos_install_recovery_test.dart"
+      ]
+    },
+    {
+      "label": "flutter-resolver-record",
+      "kind": "internal",
+      "needs": [
+        "flutter-input-identity"
+      ],
+      "line": 1693
+    },
+    {
+      "label": "dart-bridge-inventory",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1694,
+      "tests": []
+    },
+    {
+      "label": "native-protocol-android",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-static-resources"
+      ],
+      "line": 1696,
+      "tests": [
+        "runtime/tests/native-bridge.mjs",
+        "runtime/tests/native-capabilities-live.mjs"
+      ]
+    },
+    {
+      "label": "native-protocol-ohos",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-static-resources"
+      ],
+      "line": 1696,
+      "tests": [
+        "runtime/tests/native-bridge.mjs",
+        "runtime/tests/native-capabilities-live.mjs"
+      ]
+    },
+    {
+      "label": "shared-suite-android",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-static-resources",
+        "pnpm-inputs"
+      ],
+      "line": 1701,
+      "tests": []
+    },
+    {
+      "label": "route-guard-android",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1702,
+      "tests": [
+        "runtime/tests/run-guard-tests.sh"
+      ]
+    },
+    {
+      "label": "shared-suite-ohos",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-static-resources",
+        "pnpm-inputs"
+      ],
+      "line": 1701,
+      "tests": []
+    },
+    {
+      "label": "route-guard-ohos",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1702,
+      "tests": [
+        "runtime/tests/run-guard-tests.sh"
+      ]
+    },
+    {
+      "label": "direct-inventory",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1703,
+      "tests": [
+        "runtime/tests/test_direct_inventory.py"
+      ]
+    },
+    {
+      "label": "publication-kill",
+      "kind": "run",
+      "needs": [
+        "android-targets",
+        "native-publication-build",
+        "prepared-inputs"
+      ],
+      "line": 1704,
+      "tests": []
+    },
+    {
+      "label": "manifest-validate",
+      "kind": "run",
+      "needs": [
+        "compose"
+      ],
+      "line": 1705,
+      "tests": []
+    },
+    {
+      "label": "node-build-contract",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1706,
+      "tests": []
+    },
+    {
+      "label": "node-embedded-bundle",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1707,
+      "tests": [
+        "runtime/tests/ohos/node-embedded-bundle.test.py"
+      ]
+    },
+    {
+      "label": "napi-rename-current",
+      "kind": "run",
+      "needs": [
+        "tools"
+      ],
+      "line": 1708,
+      "tests": []
+    },
+    {
+      "label": "market-inputs",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 1712
+    },
+    {
+      "label": "market-tests",
+      "kind": "run",
+      "needs": [
+        "market-inputs"
+      ],
+      "line": 1713,
+      "tests": []
+    },
+    {
+      "label": "market-check",
+      "kind": "run",
+      "needs": [
+        "market-inputs"
+      ],
+      "line": 1714,
+      "tests": []
+    },
+    {
+      "label": "file-upload-resolver",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1715,
+      "tests": [
+        "runtime/tests/file-upload-resolver.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "schedule-contract",
+      "kind": "node_tests",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1716,
+      "tests": [
+        "runtime/tests/schedule-authorization.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "node-fetch-source",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 1725
+    },
+    {
+      "label": "node-fetch-build",
+      "kind": "node_tests",
+      "needs": [
+        "node-fetch-source"
+      ],
+      "line": 1726,
+      "tests": [
+        "runtime/tests/ohos/node-fetch-build.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "node-fetch-prepare",
+      "kind": "run",
+      "needs": [
+        "node-fetch-source"
+      ],
+      "line": 1727,
+      "tests": []
+    },
+    {
+      "label": "node-fetch-plain",
+      "kind": "node_tests",
+      "needs": [
+        "node-fetch-prepare"
+      ],
+      "line": 1729,
+      "tests": [
+        "runtime/tests/ohos/node-fetch-abort.test.mjs",
+        "runtime/tests/ohos/node-formdata.test.mjs"
+      ],
+      "mode": "plain",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "node-fetch-jitless",
+      "kind": "node_tests",
+      "needs": [
+        "node-fetch-prepare"
+      ],
+      "line": 1729,
+      "tests": [
+        "runtime/tests/ohos/node-fetch-abort.test.mjs",
+        "runtime/tests/ohos/node-formdata.test.mjs"
+      ],
+      "mode": "jitless",
+      "helper": "<lambda>"
+    },
+    {
+      "label": "mcp-linux-r7-full",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1731,
+      "tests": [
+        "runtime/tests/plugin-config-r7-live.py"
+      ]
+    },
+    {
+      "label": "mcp-linux-r7-optional-profile",
+      "kind": "run",
+      "needs": [
+        "android-targets"
+      ],
+      "line": 1731,
+      "tests": [
+        "runtime/tests/plugin-config-r7-live.py"
+      ]
+    },
+    {
+      "label": "sdk-inputs",
+      "kind": "internal",
+      "needs": [
+        "tools"
+      ],
+      "line": 1754
+    },
+    {
+      "label": "arkts",
+      "kind": "run",
+      "needs": [
+        "sdk-inputs"
+      ],
+      "line": 1755,
+      "tests": []
+    }
+  ],
+  "topological_order": [
+    "tools",
+    "dart-tools",
+    "flutter-tools",
+    "host-link-fixture",
+    "pnpm-inputs",
+    "native-tools",
+    "image-container-facts",
+    "image-encoding-ladder",
+    "image-ndk-fake-sdk",
+    "tinyemu-poweroff",
+    "proc-mapping-tools",
+    "permission-tools",
+    "network-interface-tools",
+    "prepared-inputs",
+    "android-targets",
+    "android-version-tree",
+    "gate-runner-contract",
+    "native-static-resources",
+    "hap-linux-stage",
+    "tinyemu-block-io",
+    "linux-device-measure",
+    "workspace-grants-build",
+    "phone-folder-permission",
+    "file-access-build",
+    "tinyemu-stop-boot",
+    "linux-guest-clean-close",
+    "linux-guest-mounts",
+    "linux-fs-export",
+    "patcher-contract",
+    "sim-contract",
+    "image-attachment-admission",
+    "composition-inputs.test",
+    "composition-archive.test",
+    "composition-boundaries",
+    "composition-required",
+    "composition-import-audit",
+    "host-core",
+    "host-capture",
+    "host-profile",
+    "python-loader",
+    "python-build-inputs",
+    "python-package",
+    "linux-assets-package",
+    "linux-tools-ownership",
+    "linux-control-staging",
+    "python-production",
+    "python-backend",
+    "python-native",
+    "tinyemu-retire",
+    "spawn-boundary",
+    "linux-base-download-jit",
+    "linux-base-download-strict",
+    "linux-download-user-agent",
+    "tinyemu-install",
+    "linux-prepare-images-jit",
+    "linux-prepare-images-strict",
+    "linux-proxy-fixture",
+    "linux-resume-witness",
+    "native-files",
+    "voice",
+    "picture-shortcut-plain",
+    "picture-shortcut-jitless",
+    "pdf",
+    "hms-share",
+    "native-media",
+    "media-video-plain",
+    "media-video-jitless",
+    "system-asr-native",
+    "pcm-stream-native",
+    "arkts-compatibility",
+    "keyboard-geometry",
+    "companion-widget-plain",
+    "companion-widget-jitless",
+    "embedding-package",
+    "speech-channel-plain",
+    "speech-channel-jitless",
+    "call-capture-plain",
+    "system-tts-plain",
+    "call-capture-jitless",
+    "system-tts-jitless",
+    "secrets-picker-plain",
+    "secrets-picker-jitless",
+    "runtime-archive-audit.test",
+    "audit-dart-bridges.test",
+    "patch-framework.test",
+    "hap-distribution",
+    "native-contract",
+    "hap-native-assets",
+    "fork-installed-resolution",
+    "archive-manifest",
+    "scan-channel",
+    "hms-declarations",
+    "embedding-member-identity",
+    "clipboard-settlement",
+    "fork-contract",
+    "fork-prepare",
+    "dart-bridge-inventory",
+    "direct-inventory",
+    "node-build-contract",
+    "node-embedded-bundle",
+    "napi-rename-current",
+    "market-inputs",
+    "node-fetch-source",
+    "sdk-inputs",
+    "authorized-workspaces-channel",
+    "linux-runtime-dart",
+    "performance-dart",
+    "flutter-inputs",
+    "image-codec-bridge-plain",
+    "image-codec-bridge-jitless",
+    "native-publication-build",
+    "tinyemu-native",
+    "tinyemu-ram-retirement",
+    "native-zlib-build",
+    "native-opener-build",
+    "workspace-grants-addon",
+    "napi-isolation",
+    "host-embedded",
+    "publication-system-build",
+    "workspace-fid-identity-barrier",
+    "workspace-shell-host",
+    "workspace-shell-addon",
+    "host-adapter",
+    "round-native-libraries",
+    "tinyemu-console-ready",
+    "tinyemu-event-wake",
+    "tinyemu-clint-deadline",
+    "tinyemu-sleep-micros",
+    "slirp-udp-expiry",
+    "slirp-fasttimo",
+    "background-parking-plain",
+    "background-parking-jitless",
+    "plugin-graph-plain",
+    "plugin-graph-jitless",
+    "bash-producer-contract",
+    "licenses-registration",
+    "build-bash",
+    "build-regex",
+    "linux-proxy-policy-plain",
+    "linux-guest-environment-plain",
+    "linux-routed-budget-plain",
+    "linux-proxy-policy-strict",
+    "linux-guest-environment-strict",
+    "linux-routed-budget-strict",
+    "linux-runtime-backend",
+    "linux-job-diagnostics",
+    "plugin-archive-plain",
+    "plugin-archive-jitless",
+    "net-test",
+    "net-test-proxy-env",
+    "plugin-store-recovery-plain",
+    "plugin-store-recovery-jitless",
+    "ohos-test-helpers",
+    "host-startup",
+    "measurement-helpers",
+    "output-utf8",
+    "rg-inputs",
+    "mcp-start-close-plain",
+    "mcp-start-close-jitless",
+    "linux-routed-disposal-plain",
+    "linux-routed-disposal-strict",
+    "mcp-stdio-plugin-plain",
+    "mcp-stdio-plugin-jitless",
+    "jobs-active-plain",
+    "jobs-active-jitless",
+    "net-test-integration",
+    "net-test-dispatcher-errors",
+    "net-bootstrap",
+    "web-converter-lazy-plain",
+    "web-converter-lazy-jitless",
+    "provider-body-timeout",
+    "piai-text-preabort-plain",
+    "piai-text-preabort-jitless",
+    "piai-empty-models-plain",
+    "piai-empty-models-jitless",
+    "skill-root-events-plain",
+    "skill-root-events-jitless",
+    "client-hmr-idle-plain",
+    "api-gateway-idle-plain",
+    "client-hmr-idle-jitless",
+    "api-gateway-idle-jitless",
+    "cordis-catalog-lazy-plain",
+    "cordis-catalog-lazy-jitless",
+    "attachment-diagnostic-strict",
+    "attachment-diagnostic-plain",
+    "attachment-image-cache-strict",
+    "attachment-image-cache-sim",
+    "attachment-cache-proof-strict",
+    "attachment-cache-proof-sim",
+    "forge-github-unavailable",
+    "liveshare-owner-unavailable",
+    "market-git-unavailable",
+    "plugin-install-refusal-ohos",
+    "plugin-install-refusal-control",
+    "plugin-registry-refusal-ohos",
+    "plugin-registry-refusal-control",
+    "discovery-response-cleanup-plain",
+    "discovery-response-cleanup-jitless",
+    "net-body-types-marker",
+    "net-body-types-strict",
+    "hap-native-paths",
+    "native-loader",
+    "lifecycle-idle-plain",
+    "lifecycle-idle-jitless",
+    "lifecycle-platform",
+    "publication-platform",
+    "publication-capabilities-route",
+    "session-resource-cleanup",
+    "route-guard-android",
+    "route-guard-ohos",
+    "file-upload-resolver",
+    "schedule-contract",
+    "mcp-linux-r7-full",
+    "mcp-linux-r7-optional-profile",
+    "native-protocol-android",
+    "native-protocol-ohos",
+    "shared-suite-android",
+    "shared-suite-ohos",
+    "workspace-grants",
+    "file-access",
+    "linux-guest-jobs",
+    "launch-clip",
+    "webview-security",
+    "islands-channel",
+    "market-tests",
+    "market-check",
+    "node-fetch-build",
+    "node-fetch-prepare",
+    "arkts",
+    "flutter-pub",
+    "linux-wake-retirement-plain",
+    "linux-off-retirement-plain",
+    "linux-app-control-plain",
+    "linux-wake-retirement-strict",
+    "linux-off-retirement-strict",
+    "linux-app-control-strict",
+    "linux-instance-process",
+    "linux-private-proxy",
+    "linux-clean-resume",
+    "linux-installation-owner",
+    "linux-app-control-guest",
+    "owned-core-marker",
+    "owned-rpc-marker",
+    "owned-share-marker",
+    "owned-core-strict",
+    "owned-rpc-strict",
+    "owned-share-strict",
+    "publication-installed-marker",
+    "publication-installed-strict",
+    "publication-native-boundaries",
+    "publication-marker",
+    "publication-lock-marker",
+    "publication-xattr-marker",
+    "publication-strict",
+    "publication-lock-strict",
+    "publication-xattr-strict",
+    "background-native-contract-marker",
+    "background-admission-marker",
+    "background-agent-marker",
+    "background-owner-before-marker",
+    "background-protocol-marker",
+    "background-native-contract-strict",
+    "background-admission-strict",
+    "background-agent-strict",
+    "background-owner-before-strict",
+    "background-protocol-strict",
+    "phone-bridge-marker",
+    "phone-callback-marker",
+    "phone-effects-marker",
+    "phone-reminders-marker",
+    "phone-http-marker",
+    "phone-plugin-owner-marker",
+    "phone-bridge-strict",
+    "phone-callback-strict",
+    "phone-effects-strict",
+    "phone-reminders-strict",
+    "phone-http-strict",
+    "phone-plugin-owner-strict",
+    "phone-calendar-all-day-marker",
+    "phone-calendar-all-day-strict",
+    "lifecycle-host-http",
+    "publication-startup",
+    "publication-fuse-jit",
+    "publication-fuse-strict",
+    "publication-scanners",
+    "publication-kill",
+    "diagnostics-dart",
+    "diagnostic-evidence",
+    "ets-runtime-tooling",
+    "runtime-background-idle",
+    "runtime-archive-copy-plain",
+    "runtime-archive-copy-jitless",
+    "diagnostic-cancel-wire",
+    "ets-channels",
+    "authorized-workspaces",
+    "workspace-shell-publisher",
+    "lifecycle-independent-activity-plain",
+    "lifecycle-jobs-retirement-plain",
+    "linux-activity-plain",
+    "lifecycle-independent-activity-jitless",
+    "lifecycle-jobs-retirement-jitless",
+    "linux-activity-jitless",
+    "lifecycle-native-reader-plain",
+    "lifecycle-native-reader-jitless",
+    "linux-startup-close",
+    "linux-creation-retirement",
+    "git-client-marker",
+    "git-oracle-marker",
+    "git-semantics-marker",
+    "git-worker-marker",
+    "git-client-strict",
+    "git-oracle-strict",
+    "git-semantics-strict",
+    "git-worker-strict",
+    "compose",
+    "command-router-plain",
+    "command-router-strict",
+    "linux-command-routing-guest",
+    "process-test",
+    "process-test-roots",
+    "process-extra-marker",
+    "process-extra-strict",
+    "rg-oracle-marker",
+    "rg-oracle-strict",
+    "lifecycle-crash",
+    "lifecycle-freeze",
+    "plugin-package-lifecycle",
+    "plugin-registry-fallback",
+    "plugin-market-capabilities-native",
+    "plugin-profile-recovery",
+    "plugin-write-failure",
+    "plugin-generation-boundaries-strict",
+    "plugin-generation-boundaries-plain",
+    "grep-description-jit",
+    "grep-description-strict",
+    "grep-description-android-old-env",
+    "grep-description-linux-old-env",
+    "grep-description-openharmony-no-marker",
+    "rg-selection-jit",
+    "rg-selection-strict",
+    "rg-gitfile-record",
+    "rg-unicode-scalars",
+    "plugin-installer-sim",
+    "plugin-linkless-resolution-sim",
+    "plugin-installer-strict",
+    "plugin-linkless-resolution-strict",
+    "plugin-linkless-worker",
+    "plugin-internal-workers",
+    "plugin-effect-dispose",
+    "plugin-hmr-update",
+    "plugin-generation-reinstall",
+    "plugin-locale-bom",
+    "plugin-hmr-write-failure",
+    "plugin-hmr-remove-failure",
+    "plugin-hmr-restart",
+    "node-fetch-plain",
+    "node-fetch-jitless",
+    "flutter-vendor",
+    "dart-consumer-evidence",
+    "install-record-wire",
+    "authorized-workspaces-dart",
+    "workspace-native-snapshot",
+    "workspace-shell-plain",
+    "workspace-shell-jitless",
+    "workspace-cp-private-plain",
+    "workspace-cp-private-jitless",
+    "image-attachment-plain",
+    "image-attachment-jitless",
+    "composition-import-seams",
+    "composition-process-matrix",
+    "workspace-authority-entry",
+    "host-layout",
+    "host-safe-profile",
+    "mcp-loopback",
+    "mcp-owned-http",
+    "linux-assets-composition",
+    "lifecycle-journal-marker",
+    "lifecycle-budget-marker",
+    "lifecycle-tool-budgets-marker",
+    "lifecycle-transport-marker",
+    "lifecycle-engine-marker",
+    "lifecycle-explicit-resume-marker",
+    "runtime-capabilities-marker",
+    "lifecycle-journal-strict",
+    "lifecycle-budget-strict",
+    "lifecycle-tool-budgets-strict",
+    "lifecycle-transport-strict",
+    "lifecycle-engine-strict",
+    "lifecycle-explicit-resume-strict",
+    "runtime-capabilities-strict",
+    "deletion-core",
+    "deletion-publication",
+    "deletion-directory-sync",
+    "manifest-validate",
+    "rg-gitfile-jit",
+    "rg-gitfile-strict",
+    "flutter-pub-vendored",
+    "attachment-cache-proof-native-plain",
+    "image-file-storage-native-plain",
+    "image-cancel-cache-miss-native-plain",
+    "attachment-cache-proof-native-jitless",
+    "image-file-storage-native-jitless",
+    "image-cancel-cache-miss-native-jitless",
+    "phone-folders-plain",
+    "phone-folders-jitless",
+    "workspace-frontend-plain",
+    "workspace-frontend-jitless",
+    "workspace-read-plain",
+    "workspace-read-jitless",
+    "workspace-directory-plain",
+    "workspace-directory-jitless",
+    "workspace-bytes-plain",
+    "workspace-bytes-jitless",
+    "workspace-whole-bytes-plain",
+    "workspace-whole-bytes-jitless",
+    "workspace-write-existing-plain",
+    "workspace-write-existing-jitless",
+    "workspace-write-whole-plain",
+    "workspace-write-whole-jitless",
+    "workspace-write-cancel-plain",
+    "workspace-write-cancel-jitless",
+    "workspace-edit-plain",
+    "workspace-edit-jitless",
+    "workspace-patch-plain",
+    "workspace-patch-jitless",
+    "workspace-delete-plain",
+    "workspace-delete-jitless",
+    "workspace-move-plain",
+    "workspace-move-jitless",
+    "workspace-move-overwrite-plain",
+    "workspace-move-overwrite-jitless",
+    "workspace-move-parents-plain",
+    "workspace-move-parents-jitless",
+    "flutter-l10n",
+    "flutter-input-identity",
+    "flutter-phone-folders",
+    "flutter-phone-folders-analyze",
+    "speech-upper-host",
+    "companion-tts-preview-dart",
+    "companion-tts-preview-dart-analyze",
+    "call-route-dart",
+    "call-route-dart-analyze",
+    "system-asr-dart",
+    "system-asr-dart-analyze",
+    "flutter-media-video-poster-data",
+    "flutter-media-video-poster-analyze",
+    "flutter-keyboard-geometry",
+    "flutter-keyboard-geometry-analyze",
+    "flutter-consumers",
+    "flutter-diagnostic-cancel-state",
+    "flutter-diagnostic-cancel-state-analyze",
+    "flutter-diagnostic-evidence",
+    "flutter-diagnostic-evidence-analyze",
+    "flutter-picture-shortcut-data",
+    "flutter-companion-widget-data",
+    "flutter-clipboard-consumer",
+    "flutter-paste-consumers",
+    "flutter-consumer-analyze",
+    "flutter-plugin-install-recovery",
+    "flutter-resolver-record"
+  ]
+}

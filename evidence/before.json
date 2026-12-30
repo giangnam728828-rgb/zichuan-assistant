@@ -1,0 +1,12 @@
+{
+  "provenance": "Manual transcription of the successful pre-change GitHub connector query; HTTP 200. Git raw corroboration: raw/03-refs/stdout. Not an anonymous REST response.",
+  "query": "query {repository(owner:\"giangnam728828-rgb\", name:\"zichuan-assistant\"){nameWithOwner defaultBranchRef{name target{oid}} target:ref(qualifiedName:\"refs/heads/ai/phase0-pr5-complete-ci-gates\"){name target{oid ... on Commit{tree{oid} parents(first:2){nodes{oid}}}}} evidence:ref(qualifiedName:\"refs/heads/evidence/za-p0-pr5-stage2-recovery-004-20261230\"){name target{oid}} pr4:pullRequest(number:4){state isDraft merged baseRefName baseRefOid headRefName headRefOid changedFiles} pr5:pullRequest(number:5){state isDraft merged baseRefName baseRefOid baseRef{target{oid}} headRefName headRefOid headRepository{nameWithOwner} changedFiles files(first:20){nodes{path}}}}}",
+  "repository": {
+    "nameWithOwner":"giangnam728828-rgb/zichuan-assistant",
+    "defaultBranchRef":{"name":"main","target":{"oid":"18774439e3e7fb8132a4f7df41b5918fb47fb9fb"}},
+    "target":{"name":"ai/phase0-pr5-complete-ci-gates","target":{"oid":"5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22","tree":{"oid":"4eb8e88d7d0506f349211f6cd85cf21d2383322d"},"parents":{"nodes":[{"oid":"c07328807fd9217733b3e2975b607874b5db0c2d"}]}}},
+    "evidence":{"name":"evidence/za-p0-pr5-stage2-recovery-004-20261230","target":{"oid":"7a9030c7ab2f7c0f8a26a6898d97ab3d8d84e667"}},
+    "pr4":{"state":"OPEN","isDraft":true,"merged":false,"baseRefName":"feat/pet-integration-prep","baseRefOid":"cc8ffdb4590871360a15ef2fcd072ff8103840cc","headRefName":"ai/phase0-pr4a-dsh-suite-security","headRefOid":"2e7f4fe807c172395c43503135e7789500e84e48","changedFiles":15},
+    "pr5":{"state":"OPEN","isDraft":true,"merged":false,"baseRefName":"ai/phase0-pr4a-dsh-suite-security","baseRefOid":"f567728ac489115953ed7f110d2c3c39caaea68f","baseRef":{"target":{"oid":"2e7f4fe807c172395c43503135e7789500e84e48"}},"headRefName":"ai/phase0-pr5-complete-ci-gates","headRefOid":"5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22","headRepository":{"nameWithOwner":"giangnam728828-rgb/zichuan-assistant"},"changedFiles":5,"files":{"nodes":[{"path":".github/workflows/phase0-pr1-ci-observability.yml"},{"path":".github/workflows/phase0-pr2-test-baseline.yml"},{"path":".github/workflows/phase0-pr5-complete-ci-gates.yml"},{"path":"tooling/ohos/run-gates.py"},{"path":"tooling/ohos/tests/run-gates.test.py"}]}}
+  }
+}

@@ -1,0 +1,4 @@
+8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8  out/raw/06-patch/stdout
+8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8  /root/za004.UMR5p3Vm/review/reference/fix001.full-index.diff
+dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320  /root/za-fix001.UaqkS3J3/fixed/tooling/ohos/run-gates.py
+5ae5a96d165f526ac99c590bfcd97efa439c0b42a6b5757d07662bd7555a27fd  /root/za-fix001.UaqkS3J3/fixed/tooling/ohos/tests/run-gates.test.py
