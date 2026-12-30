@@ -524,6 +524,14 @@
         }
       }
     },
+    "profile-lifetime.diff": {
+      "0.2.2-rc.1": {
+        "node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js": {
+          "after": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a",
+          "before": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c"
+        }
+      }
+    },
     "profile-root-installation-precedence.diff": {
       "0.2.2-rc.1": {
         "node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
@@ -691,6 +699,14 @@
         "node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js": {
           "after": "ad2ebafd722a97b7d641b59e03f5c969c0958aa989ea7361fcd7e78ff2c7e92d",
           "before": "14a7380c94b53150ec5545dfb8fcf28bb26c99b6deef9b27bb9cf4ff6fabb616"
+        }
+      }
+    },
+    "suite-identity.diff": {
+      "0.2.2-rc.1": {
+        "node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+          "after": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2",
+          "before": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d"
         }
       }
     },
@@ -1921,8 +1937,8 @@
           "before": "05d053691fec7658d22e2f59a1cc6ccc0cb71b9c4803e48f523e10cd119a5fcb"
         },
         "node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js": {
-          "after": "5554f9d72f9095c627980344cdaddd064a0db9a429483110b1985043bffdf3f3",
-          "before": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c"
+          "after": "1815007448f6207ba03e4e1592a9ea71bbd62c6bb66ef53badfba6c2d94379e9",
+          "before": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a"
         }
       }
     },
@@ -2359,6 +2375,17 @@
       }
     }
   },
+  "profileBuild": {
+    "patches": {
+      "profile-lifetime.diff": "31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1",
+      "suite-identity.diff": "7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e"
+    },
+    "suite": {
+      "name": "zichuan-suite",
+      "root": "/opt/dsh/node_modules/zichuan-suite",
+      "version": "1.0.0"
+    }
+  },
   "schema": 2,
   "targetSets": {
     "android": [
@@ -2515,7 +2542,9 @@
       "deepseek-refusal.diff",
       "deepseek-unnamed-stream-error.diff",
       "web-empty-reply-notice.diff",
-      "profile-root-installation-precedence.diff"
+      "profile-root-installation-precedence.diff",
+      "suite-identity.diff",
+      "profile-lifetime.diff"
     ],
     "ohos": [
       "cordis-effect-dispose-completion.diff",
@@ -2672,6 +2701,8 @@
       "deepseek-unnamed-stream-error.diff",
       "web-empty-reply-notice.diff",
       "profile-root-installation-precedence.diff",
+      "suite-identity.diff",
+      "profile-lifetime.diff",
       "ohos-attachment-publication.diff",
       "ohos-attachment-diagnostic.diff",
       "ohos-hap-native-libraries.diff",

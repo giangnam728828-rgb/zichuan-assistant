@@ -1,5 +1,6 @@
 // Run only in the fresh archive root prepared by run-suite-profile.py.
 // V8 logpoints observe the production code; no resolution or registration hooks.
+import { observe } from './profile-disposals.mjs';
 import assert from 'node:assert/strict';
 import { Session } from 'node:inspector/promises';
 import { writeSync, readFileSync, realpathSync, existsSync } from 'node:fs';
@@ -23,7 +24,8 @@ assert.equal(profile, 'web');
 assert.equal(process.env.HOME, process.cwd());
 assert.equal(process.env.DSH_HOME, process.cwd() + '/home');
 assert.ok(!process.env.NODE_OPTIONS && !process.env.NODE_PATH && !existsSync('node_modules'));
-const manifest = json(pkg + '/package.json');
+// Never parse a negative fixture in the observer before the real Loader runs.
+const manifest = () => json(pkg + '/package.json');
 const versions = Object.fromEntries(['dsh', 'dsh-app-boot', 'cordis', 'cordis-plugin-loader', 'dsh-plugin-manager'].map(name =>
   [name, json(`${modules}@deepseek-ai/${name}/package.json`).version]));
 assert.equal(versions.dsh, '0.2.2-rc.1');
@@ -37,6 +39,7 @@ function emit(type, data = {}) {
 }
 function resources() {
   return {
+    ...globalThis.__life.listeners(),
     listeners: Object.fromEntries(process.eventNames().map(k => [String(k), process.listenerCount(k)])),
     handles: process._getActiveHandles().map(h => ({ kind: h.constructor.name, fd: h.fd, pid: h.pid, listening: h.listening })),
     requests: process._getActiveRequests().map(r => r.constructor.name),
@@ -45,8 +48,25 @@ function resources() {
 }
 const session = new Session();
 session.connect();
-globalThis.__profileTrace = { emit, error };
+let inspectFailure;
+function probe(ctx) {
+  const tree = ctx.get('loader');
+  const row = [...tree.entries()].find(e => e.options.id === id);
+  const tools = ctx.get('tools'), web = ctx.get('webServer'), prompt = ctx.get('systemPrompt');
+  const server = web?.server;
+  inspectFailure = () => ({
+    tools: [...(tools?.view().visible.keys() ?? [])].filter(k => k.startsWith('zichuan_')),
+    routes: [...(web?.exact.keys() ?? []), ...(web?.prefixes.keys() ?? [])].filter(k => k.startsWith('/zichuan/')),
+    sections: [...(prompt?.layers.global.sections.entries() ?? [])].map(([k]) => k).filter(k => k === 'zichuan-workflow'),
+    probe: process.listenerCount('za:partial'), listening: !!server?.listening,
+    hasFiber: !!row?.fiber, hasNamespace: !!row?.moduleNamespace, found: !!row,
+    services: { tools: !!tools, web: !!web, prompt: !!prompt },
+  });
+  return inspectFailure();
+}
+globalThis.__profileTrace = { emit, error, probe };
 await session.post('Debugger.enable');
+await observe(session, lib, source, url);
 async function watch(path, statement, action, when = 'true') {
   const lines = source(path).split('\n');
   const hits = lines.flatMap((line, i) => line.trim().startsWith(statement) &&
@@ -63,7 +83,10 @@ await watch(boot, 'const interception = installRuntimeInterception(config.resolu
 await watch(boot, 'await ctx.plugin(Loader);', `'boot.Loader', {absoluteConfigPath,base:ctx.baseUrl}`);
 await watch(boot, 'return result instanceof Promise ? result.then((resolved) => relocate(',
   `'resolver', {request,parent,url:result.url}`, `request.includes('zichuan-suite') || parent === '${url(entry)}'`);
-await watch(boot, 'const required = new Set(failures.filter(', `'audit', {inactive:failures.map(x=>x.entry.options.id)}`);
+await watch(boot, 'const required = new Set(failures.filter(', `'audit', {inactive:failures.map(x=>x.entry.options.id), ...globalThis.__profileTrace.probe(ctx)}`);
+await watch(loader, 'if (actual.version !== suitePolicy.version)',
+  `'identity',{name:actual.name,version:actual.version,metadata,file}`);
+await watch(loader, 'const internal = tree.ctx.loader.internal;', `'identity.start',{requested,id}`);
 await watch(loader, 'moduleNamespace = await this.parent.tree.import(', `'Entry._init', {name:this.options.name}`, own);
 await watch(loader, 'if (this.ctx.loader.internal) return await this.ctx.loader.internal.import(',
   `'EntryTree.import', {name,base:this.ctx.baseUrl,internal:this.ctx.loader.internal?.version}`, `name.includes('${id}')`);
@@ -78,7 +101,7 @@ if (mode !== 'tools-missing') {
 await watch(lib('dsh-host-webserver'), 'table.set(route.path, route);', `'route',{name:route.path}`, `route.path.startsWith('/zichuan/')`);
 await watch(lib('dsh-system-prompt'), 'return this.layers.effect(this.ctx, (layer) => layer.sections.insert(',
   `'section',{name:section.name}`, `section.name==='zichuan-workflow'`);
-if (!['missing', 'permission', 'dir-permission'].includes(mode)) {
+if (!['missing', 'dir-permission', 'permission'].includes(mode)) {
   await watch(entry, 'const settings = {', `'apply',{id:ctx.fiber.entry.options.id, uid:ctx.fiber.uid, context:ctx.constructor.name, inject:Object.keys(ctx.fiber.inject), tools:!!ctx.tools}`);
 }
 function resolution() {
@@ -86,7 +109,7 @@ function resolution() {
   return seen.map(({ request, url }) => {
     if (!url?.startsWith('file:')) return { request, url, version: process.versions.node };
     const path = realpathSync(fileURLToPath(url));
-    const meta = request.startsWith('.') ? manifest : json(modules + request + '/package.json');
+    const meta = request.startsWith('.') ? manifest() : json(modules + request + '/package.json');
     return { request, url, path, name: meta.name, version: meta.version, sha256: hash(path) };
   });
 }
@@ -97,12 +120,12 @@ process.once('exit', code => {
   try { inventory = pending(); } catch (e) { inventory = { observationError: error(e) }; }
   writeSync(1, 'TRACE ' + JSON.stringify({type:'earlyExit', cycle, code, ...inventory, ...resources()}) + '\n');
 });
-async function round() {
+async function round(sibling = false) {
   emit('start', { mode, dir, patch, patchSha: hash(patch), versions, pid: process.pid,
-    name: manifest.name, version: manifest.version, cwd: process.cwd(), ...resources() });
+    cwd: process.cwd(), ...resources() });
   const app = await runProfile({ profile, environment: loadLayeredEnv('dsh'), patchFiles: [patch],
     args: ['--host', '127.0.0.1', '--port', '0', '--no-open'] }).catch(e => {
-    emit('boot.rejected', error(e));
+    emit('boot.rejected', { ...error(e), ...inspectFailure?.(), ...resources() });
     throw e;
   });
   let inventory, fiber;
@@ -124,8 +147,16 @@ async function round() {
       try { await fiber.await(); emit('fiber.ready'); }
       catch (e) { emit('fiber.rejected', error(e)); }
     }
-    emit('live', { ...inventory(), plugins, allTools:[...tools.view().visible.keys()], allRoutes:[...web.exact.keys(), ...web.prefixes.keys()],
+    emit('live', { ...inventory(), identity:fiber?.state === 2 ? manifest() : undefined, plugins, allTools:[...tools.view().visible.keys()], allRoutes:[...web.exact.keys(), ...web.prefixes.keys()],
       root:ctx.constructor.name, targetCount:rows.length, dependencies:resolution(), ...resources() });
+    if (mode === 'overlap' && !sibling) {
+      const saved = process.env.DSH_HOME;
+      const before = resources().handlers;
+      process.env.DSH_HOME += '-second';
+      try { await round(true); } finally { process.env.DSH_HOME = saved; }
+      assert.deepEqual(resources().handlers, before);
+      emit('survivor', { ...inventory(), ...resources() });
+    }
     if (['positive', 'restart'].includes(mode) && fiber?.state === 2) {
       await Promise.all([target.refresh(), target.refresh()]);
       await target.update({ name:target.options.name });
@@ -142,9 +173,13 @@ async function round() {
     emit('closing');
     const first = app.shutdown.shutdown(0), concurrent = app.shutdown.shutdown(0);
     emit('shutdown.concurrent', { same: first === concurrent });
-    await first;
+    const failure = await first.then(() => undefined, e => e);
     const again = app.shutdown.shutdown(0);
-    await again;
+    if (failure) {
+      await assert.rejects(again, e => e === failure);
+      emit('shutdown.rejected', error(failure));
+      if (mode !== 'dispose-error') throw failure;
+    } else await again;
     await turn(); await turn();
     pending = undefined;
     emit('closed', { same: first === concurrent && first === again, ...inventory?.(), ...resources() });
@@ -156,6 +191,9 @@ try {
     cycle = i;
     await round();
   }
+} catch (e) {
+  emit('driver.error', error(e));
+  process.exitCode = 1;
 } finally {
   session.disconnect();
   delete globalThis.__profileTrace;

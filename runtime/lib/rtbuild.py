@@ -493,6 +493,19 @@ def cmd_patch_dsh(args):
     pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
     names, all_names = select_dsh_patches(pins, args.patches, args.target)
     print("DSH patch target: %s; selected %d of %d declared patches" % (args.target, len(names), len(all_names)))
+    policy = pins.get("profileBuild")
+    if {"suite-identity.diff", "profile-lifetime.diff"}.intersection(names):
+        required = {"suite-identity.diff", "profile-lifetime.diff"}
+        if not policy or set(policy.get("patches", {})) != required or not required.issubset(names):
+            sys.exit("incomplete pinned profile patch set")
+        for name, expected in policy["patches"].items():
+            with open(os.path.join(args.patches, name), "rb") as stream:
+                if hashlib.sha256(stream.read()).hexdigest() != expected:
+                    sys.exit("profile patch sha256 mismatch: " + name)
+        literal = json.dumps(policy["suite"], separators=(",", ":"))
+        with open(os.path.join(args.patches, "suite-identity.diff"), encoding="utf-8") as stream:
+            if stream.read().splitlines().count("+const suitePolicy = Object.freeze(" + literal + ");") != 1:
+                sys.exit("pinned suite policy mismatch")
     parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
     # Several independently reviewed patches may touch the same file. Their
     # pins must form one ordered chain, and a fully patched tree is a valid
