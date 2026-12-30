@@ -1,0 +1,10 @@
+{
+  "side": "fixed_candidate_head_plus_local_fix",
+  "sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "local_working_changes": ["tooling/ohos/run-gates.py", "tooling/ohos/tests/run-gates.test.py"],
+  "shards_required": 4,
+  "shards_run": 0,
+  "status": "NOT_RUN",
+  "reason": "Flutter 3.50.1/Dart SDK absent and original shard ZIP bytes not local; no same-environment Head test execution.",
+  "app_source_compare_note": "No app product/golden/assertion changes in fixed candidate; this is not a test result and does not excuse missing paired verification."
+}

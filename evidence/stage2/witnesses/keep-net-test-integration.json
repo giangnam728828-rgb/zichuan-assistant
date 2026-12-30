@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "label": "net-test-integration",
+  "declarationScope": "declared-133",
+  "mode": "",
+  "kind": "run",
+  "site": 1204,
+  "entries": [
+    "runtime/ohos/net/test-integration.sh"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/ohos/net/test-integration.sh",
+      "line": 4,
+      "text": ": \"${OHOS_TEST_DSH_PREFIX:?point to an npm-ci verification tree with the OHOS patches applied}\"",
+      "via": "OHOS_TEST_DSH_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "脚本读取 OHOS_TEST_DSH_PREFIX 并运行子测试；子测试分别 resolve 目标前缀并作为 patched 前缀使用。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/ohos/net/test-integration.sh:4",
+    "runtime/tests/ohos/net-integration.test.mjs:15",
+    "runtime/tests/ohos/net-android-path.test.mjs:26"
+  ],
+  "consumptionPoints": "runtime/ohos/net/test-integration.sh:4 ; runtime/tests/ohos/net-integration.test.mjs:15 ; runtime/tests/ohos/net-android-path.test.mjs:26 || symbol=OHOS_TEST_DSH_PREFIX shell env -> net-integration/net-android-path read",
+  "closureCount": 1,
+  "closure": [
+    "runtime/ohos/net/test-integration.sh"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/ohos/net/test-integration.sh": "a8836af48a83eb283dad337a7e08da63161563696d9431170dd44986e043b882",
+    "runtime/tests/ohos/net-integration.test.mjs": "cf1c1cc43292703a22181d4bf6c1930ef55a86050ee18102c5e9b9961b766e7d",
+    "runtime/tests/ohos/net-android-path.test.mjs": "c9ab01921f45dc10c0e3d0ff243c0930fe72127c1f7961f754e74ed2f72d1fa3"
+  }
+}

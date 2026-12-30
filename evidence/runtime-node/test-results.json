@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "status": "NOT_COMPLETED_434_RUN",
+  "command": "node --test --test-concurrency=2 <434 discovered runtime/tests/**/*.test.mjs>",
+  "discovered": 434,
+  "raw_node_exit_code": 1,
+  "start_utc": "2026-12-30T09:26:37+0000",
+  "end_utc": "2026-12-30T09:40:04+0000",
+  "operator_cancelled": true,
+  "cancellation_reason": "Two child test processes (lifecycle-independent-activity.test.mjs and linux-activity.test.mjs) were quiescent with 0 CPU for ~13 minutes at concurrency=2; SIGTERM sent to verified test PIDs; local run stopped after ~13m27s, before Workflow 90-minute timeout.",
+  "counts": {
+    "COMPLETED_FAIL": 85,
+    "NOT_STARTED_NO_REPORTED": 80,
+    "CANCELLED_OR_INTERUPTED_WHILE_RUNNING": 8,
+    "NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL": 261
+  },
+  "total_classified": 434,
+  "note": "Unique file-level timed summaries total 92: 85 normal completed failure and 7 interrupted-with-timing; Node also flagged 1 further interrupted file without file-level timing. 261 files got a no-ms pending flush line after termination and are NOT_EXECUTED; 80 files have no file-level line and are NOT_STARTED_NO_REPORTED. No success file. Do not count pending flush failures as executed tests.",
+  "error_code_counts": {
+    "ERR_INVALID_ARG_TYPE": 43,
+    "(none)": 17,
+    "ERR_MODULE_NOT_FOUND": 8,
+    "ERR_ASSERTION": 23,
+    "ERR_INVALID_MODULE": 1,
+    "ERR_OHOS_LIFECYCLE_PROTOCOL": 1
+  },
+  "triage_counts": {
+    "ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W": 83,
+    "KNOWN_ENVIRONMENT_PRECONDITION_DIRECT_TESTS": 2,
+    "CANCELLED_DURING_RUNNING_OPERATOR_STOP": 8
+  },
+  "interrupted_without_file_level_timing": [
+    "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs"
+  ],
+  "interrupted_files": [
+    "runtime/tests/ohos/lifecycle-independent-activity.test.mjs",
+    "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs",
+    "runtime/tests/ohos/lifecycle-journal.test.mjs",
+    "runtime/tests/ohos/lifecycle-native-reader.test.mjs",
+    "runtime/tests/ohos/lifecycle-platform.test.mjs",
+    "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs",
+    "runtime/tests/ohos/lifecycle-transport.test.mjs",
+    "runtime/tests/ohos/linux-activity.test.mjs"
+  ],
+  "failure_rows": 93
+}

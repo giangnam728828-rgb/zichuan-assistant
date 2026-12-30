@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "label": "lifecycle-engine-marker",
+  "declarationScope": "declared-133",
+  "mode": "marker",
+  "kind": "node_tests",
+  "site": 1400,
+  "entries": [
+    "runtime/tests/ohos/lifecycle-engine.test.mjs",
+    "runtime/ohos/sim/marker.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+      "line": 11,
+      "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);",
+      "via": "DSH_LIFECYCLE_TEST_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "marker 模式目标 env 被 fixture 读取；从目标前缀解析多个 @deepseek-ai 包并加载真实执行器。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs:11",
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs:12",
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs:14"
+  ],
+  "consumptionPoints": "runtime/tests/ohos/lifecycle-engine-fixture.mjs:11 ; runtime/tests/ohos/lifecycle-engine-fixture.mjs:12 ; runtime/tests/ohos/lifecycle-engine-fixture.mjs:14 || symbol=process.env.DSH_LIFECYCLE_TEST_PREFIX -> createRequire",
+  "closureCount": 11,
+  "closure": [
+    "runtime/ohos/lifecycle/budget.mjs",
+    "runtime/ohos/lifecycle/coordinator.mjs",
+    "runtime/ohos/lifecycle/journal.mjs",
+    "runtime/ohos/lifecycle/native-host.mjs",
+    "runtime/ohos/publication/atomic-fuse.mjs",
+    "runtime/ohos/publication/atomic.mjs",
+    "runtime/ohos/publication/index.mjs",
+    "runtime/ohos/publication/ledger.mjs",
+    "runtime/ohos/sim/marker.mjs",
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+    "runtime/tests/ohos/lifecycle-engine.test.mjs"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs": "be2b5d3fc0a6d3d28862efa4d06253c39fc5365e5b5acc8a8a82c6066dde3a98"
+  }
+}

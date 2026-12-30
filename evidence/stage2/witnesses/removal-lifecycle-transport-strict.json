@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "label": "lifecycle-transport-strict",
+  "declarationScope": "declared-133",
+  "mode": "strict",
+  "kind": "node_tests",
+  "site": 1400,
+  "entries": [
+    "runtime/tests/ohos/lifecycle-transport.test.mjs",
+    "runtime/ohos/sim/preload.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX"
+  ],
+  "targetReads": [],
+  "VERDICT": "REMOVE",
+  "reason": "injection only: common() provides target env but static closure (entry tests/imports/referenced scripts) has zero reads of effective target env keys and zero literal targets/ohos-prefix; no argv target",
+  "prefixConsumerList": false,
+  "nonConsumerList": true,
+  "curatedChain": [],
+  "consumptionPoints": "NONE (0 target reads in closure of 8 files)",
+  "closureCount": 8,
+  "closure": [
+    "runtime/ohos/lifecycle/budget.mjs",
+    "runtime/ohos/lifecycle/transport.mjs",
+    "runtime/ohos/net/bootstrap.mjs",
+    "runtime/ohos/net/dispatcher.mjs",
+    "runtime/ohos/net/fetch.mjs",
+    "runtime/ohos/sim/marker.mjs",
+    "runtime/ohos/sim/preload.mjs",
+    "runtime/tests/ohos/lifecycle-transport.test.mjs"
+  ],
+  "sourceWitnessSha256": {}
+}

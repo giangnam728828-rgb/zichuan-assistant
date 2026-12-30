@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "label": "process-test",
+  "declarationScope": "declared-133",
+  "mode": "",
+  "kind": "run",
+  "site": 1320,
+  "entries": [
+    "runtime/ohos/process/test.sh"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/ohos/process/test.sh",
+      "line": 4,
+      "text": ": \"${OHOS_TEST_PROCESS_PREFIX:?指定仅应用 OHOS 进程补丁的独立 DSH 前缀}\"",
+      "via": "OHOS_TEST_PROCESS_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "脚本读取 OHOS_TEST_PROCESS_PREFIX 并运行 process 子测试；子测试从该目标前缀创建 require 并加载 dsh 包。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/ohos/process/test.sh:4",
+    "runtime/ohos/process/test.sh:14",
+    "runtime/tests/ohos/process-integration.test.mjs:11",
+    "runtime/tests/ohos/process-policy.test.mjs:12"
+  ],
+  "consumptionPoints": "runtime/ohos/process/test.sh:4 ; runtime/ohos/process/test.sh:14 ; runtime/tests/ohos/process-integration.test.mjs:11 ; runtime/tests/ohos/process-policy.test.mjs:12 || symbol=OHOS_TEST_PROCESS_PREFIX shell env -> process tests createRequire",
+  "closureCount": 1,
+  "closure": [
+    "runtime/ohos/process/test.sh"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/ohos/process/test.sh": "eaa71ba8a4ab8bfade518b30130c446a4182d3eec099a9ce5775272d852c35f9",
+    "runtime/tests/ohos/process-integration.test.mjs": "8f2b3ce1b471ce5c2777076a65a472597d339e170cfa26409eb0cda33dc959b1",
+    "runtime/tests/ohos/process-policy.test.mjs": "2a3ac8ce0ba65f08cdc5d4f2c5cd0486eb985b96dbcb7b1b37f6c4c7c29500e6"
+  }
+}

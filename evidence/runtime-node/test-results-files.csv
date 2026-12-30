@@ -1,0 +1,435 @@
+path,outcome,interrupted,duration_ms,first_error,error_code,log_line,has_ms,has_no_ms,triage_hint
+runtime/tests/atomic-claim-write-failure.test.mjs,COMPLETED_FAIL,false,187.161856,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,15,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/atomic-lock-write-failure.test.mjs,COMPLETED_FAIL,false,133.31456,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,30,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/attachment-direct-boundary.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/attachment-link-fallback.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/attachment-staging-error.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/boot-cache.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-client-seams.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-http-errors.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-occupancy-reconnect.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-package.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-speech.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-turn-control.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-web-any.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-web-promise.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/bridge-web-url.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/client-hmr-closed-response.test.mjs,COMPLETED_FAIL,false,65.145728,Error: Set DSH_TEST_PREFIX or DSH_PREFIX to a patched runtime,,176,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/companion-context-integration.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-prompt-context.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-prompt-route.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-recall-boundary.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-recall-context.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-recall-engine.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-recall-host.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-recall.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-route.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-signals-engine.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-signals-host.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-signals-schema.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-store.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/companion-tool-boundary.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/config-editor-writable.test.mjs,COMPLETED_FAIL,false,58.993792,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,345,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/context-summary-unicode.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/credential-login-queue.test.mjs,COMPLETED_FAIL,false,52.54336,Error: Set DSH_PREFIX to an isolated actual prefix,,363,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/credentials-disposal.test.mjs,COMPLETED_FAIL,false,72.948864,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/undefined/node_modules/@deepseek-ai/cordis/lib/index.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/tests/credentials-disposal.test.mjs,ERR_MODULE_NOT_FOUND,384,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/credentials-numeric-refs.test.mjs,COMPLETED_FAIL,false,63.452544,AssertionError [ERR_ASSERTION]: set DSH_TEST_PREFIX to the locked rc4 npm prefix,ERR_ASSERTION,403,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/credentials-record-own-key.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/deepseek-attachment-error.test.mjs,COMPLETED_FAIL,false,59.663616,Error: Set DSH_TEST_PREFIX or DSH_PREFIX to a patched runtime,,418,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/deepseek-refusal.test.mjs,COMPLETED_FAIL,false,70.079488,Error: Set DSH_PREFIX to the verified patched test prefix,,430,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/deepseek-unnamed-error.test.mjs,COMPLETED_FAIL,false,85.238784,Error: Set DSH_TEST_PREFIX or DSH_PREFIX to the prepared runtime,,442,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/deletion-durability.test.mjs,COMPLETED_FAIL,false,73.789184,Error: Set DSH_PREFIX to locked patched rc4 with its native system package,,454,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/developer-header-cost.test.mjs,COMPLETED_FAIL,false,74.213504,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,469,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/diagnostics-tool-isolation.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/direct-dns-addrconfig.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/direct/dns.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/direct/modules.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/direct/paths.test.mjs,COMPLETED_FAIL,false,101.745152,AssertionError [ERR_ASSERTION]: use the production-generated direct node wrapper,ERR_ASSERTION,523,true,false,KNOWN_ENVIRONMENT_PRECONDITION_DIRECT_TESTS
+runtime/tests/direct/process-environment.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/direct/processes.test.mjs,COMPLETED_FAIL,false,66.770432,AssertionError [ERR_ASSERTION]: use the generated node wrapper,ERR_ASSERTION,546,true,false,KNOWN_ENVIRONMENT_PRECONDITION_DIRECT_TESTS
+runtime/tests/edit-replace-all.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/editor-view-format.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/effect-dispose-completion.test.mjs,COMPLETED_FAIL,false,81.571072,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,573,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/export-descendant-read.test.mjs,COMPLETED_FAIL,false,65.002112,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,588,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/file-reference-owner-dispose.test.mjs,COMPLETED_FAIL,false,67.29216,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,603,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/file-reference-query-cost.test.mjs,COMPLETED_FAIL,false,58.069888,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,618,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/file-upload-resolver.test.mjs,COMPLETED_FAIL,false,78.162176,"AssertionError [ERR_ASSERTION]: set DSH_TEST_PREFIX to the locked, patched DSH npm prefix",ERR_ASSERTION,637,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/fs-create-exclusive.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/fs-line-style.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/fs-parent-kind.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/fs-patch-equal-width.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/fs-publication-long-name.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/fs-text-bom.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/grep-retention-cost.test.mjs,COMPLETED_FAIL,false,69.284864,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,742,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/image-display-name.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/input-recovery-lifecycle.test.mjs,COMPLETED_FAIL,false,53.01696,Error: Set DSH_PREFIX to an isolated patched runtime,,761,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/input-recovery.test.mjs,COMPLETED_FAIL,false,56.48576,Error: Set INPUT_RECOVERY_MODULE or DSH_PREFIX to the patched candidate,,773,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/input-trigger-source-recovery.test.mjs,COMPLETED_FAIL,false,56.10432,Error: Set DSH_PREFIX to the pinned test prefix,,785,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/install-log-redaction.test.mjs,COMPLETED_FAIL,false,51.407616,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,800,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/install-log-utf8.test.mjs,COMPLETED_FAIL,false,67.959424,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,815,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/instruction-encoding-reuse.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ios-guest-policy.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ios-phone-descriptions.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/job-follow-removal.test.mjs,COMPLETED_FAIL,false,57.138816,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,855,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/job-result-byte-cost.test.mjs,COMPLETED_FAIL,false,66.912896,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,871,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/job-ring-trim.test.mjs,COMPLETED_FAIL,false,67.181696,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,886,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/json-equality-own-keys.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/jsonl-root-check-retry.test.mjs,COMPLETED_FAIL,false,53.150208,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,909,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/loader-entry-lifecycle.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/loader-group-own-key.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/loader-remove-nested.test.mjs,COMPLETED_FAIL,false,62.489728,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,933,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/materialize-temp.test.mjs,COMPLETED_FAIL,false,75.906816,"Error: Set DSH_PREFIX to the locked, patched JSONL candidate",,945,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/mcp-resource-lookup.test.mjs,COMPLETED_FAIL,false,63.793152,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,960,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/model-defaults.test.mjs,COMPLETED_FAIL,false,53.767296,Error: Set DSH_PREFIX to a private patched candidate,,972,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/native-asset-read-budget.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-cancel-rejection.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-capabilities.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-capability-clock.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-caps-absence.test.mjs,COMPLETED_FAIL,false,83.841792,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/sdk/plugin-kit/lib/caps.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/tests/native-caps-absence.test.mjs,ERR_MODULE_NOT_FOUND,1063,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/native-deferred-error-owner.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-feed-clock.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-feed-idle-cost.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-feed-scope.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-file-result-owner.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-files.test.mjs,COMPLETED_FAIL,false,104.897408,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/examples/plugins/dsh-go-example-files/lib/index.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/tests/native-files.test.mjs,ERR_MODULE_NOT_FOUND,1137,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/native-invoke-clock.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-invoke-generation.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-locale-separators.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-micro-generation.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-micro-manifest-owner.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-note-dispose.test.mjs,COMPLETED_FAIL,false,61.00672,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1203,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/native-permission-effects.test.mjs,COMPLETED_FAIL,false,58.842496,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/sdk/plugin-kit/lib/bridge/effects.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/tests/native-permission-effects.test.mjs,ERR_MODULE_NOT_FOUND,1224,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/native-seams.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-static-view-cache.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-stream-clock.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-unit.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-ws-buffer.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-ws-close-timer.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/native-ws-fragments.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/api-gateway-idle.test.mjs,COMPLETED_FAIL,false,47.13152,Error: Set DSH_TEST_PREFIX or DSH_PREFIX to the pinned patched runtime,,1335,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/app-links-channel.test.mjs,COMPLETED_FAIL,false,57.974912,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX to the locked process npm-ci directory,ERR_ASSERTION,1354,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/arkts-compatibility.test.mjs,COMPLETED_FAIL,false,48.039552,AssertionError [ERR_ASSERTION]: OHOS_TYPESCRIPT_PREFIX is required,ERR_ASSERTION,1373,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/attachment-cache-proof.test.mjs,COMPLETED_FAIL,false,62.420608,AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:,ERR_ASSERTION,1397,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/attachment-error-recovery.test.mjs,COMPLETED_FAIL,false,77.86752,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1412,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/attachment-image-cache.test.mjs,COMPLETED_FAIL,false,72.240256,AssertionError [ERR_ASSERTION]: Run with the explicit OH simulation carrier,ERR_ASSERTION,1436,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/authorized-workspaces.test.mjs,COMPLETED_FAIL,false,63.394176,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1451,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-admission.test.mjs,COMPLETED_FAIL,false,75.915904,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1463,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-agent.test.mjs,COMPLETED_FAIL,false,79.209344,Error: Set INPUT_RECOVERY_MODULE or DSH_PREFIX to the patched candidate,,1475,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-foreground.test.mjs,COMPLETED_FAIL,false,67.543936,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1490,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-idle.test.mjs,COMPLETED_FAIL,false,65.080448,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1505,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-native-contract.test.mjs,COMPLETED_FAIL,false,91.8752,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1520,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-owner-before.test.mjs,COMPLETED_FAIL,false,85.373312,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1535,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-parking-boundaries.test.mjs,COMPLETED_FAIL,false,73.63328,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1550,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/background-protocol.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/call-capture.test.mjs,COMPLETED_FAIL,false,58.95808,AssertionError [ERR_ASSERTION]: set OHOS_TYPESCRIPT_PREFIX,ERR_ASSERTION,1570,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/call-control.test.mjs,COMPLETED_FAIL,false,61.215872,AssertionError [ERR_ASSERTION]: set OHOS_TYPESCRIPT_PREFIX,ERR_ASSERTION,1589,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/call-route.test.mjs,COMPLETED_FAIL,false,74.5376,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1604,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/call-start-mute.test.mjs,COMPLETED_FAIL,false,55.131776,AssertionError [ERR_ASSERTION]: set OHOS_TYPESCRIPT_PREFIX,ERR_ASSERTION,1623,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/call-start-pause.test.mjs,COMPLETED_FAIL,false,53.391616,AssertionError [ERR_ASSERTION]: set OHOS_TYPESCRIPT_PREFIX,ERR_ASSERTION,1642,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/child-process-boundary.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/client-hmr-disposal.test.mjs,COMPLETED_FAIL,false,57.29856,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1663,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/client-hmr-idle.test.mjs,COMPLETED_FAIL,false,60.64704,Error: Set DSH_TEST_PREFIX or DSH_PREFIX to the pinned patched runtime,,1675,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/command-router-ownership.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/companion-widget.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/composition-import-audit.test.mjs,COMPLETED_FAIL,false,46.787712,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1714,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/composition-import-seams.test.mjs,COMPLETED_FAIL,false,50.677632,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1729,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/composition-required.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/connectivity-channel.test.mjs,COMPLETED_FAIL,false,48.20352,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX to the fixed runtime/ohos/process npm-ci directory,ERR_ASSERTION,1760,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/cordis-catalog-lazy.test.mjs,COMPLETED_FAIL,false,49.713792,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1775,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/diagnostic-evidence.test.mjs,COMPLETED_FAIL,false,49.998208,"TypeError [ERR_INVALID_ARG_TYPE]: The ""id"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1791,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/diagnostic-keyboard.test.mjs,COMPLETED_FAIL,false,56.016384,"TypeError [ERR_INVALID_ARG_TYPE]: The ""id"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1807,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/diagnostics.test.mjs,COMPLETED_FAIL,false,52.810624,"TypeError [ERR_INVALID_ARG_TYPE]: The ""id"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1823,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/discovery-response-cleanup.test.mjs,COMPLETED_FAIL,false,57.636992,AssertionError [ERR_ASSERTION]: DSH_DISCOVERY_PREFIX must identify actual locked DSH input,ERR_ASSERTION,1842,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/entry-ability-fixture.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/files-media-channel.test.mjs,COMPLETED_FAIL,false,49.431936,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX and OHOS_USER_FILE_ADDON; see hms-share.md,ERR_ASSERTION,1868,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/files-pdf-channel.test.mjs,COMPLETED_FAIL,false,52.76416,AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:,ERR_ASSERTION,1890,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/forge-github-unavailable.test.mjs,COMPLETED_FAIL,false,42.344576,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,1905,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/frame-rate-channel.test.mjs,COMPLETED_FAIL,false,42.490624,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX to the locked process npm-ci directory,ERR_ASSERTION,1924,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/fs-exclusive.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/git-owned-client.test.mjs,COMPLETED_FAIL,false,53.198208,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/runtime/ohos/process/build/just-bash/index.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/ohos/process/filesystem.mjs,ERR_MODULE_NOT_FOUND,1953,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/git-path-output.test.mjs,COMPLETED_FAIL,false,50.5376,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/runtime/ohos/process/build/just-bash/index.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/ohos/process/filesystem.mjs,ERR_MODULE_NOT_FOUND,1974,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/git-selection.test.mjs,COMPLETED_FAIL,false,54.975232,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/runtime/ohos/process/build/just-bash/index.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/ohos/process/filesystem.mjs,ERR_MODULE_NOT_FOUND,1995,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/git.test.mjs,COMPLETED_FAIL,false,60.001536,Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/za-b-recovery.sg722y/candidate/runtime/ohos/process/build/just-bash/index.js' imported from /root/za-b-recovery.sg722y/candidate/runtime/ohos/process/filesystem.mjs,ERR_MODULE_NOT_FOUND,2016,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/hms-share-channel.test.mjs,COMPLETED_FAIL,false,56.500608,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX and OHOS_USER_FILE_ADDON; see hms-share.md,ERR_ASSERTION,2035,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/host-link-fixture.test.mjs,COMPLETED_FAIL,false,58.423936,AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:,ERR_ASSERTION,2059,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/image-codec-bridge.test.mjs,COMPLETED_FAIL,false,39.889664,AssertionError [ERR_ASSERTION]: explicit host fixture addon path required,ERR_ASSERTION,2083,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/jobs-active.test.mjs,COMPLETED_FAIL,false,39.376768,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2098,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/keyboard-geometry.test.mjs,COMPLETED_FAIL,false,46.97664,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2113,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/keyboard-log.test.mjs,COMPLETED_FAIL,false,49.421056,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX to the locked process npm-ci directory,ERR_ASSERTION,2132,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/launch-channel.test.mjs,COMPLETED_FAIL,false,54.14848,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX to the locked process npm-ci directory,ERR_ASSERTION,2151,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/launch-clip.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/launcher-icon-channel.test.mjs,COMPLETED_FAIL,false,51.24672,AssertionError [ERR_ASSERTION]: Set OHOS_TYPESCRIPT_PREFIX to the locked process npm-ci directory,ERR_ASSERTION,2175,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/lifecycle-budget.test.mjs,COMPLETED_FAIL,false,47.977088,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2190,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/lifecycle-engine.test.mjs,COMPLETED_FAIL,false,58.89792,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2202,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/lifecycle-explicit-resume.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/lifecycle-host-http.test.mjs,COMPLETED_FAIL,false,84.684416,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2222,true,false,ENVIRONMENT_PRECONDITION_SUSPECTED_STANDALONE_MODEL_W
+runtime/tests/ohos/lifecycle-idle.test.mjs,NOT_STARTED_NO_REPORTED,false,,,,,false,false,
+runtime/tests/ohos/lifecycle-independent-activity.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,782809.413888,,,2246,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,,Error: Pinned engine scheduler and timeout lifecycle seams are required,ERR_OHOS_LIFECYCLE_PROTOCOL,4329,false,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/lifecycle-journal.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,51.530752,Error: No such binding was linked: dsh_ohos_publication,ERR_INVALID_MODULE,2262,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/lifecycle-native-reader.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,64.297984,SyntaxError: The requested module '../../ohos/lifecycle/native-host.mjs' does not provide an export named '__nativeReaderValidationTrace',,2273,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/lifecycle-platform.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,75.421696,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2285,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/lifecycle-tool-budgets.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,98.900992,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2300,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/lifecycle-transport.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,98.098688,"TypeError [ERR_INVALID_ARG_TYPE]: The ""paths[0]"" argument must be of type string. Received undefined",ERR_INVALID_ARG_TYPE,2315,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/linux-activity.test.mjs,CANCELLED_OR_INTERUPTED_WHILE_RUNNING,true,781864.188288,,,2321,true,false,CANCELLED_DURING_RUNNING_OPERATOR_STOP
+runtime/tests/ohos/linux-base-download.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-base-user-agent.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-command-routing.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-control-entry.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-control-persistence.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-control.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-creation-retirement.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-guest-environment.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-instance-process.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-instance.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-job-diagnostics-control.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-job-diagnostics.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-off-retirement-adjacent.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-off-retirement.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-owner-control.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-prepare-images.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-proxy-control.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-proxy-policy.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-ram-retirement.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-routed-disposal.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/linux-wake-retirement.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/liveshare-owner-unavailable.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/liveview-fallback.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/lock-node-contract.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/market-git-unavailable.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/mcp-command-router.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/measurement-loader.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/measurement-publication-fixture.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/media-video.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/native-files.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/native-loader-probe.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/native-media.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-android-path.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-body-types.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-bootstrap.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-headers.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-integration.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-policy-closed.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net-proxy-env.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/net.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-fetch-abort.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-fetch-build.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-formdata.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-script-runtime.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-script-stderr.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-script-unavailable.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-script.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/node-streaming-stdin.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/notify-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/output-utf8.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/owned-resources.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/owned-rpc.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/owned-share.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/paste-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/pcm-stream-call.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/pcm-stream.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/pdf-pages.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/performance.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-bridge.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-calendar-all-day.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-callback.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-effects.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-folders.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-http.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-plugin-owner.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/phone-reminders.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/piai-empty-models.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/piai-text-preabort.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/picture-shortcut.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-archive.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-effect-dispose.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-generation-boundaries.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-generation-reinstall.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-graph.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-hmr-remove-failure.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-hmr-restart.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-hmr-update.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-hmr-write-failure.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-installer.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-internal-workers.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-linkless-recovery.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-linkless-resolution.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-linkless-worker.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-locale-bom.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-market-capabilities.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-package-lifecycle.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-process.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-profile-recovery.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-registry-fallback.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-store.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/plugin-write-failure.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-android-path.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-cancel-before-start.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-combined.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-concurrency.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-control-flow.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-date-timezone.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-diagnostics.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-git-integration.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-git-link-first-hop.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-independent-open.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-integration.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-limit-effects.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-live-output.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-policy.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-readwrite-bytes.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-readwrite-freshness.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-readwrite-read-errors.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-rg-description.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-rg-large.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-roots-lifecycle.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-scoped-fd.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-search-roots.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-startup-import.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-stderr-limit.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-streaming.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-symlink-mount.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process-wc-counts.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/process.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/provider-body-timeout.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-atomic-fuse.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-atomic.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-capabilities-route.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-capabilities.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-errno-boundaries.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-fallback-evaluation/fallback-io.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-integration.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-ledger-lifecycle.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-ledger.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-lock.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-locks.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-native-boundaries.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-platform.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/publication-xattr.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-backend.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-command-router.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-host.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-loader.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-native-symbols.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-owner.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/python-production.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/runtime-capabilities.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/secrets.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/session-deletion-publication.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/session-deletion-sync/directory-sync.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/session-resource-cleanup.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/shortcuts-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/sim.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/skill-root-events-fault.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/skill-root-events.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/speech-call-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/speech-channel-pcm.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/speech-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/system-asr-capture.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/system-asr-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/system-asr-native.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/system-tts-init-retry.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/system-tts.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/usage-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/voice-channel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/voice-pcm-tap.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/voice-stop-control.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/workspace-cp-private.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/workspace-shell.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/ohos/workspace-snapshot.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/phone-caller-context.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/piai-anthropic-thinking.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/piai-context-overflow.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/piai-developer-tools.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/piai-google-store.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plan-failed-command-pending.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plan-pending-restore.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-bundle-membership.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-b1-boundary.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-bundles.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-core-boundary.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-facts.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-lock-order.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-recovery.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config-schema.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-config.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-detail-body-cancel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-log-short.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-manager-cancel-restore.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-manager-cancel-tree.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-manager-list-index.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-manager-lock-lifetime.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-manager-metadata-inventory.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-update-hmr-precondition.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-update-hmr-selection.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-update-precondition.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/plugin-update-selection.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/preset-owner-dispose.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/profile-root-installation-precedence.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/prompt-admission.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/prompt-tool-order.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/provider-discovery-headers.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/query-open-retry.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/read-line-cr-truncation.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/read-line-surrogate.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/reference-drop-cost.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/rrule-mixed-byday.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/rrule-negative-position.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/rrule-weekly-first-period.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/safe-helper-enable-lock.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/safe-helper-lock-publication.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/safe-helper-trial-lines.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/schedule-authorization.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/schedule-run-cancel-live.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/schemastery-json-context.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/search-snippet-window.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/secret-callback-schema.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-artifact-isolation.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-cold-hint-stat.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-deletion-core.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-deletion-inbox.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-deletion-inherited.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-deletion-migration-stage.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-deletion-route.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-event-admission.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-format-error.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-id-filter.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-lifecycle-enumeration.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-live-fingerprint.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-preset-resume-errors.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/session-reference-encoding.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/settings-redaction-cost.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/skill-watcher-recheck.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/spill-write-failure.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/sqlite-document-count.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/stats-attempt-cost.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/storage-domain-owner.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/storage-json-postpublish.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/str-editor-bom.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/subprocess-idle-read.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/subprocess-single-read.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/subprocess-spill-short.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/subprocess-utf8-cursor.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/subprocess-zero-tail.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/team-input-recovery.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/terminal-job-cancel.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/terminal-readiness-clock.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/terminal-render-byte-cost.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/terminal-tail.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/text-retainer-decode-cost.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/time-zone-dedup.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/title-words.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/tool-history-lookup.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/tool-result-codepoint-count.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/turn-outline-unicode.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/web-composer-mobile-newline.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/web-empty-reply-notice.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/web-fetch-redirect-cleanup.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/web-fetch-unicode.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/web-preset-save-freshness.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/web-search-key-write-result.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/webserver-resource-abort.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/workspace-lifecycle.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/workspace-observation-queue.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/workspace-recovery-storage.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,
+runtime/tests/workspace-watch-error.test.mjs,NOT_EXECUTED_PENDING_FLUSH_PRINTED_FAIL,false,,,,,false,true,

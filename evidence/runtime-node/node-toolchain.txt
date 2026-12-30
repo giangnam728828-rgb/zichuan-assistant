@@ -1,0 +1,10 @@
+node_cmd=/usr/local/bin/node
+node_real=/opt/node/bin/node
+node_version=v24.22.1
+c8c5721679d8d1a09e9987e345d5f9a64899bb85f7a384783ba8a93e6e62348a  /opt/node/bin/node
+9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab  /root/za-b-recovery.sg722y/evidence/runtime-node/dsh-prefix/package-lock.json
+ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f  /root/za-b-recovery.sg722y/evidence/runtime-node/dsh-prefix/package.json
+3e14837ceb3bbc0ba419ed08e9b5ba164338369b1268b93c3c25d89f7b1c9953  /root/za-b-recovery.sg722y/evidence/runtime-node/dsh-prefix/node_modules/@deepseek-ai/dsh/package.json
+2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d  /root/za-b-recovery.sg722y/evidence/runtime-node/dsh-prefix/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79  /root/za-b-recovery.sg722y/evidence/runtime-node/dsh-prefix/node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js
+94cfe0db086613da4c84cd321b98c19ca2d8c95e654300d02c3dd5ea1025193d  /root/za-b-recovery.sg722y/evidence/runtime-node/dsh-prefix/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js

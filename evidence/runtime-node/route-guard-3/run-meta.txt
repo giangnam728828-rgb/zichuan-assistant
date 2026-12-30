@@ -1,0 +1,8 @@
+start=2026-12-30T09:35:07+0000
+end=2026-12-30T09:35:26+0000
+exit=0
+saw_web_log=1
+saw_bind_127_0_0_1_38181=1
+saw_host_process=0
+saw_temp_tree_while_running=1
+temp_dirs_remaining_after_exit=0

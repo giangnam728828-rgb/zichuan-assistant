@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "label": "webview-security",
+  "declarationScope": "declared-133",
+  "mode": "plain",
+  "kind": "node_tests",
+  "site": 1507,
+  "entries": [
+    "tooling/ohos/tests/webview-security-contract.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [],
+  "VERDICT": "REMOVE",
+  "reason": "injection only: common() provides target env but static closure (entry tests/imports/referenced scripts) has zero reads of effective target env keys and zero literal targets/ohos-prefix; no argv target",
+  "prefixConsumerList": false,
+  "nonConsumerList": true,
+  "curatedChain": [],
+  "consumptionPoints": "NONE (0 target reads in closure of 1 files)",
+  "closureCount": 1,
+  "closure": [
+    "tooling/ohos/tests/webview-security-contract.mjs"
+  ],
+  "sourceWitnessSha256": {}
+}

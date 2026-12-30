@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "label": "process-test-roots",
+  "declarationScope": "declared-133",
+  "mode": "",
+  "kind": "run",
+  "site": 1320,
+  "entries": [
+    "runtime/ohos/process/test-roots.sh"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/ohos/process/test-roots.sh",
+      "line": 4,
+      "text": ": \"${OHOS_TEST_PROCESS_PREFIX:?指定含 M4-4a 搜索后置补丁的独立 DSH 前缀}\"",
+      "via": "OHOS_TEST_PROCESS_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "脚本读取 OHOS_TEST_PROCESS_PREFIX 并运行子测试；子测试从目标 package.json 解析并按目标前缀建 require。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/ohos/process/test-roots.sh:4",
+    "runtime/ohos/process/test-roots.sh:18",
+    "runtime/tests/ohos/process-search-roots.test.mjs:11",
+    "runtime/tests/ohos/process-android-path.test.mjs:12"
+  ],
+  "consumptionPoints": "runtime/ohos/process/test-roots.sh:4 ; runtime/ohos/process/test-roots.sh:18 ; runtime/tests/ohos/process-search-roots.test.mjs:11 ; runtime/tests/ohos/process-android-path.test.mjs:12 || symbol=OHOS_TEST_PROCESS_PREFIX shell env -> process-search-roots read",
+  "closureCount": 1,
+  "closure": [
+    "runtime/ohos/process/test-roots.sh"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/ohos/process/test-roots.sh": "5e49c1cd2a7b8a76c972bb7d4c0b786eac0a4d3fcab01d5d0d636d27c13e99c6",
+    "runtime/tests/ohos/process-search-roots.test.mjs": "386f3883829c195e7bee15c5dae64b5f1c8e8bee2b225f9a29c966fac504603e",
+    "runtime/tests/ohos/process-android-path.test.mjs": "1fd442375c9b033d85985973c50c518f8f905748ae0e78e471703ec965ce8b51"
+  }
+}

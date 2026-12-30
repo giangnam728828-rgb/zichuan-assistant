@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "label": "publication-capabilities-route",
+  "declarationScope": "declared-133",
+  "mode": "plain",
+  "kind": "node_tests",
+  "site": 1431,
+  "entries": [
+    "runtime/tests/ohos/publication-capabilities-route.test.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX",
+    "M6_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/tests/ohos/publication-capabilities-route.test.mjs",
+      "line": 9,
+      "text": "const require = createRequire(join(resolve(process.env.M6_TEST_PREFIX), 'package.json'));",
+      "via": "M6_TEST_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "plain 模式 extra 设 M6_TEST_PREFIX=prefix()；测试读取目标 env并从目标 package.json 解析 cordis。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/tests/ohos/publication-capabilities-route.test.mjs:9",
+    "runtime/tests/ohos/publication-capabilities-route.test.mjs:10"
+  ],
+  "consumptionPoints": "runtime/tests/ohos/publication-capabilities-route.test.mjs:9 ; runtime/tests/ohos/publication-capabilities-route.test.mjs:10 || symbol=process.env.M6_TEST_PREFIX -> createRequire",
+  "closureCount": 1,
+  "closure": [
+    "runtime/tests/ohos/publication-capabilities-route.test.mjs"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/tests/ohos/publication-capabilities-route.test.mjs": "c5d654b914e39c585c1aca296d4ebdeec411df8dc8ce0ec2be0b36c255d1840e"
+  }
+}

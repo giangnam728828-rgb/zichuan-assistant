@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "label": "lifecycle-host-http",
+  "declarationScope": "declared-133",
+  "mode": "plain",
+  "kind": "node_tests",
+  "site": 1429,
+  "entries": [
+    "runtime/tests/ohos/lifecycle-host-http.test.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/tests/ohos/lifecycle-host-http.test.mjs",
+      "line": 16,
+      "text": "const prefix = path.resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);",
+      "via": "DSH_LIFECYCLE_TEST_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "plain 模式 common 设目标 env；测试读取 DS_LIFECYCLE_TEST_PREFIX、从目标 package.json 解析 cordis/dsh-client-connection 并在目标 node_modules 建链接。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/tests/ohos/lifecycle-host-http.test.mjs:16",
+    "runtime/tests/ohos/lifecycle-host-http.test.mjs:17",
+    "runtime/tests/ohos/lifecycle-host-http.test.mjs:28"
+  ],
+  "consumptionPoints": "runtime/tests/ohos/lifecycle-host-http.test.mjs:16 ; runtime/tests/ohos/lifecycle-host-http.test.mjs:17 ; runtime/tests/ohos/lifecycle-host-http.test.mjs:28 || symbol=process.env.DSH_LIFECYCLE_TEST_PREFIX -> createRequire",
+  "closureCount": 11,
+  "closure": [
+    "runtime/ohos/capabilities/snapshot.mjs",
+    "runtime/ohos/lifecycle/budget.mjs",
+    "runtime/ohos/lifecycle/coordinator.mjs",
+    "runtime/ohos/lifecycle/index.mjs",
+    "runtime/ohos/lifecycle/journal.mjs",
+    "runtime/ohos/lifecycle/native-host.mjs",
+    "runtime/ohos/lifecycle/transport.mjs",
+    "runtime/ohos/publication/capabilities.mjs",
+    "runtime/tests/ohos/lifecycle-host-http.test.mjs",
+    "tooling/ohos/tests/lifecycle-host-fixture.mjs",
+    "tooling/ohos/tests/lifecycle-http-fixture.mjs"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/tests/ohos/lifecycle-host-http.test.mjs": "b310e97655cc4dd71804fb36d2a25a979ae04da9028240520a2de311e31c310f"
+  }
+}

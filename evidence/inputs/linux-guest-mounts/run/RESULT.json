@@ -1,0 +1,111 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "case": "absent",
+      "pass": true
+    },
+    {
+      "case": "valid",
+      "pass": true
+    },
+    {
+      "case": "invalid-0",
+      "pass": true
+    },
+    {
+      "case": "invalid-1",
+      "pass": true
+    },
+    {
+      "case": "invalid-2",
+      "pass": true
+    },
+    {
+      "case": "invalid-3",
+      "pass": true
+    },
+    {
+      "case": "invalid-4",
+      "pass": true
+    },
+    {
+      "case": "invalid-5",
+      "pass": true
+    },
+    {
+      "case": "invalid-6",
+      "pass": true
+    },
+    {
+      "case": "invalid-7",
+      "pass": true
+    },
+    {
+      "case": "invalid-8",
+      "pass": true
+    },
+    {
+      "case": "invalid-9",
+      "pass": true
+    },
+    {
+      "case": "invalid-10",
+      "pass": true
+    },
+    {
+      "case": "too-many",
+      "pass": true
+    },
+    {
+      "case": "not-a-list",
+      "pass": true
+    },
+    {
+      "case": "namespace:rwSees",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:roSees",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:readOnlyWrite",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:baseDetached",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:jobExit",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:parentStillHasBase",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:parentSeesNoJobMounts",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:hostSeesJobWrite",
+      "pass": false,
+      "observed": null
+    },
+    {
+      "case": "namespace:hostUnchangedByReadOnly",
+      "pass": false,
+      "observed": null
+    }
+  ],
+  "scope": "The guest agent's per-job App directory mounts on the real Linux kernel.\n\nThe actual validate_start and mount_workspaces run in an unprivileged user and\nmount namespace (unshare -Urm). The 9P base mounts are stood in for by bind\nmounts of tmpfs directories, so the 9P mount itself is not exercised here; the\nprivate job namespace, bind views at the host paths, read-only remount and the\ndetached base are.\n"
+}

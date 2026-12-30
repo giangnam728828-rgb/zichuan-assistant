@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "label": "net-test-dispatcher-errors",
+  "declarationScope": "declared-133",
+  "mode": "",
+  "kind": "run",
+  "site": 1204,
+  "entries": [
+    "runtime/ohos/net/test-dispatcher-errors.sh"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/ohos/net/test-dispatcher-errors.sh",
+      "line": 4,
+      "text": ": \"${OHOS_TEST_DSH_PREFIX:?point to the separately patched M3-5 DSH prefix}\"",
+      "via": "OHOS_TEST_DSH_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "g.run 用 common 目标 env；脚本用 ${OHOS_TEST_DSH_PREFIX:?} 读取并中断若缺失，随后两个子测试继承并从该前缀解析。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/ohos/net/test-dispatcher-errors.sh:4",
+    "runtime/tests/ohos/net-policy-closed.test.mjs:7"
+  ],
+  "consumptionPoints": "runtime/ohos/net/test-dispatcher-errors.sh:4 ; runtime/tests/ohos/net-policy-closed.test.mjs:7 || symbol=OHOS_TEST_DSH_PREFIX shell env -> child test read",
+  "closureCount": 1,
+  "closure": [
+    "runtime/ohos/net/test-dispatcher-errors.sh"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/ohos/net/test-dispatcher-errors.sh": "d96fe75cdba4a66b822c3451908f00ffcab7fb508506fa62ca13772c53ad7a9b",
+    "runtime/tests/ohos/net-policy-closed.test.mjs": "25287f3d9dd65a58dfb77c1b147f082154cb5a569b2da63abb2ec5fdd14fcd0c"
+  }
+}

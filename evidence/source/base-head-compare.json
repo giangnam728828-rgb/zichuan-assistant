@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "base_sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "merge_base": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "head_parent": "c07328807fd9217733b3e2975b607874b5db0c2d",
+  "changed_files_base_to_head": [
+    {"status":"M","path":".github/workflows/phase0-pr1-ci-observability.yml"},
+    {"status":"M","path":".github/workflows/phase0-pr2-test-baseline.yml"},
+    {"status":"A","path":".github/workflows/phase0-pr5-complete-ci-gates.yml"},
+    {"status":"M","path":"tooling/ohos/run-gates.py"},
+    {"status":"M","path":"tooling/ohos/tests/run-gates.test.py"}
+  ],
+  "fixed_working_changes": [
+    {"status":"M","path":"tooling/ohos/run-gates.py"},
+    {"status":"M","path":"tooling/ohos/tests/run-gates.test.py"}
+  ],
+  "no_app_runtime_lock_workflow_change_in_fixed_worktree": true,
+  "notes": "Base-to-head range is the original PR5 5 files; the fixed candidate adds the FIX-001 local two-file changes only. No remote commit."
+}

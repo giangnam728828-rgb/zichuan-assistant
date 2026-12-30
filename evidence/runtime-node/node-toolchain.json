@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "host": {
+    "arch": "arm64 / aarch64",
+    "uname": "Linux localhost 6.12.23-android16-5-g04551cdd79a7-abogki459932495-4k #1 SMP PREEMPT Fri Nov 14 16:48:17 UTC 2025 aarch64 aarch64 aarch64 GNU/Linux",
+    "python": "3.12.15", "git": "2.43.0"
+  },
+  "node": {
+    "command_path": "/usr/local/bin/node",
+    "real_path": "/opt/node/bin/node",
+    "version": "v24.22.1",
+    "sha256": "c8c5721679d8d1a09e9987e345d5f9a64899bb85f7a384783ba8a93e6e62348a"
+  },
+  "dsh_prefix": {
+    "path": "evidence/runtime-node/dsh-prefix",
+    "preparation": "fresh npm ci in this session using fixed runtime/locks/dsh-0.2.2-rc.1 package.json + package-lock.json",
+    "npm_ci_exit_code": 0,
+    "npm_packages_added": 594,
+    "package_lock_sha256": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab",
+    "package_json_sha256": "ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f",
+    "dsh_package_version": "0.2.2-rc.1",
+    "dsh_package_json_sha256": "3e14837ceb3bbc0ba419ed08e9b5ba164338369b1268b93c3c25d89f7b1c9953",
+    "cordis_plugin_loader_sha256": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+    "dsh_host_webserver_sha256": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+    "dsh_app_boot_sha256": "94cfe0db086613da4c84cd321b98c19ca2d8c95e654300d02c3dd5ea1025193d",
+    "patch_dsh_exit_code": 0,
+    "patched_patch_report_entries": 154,
+    "patch_report_sha256": "d24d35591e40186b662184d3cca022b30f753d9d438c4b00dcf7cce1ad32591f",
+    "patch_target_report_sha256": "9db77d7d54d47169456f0da309916ee801996cdea275a07d0b348204af2c7545",
+    "inventory_entries": 32086,
+    "inventory_regular_files": 28391,
+    "inventory_symlinks": 13,
+    "inventory_dirs": 3682,
+    "inventory_file": "evidence/runtime-node/dsh-prefix-inventory.tsv"
+  },
+  "tools": {
+    "npm_ci_log_sha256": "54fbe30d64ff3ded16c11991c69edf4461bc1b806d06bdfa0d71ef4b2056a1e6",
+    "patch_stdout_sha256": "f862ab5461ea73d2383473dc4ed8b79971255f05ddecfc3a19476ea48cf2bed7",
+    "patch_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

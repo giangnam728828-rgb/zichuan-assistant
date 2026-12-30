@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "label": "publication-installed-marker",
+  "declarationScope": "declared-133",
+  "mode": "sim",
+  "kind": "node_tests",
+  "site": 1329,
+  "entries": [
+    "runtime/tests/ohos/publication-integration.test.mjs",
+    "runtime/tests/ohos/publication-locks.test.mjs",
+    "runtime/tests/ohos/lock-node-contract.test.mjs",
+    "runtime/tests/ohos/process-link-fixture.py",
+    "runtime/ohos/sim/preload.mjs",
+    "runtime/ohos/publication/preload.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/tests/ohos/load-internals.mjs",
+      "line": 10,
+      "text": "const require = createRequire(join(resolve(process.env.DSH_TEST_PREFIX ?? process.cwd()), 'package.json'));",
+      "via": "DSH_TEST_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "sim 模式 common 设目标 DS_TEST_PREFIX；publication 测试调用 loadInternals，后者读取目标 env、在目标 provider 旁读取原始包源码并导入测试副本。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/tests/ohos/publication-integration.test.mjs:9",
+    "runtime/tests/ohos/load-internals.mjs:10",
+    "runtime/tests/ohos/load-internals.mjs:13"
+  ],
+  "consumptionPoints": "runtime/tests/ohos/publication-integration.test.mjs:9 ; runtime/tests/ohos/load-internals.mjs:10 ; runtime/tests/ohos/load-internals.mjs:13 || symbol=process.env.DSH_TEST_PREFIX -> loadInternals/createRequire",
+  "closureCount": 13,
+  "closure": [
+    "runtime/ohos/publication/atomic-fuse.mjs",
+    "runtime/ohos/publication/atomic.mjs",
+    "runtime/ohos/publication/index.mjs",
+    "runtime/ohos/publication/ledger.mjs",
+    "runtime/ohos/publication/preload.mjs",
+    "runtime/ohos/sim/marker.mjs",
+    "runtime/ohos/sim/preload.mjs",
+    "runtime/tests/ohos/host-link-fixture.mjs",
+    "runtime/tests/ohos/load-internals.mjs",
+    "runtime/tests/ohos/lock-node-contract.test.mjs",
+    "runtime/tests/ohos/process-link-fixture.py",
+    "runtime/tests/ohos/publication-integration.test.mjs",
+    "runtime/tests/ohos/publication-locks.test.mjs"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/tests/ohos/publication-integration.test.mjs": "ec278d3715c1877c77f0f6bb0338ceb95f69c92200765ea31520f63dcf7ab38e",
+    "runtime/tests/ohos/load-internals.mjs": "6a40b7e87bf976874b80bda82e6244c1dfa50297505952eb0add2567bc8b6112"
+  }
+}

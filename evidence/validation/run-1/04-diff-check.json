@@ -1,0 +1,16 @@
+{
+  "start": "2026-12-30T17:09:13.389243+08:00",
+  "end": "2026-12-30T17:09:17.340619+08:00",
+  "cwd": "/root/za-b-recovery.sg722y/candidate",
+  "envOverride": {
+    "PYTHONPYCACHEPREFIX": "/root/za-b-recovery.sg722y/pycache-fix001"
+  },
+  "argv": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "exit": 0,
+  "stdoutBytes": 0,
+  "stderrBytes": 0
+}

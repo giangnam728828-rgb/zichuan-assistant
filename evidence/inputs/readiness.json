@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "BLOCKED_NO_GATE_CONFIG_NO_ACTUAL_INPUTS",
+  "bounded_search_evidence": "evidence/inputs/readiness-search.txt",
+  "actual_gate_config_found": false,
+  "gate_config_search": "No gate-inputs.json found under /root or /sdcard/Download maxdepth 5; only gate-inputs.example.json definitions exist.",
+  "candidate_gate_inputs_dir_exists": false,
+  "seven_external_inputs": [
+    {"name":"android_baseline","example_path":"../gate-inputs/android-baseline","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT"},
+    {"name":"fetch_node","example_path":"../gate-inputs/node-with-fixed-builtin-fetch","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT","note":"Stock /usr/local/bin/node v24.22.1 is not the project builtin-fetch Node input."},
+    {"name":"embedding_har","example_path":"../gate-inputs/embedding-har","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT"},
+    {"name":"lifecycle_before_route","example_path":"../gate-inputs/lifecycle-before-route","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT"},
+    {"name":"node_source","example_path":"../gate-inputs/node-source","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT","note":"No src/node_version.h or deps/undici tree found in bounded search."},
+    {"name":"path_provider_source","example_path":"../gate-inputs/path-provider-source","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT"},
+    {"name":"tinyemu_source_archive","example_path":"../gate-inputs/tinyemu-2019-12-21.tar.gz","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT"}
+  ],
+  "market_modules": {"name":"market_modules","example_path":"../gate-inputs/market-node-modules","present":false,"sha256":null,"status":"BLOCKED_NO_ACTUAL_INPUT","independent_of_7":true},
+  "readiness_count": {"expected":7,"ready":0,"not_ready":7,"note":"0/7 READY; this run refreshed existence and searched bounded roots, not copied from the historical 0/7."},
+  "linux_gueset_mounts": {
+    "command": "python3 -B tooling/ohos/tests/guest-mounts.test.py --source runtime/ohos/linux/guest-agent.py --output <evidence>/inputs/linux-guest-mounts/run",
+    "exit_code": 1,
+    "result_file": "evidence/inputs/linux-guest-mounts/run/RESULT.json",
+    "child_stderr": "unshare: unshare failed: Operation not permitted",
+    "validation_checks_passed": 15,
+    "namespace_checks_failed": 9,
+    "status": "FAILED_NAMESPACE_PREFLIGHT_BLOCKED",
+    "statement": "Real unprivileged user+mount namespace preflight failed at unshare -Urm; guest mounts are not verified and must remain blocked."
+  },
+  "existing_blockers": {
+    "Gates_internal_sync_no_timeout_or_isolation": {"present":true,"basis":"tooling/ohos/run-gates.py:389-405; action(directory) invoked directly in same process, no timeout/process isolation; out of Stage 2 scope"},
+    "market_inputs_parent_directory": {"present":true,"basis":"tooling/ohos/run-gates.py:1709-1712 symlinks s/market/node_modules without mkdir of s/market; candidate has no market directory; group not executed; left unchanged"}
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "source":"GitHub connector POST /graphql, HTTP 200, selected workflowRun checkSuites + checkRuns transcribed on 2026-12-30; not a new run, not raw jobs API logs",
+ "head":"5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+ "jobColumns":["databaseId","name","status","conclusion"],
+ "runs":[
+  {"id":52063489946,"event":"push","runNumber":5,"status":"COMPLETED","conclusion":"FAILURE","jobs":[
+   [160981686227,"Runtime Node tests and route guard","COMPLETED","CANCELLED"], [160981686533,"DSH Suite security tests","COMPLETED","SUCCESS"], [160981686562,"Flutter test shards (3/4)","COMPLETED","FAILURE"], [160981686563,"Flutter test shards (1/4)","COMPLETED","FAILURE"], [160981686582,"Flutter test shards (2/4)","COMPLETED","FAILURE"], [160981686593,"Android JVM and debug build smoke","COMPLETED","SUCCESS"], [160981686632,"Flutter test shards (0/4)","COMPLETED","CANCELLED"], [161010875512,"PR-5 all required gates passed","COMPLETED","FAILURE"]]},
+  {"id":52063494760,"event":"pull_request","runNumber":6,"status":"COMPLETED","conclusion":"CANCELLED","jobs":[
+   [160981700068,"Runtime Node tests and route guard","COMPLETED","CANCELLED"], [160981700289,"Flutter test shards (0/4)","COMPLETED","CANCELLED"], [160981700352,"Flutter test shards (2/4)","COMPLETED","FAILURE"], [160981700366,"Flutter test shards (3/4)","COMPLETED","FAILURE"], [160981700376,"DSH Suite security tests","COMPLETED","SUCCESS"], [160981700379,"Android JVM and debug build smoke","COMPLETED","SUCCESS"], [160981700445,"Flutter test shards (1/4)","COMPLETED","FAILURE"], [161010886151,"PR-5 all required gates passed","COMPLETED","FAILURE"]]}
+ ],"aggregate":"PR5_AGGREGATE_NOT_PASS"
+}

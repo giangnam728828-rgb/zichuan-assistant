@@ -1,0 +1,4952 @@
+[
+  {
+    "label": "arkts-compatibility",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1459,
+    "entries": [
+      "runtime/tests/ohos/arkts-compatibility.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/arkts-compatibility.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "authorized-workspaces",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 673,
+    "entries": [
+      "runtime/tests/ohos/authorized-workspaces.test.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/tests/ohos/authorized-workspaces-fixture.mjs",
+      "runtime/tests/ohos/authorized-workspaces.test.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "build-bash",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 697,
+    "entries": [
+      "runtime/ohos/process/build-just-bash.py"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/process/build-just-bash.py"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "build-regex",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 707,
+    "entries": [
+      "runtime/ohos/process/build-rg-regex.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/process/build-rg-regex.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "composition-import-audit",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 799,
+    "entries": [
+      "runtime/tests/ohos/composition-import-audit.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/package/audit-imports.mjs",
+      "runtime/tests/ohos/composition-import-audit.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "composition-import-seams",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 800,
+    "entries": [
+      "runtime/tests/ohos/composition-import-seams.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/composition-import-seams.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "composition-required",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 798,
+    "entries": [
+      "runtime/tests/ohos/composition-required.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/composition-required.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "deletion-core",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1436,
+    "entries": [
+      "runtime/tests/session-deletion-core.test.mjs",
+      "runtime/tests/session-deletion-route.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/tests/session-deletion-core.test.mjs",
+      "runtime/tests/session-deletion-route.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "deletion-directory-sync",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 1439,
+    "entries": [
+      "runtime/tests/ohos/session-deletion-sync/directory-sync.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/ohos/publication/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 10,
+    "closure": [
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/session-deletion-sync/core-fs-shim.mjs",
+      "runtime/tests/ohos/session-deletion-sync/directory-sync.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "deletion-publication",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1438,
+    "entries": [
+      "runtime/tests/ohos/session-deletion-publication.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/session-deletion-publication.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "diagnostic-cancel-wire",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 1641,
+    "entries": [
+      "runtime/tests/ohos/automatic-diagnostics-cancel-wire.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/automatic-diagnostics-cancel-wire.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "ets-channels",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1466,
+    "entries": [
+      "runtime/tests/ohos/app-links-channel.test.mjs",
+      "runtime/tests/ohos/frame-rate-channel.test.mjs",
+      "runtime/tests/ohos/keyboard-log.test.mjs",
+      "runtime/tests/ohos/connectivity-channel.test.mjs",
+      "runtime/tests/ohos/notify-channel.test.mjs",
+      "runtime/tests/ohos/paste-channel.test.mjs",
+      "runtime/tests/ohos/voice-stop-control.test.mjs",
+      "runtime/tests/ohos/liveview-fallback.test.mjs",
+      "runtime/tests/ohos/files-media-channel.test.mjs",
+      "runtime/tests/ohos/usage-channel.test.mjs",
+      "runtime/tests/ohos/launch-channel.test.mjs",
+      "runtime/tests/ohos/launcher-icon-channel.test.mjs",
+      "runtime/tests/ohos/shortcuts-channel.test.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 17,
+    "closure": [
+      "runtime/tests/ohos/app-links-channel.test.mjs",
+      "runtime/tests/ohos/connectivity-channel.test.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.test.mjs",
+      "runtime/tests/ohos/files-media-channel.test.mjs",
+      "runtime/tests/ohos/frame-rate-channel.test.mjs",
+      "runtime/tests/ohos/hms-share-fixture.mjs",
+      "runtime/tests/ohos/keyboard-log.test.mjs",
+      "runtime/tests/ohos/launch-channel.test.mjs",
+      "runtime/tests/ohos/launcher-icon-channel.test.mjs",
+      "runtime/tests/ohos/liveview-fallback.test.mjs",
+      "runtime/tests/ohos/notify-channel.test.mjs",
+      "runtime/tests/ohos/paste-channel.test.mjs",
+      "runtime/tests/ohos/paste-prompt-fixture.mjs",
+      "runtime/tests/ohos/shortcuts-channel.test.mjs",
+      "runtime/tests/ohos/usage-channel.test.mjs",
+      "runtime/tests/ohos/voice-stop-control.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "ets-runtime-tooling",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1484,
+    "entries": [
+      "tooling/ohos/tests/managed-skill.test.mjs",
+      "tooling/ohos/tests/native-host-lazy.test.mjs",
+      "tooling/ohos/tests/runtime-archive.test.mjs",
+      "tooling/ohos/tests/runtime-channel.test.mjs",
+      "tooling/ohos/tests/linux-control.test.mjs",
+      "tooling/ohos/tests/lifecycle-host.test.mjs",
+      "tooling/ohos/tests/web-files.test.mjs",
+      "tooling/ohos/tests/transient-task.test.mjs",
+      "tooling/ohos/tests/runtime-recovery.test.mjs",
+      "tooling/ohos/tests/recovery-storage.test.mjs",
+      "tooling/ohos/tests/native-recovery-gate.test.mjs",
+      "tooling/ohos/tests/last-known-good.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 38,
+    "closure": [
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.mjs",
+      "tooling/ohos/tests/last-known-good-fixture.mjs",
+      "tooling/ohos/tests/last-known-good.test.mjs",
+      "tooling/ohos/tests/lifecycle-host-fixture.mjs",
+      "tooling/ohos/tests/lifecycle-host.test.mjs",
+      "tooling/ohos/tests/linux-control.test.mjs",
+      "tooling/ohos/tests/linux-http-fixture.mjs",
+      "tooling/ohos/tests/managed-skill-fixture.mjs",
+      "tooling/ohos/tests/managed-skill-loader.mjs",
+      "tooling/ohos/tests/managed-skill.test.mjs",
+      "tooling/ohos/tests/native-host-lazy.test.mjs",
+      "tooling/ohos/tests/native-recovery-gate.test.mjs",
+      "tooling/ohos/tests/recovery-fixture.mjs",
+      "tooling/ohos/tests/recovery-storage.test.mjs",
+      "tooling/ohos/tests/runtime-archive-fixture.mjs",
+      "tooling/ohos/tests/runtime-archive.test.mjs",
+      "tooling/ohos/tests/runtime-channel.test.mjs",
+      "tooling/ohos/tests/runtime-host-fixture.mjs",
+      "tooling/ohos/tests/runtime-recovery.test.mjs",
+      "tooling/ohos/tests/runtime-storage-fixture.mjs",
+      "tooling/ohos/tests/transient-task-fixture.mjs",
+      "tooling/ohos/tests/transient-task.test.mjs",
+      "tooling/ohos/tests/web-files-fixture.mjs",
+      "tooling/ohos/tests/web-files.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "git-client-marker",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-client-strict",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-oracle-marker",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-oracle-strict",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-semantics-marker",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-semantics-strict",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-worker-marker",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "git-worker-strict",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1324,
+    "entries": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/run-git-tests.py",
+        "line": 42,
+        "text": "'DSH_TEST_PREFIX': str(prefix), 'OHOS_TEST_GIT_PREFIX': str(prefix),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/run-git-tests.py"
+    ]
+  },
+  {
+    "label": "host-link-fixture",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1318,
+    "entries": [
+      "runtime/tests/ohos/host-link-fixture.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/host-link-fixture.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "host-startup",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 687,
+    "entries": [
+      "runtime/tests/ohos/host-startup.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/host-startup.py"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "islands-channel",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1508,
+    "entries": [
+      "tooling/ohos/tests/islands-channel.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "tooling/ohos/tests/islands-channel.test.mjs",
+      "tooling/ohos/tests/webview-fork-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "launch-clip",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1473,
+    "entries": [
+      "runtime/tests/ohos/launch-clip.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/tests/ohos/entry-ability-fixture.mjs",
+      "runtime/tests/ohos/launch-clip-fixture.mjs",
+      "runtime/tests/ohos/launch-clip.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-budget-marker",
+    "class": "PREFIX_34",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-budget.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/lifecycle-budget.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-budget.test.mjs",
+        "line": 10,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-budget.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-budget-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-budget.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/lifecycle-budget.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-budget.test.mjs",
+        "line": 10,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-budget.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-crash",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1426,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-crash-controller.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/lifecycle-crash-controller.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-crash-controller.py",
+        "line": 37,
+        "text": "env = {**os.environ, 'DSH_LIFECYCLE_TEST_PREFIX': str(Path(args.prefix).resolve()),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-crash-controller.py"
+    ]
+  },
+  {
+    "label": "lifecycle-engine-marker",
+    "class": "PREFIX_34",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-engine.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 12,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+      "runtime/tests/ohos/lifecycle-engine.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+        "line": 11,
+        "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-engine-fixture.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-engine-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-engine.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 13,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+      "runtime/tests/ohos/lifecycle-engine.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+        "line": 11,
+        "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-engine-fixture.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-explicit-resume-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-explicit-resume.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/lifecycle-explicit-resume.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-explicit-resume-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-explicit-resume.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 7,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/lifecycle-explicit-resume.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-freeze",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1426,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-freeze-controller.py"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/lifecycle-freeze-controller.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-freeze-controller.py",
+        "line": 20,
+        "text": "env = {**os.environ, 'DSH_LIFECYCLE_TEST_PREFIX': str(Path(args.prefix).resolve()), 'LD_PRELOAD': str(Path(args.linked).resolve()),"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-freeze-controller.py"
+    ]
+  },
+  {
+    "label": "lifecycle-host-http",
+    "class": "PREFIX_34",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1429,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-host-http.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 11,
+    "closure": [
+      "runtime/ohos/capabilities/snapshot.mjs",
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/index.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/publication/capabilities.mjs",
+      "runtime/tests/ohos/lifecycle-host-http.test.mjs",
+      "tooling/ohos/tests/lifecycle-host-fixture.mjs",
+      "tooling/ohos/tests/lifecycle-http-fixture.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-host-http.test.mjs",
+        "line": 16,
+        "text": "const prefix = path.resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-host-http.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-independent-activity-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1379,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-independent-activity.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 22,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/index.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/lifecycle-independent-activity.test.mjs",
+      "runtime/tests/ohos/linux-control-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-independent-activity-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1379,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-independent-activity.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 22,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/index.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/lifecycle-independent-activity.test.mjs",
+      "runtime/tests/ohos/linux-control-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-jobs-retirement-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1379,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 22,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/index.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs",
+      "runtime/tests/ohos/linux-control-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-jobs-retirement-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1379,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 22,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/index.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/lifecycle-jobs-retirement.test.mjs",
+      "runtime/tests/ohos/linux-control-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-journal-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-journal.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/lifecycle-journal.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-journal-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-journal.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/lifecycle-journal.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-native-reader-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1385,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-native-reader.test.mjs",
+      "runtime/tests/ohos/lifecycle-native-reader-instrument.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/tests/ohos/lifecycle-native-reader-instrument.mjs",
+      "runtime/tests/ohos/lifecycle-native-reader.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-native-reader-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1385,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-native-reader.test.mjs",
+      "runtime/tests/ohos/lifecycle-native-reader-instrument.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/tests/ohos/lifecycle-native-reader-instrument.mjs",
+      "runtime/tests/ohos/lifecycle-native-reader.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "lifecycle-platform",
+    "class": "PREFIX_34",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1427,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-platform.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 8,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/coordinator.mjs",
+      "runtime/ohos/lifecycle/index.mjs",
+      "runtime/ohos/lifecycle/journal.mjs",
+      "runtime/ohos/lifecycle/native-host.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+      "runtime/tests/ohos/lifecycle-platform.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-platform.test.mjs",
+        "line": 10,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));"
+      },
+      {
+        "path": "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+        "line": 11,
+        "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+      "runtime/tests/ohos/lifecycle-platform.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-tool-budgets-marker",
+    "class": "PREFIX_34",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 36,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/process/command-router.mjs",
+      "runtime/ohos/process/commands.mjs",
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/ohos/process/files/process-authority.mjs",
+      "runtime/ohos/process/index.mjs",
+      "runtime/ohos/process/linux-backend.mjs",
+      "runtime/ohos/process/linux-forward.mjs",
+      "runtime/ohos/process/node-script.mjs",
+      "runtime/ohos/process/owned-resources.mjs",
+      "runtime/ohos/process/owned-server.mjs",
+      "runtime/ohos/process/paths.mjs",
+      "runtime/ohos/process/plugin-process.mjs",
+      "runtime/ohos/process/python-backend.mjs",
+      "runtime/ohos/process/runtime.mjs",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs",
+        "line": 12,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-tool-budgets-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 37,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/process/command-router.mjs",
+      "runtime/ohos/process/commands.mjs",
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/ohos/process/files/process-authority.mjs",
+      "runtime/ohos/process/index.mjs",
+      "runtime/ohos/process/linux-backend.mjs",
+      "runtime/ohos/process/linux-forward.mjs",
+      "runtime/ohos/process/node-script.mjs",
+      "runtime/ohos/process/owned-resources.mjs",
+      "runtime/ohos/process/owned-server.mjs",
+      "runtime/ohos/process/paths.mjs",
+      "runtime/ohos/process/plugin-process.mjs",
+      "runtime/ohos/process/python-backend.mjs",
+      "runtime/ohos/process/runtime.mjs",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs",
+        "line": 12,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-tool-budgets.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-transport-marker",
+    "class": "PREFIX_34",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-transport.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 7,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/lifecycle-transport.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-transport.test.mjs",
+        "line": 14,
+        "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-transport.test.mjs"
+    ]
+  },
+  {
+    "label": "lifecycle-transport-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/lifecycle-transport.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 8,
+    "closure": [
+      "runtime/ohos/lifecycle/budget.mjs",
+      "runtime/ohos/lifecycle/transport.mjs",
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/lifecycle-transport.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/lifecycle-transport.test.mjs",
+        "line": 14,
+        "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/lifecycle-transport.test.mjs"
+    ]
+  },
+  {
+    "label": "linux-activity-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1379,
+    "entries": [
+      "runtime/tests/ohos/linux-activity.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 16,
+    "closure": [
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/linux-activity.test.mjs",
+      "runtime/tests/ohos/linux-control-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-activity-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1379,
+    "entries": [
+      "runtime/tests/ohos/linux-activity.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 16,
+    "closure": [
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/linux-activity.test.mjs",
+      "runtime/tests/ohos/linux-control-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-base-download-jit",
+    "class": "NON_99",
+    "mode": "jit",
+    "kind": "node_tests",
+    "site": 1138,
+    "entries": [
+      "runtime/tests/ohos/linux-base-download.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/linux-base-download.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-base-download-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1138,
+    "entries": [
+      "runtime/tests/ohos/linux-base-download.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/linux-base-download.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-guest-environment-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1151,
+    "entries": [
+      "runtime/tests/ohos/linux-guest-environment.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/tests/ohos/linux-guest-environment.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-guest-environment-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1151,
+    "entries": [
+      "runtime/tests/ohos/linux-guest-environment.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 8,
+    "closure": [
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/linux-guest-environment.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-instance-process",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1187,
+    "entries": [
+      "runtime/tests/ohos/linux-instance-process.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/linux-instance-process.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-job-diagnostics",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1196,
+    "entries": [
+      "runtime/tests/ohos/linux-job-diagnostics.test.mjs",
+      "runtime/tests/ohos/linux-job-diagnostics-control.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 16,
+    "closure": [
+      "runtime/ohos/linux/backend.mjs",
+      "runtime/ohos/linux/base-download.mjs",
+      "runtime/ohos/linux/control.mjs",
+      "runtime/ohos/linux/controller.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/linux/instance.mjs",
+      "runtime/ohos/linux/job-diagnostics.mjs",
+      "runtime/ohos/linux/native-session.mjs",
+      "runtime/ohos/linux/owner.mjs",
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/linux/streams.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/linux-job-diagnostics-control.test.mjs",
+      "runtime/tests/ohos/linux-job-diagnostics.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-prepare-images-jit",
+    "class": "NON_99",
+    "mode": "jit",
+    "kind": "node_tests",
+    "site": 1147,
+    "entries": [
+      "runtime/tests/ohos/linux-prepare-images.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/tests/ohos/linux-prepare-images.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-prepare-images-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1147,
+    "entries": [
+      "runtime/tests/ohos/linux-prepare-images.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/linux/prepare-images.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/linux-prepare-images.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-proxy-fixture",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1189,
+    "entries": [
+      "tooling/ohos/research/linux-proxy/proxy-fixture.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "tooling/ohos/research/linux-proxy/proxy-fixture.mjs",
+      "tooling/ohos/research/linux-proxy/proxy-fixture.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-proxy-policy-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1149,
+    "entries": [
+      "runtime/tests/ohos/linux-proxy-policy.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/tests/ohos/linux-proxy-policy.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-proxy-policy-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1149,
+    "entries": [
+      "runtime/tests/ohos/linux-proxy-policy.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 7,
+    "closure": [
+      "runtime/ohos/linux/proxy.mjs",
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/linux-proxy-policy.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "linux-resume-witness",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1191,
+    "entries": [
+      "tooling/ohos/research/linux-resume/guest-witness.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "tooling/ohos/research/linux-resume/guest-witness.mjs",
+      "tooling/ohos/research/linux-resume/guest-witness.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "measurement-helpers",
+    "class": "PREFIX_34",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 691,
+    "entries": [
+      "runtime/tests/ohos/measurement-loader.test.mjs",
+      "runtime/tests/ohos/measurement-publication-fixture.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/tests/ohos/measurement-loader.test.mjs",
+      "runtime/tests/ohos/measurement-publication-fixture.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/measurement-loader.test.mjs",
+        "line": 15,
+        "text": "const prefix = resolve(process.env.DSH_TEST_PREFIX || 'missing-required-DSH_TEST_PREFIX');"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/measurement-loader.test.mjs"
+    ]
+  },
+  {
+    "label": "net-body-types-marker",
+    "class": "PREFIX_34",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1317,
+    "entries": [
+      "runtime/tests/ohos/net-body-types.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/net-body-types.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/net-body-types.test.mjs",
+        "line": 8,
+        "text": "const prefix=resolve(process.env.OHOS_TEST_DSH_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/net-body-types.test.mjs"
+    ]
+  },
+  {
+    "label": "net-body-types-strict",
+    "class": "PREFIX_34",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1317,
+    "entries": [
+      "runtime/tests/ohos/net-body-types.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/net-body-types.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/net-body-types.test.mjs",
+        "line": 8,
+        "text": "const prefix=resolve(process.env.OHOS_TEST_DSH_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/net-body-types.test.mjs"
+    ]
+  },
+  {
+    "label": "net-bootstrap",
+    "class": "PREFIX_34",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1205,
+    "entries": [
+      "runtime/tests/ohos/net-bootstrap.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/net-bootstrap.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/net-bootstrap.test.mjs",
+        "line": 9,
+        "text": "const prefix = resolve(process.env.OHOS_TEST_DSH_PREFIX);"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/net-bootstrap.test.mjs"
+    ]
+  },
+  {
+    "label": "net-test",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 1204,
+    "entries": [
+      "runtime/ohos/net/test.sh"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/net/test.sh"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "net-test-dispatcher-errors",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1204,
+    "entries": [
+      "runtime/ohos/net/test-dispatcher-errors.sh"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/net/test-dispatcher-errors.sh"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/ohos/net/test-dispatcher-errors.sh",
+        "line": 4,
+        "text": ": \"${OHOS_TEST_DSH_PREFIX:?point to the separately patched M3-5 DSH prefix}\""
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/ohos/net/test-dispatcher-errors.sh"
+    ]
+  },
+  {
+    "label": "net-test-integration",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1204,
+    "entries": [
+      "runtime/ohos/net/test-integration.sh"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/net/test-integration.sh"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/ohos/net/test-integration.sh",
+        "line": 4,
+        "text": ": \"${OHOS_TEST_DSH_PREFIX:?point to an npm-ci verification tree with the OHOS patches applied}\""
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/ohos/net/test-integration.sh"
+    ]
+  },
+  {
+    "label": "net-test-proxy-env",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 1204,
+    "entries": [
+      "runtime/ohos/net/test-proxy-env.sh"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/net/test-proxy-env.sh"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "node-fetch-build",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1726,
+    "entries": [
+      "runtime/tests/ohos/node-fetch-build.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/node-fetch-build.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "node-fetch-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1729,
+    "entries": [
+      "runtime/tests/ohos/node-fetch-abort.test.mjs",
+      "runtime/tests/ohos/node-formdata.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/tests/ohos/node-fetch-abort.test.mjs",
+      "runtime/tests/ohos/node-formdata.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "node-fetch-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1729,
+    "entries": [
+      "runtime/tests/ohos/node-fetch-abort.test.mjs",
+      "runtime/tests/ohos/node-formdata.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/tests/ohos/node-fetch-abort.test.mjs",
+      "runtime/tests/ohos/node-formdata.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-bridge-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-bridge.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/phone-bridge.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-bridge-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-bridge.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/phone-bridge.test.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-calendar-all-day-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1417,
+    "entries": [
+      "runtime/tests/ohos/phone-calendar-all-day.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/phone-calendar-all-day.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-calendar-all-day-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1417,
+    "entries": [
+      "runtime/tests/ohos/phone-calendar-all-day.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/phone-calendar-all-day.test.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-callback-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-callback.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/phone/catalog.mjs",
+      "runtime/ohos/phone/queue.mjs",
+      "runtime/ohos/phone/tools.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/phone-callback.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-callback-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-callback.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 7,
+    "closure": [
+      "runtime/ohos/phone/catalog.mjs",
+      "runtime/ohos/phone/queue.mjs",
+      "runtime/ohos/phone/tools.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/phone-callback.test.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-effects-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-effects.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/phone-effects.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-effects-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-effects.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/phone-effects.test.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-folder-permission",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 676,
+    "entries": [
+      "runtime/tests/ohos/phone-folders.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/tests/ohos/authorized-workspaces-fixture.mjs",
+      "runtime/tests/ohos/entry-ability-fixture.mjs",
+      "runtime/tests/ohos/phone-folders.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-http-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-http.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 7,
+    "closure": [
+      "runtime/ohos/phone/catalog.mjs",
+      "runtime/ohos/phone/queue.mjs",
+      "runtime/ohos/phone/routes.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/phone-http.test.mjs",
+      "tooling/ohos/tests/lifecycle-http-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-http-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-http.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 10,
+    "closure": [
+      "runtime/ohos/phone/catalog.mjs",
+      "runtime/ohos/phone/queue.mjs",
+      "runtime/ohos/phone/routes.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/phone-http.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "tooling/ohos/tests/ets-fixture-loader.mjs",
+      "tooling/ohos/tests/lifecycle-http-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-plugin-owner-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-plugin-owner.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/phone-plugin-owner.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-plugin-owner-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-plugin-owner.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/phone-plugin-owner.test.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-reminders-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-reminders.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/phone-reminders.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "phone-reminders-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1413,
+    "entries": [
+      "runtime/tests/ohos/phone-reminders.test.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/phone-reminders.test.mjs",
+      "tooling/ohos/tests/ets-fixture-loader.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "plugin-archive-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1202,
+    "entries": [
+      "runtime/tests/ohos/plugin-archive.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/plugins/archive.mjs",
+      "runtime/tests/ohos/plugin-archive-fixture.mjs",
+      "runtime/tests/ohos/plugin-archive.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "plugin-archive-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1202,
+    "entries": [
+      "runtime/tests/ohos/plugin-archive.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/plugins/archive.mjs",
+      "runtime/tests/ohos/plugin-archive-fixture.mjs",
+      "runtime/tests/ohos/plugin-archive.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "plugin-graph-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 693,
+    "entries": [
+      "runtime/tests/ohos/plugin-graph.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/plugins/graph.mjs",
+      "runtime/ohos/plugins/registry.mjs",
+      "runtime/tests/ohos/plugin-graph.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "plugin-graph-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 693,
+    "entries": [
+      "runtime/tests/ohos/plugin-graph.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/plugins/graph.mjs",
+      "runtime/ohos/plugins/registry.mjs",
+      "runtime/tests/ohos/plugin-graph.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "plugin-store-recovery-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1217,
+    "entries": [
+      "runtime/tests/ohos/plugin-store.test.mjs",
+      "runtime/tests/ohos/plugin-linkless-recovery.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/plugins/store.mjs",
+      "runtime/tests/ohos/plugin-linkless-recovery.test.mjs",
+      "runtime/tests/ohos/plugin-store.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "plugin-store-recovery-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1217,
+    "entries": [
+      "runtime/tests/ohos/plugin-store.test.mjs",
+      "runtime/tests/ohos/plugin-linkless-recovery.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/plugins/store.mjs",
+      "runtime/tests/ohos/plugin-linkless-recovery.test.mjs",
+      "runtime/tests/ohos/plugin-store.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "process-extra-marker",
+    "class": "PREFIX_34",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1322,
+    "entries": [
+      "runtime/tests/ohos/process-limit-effects.test.mjs",
+      "runtime/tests/ohos/process-rg-large.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/process-limit-effects.test.mjs",
+      "runtime/tests/ohos/process-rg-large.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/process-rg-large.test.mjs",
+        "line": 15,
+        "text": "assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, '需要固定的 OHOS DSH prefix');"
+      },
+      {
+        "path": "runtime/tests/ohos/process-rg-large.test.mjs",
+        "line": 16,
+        "text": "const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/process-rg-large.test.mjs"
+    ]
+  },
+  {
+    "label": "process-extra-strict",
+    "class": "PREFIX_34",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1322,
+    "entries": [
+      "runtime/tests/ohos/process-limit-effects.test.mjs",
+      "runtime/tests/ohos/process-rg-large.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/process-limit-effects.test.mjs",
+      "runtime/tests/ohos/process-rg-large.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/process-rg-large.test.mjs",
+        "line": 15,
+        "text": "assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, '需要固定的 OHOS DSH prefix');"
+      },
+      {
+        "path": "runtime/tests/ohos/process-rg-large.test.mjs",
+        "line": 16,
+        "text": "const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/process-rg-large.test.mjs"
+    ]
+  },
+  {
+    "label": "process-test",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1320,
+    "entries": [
+      "runtime/ohos/process/test.sh"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/process/test.sh"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/ohos/process/test.sh",
+        "line": 4,
+        "text": ": \"${OHOS_TEST_PROCESS_PREFIX:?指定仅应用 OHOS 进程补丁的独立 DSH 前缀}\""
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/ohos/process/test.sh"
+    ]
+  },
+  {
+    "label": "process-test-roots",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1320,
+    "entries": [
+      "runtime/ohos/process/test-roots.sh"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/ohos/process/test-roots.sh"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/ohos/process/test-roots.sh",
+        "line": 4,
+        "text": ": \"${OHOS_TEST_PROCESS_PREFIX:?指定含 M4-4a 搜索后置补丁的独立 DSH 前缀}\""
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/ohos/process/test-roots.sh"
+    ]
+  },
+  {
+    "label": "publication-capabilities-route",
+    "class": "PREFIX_34",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1431,
+    "entries": [
+      "runtime/tests/ohos/publication-capabilities-route.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX",
+      "M6_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/publication-capabilities-route.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-fuse-jit",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1434,
+    "entries": [
+      "runtime/tests/ohos/publication-fuse-integration.py",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/preload.mjs"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 33,
+    "closure": [
+      "runtime/ohos/image/preload.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/dsh-preload.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/plugins/archive.mjs",
+      "runtime/ohos/plugins/backend.mjs",
+      "runtime/ohos/plugins/graph.mjs",
+      "runtime/ohos/plugins/installer.mjs",
+      "runtime/ohos/plugins/preload.mjs",
+      "runtime/ohos/plugins/registry.mjs",
+      "runtime/ohos/plugins/resolution.mjs",
+      "runtime/ohos/plugins/store.mjs",
+      "runtime/ohos/preload.mjs",
+      "runtime/ohos/process/child-process.mjs",
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/ohos/process/files/grant-fs.mjs",
+      "runtime/ohos/process/files/process-authority.mjs",
+      "runtime/ohos/process/files/workspace-edit.mjs",
+      "runtime/ohos/process/files/workspace-paths.mjs",
+      "runtime/ohos/process/node-path-table.mjs",
+      "runtime/ohos/process/node-worker-paths.mjs",
+      "runtime/ohos/process/node-worker-preload.mjs",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/publication-fuse-integration.py"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-fuse-strict",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1434,
+    "entries": [
+      "runtime/tests/ohos/publication-fuse-integration.py",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/preload.mjs"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 33,
+    "closure": [
+      "runtime/ohos/image/preload.mjs",
+      "runtime/ohos/linux/host-paths.mjs",
+      "runtime/ohos/net/bootstrap.mjs",
+      "runtime/ohos/net/dispatcher.mjs",
+      "runtime/ohos/net/dsh-preload.mjs",
+      "runtime/ohos/net/fetch.mjs",
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/plugins/archive.mjs",
+      "runtime/ohos/plugins/backend.mjs",
+      "runtime/ohos/plugins/graph.mjs",
+      "runtime/ohos/plugins/installer.mjs",
+      "runtime/ohos/plugins/preload.mjs",
+      "runtime/ohos/plugins/registry.mjs",
+      "runtime/ohos/plugins/resolution.mjs",
+      "runtime/ohos/plugins/store.mjs",
+      "runtime/ohos/preload.mjs",
+      "runtime/ohos/process/child-process.mjs",
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/ohos/process/files/grant-fs.mjs",
+      "runtime/ohos/process/files/process-authority.mjs",
+      "runtime/ohos/process/files/workspace-edit.mjs",
+      "runtime/ohos/process/files/workspace-paths.mjs",
+      "runtime/ohos/process/node-path-table.mjs",
+      "runtime/ohos/process/node-worker-paths.mjs",
+      "runtime/ohos/process/node-worker-preload.mjs",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/publication-fuse-integration.py"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-installed-marker",
+    "class": "PREFIX_34",
+    "mode": "sim",
+    "kind": "node_tests",
+    "site": 1329,
+    "entries": [
+      "runtime/tests/ohos/publication-integration.test.mjs",
+      "runtime/tests/ohos/publication-locks.test.mjs",
+      "runtime/tests/ohos/lock-node-contract.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/ohos/publication/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 14,
+    "closure": [
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/load-internals.mjs",
+      "runtime/tests/ohos/lock-node-contract.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/tests/ohos/publication-integration.test.mjs",
+      "runtime/tests/ohos/publication-locks.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/load-internals.mjs",
+        "line": 10,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_TEST_PREFIX ?? process.cwd()), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/load-internals.mjs"
+    ]
+  },
+  {
+    "label": "publication-installed-strict",
+    "class": "PREFIX_34",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1329,
+    "entries": [
+      "runtime/tests/ohos/publication-integration.test.mjs",
+      "runtime/tests/ohos/publication-locks.test.mjs",
+      "runtime/tests/ohos/lock-node-contract.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/ohos/publication/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 14,
+    "closure": [
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/load-internals.mjs",
+      "runtime/tests/ohos/lock-node-contract.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/tests/ohos/publication-integration.test.mjs",
+      "runtime/tests/ohos/publication-locks.test.mjs"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/load-internals.mjs",
+        "line": 10,
+        "text": "const require = createRequire(join(resolve(process.env.DSH_TEST_PREFIX ?? process.cwd()), 'package.json'));"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/load-internals.mjs"
+    ]
+  },
+  {
+    "label": "publication-kill",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1704,
+    "entries": [
+      "runtime/tests/ohos/publication-kill.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/publication-kill.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-lock-marker",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1392,
+    "entries": [
+      "runtime/tests/ohos/publication-lock.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/publication-lock.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-lock-strict",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1392,
+    "entries": [
+      "runtime/tests/ohos/publication-lock.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/publication-lock.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1391,
+    "entries": [
+      "runtime/tests/ohos/publication-atomic.test.mjs",
+      "runtime/tests/ohos/publication-atomic-fuse.test.mjs",
+      "runtime/tests/ohos/publication-ledger.test.mjs",
+      "runtime/tests/ohos/publication-ledger-lifecycle.test.mjs",
+      "runtime/tests/ohos/publication-capabilities.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 11,
+    "closure": [
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/capabilities.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/publication-atomic-fuse.test.mjs",
+      "runtime/tests/ohos/publication-atomic.test.mjs",
+      "runtime/tests/ohos/publication-capabilities.test.mjs",
+      "runtime/tests/ohos/publication-ledger-lifecycle.test.mjs",
+      "runtime/tests/ohos/publication-ledger.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-native-boundaries",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1332,
+    "entries": [
+      "runtime/tests/ohos/publication-native-boundaries.test.mjs",
+      "runtime/tests/ohos/publication-errno-boundaries.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/tests/ohos/publication-errno-boundaries.test.mjs",
+      "runtime/tests/ohos/publication-native-boundaries.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-scanners",
+    "class": "PREFIX_34",
+    "mode": "",
+    "kind": "run",
+    "site": 1435,
+    "entries": [
+      "runtime/tests/ohos/publication-scanners.py",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [
+      "<OUT>/targets/ohos-prefix"
+    ],
+    "commonTargetKeys": [],
+    "envTargetKeys": [],
+    "extraTargetKeys": [],
+    "closureCount": 9,
+    "closure": [
+      "runtime/ohos/node-version.json",
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/index.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/publication/preload.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/publication-scanners.py"
+    ],
+    "targetHits": [
+      {
+        "path": "runtime/tests/ohos/publication-scanners.py",
+        "line": 87,
+        "text": "'DSH_GO_OHOS_SIM_ADDONS', 'DSH_HOME', 'DSH_TEST_PREFIX', 'DSH_SCANNER_STRICT'}}"
+      },
+      {
+        "path": "runtime/tests/ohos/publication-scanners.py",
+        "line": 88,
+        "text": "env.update(DSH_HOME=str(home), DSH_TEST_PREFIX=str(a.prefix), LD_PRELOAD=str(a.linked),"
+      },
+      {
+        "path": "runtime/tests/ohos/publication-scanners.py",
+        "line": 95,
+        "text": "row['environment'] = {key: env[key] for key in ('DSH_HOME', 'DSH_TEST_PREFIX', 'LD_PRELOAD', 'DSH_SCANNER_STRICT')}"
+      }
+    ],
+    "targetHitFiles": [
+      "runtime/tests/ohos/publication-scanners.py"
+    ]
+  },
+  {
+    "label": "publication-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1391,
+    "entries": [
+      "runtime/tests/ohos/publication-atomic.test.mjs",
+      "runtime/tests/ohos/publication-atomic-fuse.test.mjs",
+      "runtime/tests/ohos/publication-ledger.test.mjs",
+      "runtime/tests/ohos/publication-ledger-lifecycle.test.mjs",
+      "runtime/tests/ohos/publication-capabilities.test.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 13,
+    "closure": [
+      "runtime/ohos/publication/atomic-fuse.mjs",
+      "runtime/ohos/publication/atomic.mjs",
+      "runtime/ohos/publication/capabilities.mjs",
+      "runtime/ohos/publication/ledger.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/host-link-fixture.mjs",
+      "runtime/tests/ohos/process-link-fixture.py",
+      "runtime/tests/ohos/publication-atomic-fuse.test.mjs",
+      "runtime/tests/ohos/publication-atomic.test.mjs",
+      "runtime/tests/ohos/publication-capabilities.test.mjs",
+      "runtime/tests/ohos/publication-ledger-lifecycle.test.mjs",
+      "runtime/tests/ohos/publication-ledger.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-xattr-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1396,
+    "entries": [
+      "runtime/tests/ohos/publication-xattr.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/publication-xattr.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "publication-xattr-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1396,
+    "entries": [
+      "runtime/tests/ohos/publication-xattr.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/publication-xattr.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "python-backend",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1129,
+    "entries": [
+      "runtime/tests/ohos/python-backend.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/process/python-backend.mjs",
+      "runtime/tests/ohos/python-backend.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "python-loader",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1110,
+    "entries": [
+      "runtime/tests/ohos/python-loader.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/process/python-backend.mjs",
+      "runtime/ohos/python/host.mjs",
+      "runtime/ohos/python/loader.mjs",
+      "runtime/tests/ohos/python-loader.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "rg-gitfile-jit",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 765,
+    "entries": [
+      "runtime/tests/ohos/process-rg-gitfile-differential.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/process-rg-gitfile-cases.mjs",
+      "runtime/tests/ohos/process-rg-gitfile-differential.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "rg-gitfile-record",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 761,
+    "entries": [
+      "runtime/tests/ohos/process-rg-gitfile-differential.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/tests/ohos/process-rg-gitfile-cases.mjs",
+      "runtime/tests/ohos/process-rg-gitfile-differential.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "rg-gitfile-strict",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 765,
+    "entries": [
+      "runtime/tests/ohos/process-rg-gitfile-differential.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/process-rg-gitfile-cases.mjs",
+      "runtime/tests/ohos/process-rg-gitfile-differential.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "rg-oracle-marker",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 1328,
+    "entries": [
+      "runtime/tests/ohos/process-rg-m4-differential.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 3,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/process-rg-m4-cases.mjs",
+      "runtime/tests/ohos/process-rg-m4-differential.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "rg-oracle-strict",
+    "class": "NON_99",
+    "mode": "",
+    "kind": "run",
+    "site": 1328,
+    "entries": [
+      "runtime/tests/ohos/process-rg-m4-differential.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/process-rg-m4-cases.mjs",
+      "runtime/tests/ohos/process-rg-m4-differential.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "runtime-archive-copy-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1490,
+    "entries": [
+      "tooling/ohos/tests/runtime-archive-copy.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "tooling/ohos/tests/runtime-archive-copy.test.mjs",
+      "tooling/ohos/tests/runtime-archive-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "runtime-archive-copy-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1490,
+    "entries": [
+      "tooling/ohos/tests/runtime-archive-copy.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "tooling/ohos/tests/runtime-archive-copy.test.mjs",
+      "tooling/ohos/tests/runtime-archive-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "runtime-capabilities-marker",
+    "class": "NON_99",
+    "mode": "marker",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/runtime-capabilities.test.mjs",
+      "runtime/ohos/sim/marker.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/capabilities/snapshot.mjs",
+      "runtime/ohos/process/commands.mjs",
+      "runtime/ohos/publication/capabilities.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/tests/ohos/runtime-capabilities.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "runtime-capabilities-strict",
+    "class": "NON_99",
+    "mode": "strict",
+    "kind": "node_tests",
+    "site": 1400,
+    "entries": [
+      "runtime/tests/ohos/runtime-capabilities.test.mjs",
+      "runtime/ohos/sim/preload.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 6,
+    "closure": [
+      "runtime/ohos/capabilities/snapshot.mjs",
+      "runtime/ohos/process/commands.mjs",
+      "runtime/ohos/publication/capabilities.mjs",
+      "runtime/ohos/sim/marker.mjs",
+      "runtime/ohos/sim/preload.mjs",
+      "runtime/tests/ohos/runtime-capabilities.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "scan-channel",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1501,
+    "entries": [
+      "tooling/ohos/tests/scan-channel.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "tooling/ohos/tests/scan-channel.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "secrets-picker-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 1493,
+    "entries": [
+      "runtime/tests/ohos/secrets.test.mjs",
+      "tooling/ohos/tests/attachment-files-channel.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/tests/ohos/secrets-fixture.mjs",
+      "runtime/tests/ohos/secrets.test.mjs",
+      "tooling/ohos/tests/attachment-files-channel.test.mjs",
+      "tooling/ohos/tests/attachment-files-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "secrets-picker-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1493,
+    "entries": [
+      "runtime/tests/ohos/secrets.test.mjs",
+      "tooling/ohos/tests/attachment-files-channel.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 4,
+    "closure": [
+      "runtime/tests/ohos/secrets-fixture.mjs",
+      "runtime/tests/ohos/secrets.test.mjs",
+      "tooling/ohos/tests/attachment-files-channel.test.mjs",
+      "tooling/ohos/tests/attachment-files-fixture.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "sim-contract",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 690,
+    "entries": [
+      "runtime/tests/ohos/sim.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/sim.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "spawn-boundary",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1136,
+    "entries": [
+      "runtime/tests/ohos/child-process-boundary.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "runtime/tests/ohos/child-process-boundary.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "webview-security",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 1507,
+    "entries": [
+      "tooling/ohos/tests/webview-security-contract.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 1,
+    "closure": [
+      "tooling/ohos/tests/webview-security-contract.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "workspace-cp-private-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 706,
+    "entries": [
+      "runtime/tests/ohos/workspace-cp-private.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/ohos/process/files/grant-fs.mjs",
+      "runtime/ohos/process/filesystem.mjs",
+      "runtime/ohos/process/paths.mjs",
+      "runtime/tests/ohos/workspace-cp-private.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "workspace-cp-private-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 706,
+    "entries": [
+      "runtime/tests/ohos/workspace-cp-private.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 5,
+    "closure": [
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/ohos/process/files/grant-fs.mjs",
+      "runtime/ohos/process/filesystem.mjs",
+      "runtime/ohos/process/paths.mjs",
+      "runtime/tests/ohos/workspace-cp-private.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "workspace-native-snapshot",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 702,
+    "entries": [
+      "runtime/tests/ohos/workspace-snapshot.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/tests/ohos/workspace-snapshot.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "workspace-shell-jitless",
+    "class": "NON_99",
+    "mode": "jitless",
+    "kind": "node_tests",
+    "site": 704,
+    "entries": [
+      "runtime/tests/ohos/workspace-shell.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/tests/ohos/workspace-shell.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  },
+  {
+    "label": "workspace-shell-plain",
+    "class": "NON_99",
+    "mode": "plain",
+    "kind": "node_tests",
+    "site": 704,
+    "entries": [
+      "runtime/tests/ohos/workspace-shell.test.mjs"
+    ],
+    "argvTarget": [],
+    "commonTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "envTargetKeys": [
+      "OHOS_TEST_PROCESS_PREFIX",
+      "OHOS_TEST_DSH_PREFIX",
+      "DSH_TEST_PREFIX",
+      "DSH_LIFECYCLE_TEST_PREFIX"
+    ],
+    "extraTargetKeys": [],
+    "closureCount": 2,
+    "closure": [
+      "runtime/ohos/process/files/authority.mjs",
+      "runtime/tests/ohos/workspace-shell.test.mjs"
+    ],
+    "targetHits": [],
+    "targetHitFiles": []
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "repository": "giangnam728828-rgb/zichuan-assistant",
+  "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "metadata_query": "GitHub connector /actions/runs/<id>/artifacts, current 2026-12-30 session",
+  "local_raw_zip_bytes_obtained": false,
+  "local_raw_zip_reason": "No artifact ZIP is present in /root/workspace/pr5-artifacts or bounded /sdcard/Download search; public API download is unauthenticated 404; connector returns truncated binary preview, not a saveable file. Metadata-only verification, NOT byte verification.",
+  "runs": [
+    {
+      "id": 52063489946, "event": "push", "status": "completed", "conclusion": "failure", "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22", "artifacts": [
+        {"id":17961425923,"name":"phase0-pr5-flutter-shard-0-52063489946","bytes":371107,"api_digest":"sha256:9a68708330c8405be12ecda7f498708f82f0f07b30e1ff8a6cd97519bf35d67f","expired":false,"zip_bytes":false},
+        {"id":17957209193,"name":"phase0-pr5-flutter-shard-1-52063489946","bytes":514203,"api_digest":"sha256:7c0f025022032b84f4643823ded89e4a226f8e25276f1d23cf6862f0b4b9955f","expired":false,"zip_bytes":false},
+        {"id":17957707303,"name":"phase0-pr5-flutter-shard-2-52063489946","bytes":461254,"api_digest":"sha256:cb2fed189403427d2020ed5e73dd2d1d3317bcf97f07f7a9fdcd7d0fd7001eea","expired":false,"zip_bytes":false},
+        {"id":17957472420,"name":"phase0-pr5-flutter-shard-3-52063489946","bytes":331214,"api_digest":"sha256:b9ce9fa8295b0a2c30070e4549d0ac543fdc9a611255536891b936ebbd366c52","expired":false,"zip_bytes":false},
+        {"id":17961187698,"name":"phase0-pr5-runtime-node-52063489946","bytes":66317,"api_digest":"sha256:928a9805b33a7da88268614cac2362127cc37b59e0592f37c2be330b80f3c527","expired":false,"zip_bytes":false},
+        {"id":17957793130,"name":"phase0-pr5-android-52063489946","bytes":47903,"api_digest":"sha256:e7cfd20c87e0a342f493f1ad40caa29e61d6b3dd4d426602fc8c931653fffb66","expired":false,"zip_bytes":false},
+        {"id":17957356720,"name":"phase0-pr5-dsh-suite-52063489946","bytes":3847,"api_digest":"sha256:ea675978813cf481bbffdbfdaa8938865175b4b68f7eb10b712184d7eda6c7c5","expired":false,"zip_bytes":false}
+      ]
+    },
+    {
+      "id": 52063494760, "event": "pull_request", "status": "completed", "conclusion": "cancelled", "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22", "artifacts": [
+        {"id":17961610229,"name":"phase0-pr5-flutter-shard-0-52063494760","bytes":374403,"api_digest":"sha256:f0ecbcb73c679095c0bd1ba330beb5c9f3a12e2dd0073579a4b37eb7741a2fcf","expired":false,"zip_bytes":false},
+        {"id":17957199639,"name":"phase0-pr5-flutter-shard-1-52063494760","bytes":515399,"api_digest":"sha256:2ea53a0af58bbb95b8226faa2541208ebc6ee42fa9ea52cde4abb7163ab9f4eb","expired":false,"zip_bytes":false},
+        {"id":17958061770,"name":"phase0-pr5-flutter-shard-2-52063494760","bytes":464366,"api_digest":"sha256:8248a0ab45789fa72a614f787e9d98db8038d88898d09ec614b8af33d29583d6","expired":false,"zip_bytes":false},
+        {"id":17957717942,"name":"phase0-pr5-flutter-shard-3-52063494760","bytes":331505,"api_digest":"sha256:72b8a487bc4fb02258d3f1f859bc1f6111274572989f8312925e924c2fde9f6f","expired":false,"zip_bytes":false},
+        {"id":17960209298,"name":"phase0-pr5-runtime-node-52063494760","bytes":66264,"api_digest":"sha256:d13549879e5ff262dc4052595bbfac4d5a5481474841a623e96be3d736a6f4a9","expired":false,"zip_bytes":false},
+        {"id":17957932456,"name":"phase0-pr5-android-52063494760","bytes":47868,"api_digest":"sha256:eb97cab50c95e78871829052bd78d3a37a93f2ae1ad0d4eeec9636109654086e","expired":false,"zip_bytes":false},
+        {"id":17957147492,"name":"phase0-pr5-dsh-suite-52063494760","bytes":3852,"api_digest":"sha256:132d2e65bc786f39fd87b6089873bcad837e1e670999eef65e40a13c4ffa02af","expired":false,"zip_bytes":false}
+      ]
+    }
+  ],
+  "required_push_shard_ids": [17957209193, 17957707303, 17957472420, 17961425923]
+}

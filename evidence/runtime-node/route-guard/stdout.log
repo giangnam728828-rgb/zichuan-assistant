@@ -1,0 +1,136 @@
+== login (what the WebView and the Dart client do)
+  [32mPASS[0m GET /?token -> 303 + dsh-auth cookie
+== route table
+  [32mPASS[0m route list with cookie -> 200
+  guard=patched; exact=/connect /dsh-go-guard-canary /open-in-app/apps /open-in-app/open /plugins/events /route-probe/exact /route-probe/routes; prefix=/api /dsh-go /open-in-app/icon /plugins /route-probe/prefix; upgrade=/api/remote.mux /dsh-go/v1/stream /route-probe/ws
+  [32mPASS[0m webserver reports guard=patched
+== every HTTP route
+  [32mPASS[0m exact /connect: open route, no cookie -> 401 from its own handler
+  [32mPASS[0m exact /dsh-go-guard-canary: no cookie -> 401 (guard)
+  [32mPASS[0m exact /dsh-go-guard-canary: cookie -> 204 (handler)
+  [32mPASS[0m exact /dsh-go-guard-canary: cookie + cross-site Origin -> 403
+  [32mPASS[0m exact /dsh-go-guard-canary: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m exact /dsh-go-guard-canary: cookie + rebound Host -> 403
+  [32mPASS[0m exact /open-in-app/apps: no cookie -> 401 (guard)
+  [32mPASS[0m exact /open-in-app/apps: cookie -> 200 (handler)
+  [32mPASS[0m exact /open-in-app/apps: cookie + cross-site Origin -> 403
+  [32mPASS[0m exact /open-in-app/apps: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m exact /open-in-app/apps: cookie + rebound Host -> 403
+  [32mPASS[0m exact /open-in-app/open: no cookie -> 401 (guard)
+  [32mPASS[0m exact /open-in-app/open: cookie -> 405 (handler)
+  [32mPASS[0m exact /open-in-app/open: cookie + cross-site Origin -> 403
+  [32mPASS[0m exact /open-in-app/open: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m exact /open-in-app/open: cookie + rebound Host -> 403
+  [32mPASS[0m exact /plugins/events: no cookie -> 401 (guard)
+  [32mPASS[0m exact /plugins/events: cookie -> 200 (handler)
+  [32mPASS[0m exact /plugins/events: cookie + cross-site Origin -> 403
+  [32mPASS[0m exact /plugins/events: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m exact /plugins/events: cookie + rebound Host -> 403
+  [32mPASS[0m exact /route-probe/exact: no cookie -> 401 (guard)
+  [32mPASS[0m exact /route-probe/exact: cookie -> 200 (handler)
+  [32mPASS[0m exact /route-probe/exact: cookie + cross-site Origin -> 403
+  [32mPASS[0m exact /route-probe/exact: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m exact /route-probe/exact: cookie + rebound Host -> 403
+  [32mPASS[0m exact /route-probe/routes: no cookie -> 401 (guard)
+  [32mPASS[0m exact /route-probe/routes: cookie -> 200 (handler)
+  [32mPASS[0m exact /route-probe/routes: cookie + cross-site Origin -> 403
+  [32mPASS[0m exact /route-probe/routes: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m exact /route-probe/routes: cookie + rebound Host -> 403
+  [32mPASS[0m prefix /api: no cookie -> 401 (guard)
+  [32mPASS[0m prefix /api: cookie -> 404 (handler)
+  [32mPASS[0m prefix /api: cookie + cross-site Origin -> 403
+  [32mPASS[0m prefix /api: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m prefix /api: cookie + rebound Host -> 403
+  [32mPASS[0m prefix /dsh-go: no cookie -> 401 (guard)
+  [32mPASS[0m prefix /dsh-go: cookie -> 404 (handler)
+  [32mPASS[0m prefix /dsh-go: cookie + cross-site Origin -> 403
+  [32mPASS[0m prefix /dsh-go: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m prefix /dsh-go: cookie + rebound Host -> 403
+  [32mPASS[0m prefix /open-in-app/icon: no cookie -> 401 (guard)
+  [32mPASS[0m prefix /open-in-app/icon: cookie -> 404 (handler)
+  [32mPASS[0m prefix /open-in-app/icon: cookie + cross-site Origin -> 403
+  [32mPASS[0m prefix /open-in-app/icon: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m prefix /open-in-app/icon: cookie + rebound Host -> 403
+  [32mPASS[0m prefix /plugins: no cookie -> 401 (guard)
+  [32mPASS[0m prefix /plugins: cookie -> 404 (handler)
+  [32mPASS[0m prefix /plugins: cookie + cross-site Origin -> 403
+  [32mPASS[0m prefix /plugins: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m prefix /plugins: cookie + rebound Host -> 403
+  [32mPASS[0m prefix /route-probe/prefix: no cookie -> 401 (guard)
+  [32mPASS[0m prefix /route-probe/prefix: cookie -> 200 (handler)
+  [32mPASS[0m prefix /route-probe/prefix: cookie + cross-site Origin -> 403
+  [32mPASS[0m prefix /route-probe/prefix: cookie + Sec-Fetch-Site cross-site -> 403
+  [32mPASS[0m prefix /route-probe/prefix: cookie + rebound Host -> 403
+== every upgrade route
+  [32mPASS[0m upgrade /api/remote.mux: no cookie -> 401 (guard)
+  [32mPASS[0m upgrade /api/remote.mux: cookie + cross-site Origin -> 403
+  [32mPASS[0m upgrade /api/remote.mux: cookie -> 101
+  [32mPASS[0m upgrade /dsh-go/v1/stream: no cookie -> 401 (guard)
+  [32mPASS[0m upgrade /dsh-go/v1/stream: cookie + cross-site Origin -> 403
+  [32mPASS[0m upgrade /dsh-go/v1/stream: cookie -> 101
+  [32mPASS[0m upgrade /route-probe/ws: no cookie -> 401 (guard)
+  [32mPASS[0m upgrade /route-probe/ws: cookie + cross-site Origin -> 403
+  [32mPASS[0m upgrade /route-probe/ws: cookie -> 200
+== official client / WebView / Dart client flows
+  [32mPASS[0m GET / with cookie -> 200
+  [32mPASS[0m GET / without cookie -> 401 (frontend-static, unchanged)
+  [32mPASS[0m static /assets/index-BgUyXZcc.js without cookie -> 200 (unchanged)
+  [32mPASS[0m index references 81 plugin bundle URLs
+  [32mPASS[0m same-origin <script> /plugins/??@deepseek-ai/dsh-api-gateway/client.j… -> 200
+  [32mPASS[0m same-origin <script> /plugins/??@deepseek-ai/dsh-client-ui-settings-s… -> 200
+  [32mPASS[0m same-origin <script> /plugins/??@deepseek-ai/dsh-client-modules/clien… -> 200
+  [32mPASS[0m POST /api/settings/describe (page fetch) -> 200
+  [32mPASS[0m WebSocket /api/remote.mux with cookie (Dart client) -> 101
+== dsh-go-bridge
+  [32mPASS[0m capabilities without cookie -> 401
+  [32mPASS[0m capabilities with cookie -> 200, v=1
+  [32mPASS[0m capabilities with cross-site Origin -> 403
+  [32mPASS[0m inventory without cookie -> 401
+  [32mPASS[0m inventory with cookie -> 200, v=1, 168 packages
+  [32mPASS[0m inventory currentRev=198506d55446 release=0.2.2-rc.1
+  [32mPASS[0m inventory routeGuard=true (measured), mode=patched
+  [32mPASS[0m bridge lists its own browser half
+  [32mPASS[0m no page has reported yet -> slots null, no bootRev (app probes)
+  [32mPASS[0m occupancy report -> 204
+  [32mPASS[0m occupancy with text/plain -> 415
+  [32mPASS[0m occupancy from a cross-site page -> 403
+  [32mPASS[0m wire occupants: [{"package":"dsh-pet","cell":"dsh-pet-config","order":50,"official":false,"priority":0,"active":true,"label":"桌宠配置"}]
+  [32mPASS[0m right pane tab occupant keeps its type: {"id":"dsh-pet:panel","kind":"dsh-pet-panel","guide":[{"id":"dsh-pet-panel","order":5,"title":"桌宠"}],"title":"桌宠"}
+  [32mPASS[0m inventory bootRev=198506d55446 stale=false; a less attributed report of the same graph was ignored
+== route guard: 92 passed, 0 failed
+PASS domain: external update, delete, invalid schema, serialized local write, unsupported backend
+PASS real JSON backend: versions, malformed, safe key, concurrent atomic replace, deletion
+{"case":"list-call-counts","refreshes":7,"observations":3,"stats":4}
+PASS list: cached record never observes log, changed record refreshes, miss LRU avoids repeat observe, revision invalidates, deletion skipped, abort propagates
+PASS stable stamp skips second read and parse
+PASS equal length and restored mtime atomic replacement is fresh
+PASS replacement after the read is seen by the next refresh
+PASS missing malformed schema-invalid and read-error never negative-cache
+PASS queued refresh follows put update and delete, with no old stamp
+PASS failed put update delete clear old stamp; queue remains usable
+PASS late refresh cannot overwrite later queued local mutation
+PASS rc.1 batch deletion serializes refresh and permits later external recreation
+{"suite":"title-cache-stat-regression","passed":8}
+{"mode":"metadata","label":"warmup","elapsedMs":144.88870399999996,"readRecord":500,"recordSchemaParses":500,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"1ac9768d5af970e183900d45c1fc0eda997e7766c7fb42c99e3c5c3bc07d9716"}
+{"mode":"metadata","label":"sample-0","elapsedMs":21.433727999999974,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"1ac9768d5af970e183900d45c1fc0eda997e7766c7fb42c99e3c5c3bc07d9716"}
+{"mode":"metadata","label":"sample-1","elapsedMs":51.74182399999995,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"1ac9768d5af970e183900d45c1fc0eda997e7766c7fb42c99e3c5c3bc07d9716"}
+{"mode":"metadata","label":"sample-2","elapsedMs":22.56179199999997,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"1ac9768d5af970e183900d45c1fc0eda997e7766c7fb42c99e3c5c3bc07d9716"}
+{"mode":"metadata","label":"sample-3","elapsedMs":95.52281600000003,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"1ac9768d5af970e183900d45c1fc0eda997e7766c7fb42c99e3c5c3bc07d9716"}
+{"mode":"metadata","label":"sample-4","elapsedMs":51.60767999999996,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"1ac9768d5af970e183900d45c1fc0eda997e7766c7fb42c99e3c5c3bc07d9716"}
+{"mode":"metadata","label":"external-rename","elapsedMs":68.181376,"readRecord":1,"recordSchemaParses":1,"statRecord":500,"persistenceStat":0,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":0,"rowCount":500,"rowsSha256":"0d40cef6fd4df9a96cfa67212a8189a67d8f3455e8fc63fdaa294ed22cbd7561"}
+{"mode":"fallback","label":"warmup","elapsedMs":242.982528,"readRecord":500,"recordSchemaParses":500,"statRecord":500,"persistenceStat":0,"observeSession":500,"disposeObservation":500,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"20a0433f05613dc85c6a11ae3f3a3f2a61946f8500fde5fb2704ebe2eb62dcb7"}
+{"mode":"fallback","label":"sample-0","elapsedMs":54.709248000000116,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":500,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"20a0433f05613dc85c6a11ae3f3a3f2a61946f8500fde5fb2704ebe2eb62dcb7"}
+{"mode":"fallback","label":"sample-1","elapsedMs":75.42195200000015,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":500,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"20a0433f05613dc85c6a11ae3f3a3f2a61946f8500fde5fb2704ebe2eb62dcb7"}
+{"mode":"fallback","label":"sample-2","elapsedMs":65.1160319999999,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":500,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"20a0433f05613dc85c6a11ae3f3a3f2a61946f8500fde5fb2704ebe2eb62dcb7"}
+{"mode":"fallback","label":"sample-3","elapsedMs":85.01388799999995,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":500,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"20a0433f05613dc85c6a11ae3f3a3f2a61946f8500fde5fb2704ebe2eb62dcb7"}
+{"mode":"fallback","label":"sample-4","elapsedMs":48.9240319999999,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":500,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"20a0433f05613dc85c6a11ae3f3a3f2a61946f8500fde5fb2704ebe2eb62dcb7"}
+{"mode":"fallback","label":"one-revision-changed","elapsedMs":71.37753599999996,"readRecord":0,"recordSchemaParses":0,"statRecord":500,"persistenceStat":500,"observeSession":1,"disposeObservation":1,"checkpointWrites":0,"retainedHints":500,"rowCount":500,"rowsSha256":"5678ab7562d787212a91d7de94699fa129fc74f88e8db34b79b152924c92ac5d"}
+{"mode":"fallback","label":"shrink-to-one","elapsedMs":0.3585279999999784,"readRecord":0,"recordSchemaParses":0,"statRecord":1,"persistenceStat":1,"observeSession":0,"disposeObservation":0,"checkpointWrites":0,"retainedHints":1,"rowCount":1,"rowsSha256":"bb9ab36d12ede834ee24ce26a4fe0189bbdaea1f192d924cb9f985d39eb62f97"}
+PASS overlapping list: late older observation stays in its own cold-hint map
+PASS 500 cold sessions: changed-record reads, revision reuse, visible-set bound and no write-back
+{"case": "external-create", "title": "First title", "blank": true, "elapsed_ms": 54.75}
+{"case": "external-update", "title": "Second title", "blank": true, "elapsed_ms": 15.498}
+{"case": "missing-cache-valid-log", "title": "Second title", "blank": true, "elapsed_ms": 45.44}
+{"case": "missing-cache-repeat", "title": "Second title", "blank": true, "elapsed_ms": 10.033}
+{"case": "malformed-cache-valid-log", "title": "Second title", "blank": true, "elapsed_ms": 10.5}
+PASS patched

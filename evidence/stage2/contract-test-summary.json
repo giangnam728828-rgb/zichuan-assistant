@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "candidate_head": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "candidate_working_changes": ["tooling/ohos/run-gates.py", "tooling/ohos/tests/run-gates.test.py"],
+  "runner_sha256": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+  "contract_sha256": "5ae5a96d165f526ac99c590bfcd97efa439c0b42a6b5757d07662bd7555a27fd",
+  "py_compile": {"argv": ["python3","-m","py_compile","tooling/ohos/run-gates.py"],"exit":0,"stdout_bytes":0,"stderr_bytes":0},
+  "module_entry": {"argv":["python3","-m","unittest","tooling/ohos/tests/run-gates.test.py","-v"],"exit":1,"status":"ImportError/ModuleNotFoundError: No module named tooling.ohos.tests.run-gates","note":"recorded not used as contract execution; repository standard script entry used"},
+  "script_entry": {"argv":["python3","tooling/ohos/tests/run-gates.test.py","-v"],"exit":0,"total":35,"pass":35,"fail":0,"error":0,"skipped":0,"duration_seconds":3.336,"stage2_special_tests":10},
+  "git_diff_check": {"argv":["git","diff","--check"],"exit":0},
+  "negative_examples": {
+    "producer_failure_blocks_consumer": {"test":"Stage2DependencyClosureContract.test_producer_failure_blocks_consumer_without_executing_it","unittest_result":"ok","observed_stdout":"BLOCKED_NOT_RUN prefix-consumer","marker_file_created":false,"consumer_exit_code":null,"producer_result":"FAIL"},
+    "missing_producer_record": {"test":"Stage2DependencyClosureContract.test_missing_producer_record_is_blocked_not_pass","unittest_result":"ok","consumer_result":"BLOCKED_NOT_RUN","consumer_exit_code":null,"stdout_log_created":false},
+    "per_item_six_artifact_and_rg_inputs_live_failure_runs": "NOT_RUN (static Gattes.run/internal guard evidence only; generic negatives above are not substituted)"
+  },
+  "notes": "All 35 contract methods executed with standard script entry; 10 Stage2DependencyClosureContract methods present and passed. The module-with-hyphen entry failure is preserved as a recorded limitation."
+}

@@ -1,0 +1,1 @@
+{"passed": false, "checks": 24, "failed": ["namespace:rwSees", "namespace:roSees", "namespace:readOnlyWrite", "namespace:baseDetached", "namespace:jobExit", "namespace:parentStillHasBase", "namespace:parentSeesNoJobMounts", "namespace:hostSeesJobWrite", "namespace:hostUnchangedByReadOnly"]}

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "NOT_RUN_UNRESOLVED",
+  "required_environment": {
+    "fluter_version": "3.50.1",
+    "runner": "same cloud runner for Base and Head",
+    "fonts": "same Noto CJK fonts",
+    "locale_timezone": "same locale/timezone",
+    "shards": 4
+  },
+  "observed_on_host": {
+    "command_v_flutter": null,
+    "command_v_dart": null,
+    "bounded_search_roots": ["/sdcard/Download", "/root/workspace", "/opt", "/usr/local"],
+    "bounded_search_maxdepth": 5,
+    "sdk_found": false,
+    "note": "No Flutter/Dart executable found in PATH or the bounded search. This is not a whole-filesystem proof; no Flutter execution was possible on this host."
+  },
+  "artifact_material": {
+    "required_push_shards": [17961425923, 17957209193, 17957707303, 17957472420],
+    "metadata_present": true,
+    "local_raw_zip_present": false,
+    "raw_zip_bytes_verified": false,
+    "artifact_ids_note": "Current artifact metadata confirmed for 7 Push and 7 PR artifacts; no original ZIP bytes are in local evidence. See ../ci/original-run-artifact-integrity.json."
+  },
+  "base_sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "fixed_candidate_head": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22 + two uncommitted tooling changes",
+  "pairend_test_ids": 0,
+  "base_shards_run": 0,
+  "head_shards_run": 0,
+  "classification": "UNRESOLVED_NOT_RUN",
+  "reason": "相同环境 Flutter 对照无法在本机执行：缺少 Flutter 3.50.1/Dart SDK 且四份 Push 原始 shard ZIP 字节不在本机；既有 CI 元数据与历史 91-failure 记录不能代替本次 paired Base/Head 结果。",
+  "not_claimed": ["PR5_FLUTTER_BASELINE_CLASSIFIED", "Base 与 Head 相同失败", "Flutter 全绿", "Stage 2 错误导致 Flutter 失败"]
+}

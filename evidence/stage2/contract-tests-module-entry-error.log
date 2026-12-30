@@ -1,0 +1,17 @@
+run-gates (unittest.loader._FailedTest.run-gates) ... ERROR
+
+======================================================================
+ERROR: run-gates (unittest.loader._FailedTest.run-gates)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: run-gates
+Traceback (most recent call last):
+  File "/opt/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'tooling.ohos.tests.run-gates'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

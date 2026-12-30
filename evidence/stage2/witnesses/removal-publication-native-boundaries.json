@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "label": "publication-native-boundaries",
+  "declarationScope": "declared-133",
+  "mode": "plain",
+  "kind": "node_tests",
+  "site": 1332,
+  "entries": [
+    "runtime/tests/ohos/publication-native-boundaries.test.mjs",
+    "runtime/tests/ohos/publication-errno-boundaries.test.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [],
+  "VERDICT": "REMOVE",
+  "reason": "injection only: common() provides target env but static closure (entry tests/imports/referenced scripts) has zero reads of effective target env keys and zero literal targets/ohos-prefix; no argv target",
+  "prefixConsumerList": false,
+  "nonConsumerList": true,
+  "curatedChain": [],
+  "consumptionPoints": "NONE (0 target reads in closure of 5 files)",
+  "closureCount": 5,
+  "closure": [
+    "runtime/ohos/publication/atomic-fuse.mjs",
+    "runtime/ohos/publication/atomic.mjs",
+    "runtime/ohos/publication/ledger.mjs",
+    "runtime/tests/ohos/publication-errno-boundaries.test.mjs",
+    "runtime/tests/ohos/publication-native-boundaries.test.mjs"
+  ],
+  "sourceWitnessSha256": {}
+}

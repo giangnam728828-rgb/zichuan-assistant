@@ -1,0 +1,1256 @@
+{
+  "orig133": {
+    "count": 133,
+    "distinct": 133,
+    "matchesPrefixNon": true,
+    "prefix": 34,
+    "non": 99,
+    "extra": 20,
+    "overlapPrefixNon": 0
+  },
+  "direct": {
+    "base": 73,
+    "before": 114,
+    "fixed": 134,
+    "declaredBefore": 114,
+    "declaredFixed": 134,
+    "beforeSymDiff": [],
+    "fixedSymDiff": [],
+    "nonConsumersWithEdge": [],
+    "artifactDirect": [
+      "grep-description-android-old-env",
+      "grep-description-jit",
+      "grep-description-linux-old-env",
+      "grep-description-openharmony-no-marker",
+      "grep-description-strict",
+      "output-utf8"
+    ],
+    "rgInputsDirect": true,
+    "original73": 73,
+    "fixedExtraDirect": [
+      "plugin-effect-dispose",
+      "plugin-generation-boundaries-plain",
+      "plugin-generation-boundaries-strict",
+      "plugin-generation-reinstall",
+      "plugin-hmr-remove-failure",
+      "plugin-hmr-restart",
+      "plugin-hmr-update",
+      "plugin-hmr-write-failure",
+      "plugin-installer-sim",
+      "plugin-installer-strict",
+      "plugin-internal-workers",
+      "plugin-linkless-resolution-sim",
+      "plugin-linkless-resolution-strict",
+      "plugin-linkless-worker",
+      "plugin-locale-bom",
+      "plugin-market-capabilities-native",
+      "plugin-package-lifecycle",
+      "plugin-profile-recovery",
+      "plugin-registry-fallback",
+      "plugin-write-failure"
+    ]
+  },
+  "diffs": {
+    "base-to-before": {
+      "added": 41,
+      "removed": 0,
+      "unchanged": 761,
+      "changedLabels": [
+        "git-client-marker",
+        "git-client-strict",
+        "git-oracle-marker",
+        "git-oracle-strict",
+        "git-semantics-marker",
+        "git-semantics-strict",
+        "git-worker-marker",
+        "git-worker-strict",
+        "grep-description-android-old-env",
+        "grep-description-jit",
+        "grep-description-linux-old-env",
+        "grep-description-openharmony-no-marker",
+        "grep-description-strict",
+        "host-startup",
+        "lifecycle-budget-marker",
+        "lifecycle-crash",
+        "lifecycle-engine-marker",
+        "lifecycle-freeze",
+        "lifecycle-host-http",
+        "lifecycle-platform",
+        "lifecycle-tool-budgets-marker",
+        "lifecycle-transport-marker",
+        "measurement-helpers",
+        "net-body-types-marker",
+        "net-body-types-strict",
+        "net-bootstrap",
+        "net-test-dispatcher-errors",
+        "net-test-integration",
+        "output-utf8",
+        "process-extra-marker",
+        "process-extra-strict",
+        "process-test",
+        "process-test-roots",
+        "publication-capabilities-route",
+        "publication-fuse-jit",
+        "publication-fuse-strict",
+        "publication-installed-marker",
+        "publication-installed-strict",
+        "publication-kill",
+        "publication-scanners",
+        "rg-inputs"
+      ],
+      "changedLabelCount": 41,
+      "addedEdges": [
+        [
+          "git-client-marker",
+          "android-targets"
+        ],
+        [
+          "git-client-strict",
+          "android-targets"
+        ],
+        [
+          "git-oracle-marker",
+          "android-targets"
+        ],
+        [
+          "git-oracle-strict",
+          "android-targets"
+        ],
+        [
+          "git-semantics-marker",
+          "android-targets"
+        ],
+        [
+          "git-semantics-strict",
+          "android-targets"
+        ],
+        [
+          "git-worker-marker",
+          "android-targets"
+        ],
+        [
+          "git-worker-strict",
+          "android-targets"
+        ],
+        [
+          "grep-description-android-old-env",
+          "android-targets"
+        ],
+        [
+          "grep-description-jit",
+          "android-targets"
+        ],
+        [
+          "grep-description-linux-old-env",
+          "android-targets"
+        ],
+        [
+          "grep-description-openharmony-no-marker",
+          "android-targets"
+        ],
+        [
+          "grep-description-strict",
+          "android-targets"
+        ],
+        [
+          "host-startup",
+          "android-targets"
+        ],
+        [
+          "lifecycle-budget-marker",
+          "android-targets"
+        ],
+        [
+          "lifecycle-crash",
+          "android-targets"
+        ],
+        [
+          "lifecycle-engine-marker",
+          "android-targets"
+        ],
+        [
+          "lifecycle-freeze",
+          "android-targets"
+        ],
+        [
+          "lifecycle-host-http",
+          "android-targets"
+        ],
+        [
+          "lifecycle-platform",
+          "android-targets"
+        ],
+        [
+          "lifecycle-tool-budgets-marker",
+          "android-targets"
+        ],
+        [
+          "lifecycle-transport-marker",
+          "android-targets"
+        ],
+        [
+          "measurement-helpers",
+          "android-targets"
+        ],
+        [
+          "net-body-types-marker",
+          "android-targets"
+        ],
+        [
+          "net-body-types-strict",
+          "android-targets"
+        ],
+        [
+          "net-bootstrap",
+          "android-targets"
+        ],
+        [
+          "net-test-dispatcher-errors",
+          "android-targets"
+        ],
+        [
+          "net-test-integration",
+          "android-targets"
+        ],
+        [
+          "output-utf8",
+          "android-targets"
+        ],
+        [
+          "process-extra-marker",
+          "android-targets"
+        ],
+        [
+          "process-extra-strict",
+          "android-targets"
+        ],
+        [
+          "process-test",
+          "android-targets"
+        ],
+        [
+          "process-test-roots",
+          "android-targets"
+        ],
+        [
+          "publication-capabilities-route",
+          "android-targets"
+        ],
+        [
+          "publication-fuse-jit",
+          "android-targets"
+        ],
+        [
+          "publication-fuse-strict",
+          "android-targets"
+        ],
+        [
+          "publication-installed-marker",
+          "android-targets"
+        ],
+        [
+          "publication-installed-strict",
+          "android-targets"
+        ],
+        [
+          "publication-kill",
+          "android-targets"
+        ],
+        [
+          "publication-scanners",
+          "android-targets"
+        ],
+        [
+          "rg-inputs",
+          "android-targets"
+        ]
+      ],
+      "removedEdges": [],
+      "addedDirect": [
+        "git-client-marker",
+        "git-client-strict",
+        "git-oracle-marker",
+        "git-oracle-strict",
+        "git-semantics-marker",
+        "git-semantics-strict",
+        "git-worker-marker",
+        "git-worker-strict",
+        "grep-description-android-old-env",
+        "grep-description-jit",
+        "grep-description-linux-old-env",
+        "grep-description-openharmony-no-marker",
+        "grep-description-strict",
+        "host-startup",
+        "lifecycle-budget-marker",
+        "lifecycle-crash",
+        "lifecycle-engine-marker",
+        "lifecycle-freeze",
+        "lifecycle-host-http",
+        "lifecycle-platform",
+        "lifecycle-tool-budgets-marker",
+        "lifecycle-transport-marker",
+        "measurement-helpers",
+        "net-body-types-marker",
+        "net-body-types-strict",
+        "net-bootstrap",
+        "net-test-dispatcher-errors",
+        "net-test-integration",
+        "output-utf8",
+        "process-extra-marker",
+        "process-extra-strict",
+        "process-test",
+        "process-test-roots",
+        "publication-capabilities-route",
+        "publication-fuse-jit",
+        "publication-fuse-strict",
+        "publication-installed-marker",
+        "publication-installed-strict",
+        "publication-kill",
+        "publication-scanners",
+        "rg-inputs"
+      ],
+      "removedDirect": []
+    },
+    "before-to-fixed": {
+      "added": 20,
+      "removed": 0,
+      "unchanged": 802,
+      "changedLabels": [
+        "plugin-effect-dispose",
+        "plugin-generation-boundaries-plain",
+        "plugin-generation-boundaries-strict",
+        "plugin-generation-reinstall",
+        "plugin-hmr-remove-failure",
+        "plugin-hmr-restart",
+        "plugin-hmr-update",
+        "plugin-hmr-write-failure",
+        "plugin-installer-sim",
+        "plugin-installer-strict",
+        "plugin-internal-workers",
+        "plugin-linkless-resolution-sim",
+        "plugin-linkless-resolution-strict",
+        "plugin-linkless-worker",
+        "plugin-locale-bom",
+        "plugin-market-capabilities-native",
+        "plugin-package-lifecycle",
+        "plugin-profile-recovery",
+        "plugin-registry-fallback",
+        "plugin-write-failure"
+      ],
+      "changedLabelCount": 20,
+      "addedEdges": [
+        [
+          "plugin-effect-dispose",
+          "android-targets"
+        ],
+        [
+          "plugin-generation-boundaries-plain",
+          "android-targets"
+        ],
+        [
+          "plugin-generation-boundaries-strict",
+          "android-targets"
+        ],
+        [
+          "plugin-generation-reinstall",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-remove-failure",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-restart",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-update",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-write-failure",
+          "android-targets"
+        ],
+        [
+          "plugin-installer-sim",
+          "android-targets"
+        ],
+        [
+          "plugin-installer-strict",
+          "android-targets"
+        ],
+        [
+          "plugin-internal-workers",
+          "android-targets"
+        ],
+        [
+          "plugin-linkless-resolution-sim",
+          "android-targets"
+        ],
+        [
+          "plugin-linkless-resolution-strict",
+          "android-targets"
+        ],
+        [
+          "plugin-linkless-worker",
+          "android-targets"
+        ],
+        [
+          "plugin-locale-bom",
+          "android-targets"
+        ],
+        [
+          "plugin-market-capabilities-native",
+          "android-targets"
+        ],
+        [
+          "plugin-package-lifecycle",
+          "android-targets"
+        ],
+        [
+          "plugin-profile-recovery",
+          "android-targets"
+        ],
+        [
+          "plugin-registry-fallback",
+          "android-targets"
+        ],
+        [
+          "plugin-write-failure",
+          "android-targets"
+        ]
+      ],
+      "removedEdges": [],
+      "addedDirect": [
+        "plugin-effect-dispose",
+        "plugin-generation-boundaries-plain",
+        "plugin-generation-boundaries-strict",
+        "plugin-generation-reinstall",
+        "plugin-hmr-remove-failure",
+        "plugin-hmr-restart",
+        "plugin-hmr-update",
+        "plugin-hmr-write-failure",
+        "plugin-installer-sim",
+        "plugin-installer-strict",
+        "plugin-internal-workers",
+        "plugin-linkless-resolution-sim",
+        "plugin-linkless-resolution-strict",
+        "plugin-linkless-worker",
+        "plugin-locale-bom",
+        "plugin-market-capabilities-native",
+        "plugin-package-lifecycle",
+        "plugin-profile-recovery",
+        "plugin-registry-fallback",
+        "plugin-write-failure"
+      ],
+      "removedDirect": []
+    },
+    "base-to-fixed": {
+      "added": 61,
+      "removed": 0,
+      "unchanged": 761,
+      "changedLabels": [
+        "git-client-marker",
+        "git-client-strict",
+        "git-oracle-marker",
+        "git-oracle-strict",
+        "git-semantics-marker",
+        "git-semantics-strict",
+        "git-worker-marker",
+        "git-worker-strict",
+        "grep-description-android-old-env",
+        "grep-description-jit",
+        "grep-description-linux-old-env",
+        "grep-description-openharmony-no-marker",
+        "grep-description-strict",
+        "host-startup",
+        "lifecycle-budget-marker",
+        "lifecycle-crash",
+        "lifecycle-engine-marker",
+        "lifecycle-freeze",
+        "lifecycle-host-http",
+        "lifecycle-platform",
+        "lifecycle-tool-budgets-marker",
+        "lifecycle-transport-marker",
+        "measurement-helpers",
+        "net-body-types-marker",
+        "net-body-types-strict",
+        "net-bootstrap",
+        "net-test-dispatcher-errors",
+        "net-test-integration",
+        "output-utf8",
+        "plugin-effect-dispose",
+        "plugin-generation-boundaries-plain",
+        "plugin-generation-boundaries-strict",
+        "plugin-generation-reinstall",
+        "plugin-hmr-remove-failure",
+        "plugin-hmr-restart",
+        "plugin-hmr-update",
+        "plugin-hmr-write-failure",
+        "plugin-installer-sim",
+        "plugin-installer-strict",
+        "plugin-internal-workers",
+        "plugin-linkless-resolution-sim",
+        "plugin-linkless-resolution-strict",
+        "plugin-linkless-worker",
+        "plugin-locale-bom",
+        "plugin-market-capabilities-native",
+        "plugin-package-lifecycle",
+        "plugin-profile-recovery",
+        "plugin-registry-fallback",
+        "plugin-write-failure",
+        "process-extra-marker",
+        "process-extra-strict",
+        "process-test",
+        "process-test-roots",
+        "publication-capabilities-route",
+        "publication-fuse-jit",
+        "publication-fuse-strict",
+        "publication-installed-marker",
+        "publication-installed-strict",
+        "publication-kill",
+        "publication-scanners",
+        "rg-inputs"
+      ],
+      "changedLabelCount": 61,
+      "addedEdges": [
+        [
+          "git-client-marker",
+          "android-targets"
+        ],
+        [
+          "git-client-strict",
+          "android-targets"
+        ],
+        [
+          "git-oracle-marker",
+          "android-targets"
+        ],
+        [
+          "git-oracle-strict",
+          "android-targets"
+        ],
+        [
+          "git-semantics-marker",
+          "android-targets"
+        ],
+        [
+          "git-semantics-strict",
+          "android-targets"
+        ],
+        [
+          "git-worker-marker",
+          "android-targets"
+        ],
+        [
+          "git-worker-strict",
+          "android-targets"
+        ],
+        [
+          "grep-description-android-old-env",
+          "android-targets"
+        ],
+        [
+          "grep-description-jit",
+          "android-targets"
+        ],
+        [
+          "grep-description-linux-old-env",
+          "android-targets"
+        ],
+        [
+          "grep-description-openharmony-no-marker",
+          "android-targets"
+        ],
+        [
+          "grep-description-strict",
+          "android-targets"
+        ],
+        [
+          "host-startup",
+          "android-targets"
+        ],
+        [
+          "lifecycle-budget-marker",
+          "android-targets"
+        ],
+        [
+          "lifecycle-crash",
+          "android-targets"
+        ],
+        [
+          "lifecycle-engine-marker",
+          "android-targets"
+        ],
+        [
+          "lifecycle-freeze",
+          "android-targets"
+        ],
+        [
+          "lifecycle-host-http",
+          "android-targets"
+        ],
+        [
+          "lifecycle-platform",
+          "android-targets"
+        ],
+        [
+          "lifecycle-tool-budgets-marker",
+          "android-targets"
+        ],
+        [
+          "lifecycle-transport-marker",
+          "android-targets"
+        ],
+        [
+          "measurement-helpers",
+          "android-targets"
+        ],
+        [
+          "net-body-types-marker",
+          "android-targets"
+        ],
+        [
+          "net-body-types-strict",
+          "android-targets"
+        ],
+        [
+          "net-bootstrap",
+          "android-targets"
+        ],
+        [
+          "net-test-dispatcher-errors",
+          "android-targets"
+        ],
+        [
+          "net-test-integration",
+          "android-targets"
+        ],
+        [
+          "output-utf8",
+          "android-targets"
+        ],
+        [
+          "plugin-effect-dispose",
+          "android-targets"
+        ],
+        [
+          "plugin-generation-boundaries-plain",
+          "android-targets"
+        ],
+        [
+          "plugin-generation-boundaries-strict",
+          "android-targets"
+        ],
+        [
+          "plugin-generation-reinstall",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-remove-failure",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-restart",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-update",
+          "android-targets"
+        ],
+        [
+          "plugin-hmr-write-failure",
+          "android-targets"
+        ],
+        [
+          "plugin-installer-sim",
+          "android-targets"
+        ],
+        [
+          "plugin-installer-strict",
+          "android-targets"
+        ],
+        [
+          "plugin-internal-workers",
+          "android-targets"
+        ],
+        [
+          "plugin-linkless-resolution-sim",
+          "android-targets"
+        ],
+        [
+          "plugin-linkless-resolution-strict",
+          "android-targets"
+        ],
+        [
+          "plugin-linkless-worker",
+          "android-targets"
+        ],
+        [
+          "plugin-locale-bom",
+          "android-targets"
+        ],
+        [
+          "plugin-market-capabilities-native",
+          "android-targets"
+        ],
+        [
+          "plugin-package-lifecycle",
+          "android-targets"
+        ],
+        [
+          "plugin-profile-recovery",
+          "android-targets"
+        ],
+        [
+          "plugin-registry-fallback",
+          "android-targets"
+        ],
+        [
+          "plugin-write-failure",
+          "android-targets"
+        ],
+        [
+          "process-extra-marker",
+          "android-targets"
+        ],
+        [
+          "process-extra-strict",
+          "android-targets"
+        ],
+        [
+          "process-test",
+          "android-targets"
+        ],
+        [
+          "process-test-roots",
+          "android-targets"
+        ],
+        [
+          "publication-capabilities-route",
+          "android-targets"
+        ],
+        [
+          "publication-fuse-jit",
+          "android-targets"
+        ],
+        [
+          "publication-fuse-strict",
+          "android-targets"
+        ],
+        [
+          "publication-installed-marker",
+          "android-targets"
+        ],
+        [
+          "publication-installed-strict",
+          "android-targets"
+        ],
+        [
+          "publication-kill",
+          "android-targets"
+        ],
+        [
+          "publication-scanners",
+          "android-targets"
+        ],
+        [
+          "rg-inputs",
+          "android-targets"
+        ]
+      ],
+      "removedEdges": [],
+      "addedDirect": [
+        "git-client-marker",
+        "git-client-strict",
+        "git-oracle-marker",
+        "git-oracle-strict",
+        "git-semantics-marker",
+        "git-semantics-strict",
+        "git-worker-marker",
+        "git-worker-strict",
+        "grep-description-android-old-env",
+        "grep-description-jit",
+        "grep-description-linux-old-env",
+        "grep-description-openharmony-no-marker",
+        "grep-description-strict",
+        "host-startup",
+        "lifecycle-budget-marker",
+        "lifecycle-crash",
+        "lifecycle-engine-marker",
+        "lifecycle-freeze",
+        "lifecycle-host-http",
+        "lifecycle-platform",
+        "lifecycle-tool-budgets-marker",
+        "lifecycle-transport-marker",
+        "measurement-helpers",
+        "net-body-types-marker",
+        "net-body-types-strict",
+        "net-bootstrap",
+        "net-test-dispatcher-errors",
+        "net-test-integration",
+        "output-utf8",
+        "plugin-effect-dispose",
+        "plugin-generation-boundaries-plain",
+        "plugin-generation-boundaries-strict",
+        "plugin-generation-reinstall",
+        "plugin-hmr-remove-failure",
+        "plugin-hmr-restart",
+        "plugin-hmr-update",
+        "plugin-hmr-write-failure",
+        "plugin-installer-sim",
+        "plugin-installer-strict",
+        "plugin-internal-workers",
+        "plugin-linkless-resolution-sim",
+        "plugin-linkless-resolution-strict",
+        "plugin-linkless-worker",
+        "plugin-locale-bom",
+        "plugin-market-capabilities-native",
+        "plugin-package-lifecycle",
+        "plugin-profile-recovery",
+        "plugin-registry-fallback",
+        "plugin-write-failure",
+        "process-extra-marker",
+        "process-extra-strict",
+        "process-test",
+        "process-test-roots",
+        "publication-capabilities-route",
+        "publication-fuse-jit",
+        "publication-fuse-strict",
+        "publication-installed-marker",
+        "publication-installed-strict",
+        "publication-kill",
+        "publication-scanners",
+        "rg-inputs"
+      ],
+      "removedDirect": []
+    }
+  },
+  "summary": {
+    "base": {
+      "commit": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "commitTree": "61890f8a25789af7945d33fb63429a642f7f6590",
+      "workingChanges": [],
+      "sourceSha256": {
+        "tooling/ohos/run-gates.py": "c7295ac56c0dde0775239e3e84e8edff60eca9200acf6231aa864371895fbe4e",
+        "tooling/ohos/tests/run-gates.test.py": "900d28b1605d73515edfd57662a9050eff785b4a499f809c75f2ff231310eca6",
+        "tooling/ohos/gate-coverage.json": "0843f27087c15e1069745701967a5523d98a7fc3b92d2f4ebb09877f49d5e684"
+      },
+      "rows": 460,
+      "formal": 437,
+      "internal": 23,
+      "uniqueLabels": 460,
+      "duplicateLabels": [],
+      "rawEdges": 761,
+      "uniqueEdges": 761,
+      "duplicateEdges": [],
+      "missingDependencies": [],
+      "selfEdges": [],
+      "cycles": [],
+      "topologicalCount": 460,
+      "nonPriorEdges": [],
+      "androidTargetsDirect": 73,
+      "androidTargetsDirectLabels": [
+        "api-gateway-idle-jitless",
+        "api-gateway-idle-plain",
+        "attachment-cache-proof-sim",
+        "attachment-cache-proof-strict",
+        "attachment-diagnostic-plain",
+        "attachment-diagnostic-strict",
+        "attachment-image-cache-sim",
+        "attachment-image-cache-strict",
+        "background-admission-marker",
+        "background-admission-strict",
+        "background-agent-marker",
+        "background-agent-strict",
+        "background-native-contract-marker",
+        "background-native-contract-strict",
+        "background-owner-before-marker",
+        "background-owner-before-strict",
+        "background-protocol-marker",
+        "background-protocol-strict",
+        "client-hmr-idle-jitless",
+        "client-hmr-idle-plain",
+        "command-router-plain",
+        "command-router-strict",
+        "cordis-catalog-lazy-jitless",
+        "cordis-catalog-lazy-plain",
+        "discovery-response-cleanup-jitless",
+        "discovery-response-cleanup-plain",
+        "file-upload-resolver",
+        "forge-github-unavailable",
+        "hap-native-paths",
+        "jobs-active-jitless",
+        "jobs-active-plain",
+        "lifecycle-idle-jitless",
+        "lifecycle-idle-plain",
+        "linux-app-control-plain",
+        "linux-app-control-strict",
+        "linux-off-retirement-plain",
+        "linux-off-retirement-strict",
+        "linux-routed-disposal-plain",
+        "linux-routed-disposal-strict",
+        "linux-wake-retirement-plain",
+        "linux-wake-retirement-strict",
+        "liveshare-owner-unavailable",
+        "market-git-unavailable",
+        "mcp-linux-r7-full",
+        "mcp-linux-r7-optional-profile",
+        "mcp-start-close-jitless",
+        "mcp-start-close-plain",
+        "mcp-stdio-plugin-jitless",
+        "mcp-stdio-plugin-plain",
+        "native-loader",
+        "native-protocol-android",
+        "native-protocol-ohos",
+        "ohos-test-helpers",
+        "piai-empty-models-jitless",
+        "piai-empty-models-plain",
+        "piai-text-preabort-jitless",
+        "piai-text-preabort-plain",
+        "plugin-install-refusal-control",
+        "plugin-install-refusal-ohos",
+        "plugin-registry-refusal-control",
+        "plugin-registry-refusal-ohos",
+        "provider-body-timeout",
+        "publication-platform",
+        "route-guard-android",
+        "route-guard-ohos",
+        "schedule-contract",
+        "session-resource-cleanup",
+        "shared-suite-android",
+        "shared-suite-ohos",
+        "skill-root-events-jitless",
+        "skill-root-events-plain",
+        "web-converter-lazy-jitless",
+        "web-converter-lazy-plain"
+      ],
+      "registrationOrderUnchanged": null
+    },
+    "before": {
+      "commit": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "commitTree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+      "workingChanges": [],
+      "sourceSha256": {
+        "tooling/ohos/run-gates.py": "9cdecbd11a317526d555ec6d6a128a760ece0f42d00de0aa084c65df66e3d6e3",
+        "tooling/ohos/tests/run-gates.test.py": "e41cccd3d2680e4e1079d9141e6cf5791c89935f62243e22e7d206ec7f28dbb4",
+        "tooling/ohos/gate-coverage.json": "0843f27087c15e1069745701967a5523d98a7fc3b92d2f4ebb09877f49d5e684"
+      },
+      "rows": 460,
+      "formal": 437,
+      "internal": 23,
+      "uniqueLabels": 460,
+      "duplicateLabels": [],
+      "rawEdges": 802,
+      "uniqueEdges": 802,
+      "duplicateEdges": [],
+      "missingDependencies": [],
+      "selfEdges": [],
+      "cycles": [],
+      "topologicalCount": 460,
+      "nonPriorEdges": [],
+      "androidTargetsDirect": 114,
+      "androidTargetsDirectLabels": [
+        "api-gateway-idle-jitless",
+        "api-gateway-idle-plain",
+        "attachment-cache-proof-sim",
+        "attachment-cache-proof-strict",
+        "attachment-diagnostic-plain",
+        "attachment-diagnostic-strict",
+        "attachment-image-cache-sim",
+        "attachment-image-cache-strict",
+        "background-admission-marker",
+        "background-admission-strict",
+        "background-agent-marker",
+        "background-agent-strict",
+        "background-native-contract-marker",
+        "background-native-contract-strict",
+        "background-owner-before-marker",
+        "background-owner-before-strict",
+        "background-protocol-marker",
+        "background-protocol-strict",
+        "client-hmr-idle-jitless",
+        "client-hmr-idle-plain",
+        "command-router-plain",
+        "command-router-strict",
+        "cordis-catalog-lazy-jitless",
+        "cordis-catalog-lazy-plain",
+        "discovery-response-cleanup-jitless",
+        "discovery-response-cleanup-plain",
+        "file-upload-resolver",
+        "forge-github-unavailable",
+        "git-client-marker",
+        "git-client-strict",
+        "git-oracle-marker",
+        "git-oracle-strict",
+        "git-semantics-marker",
+        "git-semantics-strict",
+        "git-worker-marker",
+        "git-worker-strict",
+        "grep-description-android-old-env",
+        "grep-description-jit",
+        "grep-description-linux-old-env",
+        "grep-description-openharmony-no-marker",
+        "grep-description-strict",
+        "hap-native-paths",
+        "host-startup",
+        "jobs-active-jitless",
+        "jobs-active-plain",
+        "lifecycle-budget-marker",
+        "lifecycle-crash",
+        "lifecycle-engine-marker",
+        "lifecycle-freeze",
+        "lifecycle-host-http",
+        "lifecycle-idle-jitless",
+        "lifecycle-idle-plain",
+        "lifecycle-platform",
+        "lifecycle-tool-budgets-marker",
+        "lifecycle-transport-marker",
+        "linux-app-control-plain",
+        "linux-app-control-strict",
+        "linux-off-retirement-plain",
+        "linux-off-retirement-strict",
+        "linux-routed-disposal-plain",
+        "linux-routed-disposal-strict",
+        "linux-wake-retirement-plain",
+        "linux-wake-retirement-strict",
+        "liveshare-owner-unavailable",
+        "market-git-unavailable",
+        "mcp-linux-r7-full",
+        "mcp-linux-r7-optional-profile",
+        "mcp-start-close-jitless",
+        "mcp-start-close-plain",
+        "mcp-stdio-plugin-jitless",
+        "mcp-stdio-plugin-plain",
+        "measurement-helpers",
+        "native-loader",
+        "native-protocol-android",
+        "native-protocol-ohos",
+        "net-body-types-marker",
+        "net-body-types-strict",
+        "net-bootstrap",
+        "net-test-dispatcher-errors",
+        "net-test-integration",
+        "ohos-test-helpers",
+        "output-utf8",
+        "piai-empty-models-jitless",
+        "piai-empty-models-plain",
+        "piai-text-preabort-jitless",
+        "piai-text-preabort-plain",
+        "plugin-install-refusal-control",
+        "plugin-install-refusal-ohos",
+        "plugin-registry-refusal-control",
+        "plugin-registry-refusal-ohos",
+        "process-extra-marker",
+        "process-extra-strict",
+        "process-test",
+        "process-test-roots",
+        "provider-body-timeout",
+        "publication-capabilities-route",
+        "publication-fuse-jit",
+        "publication-fuse-strict",
+        "publication-installed-marker",
+        "publication-installed-strict",
+        "publication-kill",
+        "publication-platform",
+        "publication-scanners",
+        "rg-inputs",
+        "route-guard-android",
+        "route-guard-ohos",
+        "schedule-contract",
+        "session-resource-cleanup",
+        "shared-suite-android",
+        "shared-suite-ohos",
+        "skill-root-events-jitless",
+        "skill-root-events-plain",
+        "web-converter-lazy-jitless",
+        "web-converter-lazy-plain"
+      ],
+      "registrationOrderUnchanged": null
+    },
+    "fixed": {
+      "commit": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "commitTree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+      "workingChanges": [
+        "tooling/ohos/run-gates.py",
+        "tooling/ohos/tests/run-gates.test.py"
+      ],
+      "sourceSha256": {
+        "tooling/ohos/run-gates.py": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+        "tooling/ohos/tests/run-gates.test.py": "5ae5a96d165f526ac99c590bfcd97efa439c0b42a6b5757d07662bd7555a27fd",
+        "tooling/ohos/gate-coverage.json": "0843f27087c15e1069745701967a5523d98a7fc3b92d2f4ebb09877f49d5e684"
+      },
+      "rows": 460,
+      "formal": 437,
+      "internal": 23,
+      "uniqueLabels": 460,
+      "duplicateLabels": [],
+      "rawEdges": 822,
+      "uniqueEdges": 822,
+      "duplicateEdges": [],
+      "missingDependencies": [],
+      "selfEdges": [],
+      "cycles": [],
+      "topologicalCount": 460,
+      "nonPriorEdges": [],
+      "androidTargetsDirect": 134,
+      "androidTargetsDirectLabels": [
+        "api-gateway-idle-jitless",
+        "api-gateway-idle-plain",
+        "attachment-cache-proof-sim",
+        "attachment-cache-proof-strict",
+        "attachment-diagnostic-plain",
+        "attachment-diagnostic-strict",
+        "attachment-image-cache-sim",
+        "attachment-image-cache-strict",
+        "background-admission-marker",
+        "background-admission-strict",
+        "background-agent-marker",
+        "background-agent-strict",
+        "background-native-contract-marker",
+        "background-native-contract-strict",
+        "background-owner-before-marker",
+        "background-owner-before-strict",
+        "background-protocol-marker",
+        "background-protocol-strict",
+        "client-hmr-idle-jitless",
+        "client-hmr-idle-plain",
+        "command-router-plain",
+        "command-router-strict",
+        "cordis-catalog-lazy-jitless",
+        "cordis-catalog-lazy-plain",
+        "discovery-response-cleanup-jitless",
+        "discovery-response-cleanup-plain",
+        "file-upload-resolver",
+        "forge-github-unavailable",
+        "git-client-marker",
+        "git-client-strict",
+        "git-oracle-marker",
+        "git-oracle-strict",
+        "git-semantics-marker",
+        "git-semantics-strict",
+        "git-worker-marker",
+        "git-worker-strict",
+        "grep-description-android-old-env",
+        "grep-description-jit",
+        "grep-description-linux-old-env",
+        "grep-description-openharmony-no-marker",
+        "grep-description-strict",
+        "hap-native-paths",
+        "host-startup",
+        "jobs-active-jitless",
+        "jobs-active-plain",
+        "lifecycle-budget-marker",
+        "lifecycle-crash",
+        "lifecycle-engine-marker",
+        "lifecycle-freeze",
+        "lifecycle-host-http",
+        "lifecycle-idle-jitless",
+        "lifecycle-idle-plain",
+        "lifecycle-platform",
+        "lifecycle-tool-budgets-marker",
+        "lifecycle-transport-marker",
+        "linux-app-control-plain",
+        "linux-app-control-strict",
+        "linux-off-retirement-plain",
+        "linux-off-retirement-strict",
+        "linux-routed-disposal-plain",
+        "linux-routed-disposal-strict",
+        "linux-wake-retirement-plain",
+        "linux-wake-retirement-strict",
+        "liveshare-owner-unavailable",
+        "market-git-unavailable",
+        "mcp-linux-r7-full",
+        "mcp-linux-r7-optional-profile",
+        "mcp-start-close-jitless",
+        "mcp-start-close-plain",
+        "mcp-stdio-plugin-jitless",
+        "mcp-stdio-plugin-plain",
+        "measurement-helpers",
+        "native-loader",
+        "native-protocol-android",
+        "native-protocol-ohos",
+        "net-body-types-marker",
+        "net-body-types-strict",
+        "net-bootstrap",
+        "net-test-dispatcher-errors",
+        "net-test-integration",
+        "ohos-test-helpers",
+        "output-utf8",
+        "piai-empty-models-jitless",
+        "piai-empty-models-plain",
+        "piai-text-preabort-jitless",
+        "piai-text-preabort-plain",
+        "plugin-effect-dispose",
+        "plugin-generation-boundaries-plain",
+        "plugin-generation-boundaries-strict",
+        "plugin-generation-reinstall",
+        "plugin-hmr-remove-failure",
+        "plugin-hmr-restart",
+        "plugin-hmr-update",
+        "plugin-hmr-write-failure",
+        "plugin-install-refusal-control",
+        "plugin-install-refusal-ohos",
+        "plugin-installer-sim",
+        "plugin-installer-strict",
+        "plugin-internal-workers",
+        "plugin-linkless-resolution-sim",
+        "plugin-linkless-resolution-strict",
+        "plugin-linkless-worker",
+        "plugin-locale-bom",
+        "plugin-market-capabilities-native",
+        "plugin-package-lifecycle",
+        "plugin-profile-recovery",
+        "plugin-registry-fallback",
+        "plugin-registry-refusal-control",
+        "plugin-registry-refusal-ohos",
+        "plugin-write-failure",
+        "process-extra-marker",
+        "process-extra-strict",
+        "process-test",
+        "process-test-roots",
+        "provider-body-timeout",
+        "publication-capabilities-route",
+        "publication-fuse-jit",
+        "publication-fuse-strict",
+        "publication-installed-marker",
+        "publication-installed-strict",
+        "publication-kill",
+        "publication-platform",
+        "publication-scanners",
+        "rg-inputs",
+        "route-guard-android",
+        "route-guard-ohos",
+        "schedule-contract",
+        "session-resource-cleanup",
+        "shared-suite-android",
+        "shared-suite-ohos",
+        "skill-root-events-jitless",
+        "skill-root-events-plain",
+        "web-converter-lazy-jitless",
+        "web-converter-lazy-plain"
+      ],
+      "registrationOrderUnchanged": null
+    }
+  },
+  "identities": {
+    "base": {
+      "commit": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "tree": "61890f8a25789af7945d33fb63429a642f7f6590",
+      "workingChanges": []
+    },
+    "before": {
+      "commit": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+      "workingChanges": []
+    },
+    "fixed": {
+      "commit": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+      "workingChanges": [
+        "tooling/ohos/run-gates.py",
+        "tooling/ohos/tests/run-gates.test.py"
+      ]
+    }
+  }
+}

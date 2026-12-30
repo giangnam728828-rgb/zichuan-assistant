@@ -1,0 +1,23 @@
+01-py_compile {'start': '2026-12-30T17:09:09.489262+08:00', 'end': '2026-12-30T17:09:09.640792+08:00', 'cwd': '/root/za-b-recovery.sg722y/candidate', 'envOverride': {'PYTHONPYCACHEPREFIX': '/root/za-b-recovery.sg722y/pycache-fix001'}, 'argv': ['python3', '-m', 'py_compile', 'tooling/ohos/run-gates.py'], 'exit': 0, 'stdoutBytes': 0, 'stderrBytes': 0}
+02-unittest-module {'start': '2026-12-30T17:09:09.641258+08:00', 'end': '2026-12-30T17:09:09.769282+08:00', 'cwd': '/root/za-b-recovery.sg722y/candidate', 'envOverride': {'PYTHONPYCACHEPREFIX': '/root/za-b-recovery.sg722y/pycache-fix001'}, 'argv': ['python3', '-m', 'unittest', 'tooling/ohos/tests/run-gates.test.py', '-v'], 'exit': 1, 'stdoutBytes': 0, 'stderrBytes': 690}
+run-gates (unittest.loader._FailedTest.run-gates) ... ERROR
+
+======================================================================
+ERROR: run-gates (unittest.loader._FailedTest.run-gates)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: run-gates
+Traceback (most recent call last):
+  File "/opt/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'tooling.ohos.tests.run-gates'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+
+03-unittest-script {'start': '2026-12-30T17:09:09.769774+08:00', 'end': '2026-12-30T17:09:13.385424+08:00', 'cwd': '/root/za-b-recovery.sg722y/candidate', 'envOverride': {'PYTHONPYCACHEPREFIX': '/root/za-b-recovery.sg722y/pycache-fix001'}, 'argv': ['python3', 'tooling/ohos/tests/run-gates.test.py', '-v'], 'exit': 0, 'stdoutBytes': 799, 'stderrBytes': 5807}
+04-diff-check {'start': '2026-12-30T17:09:13.389243+08:00', 'end': '2026-12-30T17:09:17.340619+08:00', 'cwd': '/root/za-b-recovery.sg722y/candidate', 'envOverride': {'PYTHONPYCACHEPREFIX': '/root/za-b-recovery.sg722y/pycache-fix001'}, 'argv': ['git', 'diff', '--check'], 'exit': 0, 'stdoutBytes': 0, 'stderrBytes': 0}
+suite end: ['----------------------------------------------------------------------', 'Ran 35 tests in 3.336s', '', 'OK']

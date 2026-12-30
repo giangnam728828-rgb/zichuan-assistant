@@ -1,0 +1,9 @@
+{
+  "side": "base",
+  "sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "shards_required": 4,
+  "shards_run": 0,
+  "status": "NOT_RUN",
+  "reason": "Flutter 3.50.1/Dart SDK absent and original shard ZIP bytes not local; no same-environment Base test execution.",
+  "app_source_compare_note": "Base vs PR5 head Git diff touches only 3 Workflow files + 2 tooling files; this is not a test result and does not by itself establish baseline failure."
+}

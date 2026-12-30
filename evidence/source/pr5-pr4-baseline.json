@@ -1,0 +1,37 @@
+{
+  "repository": "giangnam728828-rgb/zichuan-assistant",
+  "captured_at_local": "2026-12-30T17:37+08:00",
+  "sources": ["GitHub connector PR/refs/run reads", "local git rev-parse", "git merge-base"],
+  "pr5": {
+    "number": 5, "state": "open", "draft": true, "merged": false,
+    "base_ref": "ai/phase0-pr4a-dsh-suite-security",
+    "base_sha_configured": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "base_tree": "61890f8a25789af7945d33fb63429a642f7f6590",
+    "base_branch_current_tip": "2e7f4fe807c172395c43503135e7789500e84e48",
+    "head_ref": "ai/phase0-pr5-complete-ci-gates",
+    "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+    "head_tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+    "head_parent": "c07328807fd9217733b3e2975b607874b5db0c2d",
+    "merge_base": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "changed_files_base_to_head": 5,
+    "stacked_drift": "Known two commits: f567728 -> d76a9b2 -> 2e7f4fe; no new drift found; not rebased and Base not modified"
+  },
+  "pr4": {
+    "number": 4, "state": "open", "head_ref": "ai/phase0-pr4a-dsh-suite-security",
+    "head_tip": "2e7f4fe807c172395c43503135e7789500e84e48",
+    "base_ref": "feat/pet-integration-prep",
+    "base_sha": "cc8ffdb4590871360a15ef2fcd072ff8103840cc",
+    "note": "Known two commits after PR5 base; PR4 not re-executed."
+  },
+  "local_candidate": {
+    "sealed_fixed_path": "/root/za-fix001.UaqkS3J3/fixed",
+    "isolated_working_copy": "/root/za-b-recovery.sg722y/candidate",
+    "head": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+    "tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+    "working_changes": ["tooling/ohos/run-gates.py", "tooling/ohos/tests/run-gates.test.py"],
+    "runner_sha256": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+    "contract_sha256": "5ae5a96d165f526ac99c590bfcd97efa439c0b42a6b5757d07662bd7555a27fd",
+    "fix_diff_sha256": "8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8",
+    "remote_pr_contains_fix": false
+  }
+}

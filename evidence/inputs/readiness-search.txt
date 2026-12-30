@@ -1,0 +1,22 @@
+search roots: /root/workspace /root/za-b003.rwhZAzeW /root/za-fix001.UaqkS3J3 /sdcard/Download/zichuan (bounded maxdepth 6)
+--- pattern node_version.h
+--- pattern PathProviderPlugin.ets
+--- pattern tinyemu-2019-12-21.tar.gz
+--- pattern *.har
+--- pattern *embedding*har*
+--- pattern *lifecycle*before*route*
+--- pattern android-baseline
+--- pattern node-with-fixed-builtin-fetch
+--- pattern market-node-modules
+--- deps/undici dirs
+--- actual gate configs
+/root/workspace/verify-clone/tooling/ohos/gate-inputs.example.json
+/root/workspace/zichuan-assistant-audit-build/tooling/ohos/gate-inputs.example.json
+/root/za-verify002.W2C63DVp/repo/tooling/ohos/gate-inputs.example.json
+/root/za-b003.rwhZAzeW/base/tooling/ohos/gate-inputs.example.json
+/root/za-b003.rwhZAzeW/head/tooling/ohos/gate-inputs.example.json
+/root/za-fix001.UaqkS3J3/before/tooling/ohos/gate-inputs.example.json
+/root/za-fix001.UaqkS3J3/base/tooling/ohos/gate-inputs.example.json
+/root/za-fix001.UaqkS3J3/fixed/tooling/ohos/gate-inputs.example.json
+/root/za-b-recovery.sg722y/candidate/tooling/ohos/gate-inputs.example.json
+/sdcard/Download/zichuan/zichuan-assistant-audit/tooling/ohos/gate-inputs.example.json

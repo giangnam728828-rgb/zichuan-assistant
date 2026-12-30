@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "label": "lifecycle-budget-marker",
+  "declarationScope": "declared-133",
+  "mode": "marker",
+  "kind": "node_tests",
+  "site": 1400,
+  "entries": [
+    "runtime/tests/ohos/lifecycle-budget.test.mjs",
+    "runtime/ohos/sim/marker.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/tests/ohos/lifecycle-budget.test.mjs",
+      "line": 10,
+      "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));",
+      "via": "DSH_LIFECYCLE_TEST_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "marker 模式 extra 设 DS_LIFECYCLE_TEST_PREFIX=prefix()；测试读取该目标 env 并从目标前缀解析 @deepseek-ai/dsh-timeout。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/tests/ohos/lifecycle-budget.test.mjs:10",
+    "runtime/tests/ohos/lifecycle-budget.test.mjs:11"
+  ],
+  "consumptionPoints": "runtime/tests/ohos/lifecycle-budget.test.mjs:10 ; runtime/tests/ohos/lifecycle-budget.test.mjs:11 || symbol=process.env.DSH_LIFECYCLE_TEST_PREFIX -> createRequire",
+  "closureCount": 3,
+  "closure": [
+    "runtime/ohos/lifecycle/budget.mjs",
+    "runtime/ohos/sim/marker.mjs",
+    "runtime/tests/ohos/lifecycle-budget.test.mjs"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/tests/ohos/lifecycle-budget.test.mjs": "3f4c4a82793cf01dd9b147b487212957842e175dbcbfff9f9442ae87f2ef8705"
+  }
+}

@@ -1,0 +1,15 @@
+capture_utc=2026-12-30T09:37:03+0000
+pr5_state=open
+draft=true
+merged=false
+base_sha=f567728ac489115953ed7f110d2c3c39caaea68f
+head_sha=5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22
+pr5_base_ref=ai/phase0-pr4a-dsh-suite-security
+pr5_head_ref=ai/phase0-pr5-complete-ci-gates
+pr4_state=open
+draft=true
+merged=false
+pr4_tip=2e7f4fe807c172395c43503135e7789500e84e48
+pr4_base=cc8ffdb4590871360a15ef2fcd072ff8103840cc
+local_fixed_working_change=two files: tooling/ohos/run-gates.py, tooling/ohos/tests/run-gates.test.py
+remote_write=none

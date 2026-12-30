@@ -1,0 +1,102 @@
+[
+  {
+    "label": "plugin-effect-dispose",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-generation-boundaries-plain",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-generation-boundaries-strict",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-generation-reinstall",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-hmr-remove-failure",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-hmr-restart",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-hmr-update",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-hmr-write-failure",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-installer-sim",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-installer-strict",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-internal-workers",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-linkless-resolution-sim",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-linkless-resolution-strict",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-linkless-worker",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-locale-bom",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-market-capabilities-native",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-package-lifecycle",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-profile-recovery",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-registry-fallback",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  },
+  {
+    "label": "plugin-write-failure",
+    "in_original_133": false,
+    "scope": "STAGE2_EXTRA_PREFIX_READERS"
+  }
+]

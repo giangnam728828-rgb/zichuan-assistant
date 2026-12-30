@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "captured_at_local": "2026-12-30T17:37+08:00",
+  "source": "Fresh GitHub connector reads in this B recovery session: PR endpoints, git refs, Actions run endpoints and artifacts list endpoints; plus local git refs.",
+  "pr5": {
+    "state": "open", "draft": true, "merged": false, "merged_at": null,
+    "base_ref": "ai/phase0-pr4a-dsh-suite-security", "base_sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "head_ref": "ai/phase0-pr5-complete-ci-gates", "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+    "head_tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d", "tags": [], "changed_files": 5,
+    "note": "Base ref tip on GitHub is PR#4 head 2e7f4fe..., while PR#5 configured Base commit is f567728...; this is the known two-commit stacked drift, not new drift."
+  },
+  "pr4": {
+    "state": "open", "head_ref": "ai/phase0-pr4a-dsh-suite-security", "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+    "base_ref": "feat/pet-integration-prep", "base_sha": "cc8ffdb4590871360a15ef2fcd072ff8103840cc",
+    "note": "PR4 tip at current ref read; two commits after PR5 base were already known."
+  },
+  "runs": [
+    {"id":52063489946,"event":"push","status":"completed","conclusion":"failure","head_sha":"5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22","updated_at":"2026-12-27T07:05:03Z","attempt":1},
+    {"id":52063494760,"event":"pull_request","status":"completed","conclusion":"cancelled","head_sha":"5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22","updated_at":"2026-12-27T07:05:06Z","attempt":1}
+  ],
+  "artifacts_metadata": "See original-run-artifact-integrity.json; 7 metadata rows for each run; raw bytes not verified.",
+  "job_level_history": "See original-checks.json transcribed from prior GraphQL evidence; not a new execution of this B run.",
+  "remote_writes": "NONE"
+}

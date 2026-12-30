@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "label": "lifecycle-platform",
+  "declarationScope": "declared-133",
+  "mode": "plain",
+  "kind": "node_tests",
+  "site": 1427,
+  "entries": [
+    "runtime/tests/ohos/lifecycle-platform.test.mjs"
+  ],
+  "argvTarget": [],
+  "injectedCommonTargetKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "effectiveTargetEnvKeys": [
+    "OHOS_TEST_PROCESS_PREFIX",
+    "OHOS_TEST_DSH_PREFIX",
+    "DSH_TEST_PREFIX",
+    "DSH_LIFECYCLE_TEST_PREFIX"
+  ],
+  "targetReads": [
+    {
+      "path": "runtime/tests/ohos/lifecycle-platform.test.mjs",
+      "line": 10,
+      "text": "const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));",
+      "via": "DSH_LIFECYCLE_TEST_PREFIX"
+    },
+    {
+      "path": "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+      "line": 11,
+      "text": "const prefix = resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX);",
+      "via": "DSH_LIFECYCLE_TEST_PREFIX"
+    }
+  ],
+  "VERDICT": "KEEP",
+  "reason": "测试读取目标 env、从目标前缀 require 解析 cordis/dsh-tools/dsh-timeout 等包，并导入同 fixture。",
+  "prefixConsumerList": true,
+  "nonConsumerList": false,
+  "curatedChain": [
+    "runtime/tests/ohos/lifecycle-platform.test.mjs:10",
+    "runtime/tests/ohos/lifecycle-platform.test.mjs:11",
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs:11"
+  ],
+  "consumptionPoints": "runtime/tests/ohos/lifecycle-platform.test.mjs:10 ; runtime/tests/ohos/lifecycle-platform.test.mjs:11 ; runtime/tests/ohos/lifecycle-engine-fixture.mjs:11 || symbol=process.env.DSH_LIFECYCLE_TEST_PREFIX -> createRequire",
+  "closureCount": 8,
+  "closure": [
+    "runtime/ohos/lifecycle/budget.mjs",
+    "runtime/ohos/lifecycle/coordinator.mjs",
+    "runtime/ohos/lifecycle/index.mjs",
+    "runtime/ohos/lifecycle/journal.mjs",
+    "runtime/ohos/lifecycle/native-host.mjs",
+    "runtime/ohos/lifecycle/transport.mjs",
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs",
+    "runtime/tests/ohos/lifecycle-platform.test.mjs"
+  ],
+  "sourceWitnessSha256": {
+    "runtime/tests/ohos/lifecycle-platform.test.mjs": "3977bbf1ffec513fff4a7a60585f07f150f126b88d1bd6bb7a5e040545ef9616",
+    "runtime/tests/ohos/lifecycle-engine-fixture.mjs": "be2b5d3fc0a6d3d28862efa4d06253c39fc5365e5b5acc8a8a82c6066dde3a98"
+  }
+}

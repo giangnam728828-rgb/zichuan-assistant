@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "PR5_ROUTE_GUARD_LIVE_PASS",
+  "target": "fixed candidate head 5b2a7e0f... + tooling/ohos/run-gates.py & run-gates.test.py local changes (copy at candidate/)",
+  "prefix": "evidence/runtime-node/dsh-prefix",
+  "prefix_lock_sha256": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab",
+  "patched_prefix_loader_sha256": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+  "primary_run": {
+    "script": "runtime/tests/run-guard-tests.sh <dsh-prefix> --guard patched",
+    "exit_code": 0,
+    "start_utc": "2026-12-30T09:33:09+0000",
+    "end_utc": "2026-12-30T09:33:28+0000",
+    "route_guard": {"passed": 92, "failed": 0},
+    "title_cache_stat_regression": {"suite": "title-cache-stat-regression", "passed": 8},
+    "final": "PASS patched",
+    "stderr_bytes": 0,
+    "evidence": "evidence/runtime-node/route-guard/stdout.log"
+  },
+  "startup_bind_cleanup_run": {
+    "exit_code": 0,
+    "start_utc": "2026-12-30T09:35:07+0000",
+    "end_utc": "2026-12-30T09:35:26+0000",
+    "host_bind": "127.0.0.1:38181",
+    "host_log_redacted": "evidence/runtime-node/route-guard-3/dsh-web.redacted.log",
+    "host_log_line": "dsh web: http://127.0.0.1:38181/?token=<REDACTED>",
+    "temp_tree_seen_while_running": true,
+    "temp_dirs_remaining_after_exit": 0,
+    "host_process_remain_after_exit": false,
+    "route_guard": {"passed": 92, "failed": 0},
+    "final": "PASS patched",
+    "stderr_bytes": 0,
+    "evidence": "evidence/runtime-node/route-guard-3"
+  },
+  "failed_observation_wrapper": {
+    "evidence": "evidence/runtime-node/route-guard-2",
+    "note": "Observation wrapper itself hit set -e on a temp-file race; project script stdout still reaches 92 passed/0 failed/PASS patched. Not used for start/cleanup conclusion; token was redacted from retained wrapper artifacts."
+  },
+  "not_included": ["Android/PRoot/vivo real device route guard"],
+  "note": "This is a local host arm64 run against the fixed candidate and fresh patched DSH prefix; not a CI job and not Android/PRoot device acceptance."
+}
