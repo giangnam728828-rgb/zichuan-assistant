@@ -1,0 +1,29 @@
+{
+  "query": "FinalRefs (read-only connector GraphQL, 2026-12-30 ~19:09 Asia/Taipei, selected response fields, not raw HTTP)",
+  "main": "18774439e3e7fb8132a4f7df41b5918fb47fb9fb",
+  "feat/pet-integration-prep": "cc8ffdb4590871360a15ef2fcd072ff8103840cc",
+  "ai/phase0-pr4a-dsh-suite-security": "2e7f4fe807c172395c43503135e7789500e84e48",
+  "ai/phase0-pr5-complete-ci-gates": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "evidence/za-p0-pr5-stage2-recovery-003-20261230": "7fa7189a7f703c0d21033f9c4f327a09262d14b5",
+  "pulls": {
+    "4": [
+      "OPEN",
+      true,
+      false,
+      15
+    ],
+    "5": [
+      "OPEN",
+      true,
+      false,
+      5
+    ]
+  },
+  "pull5ComparisonBase": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "fields": [
+    "state",
+    "isDraft",
+    "merged",
+    "changedFiles"
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "scope": "STATIC_VERIFIED expected hash boundaries only; no patch or workload executed",
+  "chain": {
+    "android": {
+      "node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js": [
+        {
+          "patch": "zzzzzzz-grep-retention-preview.diff",
+          "after": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+          "before": "b660d88ee7c4f2bc9a11b7705b21c91e36b88b07bb1a245f0d317085286c8152"
+        }
+      ],
+      "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": [
+        {
+          "patch": "zzzzzzzzz-subprocess-idle-read.diff",
+          "after": "759d7894e3865c09121d729e72d32ef1cdf76c72004646e9164348d58db635b9",
+          "before": "4f77ef6da608d36df168c99177e9b527e7145df1418845eba567635e64a4c2a3"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-utf8-cursor.diff",
+          "after": "8b37d86dbfc0b3ac3e47dc77e6a62ccea4307f08b57538c85a2aff5a30e6e724",
+          "before": "759d7894e3865c09121d729e72d32ef1cdf76c72004646e9164348d58db635b9"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-zsingle-read.diff",
+          "after": "7becaaeca0f06e39eccb6cd35c059554da862589ef6526c40a3efaef67c63aa4",
+          "before": "8b37d86dbfc0b3ac3e47dc77e6a62ccea4307f08b57538c85a2aff5a30e6e724"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-zzspill-write-all.diff",
+          "after": "da4597527245721a1860c9d09049e7da61168deb6287f3a67180f095634b0e76",
+          "before": "7becaaeca0f06e39eccb6cd35c059554da862589ef6526c40a3efaef67c63aa4"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-zzzero-tail.diff",
+          "after": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+          "before": "da4597527245721a1860c9d09049e7da61168deb6287f3a67180f095634b0e76"
+        }
+      ]
+    },
+    "ohos": {
+      "node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js": [
+        {
+          "patch": "zzzzzzz-grep-retention-preview.diff",
+          "after": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+          "before": "b660d88ee7c4f2bc9a11b7705b21c91e36b88b07bb1a245f0d317085286c8152"
+        },
+        {
+          "patch": "ohos-virtual-process.diff",
+          "after": "30ca4f076ea12e9b2fbaadd2f0e555186a56e495993db9bd401a1c2e4d7aaffc",
+          "before": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce"
+        },
+        {
+          "patch": "zzzzzzzzz-ohos-search-confinement.diff",
+          "after": "d73a434a74ee2a74aa2f0662350cd95c8211bf852ea17a24bc378a0bf871746e",
+          "before": "30ca4f076ea12e9b2fbaadd2f0e555186a56e495993db9bd401a1c2e4d7aaffc"
+        },
+        {
+          "patch": "zzzzzzzzzzz-ohos-search-ignore-description.diff",
+          "after": "42ab78974030a7287b73d02700a914225fb3cfad0fc7dc8d62b35d66864ea3ee",
+          "before": "d73a434a74ee2a74aa2f0662350cd95c8211bf852ea17a24bc378a0bf871746e"
+        },
+        {
+          "patch": "zzzzzzzzzzzzz-ohos-lifecycle.diff",
+          "after": "ffdac06d530134e35a4ea2182f09ace344fcf48e2fa0e312419f69e3e73db255",
+          "before": "42ab78974030a7287b73d02700a914225fb3cfad0fc7dc8d62b35d66864ea3ee"
+        }
+      ],
+      "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": [
+        {
+          "patch": "zzzzzzzzz-subprocess-idle-read.diff",
+          "after": "759d7894e3865c09121d729e72d32ef1cdf76c72004646e9164348d58db635b9",
+          "before": "4f77ef6da608d36df168c99177e9b527e7145df1418845eba567635e64a4c2a3"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-utf8-cursor.diff",
+          "after": "8b37d86dbfc0b3ac3e47dc77e6a62ccea4307f08b57538c85a2aff5a30e6e724",
+          "before": "759d7894e3865c09121d729e72d32ef1cdf76c72004646e9164348d58db635b9"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-zsingle-read.diff",
+          "after": "7becaaeca0f06e39eccb6cd35c059554da862589ef6526c40a3efaef67c63aa4",
+          "before": "8b37d86dbfc0b3ac3e47dc77e6a62ccea4307f08b57538c85a2aff5a30e6e724"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-zzspill-write-all.diff",
+          "after": "da4597527245721a1860c9d09049e7da61168deb6287f3a67180f095634b0e76",
+          "before": "7becaaeca0f06e39eccb6cd35c059554da862589ef6526c40a3efaef67c63aa4"
+        },
+        {
+          "patch": "zzzzzzzzz-subprocess-zzzero-tail.diff",
+          "after": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+          "before": "da4597527245721a1860c9d09049e7da61168deb6287f3a67180f095634b0e76"
+        },
+        {
+          "patch": "ohos-output-utf8.diff",
+          "after": "feea1fd338ab0c3b2cab0509fbaf9e6d4a849fede0715350cf6591f98bcaf229",
+          "before": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04"
+        }
+      ]
+    }
+  },
+  "rgInputsFrom": "ffdac06d530134e35a4ea2182f09ace344fcf48e2fa0e312419f69e3e73db255",
+  "rgInputsReverseOrder": [
+    "zzzzzzzzzzzzz-ohos-lifecycle.diff",
+    "zzzzzzzzzzz-ohos-search-ignore-description.diff"
+  ],
+  "grepDescriptionBefore": "d73a434a74ee2a74aa2f0662350cd95c8211bf852ea17a24bc378a0bf871746e",
+  "grepDescriptionAfter": "ffdac06d530134e35a4ea2182f09ace344fcf48e2fa0e312419f69e3e73db255"
+}

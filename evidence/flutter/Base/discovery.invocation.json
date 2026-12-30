@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import sys,json;sys.path.insert(0,'tool');import bundle_tests; s,b=bundle_tests.plan(); print(json.dumps(dict(solo=list(map(str,s)),bundles={str(p):list(map(str,ms)) for p,k,ms in b})))"
+  ],
+  "cwd": "/root/za-fix001.UaqkS3J3/base/app",
+  "exit": 0,
+  "scope": "Python planning only; NOT Flutter tests"
+}

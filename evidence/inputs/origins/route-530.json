@@ -1,0 +1,39 @@
+{
+  "source": "GitHub GraphQL query HistoricalSource and RouteDefinition, selected fields transcribed; docs/changelog.md:577 names the original project",
+  "repository": "ccch1mneyyy/dsh-Go",
+  "isPrivate": false,
+  "commit": "530f183906be2a218b1b09000400e01c9a572dba",
+  "commitTree": "6e660d369c431fd951c2fca77732638936dcdfcf",
+  "file": "runtime/ohos/lifecycle/index.mjs",
+  "blob": "db02b5c85f8c3bcf41a3914681693c1b41dbe354",
+  "blobSize": 9683,
+  "documentedSnapshotZip": "ddbc4f5662bb1f1fc853612809a58bc1dc1e58c5207c73d251e50e23a88bd802",
+  "documentedIndexTree": "c7f662d718e2a66f2641b447affbc64a2c3ff883",
+  "projectQueries": {
+    "giangnam728828-rgb/zichuan-assistant": "full commit and path both null",
+    "deepseek-ai/dsh-go": "NOT_FOUND",
+    "ccch1mneyyy/dsh-go": "public; commit and path resolved"
+  },
+  "currentFileSHA256": "76c908d75bba3a061537d628b98bee1853639f27bddc415fbee46086734855f0",
+  "started": "2026-12-30T11:04:24.023395+00:00",
+  "raw": {
+    "url": "https://raw.githubusercontent.com/ccch1mneyyy/dsh-Go/530f183906be2a218b1b09000400e01c9a572dba/runtime/ohos/lifecycle/index.mjs",
+    "started": "2026-12-30T11:04:24.028896+00:00",
+    "http": 200,
+    "bytes": 9683,
+    "sha256": "6eeeab79edcba99c2b6fb017ec04fcb74c5b3d96be3110bc2b4c533dd21518d5",
+    "ended": "2026-12-30T11:04:25.364646+00:00",
+    "blobObserved": "db02b5c85f8c3bcf41a3914681693c1b41dbe354",
+    "fileSHA256": "6eeeab79edcba99c2b6fb017ec04fcb74c5b3d96be3110bc2b4c533dd21518d5"
+  },
+  "updated": "2026-12-30T11:05:27.893765+00:00",
+  "snapshot": {
+    "url": "https://codeload.github.com/ccch1mneyyy/dsh-Go/zip/530f183906be2a218b1b09000400e01c9a572dba",
+    "started": "2026-12-30T11:04:25.367887+00:00",
+    "http": 200,
+    "bytes": 170000001,
+    "errorType": "AssertionError",
+    "errorStatus": null,
+    "ended": "2026-12-30T11:05:27.871581+00:00"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "url": "https://atomgit.com/oh-flutter/path_provider.git",
+  "tag": "2.1.6-ohos.2",
+  "expected": "3905829ce2fe2cd51e8439512b3db7993521c371",
+  "started": "2026-12-30T11:00:22.433852+00:00",
+  "outcome": "PIN_MATCH",
+  "steps": [
+    {
+      "operation": "ls-remote",
+      "exit": 0
+    },
+    {
+      "operation": "clone",
+      "exit": 0
+    },
+    {
+      "operation": "-C",
+      "exit": 0
+    },
+    {
+      "operation": "-C",
+      "exit": 0
+    },
+    {
+      "operation": "-C",
+      "exit": 0
+    }
+  ],
+  "refs": {
+    "refs/tags/2.1.6-ohos.2": "b31f58b37e9a29492a940f618a71ef737a7b4e4b",
+    "refs/tags/2.1.6-ohos.2^{}": "3905829ce2fe2cd51e8439512b3db7993521c371"
+  },
+  "members": {
+    "ohos/src/main/ets/components/plugin/PathProviderPlugin.ets": "2f83e9198c035b9b3c9a1947fd759296e7445dc82d75d22065a2b99f8a74023d"
+  },
+  "ended": "2026-12-30T11:00:28.165916+00:00"
+}

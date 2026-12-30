@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-B",
+    "/root/za-fix001.UaqkS3J3/before/app/tool/bundle_tests.py",
+    "--shard",
+    "2/4"
+  ],
+  "cwd": "/root/za004.UMR5p3Vm/planner/Head2",
+  "exit": 0,
+  "scope": "Python planning only; NOT Flutter tests"
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "Exact relative locations per root: gate-inputs.json, tooling/ohos/gate-inputs.json, tooling/gate-inputs, gate-inputs, market/package-lock.json, market/node_modules and node-with-fixed-builtin-fetch. No implication about custom names, unknown directories or the cloud.",
+  "found": {
+    "/root/za004.UMR5p3Vm/candidate": [],
+    "/root/za-fix001.UaqkS3J3/base": [],
+    "/root/za-fix001.UaqkS3J3/before": [],
+    "/root/za-fix001.UaqkS3J3/fixed": [],
+    "/root/za004.UMR5p3Vm": [],
+    "/root/za-b-recovery.sg722y": [],
+    "/root/za-b003.rwhZAzeW": [],
+    "/root/workspace": [],
+    "/root": [],
+    "/sdcard/Download/zichuan": [],
+    "/sdcard/Download/知川助手": []
+  },
+  "additionalGlobResults": "No original gate config or requested named originals via targeted glob in current workspace, 知川助手 download directory, FIX, 003 and 003 recovery roots. Broader globs in /root and /root/workspace timed out and are not negative evidence.",
+  "exampleOnly": {
+    "android_baseline": {
+      "relative": "../gate-inputs/android-baseline",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/android-baseline",
+      "exists": false
+    },
+    "fetch_node": {
+      "relative": "../gate-inputs/node-with-fixed-builtin-fetch",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/node-with-fixed-builtin-fetch",
+      "exists": false
+    },
+    "embedding_har": {
+      "relative": "../gate-inputs/embedding-har",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/embedding-har",
+      "exists": false
+    },
+    "lifecycle_before_route": {
+      "relative": "../gate-inputs/lifecycle-before-route",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/lifecycle-before-route",
+      "exists": false
+    },
+    "node_source": {
+      "relative": "../gate-inputs/node-source",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/node-source",
+      "exists": false
+    },
+    "path_provider_source": {
+      "relative": "../gate-inputs/path-provider-source",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/path-provider-source",
+      "exists": false
+    },
+    "tinyemu_source_archive": {
+      "relative": "../gate-inputs/tinyemu-2019-12-21.tar.gz",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/tinyemu-2019-12-21.tar.gz",
+      "exists": false
+    },
+    "market_modules": {
+      "relative": "../gate-inputs/market-node-modules",
+      "resolvedIfExampleUsed": "/root/za004.UMR5p3Vm/candidate/tooling/gate-inputs/market-node-modules",
+      "exists": false
+    }
+  },
+  "candidateMarketDir": false
+}

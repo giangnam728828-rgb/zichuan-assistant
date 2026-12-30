@@ -1,0 +1,190 @@
+{
+  "identity": "output-utf8",
+  "runnerSha256": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+  "registration": {
+    "method": "Gates.run",
+    "callback": "Gates.node_tests.<locals>.argv",
+    "callbackLine": 429,
+    "registrationStack": [
+      [
+        "node_tests",
+        453
+      ],
+      [
+        "main",
+        696
+      ]
+    ],
+    "needs": [
+      "android-targets",
+      "prepared-inputs"
+    ],
+    "tests": [
+      "runtime/tests/ohos/output-utf8.test.mjs"
+    ],
+    "timeout": 180
+  },
+  "isolatedProducer": "android-targets",
+  "producerMode": "FAIL",
+  "injectedPayload": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import sys; print(\"controlled producer exit 7\",file=sys.stderr); sys.exit(7)"
+  ],
+  "producerRecord": {
+    "name": "android-targets",
+    "scope": "controlled producer injection; NOT real producer payload",
+    "status": "FAIL",
+    "startedUTC": "2026-12-30T10:56:35.108673+00:00",
+    "dependencies": [],
+    "tests": [],
+    "argv": [
+      "/usr/local/bin/python3",
+      "-I",
+      "-B",
+      "-c",
+      "import sys; print(\"controlled producer exit 7\",file=sys.stderr); sys.exit(7)"
+    ],
+    "cwd": "/root/za004.UMR5p3Vm/candidate",
+    "environmentOverrides": {
+      "HOME": "/root/za004.UMR5p3Vm/evidence/chains/live/output-utf8/android-targets/FAIL/gate/groups/android-targets/home",
+      "TMPDIR": "/root/za004.UMR5p3Vm/evidence/chains/live/output-utf8/android-targets/FAIL/gate/groups/android-targets/tmp",
+      "CXX": "/usr/local/bin/c++"
+    },
+    "timeoutSeconds": 180,
+    "pid": 472,
+    "timedOut": false,
+    "exitCode": 7,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 27,
+      "sha256": "2546be3fed19c6839adc85b1784a9bfd350ed92400f4f79a201f3ec1cffafe22"
+    },
+    "reportedTestTotals": [],
+    "wrappedTestLogs": [],
+    "endedUTC": "2026-12-30T10:56:35.144840+00:00"
+  },
+  "initialResultMap": {
+    "prepared-inputs": "PASS",
+    "android-targets": "FAIL"
+  },
+  "companionSeedOnly": "prepared-inputs",
+  "actualDependencyReads": [
+    {
+      "name": "android-targets",
+      "present": true,
+      "value": "FAIL"
+    },
+    {
+      "name": "prepared-inputs",
+      "present": true,
+      "value": "PASS"
+    }
+  ],
+  "lineTrace": [
+    286,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    295,
+    297,
+    298,
+    298,
+    298,
+    299,
+    300,
+    378,
+    379,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387
+  ],
+  "sentinelHits": {
+    "argv": 0,
+    "env": 0,
+    "Popen": 0,
+    "action": 0,
+    "cwd": 0
+  },
+  "consumer": {
+    "name": "output-utf8",
+    "scope": "Existing repository test",
+    "status": "BLOCKED_NOT_RUN",
+    "startedUTC": "2026-12-30T10:56:35.147400+00:00",
+    "dependencies": [
+      "android-targets",
+      "prepared-inputs"
+    ],
+    "tests": [
+      "runtime/tests/ohos/output-utf8.test.mjs"
+    ],
+    "reason": "prerequisite groups did not pass: android-targets",
+    "exitCode": null,
+    "endedUTC": "2026-12-30T10:56:35.147452+00:00"
+  },
+  "consumerExecutedArgv": null,
+  "consumerExit": null,
+  "argvPreviewSeparateRegistration": [
+    "/usr/local/bin/node",
+    "--experimental-import-meta-resolve",
+    "--test",
+    "--test-isolation=none",
+    "--test-reporter=tap",
+    "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/output-utf8.test.mjs"
+  ],
+  "verdict": "BLOCKED_NOT_RUN",
+  "assertionsSatisfied": true
+}

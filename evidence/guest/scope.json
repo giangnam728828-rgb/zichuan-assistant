@@ -1,0 +1,158 @@
+{
+  "status": "CLOUD_NOT_RUN",
+  "static": "STATIC_VERIFIED",
+  "sourceSHA256": "b3dd92353a2812891c8a0a0c87b377b64fca249fa49504b261841b12cac3ac6d",
+  "preflight": {
+    "argv": [
+      "unshare",
+      "-Urm",
+      "/usr/bin/true"
+    ],
+    "unprivilegedRequired": true,
+    "status": "CLOUD_NOT_RUN",
+    "exit": null,
+    "stdout": null,
+    "stderr": null
+  },
+  "taskArgv": [
+    "python3",
+    "-B",
+    "tooling/ohos/tests/guest-mounts.test.py"
+  ],
+  "cliGap": "--source required by argparse at 123; --output mandatory for non-child at 130-131. Without them the parent would fail argument parsing; not an observed test result.",
+  "registeredTemplate": [
+    "<sys.executable>",
+    "-I",
+    "-B",
+    "<source>/tooling/ohos/tests/guest-mounts.test.py",
+    "--source",
+    "<source>/runtime/ohos/linux/guest-agent.py",
+    "--output",
+    "<new-out>/linux-guest-mounts"
+  ],
+  "registeredAt": "tooling/ohos/run-gates.py:407-408,685",
+  "exit": null,
+  "policyDenialObserved": null,
+  "checks": [
+    {
+      "case": "absent",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "valid",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-0",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-1",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-2",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-3",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-4",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-5",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-6",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-7",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-8",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-9",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "invalid-10",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "too-many",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "not-a-list",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:rwSees",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:roSees",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:readOnlyWrite",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:baseDetached",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:jobExit",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:parentStillHasBase",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:parentSeesNoJobMounts",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:hostSeesJobWrite",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    },
+    {
+      "case": "namespace:hostUnchangedByReadOnly",
+      "status": "CLOUD_NOT_RUN",
+      "observed": null
+    }
+  ]
+}

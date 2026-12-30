@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "staticStatus": "STATIC_VERIFIED",
+  "staticInventory": 434,
+  "androidSelected": 154,
+  "patchesApplied": null,
+  "requestedNode": "24.22.1",
+  "lockedDSH": "0.2.2-rc.1",
+  "lockFiles": {
+    "runtime/lib/rtbuild.py": "35d628652fe9e701eb5105e3e3e8066e5369d3cf479842013b8740d7c53e6aee",
+    "runtime/locks/dsh-0.2.2-rc.1/package-lock.json": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab",
+    "runtime/locks/dsh-0.2.2-rc.1/package.json": "ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f",
+    "runtime/patches/pins.json": "2ab4fa6490b14b70b5ffcf2e24a4726efd8bbff023bade0b323c0e635ad297d5",
+    "runtime/patches/series": "5e8e37f9271c8c0119ac050bf9d85c9e5b941aa139a6345ff610ea1bf7810fbd"
+  },
+  "cloudSteps": [
+    {
+      "step": "Ubuntu 24.04 identity",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "setup Node 24.22.1",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "npm ci --prefix",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "patch-dsh android",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "GITHUB_ENV / export DSH_PREFIX",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "symlink creation",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "test -n",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "test -f",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "test -L",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "readlink equality",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "node env print",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "require.resolve",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "Workflow discovery + count assertion",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "node --test --test-concurrency=2",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "step": "process sampling",
+      "status": "CLOUD_NOT_RUN",
+      "exit": null,
+      "stdout": null,
+      "stderr": null
+    }
+  ],
+  "nodeFileExecutions": 0,
+  "passRequested": false
+}

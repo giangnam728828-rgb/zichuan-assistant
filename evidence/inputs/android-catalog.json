@@ -1,0 +1,38 @@
+{
+  "scope": "STATIC_VERIFIED. Fixed PR comparison Base is a compatible source candidate, not proof of designation as authoritative external baseline, pristine prefix or installed result.",
+  "source": "/root/za-fix001.UaqkS3J3/base",
+  "explicitConfig": null,
+  "runtimeGitTreeBoth": "24909e22a9875f43bc2c6c7e0aca110aa19d67e7",
+  "results": {
+    "base": {
+      "androidIdentity": "af2ec9bc3a7d3900cc3a291a1d39a77450d79255d8ca34d11498f3fd48089b9d",
+      "number": 154,
+      "locks": {
+        "package.json": "ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f",
+        "package-lock.json": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+      },
+      "buildRecipeFile": "51d13d27ed2d69b261ac978eec7c06f7613f5b1f100be68dab62d7138e761764",
+      "patcher": "35d628652fe9e701eb5105e3e3e8066e5369d3cf479842013b8740d7c53e6aee"
+    },
+    "head": {
+      "androidIdentity": "af2ec9bc3a7d3900cc3a291a1d39a77450d79255d8ca34d11498f3fd48089b9d",
+      "number": 154,
+      "locks": {
+        "package.json": "ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f",
+        "package-lock.json": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+      },
+      "buildRecipeFile": "51d13d27ed2d69b261ac978eec7c06f7613f5b1f100be68dab62d7138e761764",
+      "patcher": "35d628652fe9e701eb5105e3e3e8066e5369d3cf479842013b8740d7c53e6aee"
+    },
+    "candidate": {
+      "androidIdentity": "af2ec9bc3a7d3900cc3a291a1d39a77450d79255d8ca34d11498f3fd48089b9d",
+      "number": 154,
+      "locks": {
+        "package.json": "ff39278b4a4eb3b92cb77f4b281be810bfebe24b4c9ce50b67e25959ea9c067f",
+        "package-lock.json": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab"
+      },
+      "buildRecipeFile": "51d13d27ed2d69b261ac978eec7c06f7613f5b1f100be68dab62d7138e761764",
+      "patcher": "35d628652fe9e701eb5105e3e3e8066e5369d3cf479842013b8740d7c53e6aee"
+    }
+  }
+}

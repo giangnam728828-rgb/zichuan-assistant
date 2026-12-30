@@ -1,0 +1,23 @@
+{
+  "started": "2026-12-30T11:02:46.844149+00:00",
+  "url": "https://atomgit.com/oh-flutter/flutter_flutter/releases/download/3.47.9-ohos-1.0.0/ohos-arm64-release-artifacts.zip",
+  "redirects": [
+    {
+      "code": 302,
+      "host": "file-cdn.gitcode.com"
+    }
+  ],
+  "outcome": "PIN_MATCH",
+  "http": 200,
+  "bytes": 15485641,
+  "sha256": "20903e3b9197004b0181e3a2acc9243d04e5b10fa63d19453969dfc97dc87e42",
+  "member": "flutter_embedding_release.har",
+  "memberBytes": 294449,
+  "memberSHA256": "b46e5e370827ef0b80b0d25b219e902680a4a0620c6a75fa6b3cef95a36ff15a",
+  "memberChecks": {
+    "package/src/main/ets/util/PasteboardUtils.ets": "bf5e71746b1168c39993dbfdc80333b8f20f3843430b0f31330a7d8a3316f35c",
+    "package/src/main/ets/plugin/PlatformPlugin.ets": "6ffecb1d0d5b6b28e1018e9be7d823f7a6ba23d126ca85fc2c442ff97368d1a5",
+    "package/src/main/ets/embedding/engine/systemchannels/PlatformChannel.ets": "60c4756d1a3eaffbda8431fa1bf0effd9d06d56b9356212dabfdb624df9d1fd6"
+  },
+  "ended": "2026-12-30T11:02:52.234279+00:00"
+}

@@ -1,0 +1,13 @@
+{
+  "startedUTC": "2026-12-30T10:56:35.104944+00:00",
+  "endedUTC": "2026-12-30T10:56:35.559818+00:00",
+  "consumers": 7,
+  "edges": 14,
+  "cases": 28,
+  "BLOCKED_NOT_RUN": 28,
+  "consumerSentinelHits": 0,
+  "runCases": 24,
+  "internalCases": 4,
+  "productionPayloadRuns": 0,
+  "scope": "LOCAL_CONTROLLED_INJECTION; only dependency guards tested. Not a cloud or workload pass."
+}

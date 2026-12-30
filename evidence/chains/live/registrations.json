@@ -1,0 +1,353 @@
+{
+  "runnerSha256": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+  "source": "/root/za004.UMR5p3Vm/candidate",
+  "registration": "main() up to last requested consumer; recording subclass, original node_tests; no config, producer artifacts or normal initialization. Separate preview is not a child command.",
+  "consumers": {
+    "output-utf8": {
+      "method": "Gates.run",
+      "callback": "Gates.node_tests.<locals>.argv",
+      "callbackLine": 429,
+      "registrationStack": [
+        [
+          "node_tests",
+          453
+        ],
+        [
+          "main",
+          696
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "tests": [
+        "runtime/tests/ohos/output-utf8.test.mjs"
+      ],
+      "timeout": 180,
+      "argvPreviewSeparateRegistration": [
+        "/usr/local/bin/node",
+        "--experimental-import-meta-resolve",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/output-utf8.test.mjs"
+      ]
+    },
+    "grep-description-jit": {
+      "method": "Gates.run",
+      "callback": "Gates.node_tests.<locals>.argv",
+      "callbackLine": 429,
+      "registrationStack": [
+        [
+          "node_tests",
+          453
+        ],
+        [
+          "main",
+          744
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "timeout": 180,
+      "argvPreviewSeparateRegistration": [
+        "/usr/local/bin/node",
+        "--import",
+        "/root/za004.UMR5p3Vm/candidate/runtime/ohos/sim/marker.mjs",
+        "--experimental-import-meta-resolve",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "modeInputsPreview": {
+        "M6_DESCRIPTION_MODE": "jit",
+        "M6_PROVIDER_PREFIX": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix",
+        "M6_DESCRIPTION_BEFORE": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+        "M6_DESCRIPTION_AFTER": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js"
+      }
+    },
+    "grep-description-strict": {
+      "method": "Gates.run",
+      "callback": "Gates.node_tests.<locals>.argv",
+      "callbackLine": 429,
+      "registrationStack": [
+        [
+          "node_tests",
+          453
+        ],
+        [
+          "main",
+          744
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "timeout": 180,
+      "argvPreviewSeparateRegistration": [
+        "/usr/local/bin/node",
+        "--jitless",
+        "--import",
+        "/root/za004.UMR5p3Vm/candidate/runtime/ohos/sim/preload.mjs",
+        "--experimental-import-meta-resolve",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "modeInputsPreview": {
+        "M6_DESCRIPTION_MODE": "strict",
+        "M6_PROVIDER_PREFIX": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix",
+        "M6_DESCRIPTION_BEFORE": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+        "M6_DESCRIPTION_AFTER": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js"
+      }
+    },
+    "grep-description-android-old-env": {
+      "method": "Gates.run",
+      "callback": "Gates.node_tests.<locals>.argv",
+      "callbackLine": 429,
+      "registrationStack": [
+        [
+          "node_tests",
+          453
+        ],
+        [
+          "main",
+          744
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "timeout": 180,
+      "argvPreviewSeparateRegistration": [
+        "/usr/local/bin/node",
+        "--experimental-import-meta-resolve",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "modeInputsPreview": {
+        "M6_DESCRIPTION_MODE": "android-old-env",
+        "M6_PROVIDER_PREFIX": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix",
+        "M6_DESCRIPTION_BEFORE": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+        "M6_DESCRIPTION_AFTER": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js"
+      }
+    },
+    "grep-description-linux-old-env": {
+      "method": "Gates.run",
+      "callback": "Gates.node_tests.<locals>.argv",
+      "callbackLine": 429,
+      "registrationStack": [
+        [
+          "node_tests",
+          453
+        ],
+        [
+          "main",
+          744
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "timeout": 180,
+      "argvPreviewSeparateRegistration": [
+        "/usr/local/bin/node",
+        "--experimental-import-meta-resolve",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "modeInputsPreview": {
+        "M6_DESCRIPTION_MODE": "linux-old-env",
+        "M6_PROVIDER_PREFIX": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix",
+        "M6_DESCRIPTION_BEFORE": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+        "M6_DESCRIPTION_AFTER": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js"
+      }
+    },
+    "grep-description-openharmony-no-marker": {
+      "method": "Gates.run",
+      "callback": "Gates.node_tests.<locals>.argv",
+      "callbackLine": 429,
+      "registrationStack": [
+        [
+          "node_tests",
+          453
+        ],
+        [
+          "main",
+          744
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "rg-inputs"
+      ],
+      "tests": [
+        "runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "timeout": 180,
+      "argvPreviewSeparateRegistration": [
+        "/usr/local/bin/node",
+        "--experimental-import-meta-resolve",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/process-rg-description.test.mjs"
+      ],
+      "modeInputsPreview": {
+        "M6_DESCRIPTION_MODE": "openharmony-no-marker",
+        "M6_PROVIDER_PREFIX": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix",
+        "M6_DESCRIPTION_BEFORE": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/grep-description-before/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+        "M6_DESCRIPTION_AFTER": "/root/za004.UMR5p3Vm/evidence/chains/live/preview-only/targets/ohos-prefix/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js"
+      }
+    },
+    "rg-inputs": {
+      "method": "Gates.internal",
+      "callback": "main.<locals>.rg_inputs",
+      "callbackLine": 708,
+      "registrationStack": [
+        [
+          "main",
+          741
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "tests": [],
+      "timeout": null,
+      "argvPreviewSeparateRegistration": null,
+      "internalCommandTemplatesNotExecuted": [
+        {
+          "pin": {
+            "after": "ffdac06d530134e35a4ea2182f09ace344fcf48e2fa0e312419f69e3e73db255",
+            "before": "42ab78974030a7287b73d02700a914225fb3cfad0fc7dc8d62b35d66864ea3ee"
+          },
+          "argv": [
+            "git",
+            "apply",
+            "--reverse",
+            "--include=node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+            "--check",
+            "/root/za004.UMR5p3Vm/candidate/runtime/patches/zzzzzzzzzzzzz-ohos-lifecycle.diff"
+          ]
+        },
+        {
+          "pin": {
+            "after": "ffdac06d530134e35a4ea2182f09ace344fcf48e2fa0e312419f69e3e73db255",
+            "before": "42ab78974030a7287b73d02700a914225fb3cfad0fc7dc8d62b35d66864ea3ee"
+          },
+          "argv": [
+            "git",
+            "apply",
+            "--reverse",
+            "--include=node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+            "/root/za004.UMR5p3Vm/candidate/runtime/patches/zzzzzzzzzzzzz-ohos-lifecycle.diff"
+          ]
+        },
+        {
+          "pin": {
+            "after": "42ab78974030a7287b73d02700a914225fb3cfad0fc7dc8d62b35d66864ea3ee",
+            "before": "d73a434a74ee2a74aa2f0662350cd95c8211bf852ea17a24bc378a0bf871746e"
+          },
+          "argv": [
+            "git",
+            "apply",
+            "--reverse",
+            "--include=node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+            "--check",
+            "/root/za004.UMR5p3Vm/candidate/runtime/patches/zzzzzzzzzzz-ohos-search-ignore-description.diff"
+          ]
+        },
+        {
+          "pin": {
+            "after": "42ab78974030a7287b73d02700a914225fb3cfad0fc7dc8d62b35d66864ea3ee",
+            "before": "d73a434a74ee2a74aa2f0662350cd95c8211bf852ea17a24bc378a0bf871746e"
+          },
+          "argv": [
+            "git",
+            "apply",
+            "--reverse",
+            "--include=node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+            "/root/za004.UMR5p3Vm/candidate/runtime/patches/zzzzzzzzzzz-ohos-search-ignore-description.diff"
+          ]
+        }
+      ]
+    }
+  },
+  "producerRegistrations": {
+    "android-targets": {
+      "method": "Gates.run",
+      "callback": "main.<locals>.<lambda>",
+      "callbackLine": 629,
+      "registrationStack": [
+        [
+          "main",
+          629
+        ]
+      ],
+      "needs": [
+        "tools"
+      ],
+      "tests": [],
+      "timeout": 600
+    },
+    "prepared-inputs": {
+      "method": "Gates.internal",
+      "callback": "main.<locals>.inputs",
+      "callbackLine": 606,
+      "registrationStack": [
+        [
+          "main",
+          628
+        ]
+      ],
+      "needs": [
+        "tools"
+      ],
+      "tests": [],
+      "timeout": null
+    },
+    "rg-inputs": {
+      "method": "Gates.internal",
+      "callback": "main.<locals>.rg_inputs",
+      "callbackLine": 708,
+      "registrationStack": [
+        [
+          "main",
+          741
+        ]
+      ],
+      "needs": [
+        "android-targets",
+        "prepared-inputs"
+      ],
+      "tests": [],
+      "timeout": null
+    }
+  }
+}

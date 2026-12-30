@@ -1,0 +1,22 @@
+{
+  "name": "android-targets",
+  "scope": "controlled producer injection; NOT real producer payload",
+  "status": "RUNNING",
+  "startedUTC": "2026-12-30T10:56:35.245280+00:00",
+  "dependencies": [],
+  "tests": [],
+  "argv": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import sys; print(\"controlled producer exit 7\",file=sys.stderr); sys.exit(7)"
+  ],
+  "cwd": "/root/za004.UMR5p3Vm/candidate",
+  "environmentOverrides": {
+    "HOME": "/root/za004.UMR5p3Vm/evidence/chains/live/grep-description-strict/android-targets/FAIL/gate/groups/android-targets/home",
+    "TMPDIR": "/root/za004.UMR5p3Vm/evidence/chains/live/grep-description-strict/android-targets/FAIL/gate/groups/android-targets/tmp",
+    "CXX": "/usr/local/bin/c++"
+  },
+  "timeoutSeconds": 180
+}

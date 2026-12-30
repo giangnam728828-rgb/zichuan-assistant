@@ -1,0 +1,22 @@
+{
+  "source": "Connector GraphQL Provenance / AdditionalReadOnly / SourceChecks, selected 2026-12-30 fields (not raw HTTP). All listed object IDs checked against file bytes.",
+  "headBlobs": {
+    "docs/design/harmonyos/evidence-20261102.md": "739bd553c137533fcf2f12a689c341c756dbe91a",
+    "tooling/ohos/GATES.zh.md": "c170cca7fd1510f65d45864d52566e7e77180fdb",
+    "tooling/ohos/prepare-node-fetch.mjs": "0baff4e4318b0929228a22225037ebd4a020a2f1",
+    "tooling/ohos/embedding-fixes/pasteboard-settlement.json": "e67dd41b73f735a159772621116c8e9e14dc5d7c",
+    "docs/design/harmonyos/native-media.md": "e6a8526b470a4656a45e68d31aee66385d019050",
+    "runtime/ohos/node/BUILD.md": "230a7a0c3e2620822c45520fde2ac3c70df0d036",
+    "tooling/ohos/research/tinyemu-poweroff/source-lock.json": "957b3ae1d9b1b1153dc7a5b62ce47634702ba07c",
+    "tooling/ohos/tests/guest-mounts.test.py": "48c5c57ceeaab2fa25ed7fe9a307fcfd11eca7aa",
+    "docs/design/harmonyos/O5-fetch-closure.md": "964954aa665ec715ec90ea099d6382fcefa8e2c8",
+    "docs/changelog.md": "188004df8e4c5c3a99d100d928da329a27c2cd8b",
+    "runtime/ohos/lifecycle/index.mjs": "b2f616ef40402030e2d1caa19060578e377f8c54"
+  },
+  "003ReadinessBlob": "72b93a0dd734ddff0c2043296b735817b988259d",
+  "atHead": {
+    "tooling/gate-inputs": null,
+    "gate-inputs.json": null
+  },
+  "sample": "First 20 and last 5 of 66 project releases: no named Linux fetch_node original; no presumption about other assets or contents."
+}

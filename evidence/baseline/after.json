@@ -1,0 +1,50 @@
+{
+  "startedUTC": "2026-12-30T11:11:01.559353+00:00",
+  "endedUTC": "2026-12-30T11:11:15.638363+00:00",
+  "sealed": {
+    "base": {
+      "head": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "tree": "61890f8a25789af7945d33fb63429a642f7f6590",
+      "status": [],
+      "hashes": {
+        "tooling/ohos/run-gates.py": "c7295ac56c0dde0775239e3e84e8edff60eca9200acf6231aa864371895fbe4e",
+        "tooling/ohos/tests/run-gates.test.py": "900d28b1605d73515edfd57662a9050eff785b4a499f809c75f2ff231310eca6"
+      }
+    },
+    "before": {
+      "head": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+      "status": [],
+      "hashes": {
+        "tooling/ohos/run-gates.py": "9cdecbd11a317526d555ec6d6a128a760ece0f42d00de0aa084c65df66e3d6e3",
+        "tooling/ohos/tests/run-gates.test.py": "e41cccd3d2680e4e1079d9141e6cf5791c89935f62243e22e7d206ec7f28dbb4"
+      }
+    },
+    "fixed": {
+      "head": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "tree": "4eb8e88d7d0506f349211f6cd85cf21d2383322d",
+      "status": [
+        " M tooling/ohos/run-gates.py",
+        " M tooling/ohos/tests/run-gates.test.py"
+      ],
+      "hashes": {
+        "tooling/ohos/run-gates.py": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+        "tooling/ohos/tests/run-gates.test.py": "5ae5a96d165f526ac99c590bfcd97efa439c0b42a6b5757d07662bd7555a27fd"
+      }
+    },
+    "fullIndexDiffSHA256": "8428fb3cc86b9b7e70838fdc2220ec9e729e8a4d666e9086171355a111bbbac8",
+    "objectsComparedToAPI": 9,
+    "changedBetweenBaseAndHead": [
+      ".github/workflows/phase0-pr1-ci-observability.yml",
+      ".github/workflows/phase0-pr2-test-baseline.yml",
+      ".github/workflows/phase0-pr5-complete-ci-gates.yml",
+      "tooling/ohos/run-gates.py",
+      "tooling/ohos/tests/run-gates.test.py"
+    ],
+    "oldEvidenceCommit": "7fa7189a7f703c0d21033f9c4f327a09262d14b5",
+    "oldZipSHA256": "8ca2ff80e14bec70e37fcb2a926b5b5cbd95b225e3ef4e73b9b527455804344f"
+  },
+  "candidateFiles": 8889,
+  "manifestSHA256": "8f5c9ecc8b36d994c45d83325e60a85262123d1bbc5be991aa47cf188e65c49b",
+  "readOnlyModes": "directories 0555, files 0444/0555, not a kernel sandbox"
+}

@@ -1,0 +1,212 @@
+{
+  "staticResult": "STATIC_VERIFIED",
+  "planEqual": true,
+  "planning": {
+    "Base": {
+      "files": 1297,
+      "bundles": 136,
+      "solo": 27,
+      "plannedTargets": 163,
+      "groups": {
+        "0": [
+          41,
+          326
+        ],
+        "1": [
+          41,
+          352
+        ],
+        "2": [
+          41,
+          329
+        ],
+        "3": [
+          40,
+          290
+        ]
+      },
+      "planHash": "4dad92c9503ecc54c19dff6481d9e83632552e6fdc8f6f141395a1a1202ed7bd",
+      "appTree": "924360e17bf4cf70cdee21e795a0db1ab3761c9d",
+      "plannerSha256": "301ec57c7b3d1bfbfb227aed52ba9a5e215db65d112abee650cb0fcf98f1659e",
+      "pubspecLockSha256": "3ca413148b8502ce6846f4cc29cf6995f10b46a853f9e0bc474a8020abebedf7"
+    },
+    "Head": {
+      "files": 1297,
+      "bundles": 136,
+      "solo": 27,
+      "plannedTargets": 163,
+      "groups": {
+        "0": [
+          41,
+          326
+        ],
+        "1": [
+          41,
+          352
+        ],
+        "2": [
+          41,
+          329
+        ],
+        "3": [
+          40,
+          290
+        ]
+      },
+      "planHash": "4dad92c9503ecc54c19dff6481d9e83632552e6fdc8f6f141395a1a1202ed7bd",
+      "appTree": "924360e17bf4cf70cdee21e795a0db1ab3761c9d",
+      "plannerSha256": "301ec57c7b3d1bfbfb227aed52ba9a5e215db65d112abee650cb0fcf98f1659e",
+      "pubspecLockSha256": "3ca413148b8502ce6846f4cc29cf6995f10b46a853f9e0bc474a8020abebedf7"
+    }
+  },
+  "required": [
+    "Ubuntu 24.04",
+    "Flutter stable 3.50.1",
+    "Temurin 21",
+    "fonts-noto-cjk + fonts-noto-cjk-extra",
+    "DSH_TEST_FONT_DIR via fc-match",
+    "C.UTF-8",
+    "Asia/Shanghai",
+    "pub get --enforce-lockfile",
+    "planner validation before test"
+  ],
+  "cloudStatus": "CLOUD_NOT_RUN",
+  "baseShardsExecuted": 0,
+  "headShardsExecuted": 0,
+  "pairedTestIds": 0,
+  "classification": "UNRESOLVED",
+  "bothFailed": null,
+  "headOnlyFailed": null,
+  "baseOnlyFailed": null,
+  "bothPassed": null,
+  "shards": [
+    {
+      "side": "Base",
+      "sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "shard": 0,
+      "plannedTargets": 41,
+      "plannedMembers": 326,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Base",
+      "sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "shard": 1,
+      "plannedTargets": 41,
+      "plannedMembers": 352,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Base",
+      "sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "shard": 2,
+      "plannedTargets": 41,
+      "plannedMembers": 329,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Base",
+      "sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+      "shard": 3,
+      "plannedTargets": 40,
+      "plannedMembers": 290,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Head",
+      "sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "shard": 0,
+      "plannedTargets": 41,
+      "plannedMembers": 326,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Head",
+      "sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "shard": 1,
+      "plannedTargets": 41,
+      "plannedMembers": 352,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Head",
+      "sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "shard": 2,
+      "plannedTargets": 41,
+      "plannedMembers": 329,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    },
+    {
+      "side": "Head",
+      "sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+      "shard": 3,
+      "plannedTargets": 40,
+      "plannedMembers": 290,
+      "cloudStatus": "CLOUD_NOT_RUN",
+      "exit": null,
+      "initialFailure": null,
+      "retry": null,
+      "testIds": null,
+      "stack": null,
+      "goldenResult": null,
+      "stdout": null,
+      "stderr": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "grep-description-linux-old-env",
+  "scope": "Existing repository test",
+  "status": "BLOCKED_NOT_RUN",
+  "startedUTC": "2026-12-30T10:56:35.424807+00:00",
+  "dependencies": [
+    "android-targets",
+    "rg-inputs"
+  ],
+  "tests": [
+    "runtime/tests/ohos/process-rg-description.test.mjs"
+  ],
+  "reason": "prerequisite groups did not pass: rg-inputs",
+  "exitCode": null,
+  "endedUTC": "2026-12-30T10:56:35.424835+00:00"
+}

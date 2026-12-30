@@ -1,0 +1,81 @@
+{
+  "identity": "rg-inputs",
+  "runnerSha256": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+  "registration": {
+    "method": "Gates.internal",
+    "callback": "main.<locals>.rg_inputs",
+    "callbackLine": 708,
+    "registrationStack": [
+      [
+        "main",
+        741
+      ]
+    ],
+    "needs": [
+      "android-targets",
+      "prepared-inputs"
+    ],
+    "tests": [],
+    "timeout": null
+  },
+  "isolatedProducer": "android-targets",
+  "producerMode": "MISSING",
+  "injectedPayload": null,
+  "producerRecord": null,
+  "initialResultMap": {
+    "prepared-inputs": "PASS"
+  },
+  "companionSeedOnly": "prepared-inputs",
+  "actualDependencyReads": [
+    {
+      "name": "android-targets",
+      "present": false,
+      "value": null
+    },
+    {
+      "name": "prepared-inputs",
+      "present": true,
+      "value": "PASS"
+    }
+  ],
+  "lineTrace": [
+    390,
+    391,
+    392,
+    393,
+    394,
+    394,
+    394,
+    395,
+    396,
+    399,
+    400,
+    403,
+    404,
+    405
+  ],
+  "sentinelHits": {
+    "argv": 0,
+    "env": 0,
+    "Popen": 0,
+    "action": 0,
+    "cwd": 0
+  },
+  "consumer": {
+    "name": "rg-inputs",
+    "scope": "Input preparation",
+    "startedUTC": "2026-12-30T10:56:35.544670+00:00",
+    "dependencies": [
+      "android-targets",
+      "prepared-inputs"
+    ],
+    "status": "BLOCKED_NOT_RUN",
+    "reason": "prerequisite groups did not pass: android-targets",
+    "endedUTC": "2026-12-30T10:56:35.544728+00:00"
+  },
+  "consumerExecutedArgv": null,
+  "consumerExit": null,
+  "argvPreviewSeparateRegistration": null,
+  "verdict": "BLOCKED_NOT_RUN",
+  "assertionsSatisfied": true
+}

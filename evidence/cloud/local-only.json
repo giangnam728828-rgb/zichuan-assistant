@@ -1,0 +1,12 @@
+{
+  "time": "2026-12-30T10:54:49.153397+00:00",
+  "system": "Linux",
+  "machine": "aarch64",
+  "kernel": "6.12.23-android16-5-g04551cdd79a7-abogki459932495-4k",
+  "python": "3.12.15",
+  "nodeLocalOnly": "v24.22.1",
+  "localFlutter": null,
+  "cloudIdentity": null,
+  "suitableForWorkflow": false,
+  "scope": "Local inspection and controlled Python dependency injections only; no Node test, Flutter test or unshare."
+}

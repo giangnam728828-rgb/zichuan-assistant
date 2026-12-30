@@ -1,0 +1,10 @@
+{
+  "started": "2026-12-30T11:00:21.502922+00:00",
+  "url": "https://atomgit.com/oh-flutter/flutter_flutter/releases/download/3.47.9-ohos-1.0.0/ohos-arm64-release-artifacts.zip",
+  "pin": "20903e3b9197004b0181e3a2acc9243d04e5b10fa63d19453969dfc97dc87e42",
+  "scope": "GET to documented HTTPS origin, sha256 over response, no provision to Gates, no execution",
+  "outcome": "UNVERIFIED",
+  "errorType": "ValueError",
+  "reason": "cross-origin redirect was not followed",
+  "ended": "2026-12-30T11:00:22.433057+00:00"
+}

@@ -1,0 +1,13 @@
+{
+  "started": "2026-12-30T11:00:17.362735+00:00",
+  "url": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+  "pin": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555",
+  "scope": "GET to documented HTTPS origin, sha256 over response, no provision to Gates, no execution",
+  "http": 200,
+  "contentType": "application/gzip",
+  "bytes": 250826,
+  "sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555",
+  "outcome": "PIN_MATCH",
+  "memberCount": 99,
+  "ended": "2026-12-30T11:00:21.502093+00:00"
+}

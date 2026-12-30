@@ -1,0 +1,13 @@
+{
+  "started": "2026-12-30T11:00:28.166577+00:00",
+  "url": "https://nodejs.org/dist/v24.22.1/SHASUMS256.txt",
+  "pin": null,
+  "scope": "GET to documented HTTPS origin, sha256 over response, no provision to Gates, no execution",
+  "http": 200,
+  "contentType": "text/plain",
+  "bytes": 3171,
+  "sha256": "fdfbffc969c0f604beff0124d409b33a43b53f5c681d6220f80023e0d6df9dc4",
+  "outcome": "CHECKSUM_ENTRY_MATCH",
+  "matchingLine": "4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231  node-v24.22.1.tar.xz",
+  "ended": "2026-12-30T11:00:29.167195+00:00"
+}

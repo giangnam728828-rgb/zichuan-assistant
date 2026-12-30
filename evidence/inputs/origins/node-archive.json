@@ -1,0 +1,13 @@
+{
+  "started": "2026-12-30T11:00:29.167676+00:00",
+  "url": "https://nodejs.org/dist/v24.22.1/node-v24.22.1.tar.xz",
+  "pin": "4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231",
+  "scope": "GET to documented HTTPS origin, sha256 over response, no provision to Gates, no execution",
+  "http": 200,
+  "contentType": "application/x-xz",
+  "bytes": 57669336,
+  "sha256": "4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231",
+  "outcome": "PIN_MATCH",
+  "selectedCount": 239,
+  "ended": "2026-12-30T11:00:45.504679+00:00"
+}

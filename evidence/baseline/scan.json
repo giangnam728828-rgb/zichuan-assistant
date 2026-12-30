@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-30T11:15:25.478324+00:00",
+  "initialFiles": 283,
+  "initialFlags": [
+    {
+      "relativePath": "reference/candidate/runtime/tests/ohos/lifecycle-host-http.test.mjs",
+      "line": 103,
+      "pattern": "URL userinfo; value not copied or disclosed",
+      "action": "Excluded this optional full source reference only. Candidate unchanged. File hash remains in candidate.sha256. No test or case omitted from any run."
+    }
+  ],
+  "payloadFilesBeforeScanAndManifest": 282,
+  "finalFlags": 0,
+  "scope": "Heuristic: recognizable access token, key header, embedded URL userinfo, signed URL parameter, bearer and provider-key patterns. Not proof of absence of all secrets."
+}

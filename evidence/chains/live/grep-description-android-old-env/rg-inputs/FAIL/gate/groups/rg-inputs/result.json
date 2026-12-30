@@ -1,0 +1,9 @@
+{
+  "name": "rg-inputs",
+  "scope": "controlled producer injection; NOT real producer payload",
+  "startedUTC": "2026-12-30T10:56:35.358094+00:00",
+  "dependencies": [],
+  "status": "FAIL",
+  "error": "InjectedFailure('controlled producer failure, no production action')",
+  "endedUTC": "2026-12-30T10:56:35.358115+00:00"
+}

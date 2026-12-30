@@ -1,0 +1,18 @@
+[
+  {
+    "name": "output-utf8",
+    "scope": "Existing repository test",
+    "status": "BLOCKED_NOT_RUN",
+    "startedUTC": "2026-12-30T10:56:35.168495+00:00",
+    "dependencies": [
+      "android-targets",
+      "prepared-inputs"
+    ],
+    "tests": [
+      "runtime/tests/ohos/output-utf8.test.mjs"
+    ],
+    "reason": "prerequisite groups did not pass: prepared-inputs",
+    "exitCode": null,
+    "endedUTC": "2026-12-30T10:56:35.168533+00:00"
+  }
+]

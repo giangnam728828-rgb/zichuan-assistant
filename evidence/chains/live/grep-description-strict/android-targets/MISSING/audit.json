@@ -1,0 +1,151 @@
+{
+  "identity": "grep-description-strict",
+  "runnerSha256": "dd3e78db3372582cc3244e8e54f05cf755d929b063059cbf44564e35e91a1320",
+  "registration": {
+    "method": "Gates.run",
+    "callback": "Gates.node_tests.<locals>.argv",
+    "callbackLine": 429,
+    "registrationStack": [
+      [
+        "node_tests",
+        453
+      ],
+      [
+        "main",
+        744
+      ]
+    ],
+    "needs": [
+      "android-targets",
+      "rg-inputs"
+    ],
+    "tests": [
+      "runtime/tests/ohos/process-rg-description.test.mjs"
+    ],
+    "timeout": 180
+  },
+  "isolatedProducer": "android-targets",
+  "producerMode": "MISSING",
+  "injectedPayload": null,
+  "producerRecord": null,
+  "initialResultMap": {
+    "rg-inputs": "PASS"
+  },
+  "companionSeedOnly": "rg-inputs",
+  "actualDependencyReads": [
+    {
+      "name": "android-targets",
+      "present": false,
+      "value": null
+    },
+    {
+      "name": "rg-inputs",
+      "present": true,
+      "value": "PASS"
+    }
+  ],
+  "lineTrace": [
+    286,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    288,
+    287,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    295,
+    297,
+    298,
+    298,
+    298,
+    299,
+    300,
+    378,
+    379,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387
+  ],
+  "sentinelHits": {
+    "argv": 0,
+    "env": 0,
+    "Popen": 0,
+    "action": 0,
+    "cwd": 0
+  },
+  "consumer": {
+    "name": "grep-description-strict",
+    "scope": "Existing repository test",
+    "status": "BLOCKED_NOT_RUN",
+    "startedUTC": "2026-12-30T10:56:35.290218+00:00",
+    "dependencies": [
+      "android-targets",
+      "rg-inputs"
+    ],
+    "tests": [
+      "runtime/tests/ohos/process-rg-description.test.mjs"
+    ],
+    "reason": "prerequisite groups did not pass: android-targets",
+    "exitCode": null,
+    "endedUTC": "2026-12-30T10:56:35.290253+00:00"
+  },
+  "consumerExecutedArgv": null,
+  "consumerExit": null,
+  "argvPreviewSeparateRegistration": [
+    "/usr/local/bin/node",
+    "--jitless",
+    "--import",
+    "/root/za004.UMR5p3Vm/candidate/runtime/ohos/sim/preload.mjs",
+    "--experimental-import-meta-resolve",
+    "--test",
+    "--test-isolation=none",
+    "--test-reporter=tap",
+    "/root/za004.UMR5p3Vm/candidate/runtime/tests/ohos/process-rg-description.test.mjs"
+  ],
+  "verdict": "BLOCKED_NOT_RUN",
+  "assertionsSatisfied": true
+}
