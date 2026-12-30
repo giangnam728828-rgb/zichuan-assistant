@@ -31,6 +31,7 @@ DSH_WEB_PATCH = "/etc/dsh-app/dsh-web.patch.yml"
 DSH_GO_BRIDGE = "/opt/dsh-go/dsh-go-bridge"
 # The app-owned native workflow plugin lives beside the DSH packages.
 DSH_APP_PLUGIN = "/opt/dsh/node_modules/zichuan-suite"
+DSH_APP_PLUGIN_ENTRY = DSH_APP_PLUGIN + "/lib/index.js"
 # runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
 BOOT_CACHE = "/opt/dsh-go/boot-cache.mjs"
 BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "boot-cache.mjs")
@@ -492,6 +493,19 @@ def cmd_patch_dsh(args):
     pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
     names, all_names = select_dsh_patches(pins, args.patches, args.target)
     print("DSH patch target: %s; selected %d of %d declared patches" % (args.target, len(names), len(all_names)))
+    policy = pins.get("profileBuild")
+    if {"suite-identity.diff", "profile-lifetime.diff"}.intersection(names):
+        required = {"suite-identity.diff", "profile-lifetime.diff"}
+        if not policy or set(policy.get("patches", {})) != required or not required.issubset(names):
+            sys.exit("incomplete pinned profile patch set")
+        for name, expected in policy["patches"].items():
+            with open(os.path.join(args.patches, name), "rb") as stream:
+                if hashlib.sha256(stream.read()).hexdigest() != expected:
+                    sys.exit("profile patch sha256 mismatch: " + name)
+        literal = json.dumps(policy["suite"], separators=(",", ":"))
+        with open(os.path.join(args.patches, "suite-identity.diff"), encoding="utf-8") as stream:
+            if stream.read().splitlines().count("+const suitePolicy = Object.freeze(" + literal + ");") != 1:
+                sys.exit("pinned suite policy mismatch")
     parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
     # Several independently reviewed patches may touch the same file. Their
     # pins must form one ordered chain, and a fully patched tree is a valid
@@ -1188,7 +1202,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "# 子川助手原生构建与交付操作。该包随 runtime 一起提供，不经远端插件仓库安装。\n"
                       "- insert:\n"
                       "    - id: zichuan-suite\n"
-                      "      name: zichuan-suite\n")
+                      "      name: %s\n" % DSH_APP_PLUGIN_ENTRY)
         f(DSH_WEB_PATCH.lstrip("/"), patch)
     d("root/.dsh", 0o700)
     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
@@ -1697,6 +1711,10 @@ def cmd_assemble(args):
         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip("/"), "bridge", lambda rel, abi, prune: None)
     if args.app_plugin:
         add_tree(args.app_plugin, DSH_APP_PLUGIN.lstrip("/"), "app-plugin", lambda rel, abi, prune: None)
+        # Do not let a stale prefix file stand in for the app's own entry.
+        entry = entries.get(DSH_APP_PLUGIN_ENTRY.lstrip("/"))
+        if entry is None or entry.origin != "app-plugin" or entry.kind != "file" or not entry.size():
+            raise SystemExit("--app-plugin must supply a non-empty regular file: " + DSH_APP_PLUGIN_ENTRY)
 
     # 4. dsh-app overlay (wins over everything above)
     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),

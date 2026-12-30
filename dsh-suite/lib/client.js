@@ -20,8 +20,17 @@ window.__ModuleLoader__.load({
     var STYLE_ID = "zichuan-suite-style";
 
     /* --------------------------------------------------------------- store */
-    var store = { open: false, status: null, build: null, busy: false, toast: "", toastAt: 0 };
+    var store = { open: false, status: null, build: null, busy: false, toast: "", toastAt: 0, copyFallback: null };
     var listeners = new Set();
+    var toastTimer = null;
+    var buildController = null;
+    var statusControllers = new Set();
+    var statusInFlight = null;
+    var statusSeq = 0;
+    var copySeq = 0;
+    var mountedPanels = 0;
+    var STATUS_TIMEOUT_MS = 10000;
+    var BUILD_CLIENT_TIMEOUT_MS = 546000;
     function emit() {
       listeners.forEach(function (fn) { try { fn(); } catch (_) {} });
     }
@@ -46,8 +55,10 @@ window.__ModuleLoader__.load({
     } catch (_) {}
 
     function toast(text) {
+      if (toastTimer !== null) clearTimeout(toastTimer);
       patch({ toast: text, toastAt: Date.now() });
-      setTimeout(function () {
+      toastTimer = setTimeout(function () {
+        toastTimer = null;
         if (Date.now() - store.toastAt >= 1600) patch({ toast: "" });
       }, 1800);
     }
@@ -140,7 +151,19 @@ window.__ModuleLoader__.load({
       return best;
     }
 
+    function closePanelState() {
+      // Any panel close (button, Escape, Corner/Dock/Alt+Z toggle) invalidates pending copies.
+      copySeq += 1;
+      return { open: false, copyFallback: null };
+    }
+
     function insertTemplate(text) {
+      // Unique generation per copy operation; only the latest generation may
+      // update fallback text or emit a clipboard success toast after async settle.
+      var opSeq = ++copySeq;
+      function isCurrentCopy() { return opSeq === copySeq; }
+      // Switching templates immediately drops any previous fallback text.
+      patch({ copyFallback: null });
       var el = findComposer();
       var inserted = false;
       if (el !== null) {
@@ -160,34 +183,142 @@ window.__ModuleLoader__.load({
         }
       }
       if (!inserted) {
-        try { navigator.clipboard.writeText(text); } catch (_) {}
-        toast("已复制到剪贴板，粘贴进输入框即可");
+        Promise.resolve().then(function () {
+          if (!isCurrentCopy()) return false;
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("clipboard unavailable");
+          }
+          return Promise.resolve(navigator.clipboard.writeText(text)).then(function () { return true; });
+        }).then(function (wrote) {
+          if (!wrote || !isCurrentCopy()) return;
+          // Success feedback ONLY after a real clipboard write resolves and op is still current.
+          patch({ copyFallback: null });
+          toast("已复制到剪贴板，粘贴进输入框即可");
+        }).catch(function () {
+          if (!isCurrentCopy()) return;
+          // Non-clipboard fallback: show the full template in a read-only selectable textarea.
+          patch({ open: true, copyFallback: text });
+          toast("无法自动复制，请在面板文本框中手动选择复制模板");
+        });
         return false;
       }
       toast("模板已写入输入框，改好占位符后发送");
-      patch({ open: false });
+      patch(closePanelState());
       return true;
     }
 
     /* ------------------------------------------------------------ data fetch */
-    function refreshStatus() {
-      fetch("/zichuan/api/status", { headers: { accept: "application/json" } })
-        .then(function (res) { return res.json(); })
-        .then(function (data) { patch({ status: data }); })
-        .catch(function () { patch({ status: { error: "宿主接口不可达" } }); });
+    function isPlainObject(value) {
+      return Boolean(value) && typeof value === "object" && !Array.isArray(value);
     }
 
-    function runBuild(command) {
-      if (store.busy) return;
-      patch({ busy: true, build: { command: command, output: "运行中…", ok: false, durationMs: 0 } });
+    function isValidStatus(data) {
+      if (!isPlainObject(data)) return false;
+      if (data.httpBuild !== undefined && typeof data.httpBuild !== "boolean") return false;
+      if (data.uptimeSec !== undefined && typeof data.uptimeSec !== "number") return false;
+      if (data.memFreeGb !== undefined && typeof data.memFreeGb !== "number") return false;
+      if (data.node !== undefined && typeof data.node !== "string") return false;
+      if (data.diskFreeGb !== undefined) {
+        if (!isPlainObject(data.diskFreeGb)) return false;
+        if (data.diskFreeGb.sdcard !== undefined && typeof data.diskFreeGb.sdcard !== "number") return false;
+        if (data.diskFreeGb.root !== undefined && typeof data.diskFreeGb.root !== "number") return false;
+      }
+      return true;
+    }
+
+    function refreshStatus(signal) {
+      if (signal && typeof signal.addEventListener !== "function") signal = undefined;
+      if (signal && signal.aborted) return Promise.resolve();
+      if (statusInFlight && !statusInFlight.controller.signal.aborted) return statusInFlight.promise;
+      var controller = new AbortController();
+      statusControllers.add(controller);
+      var timedOut = false;
+      var seq = ++statusSeq;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        controller.abort();
+      }, STATUS_TIMEOUT_MS);
+      var clearTimerNow = function () { clearTimeout(timer); };
+      controller.signal.addEventListener("abort", clearTimerNow, { once: true });
+      var onOuterAbort = null;
+      if (signal) {
+        onOuterAbort = function () { controller.abort(); };
+        signal.addEventListener("abort", onOuterAbort, { once: true });
+      }
+      var promise = fetch("/zichuan/api/status", {
+        headers: { accept: "application/json" },
+        signal: controller.signal
+      }).then(function (res) {
+        if (!res.ok) throw new Error("status HTTP " + res.status);
+        return res.json().catch(function () { throw new Error("invalid JSON response (HTTP " + res.status + ")"); });
+      }).then(function (data) {
+        if (!isValidStatus(data)) throw new Error("invalid status response");
+        if (seq === statusSeq) patch({ status: data });
+      }).catch(function (error) {
+        if (error && error.name === "AbortError" && !timedOut) return;
+        if (seq !== statusSeq) return;
+        var message = timedOut ? "status request timed out" : String((error && error.message) || "宿主接口不可达");
+        patch({ status: { error: message } });
+      }).finally(function () {
+        clearTimeout(timer);
+        controller.signal.removeEventListener("abort", clearTimerNow);
+        if (signal && onOuterAbort) signal.removeEventListener("abort", onOuterAbort);
+        statusControllers.delete(controller);
+        if (statusInFlight && statusInFlight.promise === promise) statusInFlight = null;
+      });
+      statusInFlight = { controller: controller, promise: promise };
+      return promise;
+    }
+
+    function canRunBuild() {
+      return Boolean(store.status && store.status.httpBuild === true && !store.status.error);
+    }
+
+    function runBuild(operation) {
+      if (store.busy || !canRunBuild()) return;
+      if (buildController) buildController.abort();
+      buildController = new AbortController();
+      var controller = buildController;
+      var timedOut = false;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        controller.abort();
+      }, BUILD_CLIENT_TIMEOUT_MS);
+      var clearTimerNow = function () { clearTimeout(timer); };
+      controller.signal.addEventListener("abort", clearTimerNow, { once: true });
+      patch({ busy: true, build: { operation: operation, output: "运行中…", ok: false, durationMs: 0 } });
       fetch("/zichuan/api/build", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ command: command, timeoutMs: 540000 })
-      })
-        .then(function (res) { return res.json(); })
-        .then(function (data) { patch({ build: data, busy: false }); })
-        .catch(function (error) { patch({ build: { command: command, output: String(error), ok: false, durationMs: 0 }, busy: false }); });
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ operation: operation, timeoutMs: 540000 }),
+        signal: controller.signal
+      }).then(function (res) {
+        return res.json().catch(function () { throw new Error("invalid JSON response (HTTP " + res.status + ")"); }).then(function (data) {
+          if (!res.ok) throw new Error(data && data.message ? data.message : "build HTTP " + res.status);
+          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid build response");
+          return data;
+        });
+      }).then(function (data) {
+        if (mountedPanels > 0 && buildController === controller) patch({ build: data });
+      }).catch(function (error) {
+        if (error && error.name === "AbortError" && !timedOut) {
+          // 关闭/卸载面板会取消进行中的构建；重新打开时不能停在“运行中…”。
+          if (buildController === controller) {
+            patch({ build: { operation: operation, output: "已取消（面板已关闭或组件已卸载）", ok: false, durationMs: 0 } });
+          }
+          return;
+        }
+        if (buildController === controller && (timedOut || mountedPanels > 0)) {
+          patch({ build: { operation: operation, output: timedOut ? "已取消（客户端超时）" : String((error && error.message) || error), ok: false, durationMs: 0 } });
+        }
+      }).finally(function () {
+        clearTimeout(timer);
+        controller.signal.removeEventListener("abort", clearTimerNow);
+        if (buildController === controller) {
+          buildController = null;
+          patch({ busy: false });
+        }
+      });
     }
 
     function fmtUptime(sec) {
@@ -204,10 +335,11 @@ window.__ModuleLoader__.load({
         type: "button",
         className: "zc-corner zc-btn",
         "data-on": state.open ? "1" : "0",
+        "aria-expanded": state.open ? "true" : "false",
         title: "子川助手工作台（点击开关）",
         onClick: function () {
           var open = !store.open;
-          patch({ open: open });
+          patch(open ? { open: true } : closePanelState());
           if (open && store.status === null) refreshStatus();
         }
       }, "川");
@@ -227,25 +359,52 @@ window.__ModuleLoader__.load({
         key: "all",
         type: "button",
         className: "zc-pill",
-        onClick: function () { patch({ open: !store.open }); if (store.status === null) refreshStatus(); }
+        onClick: function () { var open = !store.open; patch(open ? { open: true } : closePanelState()); if (open && store.status === null) refreshStatus(); }
       }, "工作台"));
     }
 
     function Panel() {
       var state = useStore();
       React.useEffect(function () {
-        if (state.open && state.status === null) refreshStatus();
-        if (!state.open || state.status !== null) return;
-        var timer = setInterval(refreshStatus, 15000);
-        return function () { clearInterval(timer); };
-      }, [state.open, state.status]);
+        mountedPanels += 1;
+        return function () {
+          copySeq += 1;
+          mountedPanels = Math.max(0, mountedPanels - 1);
+          if (mountedPanels === 0) {
+            if (buildController) buildController.abort();
+            statusControllers.forEach(function (controller) { controller.abort(); });
+            statusControllers.clear();
+            if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
+            if (store.toast || store.copyFallback) patch({ toast: "", copyFallback: null });
+          }
+        };
+      }, []);
+      React.useEffect(function () {
+        if (!state.open) return;
+        var controller = new AbortController();
+        refreshStatus(controller.signal);
+        var timer = setInterval(function () { refreshStatus(controller.signal); }, 15000);
+        return function () {
+          clearInterval(timer);
+          controller.abort();
+          statusControllers.forEach(function (pending) { pending.abort(); });
+          statusControllers.clear();
+          if (buildController) buildController.abort();
+        };
+      }, [state.open]);
       React.useEffect(function () {
         var onKey = function (event) {
-          if (event.key === "Escape") patch({ open: false });
+          var target = event.target;
+          var tag = target && target.tagName ? String(target.tagName).toUpperCase() : "";
+          var editable = Boolean(target && (target.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT"));
           if (event.altKey && (event.key === "z" || event.key === "Z")) {
+            if (editable) return;
             event.preventDefault();
-            patch({ open: !store.open });
-            if (store.status === null) refreshStatus();
+            var nextOpen = !store.open;
+            patch(nextOpen ? { open: true } : closePanelState());
+            if (nextOpen && store.status === null) refreshStatus();
+          } else if (event.key === "Escape" && store.open) {
+            patch(closePanelState());
           }
         };
         window.addEventListener("keydown", onKey);
@@ -253,15 +412,18 @@ window.__ModuleLoader__.load({
       }, []);
       if (!state.open) {
         return state.toast
-          ? h("div", { className: "zc-toast" }, state.toast)
+          ? h("div", { className: "zc-toast", role: "status", "aria-live": "polite" }, state.toast)
           : null;
       }
       var st = state.status || {};
       var build = state.build;
+      var buildDisabled = Boolean(state.busy || st.httpBuild !== true || st.error);
+      var buildTitle = st.httpBuild === false ? "HTTP 构建接口已关闭" : buildDisabled && !state.busy ? "等待宿主状态就绪" : undefined;
+      var sdcardFree = st.diskFreeGb && typeof st.diskFreeGb.sdcard === "number" ? st.diskFreeGb.sdcard + " GB" : "—";
       var metrics = [
         { label: "运行时长", value: fmtUptime(st.uptimeSec) },
-        { label: "内存空闲", value: st.memFreeGb === undefined ? "—" : st.memFreeGb + " GB" },
-        { label: "手机盘可用", value: st.diskFreeGb === undefined ? "—" : st.diskFreeGb.sdcard + " GB" },
+        { label: "内存空闲", value: typeof st.memFreeGb === "number" ? st.memFreeGb + " GB" : "—" },
+        { label: "手机盘可用", value: sdcardFree },
         { label: "Node", value: st.node || "—" }
       ];
       return h(React.Fragment, null,
@@ -270,22 +432,39 @@ window.__ModuleLoader__.load({
             h("div", { className: "zc-logo" }, "川"),
             h("div", { style: { flex: "1 1 auto" } },
               h("div", { className: "zc-title" }, "子川助手"),
-              h("div", { className: "zc-sub" }, "v" + VERSION + (st.profile ? " · " + st.profile : "") + (st.cwd ? " · " + String(st.cwd).split("/").slice(-1)[0] : ""))
+              h("div", { className: "zc-sub" }, "v" + VERSION)
             ),
             h("button", {
               type: "button",
               className: "zc-btn",
               title: "刷新状态",
-              onClick: refreshStatus
+              "aria-label": "刷新状态",
+              onClick: function () { refreshStatus(); }
             }, "↻"),
             h("button", {
               type: "button",
               className: "zc-btn",
               title: "关闭",
-              onClick: function () { patch({ open: false }); }
+              "aria-label": "关闭",
+              onClick: function () { patch(closePanelState()); }
             }, "✕")
           ),
-          st.error ? h("div", { className: "zc-pre" }, st.error) : null,
+          st.error ? h("div", { className: "zc-pre", role: "alert" }, String(st.error)) : null,
+          state.copyFallback
+            ? h("div", { className: "zc-pre", "data-testid": "copy-fallback" },
+                h("div", { className: "zc-sub" }, "自动复制不可用（未复制成功）。请在下方只读文本框中手动全选复制："),
+                h("textarea", {
+                  readOnly: true,
+                  value: state.copyFallback,
+                  rows: 6,
+                  "aria-label": "模板全文（只读，可手动选择复制）",
+                  "data-testid": "copy-fallback-text",
+                  style: { width: "100%", boxSizing: "border-box", background: "rgba(0,0,0,0.35)", color: "#cfe6e1", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "8px", padding: "8px", fontFamily: "inherit", fontSize: "12px" },
+                  onFocus: function (e) { try { if (e && e.currentTarget) e.currentTarget.select(); } catch (_) {} },
+                  onClick: function (e) { try { if (e && e.currentTarget) e.currentTarget.select(); } catch (_) {} }
+                })
+              )
+            : null,
           h("div", { className: "zc-grid" }, metrics.map(function (m) {
             return h("div", { className: "zc-metric", key: m.label },
               h("b", null, String(m.value)),
@@ -301,17 +480,19 @@ window.__ModuleLoader__.load({
               onClick: function () { insertTemplate(tpl.text); }
             }, h("b", null, tpl.title), h("span", null, tpl.hint));
           })),
-          h("div", { className: "zc-h" }, h("span", null, "构建"), h("span", null, st.httpBuild === false ? "接口已关闭" : "本机执行")),
+          h("div", { className: "zc-h" }, h("span", null, "构建"), h("span", null, st.httpBuild === false ? "接口已关闭" : st.httpBuild === true && !st.error ? "本机执行" : "状态未就绪")),
           h("div", { className: "zc-row" },
             ["pnpm run build", "pnpm test", "node -v"].map(function (command) {
               return h("button", {
                 key: command,
                 type: "button",
                 className: "zc-btn",
+                title: buildTitle,
                 "data-tone": command === "pnpm run build" ? "accent" : undefined,
-                disabled: state.busy,
-                onClick: function () { runBuild(command); }
-              }, state.busy && build && build.command === command ? "运行中…" : command);
+                disabled: buildDisabled,
+                "aria-disabled": buildDisabled ? "true" : "false",
+                onClick: function () { runBuild(command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version"); }
+              }, state.busy && build && build.operation === (command === "pnpm run build" ? "build" : command === "pnpm test" ? "test" : "node-version") ? "运行中…" : command);
             })
           ),
           build
@@ -320,11 +501,10 @@ window.__ModuleLoader__.load({
                 (build.output === undefined ? "" : String(build.output).slice(-4000)))
             : null,
           h("div", { className: "zc-foot" },
-            "模板会直接写进输入框（不自动发送）。构建按钮在宿主以 bash 执行，命令受白名单限制。",
-            st.deliverDir ? h("div", null, "产物目录：" + st.deliverDir) : null
+            "模板会直接写进输入框（不自动发送）。构建按钮仅调用固定操作，不接受任意 Shell 命令。"
           )
         ),
-        state.toast ? h("div", { className: "zc-toast" }, state.toast) : null
+        state.toast ? h("div", { className: "zc-toast", role: "status", "aria-live": "polite" }, state.toast) : null
       );
     }
 
@@ -340,17 +520,23 @@ window.__ModuleLoader__.load({
 
     function seat(ctx, name, spec, Component) {
       ctx.slots.inject(name, function* () {
-        if (SEATS[name]) return;
-        try {
-          var dispose = ctx.slots.register(spec, Component);
-          SEATS[name] = dispose;
-          yield dispose;
-        } catch (error) {
-          // 客户端模块图 reconcile 可能让同一个单实例槽被再次注册；
-          // 已经有一份在渲染时，这一份安静地让位，不把异常抛到页面上。
-          var message = String((error && error.message) || error);
-          if (message.indexOf("already has a registration") < 0 && message.indexOf("already has an entry") < 0) throw error;
+        if (SEATS[name]) {
+          if (SEATS[name].__zichuanSeatRelease) return;
+          try { SEATS[name](); } catch (_) {}
+          delete SEATS[name];
         }
+        var dispose = ctx.slots.register(spec, Component);
+        var disposed = false;
+        var release = function () {
+          if (disposed) return;
+          disposed = true;
+          try { dispose(); } finally {
+            if (SEATS[name] === release) delete SEATS[name];
+          }
+        };
+        release.__zichuanSeatRelease = true;
+        SEATS[name] = release;
+        yield release;
       });
     }
 

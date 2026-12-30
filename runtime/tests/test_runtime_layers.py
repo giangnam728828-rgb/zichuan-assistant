@@ -243,6 +243,61 @@ class LayerPackaging(unittest.TestCase):
         self.assertEqual(embedded['baseCompatibility'], manifest['baseCompatibility'])
         self.assertIn('python3Sha256', embedded['baseCompatibility'])
 
+    def test_app_plugin_entry_is_nonempty_regular_file_before_archive(self):
+        for layered in (False, True):
+            mode = 'layers' if layered else 'legacy'
+            for name in ('missing', 'empty', 'directory', 'symlink'):
+                with self.subTest(mode=mode, case=name):
+                    plugin = self.root / ('plugin-' + mode + '-' + name)
+                    lib = plugin / 'lib'
+                    lib.mkdir(parents=True)
+                    entry = lib / 'index.js'
+                    if name == 'empty':
+                        entry.touch()
+                    elif name == 'directory':
+                        entry.mkdir()
+                    elif name == 'symlink':
+                        (lib / 'real.js').write_text('export default {}\n')
+                        entry.symlink_to('real.js')
+
+                    # A stale file already in the DSH prefix must not satisfy the
+                    # contract when the current app-plugin input is invalid.
+                    stale = self.root / 'dsh/node_modules/zichuan-suite/lib/index.js'
+                    stale.parent.mkdir(parents=True, exist_ok=True)
+                    stale.write_text('stale prefix entry\n')
+
+                    out, command = self.command('out-plugin-' + mode + '-' + name, layered=layered)
+                    command += ['--app-plugin', str(plugin)]
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('--app-plugin must supply a non-empty regular file', result.stderr)
+                    self.assertFalse((out / 'report.json').exists())
+                    self.assertFalse(list(out.glob('*.tar.*')))
+
+            with self.subTest(mode=mode, case='valid'):
+                plugin = self.root / ('plugin-' + mode + '-valid')
+                lib = plugin / 'lib'
+                lib.mkdir(parents=True)
+                entry = lib / 'index.js'
+                payload = 'export default {}\n'
+                entry.write_text(payload)
+                out, command = self.command('out-plugin-' + mode + '-valid', layered=layered)
+                command += ['--app-plugin', str(plugin)]
+                result = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads((out / 'report.json').read_text())
+                asset = report['layers']['engine']['asset'] if layered else report['archive']
+                engine = members(out / asset)
+                path = '/opt/dsh/node_modules/zichuan-suite/lib/index.js'
+                self.assertEqual(rt.DSH_APP_PLUGIN_ENTRY, path)
+                member = engine[path.lstrip('/')]
+                self.assertEqual(member[0], tarfile.REGTYPE)
+                self.assertEqual(member[3], payload.encode())
+                patch = engine['etc/dsh-app/dsh-web.patch.yml'][3].decode()
+                self.assertEqual(patch.count('    - id: zichuan-suite\n'), 1)
+                self.assertIn('    - id: zichuan-suite\n      name: ' + path + '\n', patch)
+                self.assertNotIn('name: zichuan-suite\n', patch)
+
     def test_tree_read_error_aborts_assembly_without_success_report(self):
         real_scandir = os.scandir
         for layered in (False, True):
