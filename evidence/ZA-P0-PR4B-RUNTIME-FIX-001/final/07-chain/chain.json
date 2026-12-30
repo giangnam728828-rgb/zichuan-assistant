@@ -1,0 +1,62 @@
+{
+  "opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+    "version": "1.1.0",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/cordis-plugin-loader/-/cordis-plugin-loader-1.1.0.tgz",
+    "sri": "sha512-154u0LnADauDvOdQ41QtoOrRFQtvP2Ih68aYYaXzI/l7gRPwX/5MDtDDsJWeDffQA3ELn2xt3MUYsyizi+O9KA==",
+    "npm": "4f0a93a1ef5bb09bd6e1c64b30df11be25efd46c316b9505c5ddf308974367a6",
+    "baseline": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614",
+    "steps": [
+      {
+        "order": 120,
+        "patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-entry-lifecycle.diff",
+        "sha256": "6b44e602583dfa098bdbc5d8efd0ba21e2208f9ed23a65888767cacb302b430d",
+        "hunks": 1,
+        "after": "c0aa9b24d4d85b311792cb8bb1f43f5e5af767f679abe61b66262bd29017208b",
+        "before": "4f0a93a1ef5bb09bd6e1c64b30df11be25efd46c316b9505c5ddf308974367a6"
+      },
+      {
+        "order": 121,
+        "patch": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-group-own-key.diff",
+        "sha256": "099b8a9281c51466711d3ce8aef9f800a6614881c89b0280bc3df5d2065b89f0",
+        "hunks": 1,
+        "after": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+        "before": "c0aa9b24d4d85b311792cb8bb1f43f5e5af767f679abe61b66262bd29017208b"
+      },
+      {
+        "order": 155,
+        "patch": "suite-identity.diff",
+        "sha256": "7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e",
+        "hunks": 6,
+        "after": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2",
+        "before": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d"
+      }
+    ],
+    "independentReplay": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2",
+    "builtPrefix": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2",
+    "tarMember": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2",
+    "extracted": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh/-/dsh-0.2.2-rc.1.tgz",
+    "sri": "sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==",
+    "npm": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c",
+    "baseline": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614",
+    "steps": [
+      {
+        "order": 156,
+        "patch": "profile-lifetime.diff",
+        "sha256": "31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1",
+        "hunks": 9,
+        "after": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a",
+        "before": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c"
+      }
+    ],
+    "independentReplay": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a",
+    "builtPrefix": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a",
+    "tarMember": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a",
+    "extracted": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a"
+  }
+}

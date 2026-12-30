@@ -1,0 +1,270 @@
+{
+  "disposers": 2746,
+  "completed": 2746,
+  "releases": [
+    {
+      "ms": 4616.445824,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 4616.368256
+    },
+    {
+      "ms": 4616.53824,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 4616.368256,
+      "duration": 0.15552000000025146,
+      "errors": []
+    },
+    {
+      "ms": 4616.551296,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 4616.546048
+    },
+    {
+      "ms": 6271.519872,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 4616.546048,
+      "duration": 1654.9547519999996,
+      "errors": []
+    },
+    {
+      "ms": 6271.60384,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 6271.577088
+    },
+    {
+      "ms": 6271.644544,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 6271.577088,
+      "duration": 0.06438400000024558,
+      "errors": []
+    },
+    {
+      "ms": 6271.651328,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 6271.647872
+    },
+    {
+      "ms": 6274.153856,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 6271.647872,
+      "duration": 2.497920000000704,
+      "errors": []
+    },
+    {
+      "ms": 6274.16384,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 6274.158848
+    },
+    {
+      "ms": 6274.318464,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 6274.158848,
+      "duration": 0.14899200000036217,
+      "errors": []
+    },
+    {
+      "ms": 6274.33024,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 6274.320896
+    },
+    {
+      "ms": 6274.387968,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 6274.320896,
+      "duration": 0.0648959999998624,
+      "errors": []
+    },
+    {
+      "ms": 6274.392704,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 6274.38976
+    },
+    {
+      "ms": 6274.500352,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 6274.38976,
+      "duration": 0.1091839999999138,
+      "errors": []
+    }
+  ],
+  "case": "metadata-escape",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [
+    {
+      "seq": 22,
+      "cycle": 1,
+      "ns": "53038326176128",
+      "type": "import.error",
+      "name": "Error",
+      "code": "ERR_SUITE_IDENTITY",
+      "message": "zichuan-suite identity rejected: package path escaped",
+      "stack": "Error: zichuan-suite identity rejected: package path escaped\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:41:23)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)",
+      "cause": {
+        "name": "Error",
+        "message": "package path escaped",
+        "stack": "Error: package path escaped\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:24:159)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)"
+      }
+    },
+    {
+      "seq": 29,
+      "cycle": 1,
+      "ns": "53042635761536",
+      "type": "boot.rejected",
+      "name": "Error",
+      "code": "ERR_SUITE_IDENTITY",
+      "message": "zichuan-suite identity rejected: package path escaped",
+      "stack": "Error: zichuan-suite identity rejected: package path escaped\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:41:23)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)",
+      "cause": {
+        "name": "Error",
+        "message": "package path escaped",
+        "stack": "Error: package path escaped\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:24:159)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)"
+      },
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "probe": 0,
+      "listening": false,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "found": true,
+      "services": {
+        "tools": true,
+        "web": true,
+        "prompt": true
+      },
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          2
+        ],
+        "SIGINT": [
+          2
+        ],
+        "unhandledRejection": [
+          2
+        ],
+        "uncaughtException": [
+          2
+        ]
+      },
+      "listeners": {
+        "newListener": 3,
+        "removeListener": 3,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 3
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FileHandleCloseReq"
+      ],
+      "resources": [
+        "CloseReq",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "no server after failed startup",
+    "hard rejection before module evaluation, with live registration services",
+    "no half-active plugin",
+    "rejected before activation",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

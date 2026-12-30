@@ -1,0 +1,939 @@
+{
+  "checked": "2026-12-30T08:05:43.664677+08:00",
+  "matrix": "88db2dff3ec779ccb15b7d524ecf71ec25bd6f059fbe07b64acbcf6e8c01a146",
+  "disposers": 73420,
+  "checks": 705,
+  "failed": [],
+  "results": {
+    "dump": {
+      "exit": 0,
+      "elapsed": 0.419,
+      "forced": false
+    },
+    "cli": {
+      "exit": 0,
+      "elapsed": 5.305,
+      "forced": false
+    },
+    "positive": {
+      "exit": 0,
+      "elapsed": 11.929,
+      "forced": false,
+      "active": {
+        "registry.plugin": 2,
+        "apply": 2,
+        "tool": 4,
+        "route": 6,
+        "section": 2,
+        "closed": 2
+      },
+      "assertions": 40,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 2,
+      "bootRejected": 0,
+      "disposals": [
+        5536,
+        5536
+      ],
+      "errors": [],
+      "shutdownMs": [
+        1763.09,
+        3082.527
+      ],
+      "rootMs": [
+        1708.528,
+        3002.399
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "pair": {
+      "exit": 0,
+      "elapsed": 8.028,
+      "forced": false,
+      "active": {
+        "registry.plugin": 2,
+        "apply": 2,
+        "tool": 4,
+        "route": 6,
+        "section": 2,
+        "closed": 2
+      },
+      "assertions": 39,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 2,
+      "bootRejected": 0,
+      "disposals": [
+        5536,
+        5536
+      ],
+      "errors": [],
+      "shutdownMs": [
+        710.986,
+        3239.861
+      ],
+      "rootMs": [
+        657.195,
+        3023.09
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "second": {
+      "exit": 0,
+      "elapsed": 6.72,
+      "forced": false,
+      "active": {
+        "registry.plugin": 1,
+        "apply": 1,
+        "tool": 2,
+        "route": 3,
+        "section": 1,
+        "closed": 1
+      },
+      "assertions": 36,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 0,
+      "disposals": [
+        2768,
+        2768
+      ],
+      "errors": [],
+      "shutdownMs": [
+        1834.765
+      ],
+      "rootMs": [
+        1714.758
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "restart": {
+      "exit": 0,
+      "elapsed": 6.725,
+      "forced": false,
+      "active": {
+        "registry.plugin": 1,
+        "apply": 2,
+        "tool": 4,
+        "route": 6,
+        "section": 2,
+        "closed": 1
+      },
+      "assertions": 38,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 0,
+      "disposals": [
+        2785,
+        2785
+      ],
+      "errors": [],
+      "shutdownMs": [
+        1768.082
+      ],
+      "rootMs": [
+        1737.517
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "missing": {
+      "exit": 1,
+      "elapsed": 4.99,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 25,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        702.419
+      ],
+      "rootMs": [
+        701.129
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "dependency": {
+      "exit": 1,
+      "elapsed": 4.091,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 25,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_MODULE_NOT_FOUND"
+      ],
+      "shutdownMs": [
+        1567.607
+      ],
+      "rootMs": [
+        1564.484
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "tools-missing": {
+      "exit": 1,
+      "elapsed": 5.078,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        1767,
+        1767
+      ],
+      "errors": [
+        "dsh: startup failed: 2 required plugins did not activate\n\nFailed plugins (10):\n  tool-working-direct"
+      ],
+      "shutdownMs": [
+        1.795
+      ],
+      "rootMs": [],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "invalid": {
+      "exit": 1,
+      "elapsed": 3.505,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1358.936
+      ],
+      "rootMs": [
+        1357.384
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "throw": {
+      "exit": 0,
+      "elapsed": 3.299,
+      "forced": false,
+      "active": {
+        "registry.plugin": 1,
+        "apply": 1,
+        "tool": 1,
+        "route": 0,
+        "section": 0,
+        "closed": 1
+      },
+      "assertions": 27,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 0,
+      "disposals": [
+        2755,
+        2755
+      ],
+      "errors": [
+        "ZA deliberate init failure"
+      ],
+      "shutdownMs": [
+        781.694
+      ],
+      "rootMs": [
+        665.311
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "duplicate": {
+      "exit": 0,
+      "elapsed": 3.738,
+      "forced": false,
+      "active": {
+        "registry.plugin": 1,
+        "apply": 1,
+        "tool": 2,
+        "route": 0,
+        "section": 0,
+        "closed": 1
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 0,
+      "disposals": [
+        2753,
+        2753
+      ],
+      "errors": [
+        "tool \"zichuan_build\" is already registered (for a per-agent variant, register through that agent's `"
+      ],
+      "shutdownMs": [
+        893.425
+      ],
+      "rootMs": [
+        769.449
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "wrong-name": {
+      "exit": 1,
+      "elapsed": 2.626,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        631.722
+      ],
+      "rootMs": [
+        630.415
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "wrong-version": {
+      "exit": 1,
+      "elapsed": 2.995,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        655.991
+      ],
+      "rootMs": [
+        654.611
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "permission": {
+      "exit": 1,
+      "elapsed": 3.015,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        629.24
+      ],
+      "rootMs": [
+        628.011
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "dir-permission": {
+      "exit": 1,
+      "elapsed": 6.501,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 25,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1715.02
+      ],
+      "rootMs": [
+        1711.633
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "syntax": {
+      "exit": 1,
+      "elapsed": 6.607,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 25,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "Unexpected token '='"
+      ],
+      "shutdownMs": [
+        1755.515
+      ],
+      "rootMs": [
+        1752.218
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "recovery": {
+      "exit": 0,
+      "elapsed": 6.799,
+      "forced": false,
+      "active": {
+        "registry.plugin": 1,
+        "apply": 1,
+        "tool": 2,
+        "route": 3,
+        "section": 1,
+        "closed": 1
+      },
+      "assertions": 36,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 0,
+      "disposals": [
+        2768,
+        2768
+      ],
+      "errors": [],
+      "shutdownMs": [
+        1832.159
+      ],
+      "rootMs": [
+        1720.025
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "metadata-missing": {
+      "exit": 1,
+      "elapsed": 6.421,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1698.902
+      ],
+      "rootMs": [
+        1694.37
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "metadata-escape": {
+      "exit": 1,
+      "elapsed": 6.395,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1658.055
+      ],
+      "rootMs": [
+        1654.955
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "metadata-read-error": {
+      "exit": 1,
+      "elapsed": 6.481,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 27,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1685.815
+      ],
+      "rootMs": [
+        1682.918
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "metadata-malformed": {
+      "exit": 1,
+      "elapsed": 6.448,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1677.635
+      ],
+      "rootMs": [
+        1674.191
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "metadata-nested": {
+      "exit": 1,
+      "elapsed": 6.599,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1794.525
+      ],
+      "rootMs": [
+        1790.394
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "entry-escape": {
+      "exit": 1,
+      "elapsed": 6.539,
+      "forced": false,
+      "active": {
+        "registry.plugin": 0,
+        "apply": 0,
+        "tool": 0,
+        "route": 0,
+        "section": 0,
+        "closed": 0
+      },
+      "assertions": 26,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 1,
+      "disposals": [
+        2746,
+        2746
+      ],
+      "errors": [
+        "ERR_SUITE_IDENTITY"
+      ],
+      "shutdownMs": [
+        1703.755
+      ],
+      "rootMs": [
+        1700.063
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "dispose-error": {
+      "exit": 1,
+      "elapsed": 6.865,
+      "forced": false,
+      "active": {
+        "registry.plugin": 1,
+        "apply": 1,
+        "tool": 2,
+        "route": 3,
+        "section": 1,
+        "closed": 1
+      },
+      "assertions": 37,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 1,
+      "bootRejected": 0,
+      "disposals": [
+        2772,
+        2772
+      ],
+      "errors": [
+        "ZA deliberate disposal failure"
+      ],
+      "shutdownMs": [
+        1827.375
+      ],
+      "rootMs": [
+        1693.428
+      ],
+      "disposalErrors": 2,
+      "listenerDelta": [
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "overlap": {
+      "exit": 0,
+      "elapsed": 13.254,
+      "forced": false,
+      "active": {
+        "registry.plugin": 2,
+        "apply": 2,
+        "tool": 4,
+        "route": 6,
+        "section": 2,
+        "closed": 2
+      },
+      "assertions": 39,
+      "failed": [],
+      "beforeExit": 1,
+      "start": 2,
+      "bootRejected": 0,
+      "disposals": [
+        5536,
+        5536
+      ],
+      "errors": [],
+      "shutdownMs": [
+        2517.02,
+        3267.164
+      ],
+      "rootMs": [
+        2349.7,
+        3261.987
+      ],
+      "disposalErrors": 0,
+      "listenerDelta": [
+        {
+          "SIGINT": 1,
+          "SIGTERM": 1,
+          "exit": 2,
+          "uncaughtException": 1,
+          "unhandledRejection": 1
+        },
+        {
+          "exit": 1
+        },
+        {
+          "exit": 1
+        }
+      ]
+    }
+  }
+}

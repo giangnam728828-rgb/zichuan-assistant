@@ -1,0 +1,496 @@
+[
+  {
+    "line": 23,
+    "ms": 305.90976,
+    "kind": "adding",
+    "event": "exit",
+    "fn": 2,
+    "name": "",
+    "count": 0,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at process.once (node:events:654:8)",
+      "    at observe (file:///tmp/za-profile-positive/profile-disposals.mjs:73:11)",
+      "    at async file:///tmp/za-profile-positive/suite-profile.mjs:85:1"
+    ]
+  },
+  {
+    "line": 24,
+    "ms": 305.970176,
+    "kind": "adding",
+    "event": "exit",
+    "fn": 3,
+    "name": "",
+    "count": 1,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at process.once (node:events:654:8)",
+      "    at file:///tmp/za-profile-positive/suite-profile.mjs:96:9"
+    ]
+  },
+  {
+    "line": 25,
+    "ms": 627.732352,
+    "kind": "adding",
+    "event": "SIGTERM",
+    "fn": 4,
+    "name": "",
+    "count": 0,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:281:11)",
+      "    at async round (file:///tmp/za-profile-positive/suite-profile.mjs:105:15)",
+      "    at async file:///tmp/za-profile-positive/suite-profile.mjs:159:5"
+    ]
+  },
+  {
+    "line": 26,
+    "ms": 627.83168,
+    "kind": "adding",
+    "event": "SIGINT",
+    "fn": 5,
+    "name": "",
+    "count": 0,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:284:11)",
+      "    at async round (file:///tmp/za-profile-positive/suite-profile.mjs:105:15)",
+      "    at async file:///tmp/za-profile-positive/suite-profile.mjs:159:5"
+    ]
+  },
+  {
+    "line": 27,
+    "ms": 627.955712,
+    "kind": "adding",
+    "event": "unhandledRejection",
+    "fn": 6,
+    "name": "onRejection",
+    "count": 0,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at installFailLoud (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5006:7)",
+      "    at runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:287:3)",
+      "    at async round (file:///tmp/za-profile-positive/suite-profile.mjs:105:15)",
+      "    at async file:///tmp/za-profile-positive/suite-profile.mjs:159:5"
+    ]
+  },
+  {
+    "line": 28,
+    "ms": 628.002432,
+    "kind": "adding",
+    "event": "uncaughtException",
+    "fn": 7,
+    "name": "onException",
+    "count": 0,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at installFailLoud (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5007:7)",
+      "    at runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:287:3)",
+      "    at async round (file:///tmp/za-profile-positive/suite-profile.mjs:105:15)",
+      "    at async file:///tmp/za-profile-positive/suite-profile.mjs:159:5"
+    ]
+  },
+  {
+    "line": 29,
+    "ms": 715.810176,
+    "kind": "fiber.wait",
+    "fiber": 8,
+    "uid": 4,
+    "name": "Include",
+    "entry": "include",
+    "state": 1,
+    "inertia": 9,
+    "parent": 10,
+    "stack": [
+      "    at eval (eval at await (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:742:15), <anonymous>:1:159)",
+      "    at eval (eval at await (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:742:15), <anonymous>:1:236)",
+      "    at Fiber.await (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:742:15)",
+      "    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:575:15)",
+      "    at async Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:519:10)",
+      "    at async EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:66:3)",
+      "    at async mountRootInclude (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:4902:20)",
+      "    at async boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5290:3)",
+      "    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:303:15)"
+    ]
+  },
+  {
+    "line": 30,
+    "ms": 2301.314304,
+    "kind": "adding",
+    "event": "exit",
+    "fn": 11,
+    "name": "",
+    "count": 2,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.addListener (node:events:616:10)",
+      "    at process.once (node:events:654:8)",
+      "    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js:25:9",
+      "    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)",
+      "    at async node:internal/modules/esm/loader:647:26"
+    ]
+  },
+  {
+    "line": 31,
+    "ms": 2950.729856,
+    "kind": "adding",
+    "event": "exit",
+    "fn": 12,
+    "name": "onHostExit",
+    "count": 3,
+    "source": [
+      "    at process.added (file:///tmp/za-profile-positive/profile-disposals.mjs:39:32)",
+      "    at process.emit (node:events:526:24)",
+      "    at _addListener (node:events:560:14)",
+      "    at process.prependListener (node:events:630:14)",
+      "    at Fiber.<anonymous> (file:///opt/dsh/node_modules/@deepseek-ai/dsh-subprocess-local/lib/index.js:1481:12)",
+      "    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34",
+      "    at composeError (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:205:18)",
+      "    at Fiber._execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:431:10)"
+    ]
+  },
+  {
+    "line": 41,
+    "ms": 4041.635968,
+    "kind": "recompose.start",
+    "fiber": 19,
+    "uid": 108,
+    "name": "Hmr",
+    "entry": "hmr",
+    "state": 2,
+    "inertia": null,
+    "parent": 20,
+    "operations": 21
+  },
+  {
+    "line": 42,
+    "ms": 4150.911872,
+    "kind": "include.update",
+    "fiber": 20,
+    "uid": 4,
+    "name": "Include",
+    "entry": "include",
+    "state": 2,
+    "inertia": null,
+    "parent": 10
+  },
+  {
+    "line": 43,
+    "ms": 4156.421504,
+    "kind": "release.start",
+    "fn": 22,
+    "proxy": false
+  },
+  {
+    "line": 74,
+    "ms": 4167.683072,
+    "kind": "unload.start",
+    "fiber": 72,
+    "uid": 191,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 2,
+    "inertia": null,
+    "parent": 73
+  },
+  {
+    "line": 383,
+    "ms": 4237.227008,
+    "kind": "unload.finish",
+    "fiber": 72,
+    "uid": 191,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 5,
+    "inertia": 399,
+    "parent": 73
+  },
+  {
+    "line": 769,
+    "ms": 4296.09856,
+    "kind": "begin",
+    "id": 749,
+    "fn": 750,
+    "label": "ctx.plugin()"
+  },
+  {
+    "line": 770,
+    "ms": 4296.20736,
+    "kind": "begin",
+    "id": 751,
+    "fn": 752,
+    "label": "effect child"
+  },
+  {
+    "line": 772,
+    "ms": 4296.6208,
+    "kind": "unload.start",
+    "fiber": 20,
+    "uid": 4,
+    "name": "Include",
+    "entry": "include",
+    "state": 2,
+    "inertia": null,
+    "parent": 10
+  },
+  {
+    "line": 776,
+    "ms": 4299.951488,
+    "kind": "unload.start",
+    "fiber": 19,
+    "uid": 108,
+    "name": "Hmr",
+    "entry": "hmr",
+    "state": 2,
+    "inertia": null,
+    "parent": 20
+  },
+  {
+    "line": 1114,
+    "ms": 4447.59488,
+    "kind": "unload.start",
+    "fiber": 73,
+    "uid": null,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 2,
+    "inertia": null,
+    "parent": 20
+  },
+  {
+    "line": 1199,
+    "ms": 4472.509568,
+    "kind": "unload.start",
+    "fiber": 1276,
+    "uid": 190,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 2,
+    "inertia": null,
+    "parent": 73
+  },
+  {
+    "line": 1399,
+    "ms": 4501.317248,
+    "kind": "begin",
+    "id": 1532,
+    "fn": 1533,
+    "label": "ctx.plugin()"
+  },
+  {
+    "line": 1400,
+    "ms": 4501.421824,
+    "kind": "begin",
+    "id": 1534,
+    "fn": 1535,
+    "label": "effect child"
+  },
+  {
+    "line": 1672,
+    "ms": 4545.723008,
+    "kind": "begin",
+    "id": 1884,
+    "fn": 1885,
+    "label": "ctx.plugin()"
+  },
+  {
+    "line": 1673,
+    "ms": 4545.837312,
+    "kind": "begin",
+    "id": 1886,
+    "fn": 1887,
+    "label": "effect child"
+  },
+  {
+    "line": 2098,
+    "ms": 4603.088256,
+    "kind": "begin",
+    "id": 2410,
+    "fn": 2411,
+    "label": "hmr.watchConfig()"
+  },
+  {
+    "line": 2099,
+    "ms": 4603.64224,
+    "kind": "begin",
+    "id": 2412,
+    "fn": 2413,
+    "label": "effect child"
+  },
+  {
+    "line": 2106,
+    "ms": 4605.505408,
+    "kind": "begin",
+    "id": 2422,
+    "fn": 2423,
+    "label": "hmr.watchConfig()"
+  },
+  {
+    "line": 2107,
+    "ms": 4605.63008,
+    "kind": "begin",
+    "id": 2424,
+    "fn": 2425,
+    "label": "effect child"
+  },
+  {
+    "line": 2112,
+    "ms": 4606.296192,
+    "kind": "begin",
+    "id": 2431,
+    "fn": 2432,
+    "label": "fiber cleanup"
+  },
+  {
+    "line": 3912,
+    "ms": 4985.74464,
+    "kind": "unload.start",
+    "fiber": 72,
+    "uid": null,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 0,
+    "inertia": null,
+    "parent": 73
+  },
+  {
+    "line": 4906,
+    "ms": 5175.659008,
+    "kind": "watcher.wait",
+    "filename": "/tmp/za-profile-positive/home/profiles/web/package.json",
+    "task": 5361,
+    "nested": false
+  },
+  {
+    "line": 4907,
+    "ms": 5176.346368,
+    "kind": "watcher.wait",
+    "filename": "/tmp/za-profile-positive/home/cordis.patch.yml",
+    "task": null,
+    "nested": false
+  },
+  {
+    "line": 4908,
+    "ms": 5176.805632,
+    "kind": "watcher.wait",
+    "filename": "/tmp/za-profile-positive/home/profiles/web/cordis.patch.yml",
+    "task": 5362,
+    "nested": false
+  },
+  {
+    "line": 4910,
+    "ms": 5178.280576,
+    "kind": "hmr.wait",
+    "fiber": 19,
+    "uid": null,
+    "name": "Hmr",
+    "entry": "hmr",
+    "state": 5,
+    "inertia": 1536,
+    "parent": 20,
+    "operations": 21,
+    "nested": false
+  },
+  {
+    "line": 4943,
+    "ms": 5190.702464,
+    "kind": "unload.finish",
+    "fiber": 72,
+    "uid": null,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 5,
+    "inertia": 4355,
+    "parent": 73
+  },
+  {
+    "line": 5474,
+    "ms": 5314.050432,
+    "kind": "tree.await"
+  },
+  {
+    "line": 6012,
+    "ms": 5399.158272,
+    "kind": "unload.finish",
+    "fiber": 1276,
+    "uid": null,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 5,
+    "inertia": 4362,
+    "parent": 73
+  },
+  {
+    "line": 7083,
+    "ms": 5558.274816,
+    "kind": "unload.finish",
+    "fiber": 73,
+    "uid": null,
+    "name": "zichuan-suite",
+    "entry": "zichuan-suite",
+    "state": 5,
+    "inertia": 1179,
+    "parent": 20
+  },
+  {
+    "line": 7938,
+    "ms": 9157.443072,
+    "kind": "watchdog"
+  },
+  {
+    "line": 7939,
+    "ms": 9157.607168,
+    "kind": "pending",
+    "ids": [
+      749,
+      751,
+      1532,
+      1534,
+      1884,
+      1886,
+      2410,
+      2412,
+      2422,
+      2424,
+      2431
+    ]
+  },
+  {
+    "line": 7941,
+    "ms": 9158.103424,
+    "kind": "pending",
+    "ids": [
+      749,
+      751,
+      1532,
+      1534,
+      1884,
+      1886,
+      2410,
+      2412,
+      2422,
+      2424,
+      2431
+    ]
+  }
+]

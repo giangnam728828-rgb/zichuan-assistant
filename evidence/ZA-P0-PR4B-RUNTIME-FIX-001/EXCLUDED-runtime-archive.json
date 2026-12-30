@@ -1,0 +1,8 @@
+{
+  "path": "fixture/rootfs-arm64-v8a.tar.xz",
+  "bytes": 554307872,
+  "sha256": "91f7e1c77aa54eb50bedd0a6865da39f91761fd628e3965a18159d666d2288be",
+  "tarSha256": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3",
+  "reason": "原始 XZ 大于 GitHub 普通仓库 100 MiB 单文件上限。保留在手机，不含在公开 ZIP 中；未拆包、未用 LFS、未发布 Release。",
+  "identity": "final/06-build/identity.json"
+}

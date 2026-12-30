@@ -1,0 +1,3482 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PR-4B · 本地复核</title><style>body{background:#f5f7fa;color:#16243c;font:16px/1.65 system-ui;margin:auto;max-width:900px;padding:20px;overflow-wrap:anywhere}h1{font-size:26px}h2{font-size:20px}strong,a{color:#07695d}section,details{background:white;border-radius:10px;margin:8px 0;padding:12px;border:1px solid #dde6ef}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere}small{color:#526078}.alert{border-left:4px solid #d8902b}b{color:#195588}</style><small>2026-12-30　·　ZA-P0-PR4B-RUNTIME-FIX-001</small><h1>真实 Profile 回归 · 主管复核</h1><section><strong>24 / 24 场景符合预期，705 项断言无失败</strong><br>另核 dump 与 CLI。73,420 次清理全部结束，包括故意注入的异常。双轮 711 / 3240 ms，未触发 5 秒强退。冷启保留一个共享 exit 监听器，热轮无新增。<p>仅限 ARM64 隔离环境，未推送，未签收。<br>本地提交 2e7f4fe807c172395c43503135e7789500e84e48</p><a href="主管复核报告.md">完整报告</a> · <a href="SHA256SUMS.txt">校验清单</a></section><section class="alert">原核验器退出 1，漏算构建生成的元数据。补充核验对比全部 58,794 个条目，只发现两个 JS 与一份精确复算的元数据变化。高负载时的时限余量和 23 条 ELF 告警仍需关注。<br>下列摘要、差异和复算依据内嵌；打开原始日志需保留同目录文件。</section><h2>逐场复核</h2><p>退出 1 可能是预期拒绝或注入故障。展开查看实测细项。</p><details><summary><b>dump</b>　退出 0 · 另核 项 · 清理 —</summary><p>释放阶段耗时（ms） —</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 0.419,
+  &quot;forced&quot;: false
+}</pre><p><a href="final/08-matrix/dump/command.json">原始判定</a> · <a href="final/08-matrix/dump/stdout">stdout</a> · <a href="final/08-matrix/dump/stderr">stderr</a></p></details><details><summary><b>cli</b>　退出 0 · 另核 项 · 清理 —</summary><p>释放阶段耗时（ms） —</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 5.305,
+  &quot;forced&quot;: false
+}</pre><p><a href="final/08-matrix/cli/command.json">原始判定</a> · <a href="final/08-matrix/cli/stdout">stdout</a> · <a href="final/08-matrix/cli/stderr">stderr</a></p></details><details><summary><b>positive</b>　退出 0 · 40 项 · 清理 5536/5536</summary><p>释放阶段耗时（ms） 1763.09 / 3082.527</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 11.929,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 2,
+    &quot;apply&quot;: 2,
+    &quot;tool&quot;: 4,
+    &quot;route&quot;: 6,
+    &quot;section&quot;: 2,
+    &quot;closed&quot;: 2
+  },
+  &quot;assertions&quot;: 40,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 2,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    5536,
+    5536
+  ],
+  &quot;errors&quot;: [],
+  &quot;shutdownMs&quot;: [
+    1763.09,
+    3082.527
+  ],
+  &quot;rootMs&quot;: [
+    1708.528,
+    3002.399
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/positive/assessment.json">原始判定</a> · <a href="final/08-matrix/positive/stdout">stdout</a> · <a href="final/08-matrix/positive/stderr">stderr</a></p></details><details><summary><b>pair</b>　退出 0 · 39 项 · 清理 5536/5536</summary><p>释放阶段耗时（ms） 710.986 / 3239.861</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 8.028,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 2,
+    &quot;apply&quot;: 2,
+    &quot;tool&quot;: 4,
+    &quot;route&quot;: 6,
+    &quot;section&quot;: 2,
+    &quot;closed&quot;: 2
+  },
+  &quot;assertions&quot;: 39,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 2,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    5536,
+    5536
+  ],
+  &quot;errors&quot;: [],
+  &quot;shutdownMs&quot;: [
+    710.986,
+    3239.861
+  ],
+  &quot;rootMs&quot;: [
+    657.195,
+    3023.09
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/pair/assessment.json">原始判定</a> · <a href="final/08-matrix/pair/stdout">stdout</a> · <a href="final/08-matrix/pair/stderr">stderr</a></p></details><details><summary><b>second</b>　退出 0 · 36 项 · 清理 2768/2768</summary><p>释放阶段耗时（ms） 1834.765</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 6.72,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 1,
+    &quot;apply&quot;: 1,
+    &quot;tool&quot;: 2,
+    &quot;route&quot;: 3,
+    &quot;section&quot;: 1,
+    &quot;closed&quot;: 1
+  },
+  &quot;assertions&quot;: 36,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    2768,
+    2768
+  ],
+  &quot;errors&quot;: [],
+  &quot;shutdownMs&quot;: [
+    1834.765
+  ],
+  &quot;rootMs&quot;: [
+    1714.758
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/second/assessment.json">原始判定</a> · <a href="final/08-matrix/second/stdout">stdout</a> · <a href="final/08-matrix/second/stderr">stderr</a></p></details><details><summary><b>restart</b>　退出 0 · 38 项 · 清理 2785/2785</summary><p>释放阶段耗时（ms） 1768.082</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 6.725,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 1,
+    &quot;apply&quot;: 2,
+    &quot;tool&quot;: 4,
+    &quot;route&quot;: 6,
+    &quot;section&quot;: 2,
+    &quot;closed&quot;: 1
+  },
+  &quot;assertions&quot;: 38,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    2785,
+    2785
+  ],
+  &quot;errors&quot;: [],
+  &quot;shutdownMs&quot;: [
+    1768.082
+  ],
+  &quot;rootMs&quot;: [
+    1737.517
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/restart/assessment.json">原始判定</a> · <a href="final/08-matrix/restart/stdout">stdout</a> · <a href="final/08-matrix/restart/stderr">stderr</a></p></details><details><summary><b>missing</b>　退出 1 · 25 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 702.419</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 4.99,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 25,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    702.419
+  ],
+  &quot;rootMs&quot;: [
+    701.129
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/missing/assessment.json">原始判定</a> · <a href="final/08-matrix/missing/stdout">stdout</a> · <a href="final/08-matrix/missing/stderr">stderr</a></p></details><details><summary><b>dependency</b>　退出 1 · 25 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1567.607</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 4.091,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 25,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_MODULE_NOT_FOUND&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1567.607
+  ],
+  &quot;rootMs&quot;: [
+    1564.484
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/dependency/assessment.json">原始判定</a> · <a href="final/08-matrix/dependency/stdout">stdout</a> · <a href="final/08-matrix/dependency/stderr">stderr</a></p></details><details><summary><b>tools-missing</b>　退出 1 · 26 项 · 清理 1767/1767</summary><p>释放阶段耗时（ms） 1.795</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 5.078,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    1767,
+    1767
+  ],
+  &quot;errors&quot;: [
+    &quot;dsh: startup failed: 2 required plugins did not activate\n\nFailed plugins (10):\n  tool-working-direct&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1.795
+  ],
+  &quot;rootMs&quot;: [],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/tools-missing/assessment.json">原始判定</a> · <a href="final/08-matrix/tools-missing/stdout">stdout</a> · <a href="final/08-matrix/tools-missing/stderr">stderr</a></p></details><details><summary><b>invalid</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1358.936</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 3.505,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1358.936
+  ],
+  &quot;rootMs&quot;: [
+    1357.384
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/invalid/assessment.json">原始判定</a> · <a href="final/08-matrix/invalid/stdout">stdout</a> · <a href="final/08-matrix/invalid/stderr">stderr</a></p></details><details><summary><b>throw</b>　退出 0 · 27 项 · 清理 2755/2755</summary><p>释放阶段耗时（ms） 781.694</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 3.299,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 1,
+    &quot;apply&quot;: 1,
+    &quot;tool&quot;: 1,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 1
+  },
+  &quot;assertions&quot;: 27,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    2755,
+    2755
+  ],
+  &quot;errors&quot;: [
+    &quot;ZA deliberate init failure&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    781.694
+  ],
+  &quot;rootMs&quot;: [
+    665.311
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/throw/assessment.json">原始判定</a> · <a href="final/08-matrix/throw/stdout">stdout</a> · <a href="final/08-matrix/throw/stderr">stderr</a></p></details><details><summary><b>duplicate</b>　退出 0 · 26 项 · 清理 2753/2753</summary><p>释放阶段耗时（ms） 893.425</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 3.738,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 1,
+    &quot;apply&quot;: 1,
+    &quot;tool&quot;: 2,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 1
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    2753,
+    2753
+  ],
+  &quot;errors&quot;: [
+    &quot;tool \&quot;zichuan_build\&quot; is already registered (for a per-agent variant, register through that agent&#x27;s `&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    893.425
+  ],
+  &quot;rootMs&quot;: [
+    769.449
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/duplicate/assessment.json">原始判定</a> · <a href="final/08-matrix/duplicate/stdout">stdout</a> · <a href="final/08-matrix/duplicate/stderr">stderr</a></p></details><details><summary><b>wrong-name</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 631.722</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 2.626,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    631.722
+  ],
+  &quot;rootMs&quot;: [
+    630.415
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/wrong-name/assessment.json">原始判定</a> · <a href="final/08-matrix/wrong-name/stdout">stdout</a> · <a href="final/08-matrix/wrong-name/stderr">stderr</a></p></details><details><summary><b>wrong-version</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 655.991</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 2.995,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    655.991
+  ],
+  &quot;rootMs&quot;: [
+    654.611
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/wrong-version/assessment.json">原始判定</a> · <a href="final/08-matrix/wrong-version/stdout">stdout</a> · <a href="final/08-matrix/wrong-version/stderr">stderr</a></p></details><details><summary><b>permission</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 629.24</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 3.015,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    629.24
+  ],
+  &quot;rootMs&quot;: [
+    628.011
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/permission/assessment.json">原始判定</a> · <a href="final/08-matrix/permission/stdout">stdout</a> · <a href="final/08-matrix/permission/stderr">stderr</a></p></details><details><summary><b>dir-permission</b>　退出 1 · 25 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1715.02</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.501,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 25,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1715.02
+  ],
+  &quot;rootMs&quot;: [
+    1711.633
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/dir-permission/assessment.json">原始判定</a> · <a href="final/08-matrix/dir-permission/stdout">stdout</a> · <a href="final/08-matrix/dir-permission/stderr">stderr</a></p></details><details><summary><b>syntax</b>　退出 1 · 25 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1755.515</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.607,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 25,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;Unexpected token &#x27;=&#x27;&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1755.515
+  ],
+  &quot;rootMs&quot;: [
+    1752.218
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/syntax/assessment.json">原始判定</a> · <a href="final/08-matrix/syntax/stdout">stdout</a> · <a href="final/08-matrix/syntax/stderr">stderr</a></p></details><details><summary><b>recovery</b>　退出 0 · 36 项 · 清理 2768/2768</summary><p>释放阶段耗时（ms） 1832.159</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 6.799,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 1,
+    &quot;apply&quot;: 1,
+    &quot;tool&quot;: 2,
+    &quot;route&quot;: 3,
+    &quot;section&quot;: 1,
+    &quot;closed&quot;: 1
+  },
+  &quot;assertions&quot;: 36,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    2768,
+    2768
+  ],
+  &quot;errors&quot;: [],
+  &quot;shutdownMs&quot;: [
+    1832.159
+  ],
+  &quot;rootMs&quot;: [
+    1720.025
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/recovery/assessment.json">原始判定</a> · <a href="final/08-matrix/recovery/stdout">stdout</a> · <a href="final/08-matrix/recovery/stderr">stderr</a></p></details><details><summary><b>metadata-missing</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1698.902</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.421,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1698.902
+  ],
+  &quot;rootMs&quot;: [
+    1694.37
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/metadata-missing/assessment.json">原始判定</a> · <a href="final/08-matrix/metadata-missing/stdout">stdout</a> · <a href="final/08-matrix/metadata-missing/stderr">stderr</a></p></details><details><summary><b>metadata-escape</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1658.055</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.395,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1658.055
+  ],
+  &quot;rootMs&quot;: [
+    1654.955
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/metadata-escape/assessment.json">原始判定</a> · <a href="final/08-matrix/metadata-escape/stdout">stdout</a> · <a href="final/08-matrix/metadata-escape/stderr">stderr</a></p></details><details><summary><b>metadata-read-error</b>　退出 1 · 27 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1685.815</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.481,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 27,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1685.815
+  ],
+  &quot;rootMs&quot;: [
+    1682.918
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/metadata-read-error/assessment.json">原始判定</a> · <a href="final/08-matrix/metadata-read-error/stdout">stdout</a> · <a href="final/08-matrix/metadata-read-error/stderr">stderr</a></p></details><details><summary><b>metadata-malformed</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1677.635</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.448,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1677.635
+  ],
+  &quot;rootMs&quot;: [
+    1674.191
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/metadata-malformed/assessment.json">原始判定</a> · <a href="final/08-matrix/metadata-malformed/stdout">stdout</a> · <a href="final/08-matrix/metadata-malformed/stderr">stderr</a></p></details><details><summary><b>metadata-nested</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1794.525</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.599,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1794.525
+  ],
+  &quot;rootMs&quot;: [
+    1790.394
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/metadata-nested/assessment.json">原始判定</a> · <a href="final/08-matrix/metadata-nested/stdout">stdout</a> · <a href="final/08-matrix/metadata-nested/stderr">stderr</a></p></details><details><summary><b>entry-escape</b>　退出 1 · 26 项 · 清理 2746/2746</summary><p>释放阶段耗时（ms） 1703.755</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.539,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 0,
+    &quot;apply&quot;: 0,
+    &quot;tool&quot;: 0,
+    &quot;route&quot;: 0,
+    &quot;section&quot;: 0,
+    &quot;closed&quot;: 0
+  },
+  &quot;assertions&quot;: 26,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 1,
+  &quot;disposals&quot;: [
+    2746,
+    2746
+  ],
+  &quot;errors&quot;: [
+    &quot;ERR_SUITE_IDENTITY&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1703.755
+  ],
+  &quot;rootMs&quot;: [
+    1700.063
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/entry-escape/assessment.json">原始判定</a> · <a href="final/08-matrix/entry-escape/stdout">stdout</a> · <a href="final/08-matrix/entry-escape/stderr">stderr</a></p></details><details><summary><b>dispose-error</b>　退出 1 · 37 项 · 清理 2772/2772</summary><p>释放阶段耗时（ms） 1827.375</p><pre>{
+  &quot;exit&quot;: 1,
+  &quot;elapsed&quot;: 6.865,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 1,
+    &quot;apply&quot;: 1,
+    &quot;tool&quot;: 2,
+    &quot;route&quot;: 3,
+    &quot;section&quot;: 1,
+    &quot;closed&quot;: 1
+  },
+  &quot;assertions&quot;: 37,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 1,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    2772,
+    2772
+  ],
+  &quot;errors&quot;: [
+    &quot;ZA deliberate disposal failure&quot;
+  ],
+  &quot;shutdownMs&quot;: [
+    1827.375
+  ],
+  &quot;rootMs&quot;: [
+    1693.428
+  ],
+  &quot;disposalErrors&quot;: 2,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/dispose-error/assessment.json">原始判定</a> · <a href="final/08-matrix/dispose-error/stdout">stdout</a> · <a href="final/08-matrix/dispose-error/stderr">stderr</a></p></details><details><summary><b>overlap</b>　退出 0 · 39 项 · 清理 5536/5536</summary><p>释放阶段耗时（ms） 2517.02 / 3267.164</p><pre>{
+  &quot;exit&quot;: 0,
+  &quot;elapsed&quot;: 13.254,
+  &quot;forced&quot;: false,
+  &quot;active&quot;: {
+    &quot;registry.plugin&quot;: 2,
+    &quot;apply&quot;: 2,
+    &quot;tool&quot;: 4,
+    &quot;route&quot;: 6,
+    &quot;section&quot;: 2,
+    &quot;closed&quot;: 2
+  },
+  &quot;assertions&quot;: 39,
+  &quot;failed&quot;: [],
+  &quot;beforeExit&quot;: 1,
+  &quot;start&quot;: 2,
+  &quot;bootRejected&quot;: 0,
+  &quot;disposals&quot;: [
+    5536,
+    5536
+  ],
+  &quot;errors&quot;: [],
+  &quot;shutdownMs&quot;: [
+    2517.02,
+    3267.164
+  ],
+  &quot;rootMs&quot;: [
+    2349.7,
+    3261.987
+  ],
+  &quot;disposalErrors&quot;: 0,
+  &quot;listenerDelta&quot;: [
+    {
+      &quot;SIGINT&quot;: 1,
+      &quot;SIGTERM&quot;: 1,
+      &quot;exit&quot;: 2,
+      &quot;uncaughtException&quot;: 1,
+      &quot;unhandledRejection&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    },
+    {
+      &quot;exit&quot;: 1
+    }
+  ]
+}</pre><p><a href="final/08-matrix/overlap/assessment.json">原始判定</a> · <a href="final/08-matrix/overlap/stdout">stdout</a> · <a href="final/08-matrix/overlap/stderr">stderr</a></p></details><h2>差异及核验记录</h2><details><summary>本轮八文件完整差异</summary><pre>diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
+index d7a3434053c42770188f787103ae2d28712b48f5..d6f3442c892cc3d17d23340b0c3423cbe4748f42 100644
+--- a/runtime/lib/rtbuild.py
++++ b/runtime/lib/rtbuild.py
+@@ -493,6 +493,19 @@ def cmd_patch_dsh(args):
+     pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
+     names, all_names = select_dsh_patches(pins, args.patches, args.target)
+     print(&quot;DSH patch target: %s; selected %d of %d declared patches&quot; % (args.target, len(names), len(all_names)))
++    policy = pins.get(&quot;profileBuild&quot;)
++    if {&quot;suite-identity.diff&quot;, &quot;profile-lifetime.diff&quot;}.intersection(names):
++        required = {&quot;suite-identity.diff&quot;, &quot;profile-lifetime.diff&quot;}
++        if not policy or set(policy.get(&quot;patches&quot;, {})) != required or not required.issubset(names):
++            sys.exit(&quot;incomplete pinned profile patch set&quot;)
++        for name, expected in policy[&quot;patches&quot;].items():
++            with open(os.path.join(args.patches, name), &quot;rb&quot;) as stream:
++                if hashlib.sha256(stream.read()).hexdigest() != expected:
++                    sys.exit(&quot;profile patch sha256 mismatch: &quot; + name)
++        literal = json.dumps(policy[&quot;suite&quot;], separators=(&quot;,&quot;, &quot;:&quot;))
++        with open(os.path.join(args.patches, &quot;suite-identity.diff&quot;), encoding=&quot;utf-8&quot;) as stream:
++            if stream.read().splitlines().count(&quot;+const suitePolicy = Object.freeze(&quot; + literal + &quot;);&quot;) != 1:
++                sys.exit(&quot;pinned suite policy mismatch&quot;)
+     parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding=&quot;utf-8&quot;).read()) for name in names}
+     # Several independently reviewed patches may touch the same file. Their
+     # pins must form one ordered chain, and a fully patched tree is a valid
+diff --git a/runtime/patches/pins.json b/runtime/patches/pins.json
+index 0591d37629b4be0377c30b9540ec7790a628297c..cffbf8f2f9cd1b002c9c7f63c38da33c1f96bd20 100644
+--- a/runtime/patches/pins.json
++++ b/runtime/patches/pins.json
+@@ -524,6 +524,14 @@
+         }
+       }
+     },
++    &quot;profile-lifetime.diff&quot;: {
++      &quot;0.2.2-rc.1&quot;: {
++        &quot;node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&quot;: {
++          &quot;after&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;,
++          &quot;before&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;
++        }
++      }
++    },
+     &quot;profile-root-installation-precedence.diff&quot;: {
+       &quot;0.2.2-rc.1&quot;: {
+         &quot;node_modules/@deepseek-ai/dsh-app-boot/lib/index.js&quot;: {
+@@ -694,6 +702,14 @@
+         }
+       }
+     },
++    &quot;suite-identity.diff&quot;: {
++      &quot;0.2.2-rc.1&quot;: {
++        &quot;node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js&quot;: {
++          &quot;after&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;,
++          &quot;before&quot;: &quot;2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d&quot;
++        }
++      }
++    },
+     &quot;terminal-job-cancel.diff&quot;: {
+       &quot;0.2.2-rc.1&quot;: {
+         &quot;node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js&quot;: {
+@@ -1921,8 +1937,8 @@
+           &quot;before&quot;: &quot;05d053691fec7658d22e2f59a1cc6ccc0cb71b9c4803e48f523e10cd119a5fcb&quot;
+         },
+         &quot;node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&quot;: {
+-          &quot;after&quot;: &quot;5554f9d72f9095c627980344cdaddd064a0db9a429483110b1985043bffdf3f3&quot;,
+-          &quot;before&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;
++          &quot;after&quot;: &quot;1815007448f6207ba03e4e1592a9ea71bbd62c6bb66ef53badfba6c2d94379e9&quot;,
++          &quot;before&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;
+         }
+       }
+     },
+@@ -2359,6 +2375,17 @@
+       }
+     }
+   },
++  &quot;profileBuild&quot;: {
++    &quot;patches&quot;: {
++      &quot;profile-lifetime.diff&quot;: &quot;31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1&quot;,
++      &quot;suite-identity.diff&quot;: &quot;7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e&quot;
++    },
++    &quot;suite&quot;: {
++      &quot;name&quot;: &quot;zichuan-suite&quot;,
++      &quot;root&quot;: &quot;/opt/dsh/node_modules/zichuan-suite&quot;,
++      &quot;version&quot;: &quot;1.0.0&quot;
++    }
++  },
+   &quot;schema&quot;: 2,
+   &quot;targetSets&quot;: {
+     &quot;android&quot;: [
+@@ -2515,7 +2542,9 @@
+       &quot;deepseek-refusal.diff&quot;,
+       &quot;deepseek-unnamed-stream-error.diff&quot;,
+       &quot;web-empty-reply-notice.diff&quot;,
+-      &quot;profile-root-installation-precedence.diff&quot;
++      &quot;profile-root-installation-precedence.diff&quot;,
++      &quot;suite-identity.diff&quot;,
++      &quot;profile-lifetime.diff&quot;
+     ],
+     &quot;ohos&quot;: [
+       &quot;cordis-effect-dispose-completion.diff&quot;,
+@@ -2672,6 +2701,8 @@
+       &quot;deepseek-unnamed-stream-error.diff&quot;,
+       &quot;web-empty-reply-notice.diff&quot;,
+       &quot;profile-root-installation-precedence.diff&quot;,
++      &quot;suite-identity.diff&quot;,
++      &quot;profile-lifetime.diff&quot;,
+       &quot;ohos-attachment-publication.diff&quot;,
+       &quot;ohos-attachment-diagnostic.diff&quot;,
+       &quot;ohos-hap-native-libraries.diff&quot;,
+diff --git a/runtime/patches/profile-lifetime.diff b/runtime/patches/profile-lifetime.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f6f41c7fae0f5fdeb0a9e695940cedefa519204
+--- /dev/null
++++ b/runtime/patches/profile-lifetime.diff
+@@ -0,0 +1,201 @@
++--- a/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js
+++++ b/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js
++@@ -8,4 +8,6 @@
++-import { DSH_LAUNCH_ENVIRONMENT_KEY } from &quot;@deepseek-ai/dsh-launch-environment&quot;;
++-import { provideCmdline } from &quot;@deepseek-ai/dsh-cmdline&quot;;
++-//#region lib/types/process-shutdown.js
++-/** Bounded, escalating process shutdown for the long-lived CLI surfaces. */
+++import { DSH_LAUNCH_ENVIRONMENT_KEY } from &quot;@deepseek-ai/dsh-launch-environment&quot;;
+++import { provideCmdline } from &quot;@deepseek-ai/dsh-cmdline&quot;;
+++import { channel } from &quot;node:diagnostics_channel&quot;;
+++const teardown = channel(&quot;dsh.profile.teardown&quot;);
+++//#region lib/types/process-shutdown.js
+++/** Bounded, escalating process shutdown for the long-lived CLI surfaces. */
++@@ -45,14 +47,15 @@
++-		complete(code);
++-	};
++-	const start = (code, forceAfterDispose) =&gt; {
++-		if (pending !== void 0) return pending;
++-		timeout = setTimeout(() =&gt; {
++-			forceExitOnce(code);
++-		}, timeoutMs);
++-		pending = Promise.resolve().then(dispose).then(() =&gt; {
++-			if (forceAfterDispose) forceExitOnce(code);
++-			else completeOnce(code);
++-		}, () =&gt; {
++-			forceExitOnce(code);
++-		});
++-		return pending;
+++		complete(code);
+++	};
+++	const start = (code) =&gt; {
+++		if (pending !== void 0) return pending;
+++		timeout = setTimeout(() =&gt; {
+++			process.stderr.write(&quot;dsh: shutdown watchdog expired\n&quot;);
+++			forceExitOnce(code || 1);
+++		}, timeoutMs);
+++		pending = Promise.resolve().then(dispose).then(() =&gt; {
+++			completeOnce(code);
+++		}, (error) =&gt; {
+++			completeOnce(code || 1);
+++			throw error;
+++		});
+++		return pending;
++@@ -60,5 +63,5 @@
++-	return {
++-		shutdown(code) {
++-			return start(code, false);
++-		},
++-		interrupt(code) {
+++	return {
+++		shutdown(code) {
+++			return start(code);
+++		},
+++		interrupt(code) {
++@@ -67,5 +70,5 @@
++-				return;
++-			}
++-			start(code, true);
++-		}
++-	};
+++				return;
+++			}
+++			start(code).catch((error) =&gt; console.error(&quot;dsh: interrupt cleanup failed&quot;, error));
+++		}
+++	};
++@@ -259,15 +262,43 @@
++-	});
++-	const app = {};
++-	let disposal;
++-	const dispose = () =&gt; disposal ??= (async () =&gt; {
++-		const failures = [];
++-		for (const release of [() =&gt; app.current?.fiber.dispose(), disposeProxy]) try {
++-			await release();
++-		} catch (error) {
++-			failures.push(error);
++-		}
++-		if (failures.length === 1) throw failures[0];
++-		if (failures.length &gt; 1) throw new AggregateError(failures, &quot;dsh: profile cleanup failed&quot;);
++-	})();
++-	try {
++-		const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile);
+++	});
+++	const app = {};
+++	const failures = [];
+++	const startup = Promise.withResolvers();
+++	let disposal, diagnostics, uninstallFailLoud, onTerm, onInt;
+++	const drainReload = async () =&gt; {
+++		// Before readiness HMR waits on appReady; its own disposer releases that wait.
+++		if (!app.ready) return;
+++		const hmr = app.current.get(&quot;hmr&quot;);
+++		if (!hmr) return;
+++		// An in-flight refresh can await Include or loader.await(), which both
+++		// depend on HMR&#x27;s disposer. Fence its queue BEFORE unloading the root.
+++		if (hmr.executing.getStore()) hmr.closing = true;
+++		else await hmr.runExclusive(() =&gt; { hmr.closing = true; });
+++	};
+++	const dispose = () =&gt; disposal ??= startup.promise.then(async () =&gt; {
+++		const releases = [
+++			[&quot;reload&quot;, drainReload],
+++			// boot() already owns root disposal on startup failure.
+++			[&quot;root&quot;, app.booted &amp;&amp; (() =&gt; app.current.fiber.dispose())],
+++			[&quot;proxy&quot;, disposeProxy],
+++			[&quot;diagnostics&quot;, diagnostics &amp;&amp; (() =&gt; diagnostics.fiber.dispose())],
+++			[&quot;SIGTERM&quot;, onTerm &amp;&amp; (() =&gt; process.off(&quot;SIGTERM&quot;, onTerm))],
+++			[&quot;SIGINT&quot;, onInt &amp;&amp; (() =&gt; process.off(&quot;SIGINT&quot;, onInt))],
+++			[&quot;failLoud&quot;, uninstallFailLoud]
+++		];
+++		for (const [name, release] of releases) {
+++			if (!release) continue;
+++			const start = performance.now(), previous = failures.length;
+++			teardown.publish({ profile: options.profile, name, phase: &quot;start&quot;, start });
+++			try {
+++				await release();
+++			} catch (error) {
+++				failures.push(error);
+++			} finally {
+++				teardown.publish({ profile: options.profile, name, phase: &quot;end&quot;, start, duration: performance.now() - start, errors: failures.slice(previous) });
+++			}
+++		}
+++		if (failures.length === 1) throw failures[0];
+++		if (failures.length &gt; 1) throw new AggregateError(failures, &quot;dsh: profile cleanup failed&quot;);
+++	});
+++	try {
+++		const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile);
++@@ -279,13 +310,9 @@
++-			shutdown.interrupt(code);
++-		};
++-		process.on(&quot;SIGTERM&quot;, () =&gt; {
++-			interrupt(0);
++-		});
++-		process.on(&quot;SIGINT&quot;, () =&gt; {
++-			interrupt(130);
++-		});
++-		installFailLoud(NAME, process, async () =&gt; {
++-			await app.current?.fiber.dispose();
++-		});
++-		const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME);
++-		const profileContext = {
+++			shutdown.interrupt(code);
+++		};
+++		onTerm = () =&gt; interrupt(0);
+++		onInt = () =&gt; interrupt(130);
+++		process.on(&quot;SIGTERM&quot;, onTerm);
+++		process.on(&quot;SIGINT&quot;, onInt);
+++		uninstallFailLoud = installFailLoud(NAME, process, dispose);
+++		const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME);
+++		const profileContext = {
++@@ -303,4 +330,11 @@
++-		const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) =&gt; {
++-			app.current = hostCtx;
++-			hostCtx.provide(&quot;profileContext&quot;, profileContext);
++-			hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment);
+++		const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) =&gt; {
+++			app.current = hostCtx;
+++			// Cordis 4.1 logs and consumes _unload errors. Keep this per-root
+++			// exporter alive through teardown, just as boot does for startup logs.
+++			diagnostics = new hostCtx.constructor();
+++			diagnostics.logger = hostCtx.logger;
+++			diagnostics.logger.exporter({ export({ type, fiber, args }) {
+++				if (type === &quot;error&quot; &amp;&amp; fiber?.deref()?.state === 5) failures.push(args[0] instanceof Error ? args[0] : new Error(String(args[0])));
+++			} });
+++			hostCtx.provide(&quot;profileContext&quot;, profileContext);
+++			hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment);
++@@ -308,10 +342,17 @@
++-			provideCmdline(hostCtx, {
++-				args: options.args,
++-				exit: (code) =&gt; void shutdown.shutdown(code),
++-				ready: appReady.service
++-			});
++-		});
++-		app.current = ctx;
++-		if (!signalShutdown.signal.aborted &amp;&amp; ctx.fiber.state === 2 &amp;&amp; ctx.get(&quot;loader&quot;) !== void 0) appReady.commit();
++-		return {
++-			ctx,
+++			provideCmdline(hostCtx, {
+++				args: options.args,
+++				exit: (code) =&gt; void shutdown.shutdown(code).catch((error) =&gt; console.error(&quot;dsh: cleanup failed&quot;, error)),
+++				ready: appReady.service
+++			});
+++		});
+++		app.current = ctx;
+++		app.booted = true;
+++		const loader = ctx.get(&quot;loader&quot;);
+++		if (loader?.suiteFailure) throw loader.suiteFailure;
+++		if (!signalShutdown.signal.aborted &amp;&amp; ctx.fiber.state === 2 &amp;&amp; loader !== void 0) {
+++			appReady.commit();
+++			app.ready = true;
+++		}
+++		startup.resolve();
+++		return {
+++			ctx,
++@@ -320,4 +361,5 @@
++-	} catch (error) {
++-		try {
++-			await dispose();
++-		} catch (cleanupError) {
+++	} catch (error) {
+++		try {
+++			startup.resolve();
+++			await dispose();
+++		} catch (cleanupError) {
+diff --git a/runtime/patches/series b/runtime/patches/series
+index b69808fedaf97a10ad79b1a7cda194c78b338cc4..6cc32cb2176dd03483d5b67355f8c6deac6b88e9 100644
+--- a/runtime/patches/series
++++ b/runtime/patches/series
+@@ -153,6 +153,8 @@ deepseek-refusal.diff
+ deepseek-unnamed-stream-error.diff
+ web-empty-reply-notice.diff
+ profile-root-installation-precedence.diff
++suite-identity.diff
++profile-lifetime.diff
+ # HarmonyOS-only overlays (pins.json targetSets.ohos), after the whole common chain.
+ ohos-attachment-publication.diff
+ ohos-attachment-diagnostic.diff
+diff --git a/runtime/patches/suite-identity.diff b/runtime/patches/suite-identity.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..acaa6c6e19bebe54463043b763fc6feb8ce5669f
+--- /dev/null
++++ b/runtime/patches/suite-identity.diff
+@@ -0,0 +1,120 @@
++--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++@@ -6,4 +6,40 @@
++-import path from &quot;node:path&quot;;
++-import url from &quot;node:url&quot;;
++-//#region lib/types/internal.js
++-/** Helpers for locating the current Node internal module loader. */
+++import path from &quot;node:path&quot;;
+++import url from &quot;node:url&quot;;
+++// Build policy pinned by runtime/patches/pins.json, never inferred from the package.
+++const suitePolicy = Object.freeze({&quot;name&quot;:&quot;zichuan-suite&quot;,&quot;root&quot;:&quot;/opt/dsh/node_modules/zichuan-suite&quot;,&quot;version&quot;:&quot;1.0.0&quot;});
+++const suiteBase = url.pathToFileURL(suitePolicy.root + &quot;/&quot;).href;
+++const suiteURL = suiteBase + &quot;lib/index.js&quot;;
+++function checkSuite(tree, specifier, id) {
+++	const requested = path.isAbsolute(specifier) ? url.pathToFileURL(specifier).href : specifier;
+++	if (id !== suitePolicy.name &amp;&amp; !requested.startsWith(suiteBase) &amp;&amp; requested !== suitePolicy.name) return;
+++	try {
+++		if (requested !== suiteURL || id !== void 0 &amp;&amp; id !== suitePolicy.name) throw new Error(&quot;entry path or id mismatch&quot;);
+++		const internal = tree.ctx.loader.internal;
+++		if (internal?.version !== &quot;v2&quot;) throw new Error(&quot;locked resolver unavailable&quot;);
+++		const resolved = internal.resolveSync(tree.ctx.baseUrl, { specifier: requested, attributes: {} });
+++		if (resolved.url !== suiteURL) throw new Error(&quot;resolved entry outside pinned package&quot;);
+++		const file = url.fileURLToPath(resolved.url);
+++		const root = path.dirname(path.dirname(file));
+++		const metadata = path.join(root, &quot;package.json&quot;);
+++		if (root !== suitePolicy.root || fs.realpathSync(file) !== file || fs.realpathSync(metadata) !== metadata || fs.lstatSync(metadata).isSymbolicLink()) throw new Error(&quot;package path escaped&quot;);
+++		// A nearer manifest would make this a different package scope.
+++		if (fs.lstatSync(path.join(path.dirname(file), &quot;package.json&quot;), { throwIfNoEntry: false })) throw new Error(&quot;nested package metadata&quot;);
+++		const entry = fs.lstatSync(file);
+++		if (!entry.isFile() || !(entry.mode &amp; 0o444)) throw new Error(&quot;unreadable entry&quot;);
+++		// Never follow a replacement symlink or block startup on a FIFO.
+++		const fd = fs.openSync(metadata, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+++		try {
+++			const stat = fs.fstatSync(fd);
+++			if (!stat.isFile() || !(stat.mode &amp; 0o444)) throw new Error(&quot;unreadable package metadata&quot;);
+++			const actual = JSON.parse(fs.readFileSync(fd, &quot;utf8&quot;));
+++			if (actual.name !== suitePolicy.name) throw new Error(&quot;package name mismatch&quot;);
+++			if (actual.version !== suitePolicy.version) throw new Error(&quot;package version mismatch&quot;);
+++		} finally {
+++			fs.closeSync(fd);
+++		}
+++	} catch (cause) {
+++		throw Object.assign(new Error(`zichuan-suite identity rejected: ${cause.message}`, { cause }), { code: &quot;ERR_SUITE_IDENTITY&quot; });
+++	}
+++}
+++//#region lib/types/internal.js
+++/** Helpers for locating the current Node internal module loader. */
++@@ -337,4 +373,6 @@
++-	/** Import a plugin module from a specifier or `cordis:` builtin. */
++-	import(name, getOuterStack) {
++-		if (name.startsWith(&quot;cordis:&quot;)) return this.ctx.loader.builtins[name.slice(7)];
++-		return composeError(async (info) =&gt; {
+++	/** Import a plugin module from a specifier or `cordis:` builtin. */
+++	import(name, getOuterStack) {
+++		// The startup auditor re-imports failed entries without calling Entry._init.
+++		checkSuite(this, name, this.store[suitePolicy.name]?.options.name === name ? suitePolicy.name : void 0);
+++		if (name.startsWith(&quot;cordis:&quot;)) return this.ctx.loader.builtins[name.slice(7)];
+++		return composeError(async (info) =&gt; {
++@@ -503,4 +541,13 @@
++-		sortKeys(this.options);
++-		if (this.disabled) {
++-			await this.fiber?.dispose();
++-			return;
+++		sortKeys(this.options);
+++		if (this.disabled) {
+++			// Profile compatibility can turn unreadable metadata into a disabled
+++			// row before _init. Never mistake that for a successful startup.
+++			if (this.options.id === suitePolicy.name) try {
+++				checkSuite(this.parent.tree, this.options.name, this.options.id);
+++			} catch (error) {
+++				this.loader.suiteFailure ??= error;
+++				await this.fiber?.dispose();
+++				throw error;
+++			}
+++			await this.fiber?.dispose();
+++			return;
++@@ -581,7 +628,9 @@
++-		let moduleNamespace;
++-		try {
++-			moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack);
++-		} catch (error) {
++-			this.ctx.logger.error(error);
++-			return;
++-		}
+++		let moduleNamespace;
+++		try {
+++			checkSuite(this.parent.tree, this.options.name, this.options.id);
+++			moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack);
+++		} catch (error) {
+++			this.ctx.logger.error(error);
+++			if (this.options.id === suitePolicy.name || error?.code === &quot;ERR_SUITE_IDENTITY&quot;) this.loader.suiteFailure ??= error;
+++			return;
+++		}
++@@ -593,4 +642,11 @@
++-		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
++-		this.parent.ctx.fiber.assertActive();
++-		this.loader.showLog(this, &quot;apply&quot;);
++-		this.fiber = this.ctx.registry.plugin(plugin, this.options.config, this.getOuterStack);
+++		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
+++		this.parent.ctx.fiber.assertActive();
+++		// Recheck after asynchronous import and context hooks, before registry.plugin.
+++		try {
+++			checkSuite(this.parent.tree, this.options.name, this.options.id);
+++		} catch (error) {
+++			this.loader.suiteFailure ??= error;
+++			throw error;
+++		}
+++		this.loader.showLog(this, &quot;apply&quot;);
+++		this.fiber = this.ctx.registry.plugin(plugin, this.options.config, this.getOuterStack);
++@@ -746,4 +802,6 @@
++-			const config = next();
++-			if (!fiber.entry || fiber.parent.fiber?.entry === fiber.entry) return config;
++-			if (fiber.runtime?.callback[EntryGroup.key]) return config;
++-			return interpolate(fiber.ctx, config);
+++			const config = next();
+++			if (!fiber.entry || fiber.parent.fiber?.entry === fiber.entry) return config;
+++			// A Cordis restart may reuse the namespace without importing again.
+++			if (fiber.entry.options.id === suitePolicy.name) checkSuite(fiber.entry.parent.tree, fiber.entry.options.name, fiber.entry.options.id);
+++			if (fiber.runtime?.callback[EntryGroup.key]) return config;
+++			return interpolate(fiber.ctx, config);
+diff --git a/runtime/tests/profile-disposals.mjs b/runtime/tests/profile-disposals.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb94f29af0866cafd71216c9198ec7d49254fcd2
+--- /dev/null
++++ b/runtime/tests/profile-disposals.mjs
+@@ -0,0 +1,119 @@
++// Non-pausing V8 logpoints. No replacement of a resolver, Loader, plugin or disposer.
++import { channel } from &#x27;node:diagnostics_channel&#x27;;
++import { openSync, writeSync } from &#x27;node:fs&#x27;;
++
++export async function observe(session, lib, source, url) {
++  const fd = openSync(&#x27;disposals.jsonl&#x27;, &#x27;wx&#x27;, 0o600);
++  let serial = 0;
++  const owners = new WeakMap(), ids = new WeakMap(), calls = new WeakMap(), pending = new Map();
++  function key(x) {
++    if (!x || ![&#x27;function&#x27;, &#x27;object&#x27;].includes(typeof x)) return null;
++    if (!ids.has(x)) ids.set(x, ++serial);
++    return ids.get(x);
++  }
++  const time = () =&gt; performance.now();
++  const records = [];
++  const log = (kind, data = {}) =&gt; records.push({ ms:time(), kind, ...data });
++  const describe = f =&gt; f &amp;&amp; ({ fiber:key(f), uid:f.uid, name:f.name, entry:f.entry?.options.id,
++    state:f.state, inertia:key(f.inertia), parent:key(f.parent?.fiber) });
++  function mark(f) {
++    for (const fn of f._disposables) owners.set(fn, f);
++  }
++  function begin(fn, f, label) {
++    const id = ++serial;
++    calls.set(fn, id);
++    pending.set(id, time());
++    log(&#x27;begin&#x27;, { id, fn:key(fn), label, ...describe(f || owners.get(fn)) });
++  }
++  function end(id, failure) {
++    if (!pending.has(id)) return;
++    log(&#x27;end&#x27;, { id, duration:time()-pending.get(id), failure });
++    pending.delete(id);
++  }
++  function result(fn, value) {
++    const id = calls.get(fn);
++    if (value instanceof Promise) {
++      log(&#x27;promise&#x27;, { id, promise:key(value) });
++      value.then(() =&gt; end(id), e =&gt; end(id, String(e)));
++    } else end(id);
++  }
++  let spill;
++  function listener(kind, event, fn) {
++    if (kind === &#x27;adding&#x27; &amp;&amp; event === &#x27;exit&#x27; &amp;&amp; new Error().stack.includes(&#x27;/dsh-subprocess-local/lib/output.js:25:&#x27;)) {
++      log(&#x27;shared.spill&#x27;, { fn:key(fn) });
++      spill = fn;
++    }
++    log(kind, { event:String(event), fn:key(fn), name:fn.name, count:process.listenerCount(event),
++      source:new Error().stack.split(&#x27;\n&#x27;).slice(2,10) });
++  }
++  const added = (event, fn) =&gt; listener(&#x27;adding&#x27;, event, fn);
++  const removed = (event, fn) =&gt; listener(&#x27;removed&#x27;, event, fn);
++  process.on(&#x27;newListener&#x27;, added);
++  process.on(&#x27;removeListener&#x27;, removed);
++  const watch = [&#x27;SIGTERM&#x27;, &#x27;SIGINT&#x27;, &#x27;unhandledRejection&#x27;, &#x27;uncaughtException&#x27;];
++  const foreign = () =&gt; {};
++  for (const event of watch) process.on(event, foreign);
++  const trace = channel(&#x27;dsh.profile.teardown&#x27;);
++  const release = msg =&gt; log(&#x27;release&#x27;, { ...msg, errors:msg.errors?.map(String) });
++  trace.subscribe(release);
++  // Keep hot conditions to a single call: allocating and compiling a debug
++  // closure for every unloading fiber can distort the real shutdown deadline.
++  function unloadStart(fiber) {
++    try {
++      mark(fiber);
++      log(&#x27;unload.start&#x27;, describe(fiber));
++    } catch (e) { log(&#x27;observer.error&#x27;, { message:String(e) }); }
++  }
++  function unloadFinish(fiber) {
++    try { log(&#x27;unload.finish&#x27;, describe(fiber)); }
++    catch (e) { log(&#x27;observer.error&#x27;, { message:String(e) }); }
++  }
++  globalThis.__life = { key, log, describe, unloadStart, unloadFinish, begin, result,
++    listeners:() =&gt; ({ sharedSpill:!!spill &amp;&amp; process.listeners(&#x27;exit&#x27;).includes(spill),
++      handlers:Object.fromEntries(watch.map(event =&gt; [event, process.listeners(event).map(key)])) }), failed:(fn,e)=&gt;end(calls.get(fn),String(e)),
++    stack:()=&gt;new Error().stack.split(&#x27;\n&#x27;).slice(2), snapshot:()=&gt;log(&#x27;pending&#x27;,{ids:[...pending.keys()]}) };
++  async function at(file, line, code) {
++    log(&#x27;point&#x27;, { file, line, source:source(file).split(&#x27;\n&#x27;)[line-1], code });
++    const condition = /^(?:d\.(?:begin|result|unloadStart|unloadFinish))\(/.test(code)
++      ? `(${code.replace(&#x27;d.&#x27;, &#x27;globalThis.__life.&#x27;)}, false)`
++      : `(()=&gt;{const d=globalThis.__life;try{${code}}catch(e){d.log(&#x27;observer.error&#x27;,{message:String(e)})}return false})()`;
++    await session.post(&#x27;Debugger.setBreakpointByUrl&#x27;, { url:url(file), lineNumber:line-1, condition });
++  }
++  const cordis = lib(&#x27;cordis&#x27;), loader = lib(&#x27;cordis-plugin-loader&#x27;), boot = lib(&#x27;dsh-app-boot&#x27;), hmr = lib(&#x27;dsh-hmr&#x27;);
++  const main = lib(&#x27;dsh&#x27;).replace(&#x27;index.js&#x27;,&#x27;profile-boot-e2mS45fC.js&#x27;);
++  await at(cordis, 715, `d.begin(dispose,this,dispose[symbols.effect]?.label || &#x27;fiber cleanup&#x27;)`);
++  await at(cordis, 481, `d.begin(disposable,this,&#x27;effect child&#x27;)`);
++  await at(cordis, 254, `d.result(dispose,effectInertia.get(dispose)?.() ?? result)`);
++  await at(cordis, 484, `d.failed(disposable,error)`);
++  await at(cordis, 718, `d.failed(dispose,reason)`);
++  await at(cordis, 708, `d.unloadStart(this)`);
++  await at(cordis, 726, `d.unloadFinish(this)`);
++  await at(cordis, 742, `if(this.inertia &amp;&amp; (this.state===5 || this.entry?.options.id===&#x27;include&#x27;))d.log(&#x27;fiber.wait&#x27;,{...d.describe(this),stack:d.stack()})`);
++  await at(hmr, 77, `d.log(&#x27;refresh&#x27;,{filename})`);
++  await at(hmr, 112, `d.log(&#x27;watcher.wait&#x27;,{filename,task:d.key(running),nested:inTransaction()})`);
++  await at(hmr, 827, `d.log(&#x27;hmr.wait&#x27;,{...d.describe(this.ownerContext.fiber),operations:d.key(this.operations),nested:this.executing.getStore()===true})`);
++  await at(hmr, 1364, `d.log(&#x27;recompose.start&#x27;,{...d.describe(this.ownerContext.fiber),operations:d.key(this.operations)})`);
++  await at(hmr, 1368, `d.log(&#x27;recompose.finish&#x27;)`);
++  await at(boot, 4608, `d.log(&#x27;include.update&#x27;,d.describe(entry.fiber?.ctx.fiber))`);
++  await at(boot, 4615, `d.log(&#x27;previous.wait&#x27;,{fibers:previousFibers.filter(f=&gt;f.inertia).map(f=&gt;d.describe(f.ctx.fiber))})`);
++  await at(boot, 4616, `d.log(&#x27;tree.await&#x27;)`);
++  const loaderLine = text =&gt; {
++    const n = source(loader).split(&#x27;\n&#x27;).findIndex(line=&gt;line.includes(text));
++    if (n &lt; 0) throw new Error(text);
++    return n+1;
++  };
++  await at(loader, loaderLine(&#x27;await Promise.allSettled(tasks)&#x27;), `d.log(&#x27;loader.wait&#x27;,{tasks:tasks.map(d.key),owners:[...this.entries()].filter(e=&gt;e._initTask || e.fiber?.inertia).map(e=&gt;({id:e.options.id,task:d.key(e._initTask || e.fiber.inertia),fiber:d.describe(e.fiber?.ctx.fiber)})),stack:d.stack()})`);
++  await at(boot, 4617, `d.log(&#x27;loader.resolved&#x27;)`);
++  await at(loader, loaderLine(&#x27;await fiber.update(this.options.config, true)&#x27;), `if(this.options.id===&#x27;include&#x27;)d.log(&#x27;update.fiber&#x27;,d.describe(fiber))`);
++  const line = source(main).split(&#x27;\n&#x27;).findIndex(x =&gt; x.includes(&#x27;forceExitOnce(code || 1)&#x27;));
++  if (line &lt; 0) throw new Error(&#x27;watchdog not found&#x27;);
++  await at(main, line+1, `d.log(&#x27;watchdog&#x27;);d.snapshot()`);
++  process.once(&#x27;exit&#x27;, () =&gt; {
++    globalThis.__life.snapshot();
++    for (const event of watch) process.off(event, foreign);
++    trace.unsubscribe(release);
++    process.off(&#x27;newListener&#x27;, added);
++    process.off(&#x27;removeListener&#x27;, removed);
++    writeSync(fd, records.map(x =&gt; JSON.stringify(x)).join(&#x27;\n&#x27;) + &#x27;\n&#x27;);
++  });
++}
+diff --git a/runtime/tests/run-suite-profile.py b/runtime/tests/run-suite-profile.py
+index 8b8d982bd3b7e32c95b5e8ee47b1e0cb338bc379..12958ce1ed66a847b9765ddc68633937e4028f92 100644
+--- a/runtime/tests/run-suite-profile.py
++++ b/runtime/tests/run-suite-profile.py
+@@ -16,6 +16,7 @@ import re
+ import selectors
+ import shutil
+ import signal
++import socket
+ import subprocess
+ import tarfile
+ import tempfile
+@@ -27,7 +28,9 @@ PATCH = &#x27;/etc/dsh-app/dsh-web.patch.yml&#x27;
+ DRIVER = HERE / &#x27;suite-profile.mjs&#x27;
+ CHROOT = &#x27;/usr/sbin/chroot&#x27;
+ CASES = (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;missing&#x27;, &#x27;dependency&#x27;, &#x27;tools-missing&#x27;, &#x27;invalid&#x27;, &#x27;throw&#x27;, &#x27;duplicate&#x27;,
+-         &#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;, &#x27;permission&#x27;, &#x27;dir-permission&#x27;, &#x27;syntax&#x27;, &#x27;recovery&#x27;)
++         &#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;, &#x27;permission&#x27;, &#x27;dir-permission&#x27;, &#x27;syntax&#x27;, &#x27;recovery&#x27;,
++         &#x27;metadata-missing&#x27;, &#x27;metadata-escape&#x27;, &#x27;metadata-read-error&#x27;, &#x27;metadata-malformed&#x27;,
++         &#x27;metadata-nested&#x27;, &#x27;entry-escape&#x27;, &#x27;dispose-error&#x27;, &#x27;overlap&#x27;)
+ TOOLS = [&#x27;zichuan_build&#x27;, &#x27;zichuan_deliver&#x27;]
+ ROUTES = [&#x27;/zichuan/api/status&#x27;, &#x27;/zichuan/api/build&#x27;, &#x27;/zichuan/api/ping&#x27;]
+ SECTIONS = [&#x27;zichuan-workflow&#x27;]
+@@ -67,7 +70,7 @@ def variant(root, mode, out):
+         target = inside(root, &#x27;/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js&#x27;)
+     elif mode == &#x27;dependency&#x27;:
+         target = inside(root, str(Path(ENTRY).with_name(&#x27;security.js&#x27;)))
+-    elif mode in (&#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;):
++    elif mode in (&#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;) or mode.startswith(&#x27;metadata-&#x27;):
+         target = inside(root, str(Path(ENTRY).parents[1] / &#x27;package.json&#x27;))
+     old = target.read_text()
+     original = digest(target)
+@@ -76,6 +79,19 @@ def variant(root, mode, out):
+     new = old
+     if mode == &#x27;invalid&#x27;:
+         new = replace_once(old, &#x27;name: &#x27; + ENTRY, &#x27;name: /opt/dsh/node_modules/zichuan-suite/lib/&#x27;)
++    elif mode == &#x27;dispose-error&#x27;:
++        new = replace_once(old, &#x27;  /* ---------------------------------------------------------------- 工具 2 */&#x27;, &quot;&quot;&quot;
++  ctx.effect(() =&gt; async () =&gt; {
++    await new Promise(resolve =&gt; setImmediate(resolve))
++    console.log(&#x27;INDEPENDENT_CLEANUP_DONE&#x27;)
++  }, &#x27;independent teardown&#x27;)
++  ctx.effect(() =&gt; async () =&gt; {
++    console.log(&#x27;THROWING_DISPOSER&#x27;)
++    throw new Error(&#x27;ZA deliberate disposal failure&#x27;)
++  }, &#x27;failed teardown&#x27;)
++  /* ---------------------------------------------------------------- 工具 2 */&quot;&quot;&quot;)
++    elif mode == &#x27;metadata-malformed&#x27;:
++        new = &#x27;{&quot;name&quot;:&#x27;
+     elif mode == &#x27;throw&#x27;:
+         new = replace_once(old, &#x27;  /* ---------------------------------------------------------------- 工具 2 */&#x27;, &#x27;&#x27;&#x27;
+   ctx.effect(() =&gt; {
+@@ -101,23 +117,57 @@ def variant(root, mode, out):
+     hidden = target.with_name(target.name + &#x27;.absent&#x27;)
+     if hidden.exists() or hidden.is_symlink():
+         raise FileExistsError(hidden)
++    moved = mode in (&#x27;missing&#x27;, &#x27;dependency&#x27;, &#x27;tools-missing&#x27;, &#x27;metadata-missing&#x27;,
++                     &#x27;metadata-escape&#x27;, &#x27;entry-escape&#x27;, &#x27;metadata-read-error&#x27;)
++    nested = entry.parent / &#x27;package.json&#x27;
++    special = None
+     try:
+-        if mode in (&#x27;missing&#x27;, &#x27;dependency&#x27;, &#x27;tools-missing&#x27;):
++        if moved:
+             target.rename(hidden)
++            if mode in (&#x27;metadata-escape&#x27;, &#x27;entry-escape&#x27;):
++                outside = root / &#x27;tmp&#x27; / (mode + &#x27;-&#x27; + target.name)
++                if outside.resolve() != outside or outside.exists():
++                    raise ValueError(outside)
++                shutil.copyfile(hidden, outside)
++                target.symlink_to(os.path.relpath(outside, target.parent))
++                special = os.readlink(target)
++            elif mode == &#x27;metadata-read-error&#x27;:
++                # A real open(2) failure, even when chmod 000 is readable under PRoot.
++                with socket.socket(socket.AF_UNIX) as sock:
++                    original_dir = Path.cwd()
++                    try:
++                        os.chdir(target.parent)
++                        sock.bind(target.name)
++                    finally:
++                        os.chdir(original_dir)
++                special = &#x27;unix socket&#x27;
++        elif mode == &#x27;metadata-nested&#x27;:
++            with nested.open(&#x27;x&#x27;) as stream:
++                stream.write(old)
++            special = &#x27;lib/package.json&#x27;
+         elif mode in (&#x27;permission&#x27;, &#x27;dir-permission&#x27;):
+             permission_target.chmod(0)
+         elif new != old:
+             target.write_text(new)
+             (out / (&#x27;fixture-&#x27; + target.name)).write_text(new)
+         store(out / &#x27;mutation.json&#x27;, dict(mode=mode, path=&#x27;/&#x27; + str(target.relative_to(root)),
+-              before=original, during=None if mode in (&#x27;missing&#x27;, &#x27;dependency&#x27;, &#x27;tools-missing&#x27;) else hashlib.sha256(new.encode()).hexdigest(),
++              before=original, special=special, during=None if moved else hashlib.sha256(new.encode()).hexdigest(),
+               permission_path=&#x27;/&#x27; + str(permission_target.relative_to(root)),
+               permissions=oct(permission_target.stat().st_mode &amp; 0o777) if permission_target.exists() else None))
+         yield
+     finally:
+         if mode in (&#x27;permission&#x27;, &#x27;dir-permission&#x27;):
+             permission_target.chmod(permissions)
++        elif mode == &#x27;metadata-nested&#x27;:
++            if special and nested.resolve() == nested and nested.is_relative_to(root) and digest(nested) == original:
++                nested.unlink()
+         elif hidden.exists():
++            if special:
++                if (target.parent.resolve() != hidden.parent or not target.is_relative_to(root) or
++                        not ((mode == &#x27;metadata-read-error&#x27; and target.is_socket()) or
++                             (target.is_symlink() and os.readlink(target) == special and target.resolve() == outside))):
++                    raise ValueError(&#x27;unexpected special fixture&#x27;)
++                target.unlink()
+             if target.exists() or hidden.resolve() != hidden or not hidden.is_relative_to(root):
+                 raise ValueError(&#x27;unexpected fixture replacement&#x27;)
+             hidden.rename(target)
+@@ -140,6 +190,7 @@ def capture(root, mode, out):
+         args += [&#x27;--dump-config&#x27;] if mode == &#x27;dump&#x27; else [&#x27;--host&#x27;, &#x27;127.0.0.1&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;, &#x27;--no-open&#x27;]
+     else:
+         shutil.copyfile(DRIVER, wd / DRIVER.name)
++        shutil.copyfile(HERE / &#x27;profile-disposals.mjs&#x27;, wd / &#x27;profile-disposals.mjs&#x27;)
+         args = [&#x27;/opt/node/bin/node&#x27;, &#x27;--unhandled-rejections=strict&#x27;, &#x27;--trace-warnings&#x27;, &#x27;--trace-exit&#x27;,
+                 &#x27;--import=/opt/dsh-go/boot-cache.mjs&#x27;, &#x27;./&#x27; + DRIVER.name, &#x27;web&#x27;, mode, PATCH]
+     cmd = [CHROOT, str(root), &#x27;/bin/sh&#x27;, &#x27;-c&#x27;, &#x27;cd &quot;$HOME&quot; &amp;&amp; exec &quot;$@&quot;&#x27;, &#x27;profile&#x27;, *args]
+@@ -190,7 +241,10 @@ def capture(root, mode, out):
+     result = dict(group_gone=group_gone, mode=mode, cmd=cmd, cwd=str(root.parent), env=env, pid=child.pid,
+                   exit=child.returncode, timeout=timed_out, start=start, end=time.time(), streams=streams,
+                   driver=None if mode in (&#x27;dump&#x27;, &#x27;cli&#x27;) else digest(DRIVER), cli_sigterm=ready,
++                  observer=None if mode in (&#x27;dump&#x27;, &#x27;cli&#x27;) else digest(HERE / &#x27;profile-disposals.mjs&#x27;),
+                   reaped=not Path(f&#x27;/proc/{child.pid}&#x27;).exists())
++    if (wd / &#x27;disposals.jsonl&#x27;).is_file():
++        shutil.copyfile(wd / &#x27;disposals.jsonl&#x27;, out / &#x27;disposals.jsonl&#x27;)
+     store(out / &#x27;command.json&#x27;, result)
+     return result
+ 
+@@ -218,8 +272,8 @@ def assess(out, result, pins):
+         return (x.get(&#x27;state&#x27;) == 2 and x[&#x27;listening&#x27;] and x[&#x27;tools&#x27;] == TOOLS and
+                 x[&#x27;routes&#x27;] == ROUTES and x[&#x27;sections&#x27;] == SECTIONS)
+ 
+-    good = mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;recovery&#x27;)
+-    cycles = 2 if mode in (&#x27;positive&#x27;, &#x27;pair&#x27;) else 1
++    good = mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;recovery&#x27;, &#x27;dispose-error&#x27;, &#x27;overlap&#x27;)
++    cycles = 2 if mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;overlap&#x27;) else 1
+     expected = &#x27;activate once per boot, dispose completely&#x27; if good else &#x27;reject before registration&#x27;
+     if mode in (&#x27;throw&#x27;, &#x27;duplicate&#x27;):
+         expected = &#x27;reject activation, roll back partial registrations&#x27;
+@@ -229,10 +283,17 @@ def assess(out, result, pins):
+     live = rows(&#x27;live&#x27;)
+     if good:
+         check(len(live) == cycles and all(active(x) and x[&#x27;targetCount&#x27;] == 1 for x in live), &#x27;active inventory&#x27;)
+-        check(all(x[&#x27;name&#x27;] == &#x27;zichuan-suite&#x27; and x[&#x27;version&#x27;] == &#x27;1.0.0&#x27; for x in rows(&#x27;start&#x27;)), &#x27;package identity&#x27;)
++        check(len(rows(&#x27;identity&#x27;)) &gt;= cycles and all(x[&#x27;name&#x27;] == &#x27;zichuan-suite&#x27; and x[&#x27;version&#x27;] == &#x27;1.0.0&#x27;
++              and x[&#x27;metadata&#x27;] == str(Path(ENTRY).parents[1] / &#x27;package.json&#x27;) and x[&#x27;file&#x27;] == ENTRY
++              for x in rows(&#x27;identity&#x27;)), &#x27;controlled package identity&#x27;)
++        check(all(x[&#x27;identity&#x27;][&#x27;name&#x27;] == &#x27;zichuan-suite&#x27; and x[&#x27;identity&#x27;][&#x27;version&#x27;] == &#x27;1.0.0&#x27; for x in live),
++              &#x27;actual archived package&#x27;)
++        check(bool(rows(&#x27;identity&#x27;)) and bool(rows(&#x27;registry.plugin&#x27;)) and bool(rows(&#x27;apply&#x27;)) and
++              rows(&#x27;identity&#x27;)[0][&#x27;seq&#x27;] &lt; rows(&#x27;EntryTree.import&#x27;)[0][&#x27;seq&#x27;] &lt; rows(&#x27;registry.plugin&#x27;)[0][&#x27;seq&#x27;] &lt; rows(&#x27;apply&#x27;)[0][&#x27;seq&#x27;],
++              &#x27;identity before import, registry and apply&#x27;)
+         check(len(rows(&#x27;boot.Loader&#x27;)) == cycles and len(rows(&#x27;ProfileRuntimeResolution&#x27;)) == cycles, &#x27;real profile loader&#x27;)
+         check(len(rows(&#x27;EntryTree.import&#x27;)) == cycles and all(x[&#x27;name&#x27;] == &#x27;file://&#x27; + ENTRY and
+-              x[&#x27;base&#x27;].endswith(&#x27;/home/profiles/web/&#x27;) for x in rows(&#x27;EntryTree.import&#x27;)), &#x27;entry and profile base&#x27;)
++              x[&#x27;base&#x27;].endswith((&#x27;/home/profiles/web/&#x27;, &#x27;/home-second/profiles/web/&#x27;)) for x in rows(&#x27;EntryTree.import&#x27;)), &#x27;entry and profile base&#x27;)
+         check(any(x.get(&#x27;url&#x27;) == &#x27;file://&#x27; + ENTRY and x[&#x27;parent&#x27;].endswith(&#x27;/home/profiles/web/&#x27;)
+                   for x in rows(&#x27;resolver&#x27;)), &#x27;actual entry resolution&#x27;)
+         for name, version in pins.items():
+@@ -252,6 +313,13 @@ def assess(out, result, pins):
+         if mode == &#x27;restart&#x27;:
+             check(len(rows(&#x27;restart&#x27;)) == 1 and active(rows(&#x27;restart&#x27;)[0]), &#x27;real fiber restart&#x27;)
+         check(not errors, &#x27;no activation error&#x27;)
++        if mode == &#x27;overlap&#x27;:
++            check(len(rows(&#x27;survivor&#x27;)) == 1 and active(rows(&#x27;survivor&#x27;)[0]) and
++                  rows(&#x27;survivor&#x27;)[0][&#x27;handlers&#x27;] == live[0][&#x27;handlers&#x27;], &#x27;other profile still owns exact listeners&#x27;)
++        if mode == &#x27;dispose-error&#x27;:
++            check(len(rows(&#x27;shutdown.rejected&#x27;)) == 1 and &#x27;ZA deliberate disposal failure&#x27; in rows(&#x27;shutdown.rejected&#x27;)[0][&#x27;message&#x27;]
++                  and text.count(&#x27;INDEPENDENT_CLEANUP_DONE&#x27;) == text.count(&#x27;THROWING_DISPOSER&#x27;) == 1,
++                  &#x27;shutdown rejects and independent disposer completes exactly once&#x27;)
+     elif mode in (&#x27;throw&#x27;, &#x27;duplicate&#x27;):
+         needle = &#x27;ZA deliberate init failure&#x27; if mode == &#x27;throw&#x27; else &#x27;already registered&#x27;
+         check(any(needle in e[&#x27;message&#x27;] for e in rows(&#x27;fiber.rejected&#x27;)), &#x27;fiber propagates original failure&#x27;)
+@@ -262,14 +330,34 @@ def assess(out, result, pins):
+         check(not any(rows(k) for k in (&#x27;registry.plugin&#x27;, &#x27;apply&#x27;, &#x27;tool&#x27;, &#x27;section&#x27;, &#x27;route&#x27;)), &#x27;no registration attempt&#x27;)
+         check(bool(rows(&#x27;start&#x27;)) and bool(rows(&#x27;boot.Loader&#x27;)), &#x27;failure reached real boot&#x27;)
+         check(bool(errors), &#x27;explicit failure&#x27;)
++        check(bool(rows(&#x27;audit&#x27;)) and len(rows(&#x27;boot.rejected&#x27;)) == 1 and not live and
++              all(empty(x) and x[&#x27;found&#x27;] and not x[&#x27;hasFiber&#x27;] and not x[&#x27;hasNamespace&#x27;]
++                  for x in rows(&#x27;audit&#x27;) + rows(&#x27;boot.rejected&#x27;)), &#x27;real empty activation state at audit and after rejection&#x27;)
++        check(all(not x[&#x27;listening&#x27;] for x in rows(&#x27;boot.rejected&#x27;)), &#x27;no server after failed startup&#x27;)
++        if mode.startswith(&#x27;metadata-&#x27;) or mode in (&#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;, &#x27;entry-escape&#x27;, &#x27;permission&#x27;, &#x27;invalid&#x27;):
++            check(any(e.get(&#x27;code&#x27;) == &#x27;ERR_SUITE_IDENTITY&#x27; for e in rows(&#x27;boot.rejected&#x27;)) and
++                  not rows(&#x27;EntryTree.import&#x27;) and all(all(x[&#x27;services&#x27;].values()) for x in rows(&#x27;audit&#x27;)),
++                  &#x27;hard rejection before module evaluation, with live registration services&#x27;)
++        if mode == &#x27;metadata-read-error&#x27;:
++            # The Unix socket fails open(2) during compatibility checking. Node
++            # then wraps that same read failure during real ESM resolution.
++            metadata = str(Path(ENTRY).parents[1] / &#x27;package.json&#x27;)
++            mutation = json.loads((out / &#x27;mutation.json&#x27;).read_text())
++            check(mutation[&#x27;path&#x27;] == metadata and mutation[&#x27;special&#x27;] == &#x27;unix socket&#x27; and
++                  f&quot;ENXIO: no such device or address, open &#x27;{metadata}&#x27;&quot; in stderr and
++                  any(e.get(&#x27;code&#x27;) == &#x27;ERR_SUITE_IDENTITY&#x27; and
++                      e.get(&#x27;cause&#x27;, {}).get(&#x27;code&#x27;) == &#x27;ERR_INVALID_PACKAGE_CONFIG&#x27; and
++                      f&#x27;Cannot read package config {metadata}: no such device or address&#x27; in e[&#x27;cause&#x27;][&#x27;message&#x27;]
++                      for e in rows(&#x27;boot.rejected&#x27;)), &#x27;kernel rejected opening metadata&#x27;)
+         if mode == &#x27;tools-missing&#x27;:
+-            check(&#x27;dsh-tools&#x27; in stderr and &#x27;watch (file:&#x27; not in stderr, &#x27;missing shared module diagnosed by DSH&#x27;)
++            check(any(&#x27;dsh-tools&#x27; in x[&#x27;message&#x27;] for x in rows(&#x27;boot.rejected&#x27;)) and &#x27;watch (file:&#x27; not in stderr, &#x27;missing shared module diagnosed by DSH&#x27;)
+     if not good:
+         check(all(empty(x) and x.get(&#x27;state&#x27;) != 2 for x in live), &#x27;no half-active plugin&#x27;)
+     if good or live:
+         check(len(rows(&#x27;shutdown.concurrent&#x27;)) == cycles and all(x[&#x27;same&#x27;] for x in rows(&#x27;shutdown.concurrent&#x27;)),
+               &#x27;shutdown calls coalesced&#x27;)
+-        check(result[&#x27;exit&#x27;] == 0 and len(rows(&#x27;beforeExit&#x27;)) == 1, &#x27;natural process exit&#x27;)
++        check(result[&#x27;exit&#x27;] == int(mode == &#x27;dispose-error&#x27;) and len(rows(&#x27;beforeExit&#x27;)) == 1, &#x27;natural process exit&#x27;)
++        check(not rows(&#x27;driver.error&#x27;), &#x27;no test driver error&#x27;)
+         check(len(rows(&#x27;closed&#x27;)) == cycles and all(x[&#x27;same&#x27;] and empty(x) and not x[&#x27;listening&#x27;]
+               for x in rows(&#x27;closed&#x27;)), &#x27;repeated shutdown and registration cleanup&#x27;)
+     else:
+@@ -281,11 +369,56 @@ def assess(out, result, pins):
+             diff = {k: end[&#x27;listeners&#x27;].get(k, 0) - baseline[&#x27;listeners&#x27;].get(k, 0)
+                     for k in sorted(end[&#x27;listeners&#x27;].keys() | baseline[&#x27;listeners&#x27;].keys())}
+             deltas.append({k: v for k, v in diff.items() if v})
+-        check(not any(deltas), &#x27;no process listener delta&#x27;)
++        # Never remove the process-global, once-only spill cleanup. A cold process
++        # gains precisely that one callback; warm cycles must have zero raw delta.
++        ends = rows(&#x27;closed&#x27;) + rows(&#x27;beforeExit&#x27;) + rows(&#x27;boot.rejected&#x27;)
++        check(bool(ends) and len(rows(&#x27;beforeExit&#x27;)) == 1, &#x27;natural exit after cleanup&#x27;)
++        for i, end in enumerate(ends):
++            start = rows(&#x27;start&#x27;)[1] if mode == &#x27;overlap&#x27; and i == 0 else baseline
++            shared = int(end[&#x27;sharedSpill&#x27;]) - int(start[&#x27;sharedSpill&#x27;])
++            check(end[&#x27;handlers&#x27;] == start[&#x27;handlers&#x27;] and all(
++                end[&#x27;listeners&#x27;].get(k, 0) - start[&#x27;listeners&#x27;].get(k, 0) == (shared if k == &#x27;exit&#x27; else 0)
++                for k in end[&#x27;listeners&#x27;].keys() | start[&#x27;listeners&#x27;].keys()), &#x27;only verified process singleton may remain&#x27;)
++        for start, run in zip(rows(&#x27;start&#x27;), live):
++            check(all(len(run[&#x27;handlers&#x27;][k]) == len(v)+1 and set(v) &lt; set(run[&#x27;handlers&#x27;][k])
++                      for k, v in start[&#x27;handlers&#x27;].items()), &#x27;one owned handler per signal/fatal event&#x27;)
++        if cycles == 2 and mode != &#x27;overlap&#x27;:
++            check(len(rows(&#x27;start&#x27;)) == 2 and rows(&#x27;start&#x27;)[1][&#x27;listeners&#x27;] == ends[-1][&#x27;listeners&#x27;],
++                  &#x27;warm process all-event baseline restored&#x27;)
+         for end in rows(&#x27;beforeExit&#x27;):
+             check(end[&#x27;resources&#x27;] == baseline[&#x27;resources&#x27;] and end[&#x27;handles&#x27;] == baseline[&#x27;handles&#x27;]
+                   and not end[&#x27;requests&#x27;], &#x27;handles and requests back to baseline&#x27;)
+-    summary = dict(case=mode, expected=expected, exit=result[&#x27;exit&#x27;], errors=errors, checks=checks,
++    life = [json.loads(line) for line in (out / &#x27;disposals.jsonl&#x27;).read_text().splitlines()]
++    check(not any(x[&#x27;kind&#x27;] in (&#x27;observer.error&#x27;, &#x27;watchdog&#x27;) for x in life), &#x27;observer healthy and watchdog idle&#x27;)
++    # The wait-loop logpoint may hit repeatedly for one unloading fiber.
++    # Every such fiber must eventually leave the loop and finish unloading.
++    starts = {x[&#x27;fiber&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;unload.start&#x27;}
++    finishes = {x[&#x27;fiber&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;unload.finish&#x27;}
++    check(bool(starts) and starts == finishes, &#x27;all observed fibers finish unloading&#x27;)
++    calls = [x[&#x27;id&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;begin&#x27;]
++    done = [x for x in life if x[&#x27;kind&#x27;] == &#x27;end&#x27;]
++    check({x[&#x27;label&#x27;] == &#x27;effect child&#x27; for x in life if x[&#x27;kind&#x27;] == &#x27;begin&#x27;} == {True, False},
++          &#x27;both nested and top-level disposers observed&#x27;)
++    check(len(calls) &gt; 0 and sorted(calls) == sorted(x[&#x27;id&#x27;] for x in done) and
++          [x[&#x27;ids&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;pending&#x27;] == [[]], &#x27;every observed disposer finishes&#x27;)
++    check(any(&#x27;ZA deliberate disposal failure&#x27; in x.get(&#x27;failure&#x27;, &#x27;&#x27;) for x in done) if mode == &#x27;dispose-error&#x27;
++          else not any(&#x27;failure&#x27; in x for x in done), &#x27;expected individual disposal outcomes&#x27;)
++    releases = [x for x in life if x[&#x27;kind&#x27;] == &#x27;release&#x27;]
++    names = [&#x27;reload&#x27;, &#x27;root&#x27;, &#x27;proxy&#x27;, &#x27;diagnostics&#x27;, &#x27;SIGTERM&#x27;, &#x27;SIGINT&#x27;, &#x27;failLoud&#x27;]
++    if mode == &#x27;tools-missing&#x27;:
++        names.remove(&#x27;root&#x27;)  # boot() already disposed it; Cordis calls are tracked above.
++    check([(x[&#x27;name&#x27;], x[&#x27;phase&#x27;]) for x in releases] == [(n, p) for n in names for p in (&#x27;start&#x27;, &#x27;end&#x27;)] * cycles,
++          &#x27;each owned release stage exactly once&#x27;)
++    check([x[&#x27;name&#x27;] for x in releases if x.get(&#x27;errors&#x27;)] == ([&#x27;root&#x27;] if mode == &#x27;dispose-error&#x27; else []),
++          &#x27;release failures visible to caller&#x27;)
++    check(sum(x[&#x27;kind&#x27;] == &#x27;shared.spill&#x27; for x in life) &lt;= 1, &#x27;spill singleton installed at most once&#x27;)
++    for event in (&#x27;SIGINT&#x27;, &#x27;SIGTERM&#x27;, &#x27;unhandledRejection&#x27;, &#x27;uncaughtException&#x27;):
++        owned = [x[&#x27;fn&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;adding&#x27; and x[&#x27;event&#x27;] == event and
++                 any(&#x27;/profile-boot-&#x27; in frame for frame in x[&#x27;source&#x27;])]
++        removed = [x[&#x27;fn&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;removed&#x27; and x[&#x27;event&#x27;] == event]
++        check(len(set(owned)) == len(owned) == cycles and all(removed.count(fn) == 1 for fn in owned),
++              &#x27;source and callback pairing: &#x27; + event)
++    summary = dict(disposers=len(calls), completed=len(done), releases=releases, case=mode, expected=expected, exit=result[&#x27;exit&#x27;], errors=errors, checks=checks,
+                    failed=failures, listener_delta=deltas, beforeExit=len(rows(&#x27;beforeExit&#x27;)),
+                    counts={k: len(rows(k)) for k in (&#x27;registry.plugin&#x27;, &#x27;apply&#x27;, &#x27;tool&#x27;, &#x27;route&#x27;, &#x27;section&#x27;, &#x27;closed&#x27;)},
+                    live=[{k: x.get(k) for k in (&#x27;state&#x27;, &#x27;tools&#x27;, &#x27;routes&#x27;, &#x27;sections&#x27;, &#x27;listening&#x27;, &#x27;probe&#x27;)} for x in live],
+@@ -319,6 +452,9 @@ def run(root, out):
+         row = assess(d, result, pins)
+         matrix.append(row)
+         print(mode, row[&#x27;exit&#x27;], row[&#x27;counts&#x27;], row[&#x27;failed&#x27;], flush=True)
++        if mode == &#x27;pair&#x27; and (&#x27;no forced exit&#x27; in row[&#x27;failed&#x27;] or
++                               &#x27;shutdown watchdog expired&#x27; in (d / &#x27;stderr&#x27;).read_text()):
++            raise RuntimeError(&#x27;pair forced exit: stop, inspect disposal and shutdown traces&#x27;)
+         if mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;recovery&#x27;) and not (row[&#x27;live&#x27;] and row[&#x27;live&#x27;][0][&#x27;state&#x27;] == 2):
+             raise RuntimeError(&#x27;absolute entry did not activate: stop, inspect positive logs&#x27;)
+     store(out / &#x27;matrix.json&#x27;, matrix)
+diff --git a/runtime/tests/suite-profile.mjs b/runtime/tests/suite-profile.mjs
+index 855456f10e77db1e30893fc28ec415e69c9fbdbc..5f618a09e5294d474bd0f02c62059709064e4f12 100644
+--- a/runtime/tests/suite-profile.mjs
++++ b/runtime/tests/suite-profile.mjs
+@@ -1,5 +1,6 @@
+ // Run only in the fresh archive root prepared by run-suite-profile.py.
+ // V8 logpoints observe the production code; no resolution or registration hooks.
++import { observe } from &#x27;./profile-disposals.mjs&#x27;;
+ import assert from &#x27;node:assert/strict&#x27;;
+ import { Session } from &#x27;node:inspector/promises&#x27;;
+ import { writeSync, readFileSync, realpathSync, existsSync } from &#x27;node:fs&#x27;;
+@@ -23,7 +24,8 @@ assert.equal(profile, &#x27;web&#x27;);
+ assert.equal(process.env.HOME, process.cwd());
+ assert.equal(process.env.DSH_HOME, process.cwd() + &#x27;/home&#x27;);
+ assert.ok(!process.env.NODE_OPTIONS &amp;&amp; !process.env.NODE_PATH &amp;&amp; !existsSync(&#x27;node_modules&#x27;));
+-const manifest = json(pkg + &#x27;/package.json&#x27;);
++// Never parse a negative fixture in the observer before the real Loader runs.
++const manifest = () =&gt; json(pkg + &#x27;/package.json&#x27;);
+ const versions = Object.fromEntries([&#x27;dsh&#x27;, &#x27;dsh-app-boot&#x27;, &#x27;cordis&#x27;, &#x27;cordis-plugin-loader&#x27;, &#x27;dsh-plugin-manager&#x27;].map(name =&gt;
+   [name, json(`${modules}@deepseek-ai/${name}/package.json`).version]));
+ assert.equal(versions.dsh, &#x27;0.2.2-rc.1&#x27;);
+@@ -37,6 +39,7 @@ function emit(type, data = {}) {
+ }
+ function resources() {
+   return {
++    ...globalThis.__life.listeners(),
+     listeners: Object.fromEntries(process.eventNames().map(k =&gt; [String(k), process.listenerCount(k)])),
+     handles: process._getActiveHandles().map(h =&gt; ({ kind: h.constructor.name, fd: h.fd, pid: h.pid, listening: h.listening })),
+     requests: process._getActiveRequests().map(r =&gt; r.constructor.name),
+@@ -45,8 +48,25 @@ function resources() {
+ }
+ const session = new Session();
+ session.connect();
+-globalThis.__profileTrace = { emit, error };
++let inspectFailure;
++function probe(ctx) {
++  const tree = ctx.get(&#x27;loader&#x27;);
++  const row = [...tree.entries()].find(e =&gt; e.options.id === id);
++  const tools = ctx.get(&#x27;tools&#x27;), web = ctx.get(&#x27;webServer&#x27;), prompt = ctx.get(&#x27;systemPrompt&#x27;);
++  const server = web?.server;
++  inspectFailure = () =&gt; ({
++    tools: [...(tools?.view().visible.keys() ?? [])].filter(k =&gt; k.startsWith(&#x27;zichuan_&#x27;)),
++    routes: [...(web?.exact.keys() ?? []), ...(web?.prefixes.keys() ?? [])].filter(k =&gt; k.startsWith(&#x27;/zichuan/&#x27;)),
++    sections: [...(prompt?.layers.global.sections.entries() ?? [])].map(([k]) =&gt; k).filter(k =&gt; k === &#x27;zichuan-workflow&#x27;),
++    probe: process.listenerCount(&#x27;za:partial&#x27;), listening: !!server?.listening,
++    hasFiber: !!row?.fiber, hasNamespace: !!row?.moduleNamespace, found: !!row,
++    services: { tools: !!tools, web: !!web, prompt: !!prompt },
++  });
++  return inspectFailure();
++}
++globalThis.__profileTrace = { emit, error, probe };
+ await session.post(&#x27;Debugger.enable&#x27;);
++await observe(session, lib, source, url);
+ async function watch(path, statement, action, when = &#x27;true&#x27;) {
+   const lines = source(path).split(&#x27;\n&#x27;);
+   const hits = lines.flatMap((line, i) =&gt; line.trim().startsWith(statement) &amp;&amp;
+@@ -63,7 +83,10 @@ await watch(boot, &#x27;const interception = installRuntimeInterception(config.resolu
+ await watch(boot, &#x27;await ctx.plugin(Loader);&#x27;, `&#x27;boot.Loader&#x27;, {absoluteConfigPath,base:ctx.baseUrl}`);
+ await watch(boot, &#x27;return result instanceof Promise ? result.then((resolved) =&gt; relocate(&#x27;,
+   `&#x27;resolver&#x27;, {request,parent,url:result.url}`, `request.includes(&#x27;zichuan-suite&#x27;) || parent === &#x27;${url(entry)}&#x27;`);
+-await watch(boot, &#x27;const required = new Set(failures.filter(&#x27;, `&#x27;audit&#x27;, {inactive:failures.map(x=&gt;x.entry.options.id)}`);
++await watch(boot, &#x27;const required = new Set(failures.filter(&#x27;, `&#x27;audit&#x27;, {inactive:failures.map(x=&gt;x.entry.options.id), ...globalThis.__profileTrace.probe(ctx)}`);
++await watch(loader, &#x27;if (actual.version !== suitePolicy.version)&#x27;,
++  `&#x27;identity&#x27;,{name:actual.name,version:actual.version,metadata,file}`);
++await watch(loader, &#x27;const internal = tree.ctx.loader.internal;&#x27;, `&#x27;identity.start&#x27;,{requested,id}`);
+ await watch(loader, &#x27;moduleNamespace = await this.parent.tree.import(&#x27;, `&#x27;Entry._init&#x27;, {name:this.options.name}`, own);
+ await watch(loader, &#x27;if (this.ctx.loader.internal) return await this.ctx.loader.internal.import(&#x27;,
+   `&#x27;EntryTree.import&#x27;, {name,base:this.ctx.baseUrl,internal:this.ctx.loader.internal?.version}`, `name.includes(&#x27;${id}&#x27;)`);
+@@ -78,7 +101,7 @@ if (mode !== &#x27;tools-missing&#x27;) {
+ await watch(lib(&#x27;dsh-host-webserver&#x27;), &#x27;table.set(route.path, route);&#x27;, `&#x27;route&#x27;,{name:route.path}`, `route.path.startsWith(&#x27;/zichuan/&#x27;)`);
+ await watch(lib(&#x27;dsh-system-prompt&#x27;), &#x27;return this.layers.effect(this.ctx, (layer) =&gt; layer.sections.insert(&#x27;,
+   `&#x27;section&#x27;,{name:section.name}`, `section.name===&#x27;zichuan-workflow&#x27;`);
+-if (![&#x27;missing&#x27;, &#x27;permission&#x27;, &#x27;dir-permission&#x27;].includes(mode)) {
++if (![&#x27;missing&#x27;, &#x27;dir-permission&#x27;, &#x27;permission&#x27;].includes(mode)) {
+   await watch(entry, &#x27;const settings = {&#x27;, `&#x27;apply&#x27;,{id:ctx.fiber.entry.options.id, uid:ctx.fiber.uid, context:ctx.constructor.name, inject:Object.keys(ctx.fiber.inject), tools:!!ctx.tools}`);
+ }
+ function resolution() {
+@@ -86,7 +109,7 @@ function resolution() {
+   return seen.map(({ request, url }) =&gt; {
+     if (!url?.startsWith(&#x27;file:&#x27;)) return { request, url, version: process.versions.node };
+     const path = realpathSync(fileURLToPath(url));
+-    const meta = request.startsWith(&#x27;.&#x27;) ? manifest : json(modules + request + &#x27;/package.json&#x27;);
++    const meta = request.startsWith(&#x27;.&#x27;) ? manifest() : json(modules + request + &#x27;/package.json&#x27;);
+     return { request, url, path, name: meta.name, version: meta.version, sha256: hash(path) };
+   });
+ }
+@@ -97,12 +120,12 @@ process.once(&#x27;exit&#x27;, code =&gt; {
+   try { inventory = pending(); } catch (e) { inventory = { observationError: error(e) }; }
+   writeSync(1, &#x27;TRACE &#x27; + JSON.stringify({type:&#x27;earlyExit&#x27;, cycle, code, ...inventory, ...resources()}) + &#x27;\n&#x27;);
+ });
+-async function round() {
++async function round(sibling = false) {
+   emit(&#x27;start&#x27;, { mode, dir, patch, patchSha: hash(patch), versions, pid: process.pid,
+-    name: manifest.name, version: manifest.version, cwd: process.cwd(), ...resources() });
++    cwd: process.cwd(), ...resources() });
+   const app = await runProfile({ profile, environment: loadLayeredEnv(&#x27;dsh&#x27;), patchFiles: [patch],
+     args: [&#x27;--host&#x27;, &#x27;127.0.0.1&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;, &#x27;--no-open&#x27;] }).catch(e =&gt; {
+-    emit(&#x27;boot.rejected&#x27;, error(e));
++    emit(&#x27;boot.rejected&#x27;, { ...error(e), ...inspectFailure?.(), ...resources() });
+     throw e;
+   });
+   let inventory, fiber;
+@@ -124,8 +147,16 @@ async function round() {
+       try { await fiber.await(); emit(&#x27;fiber.ready&#x27;); }
+       catch (e) { emit(&#x27;fiber.rejected&#x27;, error(e)); }
+     }
+-    emit(&#x27;live&#x27;, { ...inventory(), plugins, allTools:[...tools.view().visible.keys()], allRoutes:[...web.exact.keys(), ...web.prefixes.keys()],
++    emit(&#x27;live&#x27;, { ...inventory(), identity:fiber?.state === 2 ? manifest() : undefined, plugins, allTools:[...tools.view().visible.keys()], allRoutes:[...web.exact.keys(), ...web.prefixes.keys()],
+       root:ctx.constructor.name, targetCount:rows.length, dependencies:resolution(), ...resources() });
++    if (mode === &#x27;overlap&#x27; &amp;&amp; !sibling) {
++      const saved = process.env.DSH_HOME;
++      const before = resources().handlers;
++      process.env.DSH_HOME += &#x27;-second&#x27;;
++      try { await round(true); } finally { process.env.DSH_HOME = saved; }
++      assert.deepEqual(resources().handlers, before);
++      emit(&#x27;survivor&#x27;, { ...inventory(), ...resources() });
++    }
+     if ([&#x27;positive&#x27;, &#x27;restart&#x27;].includes(mode) &amp;&amp; fiber?.state === 2) {
+       await Promise.all([target.refresh(), target.refresh()]);
+       await target.update({ name:target.options.name });
+@@ -142,9 +173,13 @@ async function round() {
+     emit(&#x27;closing&#x27;);
+     const first = app.shutdown.shutdown(0), concurrent = app.shutdown.shutdown(0);
+     emit(&#x27;shutdown.concurrent&#x27;, { same: first === concurrent });
+-    await first;
++    const failure = await first.then(() =&gt; undefined, e =&gt; e);
+     const again = app.shutdown.shutdown(0);
+-    await again;
++    if (failure) {
++      await assert.rejects(again, e =&gt; e === failure);
++      emit(&#x27;shutdown.rejected&#x27;, error(failure));
++      if (mode !== &#x27;dispose-error&#x27;) throw failure;
++    } else await again;
+     await turn(); await turn();
+     pending = undefined;
+     emit(&#x27;closed&#x27;, { same: first === concurrent &amp;&amp; first === again, ...inventory?.(), ...resources() });
+@@ -156,6 +191,9 @@ try {
+     cycle = i;
+     await round();
+   }
++} catch (e) {
++  emit(&#x27;driver.error&#x27;, error(e));
++  process.exitCode = 1;
+ } finally {
+   session.disconnect();
+   delete globalThis.__profileTrace;
+</pre></details><details><summary>相对远端累计差异</summary><pre>diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
+index 2dfa8d43b568f0cd98fd3ef724be62d2acc7dabf..d6f3442c892cc3d17d23340b0c3423cbe4748f42 100644
+--- a/runtime/lib/rtbuild.py
++++ b/runtime/lib/rtbuild.py
+@@ -31,6 +31,7 @@ DSH_WEB_PATCH = &quot;/etc/dsh-app/dsh-web.patch.yml&quot;
+ DSH_GO_BRIDGE = &quot;/opt/dsh-go/dsh-go-bridge&quot;
+ # The app-owned native workflow plugin lives beside the DSH packages.
+ DSH_APP_PLUGIN = &quot;/opt/dsh/node_modules/zichuan-suite&quot;
++DSH_APP_PLUGIN_ENTRY = DSH_APP_PLUGIN + &quot;/lib/index.js&quot;
+ # runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
+ BOOT_CACHE = &quot;/opt/dsh-go/boot-cache.mjs&quot;
+ BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;..&quot;, &quot;boot&quot;, &quot;boot-cache.mjs&quot;)
+@@ -492,6 +493,19 @@ def cmd_patch_dsh(args):
+     pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
+     names, all_names = select_dsh_patches(pins, args.patches, args.target)
+     print(&quot;DSH patch target: %s; selected %d of %d declared patches&quot; % (args.target, len(names), len(all_names)))
++    policy = pins.get(&quot;profileBuild&quot;)
++    if {&quot;suite-identity.diff&quot;, &quot;profile-lifetime.diff&quot;}.intersection(names):
++        required = {&quot;suite-identity.diff&quot;, &quot;profile-lifetime.diff&quot;}
++        if not policy or set(policy.get(&quot;patches&quot;, {})) != required or not required.issubset(names):
++            sys.exit(&quot;incomplete pinned profile patch set&quot;)
++        for name, expected in policy[&quot;patches&quot;].items():
++            with open(os.path.join(args.patches, name), &quot;rb&quot;) as stream:
++                if hashlib.sha256(stream.read()).hexdigest() != expected:
++                    sys.exit(&quot;profile patch sha256 mismatch: &quot; + name)
++        literal = json.dumps(policy[&quot;suite&quot;], separators=(&quot;,&quot;, &quot;:&quot;))
++        with open(os.path.join(args.patches, &quot;suite-identity.diff&quot;), encoding=&quot;utf-8&quot;) as stream:
++            if stream.read().splitlines().count(&quot;+const suitePolicy = Object.freeze(&quot; + literal + &quot;);&quot;) != 1:
++                sys.exit(&quot;pinned suite policy mismatch&quot;)
+     parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding=&quot;utf-8&quot;).read()) for name in names}
+     # Several independently reviewed patches may touch the same file. Their
+     # pins must form one ordered chain, and a fully patched tree is a valid
+@@ -1188,7 +1202,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
+                       &quot;# 子川助手原生构建与交付操作。该包随 runtime 一起提供，不经远端插件仓库安装。\n&quot;
+                       &quot;- insert:\n&quot;
+                       &quot;    - id: zichuan-suite\n&quot;
+-                      &quot;      name: zichuan-suite\n&quot;)
++                      &quot;      name: %s\n&quot; % DSH_APP_PLUGIN_ENTRY)
+         f(DSH_WEB_PATCH.lstrip(&quot;/&quot;), patch)
+     d(&quot;root/.dsh&quot;, 0o700)
+     d(&quot;root/.l2s&quot;, 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
+@@ -1697,6 +1711,10 @@ def cmd_assemble(args):
+         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip(&quot;/&quot;), &quot;bridge&quot;, lambda rel, abi, prune: None)
+     if args.app_plugin:
+         add_tree(args.app_plugin, DSH_APP_PLUGIN.lstrip(&quot;/&quot;), &quot;app-plugin&quot;, lambda rel, abi, prune: None)
++        # Do not let a stale prefix file stand in for the app&#x27;s own entry.
++        entry = entries.get(DSH_APP_PLUGIN_ENTRY.lstrip(&quot;/&quot;))
++        if entry is None or entry.origin != &quot;app-plugin&quot; or entry.kind != &quot;file&quot; or not entry.size():
++            raise SystemExit(&quot;--app-plugin must supply a non-empty regular file: &quot; + DSH_APP_PLUGIN_ENTRY)
+ 
+     # 4. dsh-app overlay (wins over everything above)
+     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),
+diff --git a/runtime/patches/pins.json b/runtime/patches/pins.json
+index 0591d37629b4be0377c30b9540ec7790a628297c..cffbf8f2f9cd1b002c9c7f63c38da33c1f96bd20 100644
+--- a/runtime/patches/pins.json
++++ b/runtime/patches/pins.json
+@@ -524,6 +524,14 @@
+         }
+       }
+     },
++    &quot;profile-lifetime.diff&quot;: {
++      &quot;0.2.2-rc.1&quot;: {
++        &quot;node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&quot;: {
++          &quot;after&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;,
++          &quot;before&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;
++        }
++      }
++    },
+     &quot;profile-root-installation-precedence.diff&quot;: {
+       &quot;0.2.2-rc.1&quot;: {
+         &quot;node_modules/@deepseek-ai/dsh-app-boot/lib/index.js&quot;: {
+@@ -694,6 +702,14 @@
+         }
+       }
+     },
++    &quot;suite-identity.diff&quot;: {
++      &quot;0.2.2-rc.1&quot;: {
++        &quot;node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js&quot;: {
++          &quot;after&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;,
++          &quot;before&quot;: &quot;2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d&quot;
++        }
++      }
++    },
+     &quot;terminal-job-cancel.diff&quot;: {
+       &quot;0.2.2-rc.1&quot;: {
+         &quot;node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js&quot;: {
+@@ -1921,8 +1937,8 @@
+           &quot;before&quot;: &quot;05d053691fec7658d22e2f59a1cc6ccc0cb71b9c4803e48f523e10cd119a5fcb&quot;
+         },
+         &quot;node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&quot;: {
+-          &quot;after&quot;: &quot;5554f9d72f9095c627980344cdaddd064a0db9a429483110b1985043bffdf3f3&quot;,
+-          &quot;before&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;
++          &quot;after&quot;: &quot;1815007448f6207ba03e4e1592a9ea71bbd62c6bb66ef53badfba6c2d94379e9&quot;,
++          &quot;before&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;
+         }
+       }
+     },
+@@ -2359,6 +2375,17 @@
+       }
+     }
+   },
++  &quot;profileBuild&quot;: {
++    &quot;patches&quot;: {
++      &quot;profile-lifetime.diff&quot;: &quot;31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1&quot;,
++      &quot;suite-identity.diff&quot;: &quot;7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e&quot;
++    },
++    &quot;suite&quot;: {
++      &quot;name&quot;: &quot;zichuan-suite&quot;,
++      &quot;root&quot;: &quot;/opt/dsh/node_modules/zichuan-suite&quot;,
++      &quot;version&quot;: &quot;1.0.0&quot;
++    }
++  },
+   &quot;schema&quot;: 2,
+   &quot;targetSets&quot;: {
+     &quot;android&quot;: [
+@@ -2515,7 +2542,9 @@
+       &quot;deepseek-refusal.diff&quot;,
+       &quot;deepseek-unnamed-stream-error.diff&quot;,
+       &quot;web-empty-reply-notice.diff&quot;,
+-      &quot;profile-root-installation-precedence.diff&quot;
++      &quot;profile-root-installation-precedence.diff&quot;,
++      &quot;suite-identity.diff&quot;,
++      &quot;profile-lifetime.diff&quot;
+     ],
+     &quot;ohos&quot;: [
+       &quot;cordis-effect-dispose-completion.diff&quot;,
+@@ -2672,6 +2701,8 @@
+       &quot;deepseek-unnamed-stream-error.diff&quot;,
+       &quot;web-empty-reply-notice.diff&quot;,
+       &quot;profile-root-installation-precedence.diff&quot;,
++      &quot;suite-identity.diff&quot;,
++      &quot;profile-lifetime.diff&quot;,
+       &quot;ohos-attachment-publication.diff&quot;,
+       &quot;ohos-attachment-diagnostic.diff&quot;,
+       &quot;ohos-hap-native-libraries.diff&quot;,
+diff --git a/runtime/patches/profile-lifetime.diff b/runtime/patches/profile-lifetime.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f6f41c7fae0f5fdeb0a9e695940cedefa519204
+--- /dev/null
++++ b/runtime/patches/profile-lifetime.diff
+@@ -0,0 +1,201 @@
++--- a/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js
+++++ b/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js
++@@ -8,4 +8,6 @@
++-import { DSH_LAUNCH_ENVIRONMENT_KEY } from &quot;@deepseek-ai/dsh-launch-environment&quot;;
++-import { provideCmdline } from &quot;@deepseek-ai/dsh-cmdline&quot;;
++-//#region lib/types/process-shutdown.js
++-/** Bounded, escalating process shutdown for the long-lived CLI surfaces. */
+++import { DSH_LAUNCH_ENVIRONMENT_KEY } from &quot;@deepseek-ai/dsh-launch-environment&quot;;
+++import { provideCmdline } from &quot;@deepseek-ai/dsh-cmdline&quot;;
+++import { channel } from &quot;node:diagnostics_channel&quot;;
+++const teardown = channel(&quot;dsh.profile.teardown&quot;);
+++//#region lib/types/process-shutdown.js
+++/** Bounded, escalating process shutdown for the long-lived CLI surfaces. */
++@@ -45,14 +47,15 @@
++-		complete(code);
++-	};
++-	const start = (code, forceAfterDispose) =&gt; {
++-		if (pending !== void 0) return pending;
++-		timeout = setTimeout(() =&gt; {
++-			forceExitOnce(code);
++-		}, timeoutMs);
++-		pending = Promise.resolve().then(dispose).then(() =&gt; {
++-			if (forceAfterDispose) forceExitOnce(code);
++-			else completeOnce(code);
++-		}, () =&gt; {
++-			forceExitOnce(code);
++-		});
++-		return pending;
+++		complete(code);
+++	};
+++	const start = (code) =&gt; {
+++		if (pending !== void 0) return pending;
+++		timeout = setTimeout(() =&gt; {
+++			process.stderr.write(&quot;dsh: shutdown watchdog expired\n&quot;);
+++			forceExitOnce(code || 1);
+++		}, timeoutMs);
+++		pending = Promise.resolve().then(dispose).then(() =&gt; {
+++			completeOnce(code);
+++		}, (error) =&gt; {
+++			completeOnce(code || 1);
+++			throw error;
+++		});
+++		return pending;
++@@ -60,5 +63,5 @@
++-	return {
++-		shutdown(code) {
++-			return start(code, false);
++-		},
++-		interrupt(code) {
+++	return {
+++		shutdown(code) {
+++			return start(code);
+++		},
+++		interrupt(code) {
++@@ -67,5 +70,5 @@
++-				return;
++-			}
++-			start(code, true);
++-		}
++-	};
+++				return;
+++			}
+++			start(code).catch((error) =&gt; console.error(&quot;dsh: interrupt cleanup failed&quot;, error));
+++		}
+++	};
++@@ -259,15 +262,43 @@
++-	});
++-	const app = {};
++-	let disposal;
++-	const dispose = () =&gt; disposal ??= (async () =&gt; {
++-		const failures = [];
++-		for (const release of [() =&gt; app.current?.fiber.dispose(), disposeProxy]) try {
++-			await release();
++-		} catch (error) {
++-			failures.push(error);
++-		}
++-		if (failures.length === 1) throw failures[0];
++-		if (failures.length &gt; 1) throw new AggregateError(failures, &quot;dsh: profile cleanup failed&quot;);
++-	})();
++-	try {
++-		const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile);
+++	});
+++	const app = {};
+++	const failures = [];
+++	const startup = Promise.withResolvers();
+++	let disposal, diagnostics, uninstallFailLoud, onTerm, onInt;
+++	const drainReload = async () =&gt; {
+++		// Before readiness HMR waits on appReady; its own disposer releases that wait.
+++		if (!app.ready) return;
+++		const hmr = app.current.get(&quot;hmr&quot;);
+++		if (!hmr) return;
+++		// An in-flight refresh can await Include or loader.await(), which both
+++		// depend on HMR&#x27;s disposer. Fence its queue BEFORE unloading the root.
+++		if (hmr.executing.getStore()) hmr.closing = true;
+++		else await hmr.runExclusive(() =&gt; { hmr.closing = true; });
+++	};
+++	const dispose = () =&gt; disposal ??= startup.promise.then(async () =&gt; {
+++		const releases = [
+++			[&quot;reload&quot;, drainReload],
+++			// boot() already owns root disposal on startup failure.
+++			[&quot;root&quot;, app.booted &amp;&amp; (() =&gt; app.current.fiber.dispose())],
+++			[&quot;proxy&quot;, disposeProxy],
+++			[&quot;diagnostics&quot;, diagnostics &amp;&amp; (() =&gt; diagnostics.fiber.dispose())],
+++			[&quot;SIGTERM&quot;, onTerm &amp;&amp; (() =&gt; process.off(&quot;SIGTERM&quot;, onTerm))],
+++			[&quot;SIGINT&quot;, onInt &amp;&amp; (() =&gt; process.off(&quot;SIGINT&quot;, onInt))],
+++			[&quot;failLoud&quot;, uninstallFailLoud]
+++		];
+++		for (const [name, release] of releases) {
+++			if (!release) continue;
+++			const start = performance.now(), previous = failures.length;
+++			teardown.publish({ profile: options.profile, name, phase: &quot;start&quot;, start });
+++			try {
+++				await release();
+++			} catch (error) {
+++				failures.push(error);
+++			} finally {
+++				teardown.publish({ profile: options.profile, name, phase: &quot;end&quot;, start, duration: performance.now() - start, errors: failures.slice(previous) });
+++			}
+++		}
+++		if (failures.length === 1) throw failures[0];
+++		if (failures.length &gt; 1) throw new AggregateError(failures, &quot;dsh: profile cleanup failed&quot;);
+++	});
+++	try {
+++		const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile);
++@@ -279,13 +310,9 @@
++-			shutdown.interrupt(code);
++-		};
++-		process.on(&quot;SIGTERM&quot;, () =&gt; {
++-			interrupt(0);
++-		});
++-		process.on(&quot;SIGINT&quot;, () =&gt; {
++-			interrupt(130);
++-		});
++-		installFailLoud(NAME, process, async () =&gt; {
++-			await app.current?.fiber.dispose();
++-		});
++-		const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME);
++-		const profileContext = {
+++			shutdown.interrupt(code);
+++		};
+++		onTerm = () =&gt; interrupt(0);
+++		onInt = () =&gt; interrupt(130);
+++		process.on(&quot;SIGTERM&quot;, onTerm);
+++		process.on(&quot;SIGINT&quot;, onInt);
+++		uninstallFailLoud = installFailLoud(NAME, process, dispose);
+++		const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME);
+++		const profileContext = {
++@@ -303,4 +330,11 @@
++-		const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) =&gt; {
++-			app.current = hostCtx;
++-			hostCtx.provide(&quot;profileContext&quot;, profileContext);
++-			hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment);
+++		const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) =&gt; {
+++			app.current = hostCtx;
+++			// Cordis 4.1 logs and consumes _unload errors. Keep this per-root
+++			// exporter alive through teardown, just as boot does for startup logs.
+++			diagnostics = new hostCtx.constructor();
+++			diagnostics.logger = hostCtx.logger;
+++			diagnostics.logger.exporter({ export({ type, fiber, args }) {
+++				if (type === &quot;error&quot; &amp;&amp; fiber?.deref()?.state === 5) failures.push(args[0] instanceof Error ? args[0] : new Error(String(args[0])));
+++			} });
+++			hostCtx.provide(&quot;profileContext&quot;, profileContext);
+++			hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment);
++@@ -308,10 +342,17 @@
++-			provideCmdline(hostCtx, {
++-				args: options.args,
++-				exit: (code) =&gt; void shutdown.shutdown(code),
++-				ready: appReady.service
++-			});
++-		});
++-		app.current = ctx;
++-		if (!signalShutdown.signal.aborted &amp;&amp; ctx.fiber.state === 2 &amp;&amp; ctx.get(&quot;loader&quot;) !== void 0) appReady.commit();
++-		return {
++-			ctx,
+++			provideCmdline(hostCtx, {
+++				args: options.args,
+++				exit: (code) =&gt; void shutdown.shutdown(code).catch((error) =&gt; console.error(&quot;dsh: cleanup failed&quot;, error)),
+++				ready: appReady.service
+++			});
+++		});
+++		app.current = ctx;
+++		app.booted = true;
+++		const loader = ctx.get(&quot;loader&quot;);
+++		if (loader?.suiteFailure) throw loader.suiteFailure;
+++		if (!signalShutdown.signal.aborted &amp;&amp; ctx.fiber.state === 2 &amp;&amp; loader !== void 0) {
+++			appReady.commit();
+++			app.ready = true;
+++		}
+++		startup.resolve();
+++		return {
+++			ctx,
++@@ -320,4 +361,5 @@
++-	} catch (error) {
++-		try {
++-			await dispose();
++-		} catch (cleanupError) {
+++	} catch (error) {
+++		try {
+++			startup.resolve();
+++			await dispose();
+++		} catch (cleanupError) {
+diff --git a/runtime/patches/series b/runtime/patches/series
+index b69808fedaf97a10ad79b1a7cda194c78b338cc4..6cc32cb2176dd03483d5b67355f8c6deac6b88e9 100644
+--- a/runtime/patches/series
++++ b/runtime/patches/series
+@@ -153,6 +153,8 @@ deepseek-refusal.diff
+ deepseek-unnamed-stream-error.diff
+ web-empty-reply-notice.diff
+ profile-root-installation-precedence.diff
++suite-identity.diff
++profile-lifetime.diff
+ # HarmonyOS-only overlays (pins.json targetSets.ohos), after the whole common chain.
+ ohos-attachment-publication.diff
+ ohos-attachment-diagnostic.diff
+diff --git a/runtime/patches/suite-identity.diff b/runtime/patches/suite-identity.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..acaa6c6e19bebe54463043b763fc6feb8ce5669f
+--- /dev/null
++++ b/runtime/patches/suite-identity.diff
+@@ -0,0 +1,120 @@
++--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++@@ -6,4 +6,40 @@
++-import path from &quot;node:path&quot;;
++-import url from &quot;node:url&quot;;
++-//#region lib/types/internal.js
++-/** Helpers for locating the current Node internal module loader. */
+++import path from &quot;node:path&quot;;
+++import url from &quot;node:url&quot;;
+++// Build policy pinned by runtime/patches/pins.json, never inferred from the package.
+++const suitePolicy = Object.freeze({&quot;name&quot;:&quot;zichuan-suite&quot;,&quot;root&quot;:&quot;/opt/dsh/node_modules/zichuan-suite&quot;,&quot;version&quot;:&quot;1.0.0&quot;});
+++const suiteBase = url.pathToFileURL(suitePolicy.root + &quot;/&quot;).href;
+++const suiteURL = suiteBase + &quot;lib/index.js&quot;;
+++function checkSuite(tree, specifier, id) {
+++	const requested = path.isAbsolute(specifier) ? url.pathToFileURL(specifier).href : specifier;
+++	if (id !== suitePolicy.name &amp;&amp; !requested.startsWith(suiteBase) &amp;&amp; requested !== suitePolicy.name) return;
+++	try {
+++		if (requested !== suiteURL || id !== void 0 &amp;&amp; id !== suitePolicy.name) throw new Error(&quot;entry path or id mismatch&quot;);
+++		const internal = tree.ctx.loader.internal;
+++		if (internal?.version !== &quot;v2&quot;) throw new Error(&quot;locked resolver unavailable&quot;);
+++		const resolved = internal.resolveSync(tree.ctx.baseUrl, { specifier: requested, attributes: {} });
+++		if (resolved.url !== suiteURL) throw new Error(&quot;resolved entry outside pinned package&quot;);
+++		const file = url.fileURLToPath(resolved.url);
+++		const root = path.dirname(path.dirname(file));
+++		const metadata = path.join(root, &quot;package.json&quot;);
+++		if (root !== suitePolicy.root || fs.realpathSync(file) !== file || fs.realpathSync(metadata) !== metadata || fs.lstatSync(metadata).isSymbolicLink()) throw new Error(&quot;package path escaped&quot;);
+++		// A nearer manifest would make this a different package scope.
+++		if (fs.lstatSync(path.join(path.dirname(file), &quot;package.json&quot;), { throwIfNoEntry: false })) throw new Error(&quot;nested package metadata&quot;);
+++		const entry = fs.lstatSync(file);
+++		if (!entry.isFile() || !(entry.mode &amp; 0o444)) throw new Error(&quot;unreadable entry&quot;);
+++		// Never follow a replacement symlink or block startup on a FIFO.
+++		const fd = fs.openSync(metadata, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+++		try {
+++			const stat = fs.fstatSync(fd);
+++			if (!stat.isFile() || !(stat.mode &amp; 0o444)) throw new Error(&quot;unreadable package metadata&quot;);
+++			const actual = JSON.parse(fs.readFileSync(fd, &quot;utf8&quot;));
+++			if (actual.name !== suitePolicy.name) throw new Error(&quot;package name mismatch&quot;);
+++			if (actual.version !== suitePolicy.version) throw new Error(&quot;package version mismatch&quot;);
+++		} finally {
+++			fs.closeSync(fd);
+++		}
+++	} catch (cause) {
+++		throw Object.assign(new Error(`zichuan-suite identity rejected: ${cause.message}`, { cause }), { code: &quot;ERR_SUITE_IDENTITY&quot; });
+++	}
+++}
+++//#region lib/types/internal.js
+++/** Helpers for locating the current Node internal module loader. */
++@@ -337,4 +373,6 @@
++-	/** Import a plugin module from a specifier or `cordis:` builtin. */
++-	import(name, getOuterStack) {
++-		if (name.startsWith(&quot;cordis:&quot;)) return this.ctx.loader.builtins[name.slice(7)];
++-		return composeError(async (info) =&gt; {
+++	/** Import a plugin module from a specifier or `cordis:` builtin. */
+++	import(name, getOuterStack) {
+++		// The startup auditor re-imports failed entries without calling Entry._init.
+++		checkSuite(this, name, this.store[suitePolicy.name]?.options.name === name ? suitePolicy.name : void 0);
+++		if (name.startsWith(&quot;cordis:&quot;)) return this.ctx.loader.builtins[name.slice(7)];
+++		return composeError(async (info) =&gt; {
++@@ -503,4 +541,13 @@
++-		sortKeys(this.options);
++-		if (this.disabled) {
++-			await this.fiber?.dispose();
++-			return;
+++		sortKeys(this.options);
+++		if (this.disabled) {
+++			// Profile compatibility can turn unreadable metadata into a disabled
+++			// row before _init. Never mistake that for a successful startup.
+++			if (this.options.id === suitePolicy.name) try {
+++				checkSuite(this.parent.tree, this.options.name, this.options.id);
+++			} catch (error) {
+++				this.loader.suiteFailure ??= error;
+++				await this.fiber?.dispose();
+++				throw error;
+++			}
+++			await this.fiber?.dispose();
+++			return;
++@@ -581,7 +628,9 @@
++-		let moduleNamespace;
++-		try {
++-			moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack);
++-		} catch (error) {
++-			this.ctx.logger.error(error);
++-			return;
++-		}
+++		let moduleNamespace;
+++		try {
+++			checkSuite(this.parent.tree, this.options.name, this.options.id);
+++			moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack);
+++		} catch (error) {
+++			this.ctx.logger.error(error);
+++			if (this.options.id === suitePolicy.name || error?.code === &quot;ERR_SUITE_IDENTITY&quot;) this.loader.suiteFailure ??= error;
+++			return;
+++		}
++@@ -593,4 +642,11 @@
++-		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
++-		this.parent.ctx.fiber.assertActive();
++-		this.loader.showLog(this, &quot;apply&quot;);
++-		this.fiber = this.ctx.registry.plugin(plugin, this.options.config, this.getOuterStack);
+++		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
+++		this.parent.ctx.fiber.assertActive();
+++		// Recheck after asynchronous import and context hooks, before registry.plugin.
+++		try {
+++			checkSuite(this.parent.tree, this.options.name, this.options.id);
+++		} catch (error) {
+++			this.loader.suiteFailure ??= error;
+++			throw error;
+++		}
+++		this.loader.showLog(this, &quot;apply&quot;);
+++		this.fiber = this.ctx.registry.plugin(plugin, this.options.config, this.getOuterStack);
++@@ -746,4 +802,6 @@
++-			const config = next();
++-			if (!fiber.entry || fiber.parent.fiber?.entry === fiber.entry) return config;
++-			if (fiber.runtime?.callback[EntryGroup.key]) return config;
++-			return interpolate(fiber.ctx, config);
+++			const config = next();
+++			if (!fiber.entry || fiber.parent.fiber?.entry === fiber.entry) return config;
+++			// A Cordis restart may reuse the namespace without importing again.
+++			if (fiber.entry.options.id === suitePolicy.name) checkSuite(fiber.entry.parent.tree, fiber.entry.options.name, fiber.entry.options.id);
+++			if (fiber.runtime?.callback[EntryGroup.key]) return config;
+++			return interpolate(fiber.ctx, config);
+diff --git a/runtime/tests/profile-disposals.mjs b/runtime/tests/profile-disposals.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb94f29af0866cafd71216c9198ec7d49254fcd2
+--- /dev/null
++++ b/runtime/tests/profile-disposals.mjs
+@@ -0,0 +1,119 @@
++// Non-pausing V8 logpoints. No replacement of a resolver, Loader, plugin or disposer.
++import { channel } from &#x27;node:diagnostics_channel&#x27;;
++import { openSync, writeSync } from &#x27;node:fs&#x27;;
++
++export async function observe(session, lib, source, url) {
++  const fd = openSync(&#x27;disposals.jsonl&#x27;, &#x27;wx&#x27;, 0o600);
++  let serial = 0;
++  const owners = new WeakMap(), ids = new WeakMap(), calls = new WeakMap(), pending = new Map();
++  function key(x) {
++    if (!x || ![&#x27;function&#x27;, &#x27;object&#x27;].includes(typeof x)) return null;
++    if (!ids.has(x)) ids.set(x, ++serial);
++    return ids.get(x);
++  }
++  const time = () =&gt; performance.now();
++  const records = [];
++  const log = (kind, data = {}) =&gt; records.push({ ms:time(), kind, ...data });
++  const describe = f =&gt; f &amp;&amp; ({ fiber:key(f), uid:f.uid, name:f.name, entry:f.entry?.options.id,
++    state:f.state, inertia:key(f.inertia), parent:key(f.parent?.fiber) });
++  function mark(f) {
++    for (const fn of f._disposables) owners.set(fn, f);
++  }
++  function begin(fn, f, label) {
++    const id = ++serial;
++    calls.set(fn, id);
++    pending.set(id, time());
++    log(&#x27;begin&#x27;, { id, fn:key(fn), label, ...describe(f || owners.get(fn)) });
++  }
++  function end(id, failure) {
++    if (!pending.has(id)) return;
++    log(&#x27;end&#x27;, { id, duration:time()-pending.get(id), failure });
++    pending.delete(id);
++  }
++  function result(fn, value) {
++    const id = calls.get(fn);
++    if (value instanceof Promise) {
++      log(&#x27;promise&#x27;, { id, promise:key(value) });
++      value.then(() =&gt; end(id), e =&gt; end(id, String(e)));
++    } else end(id);
++  }
++  let spill;
++  function listener(kind, event, fn) {
++    if (kind === &#x27;adding&#x27; &amp;&amp; event === &#x27;exit&#x27; &amp;&amp; new Error().stack.includes(&#x27;/dsh-subprocess-local/lib/output.js:25:&#x27;)) {
++      log(&#x27;shared.spill&#x27;, { fn:key(fn) });
++      spill = fn;
++    }
++    log(kind, { event:String(event), fn:key(fn), name:fn.name, count:process.listenerCount(event),
++      source:new Error().stack.split(&#x27;\n&#x27;).slice(2,10) });
++  }
++  const added = (event, fn) =&gt; listener(&#x27;adding&#x27;, event, fn);
++  const removed = (event, fn) =&gt; listener(&#x27;removed&#x27;, event, fn);
++  process.on(&#x27;newListener&#x27;, added);
++  process.on(&#x27;removeListener&#x27;, removed);
++  const watch = [&#x27;SIGTERM&#x27;, &#x27;SIGINT&#x27;, &#x27;unhandledRejection&#x27;, &#x27;uncaughtException&#x27;];
++  const foreign = () =&gt; {};
++  for (const event of watch) process.on(event, foreign);
++  const trace = channel(&#x27;dsh.profile.teardown&#x27;);
++  const release = msg =&gt; log(&#x27;release&#x27;, { ...msg, errors:msg.errors?.map(String) });
++  trace.subscribe(release);
++  // Keep hot conditions to a single call: allocating and compiling a debug
++  // closure for every unloading fiber can distort the real shutdown deadline.
++  function unloadStart(fiber) {
++    try {
++      mark(fiber);
++      log(&#x27;unload.start&#x27;, describe(fiber));
++    } catch (e) { log(&#x27;observer.error&#x27;, { message:String(e) }); }
++  }
++  function unloadFinish(fiber) {
++    try { log(&#x27;unload.finish&#x27;, describe(fiber)); }
++    catch (e) { log(&#x27;observer.error&#x27;, { message:String(e) }); }
++  }
++  globalThis.__life = { key, log, describe, unloadStart, unloadFinish, begin, result,
++    listeners:() =&gt; ({ sharedSpill:!!spill &amp;&amp; process.listeners(&#x27;exit&#x27;).includes(spill),
++      handlers:Object.fromEntries(watch.map(event =&gt; [event, process.listeners(event).map(key)])) }), failed:(fn,e)=&gt;end(calls.get(fn),String(e)),
++    stack:()=&gt;new Error().stack.split(&#x27;\n&#x27;).slice(2), snapshot:()=&gt;log(&#x27;pending&#x27;,{ids:[...pending.keys()]}) };
++  async function at(file, line, code) {
++    log(&#x27;point&#x27;, { file, line, source:source(file).split(&#x27;\n&#x27;)[line-1], code });
++    const condition = /^(?:d\.(?:begin|result|unloadStart|unloadFinish))\(/.test(code)
++      ? `(${code.replace(&#x27;d.&#x27;, &#x27;globalThis.__life.&#x27;)}, false)`
++      : `(()=&gt;{const d=globalThis.__life;try{${code}}catch(e){d.log(&#x27;observer.error&#x27;,{message:String(e)})}return false})()`;
++    await session.post(&#x27;Debugger.setBreakpointByUrl&#x27;, { url:url(file), lineNumber:line-1, condition });
++  }
++  const cordis = lib(&#x27;cordis&#x27;), loader = lib(&#x27;cordis-plugin-loader&#x27;), boot = lib(&#x27;dsh-app-boot&#x27;), hmr = lib(&#x27;dsh-hmr&#x27;);
++  const main = lib(&#x27;dsh&#x27;).replace(&#x27;index.js&#x27;,&#x27;profile-boot-e2mS45fC.js&#x27;);
++  await at(cordis, 715, `d.begin(dispose,this,dispose[symbols.effect]?.label || &#x27;fiber cleanup&#x27;)`);
++  await at(cordis, 481, `d.begin(disposable,this,&#x27;effect child&#x27;)`);
++  await at(cordis, 254, `d.result(dispose,effectInertia.get(dispose)?.() ?? result)`);
++  await at(cordis, 484, `d.failed(disposable,error)`);
++  await at(cordis, 718, `d.failed(dispose,reason)`);
++  await at(cordis, 708, `d.unloadStart(this)`);
++  await at(cordis, 726, `d.unloadFinish(this)`);
++  await at(cordis, 742, `if(this.inertia &amp;&amp; (this.state===5 || this.entry?.options.id===&#x27;include&#x27;))d.log(&#x27;fiber.wait&#x27;,{...d.describe(this),stack:d.stack()})`);
++  await at(hmr, 77, `d.log(&#x27;refresh&#x27;,{filename})`);
++  await at(hmr, 112, `d.log(&#x27;watcher.wait&#x27;,{filename,task:d.key(running),nested:inTransaction()})`);
++  await at(hmr, 827, `d.log(&#x27;hmr.wait&#x27;,{...d.describe(this.ownerContext.fiber),operations:d.key(this.operations),nested:this.executing.getStore()===true})`);
++  await at(hmr, 1364, `d.log(&#x27;recompose.start&#x27;,{...d.describe(this.ownerContext.fiber),operations:d.key(this.operations)})`);
++  await at(hmr, 1368, `d.log(&#x27;recompose.finish&#x27;)`);
++  await at(boot, 4608, `d.log(&#x27;include.update&#x27;,d.describe(entry.fiber?.ctx.fiber))`);
++  await at(boot, 4615, `d.log(&#x27;previous.wait&#x27;,{fibers:previousFibers.filter(f=&gt;f.inertia).map(f=&gt;d.describe(f.ctx.fiber))})`);
++  await at(boot, 4616, `d.log(&#x27;tree.await&#x27;)`);
++  const loaderLine = text =&gt; {
++    const n = source(loader).split(&#x27;\n&#x27;).findIndex(line=&gt;line.includes(text));
++    if (n &lt; 0) throw new Error(text);
++    return n+1;
++  };
++  await at(loader, loaderLine(&#x27;await Promise.allSettled(tasks)&#x27;), `d.log(&#x27;loader.wait&#x27;,{tasks:tasks.map(d.key),owners:[...this.entries()].filter(e=&gt;e._initTask || e.fiber?.inertia).map(e=&gt;({id:e.options.id,task:d.key(e._initTask || e.fiber.inertia),fiber:d.describe(e.fiber?.ctx.fiber)})),stack:d.stack()})`);
++  await at(boot, 4617, `d.log(&#x27;loader.resolved&#x27;)`);
++  await at(loader, loaderLine(&#x27;await fiber.update(this.options.config, true)&#x27;), `if(this.options.id===&#x27;include&#x27;)d.log(&#x27;update.fiber&#x27;,d.describe(fiber))`);
++  const line = source(main).split(&#x27;\n&#x27;).findIndex(x =&gt; x.includes(&#x27;forceExitOnce(code || 1)&#x27;));
++  if (line &lt; 0) throw new Error(&#x27;watchdog not found&#x27;);
++  await at(main, line+1, `d.log(&#x27;watchdog&#x27;);d.snapshot()`);
++  process.once(&#x27;exit&#x27;, () =&gt; {
++    globalThis.__life.snapshot();
++    for (const event of watch) process.off(event, foreign);
++    trace.unsubscribe(release);
++    process.off(&#x27;newListener&#x27;, added);
++    process.off(&#x27;removeListener&#x27;, removed);
++    writeSync(fd, records.map(x =&gt; JSON.stringify(x)).join(&#x27;\n&#x27;) + &#x27;\n&#x27;);
++  });
++}
+diff --git a/runtime/tests/run-suite-profile.py b/runtime/tests/run-suite-profile.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..12958ce1ed66a847b9765ddc68633937e4028f92
+--- /dev/null
++++ b/runtime/tests/run-suite-profile.py
+@@ -0,0 +1,482 @@
++#!/usr/bin/env python3
++&quot;&quot;&quot;Opt-in test for a trusted, locally built, native-architecture Runtime.
++
++Run with Python 3.12 and chroot, NOT against a live DSH installation:
++  python3 runtime/tests/run-suite-profile.py ROOTFS.tar MANIFEST.json NEW_EVIDENCE_DIR
++Use the uncompressed monolithic tar and its ABI manifest. No npm install or
++external search path is used. All mutations are in a fresh temporary root.
++&quot;&quot;&quot;
++import argparse
++from contextlib import contextmanager
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import selectors
++import shutil
++import signal
++import socket
++import subprocess
++import tarfile
++import tempfile
++import time
++
++HERE = Path(__file__).resolve().parent
++ENTRY = &#x27;/opt/dsh/node_modules/zichuan-suite/lib/index.js&#x27;
++PATCH = &#x27;/etc/dsh-app/dsh-web.patch.yml&#x27;
++DRIVER = HERE / &#x27;suite-profile.mjs&#x27;
++CHROOT = &#x27;/usr/sbin/chroot&#x27;
++CASES = (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;missing&#x27;, &#x27;dependency&#x27;, &#x27;tools-missing&#x27;, &#x27;invalid&#x27;, &#x27;throw&#x27;, &#x27;duplicate&#x27;,
++         &#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;, &#x27;permission&#x27;, &#x27;dir-permission&#x27;, &#x27;syntax&#x27;, &#x27;recovery&#x27;,
++         &#x27;metadata-missing&#x27;, &#x27;metadata-escape&#x27;, &#x27;metadata-read-error&#x27;, &#x27;metadata-malformed&#x27;,
++         &#x27;metadata-nested&#x27;, &#x27;entry-escape&#x27;, &#x27;dispose-error&#x27;, &#x27;overlap&#x27;)
++TOOLS = [&#x27;zichuan_build&#x27;, &#x27;zichuan_deliver&#x27;]
++ROUTES = [&#x27;/zichuan/api/status&#x27;, &#x27;/zichuan/api/build&#x27;, &#x27;/zichuan/api/ping&#x27;]
++SECTIONS = [&#x27;zichuan-workflow&#x27;]
++
++
++def digest(path):
++    with path.open(&#x27;rb&#x27;) as stream:
++        return hashlib.file_digest(stream, &#x27;sha256&#x27;).hexdigest()
++
++
++def store(path, data):
++    with path.open(&#x27;x&#x27;, encoding=&#x27;utf8&#x27;) as stream:
++        json.dump(data, stream, ensure_ascii=False, indent=2)
++        stream.write(&#x27;\n&#x27;)
++
++
++def inside(root, path):
++    p = root / path.lstrip(&#x27;/&#x27;)
++    if p.resolve() != p or not p.is_relative_to(root) or not p.is_file():
++        raise ValueError(f&#x27;not an isolated regular file: {path}&#x27;)
++    return p
++
++
++def replace_once(text, old, new):
++    if text.count(old) != 1:
++        raise ValueError(f&#x27;expected unique fixture anchor: {old}&#x27;)
++    return text.replace(old, new)
++
++
++@contextmanager
++def variant(root, mode, out):
++    entry = inside(root, ENTRY)
++    target = entry
++    if mode == &#x27;invalid&#x27;:
++        target = inside(root, PATCH)
++    elif mode == &#x27;tools-missing&#x27;:
++        target = inside(root, &#x27;/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js&#x27;)
++    elif mode == &#x27;dependency&#x27;:
++        target = inside(root, str(Path(ENTRY).with_name(&#x27;security.js&#x27;)))
++    elif mode in (&#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;) or mode.startswith(&#x27;metadata-&#x27;):
++        target = inside(root, str(Path(ENTRY).parents[1] / &#x27;package.json&#x27;))
++    old = target.read_text()
++    original = digest(target)
++    permission_target = target.parent if mode == &#x27;dir-permission&#x27; else target
++    permissions = permission_target.stat().st_mode &amp; 0o777
++    new = old
++    if mode == &#x27;invalid&#x27;:
++        new = replace_once(old, &#x27;name: &#x27; + ENTRY, &#x27;name: /opt/dsh/node_modules/zichuan-suite/lib/&#x27;)
++    elif mode == &#x27;dispose-error&#x27;:
++        new = replace_once(old, &#x27;  /* ---------------------------------------------------------------- 工具 2 */&#x27;, &quot;&quot;&quot;
++  ctx.effect(() =&gt; async () =&gt; {
++    await new Promise(resolve =&gt; setImmediate(resolve))
++    console.log(&#x27;INDEPENDENT_CLEANUP_DONE&#x27;)
++  }, &#x27;independent teardown&#x27;)
++  ctx.effect(() =&gt; async () =&gt; {
++    console.log(&#x27;THROWING_DISPOSER&#x27;)
++    throw new Error(&#x27;ZA deliberate disposal failure&#x27;)
++  }, &#x27;failed teardown&#x27;)
++  /* ---------------------------------------------------------------- 工具 2 */&quot;&quot;&quot;)
++    elif mode == &#x27;metadata-malformed&#x27;:
++        new = &#x27;{&quot;name&quot;:&#x27;
++    elif mode == &#x27;throw&#x27;:
++        new = replace_once(old, &#x27;  /* ---------------------------------------------------------------- 工具 2 */&#x27;, &#x27;&#x27;&#x27;
++  ctx.effect(() =&gt; {
++    const fn = () =&gt; {}
++    process.on(&#x27;za:partial&#x27;, fn)
++    const timer = setInterval(fn, 60000)
++    return () =&gt; {
++      clearInterval(timer)
++      process.off(&#x27;za:partial&#x27;, fn)
++      console.log(&#x27;PARTIAL_DISPOSED&#x27;)
++    }
++  }, &#x27;partial activation sentinel&#x27;)
++  console.log(&#x27;PARTIAL_STARTED&#x27;)
++  throw new Error(&#x27;ZA deliberate init failure&#x27;)&#x27;&#x27;&#x27;)
++    elif mode == &#x27;duplicate&#x27;:
++        new = replace_once(old, &quot;name: &#x27;zichuan_deliver&#x27;&quot;, &quot;name: &#x27;zichuan_build&#x27;&quot;)
++    elif mode in (&#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;):
++        key = mode.split(&#x27;-&#x27;)[1]
++        bad = &#x27;foreign-suite&#x27; if key == &#x27;name&#x27; else &#x27;9.9.9&#x27;
++        new = replace_once(old, f&#x27;&quot;{key}&quot;: &quot;{json.loads(old)[key]}&quot;&#x27;, f&#x27;&quot;{key}&quot;: &quot;{bad}&quot;&#x27;)
++    elif mode == &#x27;syntax&#x27;:
++        new = old + &#x27;\nexport const = ;\n&#x27;
++    hidden = target.with_name(target.name + &#x27;.absent&#x27;)
++    if hidden.exists() or hidden.is_symlink():
++        raise FileExistsError(hidden)
++    moved = mode in (&#x27;missing&#x27;, &#x27;dependency&#x27;, &#x27;tools-missing&#x27;, &#x27;metadata-missing&#x27;,
++                     &#x27;metadata-escape&#x27;, &#x27;entry-escape&#x27;, &#x27;metadata-read-error&#x27;)
++    nested = entry.parent / &#x27;package.json&#x27;
++    special = None
++    try:
++        if moved:
++            target.rename(hidden)
++            if mode in (&#x27;metadata-escape&#x27;, &#x27;entry-escape&#x27;):
++                outside = root / &#x27;tmp&#x27; / (mode + &#x27;-&#x27; + target.name)
++                if outside.resolve() != outside or outside.exists():
++                    raise ValueError(outside)
++                shutil.copyfile(hidden, outside)
++                target.symlink_to(os.path.relpath(outside, target.parent))
++                special = os.readlink(target)
++            elif mode == &#x27;metadata-read-error&#x27;:
++                # A real open(2) failure, even when chmod 000 is readable under PRoot.
++                with socket.socket(socket.AF_UNIX) as sock:
++                    original_dir = Path.cwd()
++                    try:
++                        os.chdir(target.parent)
++                        sock.bind(target.name)
++                    finally:
++                        os.chdir(original_dir)
++                special = &#x27;unix socket&#x27;
++        elif mode == &#x27;metadata-nested&#x27;:
++            with nested.open(&#x27;x&#x27;) as stream:
++                stream.write(old)
++            special = &#x27;lib/package.json&#x27;
++        elif mode in (&#x27;permission&#x27;, &#x27;dir-permission&#x27;):
++            permission_target.chmod(0)
++        elif new != old:
++            target.write_text(new)
++            (out / (&#x27;fixture-&#x27; + target.name)).write_text(new)
++        store(out / &#x27;mutation.json&#x27;, dict(mode=mode, path=&#x27;/&#x27; + str(target.relative_to(root)),
++              before=original, special=special, during=None if moved else hashlib.sha256(new.encode()).hexdigest(),
++              permission_path=&#x27;/&#x27; + str(permission_target.relative_to(root)),
++              permissions=oct(permission_target.stat().st_mode &amp; 0o777) if permission_target.exists() else None))
++        yield
++    finally:
++        if mode in (&#x27;permission&#x27;, &#x27;dir-permission&#x27;):
++            permission_target.chmod(permissions)
++        elif mode == &#x27;metadata-nested&#x27;:
++            if special and nested.resolve() == nested and nested.is_relative_to(root) and digest(nested) == original:
++                nested.unlink()
++        elif hidden.exists():
++            if special:
++                if (target.parent.resolve() != hidden.parent or not target.is_relative_to(root) or
++                        not ((mode == &#x27;metadata-read-error&#x27; and target.is_socket()) or
++                             (target.is_symlink() and os.readlink(target) == special and target.resolve() == outside))):
++                    raise ValueError(&#x27;unexpected special fixture&#x27;)
++                target.unlink()
++            if target.exists() or hidden.resolve() != hidden or not hidden.is_relative_to(root):
++                raise ValueError(&#x27;unexpected fixture replacement&#x27;)
++            hidden.rename(target)
++        elif new != old:
++            target.write_text(old)
++        if digest(target) != original or permission_target.stat().st_mode &amp; 0o777 != permissions:
++            raise ValueError(&#x27;fixture restoration failed&#x27;)
++
++
++def capture(root, mode, out):
++    guest = &#x27;/tmp/za-profile-&#x27; + mode
++    wd = root / guest.lstrip(&#x27;/&#x27;)
++    if wd.resolve() != wd or not wd.is_relative_to(root):
++        raise ValueError(wd)
++    wd.mkdir(mode=0o700)
++    env = dict(HOME=guest, DSH_HOME=guest + &#x27;/home&#x27;, TMPDIR=guest, LANG=&#x27;C.UTF-8&#x27;,
++               PATH=&#x27;/opt/node/bin:/usr/local/bin:/usr/bin:/bin&#x27;, DSH_TELEMETRY_DISABLED=&#x27;1&#x27;, NO_COLOR=&#x27;1&#x27;)
++    if mode in (&#x27;cli&#x27;, &#x27;dump&#x27;):
++        args = [&#x27;/usr/local/bin/dsh&#x27;, &#x27;web&#x27;, &#x27;--patch&#x27;, PATCH]
++        args += [&#x27;--dump-config&#x27;] if mode == &#x27;dump&#x27; else [&#x27;--host&#x27;, &#x27;127.0.0.1&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;, &#x27;--no-open&#x27;]
++    else:
++        shutil.copyfile(DRIVER, wd / DRIVER.name)
++        shutil.copyfile(HERE / &#x27;profile-disposals.mjs&#x27;, wd / &#x27;profile-disposals.mjs&#x27;)
++        args = [&#x27;/opt/node/bin/node&#x27;, &#x27;--unhandled-rejections=strict&#x27;, &#x27;--trace-warnings&#x27;, &#x27;--trace-exit&#x27;,
++                &#x27;--import=/opt/dsh-go/boot-cache.mjs&#x27;, &#x27;./&#x27; + DRIVER.name, &#x27;web&#x27;, mode, PATCH]
++    cmd = [CHROOT, str(root), &#x27;/bin/sh&#x27;, &#x27;-c&#x27;, &#x27;cd &quot;$HOME&quot; &amp;&amp; exec &quot;$@&quot;&#x27;, &#x27;profile&#x27;, *args]
++    start = time.time()
++    timed_out = False
++    ready = False
++    prefix = {&#x27;stdout&#x27;: b&#x27;&#x27;, &#x27;stderr&#x27;: b&#x27;&#x27;}
++    with subprocess.Popen(cmd, env=env, cwd=root.parent, stdout=subprocess.PIPE,
++                          stderr=subprocess.PIPE, start_new_session=True) as child:
++        try:
++            if mode == &#x27;cli&#x27;:
++                deadline = time.monotonic() + 60
++                with selectors.DefaultSelector() as selector:
++                    selector.register(child.stdout, selectors.EVENT_READ, &#x27;stdout&#x27;)
++                    selector.register(child.stderr, selectors.EVENT_READ, &#x27;stderr&#x27;)
++                    while selector.get_map() and not ready and time.monotonic() &lt; deadline:
++                        for key, _ in selector.select(max(0, deadline - time.monotonic())):
++                            chunk = os.read(key.fd, 65536)
++                            if not chunk:
++                                selector.unregister(key.fd)
++                                continue
++                            prefix[key.data] += chunk
++                            if b&#x27;dsh web: http://127.0.0.1:&#x27; in prefix[key.data]:
++                                ready = True
++                    if ready:
++                        child.terminate()
++            stdout, stderr = child.communicate(timeout=90 if mode != &#x27;cli&#x27; else 10)
++        except subprocess.TimeoutExpired:
++            timed_out = True
++            os.killpg(child.pid, signal.SIGKILL)
++            stdout, stderr = child.communicate()
++    stdout = prefix[&#x27;stdout&#x27;] + stdout
++    stderr = prefix[&#x27;stderr&#x27;] + stderr
++    streams = {}
++    for label, data in [(&#x27;stdout&#x27;, stdout), (&#x27;stderr&#x27;, stderr)]:
++        safe, count = re.subn(rb&#x27;([?&amp;](?:token|auth_token|access_token|code)=)[^\s&quot;\&#x27;&amp;\x1b]+&#x27;, rb&#x27;\1[REDACTED]&#x27;, data)
++        (out / label).write_bytes(safe)
++        streams[label] = dict(redactions=count, raw_sha256=hashlib.sha256(data).hexdigest(), sha256=digest(out / label))
++    profile = wd / &#x27;home/profiles/web&#x27;
++    for name in (&#x27;package.json&#x27;, &#x27;cordis.yml&#x27;, &#x27;cordis.patch.yml&#x27;, &#x27;pnpm-workspace.yaml&#x27;):
++        if (profile / name).is_file():
++            shutil.copyfile(profile / name, out / name)
++    try:
++        os.killpg(child.pid, 0)
++        group_gone = False
++    except ProcessLookupError:
++        group_gone = True
++    result = dict(group_gone=group_gone, mode=mode, cmd=cmd, cwd=str(root.parent), env=env, pid=child.pid,
++                  exit=child.returncode, timeout=timed_out, start=start, end=time.time(), streams=streams,
++                  driver=None if mode in (&#x27;dump&#x27;, &#x27;cli&#x27;) else digest(DRIVER), cli_sigterm=ready,
++                  observer=None if mode in (&#x27;dump&#x27;, &#x27;cli&#x27;) else digest(HERE / &#x27;profile-disposals.mjs&#x27;),
++                  reaped=not Path(f&#x27;/proc/{child.pid}&#x27;).exists())
++    if (wd / &#x27;disposals.jsonl&#x27;).is_file():
++        shutil.copyfile(wd / &#x27;disposals.jsonl&#x27;, out / &#x27;disposals.jsonl&#x27;)
++    store(out / &#x27;command.json&#x27;, result)
++    return result
++
++
++def assess(out, result, pins):
++    mode = result[&#x27;mode&#x27;]
++    text = (out / &#x27;stdout&#x27;).read_text()
++    stderr = (out / &#x27;stderr&#x27;).read_text()
++    trace = [json.loads(line[6:]) for line in text.splitlines() if line.startswith(&#x27;TRACE &#x27;)]
++    failures = []
++    checks = []
++
++    def check(valid, label):
++        checks.append(label)
++        if not valid:
++            failures.append(label)
++
++    def rows(kind):
++        return [x for x in trace if x[&#x27;type&#x27;] == kind]
++
++    def empty(x):
++        return all(x.get(k) == [] for k in (&#x27;tools&#x27;, &#x27;sections&#x27;, &#x27;routes&#x27;)) and x.get(&#x27;probe&#x27;) == 0
++
++    def active(x):
++        return (x.get(&#x27;state&#x27;) == 2 and x[&#x27;listening&#x27;] and x[&#x27;tools&#x27;] == TOOLS and
++                x[&#x27;routes&#x27;] == ROUTES and x[&#x27;sections&#x27;] == SECTIONS)
++
++    good = mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;recovery&#x27;, &#x27;dispose-error&#x27;, &#x27;overlap&#x27;)
++    cycles = 2 if mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;overlap&#x27;) else 1
++    expected = &#x27;activate once per boot, dispose completely&#x27; if good else &#x27;reject before registration&#x27;
++    if mode in (&#x27;throw&#x27;, &#x27;duplicate&#x27;):
++        expected = &#x27;reject activation, roll back partial registrations&#x27;
++    check(result[&#x27;reaped&#x27;] and result[&#x27;group_gone&#x27;] and not result[&#x27;timeout&#x27;], &#x27;child and process group gone&#x27;)
++    check(not rows(&#x27;earlyExit&#x27;) and &#x27;forceExitOnce&#x27; not in stderr, &#x27;no forced exit&#x27;)
++    errors = [x for x in trace if x[&#x27;type&#x27;] in (&#x27;import.error&#x27;, &#x27;fiber.error&#x27;, &#x27;fiber.rejected&#x27;, &#x27;boot.rejected&#x27;)]
++    live = rows(&#x27;live&#x27;)
++    if good:
++        check(len(live) == cycles and all(active(x) and x[&#x27;targetCount&#x27;] == 1 for x in live), &#x27;active inventory&#x27;)
++        check(len(rows(&#x27;identity&#x27;)) &gt;= cycles and all(x[&#x27;name&#x27;] == &#x27;zichuan-suite&#x27; and x[&#x27;version&#x27;] == &#x27;1.0.0&#x27;
++              and x[&#x27;metadata&#x27;] == str(Path(ENTRY).parents[1] / &#x27;package.json&#x27;) and x[&#x27;file&#x27;] == ENTRY
++              for x in rows(&#x27;identity&#x27;)), &#x27;controlled package identity&#x27;)
++        check(all(x[&#x27;identity&#x27;][&#x27;name&#x27;] == &#x27;zichuan-suite&#x27; and x[&#x27;identity&#x27;][&#x27;version&#x27;] == &#x27;1.0.0&#x27; for x in live),
++              &#x27;actual archived package&#x27;)
++        check(bool(rows(&#x27;identity&#x27;)) and bool(rows(&#x27;registry.plugin&#x27;)) and bool(rows(&#x27;apply&#x27;)) and
++              rows(&#x27;identity&#x27;)[0][&#x27;seq&#x27;] &lt; rows(&#x27;EntryTree.import&#x27;)[0][&#x27;seq&#x27;] &lt; rows(&#x27;registry.plugin&#x27;)[0][&#x27;seq&#x27;] &lt; rows(&#x27;apply&#x27;)[0][&#x27;seq&#x27;],
++              &#x27;identity before import, registry and apply&#x27;)
++        check(len(rows(&#x27;boot.Loader&#x27;)) == cycles and len(rows(&#x27;ProfileRuntimeResolution&#x27;)) == cycles, &#x27;real profile loader&#x27;)
++        check(len(rows(&#x27;EntryTree.import&#x27;)) == cycles and all(x[&#x27;name&#x27;] == &#x27;file://&#x27; + ENTRY and
++              x[&#x27;base&#x27;].endswith((&#x27;/home/profiles/web/&#x27;, &#x27;/home-second/profiles/web/&#x27;)) for x in rows(&#x27;EntryTree.import&#x27;)), &#x27;entry and profile base&#x27;)
++        check(any(x.get(&#x27;url&#x27;) == &#x27;file://&#x27; + ENTRY and x[&#x27;parent&#x27;].endswith(&#x27;/home/profiles/web/&#x27;)
++                  for x in rows(&#x27;resolver&#x27;)), &#x27;actual entry resolution&#x27;)
++        for name, version in pins.items():
++            deps = [d for x in live for d in x[&#x27;dependencies&#x27;] if d[&#x27;request&#x27;] == name]
++            check(bool(deps) and all(d.get(&#x27;name&#x27;) == name and d.get(&#x27;version&#x27;) == version and
++                  d[&#x27;path&#x27;].startswith(&#x27;/opt/dsh/node_modules/&#x27; + name + &#x27;/&#x27;) for d in deps), name)
++        check(len(rows(&#x27;registry.plugin&#x27;)) == cycles and all(x[&#x27;namespace&#x27;] == &#x27;zichuan-suite&#x27;
++              for x in rows(&#x27;registry.plugin&#x27;)), &#x27;registry identity/count&#x27;)
++        times = cycles + int(mode == &#x27;restart&#x27;)
++        check(len(rows(&#x27;apply&#x27;)) == times and all(x[&#x27;id&#x27;] == &#x27;zichuan-suite&#x27; and x[&#x27;tools&#x27;] and
++              &#x27;tools&#x27; in x[&#x27;inject&#x27;] for x in rows(&#x27;apply&#x27;)), &#x27;context and apply count&#x27;)
++        order = [x[&#x27;name&#x27;] for x in trace if x[&#x27;type&#x27;] in (&#x27;tool&#x27;, &#x27;section&#x27;, &#x27;route&#x27;)]
++        check(order == (TOOLS + SECTIONS + ROUTES) * times, &#x27;registration order and count&#x27;)
++        if mode in (&#x27;positive&#x27;, &#x27;restart&#x27;):
++            check(len(rows(&#x27;repeat&#x27;)) == cycles and all(x[&#x27;sameFiber&#x27;] and x[&#x27;targets&#x27;] == 1 and active(x)
++                  for x in rows(&#x27;repeat&#x27;)), &#x27;repeat load idempotent&#x27;)
++        if mode == &#x27;restart&#x27;:
++            check(len(rows(&#x27;restart&#x27;)) == 1 and active(rows(&#x27;restart&#x27;)[0]), &#x27;real fiber restart&#x27;)
++        check(not errors, &#x27;no activation error&#x27;)
++        if mode == &#x27;overlap&#x27;:
++            check(len(rows(&#x27;survivor&#x27;)) == 1 and active(rows(&#x27;survivor&#x27;)[0]) and
++                  rows(&#x27;survivor&#x27;)[0][&#x27;handlers&#x27;] == live[0][&#x27;handlers&#x27;], &#x27;other profile still owns exact listeners&#x27;)
++        if mode == &#x27;dispose-error&#x27;:
++            check(len(rows(&#x27;shutdown.rejected&#x27;)) == 1 and &#x27;ZA deliberate disposal failure&#x27; in rows(&#x27;shutdown.rejected&#x27;)[0][&#x27;message&#x27;]
++                  and text.count(&#x27;INDEPENDENT_CLEANUP_DONE&#x27;) == text.count(&#x27;THROWING_DISPOSER&#x27;) == 1,
++                  &#x27;shutdown rejects and independent disposer completes exactly once&#x27;)
++    elif mode in (&#x27;throw&#x27;, &#x27;duplicate&#x27;):
++        needle = &#x27;ZA deliberate init failure&#x27; if mode == &#x27;throw&#x27; else &#x27;already registered&#x27;
++        check(any(needle in e[&#x27;message&#x27;] for e in rows(&#x27;fiber.rejected&#x27;)), &#x27;fiber propagates original failure&#x27;)
++        check(len(rows(&#x27;apply&#x27;)) == 1 and len(rows(&#x27;tool&#x27;)) == (1 if mode == &#x27;throw&#x27; else 2), &#x27;partial activation exercised&#x27;)
++        if mode == &#x27;throw&#x27;:
++            check(text.count(&#x27;PARTIAL_STARTED&#x27;) == text.count(&#x27;PARTIAL_DISPOSED&#x27;) == 1, &#x27;sentinel disposed once&#x27;)
++    else:
++        check(not any(rows(k) for k in (&#x27;registry.plugin&#x27;, &#x27;apply&#x27;, &#x27;tool&#x27;, &#x27;section&#x27;, &#x27;route&#x27;)), &#x27;no registration attempt&#x27;)
++        check(bool(rows(&#x27;start&#x27;)) and bool(rows(&#x27;boot.Loader&#x27;)), &#x27;failure reached real boot&#x27;)
++        check(bool(errors), &#x27;explicit failure&#x27;)
++        check(bool(rows(&#x27;audit&#x27;)) and len(rows(&#x27;boot.rejected&#x27;)) == 1 and not live and
++              all(empty(x) and x[&#x27;found&#x27;] and not x[&#x27;hasFiber&#x27;] and not x[&#x27;hasNamespace&#x27;]
++                  for x in rows(&#x27;audit&#x27;) + rows(&#x27;boot.rejected&#x27;)), &#x27;real empty activation state at audit and after rejection&#x27;)
++        check(all(not x[&#x27;listening&#x27;] for x in rows(&#x27;boot.rejected&#x27;)), &#x27;no server after failed startup&#x27;)
++        if mode.startswith(&#x27;metadata-&#x27;) or mode in (&#x27;wrong-name&#x27;, &#x27;wrong-version&#x27;, &#x27;entry-escape&#x27;, &#x27;permission&#x27;, &#x27;invalid&#x27;):
++            check(any(e.get(&#x27;code&#x27;) == &#x27;ERR_SUITE_IDENTITY&#x27; for e in rows(&#x27;boot.rejected&#x27;)) and
++                  not rows(&#x27;EntryTree.import&#x27;) and all(all(x[&#x27;services&#x27;].values()) for x in rows(&#x27;audit&#x27;)),
++                  &#x27;hard rejection before module evaluation, with live registration services&#x27;)
++        if mode == &#x27;metadata-read-error&#x27;:
++            # The Unix socket fails open(2) during compatibility checking. Node
++            # then wraps that same read failure during real ESM resolution.
++            metadata = str(Path(ENTRY).parents[1] / &#x27;package.json&#x27;)
++            mutation = json.loads((out / &#x27;mutation.json&#x27;).read_text())
++            check(mutation[&#x27;path&#x27;] == metadata and mutation[&#x27;special&#x27;] == &#x27;unix socket&#x27; and
++                  f&quot;ENXIO: no such device or address, open &#x27;{metadata}&#x27;&quot; in stderr and
++                  any(e.get(&#x27;code&#x27;) == &#x27;ERR_SUITE_IDENTITY&#x27; and
++                      e.get(&#x27;cause&#x27;, {}).get(&#x27;code&#x27;) == &#x27;ERR_INVALID_PACKAGE_CONFIG&#x27; and
++                      f&#x27;Cannot read package config {metadata}: no such device or address&#x27; in e[&#x27;cause&#x27;][&#x27;message&#x27;]
++                      for e in rows(&#x27;boot.rejected&#x27;)), &#x27;kernel rejected opening metadata&#x27;)
++        if mode == &#x27;tools-missing&#x27;:
++            check(any(&#x27;dsh-tools&#x27; in x[&#x27;message&#x27;] for x in rows(&#x27;boot.rejected&#x27;)) and &#x27;watch (file:&#x27; not in stderr, &#x27;missing shared module diagnosed by DSH&#x27;)
++    if not good:
++        check(all(empty(x) and x.get(&#x27;state&#x27;) != 2 for x in live), &#x27;no half-active plugin&#x27;)
++    if good or live:
++        check(len(rows(&#x27;shutdown.concurrent&#x27;)) == cycles and all(x[&#x27;same&#x27;] for x in rows(&#x27;shutdown.concurrent&#x27;)),
++              &#x27;shutdown calls coalesced&#x27;)
++        check(result[&#x27;exit&#x27;] == int(mode == &#x27;dispose-error&#x27;) and len(rows(&#x27;beforeExit&#x27;)) == 1, &#x27;natural process exit&#x27;)
++        check(not rows(&#x27;driver.error&#x27;), &#x27;no test driver error&#x27;)
++        check(len(rows(&#x27;closed&#x27;)) == cycles and all(x[&#x27;same&#x27;] and empty(x) and not x[&#x27;listening&#x27;]
++              for x in rows(&#x27;closed&#x27;)), &#x27;repeated shutdown and registration cleanup&#x27;)
++    else:
++        check(result[&#x27;exit&#x27;] != 0 and not rows(&#x27;apply&#x27;), &#x27;rejected before activation&#x27;)
++    baseline = next(iter(rows(&#x27;start&#x27;)), None)
++    deltas = []
++    if baseline:
++        for end in rows(&#x27;closed&#x27;) + rows(&#x27;beforeExit&#x27;) + rows(&#x27;earlyExit&#x27;):
++            diff = {k: end[&#x27;listeners&#x27;].get(k, 0) - baseline[&#x27;listeners&#x27;].get(k, 0)
++                    for k in sorted(end[&#x27;listeners&#x27;].keys() | baseline[&#x27;listeners&#x27;].keys())}
++            deltas.append({k: v for k, v in diff.items() if v})
++        # Never remove the process-global, once-only spill cleanup. A cold process
++        # gains precisely that one callback; warm cycles must have zero raw delta.
++        ends = rows(&#x27;closed&#x27;) + rows(&#x27;beforeExit&#x27;) + rows(&#x27;boot.rejected&#x27;)
++        check(bool(ends) and len(rows(&#x27;beforeExit&#x27;)) == 1, &#x27;natural exit after cleanup&#x27;)
++        for i, end in enumerate(ends):
++            start = rows(&#x27;start&#x27;)[1] if mode == &#x27;overlap&#x27; and i == 0 else baseline
++            shared = int(end[&#x27;sharedSpill&#x27;]) - int(start[&#x27;sharedSpill&#x27;])
++            check(end[&#x27;handlers&#x27;] == start[&#x27;handlers&#x27;] and all(
++                end[&#x27;listeners&#x27;].get(k, 0) - start[&#x27;listeners&#x27;].get(k, 0) == (shared if k == &#x27;exit&#x27; else 0)
++                for k in end[&#x27;listeners&#x27;].keys() | start[&#x27;listeners&#x27;].keys()), &#x27;only verified process singleton may remain&#x27;)
++        for start, run in zip(rows(&#x27;start&#x27;), live):
++            check(all(len(run[&#x27;handlers&#x27;][k]) == len(v)+1 and set(v) &lt; set(run[&#x27;handlers&#x27;][k])
++                      for k, v in start[&#x27;handlers&#x27;].items()), &#x27;one owned handler per signal/fatal event&#x27;)
++        if cycles == 2 and mode != &#x27;overlap&#x27;:
++            check(len(rows(&#x27;start&#x27;)) == 2 and rows(&#x27;start&#x27;)[1][&#x27;listeners&#x27;] == ends[-1][&#x27;listeners&#x27;],
++                  &#x27;warm process all-event baseline restored&#x27;)
++        for end in rows(&#x27;beforeExit&#x27;):
++            check(end[&#x27;resources&#x27;] == baseline[&#x27;resources&#x27;] and end[&#x27;handles&#x27;] == baseline[&#x27;handles&#x27;]
++                  and not end[&#x27;requests&#x27;], &#x27;handles and requests back to baseline&#x27;)
++    life = [json.loads(line) for line in (out / &#x27;disposals.jsonl&#x27;).read_text().splitlines()]
++    check(not any(x[&#x27;kind&#x27;] in (&#x27;observer.error&#x27;, &#x27;watchdog&#x27;) for x in life), &#x27;observer healthy and watchdog idle&#x27;)
++    # The wait-loop logpoint may hit repeatedly for one unloading fiber.
++    # Every such fiber must eventually leave the loop and finish unloading.
++    starts = {x[&#x27;fiber&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;unload.start&#x27;}
++    finishes = {x[&#x27;fiber&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;unload.finish&#x27;}
++    check(bool(starts) and starts == finishes, &#x27;all observed fibers finish unloading&#x27;)
++    calls = [x[&#x27;id&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;begin&#x27;]
++    done = [x for x in life if x[&#x27;kind&#x27;] == &#x27;end&#x27;]
++    check({x[&#x27;label&#x27;] == &#x27;effect child&#x27; for x in life if x[&#x27;kind&#x27;] == &#x27;begin&#x27;} == {True, False},
++          &#x27;both nested and top-level disposers observed&#x27;)
++    check(len(calls) &gt; 0 and sorted(calls) == sorted(x[&#x27;id&#x27;] for x in done) and
++          [x[&#x27;ids&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;pending&#x27;] == [[]], &#x27;every observed disposer finishes&#x27;)
++    check(any(&#x27;ZA deliberate disposal failure&#x27; in x.get(&#x27;failure&#x27;, &#x27;&#x27;) for x in done) if mode == &#x27;dispose-error&#x27;
++          else not any(&#x27;failure&#x27; in x for x in done), &#x27;expected individual disposal outcomes&#x27;)
++    releases = [x for x in life if x[&#x27;kind&#x27;] == &#x27;release&#x27;]
++    names = [&#x27;reload&#x27;, &#x27;root&#x27;, &#x27;proxy&#x27;, &#x27;diagnostics&#x27;, &#x27;SIGTERM&#x27;, &#x27;SIGINT&#x27;, &#x27;failLoud&#x27;]
++    if mode == &#x27;tools-missing&#x27;:
++        names.remove(&#x27;root&#x27;)  # boot() already disposed it; Cordis calls are tracked above.
++    check([(x[&#x27;name&#x27;], x[&#x27;phase&#x27;]) for x in releases] == [(n, p) for n in names for p in (&#x27;start&#x27;, &#x27;end&#x27;)] * cycles,
++          &#x27;each owned release stage exactly once&#x27;)
++    check([x[&#x27;name&#x27;] for x in releases if x.get(&#x27;errors&#x27;)] == ([&#x27;root&#x27;] if mode == &#x27;dispose-error&#x27; else []),
++          &#x27;release failures visible to caller&#x27;)
++    check(sum(x[&#x27;kind&#x27;] == &#x27;shared.spill&#x27; for x in life) &lt;= 1, &#x27;spill singleton installed at most once&#x27;)
++    for event in (&#x27;SIGINT&#x27;, &#x27;SIGTERM&#x27;, &#x27;unhandledRejection&#x27;, &#x27;uncaughtException&#x27;):
++        owned = [x[&#x27;fn&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;adding&#x27; and x[&#x27;event&#x27;] == event and
++                 any(&#x27;/profile-boot-&#x27; in frame for frame in x[&#x27;source&#x27;])]
++        removed = [x[&#x27;fn&#x27;] for x in life if x[&#x27;kind&#x27;] == &#x27;removed&#x27; and x[&#x27;event&#x27;] == event]
++        check(len(set(owned)) == len(owned) == cycles and all(removed.count(fn) == 1 for fn in owned),
++              &#x27;source and callback pairing: &#x27; + event)
++    summary = dict(disposers=len(calls), completed=len(done), releases=releases, case=mode, expected=expected, exit=result[&#x27;exit&#x27;], errors=errors, checks=checks,
++                   failed=failures, listener_delta=deltas, beforeExit=len(rows(&#x27;beforeExit&#x27;)),
++                   counts={k: len(rows(k)) for k in (&#x27;registry.plugin&#x27;, &#x27;apply&#x27;, &#x27;tool&#x27;, &#x27;route&#x27;, &#x27;section&#x27;, &#x27;closed&#x27;)},
++                   live=[{k: x.get(k) for k in (&#x27;state&#x27;, &#x27;tools&#x27;, &#x27;routes&#x27;, &#x27;sections&#x27;, &#x27;listening&#x27;, &#x27;probe&#x27;)} for x in live],
++                   early=rows(&#x27;earlyExit&#x27;), reaped=result[&#x27;reaped&#x27;], group_gone=result[&#x27;group_gone&#x27;])
++    store(out / &#x27;assessment.json&#x27;, summary)
++    return summary
++
++
++def run(root, out):
++    lock = json.loads((HERE.parent / &#x27;locks/dsh-0.2.2-rc.1/package-lock.json&#x27;).read_text())
++    pins = {name: lock[&#x27;packages&#x27;][&#x27;node_modules/&#x27; + name][&#x27;version&#x27;]
++            for name in (&#x27;@deepseek-ai/schemastery&#x27;, &#x27;@deepseek-ai/dsh-tools&#x27;)}
++    entry = inside(root, ENTRY)
++    patch = inside(root, PATCH)
++    if (digest(entry) != digest(HERE.parents[1] / &#x27;dsh-suite/lib/index.js&#x27;) or
++            patch.read_text().count(&#x27;    - id: zichuan-suite\n      name: &#x27; + ENTRY + &#x27;\n&#x27;) != 1):
++        raise ValueError(&#x27;unexpected entry or overlay&#x27;)
++    shutil.copyfile(patch, out / &#x27;dsh-web.patch.yml&#x27;)
++    matrix = []
++    for mode in (&#x27;dump&#x27;, &#x27;cli&#x27;, *CASES):
++        d = out / mode
++        d.mkdir()
++        with variant(root, mode, d):
++            result = capture(root, mode, d)
++        if mode in (&#x27;dump&#x27;, &#x27;cli&#x27;):
++            if (result[&#x27;exit&#x27;] or result[&#x27;timeout&#x27;] or not result[&#x27;group_gone&#x27;] or
++                    (mode == &#x27;cli&#x27; and not result[&#x27;cli_sigterm&#x27;]) or
++                    (mode == &#x27;dump&#x27; and &#x27;name: file://&#x27; + ENTRY not in (d / &#x27;stdout&#x27;).read_text())):
++                raise RuntimeError(f&#x27;product CLI failure, see {d}&#x27;)
++            continue
++        row = assess(d, result, pins)
++        matrix.append(row)
++        print(mode, row[&#x27;exit&#x27;], row[&#x27;counts&#x27;], row[&#x27;failed&#x27;], flush=True)
++        if mode == &#x27;pair&#x27; and (&#x27;no forced exit&#x27; in row[&#x27;failed&#x27;] or
++                               &#x27;shutdown watchdog expired&#x27; in (d / &#x27;stderr&#x27;).read_text()):
++            raise RuntimeError(&#x27;pair forced exit: stop, inspect disposal and shutdown traces&#x27;)
++        if mode in (&#x27;positive&#x27;, &#x27;pair&#x27;, &#x27;second&#x27;, &#x27;restart&#x27;, &#x27;recovery&#x27;) and not (row[&#x27;live&#x27;] and row[&#x27;live&#x27;][0][&#x27;state&#x27;] == 2):
++            raise RuntimeError(&#x27;absolute entry did not activate: stop, inspect positive logs&#x27;)
++    store(out / &#x27;matrix.json&#x27;, matrix)
++    return int(any(row[&#x27;failed&#x27;] for row in matrix))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    for key in (&#x27;tar&#x27;, &#x27;manifest&#x27;, &#x27;out&#x27;):
++        parser.add_argument(key, type=Path)
++    args = parser.parse_args()
++    meta = json.loads(args.manifest.read_text())
++    if (meta[&#x27;tarSha256&#x27;] != digest(args.tar) or meta[&#x27;nodeVersion&#x27;] != &#x27;24.22.1&#x27; or
++            meta[&#x27;dshVersion&#x27;] != &#x27;0.2.2-rc.1&#x27;):
++        raise ValueError(&#x27;unexpected archive or runtime version&#x27;)
++    args.out.mkdir(parents=True, exist_ok=False)
++    with tempfile.TemporaryDirectory(prefix=&#x27;suite-profile-&#x27;) as temp:
++        root = Path(temp).resolve()
++        with tarfile.open(args.tar, &#x27;r:&#x27;) as archive:
++            archive.extractall(root, filter=&#x27;data&#x27;)
++        return run(root, args.out.resolve())
++
++
++if __name__ == &#x27;__main__&#x27;:
++    raise SystemExit(main())
+diff --git a/runtime/tests/suite-profile.mjs b/runtime/tests/suite-profile.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5f618a09e5294d474bd0f02c62059709064e4f12
+--- /dev/null
++++ b/runtime/tests/suite-profile.mjs
+@@ -0,0 +1,201 @@
++// Run only in the fresh archive root prepared by run-suite-profile.py.
++// V8 logpoints observe the production code; no resolution or registration hooks.
++import { observe } from &#x27;./profile-disposals.mjs&#x27;;
++import assert from &#x27;node:assert/strict&#x27;;
++import { Session } from &#x27;node:inspector/promises&#x27;;
++import { writeSync, readFileSync, realpathSync, existsSync } from &#x27;node:fs&#x27;;
++import { fileURLToPath, pathToFileURL } from &#x27;node:url&#x27;;
++import { setImmediate as turn } from &#x27;node:timers/promises&#x27;;
++import { createHash } from &#x27;node:crypto&#x27;;
++import { runProfile } from &#x27;/opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot.js&#x27;;
++import { loadLayeredEnv } from &#x27;/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js&#x27;;
++
++const [, , profile, mode, patch] = process.argv;
++const id = &#x27;zichuan-suite&#x27;, modules = &#x27;/opt/dsh/node_modules/&#x27;;
++const pkg = modules + id, entry = pkg + &#x27;/lib/index.js&#x27;;
++const dir = process.env.DSH_HOME + &#x27;/profiles/&#x27; + profile;
++const url = path =&gt; pathToFileURL(path).href;
++const source = p =&gt; readFileSync(p, &#x27;utf8&#x27;);
++const json = p =&gt; JSON.parse(source(p));
++const hash = p =&gt; createHash(&#x27;sha256&#x27;).update(readFileSync(p)).digest(&#x27;hex&#x27;);
++const lib = name =&gt; `${modules}@deepseek-ai/${name}/lib/index.js`;
++assert.equal(process.versions.node, &#x27;24.22.1&#x27;);
++assert.equal(profile, &#x27;web&#x27;);
++assert.equal(process.env.HOME, process.cwd());
++assert.equal(process.env.DSH_HOME, process.cwd() + &#x27;/home&#x27;);
++assert.ok(!process.env.NODE_OPTIONS &amp;&amp; !process.env.NODE_PATH &amp;&amp; !existsSync(&#x27;node_modules&#x27;));
++// Never parse a negative fixture in the observer before the real Loader runs.
++const manifest = () =&gt; json(pkg + &#x27;/package.json&#x27;);
++const versions = Object.fromEntries([&#x27;dsh&#x27;, &#x27;dsh-app-boot&#x27;, &#x27;cordis&#x27;, &#x27;cordis-plugin-loader&#x27;, &#x27;dsh-plugin-manager&#x27;].map(name =&gt;
++  [name, json(`${modules}@deepseek-ai/${name}/package.json`).version]));
++assert.equal(versions.dsh, &#x27;0.2.2-rc.1&#x27;);
++const error = e =&gt; ({ name: e.name, code: e.code, message: e.message, stack: e.stack, cause: e.cause &amp;&amp; error(e.cause) });
++let cycle = 0, seq = 0;
++const events = [];
++function emit(type, data = {}) {
++  const row = { seq: ++seq, cycle, ns: String(process.hrtime.bigint()), type, ...data };
++  events.push(row);
++  console.log(&#x27;TRACE &#x27; + JSON.stringify(row));
++}
++function resources() {
++  return {
++    ...globalThis.__life.listeners(),
++    listeners: Object.fromEntries(process.eventNames().map(k =&gt; [String(k), process.listenerCount(k)])),
++    handles: process._getActiveHandles().map(h =&gt; ({ kind: h.constructor.name, fd: h.fd, pid: h.pid, listening: h.listening })),
++    requests: process._getActiveRequests().map(r =&gt; r.constructor.name),
++    resources: process.getActiveResourcesInfo().sort(),
++  };
++}
++const session = new Session();
++session.connect();
++let inspectFailure;
++function probe(ctx) {
++  const tree = ctx.get(&#x27;loader&#x27;);
++  const row = [...tree.entries()].find(e =&gt; e.options.id === id);
++  const tools = ctx.get(&#x27;tools&#x27;), web = ctx.get(&#x27;webServer&#x27;), prompt = ctx.get(&#x27;systemPrompt&#x27;);
++  const server = web?.server;
++  inspectFailure = () =&gt; ({
++    tools: [...(tools?.view().visible.keys() ?? [])].filter(k =&gt; k.startsWith(&#x27;zichuan_&#x27;)),
++    routes: [...(web?.exact.keys() ?? []), ...(web?.prefixes.keys() ?? [])].filter(k =&gt; k.startsWith(&#x27;/zichuan/&#x27;)),
++    sections: [...(prompt?.layers.global.sections.entries() ?? [])].map(([k]) =&gt; k).filter(k =&gt; k === &#x27;zichuan-workflow&#x27;),
++    probe: process.listenerCount(&#x27;za:partial&#x27;), listening: !!server?.listening,
++    hasFiber: !!row?.fiber, hasNamespace: !!row?.moduleNamespace, found: !!row,
++    services: { tools: !!tools, web: !!web, prompt: !!prompt },
++  });
++  return inspectFailure();
++}
++globalThis.__profileTrace = { emit, error, probe };
++await session.post(&#x27;Debugger.enable&#x27;);
++await observe(session, lib, source, url);
++async function watch(path, statement, action, when = &#x27;true&#x27;) {
++  const lines = source(path).split(&#x27;\n&#x27;);
++  const hits = lines.flatMap((line, i) =&gt; line.trim().startsWith(statement) &amp;&amp;
++    (statement !== &#x27;this.ctx.logger.error(error);&#x27; || lines[i - 2].includes(&#x27;this.parent.tree.import(&#x27;)) ? [i] : []);
++  assert.equal(hits.length, 1, `${path}: ${statement}`);
++  const condition = `(${when}) &amp;&amp; (globalThis.__profileTrace.emit(${action}), false)`;
++  await session.post(&#x27;Debugger.setBreakpointByUrl&#x27;, { url: url(path), lineNumber: hits[0], condition });
++  emit(&#x27;watch&#x27;, { path, line: hits[0] + 1, statement, condition });
++}
++const boot = lib(&#x27;dsh-app-boot&#x27;), loader = lib(&#x27;cordis-plugin-loader&#x27;);
++const own = `this.options.id === &#x27;${id}&#x27;`;
++await watch(boot, &#x27;const interception = installRuntimeInterception(config.resolution);&#x27;,
++  `&#x27;ProfileRuntimeResolution&#x27;, { dir:config.resolution.profileDir, entries:config.resolution.entries.filter(x=&gt;[&#x27;${id}&#x27;,&#x27;@deepseek-ai/schemastery&#x27;,&#x27;@deepseek-ai/dsh-tools&#x27;].includes(x.name)) }`);
++await watch(boot, &#x27;await ctx.plugin(Loader);&#x27;, `&#x27;boot.Loader&#x27;, {absoluteConfigPath,base:ctx.baseUrl}`);
++await watch(boot, &#x27;return result instanceof Promise ? result.then((resolved) =&gt; relocate(&#x27;,
++  `&#x27;resolver&#x27;, {request,parent,url:result.url}`, `request.includes(&#x27;zichuan-suite&#x27;) || parent === &#x27;${url(entry)}&#x27;`);
++await watch(boot, &#x27;const required = new Set(failures.filter(&#x27;, `&#x27;audit&#x27;, {inactive:failures.map(x=&gt;x.entry.options.id), ...globalThis.__profileTrace.probe(ctx)}`);
++await watch(loader, &#x27;if (actual.version !== suitePolicy.version)&#x27;,
++  `&#x27;identity&#x27;,{name:actual.name,version:actual.version,metadata,file}`);
++await watch(loader, &#x27;const internal = tree.ctx.loader.internal;&#x27;, `&#x27;identity.start&#x27;,{requested,id}`);
++await watch(loader, &#x27;moduleNamespace = await this.parent.tree.import(&#x27;, `&#x27;Entry._init&#x27;, {name:this.options.name}`, own);
++await watch(loader, &#x27;if (this.ctx.loader.internal) return await this.ctx.loader.internal.import(&#x27;,
++  `&#x27;EntryTree.import&#x27;, {name,base:this.ctx.baseUrl,internal:this.ctx.loader.internal?.version}`, `name.includes(&#x27;${id}&#x27;)`);
++await watch(loader, &#x27;this.ctx.logger.error(error);&#x27;, `&#x27;import.error&#x27;, globalThis.__profileTrace.error(error)`, own);
++await watch(loader, &#x27;this.fiber = this.ctx.registry.plugin(&#x27;, `&#x27;registry.plugin&#x27;, {id:this.options.id,namespace:moduleNamespace.name}`, own);
++await watch(lib(&#x27;cordis&#x27;), &#x27;this._error = reason;&#x27;, `&#x27;fiber.error&#x27;, globalThis.__profileTrace.error(reason)`, `this.entry?.options.id===&#x27;${id}&#x27;`);
++await watch(lib(&#x27;cordis&#x27;), &#x27;await Promise.all(this._disposables.clear().map(&#x27;, `&#x27;unload&#x27;,{uid:this.uid,count:this._disposables.length}`, `this.entry?.options.id===&#x27;${id}&#x27;`);
++// The missing-file test must fail inside DSH, never while installing a logpoint.
++if (mode !== &#x27;tools-missing&#x27;) {
++  await watch(lib(&#x27;dsh-tools&#x27;), &#x27;const name = definition.name;&#x27;, `&#x27;tool&#x27;,{name:definition.name}`, `definition.name.startsWith(&#x27;zichuan_&#x27;)`);
++}
++await watch(lib(&#x27;dsh-host-webserver&#x27;), &#x27;table.set(route.path, route);&#x27;, `&#x27;route&#x27;,{name:route.path}`, `route.path.startsWith(&#x27;/zichuan/&#x27;)`);
++await watch(lib(&#x27;dsh-system-prompt&#x27;), &#x27;return this.layers.effect(this.ctx, (layer) =&gt; layer.sections.insert(&#x27;,
++  `&#x27;section&#x27;,{name:section.name}`, `section.name===&#x27;zichuan-workflow&#x27;`);
++if (![&#x27;missing&#x27;, &#x27;dir-permission&#x27;, &#x27;permission&#x27;].includes(mode)) {
++  await watch(entry, &#x27;const settings = {&#x27;, `&#x27;apply&#x27;,{id:ctx.fiber.entry.options.id, uid:ctx.fiber.uid, context:ctx.constructor.name, inject:Object.keys(ctx.fiber.inject), tools:!!ctx.tools}`);
++}
++function resolution() {
++  const seen = events.filter(e =&gt; e.type === &#x27;resolver&#x27; &amp;&amp; e.parent === url(entry));
++  return seen.map(({ request, url }) =&gt; {
++    if (!url?.startsWith(&#x27;file:&#x27;)) return { request, url, version: process.versions.node };
++    const path = realpathSync(fileURLToPath(url));
++    const meta = request.startsWith(&#x27;.&#x27;) ? manifest() : json(modules + request + &#x27;/package.json&#x27;);
++    return { request, url, path, name: meta.name, version: meta.version, sha256: hash(path) };
++  });
++}
++let pending;
++process.once(&#x27;exit&#x27;, code =&gt; {
++  if (!pending) return;
++  let inventory;
++  try { inventory = pending(); } catch (e) { inventory = { observationError: error(e) }; }
++  writeSync(1, &#x27;TRACE &#x27; + JSON.stringify({type:&#x27;earlyExit&#x27;, cycle, code, ...inventory, ...resources()}) + &#x27;\n&#x27;);
++});
++async function round(sibling = false) {
++  emit(&#x27;start&#x27;, { mode, dir, patch, patchSha: hash(patch), versions, pid: process.pid,
++    cwd: process.cwd(), ...resources() });
++  const app = await runProfile({ profile, environment: loadLayeredEnv(&#x27;dsh&#x27;), patchFiles: [patch],
++    args: [&#x27;--host&#x27;, &#x27;127.0.0.1&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;, &#x27;--no-open&#x27;] }).catch(e =&gt; {
++    emit(&#x27;boot.rejected&#x27;, { ...error(e), ...inspectFailure?.(), ...resources() });
++    throw e;
++  });
++  let inventory, fiber;
++  try {
++    const { ctx } = app, tree = ctx.get(&#x27;loader&#x27;), tools = ctx.get(&#x27;tools&#x27;);
++    const web = ctx.get(&#x27;webServer&#x27;), server = web.server, prompt = ctx.get(&#x27;systemPrompt&#x27;);
++    const plugins = [...tree.entries()].map(e =&gt; ({ id:e.options.id, name:e.options.name,
++      namespace:e.moduleNamespace?.name, state:e.fiber?.state, disabled:e.disabled }));
++    const rows = [...tree.entries()].filter(e =&gt; e.options.id === id);
++    const target = rows[0];
++    fiber = target?.fiber;
++    inventory = () =&gt; ({
++      tools: [...tools.view().visible.keys()].filter(k =&gt; k.startsWith(&#x27;zichuan_&#x27;)),
++      routes: [...web.exact.keys(), ...web.prefixes.keys()].filter(k =&gt; k.startsWith(&#x27;/zichuan/&#x27;)),
++      sections: [...prompt.layers.global.sections.entries()].map(([k]) =&gt; k).filter(k =&gt; k === &#x27;zichuan-workflow&#x27;),
++      listening: server.listening, state: fiber?.state, probe: process.listenerCount(&#x27;za:partial&#x27;),
++    });
++    if (fiber) {
++      try { await fiber.await(); emit(&#x27;fiber.ready&#x27;); }
++      catch (e) { emit(&#x27;fiber.rejected&#x27;, error(e)); }
++    }
++    emit(&#x27;live&#x27;, { ...inventory(), identity:fiber?.state === 2 ? manifest() : undefined, plugins, allTools:[...tools.view().visible.keys()], allRoutes:[...web.exact.keys(), ...web.prefixes.keys()],
++      root:ctx.constructor.name, targetCount:rows.length, dependencies:resolution(), ...resources() });
++    if (mode === &#x27;overlap&#x27; &amp;&amp; !sibling) {
++      const saved = process.env.DSH_HOME;
++      const before = resources().handlers;
++      process.env.DSH_HOME += &#x27;-second&#x27;;
++      try { await round(true); } finally { process.env.DSH_HOME = saved; }
++      assert.deepEqual(resources().handlers, before);
++      emit(&#x27;survivor&#x27;, { ...inventory(), ...resources() });
++    }
++    if ([&#x27;positive&#x27;, &#x27;restart&#x27;].includes(mode) &amp;&amp; fiber?.state === 2) {
++      await Promise.all([target.refresh(), target.refresh()]);
++      await target.update({ name:target.options.name });
++      await tree.await();
++      emit(&#x27;repeat&#x27;, { ...inventory(), sameFiber:target.fiber === fiber, targets:[...tree.entries()].filter(e=&gt;e.options.id===id).length });
++    }
++    if (mode === &#x27;restart&#x27; &amp;&amp; fiber?.state === 2) {
++      await fiber.restart();
++      await tree.await();
++      emit(&#x27;restart&#x27;, { ...inventory(), targets:[...tree.entries()].filter(e=&gt;e.options.id===id).length });
++    }
++  } finally {
++    pending = inventory;
++    emit(&#x27;closing&#x27;);
++    const first = app.shutdown.shutdown(0), concurrent = app.shutdown.shutdown(0);
++    emit(&#x27;shutdown.concurrent&#x27;, { same: first === concurrent });
++    const failure = await first.then(() =&gt; undefined, e =&gt; e);
++    const again = app.shutdown.shutdown(0);
++    if (failure) {
++      await assert.rejects(again, e =&gt; e === failure);
++      emit(&#x27;shutdown.rejected&#x27;, error(failure));
++      if (mode !== &#x27;dispose-error&#x27;) throw failure;
++    } else await again;
++    await turn(); await turn();
++    pending = undefined;
++    emit(&#x27;closed&#x27;, { same: first === concurrent &amp;&amp; first === again, ...inventory?.(), ...resources() });
++  }
++}
++try {
++  const rounds = [&#x27;positive&#x27;, &#x27;pair&#x27;].includes(mode) ? 2 : 1;
++  for (let i = 1; i &lt;= rounds; i++) {
++    cycle = i;
++    await round();
++  }
++} catch (e) {
++  emit(&#x27;driver.error&#x27;, error(e));
++  process.exitCode = 1;
++} finally {
++  session.disconnect();
++  delete globalThis.__profileTrace;
++  process.once(&#x27;beforeExit&#x27;, code =&gt; emit(&#x27;beforeExit&#x27;, { code, ...resources() }));
++}
+diff --git a/runtime/tests/test_runtime_layers.py b/runtime/tests/test_runtime_layers.py
+index d7297599145d4b9b19e544ba8390b77ee91bf57e..d67e6131f95cf7058a10c59c1fee1474c6f5eccb 100644
+--- a/runtime/tests/test_runtime_layers.py
++++ b/runtime/tests/test_runtime_layers.py
+@@ -243,6 +243,61 @@ class LayerPackaging(unittest.TestCase):
+         self.assertEqual(embedded[&#x27;baseCompatibility&#x27;], manifest[&#x27;baseCompatibility&#x27;])
+         self.assertIn(&#x27;python3Sha256&#x27;, embedded[&#x27;baseCompatibility&#x27;])
+ 
++    def test_app_plugin_entry_is_nonempty_regular_file_before_archive(self):
++        for layered in (False, True):
++            mode = &#x27;layers&#x27; if layered else &#x27;legacy&#x27;
++            for name in (&#x27;missing&#x27;, &#x27;empty&#x27;, &#x27;directory&#x27;, &#x27;symlink&#x27;):
++                with self.subTest(mode=mode, case=name):
++                    plugin = self.root / (&#x27;plugin-&#x27; + mode + &#x27;-&#x27; + name)
++                    lib = plugin / &#x27;lib&#x27;
++                    lib.mkdir(parents=True)
++                    entry = lib / &#x27;index.js&#x27;
++                    if name == &#x27;empty&#x27;:
++                        entry.touch()
++                    elif name == &#x27;directory&#x27;:
++                        entry.mkdir()
++                    elif name == &#x27;symlink&#x27;:
++                        (lib / &#x27;real.js&#x27;).write_text(&#x27;export default {}\n&#x27;)
++                        entry.symlink_to(&#x27;real.js&#x27;)
++
++                    # A stale file already in the DSH prefix must not satisfy the
++                    # contract when the current app-plugin input is invalid.
++                    stale = self.root / &#x27;dsh/node_modules/zichuan-suite/lib/index.js&#x27;
++                    stale.parent.mkdir(parents=True, exist_ok=True)
++                    stale.write_text(&#x27;stale prefix entry\n&#x27;)
++
++                    out, command = self.command(&#x27;out-plugin-&#x27; + mode + &#x27;-&#x27; + name, layered=layered)
++                    command += [&#x27;--app-plugin&#x27;, str(plugin)]
++                    result = subprocess.run(command, capture_output=True, text=True)
++                    self.assertNotEqual(result.returncode, 0)
++                    self.assertIn(&#x27;--app-plugin must supply a non-empty regular file&#x27;, result.stderr)
++                    self.assertFalse((out / &#x27;report.json&#x27;).exists())
++                    self.assertFalse(list(out.glob(&#x27;*.tar.*&#x27;)))
++
++            with self.subTest(mode=mode, case=&#x27;valid&#x27;):
++                plugin = self.root / (&#x27;plugin-&#x27; + mode + &#x27;-valid&#x27;)
++                lib = plugin / &#x27;lib&#x27;
++                lib.mkdir(parents=True)
++                entry = lib / &#x27;index.js&#x27;
++                payload = &#x27;export default {}\n&#x27;
++                entry.write_text(payload)
++                out, command = self.command(&#x27;out-plugin-&#x27; + mode + &#x27;-valid&#x27;, layered=layered)
++                command += [&#x27;--app-plugin&#x27;, str(plugin)]
++                result = subprocess.run(command, capture_output=True, text=True)
++                self.assertEqual(result.returncode, 0, result.stderr)
++                report = json.loads((out / &#x27;report.json&#x27;).read_text())
++                asset = report[&#x27;layers&#x27;][&#x27;engine&#x27;][&#x27;asset&#x27;] if layered else report[&#x27;archive&#x27;]
++                engine = members(out / asset)
++                path = &#x27;/opt/dsh/node_modules/zichuan-suite/lib/index.js&#x27;
++                self.assertEqual(rt.DSH_APP_PLUGIN_ENTRY, path)
++                member = engine[path.lstrip(&#x27;/&#x27;)]
++                self.assertEqual(member[0], tarfile.REGTYPE)
++                self.assertEqual(member[3], payload.encode())
++                patch = engine[&#x27;etc/dsh-app/dsh-web.patch.yml&#x27;][3].decode()
++                self.assertEqual(patch.count(&#x27;    - id: zichuan-suite\n&#x27;), 1)
++                self.assertIn(&#x27;    - id: zichuan-suite\n      name: &#x27; + path + &#x27;\n&#x27;, patch)
++                self.assertNotIn(&#x27;name: zichuan-suite\n&#x27;, patch)
++
+     def test_tree_read_error_aborts_assembly_without_success_report(self):
+         real_scandir = os.scandir
+         for layered in (False, True):
+</pre></details><details><summary>补丁来源与全部摘要</summary><pre>{
+  &quot;opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js&quot;: {
+    &quot;version&quot;: &quot;1.1.0&quot;,
+    &quot;tarball&quot;: &quot;https://registry.npmmirror.com/@deepseek-ai/cordis-plugin-loader/-/cordis-plugin-loader-1.1.0.tgz&quot;,
+    &quot;sri&quot;: &quot;sha512-154u0LnADauDvOdQ41QtoOrRFQtvP2Ih68aYYaXzI/l7gRPwX/5MDtDDsJWeDffQA3ELn2xt3MUYsyizi+O9KA==&quot;,
+    &quot;npm&quot;: &quot;4f0a93a1ef5bb09bd6e1c64b30df11be25efd46c316b9505c5ddf308974367a6&quot;,
+    &quot;baseline&quot;: &quot;2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d&quot;,
+    &quot;priorEvidence&quot;: &quot;112a3b3d6e4171e278e23cb8be199920a5c6e614&quot;,
+    &quot;steps&quot;: [
+      {
+        &quot;order&quot;: 120,
+        &quot;patch&quot;: &quot;zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-entry-lifecycle.diff&quot;,
+        &quot;sha256&quot;: &quot;6b44e602583dfa098bdbc5d8efd0ba21e2208f9ed23a65888767cacb302b430d&quot;,
+        &quot;hunks&quot;: 1,
+        &quot;after&quot;: &quot;c0aa9b24d4d85b311792cb8bb1f43f5e5af767f679abe61b66262bd29017208b&quot;,
+        &quot;before&quot;: &quot;4f0a93a1ef5bb09bd6e1c64b30df11be25efd46c316b9505c5ddf308974367a6&quot;
+      },
+      {
+        &quot;order&quot;: 121,
+        &quot;patch&quot;: &quot;zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-group-own-key.diff&quot;,
+        &quot;sha256&quot;: &quot;099b8a9281c51466711d3ce8aef9f800a6614881c89b0280bc3df5d2065b89f0&quot;,
+        &quot;hunks&quot;: 1,
+        &quot;after&quot;: &quot;2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d&quot;,
+        &quot;before&quot;: &quot;c0aa9b24d4d85b311792cb8bb1f43f5e5af767f679abe61b66262bd29017208b&quot;
+      },
+      {
+        &quot;order&quot;: 155,
+        &quot;patch&quot;: &quot;suite-identity.diff&quot;,
+        &quot;sha256&quot;: &quot;7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e&quot;,
+        &quot;hunks&quot;: 6,
+        &quot;after&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;,
+        &quot;before&quot;: &quot;2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d&quot;
+      }
+    ],
+    &quot;independentReplay&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;,
+    &quot;builtPrefix&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;,
+    &quot;tarMember&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;,
+    &quot;extracted&quot;: &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;
+  },
+  &quot;opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&quot;: {
+    &quot;version&quot;: &quot;0.2.2-rc.1&quot;,
+    &quot;tarball&quot;: &quot;https://registry.npmmirror.com/@deepseek-ai/dsh/-/dsh-0.2.2-rc.1.tgz&quot;,
+    &quot;sri&quot;: &quot;sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==&quot;,
+    &quot;npm&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;,
+    &quot;baseline&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;,
+    &quot;priorEvidence&quot;: &quot;112a3b3d6e4171e278e23cb8be199920a5c6e614&quot;,
+    &quot;steps&quot;: [
+      {
+        &quot;order&quot;: 156,
+        &quot;patch&quot;: &quot;profile-lifetime.diff&quot;,
+        &quot;sha256&quot;: &quot;31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1&quot;,
+        &quot;hunks&quot;: 9,
+        &quot;after&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;,
+        &quot;before&quot;: &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;
+      }
+    ],
+    &quot;independentReplay&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;,
+    &quot;builtPrefix&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;,
+    &quot;tarMember&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;,
+    &quot;extracted&quot;: &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;
+  }
+}
+</pre></details><details><summary>原校验失败（exit 1）</summary><pre>archive engine changes [&#x27;etc/dsh-app/runtime.json&#x27;, &#x27;opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js&#x27;, &#x27;opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&#x27;]
+Traceback (most recent call last):
+  File &quot;<RUN_ROOT>/final/checks.py&quot;, line 44, in &lt;module&gt;
+    if __name__==&#x27;__main__&#x27;:(probe if sys.argv[1]==&#x27;probe&#x27; else verify)()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;<RUN_ROOT>/final/checks.py&quot;, line 6, in verify
+    d=E/&#x27;07-chain&#x27;;pins=json.loads((pdir/&#x27;pins.json&#x27;).read_bytes());selected=rt[&#x27;select_dsh_patches&#x27;](pins,str(pdir),&#x27;android&#x27;)[0];assert selected==pins[&#x27;targetSets&#x27;][&#x27;android&#x27;] and len(selected)==156;wk=repo/&#x27;runtime/.work&#x27;/abi;inputs=wk/&#x27;dsh-prefix&#x27;;diff=b&#x27;&#x27;;patches=b&#x27;&#x27;;sources=json.loads((G/&#x27;sources.json&#x27;).read_bytes());h=json.loads((g/&#x27;engine-sha.json&#x27;).read_bytes());before=json.loads((O/&#x27;evidence/03-build/engine-sha.json&#x27;).read_bytes());assert before.keys()==h.keys();changed=[k for k in h if before[k]!=h[k]];print(&#x27;archive engine changes&#x27;,changed);assert sorted(changed)==sorted(&#x27;opt/dsh/&#x27;+prefix+x for x in (loader,profile));put(d/&#x27;engine-changes.json&#x27;,{k:dict(old=before[k],new=h[k]) for k in changed})
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+</pre></details><details><summary>补充核验器差异</summary><pre>--- checks.py
++++ checks_with_metadata.py
+@@ -3,7 +3,25 @@
+ import difflib
+ 
+ def verify():
+- d=E/&#x27;07-chain&#x27;;pins=json.loads((pdir/&#x27;pins.json&#x27;).read_bytes());selected=rt[&#x27;select_dsh_patches&#x27;](pins,str(pdir),&#x27;android&#x27;)[0];assert selected==pins[&#x27;targetSets&#x27;][&#x27;android&#x27;] and len(selected)==156;wk=repo/&#x27;runtime/.work&#x27;/abi;inputs=wk/&#x27;dsh-prefix&#x27;;diff=b&#x27;&#x27;;patches=b&#x27;&#x27;;sources=json.loads((G/&#x27;sources.json&#x27;).read_bytes());h=json.loads((g/&#x27;engine-sha.json&#x27;).read_bytes());before=json.loads((O/&#x27;evidence/03-build/engine-sha.json&#x27;).read_bytes());assert before.keys()==h.keys();changed=[k for k in h if before[k]!=h[k]];print(&#x27;archive engine changes&#x27;,changed);assert sorted(changed)==sorted(&#x27;opt/dsh/&#x27;+prefix+x for x in (loader,profile));put(d/&#x27;engine-changes.json&#x27;,{k:dict(old=before[k],new=h[k]) for k in changed})
++ d=E/&#x27;07-chain&#x27;;pins=json.loads((pdir/&#x27;pins.json&#x27;).read_bytes());selected=rt[&#x27;select_dsh_patches&#x27;](pins,str(pdir),&#x27;android&#x27;)[0];assert selected==pins[&#x27;targetSets&#x27;][&#x27;android&#x27;] and len(selected)==156;wk=repo/&#x27;runtime/.work&#x27;/abi;inputs=wk/&#x27;dsh-prefix&#x27;;diff=b&#x27;&#x27;;patches=b&#x27;&#x27;;sources=json.loads((G/&#x27;sources.json&#x27;).read_bytes());h=json.loads((g/&#x27;engine-sha.json&#x27;).read_bytes());before=json.loads((O/&#x27;evidence/03-build/engine-sha.json&#x27;).read_bytes());assert before.keys()==h.keys();changed=[k for k in h if before[k]!=h[k]];print(&#x27;archive engine changes&#x27;,changed);
++ # The two JS changes remain exact; the generated build manifest must be
++ # independently reproduced (both versions) and the entire tar diff checked.
++ meta=&#x27;etc/dsh-app/runtime.json&#x27;
++ expected={&#x27;opt/dsh/&#x27;+prefix+x for x in (loader,profile)}
++ assert set(changed)==expected|{meta}
++ whole=json.loads((E/&#x27;07-tar-comparison.json&#x27;).read_bytes())
++ gen=json.loads((E/&#x27;07-metadata/verified.json&#x27;).read_bytes())
++ assert set(whole[&#x27;changes&#x27;])==set(changed) and whole[&#x27;entries&#x27;]==58794 and whole[&#x27;files&#x27;]==49268
++ for k,(a,b) in whole[&#x27;changes&#x27;].items():
++  assert a[:6]==b[:6] and a[-1]==before[k] and b[-1]==h[k]
++ assert gen[&#x27;byteExact&#x27;] and gen[&#x27;changed&#x27;]==[&#x27;dshPatches&#x27;,&#x27;runtimeVersion&#x27;]
++ assert gen[&#x27;old&#x27;]==before[meta]==digest(O/&#x27;rootfs&#x27;/meta)==digest(E/&#x27;07-metadata/before.json&#x27;)
++ assert gen[&#x27;new&#x27;]==h[meta]==digest(root/meta)==digest(E/&#x27;07-metadata/after.json&#x27;)
++ for side in (&#x27;before&#x27;,&#x27;after&#x27;):
++  info=json.loads((E/&#x27;07-metadata&#x27;/(side+&#x27;.json&#x27;)).read_bytes()); result=digest(E/&#x27;07-metadata&#x27;/(side+&#x27;-stream.txt&#x27;))
++  assert gen[side+&#x27;Input&#x27;]==result and info[&#x27;runtimeVersion&#x27;].endswith(&#x27;-&#x27;+result[:12])
++ assert digest(root/entry)==digest(repo/&#x27;dsh-suite/lib/index.js&#x27;)==h[entry]==before[entry]
++ put(d/&#x27;engine-changes.json&#x27;,{k:dict(old=before[k],new=h[k]) for k in changed})
+  for f in [&#x27;dsh-patch-target.json&#x27;,&#x27;dsh-patches.json&#x27;]:put(d/f,(wk/f).read_bytes())
+  assert json.loads((wk/&#x27;dsh-patches.json&#x27;).read_bytes())==selected
+  chain={}
+</pre></details><details><summary>派生元数据变更</summary><pre>--- previous/etc/dsh-app/runtime.json
++++ new/etc/dsh-app/runtime.json
+@@ -163,13 +163,15 @@
+     &quot;deepseek-refusal.diff&quot;,
+     &quot;deepseek-unnamed-stream-error.diff&quot;,
+     &quot;web-empty-reply-notice.diff&quot;,
+-    &quot;profile-root-installation-precedence.diff&quot;
++    &quot;profile-root-installation-precedence.diff&quot;,
++    &quot;suite-identity.diff&quot;,
++    &quot;profile-lifetime.diff&quot;
+   ],
+   &quot;dshVersion&quot;: &quot;0.2.2-rc.1&quot;,
+   &quot;nodeVersion&quot;: &quot;24.22.1&quot;,
+   &quot;pnpmVersion&quot;: &quot;11.28.5&quot;,
+   &quot;prootVersion&quot;: &quot;5.1.107.105&quot;,
+-  &quot;runtimeVersion&quot;: &quot;r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-00f6081964dd&quot;,
++  &quot;runtimeVersion&quot;: &quot;r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-0726c96870d9&quot;,
+   &quot;ubuntuVersion&quot;: &quot;24.04.5&quot;,
+   &quot;upgrade&quot;: {
+     &quot;baseId&quot;: &quot;affb2aed9595ed84ddc40bb2bf24372fdb227fbb0d55567006d1c9efe691c0f0&quot;,
+</pre></details><details><summary>全部 tar 成员比对摘要</summary><pre>{
+  &quot;date&quot;: &quot;2026-12-30T08:07:48.880361+08:00&quot;,
+  &quot;entries&quot;: 58794,
+  &quot;files&quot;: 49268,
+  &quot;changes&quot;: {
+    &quot;etc/dsh-app/runtime.json&quot;: [
+      [
+        &quot;0&quot;,
+        420,
+        0,
+        0,
+        1767225600,
+        &quot;&quot;,
+        8710,
+        &quot;377ef5d297c29b65bff289ae75f161cfe829266c07e56efece94584ac2036d03&quot;
+      ],
+      [
+        &quot;0&quot;,
+        420,
+        0,
+        0,
+        1767225600,
+        &quot;&quot;,
+        8766,
+        &quot;59dee6f6c988d1923aec886220a22f3162d0285338266a1e9188170d26630389&quot;
+      ]
+    ],
+    &quot;opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js&quot;: [
+      [
+        &quot;0&quot;,
+        420,
+        0,
+        0,
+        1767225600,
+        &quot;&quot;,
+        28981,
+        &quot;2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d&quot;
+      ],
+      [
+        &quot;0&quot;,
+        420,
+        0,
+        0,
+        1767225600,
+        &quot;&quot;,
+        32609,
+        &quot;9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2&quot;
+      ]
+    ],
+    &quot;opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js&quot;: [
+      [
+        &quot;0&quot;,
+        420,
+        0,
+        0,
+        1767225600,
+        &quot;&quot;,
+        13890,
+        &quot;25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c&quot;
+      ],
+      [
+        &quot;0&quot;,
+        420,
+        0,
+        0,
+        1767225600,
+        &quot;&quot;,
+        16063,
+        &quot;615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a&quot;
+      ]
+    ]
+  }
+}
+</pre></details><details><summary>提交与工作树</summary><pre>{
+  &quot;checked&quot;: &quot;2026-12-30T08:09:35.672997+08:00&quot;,
+  &quot;head&quot;: &quot;2e7f4fe807c172395c43503135e7789500e84e48&quot;,
+  &quot;parent&quot;: &quot;d76a9b208ee73aed692d04dfa9ecd05d3310f2a5&quot;,
+  &quot;tree&quot;: &quot;08a6a1f5e8c235c917d0ec209395997e783ae8bd&quot;,
+  &quot;branch&quot;: &quot;ai/phase0-pr4a-dsh-suite-security&quot;,
+  &quot;remote&quot;: &quot;f567728ac489115953ed7f110d2c3c39caaea68f&quot;,
+  &quot;localOnly&quot;: true,
+  &quot;status&quot;: &quot;## ai/phase0-pr4a-dsh-suite-security...origin/ai/phase0-pr4a-dsh-suite-security [ahead 1]\n&quot;,
+  &quot;ancestry&quot;: &quot;2e7f4fe807c172395c43503135e7789500e84e48 d76a9b208ee73aed692d04dfa9ecd05d3310f2a5 fix(runtime): enforce suite identity and drain profile shutdown\nd76a9b208ee73aed692d04dfa9ecd05d3310f2a5 f567728ac489115953ed7f110d2c3c39caaea68f fix(runtime): pin the suite entry and exercise the real web profile\nf567728ac489115953ed7f110d2c3c39caaea68f  fix(dsh): pin plugin compatibility to verified runtime\n&quot;
+}
+</pre></details></html>

@@ -1,0 +1,190 @@
+{
+  "disposers": 2749,
+  "completed": 2749,
+  "releases": [
+    {
+      "ms": 5365.887616,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 5365.804672
+    },
+    {
+      "ms": 5627.015936,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 5365.804672,
+      "duration": 261.1916799999999,
+      "errors": []
+    },
+    {
+      "ms": 5627.084416,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 5627.074432
+    },
+    {
+      "ms": 8647.99424,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 5627.074432,
+      "duration": 3020.90816,
+      "errors": []
+    },
+    {
+      "ms": 8648.067712,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 8648.050944
+    },
+    {
+      "ms": 8648.132736,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 8648.050944,
+      "duration": 0.07859199999984412,
+      "errors": []
+    },
+    {
+      "ms": 8648.146432,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 8648.143104
+    },
+    {
+      "ms": 8650.915968,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 8648.143104,
+      "duration": 2.7662079999990965,
+      "errors": []
+    },
+    {
+      "ms": 8650.936448,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 8650.931328
+    },
+    {
+      "ms": 8651.065856,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 8650.931328,
+      "duration": 0.12620799999967858,
+      "errors": []
+    },
+    {
+      "ms": 8651.08288,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 8651.074816
+    },
+    {
+      "ms": 8651.142528,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 8651.074816,
+      "duration": 0.06566399999974237,
+      "errors": []
+    },
+    {
+      "ms": 8651.153024,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 8651.149952
+    },
+    {
+      "ms": 8651.277568,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 8651.149952,
+      "duration": 0.12595200000032492,
+      "errors": []
+    }
+  ],
+  "case": "metadata-read-error",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "no server after failed startup",
+    "hard rejection before module evaluation, with live registration services",
+    "kernel rejected opening metadata",
+    "no half-active plugin",
+    "rejected before activation",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "hard rejection before module evaluation, with live registration services",
+    "kernel rejected opening metadata"
+  ],
+  "listener_delta": [
+    {
+      "exit": 1
+    },
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 1
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

@@ -1,0 +1,284 @@
+DSH patch target: ohos; selected 198 of 198 declared patches
+cordis-effect-dispose-completion.diff: node_modules/@deepseek-ai/cordis/lib/index.js already patched
+credentials-decimal-refs.diff: node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js already patched
+fs-create-exclusive.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+install-log-redaction.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+piai-anthropic-opus55-thinking.diff: node_modules/@earendil-works/pi-ai/dist/api/anthropic-messages.js already patched
+piai-google-openai-store.diff: node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js already patched
+plugin-manager-active-run-guard.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+plugin-manager-cancel-tree-confirmation.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+preset-legacy-delegation.diff: node_modules/@deepseek-ai/dsh-agent-preset/lib/index.js already patched
+route-guard.diff: node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js already patched
+client-hmr-closed-response.diff: node_modules/@deepseek-ai/dsh-client-hmr/lib/index.js already patched
+schemastery-json-context.diff: node_modules/@deepseek-ai/schemastery/lib/index.cjs already patched
+schemastery-json-context.diff: node_modules/@deepseek-ai/schemastery/lib/index.mjs already patched
+session-title-word-prefix.diff: node_modules/@deepseek-ai/dsh-session-title/lib/index.js already patched
+str-editor-view-prefix.diff: node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js already patched
+web-composer-mobile-newline.diff: node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js already patched
+z-plugin-install-log-utf8.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-working-directory/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-home-paths/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-app-boot/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-subprocess-local/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-sandbox/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js already patched
+zz-direct-runtime.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzz-config-editor-path.diff: node_modules/@deepseek-ai/dsh-app-boot/lib/index.js already patched
+zzz-config-editor-path.diff: node_modules/@deepseek-ai/dsh-config-editor/lib/index.js already patched
+zzz-fs-replace-all-count.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+zzz-title-cache-refresh.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzz-title-cache-refresh.diff: node_modules/@deepseek-ai/dsh-session-projection-cache/lib/index.js already patched
+zzz-title-cache-refresh.diff: node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js already patched
+zzz-title-cache-refresh.diff: node_modules/@deepseek-ai/dsh-storage-json/lib/index.js already patched
+zzzz-plugin-config-readability.diff: node_modules/@deepseek-ai/dsh-app-boot/lib/index.js already patched
+zzzz-plugin-config-readability.diff: node_modules/@deepseek-ai/dsh-config-editor/lib/index.js already patched
+zzzz-plugin-config-readability.diff: node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js already patched
+zzzzz-plugin-config-bundles.diff: node_modules/@deepseek-ai/dsh-config-editor/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-session/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-session-projection-cache/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-session-query/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-schedule/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-workspace/lib/index.js already patched
+zzzzzz-session-deletion.diff: node_modules/@deepseek-ai/dsh-storage-json/lib/index.js already patched
+zzzzzzz-atomic-claim-write-failure.diff: node_modules/@deepseek-ai/dsh-atomic-write/lib/index.js already patched
+zzzzzzz-atomic-lock-write-failure.diff: node_modules/@deepseek-ai/dsh-atomic-write/lib/index.js already patched
+zzzzzzz-bundle-membership.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzz-domain-owner-dispose.diff: node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js already patched
+zzzzzzz-file-query-normalization.diff: node_modules/@deepseek-ai/dsh-file-reference-local/lib/index.js already patched
+zzzzzzz-file-reference-owner-dispose.diff: node_modules/@deepseek-ai/dsh-file-reference-local/lib/index.js already patched
+zzzzzzz-grep-retention-preview.diff: node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js already patched
+zzzzzzz-input-recovery.diff: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js already patched
+zzzzzzz-input-recovery.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzzzzzz-job-follow-removal.diff: node_modules/@deepseek-ai/dsh-api-job-controller/lib/index.js already patched
+zzzzzzz-job-ring-trim.diff: node_modules/@deepseek-ai/dsh-jobs-local/lib/index.js already patched
+zzzzzzz-jsonl-root-check-retry.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+zzzzzzz-mcp-resource-lookup.diff: node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js already patched
+zzzzzzz-piai-developer-tools.diff: node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js already patched
+zzzzzzz-plugin-list-index.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzz-preset-owner-dispose.diff: node_modules/@deepseek-ai/dsh-agent-preset-registry/lib/index.js already patched
+zzzzzzz-prompt-tool-order.diff: node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js already patched
+zzzzzzz-query-open-retry.diff: node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js already patched
+zzzzzzz-reference-drop-size.diff: node_modules/@deepseek-ai/dsh-session-reference/lib/index.js already patched
+zzzzzzz-reference-encoding.diff: node_modules/@deepseek-ai/dsh-session-reference/lib/index.js already patched
+zzzzzzz-retainer-decode-copy.diff: node_modules/@deepseek-ai/dsh-output-retention/lib/index.js already patched
+zzzzzzz-settings-local-redaction.diff: node_modules/@deepseek-ai/dsh-settings/lib/index.js already patched
+zzzzzzz-skill-watcher-recheck.diff: node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js already patched
+zzzzzzz-spill-write-cleanup.diff: node_modules/@deepseek-ai/dsh-spill-local/lib/index.js already patched
+zzzzzzz-terminal-byte-length.diff: node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js already patched
+zzzzzzz-time-zone-dedup.diff: node_modules/@deepseek-ai/dsh-time-context/lib/index.js already patched
+zzzzzzz-web-fetch-redirect-cleanup.diff: node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js already patched
+zzzzzzz-workspace-observation-queue.diff: node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js already patched
+zzzzzzzz-model-defaults.diff: node_modules/@deepseek-ai/dsh-agent-default-model/lib/index.js already patched
+zzzzzzzz-model-defaults.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzzzzzzz-schedule-authorization.diff: node_modules/@deepseek-ai/dsh-schedule/lib/index.js already patched
+zzzzzzzz-schedule-authorization.diff: node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js already patched
+zzzzzzzzz-credentials-disposal.diff: node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js already patched
+zzzzzzzzz-developer-header-lookup.diff: node_modules/@deepseek-ai/dsh-session/lib/index.js already patched
+zzzzzzzzz-developer-header-lookup.diff: node_modules/@deepseek-ai/dsh-session/lib/types/surface.js already patched
+zzzzzzzzz-job-result-bytes.diff: node_modules/@deepseek-ai/dsh-tool-jobs/lib/index.js already patched
+zzzzzzzzz-materialize-temp.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+zzzzzzzzz-plugin-detail-body-cancel.diff: node_modules/@deepseek-ai/dsh-plugin-detail/lib/index.js already patched
+zzzzzzzzz-plugin-manager-metadata-inventory.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzz-prompt-admission.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzzzzzzzz-schedule-run-cancel.diff: node_modules/@deepseek-ai/dsh-schedule/lib/index.js already patched
+zzzzzzzzz-session-event-admission.diff: node_modules/@deepseek-ai/dsh-session/lib/index.js already patched
+zzzzzzzzz-session-id-membership.diff: node_modules/@deepseek-ai/dsh-session-query/lib/index.js already patched
+zzzzzzzzz-session-live-fingerprint.diff: node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js already patched
+zzzzzzzzz-stats-attempt-token.diff: node_modules/@deepseek-ai/dsh-session-stats/lib/index.js already patched
+zzzzzzzzz-subprocess-idle-read.diff: node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js already patched
+zzzzzzzzz-subprocess-utf8-cursor.diff: node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js already patched
+zzzzzzzzz-subprocess-zsingle-read.diff: node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js already patched
+zzzzzzzzz-subprocess-zzspill-write-all.diff: node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js already patched
+zzzzzzzzz-subprocess-zzzero-tail.diff: node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js already patched
+zzzzzzzzz-terminal-tail.diff: node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js already patched
+zzzzzzzzz-tool-history-lookup.diff: node_modules/@deepseek-ai/dsh-session/lib/index.js already patched
+zzzzzzzzz-workspace-domain-close.diff: node_modules/@deepseek-ai/dsh-workspace/lib/index.js already patched
+zzzzzzzzzz-agent-team-input-recovery.diff: node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/index.js already patched
+zzzzzzzzzz-plugin-manager-log-write-all.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzzz-plugin-manager-log-write-all.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js already patched
+zzzzzzzzzz-plugin-update-selection.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzzz-session-export-descendant-refs.diff: node_modules/@deepseek-ai/dsh-session-log-export/lib/index.js already patched
+zzzzzzzzzz-terminal-readiness-clock.diff: node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js already patched
+zzzzzzzzzz-workspace-watch-error.diff: node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js already patched
+zzzzzzzzzzz-plugin-operations-log-utf8.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js already patched
+zzzzzzzzzzz-plugin-update-precondition.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzzzzz-plan-pending-restore.diff: node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js already patched
+zzzzzzzzzzzz-plugin-update-hmr-selection.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzzzzzz-plan-failed-command-pending.diff: node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js already patched
+zzzzzzzzzzzzz-plugin-update-hmr-precondition.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzzzzzzz-plugin-manager-lock-lifetime.diff: node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js already patched
+zzzzzzzzzzzzzzz-read-line-surrogate.diff: node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js already patched
+zzzzzzzzzzzzzzz-workflow-result-unicode.diff: node_modules/@deepseek-ai/dsh-tool-workflow/lib/index.js already patched
+zzzzzzzzzzzzzzzz-read-line-cr-truncation.diff: node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js already patched
+zzzzzzzzzzzzzzzzz-web-fetch-unicode.diff: node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js already patched
+zzzzzzzzzzzzzzzzz-web-fetch-unicode.diff: node_modules/@deepseek-ai/dsh-tool-web/lib/index.js already patched
+zzzzzzzzzzzzzzzzzz-skill-catalog-unicode.diff: node_modules/@deepseek-ai/dsh-tool-skill/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzz-fs-text-bom.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzz-session-list-isolation.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzz-turn-outline-unicode.diff: node_modules/@deepseek-ai/dsh-session-turn-outline/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzz-context-summary-unicode.diff: node_modules/@deepseek-ai/dsh-llm/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzz-image-display-name-unicode.diff: node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzz-ralph-result-unicode.diff: node_modules/@deepseek-ai/dsh-tool-ralph/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzz-repeat-json-own-key.diff: node_modules/@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzz-repeat-preview-unicode.diff: node_modules/@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzz-json-equality-own-keys.diff: node_modules/@deepseek-ai/dsh-util-values/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-recovery-index.diff: node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-recovery-index.diff: node_modules/@deepseek-ai/dsh-storage-json/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzz-tool-result-codepoint-count.diff: node_modules/@deepseek-ai/dsh-compaction-tool-result-pruner/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-attachment-staging-error.diff: node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-reference-retention-size.diff: node_modules/@deepseek-ai/dsh-session-reference/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-search-snippet-window.diff: node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-capture-recovery.diff: node_modules/@deepseek-ai/dsh-workspace-changes/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-parent-kind.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-line-style.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+fs-create-link-denial.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+fs-publication-short-names.diff: node_modules/@deepseek-ai/dsh-fs-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-patch-equal-width.diff: node_modules/@deepseek-ai/dsh-fs-patch/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-instruction-encoding-reuse.diff: node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-str-editor-bom.diff: node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-document-count.diff: node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-lifecycle-enumeration.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+jsonl-materialize-rename.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+jsonl-migration-link-fallback.diff: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js already patched
+attachment-link-fallback.diff: node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-cold-hint-stat.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-preset-resume-errors.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-entry-lifecycle.diff: node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-group-own-key.diff: node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller-bundle.diff: node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-storage-json-postpublish.diff: node_modules/@deepseek-ai/dsh-storage-json/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-credentials-record-own-key.diff: node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-piai-credential-wait-cancel.diff: node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js already patched
+piai-discovery-response-cancel.diff: node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js already patched
+attachment-direct-boundary.diff: node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-llm/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-session-title-llm/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-session/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-subagent-fork-in-process/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff: node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-tools/lib/types/batch.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-tools/lib/types/pipeline.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-tools/lib/types/contracts.d.ts already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-tool-executor-ptc/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/types/index.d.ts already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff: node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff: node_modules/@deepseek-ai/dsh-tools/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff: node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff: node_modules/@deepseek-ai/dsh-tools/lib/types/batch.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff: node_modules/@deepseek-ai/dsh-tools/lib/types/events.d.ts already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-schema.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-retry.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js already patched
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-live-retry.diff: node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js already patched
+terminal-job-cancel.diff: node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/index.js already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/types/index.js already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/types/index.d.ts already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/types/types.d.ts already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/typert.host.js already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.js already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.d.ts already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js already patched
+provider-discovery-headers.diff: node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js already patched
+session-format-error.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+session-queue-steer-deletion.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+webserver-resource-abort.diff: node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js already patched
+rrule-negative-position-range.diff: node_modules/rrule/dist/es5/rrule.js already patched
+rrule-weekly-first-period.diff: node_modules/rrule/dist/es5/rrule.js already patched
+rrule-mixed-byday.diff: node_modules/rrule/dist/es5/rrule.js already patched
+input-trigger-source-recovery.diff: node_modules/@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js already patched
+web-preset-save-freshness.diff: node_modules/@deepseek-ai/dsh-client-ui-agent-preset/lib/client.js already patched
+web-search-key-write-result.diff: node_modules/@deepseek-ai/dsh-client-ui-settings-web-search/lib/client.js already patched
+deepseek-attachment-error.diff: node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js already patched
+fork-default-effort.diff: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js already patched
+config-editor-lock-order.diff: node_modules/@deepseek-ai/dsh-config-editor/lib/index.js already patched
+piai-overflow-output-limit.diff: node_modules/@earendil-works/pi-ai/dist/utils/overflow.js already patched
+schedule-authorization-availability.diff: node_modules/@deepseek-ai/dsh-schedule/lib/index.js already patched
+schedule-authorization-availability.diff: node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js already patched
+deepseek-refusal.diff: node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js already patched
+deepseek-unnamed-stream-error.diff: node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js already patched
+web-empty-reply-notice.diff: node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js already patched
+profile-root-installation-precedence.diff: node_modules/@deepseek-ai/dsh-app-boot/lib/index.js already patched
+suite-identity.diff: node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js already patched
+profile-lifetime.diff: node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js already patched
+ohos-attachment-publication.diff: patched node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js (3c17ef1ee80f -> 80933656125d)
+ohos-attachment-diagnostic.diff: patched node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js (71bef2194ebc -> 083ff174256a)
+ohos-hap-native-libraries.diff: patched node_modules/@deepseek-ai/node-addon-system/lib/flock.js (e42af00c298d -> 44f6c7389002)
+ohos-hap-native-libraries.diff: patched node_modules/node-addon-native-custom-loader/lib/index.js (6d83f4e54268 -> 00bfe8398970)
+ohos-mcp-stdio-unavailable.diff: patched node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js (00e0f6f5fed9 -> 1b279593ef19)
+ohos-network-transport.diff: patched node_modules/@deepseek-ai/dsh-http-proxy/lib/index.js (5310861bc897 -> a7fc14bf0ada)
+ohos-network-transport.diff: patched node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js (4d6ebdc8be04 -> ca1bdfd0bd92)
+ohos-output-utf8.diff: patched node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js (a32309bee49a -> feea1fd338ab)
+ohos-provider-body-timeout.diff: patched node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js (f10502eab129 -> d9eca90d93cb)
+ohos-provider-stream-body-timeout.diff: patched node_modules/@earendil-works/pi-ai/dist/api/anthropic-messages.js (26430731ff87 -> 276c5ebde22e)
+ohos-provider-stream-body-timeout.diff: patched node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js (904b218cb90a -> d169e03e6f98)
+ohos-virtual-process.diff: patched node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js (7f5a2c438a9b -> 1774c13dca64)
+ohos-virtual-process.diff: patched node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js (0429499bcac9 -> 30ca4f076ea1)
+ohos-workspace-changes.diff: patched node_modules/@deepseek-ai/dsh-workspace-changes/lib/index.js (b73138187c8b -> 0640af53762c)
+zzzzzzz-ohos-session-publication.diff: patched node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js (267a53ae30ee -> a2fccd3b699d)
+zzzzzzzz-ohos-atomic-publication.diff: patched node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js (80933656125d -> 3f08d6bb6988)
+zzzzzzzz-ohos-atomic-publication.diff: patched node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js (a2fccd3b699d -> ad21b818c567)
+zzzzzzzzz-ohos-search-confinement.diff: patched node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js (30ca4f076ea1 -> d73a434a74ee)
+zzzzzzzzzz-ohos-shell-limit-description.diff: patched node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js (1774c13dca64 -> 165a6be735c9)
+zzzzzzzzzzz-ohos-search-ignore-description.diff: patched node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js (d73a434a74ee -> 42ab78974030)
+zzzzzzzzzzzz-ohos-composition.diff: patched node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js (3f08d6bb6988 -> dd15efce9b5b)
+zzzzzzzzzzzz-ohos-composition.diff: patched node_modules/@deepseek-ai/dsh-experimental-speech-to-text-sensevoice/lib/index.js (286792bd8208 -> cc5bc09cf6a0)
+zzzzzzzzzzzz-ohos-composition.diff: patched node_modules/@deepseek-ai/dsh-office-to-pdf/lib/index.js (74cf9df9ab60 -> 3cc190749293)
+zzzzzzzzzzzz-ohos-composition.diff: patched node_modules/@deepseek-ai/dsh-skill-office/lib/index.js (3fb0b9f3151f -> 906e88075e67)
+zzzzzzzzzzzz-ohos-runtime-capabilities.diff: patched node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js (ad21b818c567 -> 31fb1a973e40)
+zzzzzzzzzzzzz-ohos-lifecycle.diff: patched node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js (bd6312f32ed5 -> cbb78b530e5b)
+zzzzzzzzzzzzz-ohos-lifecycle.diff: patched node_modules/@deepseek-ai/dsh-http-proxy/lib/index.js (a7fc14bf0ada -> 61254bcefd6a)
+zzzzzzzzzzzzz-ohos-lifecycle.diff: patched node_modules/@deepseek-ai/dsh-spill-policy/lib/index.js (970dc4c00c48 -> 02c489f249c5)
+zzzzzzzzzzzzz-ohos-lifecycle.diff: patched node_modules/@deepseek-ai/dsh-timeout/lib/index.js (f9a79fd5194b -> 5fdd1b252b3d)
+zzzzzzzzzzzzz-ohos-lifecycle.diff: patched node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js (42ab78974030 -> ffdac06d5301)
+zzzzzzzzzzzzz-ohos-lifecycle.diff: patched node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js (ffc614ba600a -> 541f5c565369)
+zzzzzzzzzzzzz-ohos-plugin-install-refusal.diff: patched node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js (b3aae8aed987 -> 05d053691fec)
+zzzzzzzzzzzzz-ohos-plugin-install-refusal.diff: patched node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js (c7d72b35b814 -> 7cad04583f2f)
+zzzzzzzzzzzzzz-ohos-composition-imports.diff: patched node_modules/openai/providers/bedrock/aws.mjs (635cfbbc0fbc -> f4334a997fd1)
+zzzzzzzzzzzzzz-ohos-composition-imports.diff: patched node_modules/openai/providers/bedrock/aws.js (1db40e808c3b -> 25ddac1d081f)
+zzzzzzzzzzzzzz-ohos-composition-imports.diff: patched node_modules/proxy-agent-negotiate/dist/index.js (56f33d231c16 -> d5317cfa4199)
+ohos-forge-github-unavailable.diff: patched node_modules/@deepseek-ai/dsh-experimental-forge-github/lib/index.js (7043e0656aa2 -> f7a25e4e9399)
+ohos-liveshare-owner-unavailable.diff: patched node_modules/@deepseek-ai/dsh-experimental-liveshare/lib/index.js (f023a7ef1f25 -> 39da13d5442f)
+ohos-market-git-unavailable.diff: patched node_modules/@deepseek-ai/dsh-plugin-market/lib/index.js (28ea59098d0d -> b1db85d1fe34)
+zzzzzzzzzzzzzz-ohos-plugin-packages.diff: patched node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js (05d053691fec -> 373ed95b0a5e)
+zzzzzzzzzzzzzz-ohos-plugin-packages.diff: patched node_modules/@deepseek-ai/dsh-app-boot/lib/index.js (94cfe0db0866 -> dd947bf10aa0)
+zzzzzzzzzzzzzz-ohos-plugin-packages.diff: patched node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js (615d3ea9326e -> 1815007448f6)
+ohos-plugin-hmr-transaction.diff: patched node_modules/@deepseek-ai/dsh-app-boot/lib/index.js (dd947bf10aa0 -> 3f95216bd772)
+ohos-plugin-hmr-transaction.diff: patched node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js (373ed95b0a5e -> 7caff988b77c)
+ohos-plugin-remove-rollback.diff: patched node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js (7caff988b77c -> c48a0946ae96)
+ohos-plugin-manifest-bom.diff: patched node_modules/@deepseek-ai/dsh-app-boot/lib/index.js (3f95216bd772 -> d6c70c26797a)
+ohos-plugin-locale-bom.diff: patched node_modules/@deepseek-ai/dsh-app-boot/lib/index.js (d6c70c26797a -> 495504fd918b)
+ohos-plugin-linkless.diff: patched node_modules/@deepseek-ai/dsh-app-boot/lib/index.js (495504fd918b -> 60479860a33d)
+ohos-plugin-linkless.diff: patched node_modules/@deepseek-ai/dsh-app-boot/lib/worker/profile-resolution-bootstrap.js (4ccdf0cb1177 -> 82e895216414)
+ohos-mcp-command-router.diff: patched node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js (1b279593ef19 -> 04fb41ee85ce)
+ohos-mcp-command-router.diff: patched node_modules/@modelcontextprotocol/client/dist/stdio.mjs (26bba09797ab -> b04d2db0feb4)
+ohos-mcp-command-router.diff: patched node_modules/@modelcontextprotocol/client/dist/stdio.cjs (a969d41733f4 -> 4addd12b8058)
+ohos-workspace-grant-paths.diff: patched node_modules/@deepseek-ai/dsh-workspace/lib/index.js (97d891ee0bc2 -> 6413e6c3a6d1)
+ohos-workspace-grant-paths.diff: patched node_modules/@deepseek-ai/dsh-working-directory/lib/index.js (ee0876bbfa11 -> 167c67034bde)
+ohos-workspace-grant-paths.diff: patched node_modules/@deepseek-ai/dsh-fs-local/lib/index.js (4f36f666d2b2 -> 492128833d24)
+ohos-workspace-edit.diff: patched node_modules/@deepseek-ai/dsh-fs-local/lib/index.js (492128833d24 -> fe8d6fa69462)
+ohos-workspace-edit.diff: patched node_modules/@deepseek-ai/dsh-fs-sandbox/lib/index.js (f4edd14bf48f -> 08cca0535fa5)
+ohos-client-hmr-idle.diff: patched node_modules/@deepseek-ai/dsh-client-hmr/lib/index.js (b5abcec23001 -> 93a6da0f44cb)
+ohos-api-gateway-idle.diff: patched node_modules/@deepseek-ai/dsh-api-gateway/lib/index.js (91abae7edfaa -> 9d69b0cfd60d)
+ohos-image-codec.diff: patched node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js (dd15efce9b5b -> fe0d80a1badf)
+ohos-web-converter-lazy.diff: patched node_modules/@deepseek-ai/dsh-tool-web/lib/index.js (08a37554c57a -> 2265c123e7f6)
+ohos-cordis-catalog-lazy.diff: patched node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/providers.js (24269ddf75db -> d03cb1f3c28e)
+ohos-skill-root-events.diff: patched node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js (5000e40f6eb3 -> 50e84da42c87)
+ohos-piai-empty-models.diff: patched node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js (083ff174256a -> 25f7f6eb3157)
+ohos-mcp-start-close.diff: patched node_modules/@modelcontextprotocol/client/dist/stdio.mjs (b04d2db0feb4 -> 8a3320ea65d4)
+ohos-mcp-start-close.diff: patched node_modules/@modelcontextprotocol/client/dist/stdio.cjs (4addd12b8058 -> d6e7cd153e9e)
+ohos-jobs-active.diff: patched node_modules/@deepseek-ai/dsh-jobs-local/lib/index.js (223f6569c2be -> 5585ee702549)
+ohos-piai-text-preabort.diff: patched node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js (25f7f6eb3157 -> 762e49300daa)

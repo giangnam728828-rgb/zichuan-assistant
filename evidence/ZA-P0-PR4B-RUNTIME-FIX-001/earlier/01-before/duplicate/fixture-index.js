@@ -1,0 +1,227 @@
+/**
+ * 子川助手 · 宿主插件（host half）
+ *
+ * 三件事：
+ *  1) 两个模型可见工具：`zichuan_build`（跑构建/测试并把输出尾部带回来）、
+ *     `zichuan_deliver`（把产物直接投递到手机下载目录）
+ *  2) 一段系统提示词：把「先动手、构建验证、产物落 /sdcard/Download/知川助手/、手机操控走 mcp__phone__*」
+ *     变成这个 profile 的默认工作流
+ *  3) 两条本地 HTTP 接口给浏览器面板用：/zichuan/api/status、/zichuan/api/build
+ *
+ * 没有构建步骤：纯 ESM，import 自 profile 里已有的 @deepseek-ai/* 包。
+ */
+import { spawn } from 'node:child_process'
+import { resolve } from 'node:path'
+import { createHttpBuildHandler, createPingHandler, createStatusHandler, deliverFile, formatDeliverFailure, normalizeMaxTimeoutMs, resolveModelTimeoutMs } from './security.js'
+import process from 'node:process'
+import z from '@deepseek-ai/schemastery'
+import { defineTool } from '@deepseek-ai/dsh-tools'
+
+export const name = 'zichuan-suite'
+
+/** 工具是主能力；systemPrompt / webServer 视 profile 而定，用 ctx.inject 软挂载。 */
+export const inject = ['tools']
+
+export const Config = z.object({
+  /** 是否注入「子川工作流」系统提示词段。 */
+  injectWorkflow: z.boolean().default(true),
+  /** 是否对浏览器面板开放 /zichuan/api/build（默认开，仅回环地址监听时才有意义）。 */
+  allowHttpBuild: z.boolean().default(true),
+  /** 交付目录，默认手机下载目录。 */
+  deliverDir: z.string().default('/sdcard/Download/知川助手'),
+  /** 模型侧构建超时配置上限（毫秒）：有效整数 1000–900000，默认 900000；HTTP 端点另受独立 600000 硬上限约束。 */
+  maxTimeoutMs: z.number().default(900000)
+})
+
+const VERSION = '1.0.0'
+
+const STARTED_AT = Date.now()
+const TAIL_BYTES = 160000
+
+
+const WORKFLOW = `## 子川工作流（本机装配）
+
+- 目标优先：用户给了任务就直接动手，先给可执行结果，再补解释。缺少参数用占位符继续，不反问。
+- 改代码后必须验证：跑一次构建/测试（优先 \`zichuan_build\`），把失败原文贴回来，再修到达成。
+- 产物落盘：给用户的文件写成**绝对路径**放进 /sdcard/Download/知川助手/（可用 \`zichuan_deliver\`），别只写在聊天里。
+- 手机操控：读屏 → 点按 → 再读屏核对；优先 \`mcp__phone__intent\` 走系统意图，登录/验证码/支付用 handoff。
+- 长任务：先用 todo 列表拆步，构建与安装类命令放后台跑，不要空转等待。
+- 汇报时区分「观察到的」与「推断的」，命令原文与报错保持原样。`
+
+/** 运行一条 shell 命令，收集输出尾部。 */
+function runShell(command, cwd, timeoutMs, signal) {
+  return new Promise((done) => {
+    const started = Date.now()
+    let buf = ''
+    let timedOut = false
+    let child
+    const push = (chunk) => {
+      buf += chunk
+      if (buf.length > TAIL_BYTES * 2) buf = buf.slice(-TAIL_BYTES)
+    }
+    try {
+      child = spawn('/bin/bash', ['-lc', command], { cwd, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] })
+    } catch (error) {
+      done({ code: -1, timedOut: false, aborted: false, output: String(error && error.message), durationMs: 0 })
+      return
+    }
+    child.stdout.on('data', (d) => push(d.toString()))
+    child.stderr.on('data', (d) => push(d.toString()))
+    const timer = setTimeout(() => {
+      timedOut = true
+      try { child.kill('SIGKILL') } catch {}
+    }, timeoutMs)
+    let aborted = false
+    const onAbort = () => {
+      aborted = true
+      try { child.kill('SIGKILL') } catch {}
+    }
+    if (signal) signal.addEventListener('abort', onAbort, { once: true })
+    const finish = (code) => {
+      clearTimeout(timer)
+      if (signal) signal.removeEventListener('abort', onAbort)
+      done({ code, timedOut, aborted, output: buf.slice(-TAIL_BYTES), durationMs: Date.now() - started })
+    }
+    child.on('close', (code) => finish(code ?? -1))
+    child.on('error', (error) => { push(`\n${error.message}`); finish(-1) })
+  })
+}
+
+
+
+export function apply(ctx, config) {
+  const settings = {
+    injectWorkflow: config?.injectWorkflow ?? true,
+    allowHttpBuild: config?.allowHttpBuild ?? true,
+    deliverDir: config?.deliverDir ?? '/sdcard/Download/知川助手',
+    maxTimeoutMs: normalizeMaxTimeoutMs(config?.maxTimeoutMs)
+  }
+  const bootCwd = process.cwd()
+
+  /* ---------------------------------------------------------------- 工具 1 */
+  ctx.tools.register(defineTool({
+    name: 'zichuan_build',
+    description:
+      'Run one project command (install/build/test/lint/typecheck/任意脚本) with a wall-clock timeout, and return its exit code plus the TAIL of stdout+stderr. Use it to verify a change before reporting done; output is truncated from the front, so the error usually survives.',
+    parameters: {
+      command: { type: 'string', required: true, description: 'Shell command line, e.g. `pnpm run build` or `python3 -m pytest -x -q`.' },
+      dir: { type: 'string', description: 'Working directory (absolute or relative to the host process cwd). Defaults to the host process cwd.' },
+      timeoutMs: { type: 'number', description: 'Wall-clock timeout in milliseconds. Default 600000 (10 min).' }
+    },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          ok: { type: 'boolean', required: true },
+          exitCode: { type: 'number', required: true },
+          timedOut: { type: 'boolean', required: true },
+          command: { type: 'string', required: true },
+          cwd: { type: 'string', required: true },
+          durationMs: { type: 'number', required: true },
+          output: { type: 'string', required: true }
+        }
+      },
+      render: (_args, value) => [{
+        type: 'text',
+        text: `${value.ok ? 'PASS' : 'FAIL'} · exit ${value.exitCode} · ${value.durationMs}ms · ${value.command}\n${value.timedOut ? '[timed out, killed]\n' : ''}${value.output}`
+      }]
+    },
+    async execute(args, exec) {
+      const cwd = args.dir ? resolve(exec?.cwd ?? bootCwd, args.dir) : (exec?.cwd ?? bootCwd)
+      const timeoutMs = resolveModelTimeoutMs(args.timeoutMs, settings.maxTimeoutMs)
+      const result = await runShell(args.command, cwd, timeoutMs, exec?.signal)
+      return {
+        ok: result.code === 0 && !result.timedOut && !result.aborted,
+        exitCode: result.code,
+        timedOut: result.timedOut || result.aborted,
+        command: args.command,
+        cwd,
+        durationMs: result.durationMs,
+        output: result.output || '(no output)'
+      }
+    }
+  }))
+
+  /* ---------------------------------------------------------------- 工具 2 */
+  ctx.tools.register(defineTool({
+    name: 'zichuan_build',
+    description:
+      `Write text, or copy an existing file, into the phone download folder (${settings.deliverDir}) and return its absolute path plus size. Source boundary: model-side source copy is an intentional host capability (not sandboxed to the workspace), so only copy user-relevant regular non-symlink files and never credentials or unrelated private files. Use it for every artifact the user should keep: reports, patches, scripts, screenshots.`,
+    parameters: {
+      name: { type: 'string', required: true, description: 'File name to create, e.g. `report.md`.' },
+      text: { type: 'string', description: 'File contents to write (UTF-8). Mutually exclusive with `path` (providing both or neither is rejected).' },
+      path: { type: 'string', description: 'Existing regular non-symlink file to copy instead of writing text. Mutually exclusive with `text`; source is any host-readable file (model tool boundary, not workspace-confined) — do not read secrets or unrelated personal files.' },
+      subdir: { type: 'string', description: 'Optional relative subfolder under the deliver directory (no .., ., absolute or backslash segments).' }
+    },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          ok: { type: 'boolean', required: true },
+          path: { type: 'string', required: true },
+          bytes: { type: 'number', required: true },
+          message: { type: 'string', required: true }
+        }
+      },
+      render: (_args, value) => [{ type: 'text', text: `${value.ok ? 'delivered' : 'failed'}: ${value.path} (${value.bytes} B)${value.message ? ` — ${value.message}` : ''}` }]
+    },
+    async execute(args, exec) {
+      try {
+        if (typeof args.text === 'string' && args.path !== undefined) throw new Error('text and path are mutually exclusive')
+        const result = await deliverFile({
+          deliverDir: settings.deliverDir,
+          name: args.name,
+          subdir: args.subdir,
+          text: typeof args.text === 'string' ? args.text : undefined,
+          sourcePath: args.path,
+          signal: exec?.signal
+        })
+        return result
+      } catch (error) {
+        return formatDeliverFailure(error)
+      }
+    }
+  }))
+
+  /* ------------------------------------------------------- 系统提示词章节 */
+  if (settings.injectWorkflow) {
+    ctx.inject(['systemPrompt'], (scoped) => {
+      scoped.effect(() => scoped.systemPrompt.section({
+        name: 'zichuan-workflow',
+        order: 12000,
+        text: WORKFLOW
+      }), 'zichuan-suite: workflow section')
+    })
+  }
+
+  /* ----------------------------------------------------- 浏览器面板的接口 */
+  ctx.inject(['webServer'], (scoped) => {
+    scoped.effect(() => scoped.webServer.register({
+      kind: 'exact',
+      path: '/zichuan/api/status',
+      handler: createStatusHandler({
+        allowHttpBuild: settings.allowHttpBuild,
+        version: VERSION,
+        startedAt: STARTED_AT
+      })
+    }), 'zichuan-suite: status route')
+
+    if (!settings.allowHttpBuild) return
+    scoped.effect(() => scoped.webServer.register({
+      kind: 'exact',
+      path: '/zichuan/api/build',
+      handler: createHttpBuildHandler({
+        projectRoot: process.cwd(),
+        maxTimeoutMs: settings.maxTimeoutMs
+      })
+    }), 'zichuan-suite: build route')
+
+    scoped.effect(() => scoped.webServer.register({
+      kind: 'exact',
+      path: '/zichuan/api/ping',
+      handler: createPingHandler({ version: VERSION })
+    }), 'zichuan-suite: ping route')
+  })
+}

@@ -1,0 +1,52 @@
+{
+  "group_gone": true,
+  "mode": "wrong-version",
+  "cmd": [
+    "/usr/sbin/chroot",
+    "<RUN_ROOT>/final/matrix-temp/suite-profile-keuw1et2",
+    "/bin/sh",
+    "-c",
+    "cd \"$HOME\" && exec \"$@\"",
+    "profile",
+    "/opt/node/bin/node",
+    "--unhandled-rejections=strict",
+    "--trace-warnings",
+    "--trace-exit",
+    "--import=/opt/dsh-go/boot-cache.mjs",
+    "./suite-profile.mjs",
+    "web",
+    "wrong-version",
+    "/etc/dsh-app/dsh-web.patch.yml"
+  ],
+  "cwd": "<RUN_ROOT>/final/matrix-temp",
+  "env": {
+    "HOME": "/tmp/za-profile-wrong-version",
+    "DSH_HOME": "/tmp/za-profile-wrong-version/home",
+    "TMPDIR": "/tmp/za-profile-wrong-version",
+    "LANG": "C.UTF-8",
+    "PATH": "/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "DSH_TELEMETRY_DISABLED": "1",
+    "NO_COLOR": "1"
+  },
+  "pid": 31141,
+  "exit": 1,
+  "timeout": false,
+  "start": 1798589031.9273567,
+  "end": 1798589034.9224772,
+  "streams": {
+    "stdout": {
+      "redactions": 1,
+      "raw_sha256": "1c2fb635d6d9482013bc9e82b23193144a9c16caaa7a65da21b82326b1544d77",
+      "sha256": "650446aaa756a98a3420f46cc3dbd2b0e982562456a81cf185dd31655f03090f"
+    },
+    "stderr": {
+      "redactions": 0,
+      "raw_sha256": "66284d4d039621444ff442a1f5b06d5bfbb8284972d7717ca2de27293b6907c6",
+      "sha256": "66284d4d039621444ff442a1f5b06d5bfbb8284972d7717ca2de27293b6907c6"
+    }
+  },
+  "driver": "80ca09e28e81315a2a0d149600e7d8fb5c75d03f6b6189f2f93507e4bd42add9",
+  "cli_sigterm": false,
+  "observer": "7296c87d052eb58fb33cfce09fb761df45ddba5d4a0a93863bc51b0e999f3071",
+  "reaped": true
+}

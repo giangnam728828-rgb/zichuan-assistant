@@ -1,0 +1,20 @@
+--- previous/etc/dsh-app/runtime.json
++++ new/etc/dsh-app/runtime.json
+@@ -163,13 +163,15 @@
+     "deepseek-refusal.diff",
+     "deepseek-unnamed-stream-error.diff",
+     "web-empty-reply-notice.diff",
+-    "profile-root-installation-precedence.diff"
++    "profile-root-installation-precedence.diff",
++    "suite-identity.diff",
++    "profile-lifetime.diff"
+   ],
+   "dshVersion": "0.2.2-rc.1",
+   "nodeVersion": "24.22.1",
+   "pnpmVersion": "11.28.5",
+   "prootVersion": "5.1.107.105",
+-  "runtimeVersion": "r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-00f6081964dd",
++  "runtimeVersion": "r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-0726c96870d9",
+   "ubuntuVersion": "24.04.5",
+   "upgrade": {
+     "baseId": "affb2aed9595ed84ddc40bb2bf24372fdb227fbb0d55567006d1c9efe691c0f0",

@@ -1,0 +1,16 @@
+{
+  "headBranch": "ai/phase0-pr5-complete-ci-gates",
+  "baseBranch": "ai/phase0-pr4a-dsh-suite-security",
+  "headSha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+  "baseSha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "number": 5,
+  "state": "DRAFT",
+  "mergedTime": null,
+  "closedTime": null,
+  "mergeCommitSha": null,
+  "headRepositoryName": "zichuan-assistant",
+  "headRepositoryOwnerLogin": "giangnam728828-rgb",
+  "source": "https://github.com/giangnam728828-rgb/zichuan-assistant/pull/5",
+  "extracted": "2026-12-30T07:56:04.102312+08:00",
+  "htmlSha256": "9fe3d99978dde712aa789c978ac8d8c4599cfd2c4f3abf6d727efb4aa1bd708d"
+}

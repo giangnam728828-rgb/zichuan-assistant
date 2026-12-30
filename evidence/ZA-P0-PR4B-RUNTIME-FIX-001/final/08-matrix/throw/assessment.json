@@ -1,0 +1,215 @@
+{
+  "disposers": 2755,
+  "completed": 2755,
+  "releases": [
+    {
+      "ms": 2234.928768,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 2234.894848
+    },
+    {
+      "ms": 2350.05184,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 2234.894848,
+      "duration": 115.13971200000015,
+      "errors": []
+    },
+    {
+      "ms": 2350.064128,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 2350.059648
+    },
+    {
+      "ms": 3015.37856,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 2350.059648,
+      "duration": 665.3111039999999,
+      "errors": []
+    },
+    {
+      "ms": 3015.43936,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 3015.429888
+    },
+    {
+      "ms": 3015.45792,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 3015.429888,
+      "duration": 0.02649599999995189,
+      "errors": []
+    },
+    {
+      "ms": 3015.460864,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 3015.459456
+    },
+    {
+      "ms": 3016.456704,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 3015.459456,
+      "duration": 0.9941760000001523,
+      "errors": []
+    },
+    {
+      "ms": 3016.461568,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 3016.459648
+    },
+    {
+      "ms": 3016.540416,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 3016.459648,
+      "duration": 0.07577600000013263,
+      "errors": []
+    },
+    {
+      "ms": 3016.54656,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 3016.542592
+    },
+    {
+      "ms": 3016.571008,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 3016.542592,
+      "duration": 0.027392000000418193,
+      "errors": []
+    },
+    {
+      "ms": 3016.573696,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 3016.572288
+    },
+    {
+      "ms": 3016.622976,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 3016.572288,
+      "duration": 0.04991999999992913,
+      "errors": []
+    }
+  ],
+  "case": "throw",
+  "expected": "reject activation, roll back partial registrations",
+  "exit": 0,
+  "errors": [
+    {
+      "seq": 45,
+      "cycle": 1,
+      "ns": "52995477525632",
+      "type": "fiber.error",
+      "name": "Error",
+      "message": "ZA deliberate init failure",
+      "stack": "Error: ZA deliberate init failure\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:158:9)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-throw/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-throw/home/profiles/web/#include"
+    },
+    {
+      "seq": 50,
+      "cycle": 1,
+      "ns": "52996196625536",
+      "type": "fiber.rejected",
+      "name": "Error",
+      "message": "ZA deliberate init failure",
+      "stack": "Error: ZA deliberate init failure\n    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:158:9)\n    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34\n    at file:///tmp/za-profile-throw/home/profiles/web/#zichuan-suite\n    at file:///tmp/za-profile-throw/home/profiles/web/#include"
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "fiber propagates original failure",
+    "partial activation exercised",
+    "sentinel disposed once",
+    "no half-active plugin",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "no test driver error",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "one owned handler per signal/fatal event",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    },
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 1,
+    "route": 0,
+    "section": 0,
+    "closed": 1
+  },
+  "live": [
+    {
+      "state": 3,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

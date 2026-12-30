@@ -1,0 +1,19 @@
+{
+  "archive": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3",
+  "configuration": "control",
+  "mode": "pair",
+  "exit": 0,
+  "observer": "baf4ac7a8b6e6df4fac800a6e98eb5bf5fe51db336dbb05c95a7e543a5ef554d",
+  "elapsed": 4.213563442230225,
+  "watchdog": false,
+  "begun": 0,
+  "completed": 0,
+  "roots": [
+    149.71481600000016,
+    159.73951999999963
+  ],
+  "pending": [
+    0
+  ],
+  "control_only": true
+}

@@ -1,0 +1,214 @@
+{
+  "disposers": 2768,
+  "completed": 2768,
+  "releases": [
+    {
+      "ms": 4837.936512,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 4837.874048
+    },
+    {
+      "ms": 4947.005056,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 4837.874048,
+      "duration": 109.11283200000071,
+      "errors": []
+    },
+    {
+      "ms": 4947.026432,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 4947.017088
+    },
+    {
+      "ms": 6667.059456,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 4947.017088,
+      "duration": 1720.0250880000003,
+      "errors": []
+    },
+    {
+      "ms": 6667.177728,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 6667.154176
+    },
+    {
+      "ms": 6667.220736,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 6667.154176,
+      "duration": 0.06336000000010245,
+      "errors": []
+    },
+    {
+      "ms": 6667.226624,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 6667.223552
+    },
+    {
+      "ms": 6669.761408,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 6667.223552,
+      "duration": 2.5310719999997673,
+      "errors": []
+    },
+    {
+      "ms": 6669.770624,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 6669.766272
+    },
+    {
+      "ms": 6669.923456,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 6669.766272,
+      "duration": 0.14630399999987276,
+      "errors": []
+    },
+    {
+      "ms": 6669.934208,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 6669.925632
+    },
+    {
+      "ms": 6669.986176,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 6669.925632,
+      "duration": 0.05862399999932677,
+      "errors": []
+    },
+    {
+      "ms": 6669.99296,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 6669.990016
+    },
+    {
+      "ms": 6670.095232,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 6669.990016,
+      "duration": 0.10355200000049081,
+      "errors": []
+    }
+  ],
+  "case": "recovery",
+  "expected": "activate once per boot, dispose completely",
+  "exit": 0,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "active inventory",
+    "controlled package identity",
+    "actual archived package",
+    "identity before import, registry and apply",
+    "real profile loader",
+    "entry and profile base",
+    "actual entry resolution",
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/dsh-tools",
+    "registry identity/count",
+    "context and apply count",
+    "registration order and count",
+    "no activation error",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "no test driver error",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "one owned handler per signal/fatal event",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    },
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 2,
+    "route": 3,
+    "section": 1,
+    "closed": 1
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

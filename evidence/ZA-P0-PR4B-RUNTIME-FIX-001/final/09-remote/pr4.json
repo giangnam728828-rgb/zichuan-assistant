@@ -1,0 +1,16 @@
+{
+  "headBranch": "ai/phase0-pr4a-dsh-suite-security",
+  "baseBranch": "feat/pet-integration-prep",
+  "headSha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "baseSha": "cc8ffdb4590871360a15ef2fcd072ff8103840cc",
+  "number": 4,
+  "state": "DRAFT",
+  "mergedTime": null,
+  "closedTime": null,
+  "mergeCommitSha": null,
+  "headRepositoryName": "zichuan-assistant",
+  "headRepositoryOwnerLogin": "giangnam728828-rgb",
+  "source": "https://github.com/giangnam728828-rgb/zichuan-assistant/pull/4",
+  "extracted": "2026-12-30T08:09:08.522103+08:00",
+  "htmlSha256": "b342544ec0d44e9832f31c14f7aaf6efb14d4742e5befc583997583b2d700caa"
+}

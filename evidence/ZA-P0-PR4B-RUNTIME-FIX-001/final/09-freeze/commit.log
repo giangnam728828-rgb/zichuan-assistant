@@ -1,0 +1,5 @@
+[ai/phase0-pr4a-dsh-suite-security 2e7f4fe] fix(runtime): enforce suite identity and drain profile shutdown
+ 8 files changed, 686 insertions(+), 26 deletions(-)
+ create mode 100644 runtime/patches/profile-lifetime.diff
+ create mode 100644 runtime/patches/suite-identity.diff
+ create mode 100644 runtime/tests/profile-disposals.mjs

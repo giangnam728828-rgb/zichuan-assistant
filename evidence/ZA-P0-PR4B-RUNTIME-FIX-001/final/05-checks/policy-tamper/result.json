@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "runtime/lib/rtbuild.py",
+    "patch-dsh",
+    "--target",
+    "android",
+    "--prefix",
+    "<RUN_ROOT>/final/pins-check",
+    "--patches",
+    "<RUN_ROOT>/final/policy-tamper",
+    "--dsh-version",
+    "0.2.2-rc.1"
+  ],
+  "start": "2026-12-30T03:34:01.544243+08:00",
+  "end": "2026-12-30T03:34:01.734021+08:00",
+  "exit": 1
+}

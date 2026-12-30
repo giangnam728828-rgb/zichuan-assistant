@@ -1,0 +1,61 @@
+{
+  "checked": "2026-12-30T08:09:16.168675+08:00",
+  "branch": "ai/phase0-pr4a-dsh-suite-security",
+  "remote": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "parent": "d76a9b208ee73aed692d04dfa9ecd05d3310f2a5",
+  "tree": "08a6a1f5e8c235c917d0ec209395997e783ae8bd",
+  "total": {
+    "base": 8888,
+    "parent": 8890,
+    "staged": 8893
+  },
+  "unchangedVsParent": 8885,
+  "unchangedVsRemote": 8884,
+  "fromParent": [
+    "runtime/lib/rtbuild.py",
+    "runtime/patches/pins.json",
+    "runtime/patches/profile-lifetime.diff",
+    "runtime/patches/series",
+    "runtime/patches/suite-identity.diff",
+    "runtime/tests/profile-disposals.mjs",
+    "runtime/tests/run-suite-profile.py",
+    "runtime/tests/suite-profile.mjs"
+  ],
+  "fromRemote": [
+    "runtime/lib/rtbuild.py",
+    "runtime/patches/pins.json",
+    "runtime/patches/profile-lifetime.diff",
+    "runtime/patches/series",
+    "runtime/patches/suite-identity.diff",
+    "runtime/tests/profile-disposals.mjs",
+    "runtime/tests/run-suite-profile.py",
+    "runtime/tests/suite-profile.mjs",
+    "runtime/tests/test_runtime_layers.py"
+  ],
+  "sha256": {
+    "runtime/lib/rtbuild.py": "5a5a5e9810246edca50ad424f2b310b86074a399a4cb2619cde9108b02586979",
+    "runtime/patches/pins.json": "bd898c747ad0e4cf11b2e70b66c46623e3de696eb77e04f5f1afde91306673df",
+    "runtime/patches/profile-lifetime.diff": "31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1",
+    "runtime/patches/series": "f4de4da1bd45322ab1f9389256a216ae32ad695e41701eac7c923b045dfc54f8",
+    "runtime/patches/suite-identity.diff": "7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e",
+    "runtime/tests/profile-disposals.mjs": "7296c87d052eb58fb33cfce09fb761df45ddba5d4a0a93863bc51b0e999f3071",
+    "runtime/tests/run-suite-profile.py": "3ef9ad4e83bb791fa59b8f1c056b244c8c4d58cae1adc28436565602d395f6eb",
+    "runtime/tests/suite-profile.mjs": "80ca09e28e81315a2a0d149600e7d8fb5c75d03f6b6189f2f93507e4bd42add9"
+  },
+  "patches": {
+    "android": 156,
+    "ohos": 198
+  },
+  "ohosBefore": {
+    "after": "5554f9d72f9095c627980344cdaddd064a0db9a429483110b1985043bffdf3f3",
+    "before": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c"
+  },
+  "ohosAfter": {
+    "after": "1815007448f6207ba03e4e1592a9ea71bbd62c6bb66ef53badfba6c2d94379e9",
+    "before": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a"
+  },
+  "lock": "9809a7a64fd5d40df441a30fb4407c037802162d75e8a8e39dc0ef2569bec2ab",
+  "fromParentSHA": "d4090218cfe16fb90cc1317bd40a8919d0128d97108ed593c47a9a98b234402b",
+  "fromRemoteSHA": "6e2d4c5971e0050687e12a7f17faf69d030e5ee51cd432e4d51baf23243b7399",
+  "fromRemoteToParentSHA": "27febcb835e32d8f87edbbba182b9f1519baf1f84641a52d1b6e3db583969c7f"
+}

@@ -1,0 +1,548 @@
+{
+  "note": "私有工作路径已替换；报告另更新公开交付说明和本地归档链接。原始摘要保留在 LOCAL-DELIVERY-SHA256SUMS.txt；已脱敏文件以公开清单为准。",
+  "edited": [
+    "主管复核报告.md"
+  ],
+  "changes": [
+    {
+      "path": "audit-scripts/build.py",
+      "replacements": 1,
+      "original": "e3c8db4aead585f3307cb8b3fe4911cc3b39b0b0b11fafbf79c2d8cf373e39a5",
+      "public": "087362c7229babcd158e0f58c32f282a4a70e44eb74c301dcc9f87a240bbe18c"
+    },
+    {
+      "path": "audit-scripts/gate.py",
+      "replacements": 3,
+      "original": "fab0b2f2a0fc19fbebda1be946273b4c0d55edace6c976cebfdfea2fc63a4431",
+      "public": "ce461d1cc9ae6fd3a79bc684baf809123e64409358bade59b35bb6bd026c779f"
+    },
+    {
+      "path": "earlier/01-before/duplicate/command.json",
+      "replacements": 2,
+      "original": "4b28de631c8e159f86e3cc888b7225d5df71f169c0fb56351b2fd90be29ce643",
+      "public": "b3ccccea164998b193d5ed4d667311cbf9daccaefd73f82ebbe4afed7825dde7"
+    },
+    {
+      "path": "earlier/01-before/pair/command.json",
+      "replacements": 2,
+      "original": "3dadaac895dbc1ae11c2c814bedb2c7e9149748070302b20d4407aca0683943f",
+      "public": "a732bc8e78a30a3a853269f5ae29bdd52738cbc7e2268b901ace430a3bd3d85b"
+    },
+    {
+      "path": "earlier/01-before/positive/command.json",
+      "replacements": 2,
+      "original": "57669f3612da05575274ee485313ebcafd39483b74f9ad4ffd66ed0bfebd6d2c",
+      "public": "8693346c27320f098b2f032888422ca76ca3ff0bfeb8b3bdfe9ca41871e5efdd"
+    },
+    {
+      "path": "earlier/01-before/restart/command.json",
+      "replacements": 2,
+      "original": "fa764f800b9fbc40a0c386c2d00cb5e3cafbaaaceacac65e5c2eef52625838cd",
+      "public": "73bbc53a3451dce18db76279701519a85dc0b1cda311d213176497dcc1947e7d"
+    },
+    {
+      "path": "earlier/01-before/throw/command.json",
+      "replacements": 2,
+      "original": "c5dc67856f9d3c8354a61c76fb45c1d219dca6b0cabeeb7f9936c79d07576955",
+      "public": "ac8548bd04e1db01a0057b673d7adb681ebe4d03f69f29f58f08c978470dcb4f"
+    },
+    {
+      "path": "earlier/01-before/wrong-name/command.json",
+      "replacements": 2,
+      "original": "b6c17359843495698e679f39021837d82d9ec28a6b3d12227bfb0465238ae8f5",
+      "public": "4cc8288a961da2206b7b07bc3d0ec71714dce615f8e36f5ac8be345b2f0cf0c7"
+    },
+    {
+      "path": "earlier/01-before/wrong-version/command.json",
+      "replacements": 2,
+      "original": "9aa325ce7fcc8e16f7411a904e6a6e18e0d2cbd051af0135def8d4d67b899ace",
+      "public": "00eb3779c83bde30b60680fb822ad7eed957bf0e2c194d0780ed04c4103e2a81"
+    },
+    {
+      "path": "earlier/02-waits/positive/command.json",
+      "replacements": 2,
+      "original": "d1abcf7529931ed9934bd9c2acbb9d3c5d39c1c541d418bc87e556c91eac3504",
+      "public": "35edb050c17712b1cbffc157c3f5d5410704727a27cb5c414e6005ecba0d7e16"
+    },
+    {
+      "path": "earlier/02-waits/restart/command.json",
+      "replacements": 2,
+      "original": "8a5276a51f1263956cb1fbd498049364349bcb905042b93446bf99a73d397aec",
+      "public": "5f9d8672eb28d11904ac2913d0563787293d7b6a632434d26defcd5795012709"
+    },
+    {
+      "path": "earlier/03-pilot/duplicate/command.json",
+      "replacements": 2,
+      "original": "fc0e4b3be3e93bcb7184d0a8681a1ca92e78da509216586656c88dc7d101d778",
+      "public": "ca6ec29d71191f50c74a1097fa8a331517999f535d80eaa8a492442a10085f4b"
+    },
+    {
+      "path": "earlier/03-pilot/patch.json",
+      "replacements": 3,
+      "original": "6b89cdfa50ca57d6aca8896a24482f502e1c8c90789d47942584483fc0f4186d",
+      "public": "7e5ef6223e77a542da481285cd58c4e356b5fea90a096401d4000efe2edb67f6"
+    },
+    {
+      "path": "earlier/03-pilot/positive/command.json",
+      "replacements": 2,
+      "original": "72601aac74760689d5fafc719329346c5d35fbc8a7c0f3d82185533b750f1ca0",
+      "public": "a985bb8e9577f709f28a02183da58d3ac0155b88c8272e1b32a4da561f0dd40b"
+    },
+    {
+      "path": "earlier/03-pilot/restart/command.json",
+      "replacements": 2,
+      "original": "c6cb2341bf7268420d12f8b87068e538635ad9a3ea9eb0d6dd502abb0e508c71",
+      "public": "2ecd0b7678016c547c4e650aab4e51c17e5dc0c4117b7fd9c1b9b661ea727910"
+    },
+    {
+      "path": "earlier/03-pilot/throw/command.json",
+      "replacements": 2,
+      "original": "f66076a307b1383b2b2b9e98ea86089c9ff0a0234b3706c51cb68f8f236c2f32",
+      "public": "286f9124fc74e20db1c70519f2401abd8ae780864ff396875029e05749c5051f"
+    },
+    {
+      "path": "earlier/03-pilot/tools-missing/command.json",
+      "replacements": 2,
+      "original": "45c8386d0e551b35c19e36da3d7ea335e4637914a68165293073080db12cc163",
+      "public": "fed60e5c4f0336c4326d0cdcab95e45ffe2b3f85b359eaad530611f99a350c8a"
+    },
+    {
+      "path": "earlier/03-pilot/wrong-name/command.json",
+      "replacements": 2,
+      "original": "c70b36c6393e507521361556accfe1d0f630513bc3d5abb3ccbb30935cb5af48",
+      "public": "f72c94b78318785d8e3cdc332fbab5da44e4c0aa176c2f27d4b8d8199f45bc7f"
+    },
+    {
+      "path": "earlier/04-driver/dispose-error/command.json",
+      "replacements": 2,
+      "original": "6981b71677de4de54229cb5de729114bffddcee3a949057c8774914f57c3401a",
+      "public": "7896ed7d51ec17f4bd99a5fe0f60f9ac4dc133b1d19ebb1c504ff2d8c5836251"
+    },
+    {
+      "path": "earlier/04-driver/metadata-read-error/command.json",
+      "replacements": 2,
+      "original": "fbeb9dce79595e870e9a9e70349f4a4b8a8664c8ce7f88de650cace9c65ace94",
+      "public": "3f9d721dfe8c5e3f49463c8c2d11aed54d66b8c78985b4106cf32c2fa4a76179"
+    },
+    {
+      "path": "earlier/04-driver/overlap/command.json",
+      "replacements": 2,
+      "original": "64321835c55cfc25f6ccbf764304a238426387a5cee4410d5ff3fa011d2269cf",
+      "public": "15acda17d12619451f2d2a06c07e85a40eea1ec7b56d3572b3c675fc393083ef"
+    },
+    {
+      "path": "earlier/04-driver/pair/command.json",
+      "replacements": 2,
+      "original": "fdde841ed55c49310526b5129c6eb8d5d2b811e96953d875e7cbc9fe8d989b4a",
+      "public": "9f794b5534cd0bfac5cc8affdaa1039bfd967dd2c3ad34f2c2d58038aa12f120"
+    },
+    {
+      "path": "earlier/04-driver/patch.json",
+      "replacements": 3,
+      "original": "573119d2f99d62ad27257d7faf539e6b57998c24d966a374402d20c70ee22a76",
+      "public": "3fd9b92fb1c3ea2fd33675409e7e7a3a9562c442d78de3f35ad079e81e3f6634"
+    },
+    {
+      "path": "earlier/04-driver/positive/command.json",
+      "replacements": 2,
+      "original": "52a96cf8c2017ed040c4d403e6b0ba3c24589a4bef74461d3c7a94149999e391",
+      "public": "71f61d090e12eae7d5364ba6e1e300bc3667a7d4b9b40b3003876d00f6aee847"
+    },
+    {
+      "path": "earlier/04-driver/tools-missing/command.json",
+      "replacements": 2,
+      "original": "b56ee73986d2d168799eb0e94e1c064cde5961544ea0ba1ca56499a19dc40dc5",
+      "public": "1391132ac24ee38f6d3651afa21fe07ecef1aa92ce5dd9f846b4b00a2f5d7777"
+    },
+    {
+      "path": "earlier/04-driver/wrong-name/command.json",
+      "replacements": 2,
+      "original": "6b24cf070fb3976f60f7c850eef4ce4cfbe1c087d7feb519a7b1d27a1c670a63",
+      "public": "d4bb0d1306454c80413db89af4caf431dc0e3abd874f1541a75c10ad84302b2a"
+    },
+    {
+      "path": "final/05-checks/android/result.json",
+      "replacements": 2,
+      "original": "a66706424280926b87127ec8215e9086cfc8779154cb519064da62a86bf934a5",
+      "public": "42dfe20f69b7ebeda1724fb9449a442e03051c01fcd64e4dfe4c9e508f93cf09"
+    },
+    {
+      "path": "final/05-checks/diff-tamper/result.json",
+      "replacements": 2,
+      "original": "179fdffa435f0098b1fd54a6e2c7fc6f4689beb11c2ea41847a47cdedeed8286",
+      "public": "d971b76a86bd57dc0381dc5681c7070bfb365bab1fb8064739d85cf1d0fa2a99"
+    },
+    {
+      "path": "final/05-checks/idempotent/result.json",
+      "replacements": 2,
+      "original": "93f21485d9ce40198c50557452e6f6f78f6f864b7e1d792f318d9e5116bdc934",
+      "public": "3da72d6d2798fdba92e97efdf0e78ce8afc6eab9042f871f66e6ed3543498e6e"
+    },
+    {
+      "path": "final/05-checks/ohos/result.json",
+      "replacements": 2,
+      "original": "22d055c3a40f6bdada483292053b708ebb64bddddf4d66a4c78601fc4072c6a7",
+      "public": "0fbc92ff77e3616d362c542ce788392c8b7d771391e12dcbf70bb6fa840da4e9"
+    },
+    {
+      "path": "final/05-checks/policy-tamper/result.json",
+      "replacements": 2,
+      "original": "aabc960f8f94f62f14447c2e9bd2072188bb400428bdbd46cca44642de5d0dc7",
+      "public": "ee12a1c859dda1908672c69ef41dfe883e8490ca298b91cd3ceae9d6af4a49f5"
+    },
+    {
+      "path": "final/05-checks/test_patch_dsh.py/result.json",
+      "replacements": 3,
+      "original": "4de71e0eb8a28338dc97a322c31f74f021cdc8aa987fe1ec4e4b265a47ebf1e7",
+      "public": "8c1b50ca88133d5a83474d8dbc8609932e400f6a565648cb602dabdbbf0a22eb"
+    },
+    {
+      "path": "final/05-checks/test_patch_dsh.py/stderr",
+      "replacements": 10,
+      "original": "a4e07e7a760f191ccc8af1f76de25683d4a2dc0fdb46b7267a260cc1cf503afa",
+      "public": "9a43928ed5eca9deee36f5155576ec4cdd3729268439d8ff0eac97672da7edfb"
+    },
+    {
+      "path": "final/05-checks/test_runtime_layers.py/result.json",
+      "replacements": 3,
+      "original": "87b1d928228268e6fa9d17dab527c7fbc7c833e3eac3f39dd6f99c07a35f3ff7",
+      "public": "dd02ff99d4ac814f5d0818ef522e20ab4d8df4a32ebf5bbbe0fad2960e829734"
+    },
+    {
+      "path": "final/06-build/assemble/result.json",
+      "replacements": 7,
+      "original": "96022a05378c23430afa0d4b7f94815c40ec2f529a5bbd00312ff4df91ebd4c8",
+      "public": "7e64ae13a66ca1d23e6a52e75f3d056c1ce6848c25fc4073dd6f1fc248a6c0dc"
+    },
+    {
+      "path": "final/06-build/assemble/stderr",
+      "replacements": 3,
+      "original": "44099f4f0b25d2b1b52e734cbc6a53f0c90ac4eb3f7c78b7db2c21a7ac20867c",
+      "public": "699921bbf42267d2624df855c48724c38f2191bcb63b90682d42dd13db336a90"
+    },
+    {
+      "path": "final/06-build/assemble/stdout",
+      "replacements": 3,
+      "original": "bd13c687f80927bbf5c8c6a1820825ca6b374e84ce8fcb4b86fc440e4e1e9656",
+      "public": "77cd02c9748391a3d6652bec44a1452d32b487cde37f6144301eb936b05eca0a"
+    },
+    {
+      "path": "final/06-build/extract/result.json",
+      "replacements": 3,
+      "original": "80d47a26d0724fd3d0779498cfd3f22be3a978ec56828fc3b9a88bbbe4656c5c",
+      "public": "59c8e34cd703acdd1f9dfe3f175b1b4b5bb3ee4dde4ff213b058eef903044619"
+    },
+    {
+      "path": "final/06-build/host/result.json",
+      "replacements": 7,
+      "original": "ce77ebf0f9570167c7010b801995d44b509fb009c30979f80e3df75496af7be4",
+      "public": "e8abaca194862310e6658159f510f6a1f612e83f370a4071a65b7ceed3ccde33"
+    },
+    {
+      "path": "final/06-build/identity.json",
+      "replacements": 1,
+      "original": "c9f86836e527c0d4116066616dbfad19b594704617be7463ffc941d7356cfc0e",
+      "public": "ecfd0dcdae589f1f3f918231e02cb97f96d372435804b2fe14c507be9444c45d"
+    },
+    {
+      "path": "final/06-build/xz.json",
+      "replacements": 2,
+      "original": "b67845da7b5f58856a08394d0831e4cdb724a493db64be9348c15226bc3e470d",
+      "public": "a10dce80682b4b90c4770196f3657561d5cd5f8e50cee5e94b9c1d29474684e4"
+    },
+    {
+      "path": "final/07-verify.log",
+      "replacements": 2,
+      "original": "fb60e58b920708561ebdd96511bd71f08d2c4b9f66698aeff349c181f6e6b10e",
+      "public": "a4c8131cf0686898f00740655645eafeac81066d6cce671ad0a34126e39f9bad"
+    },
+    {
+      "path": "final/08-matrix/cli/command.json",
+      "replacements": 2,
+      "original": "dcd6cbd1e42e3e68673e60378349e759d5091bc30dd4aba83365dee8a4681216",
+      "public": "96c2179368b24a92137247b41e4e3cd82fbe28fa2f6af5c85bb993c40785e252"
+    },
+    {
+      "path": "final/08-matrix/dependency/command.json",
+      "replacements": 2,
+      "original": "91e22a92b8940c8982e90d1fd3cd835b7dce63aacf47b33f0e59fe9bece5f817",
+      "public": "c024eeba68641a370547794aa6ccd295979b335a035750a50b285642bb027f49"
+    },
+    {
+      "path": "final/08-matrix/dir-permission/command.json",
+      "replacements": 2,
+      "original": "b59f0e172baa46faaa1fb510c6f440b453b3d4454d39858a80cb3616a20d6b88",
+      "public": "62e1fbb8c8ca9f257002a0b7f9043cd44bb2c8e2a284845405482ddb40e7e377"
+    },
+    {
+      "path": "final/08-matrix/dispose-error/command.json",
+      "replacements": 2,
+      "original": "632cd24be970d06bca8d2137b57f5be58cd4a1797a84cdbf8f27b7cb47ed128c",
+      "public": "6719dc18e7a0495abc5f299ee05ca760cfb85bcabba656c16641f0209b274d15"
+    },
+    {
+      "path": "final/08-matrix/dump/command.json",
+      "replacements": 2,
+      "original": "f27cc1048fd3638afbb27f97891dcb970c296c6db50c83f0e2b43a19281bb5a4",
+      "public": "35c3847d086ec279c2571f1096fcda29415cd6b2238eec90930e4f15a46ac59b"
+    },
+    {
+      "path": "final/08-matrix/duplicate/command.json",
+      "replacements": 2,
+      "original": "23527afd2fcef7dd12669e45faa7ef38aa53dc32e7e38f6d44a8794a52a824cb",
+      "public": "142401654a3839673fb1b570ee602746c6d610a6f6c5434c765a4bce80ba7e42"
+    },
+    {
+      "path": "final/08-matrix/entry-escape/command.json",
+      "replacements": 2,
+      "original": "118690867f4ab682cbd60655204967c0a19e63c2135502d311a9b64b3d17c265",
+      "public": "709c60adc74423c88a7e43ea7aa1283dc5262e507e036e21fde388ce01812410"
+    },
+    {
+      "path": "final/08-matrix/invalid/command.json",
+      "replacements": 2,
+      "original": "6d201e4f145c0ed9e561dde72f4fe0432922e0fd5b02f6607602aa00c9836461",
+      "public": "08b78e63469be956d287b49cd6815bb3fb502d8c2c6f8cb8d22791ba22e73dec"
+    },
+    {
+      "path": "final/08-matrix/metadata-escape/command.json",
+      "replacements": 2,
+      "original": "b615b78fa8481ccf60309e58dfdc16bee391e493c7f9fd1e73794df432f9dab7",
+      "public": "9cb450d95b0e94a0bd113672f436d8da449c087d6b70bd3297e0b3133d6eb1aa"
+    },
+    {
+      "path": "final/08-matrix/metadata-malformed/command.json",
+      "replacements": 2,
+      "original": "7cd79d68c8bc00ae6e6908761678b0db30da49e125ba88578572b95bcbdbd4bc",
+      "public": "326d031d13975616f5229ae62fdc5da744cbf139d07150e70ef64d149cd278b2"
+    },
+    {
+      "path": "final/08-matrix/metadata-missing/command.json",
+      "replacements": 2,
+      "original": "1290c212c258d84c7050e5a418016821df035adcac25841325a864b2a7a47d6f",
+      "public": "085e031580789d002f803c15b5a2a4ef1df775c0a9417d18cc17d8dff605ae69"
+    },
+    {
+      "path": "final/08-matrix/metadata-nested/command.json",
+      "replacements": 2,
+      "original": "a4830c06d07e124d15f79f0709c2efd898a9e5164715926e1583a00b16f644af",
+      "public": "7402751ba2805872e5a7d1c4ba48be0e20ec0d7b8b7596d7cc56b9218231e581"
+    },
+    {
+      "path": "final/08-matrix/metadata-read-error/command.json",
+      "replacements": 2,
+      "original": "9bad9878f0ff9ab42d28f6b6dc21c3c4b71e9055c9be0793faf2b54143a4a525",
+      "public": "a1e16a626e390d70aea8db0a048a59f221fa7ba723b7ff8d18bbe13e3e4fbd5c"
+    },
+    {
+      "path": "final/08-matrix/missing/command.json",
+      "replacements": 2,
+      "original": "e0a7dd7f75f67736559c5c34cbe28599f316c1032f60a4d615c1698a79a168c6",
+      "public": "c83576d9813fd464bd66628ea700bee7e8929125e22b626adf61723837a2ec7c"
+    },
+    {
+      "path": "final/08-matrix/overlap/command.json",
+      "replacements": 2,
+      "original": "fabd095d60603f6ad0b4d2d41fcd74e3be0da8d15642b685a8f642c171b54a93",
+      "public": "7d3771dbe52c4754cd622ab57d02d9ac54535a5a9556a04b42b332b24aa37e71"
+    },
+    {
+      "path": "final/08-matrix/pair/command.json",
+      "replacements": 2,
+      "original": "7a8556f030ac2c54e1787bd8486f7c02a0a53884a782dbe65e868e08334b93b6",
+      "public": "7c5e7bebf083e471dd61dd8fa45f9b021eebc756e7feba198921aac8888ff649"
+    },
+    {
+      "path": "final/08-matrix/permission/command.json",
+      "replacements": 2,
+      "original": "24c1fb12c9778bb7844ee8ca0fd0941a17f0fd1ec5efac18c7bd29e127835d58",
+      "public": "e57863b047cf40d22d23023cd1841c0752db56a684bd8e04f641acc537e5b22e"
+    },
+    {
+      "path": "final/08-matrix/positive/command.json",
+      "replacements": 2,
+      "original": "ea72f746232a8079c984b6ba7011042a02d0f2cdb08c23b22ba82dc8a6c56c68",
+      "public": "07a960511d0c2c2a3701c81b628ffc4068b034439da727ba88418d184666a303"
+    },
+    {
+      "path": "final/08-matrix/recovery/command.json",
+      "replacements": 2,
+      "original": "f860d28b5d82e4976bea4cc185c505f9f38bf1b7a5eaeb3eedc7dc9c5cca48a8",
+      "public": "f0338975b4cc973f755f5acf97f001442d8985ccf78cb9e7eca958fceeb2ced8"
+    },
+    {
+      "path": "final/08-matrix/restart/command.json",
+      "replacements": 2,
+      "original": "780070bb3e540c13fc242eb62ab83e6773fdc5ffd6caa5f178d44483b448dbe7",
+      "public": "6b9e04cdf09e7fb207b5b012f1631f242dfb51bbcf108c974658d71c4f53ba99"
+    },
+    {
+      "path": "final/08-matrix/second/command.json",
+      "replacements": 2,
+      "original": "5c127ca220529384e3b8cbdef4a7546658ec9465effa78e7af1d7e350e848b00",
+      "public": "e8e080b49714f6b01cd340fb4c522bff3bc8e975ba43d14efcbcd52c1078ad0a"
+    },
+    {
+      "path": "final/08-matrix/syntax/command.json",
+      "replacements": 2,
+      "original": "00210fe8ff6b30c1dcc9295ac6b2605006ba1c9e597b23b096de2609f4c83f27",
+      "public": "182786d0a539e7ba8ec49a5abd9f7a528bc458909de48b53f3ad31bed8a47a96"
+    },
+    {
+      "path": "final/08-matrix/throw/command.json",
+      "replacements": 2,
+      "original": "3cebf5fc29e9a57d2b635f5ca6e6605f17eb54a2c9ddd65c4f60f654eac9a71f",
+      "public": "be99a02051db35cf9c53986aaac0f0e85b095e5c3a4dd03efca9d97747e27cb6"
+    },
+    {
+      "path": "final/08-matrix/tools-missing/command.json",
+      "replacements": 2,
+      "original": "cddbbdebf08fb6cc0fb2e12ab1bcf7c94f1622eec7a9a03aa56209469ef1b402",
+      "public": "e3d6cfff1632ca298dc2b92f268cf9c348a619425d019b4875775dbcd3b44069"
+    },
+    {
+      "path": "final/08-matrix/wrong-name/command.json",
+      "replacements": 2,
+      "original": "6d4b9daff331369ad4cd3ef34dc339694f1cc12d7a4476581dee2e478ff1c42c",
+      "public": "af6b9a0915a243509d658293c52050465e946d08a8eecfa63b47f0a780b444b2"
+    },
+    {
+      "path": "final/08-matrix/wrong-version/command.json",
+      "replacements": 2,
+      "original": "bd32a949ad870e791ae42237f150acf9f73dbc926736063ec01fd9007d87a9d5",
+      "public": "e3f7dd02867a35409d18ba4caac4a8ca8aff43cbae4ca0bcce51ddeaaf732c0d"
+    },
+    {
+      "path": "final/build.log",
+      "replacements": 3,
+      "original": "92f4b44f741203982c92526d1b91113308e06588708352d83e618a0585e20037",
+      "public": "5720af1837e19e097c1933cf9bf196f04046cf3e77794aeb3634f778b8ed0979"
+    },
+    {
+      "path": "final/pair-experiments/control/command.json",
+      "replacements": 2,
+      "original": "5c7db50409467bd3e48b561aa6325fb8400507cce68fb691ccd5b9829ff2975f",
+      "public": "6feb5eb873f83111b89ba024066361fa687c23a5e8eb87b442d8f783fef5aae5"
+    },
+    {
+      "path": "final/pair-experiments/original/command.json",
+      "replacements": 2,
+      "original": "ba68feb9941906889b98fe289c2d4f0337145e92449bccaefa64c76fa8a792ca",
+      "public": "d7bd99ae07020e1c720b5c1412b8ee7ec2d6f7d945399703146decc957ccbea9"
+    },
+    {
+      "path": "final/pair-experiments/reduced/command.json",
+      "replacements": 2,
+      "original": "7e6f6c5af1e726c8d12143e8ad313a55494af2d6706b86db2d3ac8df31bd07b7",
+      "public": "43bc9c0924d6caf09f5a9585568054d915dd857d2ac7ff0c1e8686df84d0a5f8"
+    },
+    {
+      "path": "final/pair-experiments/wrapped/command.json",
+      "replacements": 2,
+      "original": "82b082619deb27d784c0d50cad7e9ff1aba2423d4c1f370db762cc400942986b",
+      "public": "e085a70dc5a1b10717a847340b5b70cec2764059d8ecfcc16eaeb119ef072bd1"
+    },
+    {
+      "path": "final/pilot2/dir-permission/command.json",
+      "replacements": 2,
+      "original": "37a8e45936ff7195f3e6e4db9d980687e424aee52f41cfceba96e200739ccbc1",
+      "public": "2140a80a352c255e057ff2282be8fd30ad1cfa6755d7d575c288ebfe1f73ca1b"
+    },
+    {
+      "path": "final/pilot2/entry-escape/command.json",
+      "replacements": 2,
+      "original": "a050897e295ea1a1fb94456a9b94c9da13ae9e160cc15dc669c75feecbf0d04f",
+      "public": "cfdf01bf81752287bce5de763e0f9819766c353b95b34131af57b6e777fbae46"
+    },
+    {
+      "path": "final/pilot2/invalid/command.json",
+      "replacements": 2,
+      "original": "731df518a8500c78a42e23ae342e9009659a8309593335d8d5e75cbb7758911e",
+      "public": "ee60fdd5fe532757e7e6634e5a5d51a4bfef3fea60a190e7b28ffe97b25c5187"
+    },
+    {
+      "path": "final/pilot2/metadata-escape/command.json",
+      "replacements": 2,
+      "original": "ac6684212b0231928378c1aa6e0c8a2c8bf07abcbbfea91f0bf7989bd452deaa",
+      "public": "0307d0d60540f60de3d8e7751d25c72ead571550b83b883338da0a4138b99422"
+    },
+    {
+      "path": "final/pilot2/metadata-malformed/command.json",
+      "replacements": 2,
+      "original": "0d33d095d21c6d4d30a7624d6505f29ca0c77459a0e092b62438ee35f2978e8f",
+      "public": "490c85359e2be05d23d495895e8eceb2d04eb1e8d01cea3d9295e517ed66eb74"
+    },
+    {
+      "path": "final/pilot2/metadata-missing/command.json",
+      "replacements": 2,
+      "original": "30e5d36d2461b0dfb9c06a91818a0189c974beac7c3f697dc76d8dbf71f61504",
+      "public": "be32b979fc29e1bd59aa9694d56b158adc8e57e5934725fd18cba6ce05144c44"
+    },
+    {
+      "path": "final/pilot2/metadata-nested/command.json",
+      "replacements": 2,
+      "original": "4afeefc6912ff11e03fd02331f1e26f2074cb6d8a532ef299e7751e3b7b50048",
+      "public": "82ca0aad0bb1073404145f557daa7a5ade03bd9c5eb2be1961f50dd6ba97671d"
+    },
+    {
+      "path": "final/pilot2/metadata-read-error/command.json",
+      "replacements": 2,
+      "original": "d59818e8ddda890035ace876d5174f9e7e670e0b389ab479f3b6fb7860cdd4f0",
+      "public": "891c28ff500cca701aec73797f646517a4bc7cd541fe1e612392be61d32bb442"
+    },
+    {
+      "path": "final/pilot2/pair/command.json",
+      "replacements": 2,
+      "original": "8d4ca7d57612bb55ddab23a7d80ed48fc107e47f140742b20ff54486d17a1318",
+      "public": "ae35246edaa0ea41a6bd263a14dcfa3b0ad4e0c143432c8695825415424d5640"
+    },
+    {
+      "path": "final/pilot2/patch.json",
+      "replacements": 3,
+      "original": "4b15ad81b8ba6b3b6529267941c8f200a036c1b1f7f3fd25e5d9244b9f29ffd8",
+      "public": "d0b9c212564571ebe00d0466230a5b35583ded19634ff18ad0e592ade90261a7"
+    },
+    {
+      "path": "final/pilot2/permission/command.json",
+      "replacements": 2,
+      "original": "839cd4342e46a8a38f1929bee4f13722683cfeda655a7037dc3aed65ff1826d9",
+      "public": "72de382c88c7a4441580794bc860e59d421bfd2bc6db395d7fa3ea5a7ff659f2"
+    },
+    {
+      "path": "final/pilot2/positive/command.json",
+      "replacements": 2,
+      "original": "33e1c1c37834611f0420c0a699de94a2ba8033f64cdf1cd9d7b642e98860a75d",
+      "public": "243669634577354d8c9430600deb48d23d2eca783fe8b480d13c0ad045a074a1"
+    },
+    {
+      "path": "final/pilot2/wrong-version/command.json",
+      "replacements": 2,
+      "original": "ea9603829d55b239a2fc6802963411512a62ca3c8be2eb9adc8360c073396104",
+      "public": "b80203e9e57c39392d1b670646c905812a6635380ee728ff6785a28eb303c5ae"
+    },
+    {
+      "path": "reference/earlier-patcher.stderr",
+      "replacements": 10,
+      "original": "e0b144a9df2c751df35e7f614d1e68aac1e5f021a8a82899329dcc2d19df7869",
+      "public": "8a856d95eb83cf995704a9f126df89fcab78e5cbdfb991ed20473d2f67aa4899"
+    },
+    {
+      "path": "reference/extra-debs.txt",
+      "replacements": 187,
+      "original": "53d57e40141aaf1f0db0ee927f8279804ccb2a500589b867616ac17af1a4ccdb",
+      "public": "b5357c6609a067b8146ce1b5531d35b08084701c40c39a95215c970321e520ce"
+    },
+    {
+      "path": "主管复核报告.md",
+      "replacements": 1,
+      "original": "194727929a846b533445b1045eef072bee2d1373fd77e3fd94c47fe044058ad7",
+      "public": "dbe3a427c7d34ab810e32421ecb143c2fd5b779ddaf942c435ea550daaf50411"
+    },
+    {
+      "path": "离线复核.html",
+      "replacements": 2,
+      "original": "8c0b61f37d174340c0ceee09a5e86f72b29853493aeedf3610830fc949e1db30",
+      "public": "829acc1f8f5eefe0b8a755048e59a2f281c1c9ef088fbc78d2ae568e8196e93b"
+    }
+  ]
+}

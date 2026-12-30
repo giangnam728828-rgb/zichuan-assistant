@@ -1,0 +1,10 @@
+{
+  "checked": "2026-12-30T08:09:10.859273+08:00",
+  "shared": "## HEAD (no branch)\n M runtime/lib/rtbuild.py\n M runtime/locks/ubuntu-noble-amd64.json\n M runtime/tests/test_runtime_layers.py\n",
+  "sharedSHA": "14facd550a0970dc666a6f45493d082395b9fd60696d41b74e4c527362148eef",
+  "previous": "## ai/phase0-pr4a-dsh-suite-security\n",
+  "parent": "d76a9b208ee73aed692d04dfa9ecd05d3310f2a5 f567728ac489115953ed7f110d2c3c39caaea68f",
+  "diff": "27febcb835e32d8f87edbbba182b9f1519baf1f84641a52d1b6e3db583969c7f",
+  "evidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614",
+  "node": "v24.22.1"
+}

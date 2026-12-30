@@ -1,0 +1,9 @@
+diff-tamper 1 b'profile patch sha256 mismatch: suite-identity.diff\n'
+policy-tamper 1 b'pinned suite policy mismatch\n'
+android 0 b''
+idempotent 0 b''
+ohos 0 b''
+2026-12-30T03:34:03.005325+08:00 ['python3', '-B', '-m', 'unittest', 'discover', '-s', 'runtime/tests', '-p', 'test_patch_dsh.py', '-v']
+2026-12-30T03:34:11.270298+08:00 exit 0
+2026-12-30T03:34:11.270683+08:00 ['python3', '-B', '-m', 'unittest', 'discover', '-s', 'runtime/tests', '-p', 'test_runtime_layers.py', '-v']
+2026-12-30T03:34:17.131749+08:00 exit 0

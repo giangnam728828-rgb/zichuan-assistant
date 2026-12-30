@@ -1,0 +1,268 @@
+{
+  "disposers": 2746,
+  "completed": 2746,
+  "releases": [
+    {
+      "ms": 7656.061568,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 7656.031616
+    },
+    {
+      "ms": 7656.1056,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 7656.031616,
+      "duration": 0.06745599999976548,
+      "errors": []
+    },
+    {
+      "ms": 7656.112256,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 7656.109312
+    },
+    {
+      "ms": 10367.584768,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 7656.109312,
+      "duration": 2711.4652159999996,
+      "errors": []
+    },
+    {
+      "ms": 10367.6096,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 10367.597184
+    },
+    {
+      "ms": 10367.634432,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 10367.597184,
+      "duration": 0.03507200000058219,
+      "errors": []
+    },
+    {
+      "ms": 10367.638016,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 10367.636224
+    },
+    {
+      "ms": 10369.172224,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 10367.636224,
+      "duration": 1.5310079999999289,
+      "errors": []
+    },
+    {
+      "ms": 10369.178752,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 10369.17568
+    },
+    {
+      "ms": 10369.26976,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 10369.17568,
+      "duration": 0.08819199999925331,
+      "errors": []
+    },
+    {
+      "ms": 10369.276672,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 10369.271808
+    },
+    {
+      "ms": 10369.306752,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 10369.271808,
+      "duration": 0.033792000000175904,
+      "errors": []
+    },
+    {
+      "ms": 10369.309824,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 10369.308032
+    },
+    {
+      "ms": 10369.380864,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 10369.308032,
+      "duration": 0.07193599999845901,
+      "errors": []
+    }
+  ],
+  "case": "permission",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [
+    {
+      "seq": 21,
+      "cycle": 1,
+      "ns": "36825801004672",
+      "type": "import.error",
+      "name": "Error",
+      "code": "ERR_SUITE_IDENTITY",
+      "message": "zichuan-suite identity rejected: unreadable entry",
+      "stack": "Error: zichuan-suite identity rejected: unreadable entry\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:41:23)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)",
+      "cause": {
+        "name": "Error",
+        "message": "unreadable entry",
+        "stack": "Error: unreadable entry\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:28:55)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)"
+      }
+    },
+    {
+      "seq": 28,
+      "cycle": 1,
+      "ns": "36833316606848",
+      "type": "boot.rejected",
+      "name": "Error",
+      "code": "ERR_SUITE_IDENTITY",
+      "message": "zichuan-suite identity rejected: unreadable entry",
+      "stack": "Error: zichuan-suite identity rejected: unreadable entry\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:41:23)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)",
+      "cause": {
+        "name": "Error",
+        "message": "unreadable entry",
+        "stack": "Error: unreadable entry\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:28:55)\n    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:630:4)\n    at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:35)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:566:21)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)"
+      },
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "probe": 0,
+      "listening": false,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "found": true,
+      "services": {
+        "tools": true,
+        "web": true,
+        "prompt": true
+      },
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          2
+        ],
+        "SIGINT": [
+          2
+        ],
+        "unhandledRejection": [
+          2
+        ],
+        "uncaughtException": [
+          2
+        ]
+      },
+      "listeners": {
+        "newListener": 3,
+        "removeListener": 3,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 3
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FileHandleCloseReq"
+      ],
+      "resources": [
+        "CloseReq",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "no server after failed startup",
+    "hard rejection before module evaluation, with live registration services",
+    "no half-active plugin",
+    "rejected before activation",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

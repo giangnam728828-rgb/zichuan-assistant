@@ -1,0 +1,201 @@
+--- a/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js
++++ b/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js
+@@ -8,4 +8,6 @@
+-import { DSH_LAUNCH_ENVIRONMENT_KEY } from "@deepseek-ai/dsh-launch-environment";
+-import { provideCmdline } from "@deepseek-ai/dsh-cmdline";
+-//#region lib/types/process-shutdown.js
+-/** Bounded, escalating process shutdown for the long-lived CLI surfaces. */
++import { DSH_LAUNCH_ENVIRONMENT_KEY } from "@deepseek-ai/dsh-launch-environment";
++import { provideCmdline } from "@deepseek-ai/dsh-cmdline";
++import { channel } from "node:diagnostics_channel";
++const teardown = channel("dsh.profile.teardown");
++//#region lib/types/process-shutdown.js
++/** Bounded, escalating process shutdown for the long-lived CLI surfaces. */
+@@ -45,14 +47,15 @@
+-		complete(code);
+-	};
+-	const start = (code, forceAfterDispose) => {
+-		if (pending !== void 0) return pending;
+-		timeout = setTimeout(() => {
+-			forceExitOnce(code);
+-		}, timeoutMs);
+-		pending = Promise.resolve().then(dispose).then(() => {
+-			if (forceAfterDispose) forceExitOnce(code);
+-			else completeOnce(code);
+-		}, () => {
+-			forceExitOnce(code);
+-		});
+-		return pending;
++		complete(code);
++	};
++	const start = (code) => {
++		if (pending !== void 0) return pending;
++		timeout = setTimeout(() => {
++			process.stderr.write("dsh: shutdown watchdog expired\n");
++			forceExitOnce(code || 1);
++		}, timeoutMs);
++		pending = Promise.resolve().then(dispose).then(() => {
++			completeOnce(code);
++		}, (error) => {
++			completeOnce(code || 1);
++			throw error;
++		});
++		return pending;
+@@ -60,5 +63,5 @@
+-	return {
+-		shutdown(code) {
+-			return start(code, false);
+-		},
+-		interrupt(code) {
++	return {
++		shutdown(code) {
++			return start(code);
++		},
++		interrupt(code) {
+@@ -67,5 +70,5 @@
+-				return;
+-			}
+-			start(code, true);
+-		}
+-	};
++				return;
++			}
++			start(code).catch((error) => console.error("dsh: interrupt cleanup failed", error));
++		}
++	};
+@@ -259,15 +262,43 @@
+-	});
+-	const app = {};
+-	let disposal;
+-	const dispose = () => disposal ??= (async () => {
+-		const failures = [];
+-		for (const release of [() => app.current?.fiber.dispose(), disposeProxy]) try {
+-			await release();
+-		} catch (error) {
+-			failures.push(error);
+-		}
+-		if (failures.length === 1) throw failures[0];
+-		if (failures.length > 1) throw new AggregateError(failures, "dsh: profile cleanup failed");
+-	})();
+-	try {
+-		const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile);
++	});
++	const app = {};
++	const failures = [];
++	const startup = Promise.withResolvers();
++	let disposal, diagnostics, uninstallFailLoud, onTerm, onInt;
++	const drainReload = async () => {
++		// Before readiness HMR waits on appReady; its own disposer releases that wait.
++		if (!app.ready) return;
++		const hmr = app.current.get("hmr");
++		if (!hmr) return;
++		// An in-flight refresh can await Include or loader.await(), which both
++		// depend on HMR's disposer. Fence its queue BEFORE unloading the root.
++		if (hmr.executing.getStore()) hmr.closing = true;
++		else await hmr.runExclusive(() => { hmr.closing = true; });
++	};
++	const dispose = () => disposal ??= startup.promise.then(async () => {
++		const releases = [
++			["reload", drainReload],
++			// boot() already owns root disposal on startup failure.
++			["root", app.booted && (() => app.current.fiber.dispose())],
++			["proxy", disposeProxy],
++			["diagnostics", diagnostics && (() => diagnostics.fiber.dispose())],
++			["SIGTERM", onTerm && (() => process.off("SIGTERM", onTerm))],
++			["SIGINT", onInt && (() => process.off("SIGINT", onInt))],
++			["failLoud", uninstallFailLoud]
++		];
++		for (const [name, release] of releases) {
++			if (!release) continue;
++			const start = performance.now(), previous = failures.length;
++			teardown.publish({ profile: options.profile, name, phase: "start", start });
++			try {
++				await release();
++			} catch (error) {
++				failures.push(error);
++			} finally {
++				teardown.publish({ profile: options.profile, name, phase: "end", start, duration: performance.now() - start, errors: failures.slice(previous) });
++			}
++		}
++		if (failures.length === 1) throw failures[0];
++		if (failures.length > 1) throw new AggregateError(failures, "dsh: profile cleanup failed");
++	});
++	try {
++		const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile);
+@@ -279,13 +310,9 @@
+-			shutdown.interrupt(code);
+-		};
+-		process.on("SIGTERM", () => {
+-			interrupt(0);
+-		});
+-		process.on("SIGINT", () => {
+-			interrupt(130);
+-		});
+-		installFailLoud(NAME, process, async () => {
+-			await app.current?.fiber.dispose();
+-		});
+-		const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME);
+-		const profileContext = {
++			shutdown.interrupt(code);
++		};
++		onTerm = () => interrupt(0);
++		onInt = () => interrupt(130);
++		process.on("SIGTERM", onTerm);
++		process.on("SIGINT", onInt);
++		uninstallFailLoud = installFailLoud(NAME, process, dispose);
++		const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME);
++		const profileContext = {
+@@ -303,4 +330,11 @@
+-		const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) => {
+-			app.current = hostCtx;
+-			hostCtx.provide("profileContext", profileContext);
+-			hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment);
++		const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) => {
++			app.current = hostCtx;
++			// Cordis 4.1 logs and consumes _unload errors. Keep this per-root
++			// exporter alive through teardown, just as boot does for startup logs.
++			diagnostics = new hostCtx.constructor();
++			diagnostics.logger = hostCtx.logger;
++			diagnostics.logger.exporter({ export({ type, fiber, args }) {
++				if (type === "error" && fiber?.deref()?.state === 5) failures.push(args[0] instanceof Error ? args[0] : new Error(String(args[0])));
++			} });
++			hostCtx.provide("profileContext", profileContext);
++			hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment);
+@@ -308,10 +342,17 @@
+-			provideCmdline(hostCtx, {
+-				args: options.args,
+-				exit: (code) => void shutdown.shutdown(code),
+-				ready: appReady.service
+-			});
+-		});
+-		app.current = ctx;
+-		if (!signalShutdown.signal.aborted && ctx.fiber.state === 2 && ctx.get("loader") !== void 0) appReady.commit();
+-		return {
+-			ctx,
++			provideCmdline(hostCtx, {
++				args: options.args,
++				exit: (code) => void shutdown.shutdown(code).catch((error) => console.error("dsh: cleanup failed", error)),
++				ready: appReady.service
++			});
++		});
++		app.current = ctx;
++		app.booted = true;
++		const loader = ctx.get("loader");
++		if (loader?.suiteFailure) throw loader.suiteFailure;
++		if (!signalShutdown.signal.aborted && ctx.fiber.state === 2 && loader !== void 0) {
++			appReady.commit();
++			app.ready = true;
++		}
++		startup.resolve();
++		return {
++			ctx,
+@@ -320,4 +361,5 @@
+-	} catch (error) {
+-		try {
+-			await dispose();
+-		} catch (cleanupError) {
++	} catch (error) {
++		try {
++			startup.resolve();
++			await dispose();
++		} catch (cleanupError) {

@@ -1,0 +1,102 @@
+--- a/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
++++ b/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js
+@@ -6,4 +6,40 @@
+-import path from "node:path";
+-import url from "node:url";
+-//#region lib/types/internal.js
+-/** Helpers for locating the current Node internal module loader. */
++import path from "node:path";
++import url from "node:url";
++// Build policy pinned by runtime/patches/pins.json, never inferred from the package.
++const suitePolicy = Object.freeze({"name":"zichuan-suite","root":"/opt/dsh/node_modules/zichuan-suite","version":"1.0.0"});
++const suiteBase = url.pathToFileURL(suitePolicy.root + "/").href;
++const suiteURL = suiteBase + "lib/index.js";
++function checkSuite(tree, specifier, id) {
++	const requested = path.isAbsolute(specifier) ? url.pathToFileURL(specifier).href : specifier;
++	if (id !== suitePolicy.name && !requested.startsWith(suiteBase) && requested !== suitePolicy.name) return;
++	try {
++		if (requested !== suiteURL || id !== void 0 && id !== suitePolicy.name) throw new Error("entry path or id mismatch");
++		const internal = tree.ctx.loader.internal;
++		if (internal?.version !== "v2") throw new Error("locked resolver unavailable");
++		const resolved = internal.resolveSync(tree.ctx.baseUrl, { specifier: requested, attributes: {} });
++		if (resolved.url !== suiteURL) throw new Error("resolved entry outside pinned package");
++		const file = url.fileURLToPath(resolved.url);
++		const root = path.dirname(path.dirname(file));
++		const metadata = path.join(root, "package.json");
++		if (root !== suitePolicy.root || fs.realpathSync(file) !== file || fs.realpathSync(metadata) !== metadata || fs.lstatSync(metadata).isSymbolicLink()) throw new Error("package path escaped");
++		// A nearer manifest would make this a different package scope.
++		if (fs.lstatSync(path.join(path.dirname(file), "package.json"), { throwIfNoEntry: false })) throw new Error("nested package metadata");
++		const entry = fs.lstatSync(file);
++		if (!entry.isFile() || !(entry.mode & 0o444)) throw new Error("unreadable entry");
++		// Never follow a replacement symlink or block startup on a FIFO.
++		const fd = fs.openSync(metadata, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
++		try {
++			const stat = fs.fstatSync(fd);
++			if (!stat.isFile() || !(stat.mode & 0o444)) throw new Error("unreadable package metadata");
++			const actual = JSON.parse(fs.readFileSync(fd, "utf8"));
++			if (actual.name !== suitePolicy.name) throw new Error("package name mismatch");
++			if (actual.version !== suitePolicy.version) throw new Error("package version mismatch");
++		} finally {
++			fs.closeSync(fd);
++		}
++	} catch (cause) {
++		throw Object.assign(new Error(`zichuan-suite identity rejected: ${cause.message}`, { cause }), { code: "ERR_SUITE_IDENTITY" });
++	}
++}
++//#region lib/types/internal.js
++/** Helpers for locating the current Node internal module loader. */
+@@ -337,4 +373,6 @@
+-	/** Import a plugin module from a specifier or `cordis:` builtin. */
+-	import(name, getOuterStack) {
+-		if (name.startsWith("cordis:")) return this.ctx.loader.builtins[name.slice(7)];
+-		return composeError(async (info) => {
++	/** Import a plugin module from a specifier or `cordis:` builtin. */
++	import(name, getOuterStack) {
++		// The startup auditor re-imports failed entries without calling Entry._init.
++		checkSuite(this, name, this.store[suitePolicy.name]?.options.name === name ? suitePolicy.name : void 0);
++		if (name.startsWith("cordis:")) return this.ctx.loader.builtins[name.slice(7)];
++		return composeError(async (info) => {
+@@ -581,7 +619,9 @@
+-		let moduleNamespace;
+-		try {
+-			moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack);
+-		} catch (error) {
+-			this.ctx.logger.error(error);
+-			return;
+-		}
++		let moduleNamespace;
++		try {
++			checkSuite(this.parent.tree, this.options.name, this.options.id);
++			moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack);
++		} catch (error) {
++			this.ctx.logger.error(error);
++			if (this.options.id === suitePolicy.name || error?.code === "ERR_SUITE_IDENTITY") this.loader.suiteFailure ??= error;
++			return;
++		}
+@@ -593,4 +633,11 @@
+-		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
+-		this.parent.ctx.fiber.assertActive();
+-		this.loader.showLog(this, "apply");
+-		this.fiber = this.ctx.registry.plugin(plugin, this.options.config, this.getOuterStack);
++		if (this.parent.tree.store[this.options.id] !== this || this.disabled) return;
++		this.parent.ctx.fiber.assertActive();
++		// Recheck after asynchronous import and context hooks, before registry.plugin.
++		try {
++			checkSuite(this.parent.tree, this.options.name, this.options.id);
++		} catch (error) {
++			this.loader.suiteFailure ??= error;
++			throw error;
++		}
++		this.loader.showLog(this, "apply");
++		this.fiber = this.ctx.registry.plugin(plugin, this.options.config, this.getOuterStack);
+@@ -746,4 +793,6 @@
+-			const config = next();
+-			if (!fiber.entry || fiber.parent.fiber?.entry === fiber.entry) return config;
+-			if (fiber.runtime?.callback[EntryGroup.key]) return config;
+-			return interpolate(fiber.ctx, config);
++			const config = next();
++			if (!fiber.entry || fiber.parent.fiber?.entry === fiber.entry) return config;
++			// A Cordis restart may reuse the namespace without importing again.
++			if (fiber.entry.options.id === suitePolicy.name) checkSuite(fiber.entry.parent.tree, fiber.entry.options.name, fiber.entry.options.id);
++			if (fiber.runtime?.callback[EntryGroup.key]) return config;
++			return interpolate(fiber.ctx, config);

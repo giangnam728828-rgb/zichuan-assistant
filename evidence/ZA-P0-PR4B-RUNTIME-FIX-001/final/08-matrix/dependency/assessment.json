@@ -1,0 +1,259 @@
+{
+  "disposers": 2746,
+  "completed": 2746,
+  "releases": [
+    {
+      "ms": 2414.352768,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 2414.2688
+    },
+    {
+      "ms": 2414.451328,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 2414.2688,
+      "duration": 0.17036800000005314,
+      "errors": []
+    },
+    {
+      "ms": 2414.46528,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 2414.459648
+    },
+    {
+      "ms": 3978.958592,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 2414.459648,
+      "duration": 1564.483584,
+      "errors": []
+    },
+    {
+      "ms": 3979.021184,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 3979.001984
+    },
+    {
+      "ms": 3979.097088,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 3979.001984,
+      "duration": 0.09177600000020902,
+      "errors": []
+    },
+    {
+      "ms": 3979.104128,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 3979.100288
+    },
+    {
+      "ms": 3981.600512,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 3979.100288,
+      "duration": 2.4935679999998683,
+      "errors": []
+    },
+    {
+      "ms": 3981.609728,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 3981.604736
+    },
+    {
+      "ms": 3981.741568,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 3981.604736,
+      "duration": 0.12723200000027646,
+      "errors": []
+    },
+    {
+      "ms": 3981.78496,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 3981.774592
+    },
+    {
+      "ms": 3981.84448,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 3981.774592,
+      "duration": 0.06796799999983705,
+      "errors": []
+    },
+    {
+      "ms": 3981.850112,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 3981.846656
+    },
+    {
+      "ms": 3981.959296,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 3981.846656,
+      "duration": 0.11110399999961373,
+      "errors": []
+    }
+  ],
+  "case": "dependency",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [
+    {
+      "seq": 31,
+      "cycle": 1,
+      "ns": "52981997418752",
+      "type": "import.error",
+      "name": "Error",
+      "code": "ERR_MODULE_NOT_FOUND",
+      "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+      "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+    },
+    {
+      "seq": 48,
+      "cycle": 1,
+      "ns": "52985172673792",
+      "type": "boot.rejected",
+      "name": "Error",
+      "code": "ERR_MODULE_NOT_FOUND",
+      "message": "Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+      "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/zichuan-suite/lib/security.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)",
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "probe": 0,
+      "listening": false,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "found": true,
+      "services": {
+        "tools": true,
+        "web": true,
+        "prompt": true
+      },
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          2
+        ],
+        "SIGINT": [
+          2
+        ],
+        "unhandledRejection": [
+          2
+        ],
+        "uncaughtException": [
+          2
+        ]
+      },
+      "listeners": {
+        "newListener": 3,
+        "removeListener": 3,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 3
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FileHandleCloseReq"
+      ],
+      "resources": [
+        "CloseReq",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "no server after failed startup",
+    "no half-active plugin",
+    "rejected before activation",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

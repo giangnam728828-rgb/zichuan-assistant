@@ -1,0 +1,68 @@
+test_android_checks_excluded_original_in_ohos_application_order (test_patch_dsh.PatchDsh.test_android_checks_excluded_original_in_ohos_application_order) ... ok
+test_android_input_fingerprint_excludes_unselected_patch_bytes (test_patch_dsh.PatchDsh.test_android_input_fingerprint_excludes_unselected_patch_bytes) ... ok
+test_android_refuses_excluded_changes_before_any_selected_write (test_patch_dsh.PatchDsh.test_android_refuses_excluded_changes_before_any_selected_write) ... ok
+test_android_refuses_ohos_final_state_on_shared_file (test_patch_dsh.PatchDsh.test_android_refuses_ohos_final_state_on_shared_file) ... ok
+test_broken_hash_chain_fails_before_writing_any_file (test_patch_dsh.PatchDsh.test_broken_hash_chain_fails_before_writing_any_file) ... ok
+test_deletion_generator_replays_only_the_explicit_prefix (test_patch_dsh.PatchDsh.test_deletion_generator_replays_only_the_explicit_prefix) ... ok
+test_drifted_original_fails (test_patch_dsh.PatchDsh.test_drifted_original_fails) ... ok
+test_every_known_intermediate_of_three_stage_chain_is_accepted (test_patch_dsh.PatchDsh.test_every_known_intermediate_of_three_stage_chain_is_accepted) ... ok
+test_explicit_android_uses_only_declared_common_set (test_patch_dsh.PatchDsh.test_explicit_android_uses_only_declared_common_set) ... ok
+test_interrupted_record_preserves_pins_for_a_fresh_prefix_retry (test_patch_dsh.PatchDsh.test_interrupted_record_preserves_pins_for_a_fresh_prefix_retry) ... <RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:493: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpan35kr_z/patches/pins.json' mode='r' encoding='UTF-8'>
+  pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:509: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpan35kr_z/patches/guard.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:509: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpan35kr_z/patches/zz-later.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:571: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpan35kr_z/prefix/node_modules/@x/web/lib/index.js'>
+  raw = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_invalid_or_valueless_target_rejects_before_any_write (test_patch_dsh.PatchDsh.test_invalid_or_valueless_target_rejects_before_any_write) ... ok
+test_invalid_series_fails_before_recording_or_writing (test_patch_dsh.PatchDsh.test_invalid_series_fails_before_recording_or_writing) ... ok
+test_legacy_schema_cannot_silently_classify_new_patches_as_android (test_patch_dsh.PatchDsh.test_legacy_schema_cannot_silently_classify_new_patches_as_android) ... ok
+test_missing_later_pin_is_rejected_before_first_patch_changes_bytes (test_patch_dsh.PatchDsh.test_missing_later_pin_is_rejected_before_first_patch_changes_bytes) ... ok
+test_missing_or_duplicated_target_entries_are_rejected (test_patch_dsh.PatchDsh.test_missing_or_duplicated_target_entries_are_rejected) ... ok
+test_missing_series_has_no_filename_order_fallback (test_patch_dsh.PatchDsh.test_missing_series_has_no_filename_order_fallback) ... ok
+test_missing_target_rejects_pinned_apply_before_any_write (test_patch_dsh.PatchDsh.test_missing_target_rejects_pinned_apply_before_any_write) ... ok
+test_missing_target_rejects_record_before_creating_outputs (test_patch_dsh.PatchDsh.test_missing_target_rejects_record_before_creating_outputs) ... ok
+test_ohos_declared_overlay_follows_android_even_if_name_sorts_first (test_patch_dsh.PatchDsh.test_ohos_declared_overlay_follows_android_even_if_name_sorts_first) ... ok
+test_ordered_hash_chain_is_idempotent_at_final_and_intermediate (test_patch_dsh.PatchDsh.test_ordered_hash_chain_is_idempotent_at_final_and_intermediate) ... ok
+test_parse_hunks (test_patch_dsh.PatchDsh.test_parse_hunks) ... ok
+test_record_refuses_ambiguous_or_missing_context (test_patch_dsh.PatchDsh.test_record_refuses_ambiguous_or_missing_context) ... ok
+test_record_then_apply_pinned (test_patch_dsh.PatchDsh.test_record_then_apply_pinned) ... ok
+test_series_controls_order_even_when_filenames_disagree (test_patch_dsh.PatchDsh.test_series_controls_order_even_when_filenames_disagree) ... ok
+test_shipped_android_chain_is_the_ohos_prefix (test_patch_dsh.PatchDsh.test_shipped_android_chain_is_the_ohos_prefix) ... ok
+test_shipped_exclusive_create_patch_applies_and_rejects_drift (test_patch_dsh.PatchDsh.test_shipped_exclusive_create_patch_applies_and_rejects_drift) ... ok
+test_shipped_patch_parses_against_pins (test_patch_dsh.PatchDsh.test_shipped_patch_parses_against_pins) ... ok
+test_targets_follow_series_order_if_declaration_is_reversed (test_patch_dsh.PatchDsh.test_targets_follow_series_order_if_declaration_is_reversed) ... ok
+test_three_stage_chain_resumes_after_interrupted_third_replace (test_patch_dsh.PatchDsh.test_three_stage_chain_resumes_after_interrupted_third_replace) ... <RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:493: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmponewt11k/patches/pins.json' mode='r' encoding='UTF-8'>
+  pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:509: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmponewt11k/patches/guard.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:509: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmponewt11k/patches/zz-later.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:509: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmponewt11k/patches/zzz-final.diff' mode='r' encoding='utf-8'>
+  parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8").read()) for name in names}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:536: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmponewt11k/prefix/node_modules/@x/web/lib/index.js'>
+  actual = hashlib.sha256(open(os.path.join(args.prefix, rel), "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<RUN_ROOT>/final/repo/runtime/tests/../lib/rtbuild.py:571: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmponewt11k/prefix/node_modules/@x/web/lib/index.js'>
+  raw = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_diff_is_rejected_even_when_recording (test_patch_dsh.PatchDsh.test_unknown_diff_is_rejected_even_when_recording) ... ok
+test_unknown_hash_is_not_accepted_by_chain_idempotency (test_patch_dsh.PatchDsh.test_unknown_hash_is_not_accepted_by_chain_idempotency) ... ok
+test_unlisted_patch_fails_before_writing (test_patch_dsh.PatchDsh.test_unlisted_patch_fails_before_writing) ... ok
+test_unpinned_version_fails (test_patch_dsh.PatchDsh.test_unpinned_version_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 7.941s
+
+OK

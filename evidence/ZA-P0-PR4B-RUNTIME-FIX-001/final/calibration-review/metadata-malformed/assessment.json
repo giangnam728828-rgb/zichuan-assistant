@@ -1,0 +1,254 @@
+{
+  "disposers": 2746,
+  "completed": 2746,
+  "releases": [
+    {
+      "ms": 5347.001728,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 5346.747776
+    },
+    {
+      "ms": 5347.177088,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 5346.747776,
+      "duration": 0.4130559999994148,
+      "errors": []
+    },
+    {
+      "ms": 5347.199744,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 5347.190272
+    },
+    {
+      "ms": 7555.397248,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "end",
+      "start": 5347.190272,
+      "duration": 2208.1914880000004,
+      "errors": []
+    },
+    {
+      "ms": 7555.427584,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 7555.410432
+    },
+    {
+      "ms": 7555.484288,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 7555.410432,
+      "duration": 0.06924800000069808,
+      "errors": []
+    },
+    {
+      "ms": 7555.491968,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 7555.487872
+    },
+    {
+      "ms": 7560.135808,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 7555.487872,
+      "duration": 4.634240000000318,
+      "errors": []
+    },
+    {
+      "ms": 7560.154112,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 7560.144768
+    },
+    {
+      "ms": 7560.31936,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 7560.144768,
+      "duration": 0.1626879999994344,
+      "errors": []
+    },
+    {
+      "ms": 7560.334848,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 7560.32384
+    },
+    {
+      "ms": 7560.403328,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 7560.32384,
+      "duration": 0.07641599999988102,
+      "errors": []
+    },
+    {
+      "ms": 7560.409344,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 7560.40576
+    },
+    {
+      "ms": 7560.553472,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 7560.40576,
+      "duration": 0.14464000000043598,
+      "errors": []
+    }
+  ],
+  "case": "metadata-malformed",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [
+    {
+      "seq": 23,
+      "cycle": 1,
+      "ns": "36734324425984",
+      "type": "boot.rejected",
+      "name": "Error",
+      "code": "ERR_SUITE_IDENTITY",
+      "message": "zichuan-suite identity rejected: Invalid package config /opt/dsh/node_modules/zichuan-suite/package.json.",
+      "stack": "Error: zichuan-suite identity rejected: Invalid package config /opt/dsh/node_modules/zichuan-suite/package.json.\n    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:41:23)\n    at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:546:5)\n    at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:102:15)\n    at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:128:46\n    at Array.map (<anonymous>)\n    at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:127:25)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22\n    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)\n    at Include._read (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:868:8)\n    at async [cordis.init] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:758:4)",
+      "cause": {
+        "name": "Error",
+        "code": "ERR_INVALID_PACKAGE_CONFIG",
+        "message": "Invalid package config /opt/dsh/node_modules/zichuan-suite/package.json.",
+        "stack": "Error: Invalid package config /opt/dsh/node_modules/zichuan-suite/package.json.\n    at getPackageScopeConfig (node:internal/modules/package_json_reader:223:33)\n    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:176:72)\n    at defaultGetFormatWithoutErrors (node:internal/modules/esm/get_format:266:36)\n    at defaultResolve (node:internal/modules/esm/resolve:1030:13)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2652:35)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19"
+      },
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "probe": 0,
+      "listening": false,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "found": true,
+      "services": {
+        "tools": true,
+        "web": true,
+        "prompt": true
+      },
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          2
+        ],
+        "SIGINT": [
+          2
+        ],
+        "unhandledRejection": [
+          2
+        ],
+        "uncaughtException": [
+          2
+        ]
+      },
+      "listeners": {
+        "newListener": 3,
+        "removeListener": 3,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 3
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FileHandleCloseReq"
+      ],
+      "resources": [
+        "CloseReq",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "no server after failed startup",
+    "hard rejection before module evaluation, with live registration services",
+    "no half-active plugin",
+    "rejected before activation",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

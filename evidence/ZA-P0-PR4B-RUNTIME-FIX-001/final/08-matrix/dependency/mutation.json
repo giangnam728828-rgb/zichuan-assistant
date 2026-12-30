@@ -1,0 +1,9 @@
+{
+  "mode": "dependency",
+  "path": "/opt/dsh/node_modules/zichuan-suite/lib/security.js",
+  "before": "b93e6308be0f6e1e135cabcffae645ba2bf97b8f7f67e2c581179c6d0554c9bf",
+  "special": null,
+  "during": null,
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/lib/security.js",
+  "permissions": null
+}

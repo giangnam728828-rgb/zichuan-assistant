@@ -1,0 +1,9 @@
+M	runtime/lib/rtbuild.py
+M	runtime/patches/pins.json
+A	runtime/patches/profile-lifetime.diff
+M	runtime/patches/series
+A	runtime/patches/suite-identity.diff
+A	runtime/tests/profile-disposals.mjs
+A	runtime/tests/run-suite-profile.py
+A	runtime/tests/suite-profile.mjs
+M	runtime/tests/test_runtime_layers.py

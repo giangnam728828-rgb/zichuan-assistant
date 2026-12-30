@@ -1,0 +1,20 @@
+{
+  "cmd": [
+    "node",
+    "-v"
+  ],
+  "cwd": "<RUN_ROOT>/final/repo",
+  "env": {
+    "PATH": "<BUILD_INPUT_ROOT>/tools/usr/bin:/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "LD_LIBRARY_PATH": "<BUILD_INPUT_ROOT>/tools/usr/lib/aarch64-linux-gnu",
+    "MAGIC": "<BUILD_INPUT_ROOT>/tools/usr/lib/file/magic.mgc",
+    "LANG": "C.UTF-8",
+    "HOME": "<RUN_ROOT>/final/buildhome",
+    "TMPDIR": "<RUN_ROOT>/final/buildtmp",
+    "RUNTIME_OUT": "<RUN_ROOT>/final/runtime-output",
+    "TZ": "Asia/Taipei"
+  },
+  "start": "2026-12-30T03:32:55.567374+08:00",
+  "end": "2026-12-30T03:32:55.633948+08:00",
+  "exit": 0
+}

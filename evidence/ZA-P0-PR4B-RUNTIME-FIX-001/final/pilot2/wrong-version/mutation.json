@@ -1,0 +1,9 @@
+{
+  "mode": "wrong-version",
+  "path": "/opt/dsh/node_modules/zichuan-suite/package.json",
+  "before": "2eaf711874ad9328280e33ddf3934fdc292dde04e4743ad115eba80a8ddf1d33",
+  "special": null,
+  "during": "d36510802bee4f6f63e081971852ad36baf1ea58b71fcd74ed165f8b29bc7a7e",
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/package.json",
+  "permissions": "0o600"
+}

@@ -1,0 +1,16 @@
+{
+  "checked": "2026-12-30T07:56:08.165434+08:00",
+  "files": {
+    " M runtime/lib/rtbuild.py": "5a5a5e9810246edca50ad424f2b310b86074a399a4cb2619cde9108b02586979",
+    " M runtime/patches/pins.json": "bd898c747ad0e4cf11b2e70b66c46623e3de696eb77e04f5f1afde91306673df",
+    " M runtime/patches/series": "f4de4da1bd45322ab1f9389256a216ae32ad695e41701eac7c923b045dfc54f8",
+    " M runtime/tests/run-suite-profile.py": "ccb3dc5e3f5a8db010e7160134b023cadd2a666f3da85a082996ca1bfb0d48f5",
+    " M runtime/tests/suite-profile.mjs": "80ca09e28e81315a2a0d149600e7d8fb5c75d03f6b6189f2f93507e4bd42add9",
+    "?? runtime/patches/profile-lifetime.diff": "31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1",
+    "?? runtime/patches/suite-identity.diff": "7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e",
+    "?? runtime/tests/profile-disposals.mjs": "c7a8b7e12c39fb70b26b0a0d01b939df848cd178db0adf52fb699d0512faf068"
+  },
+  "branch": "ai/phase0-pr4a-dsh-suite-security",
+  "parent": "d76a9b208ee73aed692d04dfa9ecd05d3310f2a5",
+  "prior": "f567728ac489115953ed7f110d2c3c39caaea68f"
+}

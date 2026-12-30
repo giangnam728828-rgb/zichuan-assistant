@@ -1,0 +1,11 @@
+{
+  "checked": "2026-12-30T08:09:35.672997+08:00",
+  "head": "2e7f4fe807c172395c43503135e7789500e84e48",
+  "parent": "d76a9b208ee73aed692d04dfa9ecd05d3310f2a5",
+  "tree": "08a6a1f5e8c235c917d0ec209395997e783ae8bd",
+  "branch": "ai/phase0-pr4a-dsh-suite-security",
+  "remote": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "localOnly": true,
+  "status": "## ai/phase0-pr4a-dsh-suite-security...origin/ai/phase0-pr4a-dsh-suite-security [ahead 1]\n",
+  "ancestry": "2e7f4fe807c172395c43503135e7789500e84e48 d76a9b208ee73aed692d04dfa9ecd05d3310f2a5 fix(runtime): enforce suite identity and drain profile shutdown\nd76a9b208ee73aed692d04dfa9ecd05d3310f2a5 f567728ac489115953ed7f110d2c3c39caaea68f fix(runtime): pin the suite entry and exercise the real web profile\nf567728ac489115953ed7f110d2c3c39caaea68f  fix(dsh): pin plugin compatibility to verified runtime\n"
+}

@@ -1,0 +1,19 @@
+{
+  "archive": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3",
+  "configuration": "original",
+  "mode": "pair",
+  "exit": 0,
+  "observer": "c7a8b7e12c39fb70b26b0a0d01b939df848cd178db0adf52fb699d0512faf068",
+  "elapsed": 5.870431661605835,
+  "watchdog": false,
+  "begun": 5536,
+  "completed": 5536,
+  "roots": [
+    708.909056,
+    1228.9886719999995
+  ],
+  "pending": [
+    0
+  ],
+  "failed": []
+}

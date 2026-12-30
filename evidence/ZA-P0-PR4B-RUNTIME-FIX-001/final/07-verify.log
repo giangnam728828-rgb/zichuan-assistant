@@ -1,0 +1,9 @@
+archive engine changes ['etc/dsh-app/runtime.json', 'opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js', 'opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js']
+Traceback (most recent call last):
+  File "<RUN_ROOT>/final/checks.py", line 44, in <module>
+    if __name__=='__main__':(probe if sys.argv[1]=='probe' else verify)()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<RUN_ROOT>/final/checks.py", line 6, in verify
+    d=E/'07-chain';pins=json.loads((pdir/'pins.json').read_bytes());selected=rt['select_dsh_patches'](pins,str(pdir),'android')[0];assert selected==pins['targetSets']['android'] and len(selected)==156;wk=repo/'runtime/.work'/abi;inputs=wk/'dsh-prefix';diff=b'';patches=b'';sources=json.loads((G/'sources.json').read_bytes());h=json.loads((g/'engine-sha.json').read_bytes());before=json.loads((O/'evidence/03-build/engine-sha.json').read_bytes());assert before.keys()==h.keys();changed=[k for k in h if before[k]!=h[k]];print('archive engine changes',changed);assert sorted(changed)==sorted('opt/dsh/'+prefix+x for x in (loader,profile));put(d/'engine-changes.json',{k:dict(old=before[k],new=h[k]) for k in changed})
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

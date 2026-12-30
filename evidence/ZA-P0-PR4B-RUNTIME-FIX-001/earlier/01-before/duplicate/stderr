@@ -1,0 +1,22 @@
+dsh: warning: 1 entry did not activate
+zichuan-suite (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js): Error: tool "zichuan_build" is already registered (for a per-agent variant, register through that agent's `agent.ctx` instead)
+    at NamedEntries.duplicateError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:496:59)
+    at NamedEntries.insert (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:29:34)
+    at layers.effect.label (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:62)
+    at ScopedLayers.<anonymous> (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:206:12)
+    at ScopedLayers.effect (file:///opt/dsh/node_modules/@deepseek-ai/dsh-scope/lib/index.js:192:14)
+    at Proxy.register (file:///opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:553:22)
+    at Object.apply (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)
+    at new apply (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js:147:13)
+    at Fiber.execute (file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)
+    at file:///opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34
+    at file:///tmp/za-profile-duplicate/home/profiles/web/#zichuan-suite
+    at file:///tmp/za-profile-duplicate/home/profiles/web/#include
+(node:887) WARNING: Exited the environment with code 0
+    at exit (node:internal/process/per_thread:241:13)
+    at forceExit (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:23:10)
+    at forceExitOnce (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:39:3)
+    at file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:50:4
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+

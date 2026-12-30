@@ -1,0 +1,244 @@
+{
+  "disposers": 1767,
+  "completed": 1767,
+  "releases": [
+    {
+      "ms": 6722.260224,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 6722.181888
+    },
+    {
+      "ms": 6723.01504,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 6722.181888,
+      "duration": 0.8166400000000067,
+      "errors": []
+    },
+    {
+      "ms": 6723.149824,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "start",
+      "start": 6723.13728
+    },
+    {
+      "ms": 6723.241088,
+      "kind": "release",
+      "profile": "web",
+      "name": "proxy",
+      "phase": "end",
+      "start": 6723.13728,
+      "duration": 0.09932800000024145,
+      "errors": []
+    },
+    {
+      "ms": 6723.291648,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "start",
+      "start": 6723.275776
+    },
+    {
+      "ms": 6728.694912,
+      "kind": "release",
+      "profile": "web",
+      "name": "diagnostics",
+      "phase": "end",
+      "start": 6723.275776,
+      "duration": 5.408895999999913,
+      "errors": []
+    },
+    {
+      "ms": 6728.749696,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "start",
+      "start": 6728.740864
+    },
+    {
+      "ms": 6728.94016,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGTERM",
+      "phase": "end",
+      "start": 6728.740864,
+      "duration": 0.19353599999976723,
+      "errors": []
+    },
+    {
+      "ms": 6728.96192,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "start",
+      "start": 6728.957184
+    },
+    {
+      "ms": 6729.295232,
+      "kind": "release",
+      "profile": "web",
+      "name": "SIGINT",
+      "phase": "end",
+      "start": 6728.957184,
+      "duration": 0.3157760000003691,
+      "errors": []
+    },
+    {
+      "ms": 6729.366528,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "start",
+      "start": 6729.343232
+    },
+    {
+      "ms": 6729.660032,
+      "kind": "release",
+      "profile": "web",
+      "name": "failLoud",
+      "phase": "end",
+      "start": 6729.343232,
+      "duration": 0.3121919999994134,
+      "errors": []
+    }
+  ],
+  "case": "tools-missing",
+  "expected": "reject before registration",
+  "exit": 1,
+  "errors": [
+    {
+      "seq": 33,
+      "cycle": 1,
+      "ns": "36584466383616",
+      "type": "import.error",
+      "name": "Error",
+      "code": "ERR_MODULE_NOT_FOUND",
+      "message": "Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js",
+      "stack": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n    at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n    at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n    at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)"
+    },
+    {
+      "seq": 56,
+      "cycle": 1,
+      "ns": "36589003306752",
+      "type": "boot.rejected",
+      "name": "Error",
+      "message": "dsh: startup failed: 2 required plugins did not activate\n\nFailed plugins (10):\n  tool-working-directory\n    Package: @deepseek-ai/dsh-tool-working-directory\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-working-directory/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  subagent\n    Package: @deepseek-ai/dsh-subagent\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  session-checkpoint-policy\n    Package: @deepseek-ai/dsh-session-checkpoint-policy\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-session-checkpoint-policy/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  mcp-resources\n    Package: @deepseek-ai/dsh-mcp-resources\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tools\n    Package: @deepseek-ai/dsh-tools\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /tmp/za-profile-tools-missing/home/profiles/web/\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2682:15)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tool-executor-native (required)\n    Package: @deepseek-ai/dsh-tool-executor-native\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  agent-loop (required)\n    Package: @deepseek-ai/dsh-agent-loop\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  schedule\n    Package: @deepseek-ai/dsh-schedule\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  cordis-host-runner\n    Package: @deepseek-ai/dsh-cordis-host-runner\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-cordis-host-runner/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  zichuan-suite\n    Package: file:///opt/dsh/node_modules/zichuan-suite/lib/index.js\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n\nPlugins waiting for services (5):\n  Plugin                     Missing services\n  subagent-spawn-in-process  subagents\n  subagent-fork-in-process   subagents\n  timeout-policy             tools\n  spill-policy               tools\n  cordis-inspect-providers   cordisInspect, tools",
+      "stack": "Error: dsh: startup failed: 2 required plugins did not activate\n\nFailed plugins (10):\n  tool-working-directory\n    Package: @deepseek-ai/dsh-tool-working-directory\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-working-directory/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  subagent\n    Package: @deepseek-ai/dsh-subagent\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  session-checkpoint-policy\n    Package: @deepseek-ai/dsh-session-checkpoint-policy\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-session-checkpoint-policy/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  mcp-resources\n    Package: @deepseek-ai/dsh-mcp-resources\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tools\n    Package: @deepseek-ai/dsh-tools\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /tmp/za-profile-tools-missing/home/profiles/web/\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2682:15)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  tool-executor-native (required)\n    Package: @deepseek-ai/dsh-tool-executor-native\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  agent-loop (required)\n    Package: @deepseek-ai/dsh-agent-loop\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  schedule\n    Package: @deepseek-ai/dsh-schedule\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  cordis-host-runner\n    Package: @deepseek-ai/dsh-cordis-host-runner\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/@deepseek-ai/dsh-cordis-host-runner/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n  zichuan-suite\n    Package: file:///opt/dsh/node_modules/zichuan-suite/lib/index.js\n    failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' imported from /opt/dsh/node_modules/zichuan-suite/lib/index.js\n        at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n        at moduleResolve (node:internal/modules/esm/resolve:879:10)\n        at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n        at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n        at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n        at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2717:77\n        at adapted (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2648:80)\n        at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2707:19\n        at ModuleLoader.wrapped [as resolveSync] (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:2725:8)\n\nPlugins waiting for services (5):\n  Plugin                     Missing services\n  subagent-spawn-in-process  subagents\n  subagent-fork-in-process   subagents\n  timeout-policy             tools\n  spill-policy               tools\n  cordis-inspect-providers   cordisInspect, tools\n    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5227:31)\n    at async boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:3)\n    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:330:15)\n    at async round (file:///tmp/za-profile-tools-missing/suite-profile.mjs:126:15)\n    at async file:///tmp/za-profile-tools-missing/suite-profile.mjs:192:5",
+      "cause": {
+        "name": "AggregateError",
+        "message": "Plugin activation failures",
+        "stack": "AggregateError: Plugin activation failures\n    at new StartupError (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5068:49)\n    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5227:31)\n    at async boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:3)\n    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:330:15)\n    at async round (file:///tmp/za-profile-tools-missing/suite-profile.mjs:126:15)\n    at async file:///tmp/za-profile-tools-missing/suite-profile.mjs:192:5"
+      },
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "probe": 0,
+      "listening": false,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "found": true,
+      "services": {
+        "tools": false,
+        "web": true,
+        "prompt": true
+      },
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          2
+        ],
+        "SIGINT": [
+          2
+        ],
+        "unhandledRejection": [
+          2
+        ],
+        "uncaughtException": [
+          2
+        ]
+      },
+      "listeners": {
+        "newListener": 3,
+        "removeListener": 3,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 3
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FileHandleCloseReq"
+      ],
+      "resources": [
+        "CloseReq",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "no registration attempt",
+    "failure reached real boot",
+    "explicit failure",
+    "real empty activation state at audit and after rejection",
+    "no server after failed startup",
+    "missing shared module diagnosed by DSH",
+    "no half-active plugin",
+    "rejected before activation",
+    "natural exit after cleanup",
+    "only verified process singleton may remain",
+    "only verified process singleton may remain",
+    "handles and requests back to baseline",
+    "observer healthy and watchdog idle",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [],
+  "listener_delta": [
+    {
+      "exit": 1
+    }
+  ],
+  "beforeExit": 1,
+  "counts": {
+    "registry.plugin": 0,
+    "apply": 0,
+    "tool": 0,
+    "route": 0,
+    "section": 0,
+    "closed": 0
+  },
+  "live": [],
+  "early": [],
+  "reaped": true,
+  "group_gone": true
+}

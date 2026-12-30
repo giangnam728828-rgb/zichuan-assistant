@@ -1,0 +1,9 @@
+{
+  "mode": "metadata-malformed",
+  "path": "/opt/dsh/node_modules/zichuan-suite/package.json",
+  "before": "2eaf711874ad9328280e33ddf3934fdc292dde04e4743ad115eba80a8ddf1d33",
+  "special": null,
+  "during": "0908e12ebfb4efa061eb5a29c801c7431d2c3006f96cf4bcefc1ee61a80a4342",
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/package.json",
+  "permissions": "0o600"
+}

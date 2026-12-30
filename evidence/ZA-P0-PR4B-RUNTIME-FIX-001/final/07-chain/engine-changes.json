@@ -1,0 +1,14 @@
+{
+  "etc/dsh-app/runtime.json": {
+    "old": "377ef5d297c29b65bff289ae75f161cfe829266c07e56efece94584ac2036d03",
+    "new": "59dee6f6c988d1923aec886220a22f3162d0285338266a1e9188170d26630389"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+    "old": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+    "new": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js": {
+    "old": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c",
+    "new": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a"
+  }
+}

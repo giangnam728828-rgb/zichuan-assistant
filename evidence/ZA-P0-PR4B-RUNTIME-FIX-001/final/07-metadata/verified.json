@@ -1,0 +1,14 @@
+{
+  "checked": "2026-12-30T08:08:26.678580+08:00",
+  "old": "377ef5d297c29b65bff289ae75f161cfe829266c07e56efece94584ac2036d03",
+  "new": "59dee6f6c988d1923aec886220a22f3162d0285338266a1e9188170d26630389",
+  "oldVersion": "r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-00f6081964dd",
+  "newVersion": "r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-0726c96870d9",
+  "changed": [
+    "dshPatches",
+    "runtimeVersion"
+  ],
+  "beforeInput": "00f6081964dde2e0ab665e3116f0fc6800810bbe224e8f288006c76b6d85376d",
+  "afterInput": "0726c96870d9271f90cfd0db7416f393d8379f8f40069b32ffafc7957d3de37a",
+  "byteExact": true
+}

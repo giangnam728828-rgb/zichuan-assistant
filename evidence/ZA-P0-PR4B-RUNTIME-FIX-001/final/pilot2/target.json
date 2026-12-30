@@ -1,0 +1,2012 @@
+{
+  "schema": 1,
+  "target": "android",
+  "dshVersion": "0.2.2-rc.1",
+  "selected": [
+    "cordis-effect-dispose-completion.diff",
+    "credentials-decimal-refs.diff",
+    "fs-create-exclusive.diff",
+    "install-log-redaction.diff",
+    "piai-anthropic-opus55-thinking.diff",
+    "piai-google-openai-store.diff",
+    "plugin-manager-active-run-guard.diff",
+    "plugin-manager-cancel-tree-confirmation.diff",
+    "preset-legacy-delegation.diff",
+    "route-guard.diff",
+    "client-hmr-closed-response.diff",
+    "schemastery-json-context.diff",
+    "session-title-word-prefix.diff",
+    "str-editor-view-prefix.diff",
+    "web-composer-mobile-newline.diff",
+    "z-plugin-install-log-utf8.diff",
+    "zz-direct-runtime.diff",
+    "zzz-config-editor-path.diff",
+    "zzz-fs-replace-all-count.diff",
+    "zzz-title-cache-refresh.diff",
+    "zzzz-plugin-config-readability.diff",
+    "zzzzz-plugin-config-bundles.diff",
+    "zzzzzz-session-deletion.diff",
+    "zzzzzzz-atomic-claim-write-failure.diff",
+    "zzzzzzz-atomic-lock-write-failure.diff",
+    "zzzzzzz-bundle-membership.diff",
+    "zzzzzzz-domain-owner-dispose.diff",
+    "zzzzzzz-file-query-normalization.diff",
+    "zzzzzzz-file-reference-owner-dispose.diff",
+    "zzzzzzz-grep-retention-preview.diff",
+    "zzzzzzz-input-recovery.diff",
+    "zzzzzzz-job-follow-removal.diff",
+    "zzzzzzz-job-ring-trim.diff",
+    "zzzzzzz-jsonl-root-check-retry.diff",
+    "zzzzzzz-mcp-resource-lookup.diff",
+    "zzzzzzz-piai-developer-tools.diff",
+    "zzzzzzz-plugin-list-index.diff",
+    "zzzzzzz-preset-owner-dispose.diff",
+    "zzzzzzz-prompt-tool-order.diff",
+    "zzzzzzz-query-open-retry.diff",
+    "zzzzzzz-reference-drop-size.diff",
+    "zzzzzzz-reference-encoding.diff",
+    "zzzzzzz-retainer-decode-copy.diff",
+    "zzzzzzz-settings-local-redaction.diff",
+    "zzzzzzz-skill-watcher-recheck.diff",
+    "zzzzzzz-spill-write-cleanup.diff",
+    "zzzzzzz-terminal-byte-length.diff",
+    "zzzzzzz-time-zone-dedup.diff",
+    "zzzzzzz-web-fetch-redirect-cleanup.diff",
+    "zzzzzzz-workspace-observation-queue.diff",
+    "zzzzzzzz-model-defaults.diff",
+    "zzzzzzzz-schedule-authorization.diff",
+    "zzzzzzzzz-credentials-disposal.diff",
+    "zzzzzzzzz-developer-header-lookup.diff",
+    "zzzzzzzzz-job-result-bytes.diff",
+    "zzzzzzzzz-materialize-temp.diff",
+    "zzzzzzzzz-plugin-detail-body-cancel.diff",
+    "zzzzzzzzz-plugin-manager-metadata-inventory.diff",
+    "zzzzzzzzz-prompt-admission.diff",
+    "zzzzzzzzz-schedule-run-cancel.diff",
+    "zzzzzzzzz-session-event-admission.diff",
+    "zzzzzzzzz-session-id-membership.diff",
+    "zzzzzzzzz-session-live-fingerprint.diff",
+    "zzzzzzzzz-stats-attempt-token.diff",
+    "zzzzzzzzz-subprocess-idle-read.diff",
+    "zzzzzzzzz-subprocess-utf8-cursor.diff",
+    "zzzzzzzzz-subprocess-zsingle-read.diff",
+    "zzzzzzzzz-subprocess-zzspill-write-all.diff",
+    "zzzzzzzzz-subprocess-zzzero-tail.diff",
+    "zzzzzzzzz-terminal-tail.diff",
+    "zzzzzzzzz-tool-history-lookup.diff",
+    "zzzzzzzzz-workspace-domain-close.diff",
+    "zzzzzzzzzz-agent-team-input-recovery.diff",
+    "zzzzzzzzzz-plugin-manager-log-write-all.diff",
+    "zzzzzzzzzz-plugin-update-selection.diff",
+    "zzzzzzzzzz-session-export-descendant-refs.diff",
+    "zzzzzzzzzz-terminal-readiness-clock.diff",
+    "zzzzzzzzzz-workspace-watch-error.diff",
+    "zzzzzzzzzzz-plugin-operations-log-utf8.diff",
+    "zzzzzzzzzzz-plugin-update-precondition.diff",
+    "zzzzzzzzzzzz-plan-pending-restore.diff",
+    "zzzzzzzzzzzz-plugin-update-hmr-selection.diff",
+    "zzzzzzzzzzzzz-plan-failed-command-pending.diff",
+    "zzzzzzzzzzzzz-plugin-update-hmr-precondition.diff",
+    "zzzzzzzzzzzzzz-plugin-manager-lock-lifetime.diff",
+    "zzzzzzzzzzzzzzz-read-line-surrogate.diff",
+    "zzzzzzzzzzzzzzz-workflow-result-unicode.diff",
+    "zzzzzzzzzzzzzzzz-read-line-cr-truncation.diff",
+    "zzzzzzzzzzzzzzzzz-web-fetch-unicode.diff",
+    "zzzzzzzzzzzzzzzzzz-skill-catalog-unicode.diff",
+    "zzzzzzzzzzzzzzzzzzz-fs-text-bom.diff",
+    "zzzzzzzzzzzzzzzzzzzz-session-list-isolation.diff",
+    "zzzzzzzzzzzzzzzzzzzzz-turn-outline-unicode.diff",
+    "zzzzzzzzzzzzzzzzzzzzzz-context-summary-unicode.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzz-image-display-name-unicode.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzz-ralph-result-unicode.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzz-repeat-json-own-key.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz-repeat-preview-unicode.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzz-json-equality-own-keys.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-recovery-index.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzz-tool-result-codepoint-count.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-attachment-staging-error.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-reference-retention-size.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-search-snippet-window.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-capture-recovery.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-parent-kind.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-line-style.diff",
+    "fs-create-link-denial.diff",
+    "fs-publication-short-names.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-patch-equal-width.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-instruction-encoding-reuse.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-str-editor-bom.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-document-count.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-lifecycle-enumeration.diff",
+    "jsonl-materialize-rename.diff",
+    "jsonl-migration-link-fallback.diff",
+    "attachment-link-fallback.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-cold-hint-stat.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-preset-resume-errors.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-entry-lifecycle.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-group-own-key.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller-bundle.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-storage-json-postpublish.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-credentials-record-own-key.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-piai-credential-wait-cancel.diff",
+    "piai-discovery-response-cancel.diff",
+    "attachment-direct-boundary.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-schema.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-retry.diff",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-live-retry.diff",
+    "terminal-job-cancel.diff",
+    "provider-discovery-headers.diff",
+    "session-format-error.diff",
+    "session-queue-steer-deletion.diff",
+    "webserver-resource-abort.diff",
+    "rrule-negative-position-range.diff",
+    "rrule-weekly-first-period.diff",
+    "rrule-mixed-byday.diff",
+    "input-trigger-source-recovery.diff",
+    "web-preset-save-freshness.diff",
+    "web-search-key-write-result.diff",
+    "deepseek-attachment-error.diff",
+    "fork-default-effort.diff",
+    "config-editor-lock-order.diff",
+    "piai-overflow-output-limit.diff",
+    "schedule-authorization-availability.diff",
+    "deepseek-refusal.diff",
+    "deepseek-unnamed-stream-error.diff",
+    "web-empty-reply-notice.diff",
+    "profile-root-installation-precedence.diff",
+    "suite-identity.diff",
+    "profile-lifetime.diff"
+  ],
+  "excluded": [
+    "ohos-api-gateway-idle.diff",
+    "ohos-attachment-diagnostic.diff",
+    "ohos-attachment-publication.diff",
+    "ohos-client-hmr-idle.diff",
+    "ohos-cordis-catalog-lazy.diff",
+    "ohos-forge-github-unavailable.diff",
+    "ohos-hap-native-libraries.diff",
+    "ohos-image-codec.diff",
+    "ohos-jobs-active.diff",
+    "ohos-liveshare-owner-unavailable.diff",
+    "ohos-market-git-unavailable.diff",
+    "ohos-mcp-command-router.diff",
+    "ohos-mcp-start-close.diff",
+    "ohos-mcp-stdio-unavailable.diff",
+    "ohos-network-transport.diff",
+    "ohos-output-utf8.diff",
+    "ohos-piai-empty-models.diff",
+    "ohos-piai-text-preabort.diff",
+    "ohos-plugin-hmr-transaction.diff",
+    "ohos-plugin-linkless.diff",
+    "ohos-plugin-locale-bom.diff",
+    "ohos-plugin-manifest-bom.diff",
+    "ohos-plugin-remove-rollback.diff",
+    "ohos-provider-body-timeout.diff",
+    "ohos-provider-stream-body-timeout.diff",
+    "ohos-skill-root-events.diff",
+    "ohos-virtual-process.diff",
+    "ohos-web-converter-lazy.diff",
+    "ohos-workspace-changes.diff",
+    "ohos-workspace-edit.diff",
+    "ohos-workspace-grant-paths.diff",
+    "zzzzzzz-ohos-session-publication.diff",
+    "zzzzzzzz-ohos-atomic-publication.diff",
+    "zzzzzzzzz-ohos-search-confinement.diff",
+    "zzzzzzzzzz-ohos-shell-limit-description.diff",
+    "zzzzzzzzzzz-ohos-search-ignore-description.diff",
+    "zzzzzzzzzzzz-ohos-composition.diff",
+    "zzzzzzzzzzzz-ohos-runtime-capabilities.diff",
+    "zzzzzzzzzzzzz-ohos-lifecycle.diff",
+    "zzzzzzzzzzzzz-ohos-plugin-install-refusal.diff",
+    "zzzzzzzzzzzzzz-ohos-composition-imports.diff",
+    "zzzzzzzzzzzzzz-ohos-plugin-packages.diff"
+  ],
+  "inputSha256": "1ce88b42f97a1da79e5c5600b1e7228a79abb7781d26d9bc7439da1c079110c3",
+  "inputs": {
+    "schema": 1,
+    "target": "android",
+    "dshVersion": "0.2.2-rc.1",
+    "patches": [
+      {
+        "name": "cordis-effect-dispose-completion.diff",
+        "sha256": "859700de46c46f705f97cb99d6baeddbb583d5ad6f29cefb96cad7cca7174634",
+        "pins": {
+          "node_modules/@deepseek-ai/cordis/lib/index.js": {
+            "after": "b8b87360ebc67df2d0aabea214b8ed30d4bde3767e354ebb1b85fc6c15b45a05",
+            "before": "627409afa06a265f7253200d3bc4648e88805c39fd3768568eb9b9518a31fe8f"
+          }
+        }
+      },
+      {
+        "name": "credentials-decimal-refs.diff",
+        "sha256": "12251418ccbad049c5edeed487d0deadef084e50f369a6c885929f64880c2115",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js": {
+            "after": "4c4c3af9ed5580d9b6105d8c1767a2a58e2e294b001e585032c2fd68b711dd9f",
+            "before": "6b4926ef62bfeb95bc3d7687b85303d739a41e813fe05ac06de50111361da069"
+          }
+        }
+      },
+      {
+        "name": "fs-create-exclusive.diff",
+        "sha256": "fc4f027f175281554c74bfca4ed0b58438e32ea2cb8d10ad959aeb596a7741df",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "ef9b20789c0575f5db1cbfbfe69062a8fbdbe3b7a65aca8b1b39aa54fcb5e9be",
+            "before": "d6d3115d4584a236746929d654ede98a0bc365fa4247567ba110971657fd7f90"
+          }
+        }
+      },
+      {
+        "name": "install-log-redaction.diff",
+        "sha256": "344fc719ad7aef04acead0057ffa6e4f913114b42c52a8ac1dfc84863e9548bb",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "da9d664272068326529de7774909387499a0a1bc6d4e8e5219a43977ad1efcf1",
+            "before": "6f0fdc6a6e4cd2bc9d969ba582636729ade450e415f0fc20bbef9da3f65823f3"
+          }
+        }
+      },
+      {
+        "name": "piai-anthropic-opus55-thinking.diff",
+        "sha256": "d811ea6e1b79074fb3e67a3072bb8f42c6ed614a0b0116eb55e142de9ddf0a43",
+        "pins": {
+          "node_modules/@earendil-works/pi-ai/dist/api/anthropic-messages.js": {
+            "after": "26430731ff87ce6cd3b7fa038784dbbffd7fcab072bdf70e4ef9132c2af6764b",
+            "before": "992daf485e2d479ac1df3886019946d0bf512ef6517ec730ce4c7315f9472ecc"
+          }
+        }
+      },
+      {
+        "name": "piai-google-openai-store.diff",
+        "sha256": "ef021c0dc6767c9f9426ae1a3af1180a6673dd021e2ce4df15c22c1d4f12ea77",
+        "pins": {
+          "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": {
+            "after": "f10502eab12993c68c1f886e5de5d3aa707604f504660cb861fc1b45faffecaf",
+            "before": "df81627c173163d0b918692f4a3b87e22cbdb5883b809e4d70d6152d1e68d948"
+          }
+        }
+      },
+      {
+        "name": "plugin-manager-active-run-guard.diff",
+        "sha256": "6c3c93b56e8d8d9ab098aad33f7896265a0bf67dccc77eebf0e937a9c3ada2a0",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "272efa48be4bce0a75ce7fe06eabf1c7fb60ca0e68b0708945199e80a9893bea",
+            "before": "da9d664272068326529de7774909387499a0a1bc6d4e8e5219a43977ad1efcf1"
+          }
+        }
+      },
+      {
+        "name": "plugin-manager-cancel-tree-confirmation.diff",
+        "sha256": "60ad5faf6715f8f33cf73f8aceda14bd797bbf5df12f0c5a59d1df1ed714e6a8",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "24571ea1c8abfc26a4ea817088f179842b3162f3a6660e5db9eb19a753b65e7e",
+            "before": "272efa48be4bce0a75ce7fe06eabf1c7fb60ca0e68b0708945199e80a9893bea"
+          }
+        }
+      },
+      {
+        "name": "preset-legacy-delegation.diff",
+        "sha256": "4af1b8e80785268d774ac208fe4ff1151a4b5a356a06eabc6799b96821443797",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-preset/lib/index.js": {
+            "after": "5c8452bdb9954acd98737297512a3d8cb8d4ea534ee6e6ea5c2050aba8cf08e9",
+            "before": "23cd2dd62ac3b27522a2d377e14b5a93f80c2189e733937dcdd02b73a6d3d1da"
+          }
+        }
+      },
+      {
+        "name": "route-guard.diff",
+        "sha256": "e7e725560fce4f61b61506467950ad5ad6c2f905c0f59dd0514e4cb57549b4cb",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js": {
+            "after": "b8ab1228fc7e024448f0ab7c9bcf8d1747288c11dde7db428a0a10384d3ca302",
+            "before": "81a85ab619d8977e090e23124fd4e0e135c944c99b8b199eadea615532f2b2e3"
+          }
+        }
+      },
+      {
+        "name": "client-hmr-closed-response.diff",
+        "sha256": "e569727007840e0104bac05e08d6c38b118ce0a970ff46d9949218634156e081",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-client-hmr/lib/index.js": {
+            "after": "b5abcec230011f25b6ab8eab9c1da41eddc9e050ce4ca57d8bda5715982edd30",
+            "before": "dcc6157a921254b0fa059fd498b90dad651b1908b8ac59ef5ecd1ab488269409"
+          }
+        }
+      },
+      {
+        "name": "schemastery-json-context.diff",
+        "sha256": "d820d1676b1297c8332ef946a130784aa0a4d7e5291e8977b506d62e3478255f",
+        "pins": {
+          "node_modules/@deepseek-ai/schemastery/lib/index.cjs": {
+            "after": "2fbe78040e031fe1cb5aa29166901a300fab7587481cc7837230edcb7c16ce4e",
+            "before": "aca1c1a47c7b6034feee01501aefca3e6dd97a0bac4fe334fd30647ae5a9e480"
+          },
+          "node_modules/@deepseek-ai/schemastery/lib/index.mjs": {
+            "after": "f9caeae34766dc34b091d52ec9a8308f2cedd8a4cd0d5528dd59f6284bef9cee",
+            "before": "cfcbe46c7416bdb35ce891c252152bbf519e08199bede5930dd7cb880c65f1ef"
+          }
+        }
+      },
+      {
+        "name": "session-title-word-prefix.diff",
+        "sha256": "6733101cd659261bda842130d0e213de9f0c745693c7f83cd205de47345ad906",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-title/lib/index.js": {
+            "after": "65ac662fd5f1552b1aa0048dc9bd054357a3aae4853d0ba21fe0870ed811c50c",
+            "before": "30fce2347da124b1d37e5fe4d1c423cd9ace06daf31f2329ca91e1a6201b0b73"
+          }
+        }
+      },
+      {
+        "name": "str-editor-view-prefix.diff",
+        "sha256": "c81e86cd7db7d7e35d77845844fbb107b2e9366e3a4b67ee341dc96bf08faff8",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js": {
+            "after": "ad2ebafd722a97b7d641b59e03f5c969c0958aa989ea7361fcd7e78ff2c7e92d",
+            "before": "14a7380c94b53150ec5545dfb8fcf28bb26c99b6deef9b27bb9cf4ff6fabb616"
+          }
+        }
+      },
+      {
+        "name": "web-composer-mobile-newline.diff",
+        "sha256": "f39081bb86c0ec5cc16879d50f90a75b41a06153b2ea1787f5ae9e0ccd86531e",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js": {
+            "after": "f67cd7cbcf2ac824887396acd68a4f6f159be5f4bd880cd6f0014da3edb6c673",
+            "before": "9a37949cc76603ea3a965ce4d0d6ca65885de4a9808345c38748e595ac396378"
+          }
+        }
+      },
+      {
+        "name": "z-plugin-install-log-utf8.diff",
+        "sha256": "0fafaf082a004b815e92a80e00d7e073d50e418a1dce124e6405ddb27bdda401",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "2f39a90475c0b837a77a777b0cf7b86ce59abe6e9b8723dfdc216855043248cd",
+            "before": "24571ea1c8abfc26a4ea817088f179842b3162f3a6660e5db9eb19a753b65e7e"
+          }
+        }
+      },
+      {
+        "name": "zz-direct-runtime.diff",
+        "sha256": "669d974ad97533a2d7532a2824086cf5085607d23bfce17d1ad6368eedb34f49",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "4f104146db063e745adbc7d8041abb03928a2e3740b21b60857af6d2424de5fd",
+            "before": "4cf6c66e65cce865d270fa89405b96d048ffa62e493e4ffbd1a826be2207a4cd"
+          },
+          "node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
+            "after": "4d1ffb9b26403b4a39a98b27c23e49129af3441122436dcf0cb732277e5a4f50",
+            "before": "346f832224737cd9ab1b5e37d111ae232fdd78b5ab892fa3179c112baf6f0a22"
+          },
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "ae1244482df7e0525346452c8ed54778b2a78e3bbaa07625dbca7b9c97d2a2e3",
+            "before": "ef9b20789c0575f5db1cbfbfe69062a8fbdbe3b7a65aca8b1b39aa54fcb5e9be"
+          },
+          "node_modules/@deepseek-ai/dsh-home-paths/lib/index.js": {
+            "after": "b1ad9ebed6c9fa18b88c3ef4281e8cc07dc60323b171143da6d885e22b34d5f5",
+            "before": "9877a6117c5def69b61fae12f70a7a7400894a9dc4a9f7069ce4cc58aeb66e9d"
+          },
+          "node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js": {
+            "after": "5b5dc0b170f902a084b851147f08121bc7b8bcc75c7920d99110ba93ba70d3bf",
+            "before": "8eb1674f9c3c2e336efae7ecc734d5197dc8b80bc29f1f1d61bfe0b5a1472188"
+          },
+          "node_modules/@deepseek-ai/dsh-sandbox/lib/index.js": {
+            "after": "cc4f6b7e84eaff0bb692413f59c1bc8de457dbe5569d02985ea8e87f68281ea7",
+            "before": "9ece3e7b04d5526441e2439431d769acf67abc46fa49de000dd9c792893eb5e7"
+          },
+          "node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js": {
+            "after": "f1a7784f206f8d4d4805db4bc364b1db84f382ac352cc61652d96be4f8aef8a3",
+            "before": "c08860e282a01b51bf4726025dbd685b5d92c3e94194596993d07608a2469568"
+          },
+          "node_modules/@deepseek-ai/dsh-subprocess-local/lib/index.js": {
+            "after": "4784084d8dd7abf217b75fe546dec6c87975a167e1a20ed035e220d279080d1c",
+            "before": "2964d94d6aa735f79e5cd5f54035a9d73b371e8060dda7e3bf666593428c04f4"
+          },
+          "node_modules/@deepseek-ai/dsh-working-directory/lib/index.js": {
+            "after": "ee0876bbfa11c8d52dcdb663810d6a042c65274f1088bca3f6dd7b8446ed8e09",
+            "before": "76b2f53517bc3312084bc062ce8bbc4111f3b723d96da080157046c2b6d4766a"
+          }
+        }
+      },
+      {
+        "name": "zzz-config-editor-path.diff",
+        "sha256": "1114e8dd73a4232c7051b0d37a6c7204f469b783001c700071a167f59bc61737",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
+            "after": "4ff4257c88e2cad6ed19f119c2d855ea8068ab9aac5248ae2cfbbd434985e1ab",
+            "before": "4d1ffb9b26403b4a39a98b27c23e49129af3441122436dcf0cb732277e5a4f50"
+          },
+          "node_modules/@deepseek-ai/dsh-config-editor/lib/index.js": {
+            "after": "db049a3c24343dc93dc36c7726a3760c9fd1bcaa2aa4b719e1fcbd1efb1a890d",
+            "before": "17e953c5ef913d368b288e3d64e952276ea08a46967bfdd430534b69b9d0c039"
+          }
+        }
+      },
+      {
+        "name": "zzz-fs-replace-all-count.diff",
+        "sha256": "e459265e72599c73672dde5f603500ea88f6da87483c5aecbe67866ca77f1809",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "6be4e8f4fb318548f8233eab7f6e494407cd1ae4ea9e868a08177e9bf48a7aa9",
+            "before": "ae1244482df7e0525346452c8ed54778b2a78e3bbaa07625dbca7b9c97d2a2e3"
+          }
+        }
+      },
+      {
+        "name": "zzz-title-cache-refresh.diff",
+        "sha256": "f3c2993a0b1b2b2b93310a7f204b34f8380ad702cf92240b8ed204fcade91e68",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "11efab2777be2d8e66c16c475e6d67e7f0352a27a4a7ed8bfdda71a662aea0e6",
+            "before": "4f104146db063e745adbc7d8041abb03928a2e3740b21b60857af6d2424de5fd"
+          },
+          "node_modules/@deepseek-ai/dsh-session-projection-cache/lib/index.js": {
+            "after": "fef2e98522a64ac5e2e19e55cd26d196b34f252005773daf5905c817eb3e077d",
+            "before": "faf307dce5db2fb7ff58b4c7d9e544fc7cad5de2f270a89326a8d7bb2bda9c80"
+          },
+          "node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js": {
+            "after": "516caad9c0dd0c67c9785eb95490b84f459eaa41e818e41a5b3c4ae8917b79d8",
+            "before": "c425203d549c358d0a72d6476cec32235e51ae8e98ef32cac8576bd4c9b217c2"
+          },
+          "node_modules/@deepseek-ai/dsh-storage-json/lib/index.js": {
+            "after": "87fbd5fb2bbfa1efcf5692bdea985c150060b02f82dc4016a4b3b13fdcbbebd3",
+            "before": "39e6857f984570267a96fc52c08c04e520b15c322336f6f95838554f6ce16dec"
+          }
+        }
+      },
+      {
+        "name": "zzzz-plugin-config-readability.diff",
+        "sha256": "c846fa183e0615850f7920ee25bc0bc5a0f117d8b6640f1cc3bcc45308f5599d",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
+            "after": "0efe3b6c4be30e101982c0740b55d3e035fb754e32ad366a197a9b7ec5be6cdb",
+            "before": "4ff4257c88e2cad6ed19f119c2d855ea8068ab9aac5248ae2cfbbd434985e1ab"
+          },
+          "node_modules/@deepseek-ai/dsh-config-editor/lib/index.js": {
+            "after": "5874c1f64c8ffbc600cd7ac9c1a1f408d0010c698e3fd4fecf283348cb734645",
+            "before": "db049a3c24343dc93dc36c7726a3760c9fd1bcaa2aa4b719e1fcbd1efb1a890d"
+          },
+          "node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js": {
+            "after": "c9cb745e93e75b4627a2ff3851e17fa891d2cca785cad7062ee2bc11dcccf74d",
+            "before": "b8ab1228fc7e024448f0ab7c9bcf8d1747288c11dde7db428a0a10384d3ca302"
+          }
+        }
+      },
+      {
+        "name": "zzzzz-plugin-config-bundles.diff",
+        "sha256": "e5ee72e9f98274681b6d5e71c04e1618bc4e70b2c9bcfc98485ffea1eeaeda8e",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-config-editor/lib/index.js": {
+            "after": "8bcc6f2ea0ace1438ea5497fbc5417b1af53f8805b663b776e8d6a5231c1940f",
+            "before": "5874c1f64c8ffbc600cd7ac9c1a1f408d0010c698e3fd4fecf283348cb734645"
+          }
+        }
+      },
+      {
+        "name": "zzzzzz-session-deletion.diff",
+        "sha256": "28093109d3027b06015f1cf4063e3469eb41c7c5231f642d60a98f9e3da22a2c",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js": {
+            "after": "59b13faaebfca5d886bc2b49045eeb2cb097147c6c64b7793f393a6ac56f49c8",
+            "before": "a6fa8e0c7c90191caf5f4a3bb5c624a86e9845cf3c79d020b71420d0e20ae4c1"
+          },
+          "node_modules/@deepseek-ai/dsh-schedule/lib/index.js": {
+            "after": "b9ffc15b37451da7cf4731f6c0d54e93ab63f831fc136000cbdb6a5f3f673b6f",
+            "before": "f06a57f6fd5d7b0d2666b4d1b1a27d96aa3035a66de40ad2fc9cef3eba580040"
+          },
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "a971769ec5ebe42a1bcd214b57b6741fed3b7040943eec3b96a2d7e77806d343",
+            "before": "69efef5f84dddf947032bc1425067878fa610416c8885acde2ded9b01230c9b7"
+          },
+          "node_modules/@deepseek-ai/dsh-session-projection-cache/lib/index.js": {
+            "after": "65a891a363a289f006a24a0dd13dc42906158a0a69e73e7e5fd335cfbd97d015",
+            "before": "fef2e98522a64ac5e2e19e55cd26d196b34f252005773daf5905c817eb3e077d"
+          },
+          "node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js": {
+            "after": "8155a474260312831115094a17c31060a03942851e58cca234c0e86c610299e8",
+            "before": "dbecf83320e10d93d735b3d01384ab817a0b90102ccecb0a22c013c71dfe70a0"
+          },
+          "node_modules/@deepseek-ai/dsh-session-query/lib/index.js": {
+            "after": "9cefdbb5d7c2a3af2784918f5370f4863c4ff8cf53545c971f1f7e3896b7cd0c",
+            "before": "76ce2944e561c12f48b5e240d68cafe54ce6d667b1d20722e6939ed834489939"
+          },
+          "node_modules/@deepseek-ai/dsh-session/lib/index.js": {
+            "after": "f250093a460ba1b1ac116a4704c8942097034cbdcd128a9d37aa66f7f4a5213f",
+            "before": "6fad466aa1f7aa64bfa038681ead5721f66c88e9891e25d357d2b8edbccd5494"
+          },
+          "node_modules/@deepseek-ai/dsh-storage-json/lib/index.js": {
+            "after": "fd735487e2053434485efca3af8ee75f026ad23ed475136fd62864c5e0b41583",
+            "before": "87fbd5fb2bbfa1efcf5692bdea985c150060b02f82dc4016a4b3b13fdcbbebd3"
+          },
+          "node_modules/@deepseek-ai/dsh-workspace/lib/index.js": {
+            "after": "a26b396baee3c353b5bd55c932e30f2653b083a136e7a8f9f596e9fe4c1222b0",
+            "before": "931ca0cb10c5102066c7723690a887f0e6e8e7ab0ffdee1a782686745b0b934f"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-atomic-claim-write-failure.diff",
+        "sha256": "818a0b39cf2b51d58f8baeb1efedde242d9799ea4c126ae9fa59df6e0ae4ae7b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-atomic-write/lib/index.js": {
+            "after": "92b9d32bd271d1931bfff55a5d46996cbb691225ee911ee7f1483f35ae0916d4",
+            "before": "872d7c1e6e9b267775199bdd3632870f82780d0a5ba047febc93fde94fde53f7"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-atomic-lock-write-failure.diff",
+        "sha256": "ef82ea646136bab46a9697a2af6838be0ab43c6804987498f7599b527381ed05",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-atomic-write/lib/index.js": {
+            "after": "000b8994abcbec4e01b2b714fe8c2a37e61670c52e7d3acaf40ec8d39f484dc7",
+            "before": "92b9d32bd271d1931bfff55a5d46996cbb691225ee911ee7f1483f35ae0916d4"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-bundle-membership.diff",
+        "sha256": "b2d6e0fc92513269a6a98efa9890f3c4a1210dad07f783dc280e905c9697348c",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "eefe018fd906b5929ff5b57da2a4b3f985f2745db4c88f6dd10646cf76961629",
+            "before": "2f39a90475c0b837a77a777b0cf7b86ce59abe6e9b8723dfdc216855043248cd"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-domain-owner-dispose.diff",
+        "sha256": "815e4c4e98de70239d4476a19bac627bdc6bd0716c7202a7dfaa8cb4100da9a2",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js": {
+            "after": "a50f853f9cc1d4d4d2eea6c4f21498ef604ef11ae3131bc41e21189fc5f4483a",
+            "before": "516caad9c0dd0c67c9785eb95490b84f459eaa41e818e41a5b3c4ae8917b79d8"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-file-query-normalization.diff",
+        "sha256": "bdc111c5bab63260ea261532ad95cfda05ceae204d2f7a2252169cf2f603ecd3",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-file-reference-local/lib/index.js": {
+            "after": "4a5186dd26b6d00eb8693facac0a1ff27e123b1d7d9a4c8dac6fdfa5fe2ed5dc",
+            "before": "99988e1858e227391386ec8579a2991e8be0104a9c9ea6b0b2baeb13cb3b89e6"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-file-reference-owner-dispose.diff",
+        "sha256": "cf7874c63c35d55bd458712dea26bca1f78cc566d84421e93499e8026def8ab4",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-file-reference-local/lib/index.js": {
+            "after": "158927a41db5c86c781e9e03073f76e7e0c4fa6b69f7eb4ec4345021fbd26921",
+            "before": "4a5186dd26b6d00eb8693facac0a1ff27e123b1d7d9a4c8dac6fdfa5fe2ed5dc"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-grep-retention-preview.diff",
+        "sha256": "269dfeb085096232009610ff2bb06c15b435a2b9bcc88a5da67702b4a346e82a",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js": {
+            "after": "0429499bcac92b481d769dbe2164bb48c08bcd215df0dd6195d44699d2d258ce",
+            "before": "b660d88ee7c4f2bc9a11b7705b21c91e36b88b07bb1a245f0d317085286c8152"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-input-recovery.diff",
+        "sha256": "fd76661706e41a64bbd856b56d271e2e025ed24ac4c7dc34d989ed3858c4e601",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js": {
+            "after": "b0dd32851e8800694d0f18280538ad29727da7c167f7a23f325c73b31516024e",
+            "before": "59b13faaebfca5d886bc2b49045eeb2cb097147c6c64b7793f393a6ac56f49c8"
+          },
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "cd7fd35ee3f4cc3c0d8d6121361bf81fc12549ed04be12818ca00ba70ac70353",
+            "before": "11efab2777be2d8e66c16c475e6d67e7f0352a27a4a7ed8bfdda71a662aea0e6"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-job-follow-removal.diff",
+        "sha256": "b15715c5b6a120f727a0fa88e39826a8a35c734b5f6374c688e30c2008653df5",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-job-controller/lib/index.js": {
+            "after": "d44f9cc5a6d70a8dcb9ff5773b42cea00f00a437586494e89e5feb6f537f03f7",
+            "before": "e1c9bbfd55f375a3c7e2d8d7b2578a48c6fcda1be5e332d8456238a51b9f33b1"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-job-ring-trim.diff",
+        "sha256": "cade6b0b2d6b81e6596f1df60035b11124395a8b221c197f79771e5f98d55dbd",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-jobs-local/lib/index.js": {
+            "after": "223f6569c2be54c26cf537ed8014b3330ea2f69cc0a3e3d5bba46c2fc413cbf8",
+            "before": "cecdc8a766f62b28999ffff574008d34a39e276d91c4cc648f10ccb18afbed34"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-jsonl-root-check-retry.diff",
+        "sha256": "24664901eea65bac481a9f5c0662d717338015b26398b4510766cc92c7606531",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "0c742ac1ed6b17e46e173af8e56abb2829c1ac66cc30b598c7e5a23f15b11e79",
+            "before": "a971769ec5ebe42a1bcd214b57b6741fed3b7040943eec3b96a2d7e77806d343"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-mcp-resource-lookup.diff",
+        "sha256": "8dc5db0074f9d3af4ed1c04f64d9690a140b244878f65a84b5db6bd98ddabe0a",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js": {
+            "after": "e83553528bae3b31fe2e4c6eab1d38747b61983fecc817015fa95e02a7ef8737",
+            "before": "7fa2e6049494b502ae756bf557c1f744a07835b850e6e0e0ddb555a488f3a094"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-piai-developer-tools.diff",
+        "sha256": "97291be19187a1bca386ea8baab847fc576e74068f1346043097c71932ec549d",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js": {
+            "after": "070c839e2c00e2d5f7c5d82307ca3d84dbb2323e46979daf265908751bbe8ae8",
+            "before": "1a3ae58f9b4493e15459cc5000ec80f21b5d3f4a9dea6ffb6bc28e5b8817ae8a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-plugin-list-index.diff",
+        "sha256": "d019b6b8aedd1ca5914ea2860943dddd9e73c850cc1b8e887b1087135231cfb9",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "152bb5845259fb5cca86b2969c710ed1d5c6a4314d575706b70c09933429c4a4",
+            "before": "eefe018fd906b5929ff5b57da2a4b3f985f2745db4c88f6dd10646cf76961629"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-preset-owner-dispose.diff",
+        "sha256": "d777f6e93a93c7740a6f53525cdd7a5d664077af8729ad262da71d650e9a11e5",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-preset-registry/lib/index.js": {
+            "after": "41079aff8f543ddab5b3f00b4cac222b87da9fc093400f1a63b45f6e585e9fcd",
+            "before": "7365e9c7ce8442bb11df4c94a0c0f152be5fb18001dc60c740d07224bb80da18"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-prompt-tool-order.diff",
+        "sha256": "b675ef688e59a8840c66e11fb7eb698a0bff2bec08d096e53d93a554e5137951",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js": {
+            "after": "ac76c82502d6888371869c3d48c4f1950ce377c4a4457cd89951f9461725fb03",
+            "before": "18b692b03bbb717589085f63b126cbcf22963763c5a0565bb3a7a5d254e8e4a7"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-query-open-retry.diff",
+        "sha256": "287a048b034f1dc6f0808c70eaffbb3ca3fbcafadfd9a471242f15d7ef8c81e1",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js": {
+            "after": "f21d9f8742c86c55220ecb5808ef55571c9ad82de16d9efe89d317bb325c7a28",
+            "before": "8155a474260312831115094a17c31060a03942851e58cca234c0e86c610299e8"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-reference-drop-size.diff",
+        "sha256": "cf3011fe04bd84550a44b1ec76695c7b56e7383281448ac685b7b3a620b5f731",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-reference/lib/index.js": {
+            "after": "f035912871a9c82a76a495e5bb3eefd43302821095153ff9b09c79060f3c75dd",
+            "before": "cd7e925c56fe2a0725192ae14d07dea7dc2c6be1f6a8f099f32673d3053346fd"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-reference-encoding.diff",
+        "sha256": "ce4a482f281d065a4e8d1a4c2db70ea41ef42d42be75656d7be943341a62c391",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-reference/lib/index.js": {
+            "after": "58e98b0ffe8d81870e12401be52dc2919d448413de376927a70c374db3f19f05",
+            "before": "f035912871a9c82a76a495e5bb3eefd43302821095153ff9b09c79060f3c75dd"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-retainer-decode-copy.diff",
+        "sha256": "4d2ecee9d46bd0bfee96281a701dd7c09ed0ba28a7e34f1b08d77a8b426e365b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-output-retention/lib/index.js": {
+            "after": "e08b90d36da41a918c44060ea30971d54613c2538e323f404040c3c38985840a",
+            "before": "de82f0000afe5b8cc846aa489ecebb589ed2fa7a1557290284bc8deae8ba9b27"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-settings-local-redaction.diff",
+        "sha256": "c130a7ed8b211978cd8835b6d9f8d1f4fb2b93dfd27363c724c246057fa34f8b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-settings/lib/index.js": {
+            "after": "d5b2a68d7d04b86d0798e2627a76bfb16b703fd1c08d57ae03a6ceee51add8dd",
+            "before": "041a2682ed77a7025ceb9bf659b80db8b788c338cd1aa644f0bcc6bc122a4091"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-skill-watcher-recheck.diff",
+        "sha256": "f3f632bb04283cd81bd47d4e8d1a35b9e79792244cf3b3a404399a43540ac0d6",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js": {
+            "after": "5000e40f6eb3b6416c741c8a7300d8427fb10a9a995649d3ed3cbe2e7d8bff5d",
+            "before": "f1a7784f206f8d4d4805db4bc364b1db84f382ac352cc61652d96be4f8aef8a3"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-spill-write-cleanup.diff",
+        "sha256": "af61dc04b80341b1bd5f9bfbecb1b35bfa84b1ab8c112130f94f0c5dc1663787",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-spill-local/lib/index.js": {
+            "after": "c56338cbb612b1ba597a0971ec5528df5b496619aae58b3e57f0738632ef3fe2",
+            "before": "c2f76196cdbab9acb72677aa77f17faa6b1b095bc46360cf44f0fed821ba3eb0"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-terminal-byte-length.diff",
+        "sha256": "6b935e19fa2f23638179160cd63b8d459c5deb3e9f13783b92f2cbae110cefb3",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js": {
+            "after": "65e58b624d4ab5d0bc8416faa3de664b2fdc34c600f5ee94e29e6f4e5bd08fbe",
+            "before": "e75845292220ed21c0af6763ffa0a044d38f7b9b4d05c2b00248aea8718a7e83"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-time-zone-dedup.diff",
+        "sha256": "ad4f1e9aa4296f516f08685e850536196bfd42e7f6835e88dcd21ce3c34cf698",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-time-context/lib/index.js": {
+            "after": "9a4a08f9183d53f89661a55f6e824ac3d5532252dadb2132f5ba2c9d654a6d55",
+            "before": "8ef144d391269a00b43e561426b452a6f1b23a8397515e2fd3b88ddd20cac716"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-web-fetch-redirect-cleanup.diff",
+        "sha256": "04f662eece47c522a3d97e0848a32651f7256ac53a9d597b363cf1bad881fa91",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js": {
+            "after": "7dc058bdab2cbbe56cbd56593b4f1a1270fcb066928fc1b05d7541cb18c72937",
+            "before": "3d942c9d255ec3d479a405c13e5fa95d78d9a572179cfb0d894e1a9346259f83"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzz-workspace-observation-queue.diff",
+        "sha256": "edc430da9e54c96d001447c635f8093bd85093fd279520e61309b5fcc98fd32e",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js": {
+            "after": "1cdd038c3fd7ebc60642280a86ef6eadae43ff05a7bf7eb263a2e47d06676869",
+            "before": "1d633aaf12df42e477438738f5939273ffc139ad96299ba471f97b46b2dd256c"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzz-model-defaults.diff",
+        "sha256": "7bad4aa932847baeb2b74a2b4b3aa82918c1e8bc2044ca18e012168b9b77172d",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-default-model/lib/index.js": {
+            "after": "0ae601df6d8e7eb66264f6a554c4abb87f45c8d94c6411f0de2f32d02e169acc",
+            "before": "3685a0d4665007cfd377f6555a2a0eeea061cd9e7eb87102430771858ac0bbcb"
+          },
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "518af5b4ec9470493829994c5430055b76c91637df49a59c846f83ac8c51208d",
+            "before": "cd7fd35ee3f4cc3c0d8d6121361bf81fc12549ed04be12818ca00ba70ac70353"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzz-schedule-authorization.diff",
+        "sha256": "30617a66a09fa6b68b6a5d957f44b3e3580bb2f1d4f6fd0d46b71decab9116e9",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-schedule/lib/index.js": {
+            "after": "20151750f92c30f27132212d1911b9ce8036b895e6f28e96f52e0511f80e759c",
+            "before": "b9ffc15b37451da7cf4731f6c0d54e93ab63f831fc136000cbdb6a5f3f673b6f"
+          },
+          "node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js": {
+            "after": "42988ed17a706b69a190db1117b7acf067a6a0418d778353ce247f874b6e646b",
+            "before": "d6c3f9b7a3287b4dd15e8fd9573ba7ceb6ce45851c3a03772a3520b9634674fd"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-credentials-disposal.diff",
+        "sha256": "8123b6f0d313071dcc07ad1ce4f82058106e5b0e31a35054b47c3fe2241d738e",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js": {
+            "after": "46c193e78c39303bfe394e022c3f29d4734887f926682cd5efe9bdc8027cf77e",
+            "before": "4c4c3af9ed5580d9b6105d8c1767a2a58e2e294b001e585032c2fd68b711dd9f"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-developer-header-lookup.diff",
+        "sha256": "88e9fd9859388853729f55bb9922c9edc7ac0f34202f00fd120bb8bcb64af1bc",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session/lib/index.js": {
+            "after": "9d87f606be2329d14c2dd5ed4115ae2264feade94011e685cfa814e3336dc0a3",
+            "before": "f250093a460ba1b1ac116a4704c8942097034cbdcd128a9d37aa66f7f4a5213f"
+          },
+          "node_modules/@deepseek-ai/dsh-session/lib/types/surface.js": {
+            "after": "572eea7556695ae57b6dc25366aceb12241a4eda481b09a7aa986407d446e2f3",
+            "before": "ebe8920a22fca8d987cbacab94c9db92f71df44863f58370a1be559155be734e"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-job-result-bytes.diff",
+        "sha256": "7c565fd34313e7e410f7a415671b2f459dd69e5976a35ccbdda6a69436f2007f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-jobs/lib/index.js": {
+            "after": "4665ff461072a1b26c163c17d8bd9d6b5d1a2ff81e8c8fcda7515ba5a5919c2b",
+            "before": "7461570ac5d29f85b27b228d551911f392e5082651e93b83723b77e9b87de0b6"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-materialize-temp.diff",
+        "sha256": "b04d5be307784a71d3edba501f23377feb109da8000b90d2bec220724d0622af",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "cc1902a25ff5e1e4c66cef2ee26f97c0543a35687eac0159c4cb9f0bd5d5c25d",
+            "before": "0c742ac1ed6b17e46e173af8e56abb2829c1ac66cc30b598c7e5a23f15b11e79"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-plugin-detail-body-cancel.diff",
+        "sha256": "95a5d66345336291f42483105fe33b54a917f07cfd67e6597ac1b5efefd50446",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-detail/lib/index.js": {
+            "after": "a82f66cb893c532708890a055c5a7bd4fdf3405381f3d962d7305ee5aa98ef85",
+            "before": "47ee52c67c62b35af811e0fcc337622f835d1eee70ff5e78ef3f521df3849dee"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-plugin-manager-metadata-inventory.diff",
+        "sha256": "6e30213cb5b52f4b77c3ea1fe07e68586a58f01f47463743863e3453c306c63d",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "f270272e2d76c42f37e5663605ecc60a9c41f931b0d7b191c82c7fd79b4aa357",
+            "before": "152bb5845259fb5cca86b2969c710ed1d5c6a4314d575706b70c09933429c4a4"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-prompt-admission.diff",
+        "sha256": "0c18535ab602c98c332431c07a50271207dc54b9bc77445b9f0157e4e266e2d9",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "491160941daf50c0e8f644466f69a64924622057265c7b38dde3611e5721ea67",
+            "before": "518af5b4ec9470493829994c5430055b76c91637df49a59c846f83ac8c51208d"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-schedule-run-cancel.diff",
+        "sha256": "49dd176b655d1d16ebc9c61898c4c83947d69a73f8f9b4d5355f2dfe3590c341",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-schedule/lib/index.js": {
+            "after": "91b8796478bcd83d98ebfa7bb0ec4ea6c0110649a1dcf835cc3e3d868aea001c",
+            "before": "20151750f92c30f27132212d1911b9ce8036b895e6f28e96f52e0511f80e759c"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-session-event-admission.diff",
+        "sha256": "22b87eaf32c8f67cea8fce190bc6b434a9ff9deed34533e1f4296e79e7f2b87e",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session/lib/index.js": {
+            "after": "d5c002ecc2060af4a712028ba060fc82d3c71918536bb070701188becfb7f155",
+            "before": "9d87f606be2329d14c2dd5ed4115ae2264feade94011e685cfa814e3336dc0a3"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-session-id-membership.diff",
+        "sha256": "c0e84f517c66f831f35f37d676473ab5d6def5290c441dec020d6ab3aefeff5b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-query/lib/index.js": {
+            "after": "e93cf89b4a677d828a16774f7dbc3b3ced87a896079420c3998628a6b4541a82",
+            "before": "9cefdbb5d7c2a3af2784918f5370f4863c4ff8cf53545c971f1f7e3896b7cd0c"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-session-live-fingerprint.diff",
+        "sha256": "cc618517a312c67bd82773b64f1157d08fce78a5c48313f322c064d19609d478",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js": {
+            "after": "df611a74e9110af10d2716a09ec8c67ba9f7d4e51d1edddc68e80d12c8d106f3",
+            "before": "f21d9f8742c86c55220ecb5808ef55571c9ad82de16d9efe89d317bb325c7a28"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-stats-attempt-token.diff",
+        "sha256": "1c82cc5a79b3c60573cce4f0bc3647b8b1d388a37dcef5eef1aedec57babc007",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-stats/lib/index.js": {
+            "after": "415022b9305f021b7a007b7bf249b4799b35956a95d0590531d154b6aa2ec8d7",
+            "before": "d4599ba27785d98b0269bb6cbd7340fe2789df76d73e6897f9e5dcec41e92e2a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-subprocess-idle-read.diff",
+        "sha256": "5b3be26dd1dfdbdd09096a33370866713c3f8b0f34a456a6bde00e8eaee87105",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {
+            "after": "759d7894e3865c09121d729e72d32ef1cdf76c72004646e9164348d58db635b9",
+            "before": "4f77ef6da608d36df168c99177e9b527e7145df1418845eba567635e64a4c2a3"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-subprocess-utf8-cursor.diff",
+        "sha256": "7d8747cc2b1132a88ab963f160b1815c79a84dc2f72fc50473b1fd5c5ed5cd40",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {
+            "after": "8b37d86dbfc0b3ac3e47dc77e6a62ccea4307f08b57538c85a2aff5a30e6e724",
+            "before": "759d7894e3865c09121d729e72d32ef1cdf76c72004646e9164348d58db635b9"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-subprocess-zsingle-read.diff",
+        "sha256": "69e8b90866577345e3e76ad8dd831699a380646fc540ba9d1b41e593d08cce2a",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {
+            "after": "7becaaeca0f06e39eccb6cd35c059554da862589ef6526c40a3efaef67c63aa4",
+            "before": "8b37d86dbfc0b3ac3e47dc77e6a62ccea4307f08b57538c85a2aff5a30e6e724"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-subprocess-zzspill-write-all.diff",
+        "sha256": "4b4a81b9a5051ac22ab006053cd7f875c0b7751eb2f9f112b01a44606a44aed6",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {
+            "after": "da4597527245721a1860c9d09049e7da61168deb6287f3a67180f095634b0e76",
+            "before": "7becaaeca0f06e39eccb6cd35c059554da862589ef6526c40a3efaef67c63aa4"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-subprocess-zzzero-tail.diff",
+        "sha256": "a7032278486d63e7678a50a686902a6b1532fa1df4c8a4d967d8de05efdee08d",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {
+            "after": "a32309bee49a3cb7f518cd748e2b2f2c0dd680de0bc19e1533e2182913567c04",
+            "before": "da4597527245721a1860c9d09049e7da61168deb6287f3a67180f095634b0e76"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-terminal-tail.diff",
+        "sha256": "bfeec3149e9d174934b91731f567f31e85bbe7c0a1a0480036c2ce0721b8e9a2",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js": {
+            "after": "20d5ffd566a0cbd4b2b3056d543c343db3c13f63b778bba9c4e5ad6a3f838a78",
+            "before": "5f018757298e7a1995e2f8d7c47ecd7f016207da1d078394a3c6b38b13ae048b"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-tool-history-lookup.diff",
+        "sha256": "ee6b29b35f7034343d00ed29be59552298650d1bb92a5acc57a9bcefa881ebfe",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session/lib/index.js": {
+            "after": "442c6d710f300b4fc32d17a59d99bfd9c7fe35e46654cf211cdec8e0c8be1575",
+            "before": "d5c002ecc2060af4a712028ba060fc82d3c71918536bb070701188becfb7f155"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzz-workspace-domain-close.diff",
+        "sha256": "8fb0ea2c28268dcb0162f42bd635a3931cedae5d2ae7d77ffe1b9ef8ba0d6468",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-workspace/lib/index.js": {
+            "after": "97d891ee0bc2ee8a1867a3c2420cf3ea8787b8000293771244f923de3b362658",
+            "before": "a26b396baee3c353b5bd55c932e30f2653b083a136e7a8f9f596e9fe4c1222b0"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzz-agent-team-input-recovery.diff",
+        "sha256": "531e20dde1294d7b6d484a2e6f326dccb734ebe7aaabad4fcddd3c7893facc07",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/index.js": {
+            "after": "8a9443665d439b5c1aee020a53896e1365439ed3b17df39e0cd302f3fbf187bf",
+            "before": "d5ed602b92410d40b1350185fd48cf1cefb9f606fb0a69351a10e12204afc3a2"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzz-plugin-manager-log-write-all.diff",
+        "sha256": "dc6982e8772b7c1432b789cef4d4e0eb1b698c55bd3b94a6c1c6777ba7d8044f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "bc5c879660f094db2db05bedf986e66dea7567e9ef57fab46588078ae1165164",
+            "before": "f270272e2d76c42f37e5663605ecc60a9c41f931b0d7b191c82c7fd79b4aa357"
+          },
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js": {
+            "after": "5886367b89cde0db08f4f9645afeb6c8a21ecb0be8a3f92d2459b433c9019661",
+            "before": "0a6b2887b6e9c651d54707fb2a13f2def335c44881ba6cfd483d97a053314f9e"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzz-plugin-update-selection.diff",
+        "sha256": "db394bcd9a233921bb00e80e69d0398da43d6bd68393d101dc7704b40cf07083",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "b06115d4be25870377f887dcad715f388414d3284198a51ad58e7d96bdc189f1",
+            "before": "bc5c879660f094db2db05bedf986e66dea7567e9ef57fab46588078ae1165164"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzz-session-export-descendant-refs.diff",
+        "sha256": "c767ebcab4c5ebaff9ff86e403147efbfb14cbddc3fe6c92facddd2a194f2cd7",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-log-export/lib/index.js": {
+            "after": "d2f855e6fbf65df195fb17d47d5611c737c88e636909802fa98472c30c5dc773",
+            "before": "1659130631f989bdd4856dde0497e9826393c55c15ab7c17d9be37f56f2b13f7"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzz-terminal-readiness-clock.diff",
+        "sha256": "5c2b0123389016c303abca34929eaf7d8fbb5a57560b219663ca2efe26f7a7f9",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js": {
+            "after": "ccdf61346ef620db66886ba835377eb7e1300dc942b4fe7e881d13f9f15fbded",
+            "before": "20d5ffd566a0cbd4b2b3056d543c343db3c13f63b778bba9c4e5ad6a3f838a78"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzz-workspace-watch-error.diff",
+        "sha256": "a6b11662abcb60761c299b6edf8e222795f1caf7a6dfea0fc1a1d0e8b32360f0",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js": {
+            "after": "8f0f14f1699e177509f421466ad28a5b84f4274610f58b4ab84b536f1e59439a",
+            "before": "1cdd038c3fd7ebc60642280a86ef6eadae43ff05a7bf7eb263a2e47d06676869"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzz-plugin-operations-log-utf8.diff",
+        "sha256": "d8b5dc14f793540232feb442e5aa2b8b8f5873e02d12c98b1cd845a277da3635",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js": {
+            "after": "c7d72b35b81443a16f6a57f91087ba2f88812d0e5db7b9cdf131d852adcff9c8",
+            "before": "5886367b89cde0db08f4f9645afeb6c8a21ecb0be8a3f92d2459b433c9019661"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzz-plugin-update-precondition.diff",
+        "sha256": "c4d751d8ef30be6ab68910f706cecf7dcbc9de9c50e636d8f35426da96871688",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "be7a7d95482424bd9edacf5d057e203672651e0f4647e422c9b10fb5264fb1e3",
+            "before": "b06115d4be25870377f887dcad715f388414d3284198a51ad58e7d96bdc189f1"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzz-plan-pending-restore.diff",
+        "sha256": "8668818d6d99c698bfa65edc96c2fa623ff25cf8ac0c43ab284a0a5783069aa2",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js": {
+            "after": "e6326e2ac1756bdc947a3690f1e212a6b6b680c3c76ec40468a3d7b63af0608a",
+            "before": "5f9ee37cd7bc3922c05148504700ac25eb2179099d494c5721380cd71363ced0"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzz-plugin-update-hmr-selection.diff",
+        "sha256": "1a37515402e3d2aab35c3e11e9de70dcb2b9cceb77d78a4c7a645bce5bf4a7de",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "9ceed37dfa542629510bff823c7da5002ed2981971cae627237bea2268152dac",
+            "before": "be7a7d95482424bd9edacf5d057e203672651e0f4647e422c9b10fb5264fb1e3"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzz-plan-failed-command-pending.diff",
+        "sha256": "f0e5c45be4479d783faf04b57f7c2d11971fd25407a8ae8e46882b3c4bcef7fb",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js": {
+            "after": "c60a770d64661cdc7131a9e27f960f6596ca41c8c51c2dfc5887276b9be44cdd",
+            "before": "e6326e2ac1756bdc947a3690f1e212a6b6b680c3c76ec40468a3d7b63af0608a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzz-plugin-update-hmr-precondition.diff",
+        "sha256": "017a24f820cc7c0c7244f9390f344c8b699a4ea9ffb670dea5a91fa7205b4cb4",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "d793a2eee744a2f0e183d2193933bad38425787854a0eaf67a40406ad42ad59a",
+            "before": "9ceed37dfa542629510bff823c7da5002ed2981971cae627237bea2268152dac"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzz-plugin-manager-lock-lifetime.diff",
+        "sha256": "46fc867c9848b727be54cad8456a93c2b7684e095aa597249bb8dabf43b0e316",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+            "after": "b3aae8aed987887d9c43c1f9c0ddd0c70e69d084fc35780589dd2d59fdfafe76",
+            "before": "d793a2eee744a2f0e183d2193933bad38425787854a0eaf67a40406ad42ad59a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzz-read-line-surrogate.diff",
+        "sha256": "518cdeb4ee76df03a089f51a525721048d1866abcd98f0ec92a39f7de72c7390",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js": {
+            "after": "7146aa67fa9c1df61fc5472f6c52d814ef9e6ee41afcaca5f07c8ed7da175fae",
+            "before": "0e866969b6bf1aa93407ccd9c944b50bc27a1d961b7e4209ed60bd2b73d28805"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzz-workflow-result-unicode.diff",
+        "sha256": "a5ee9b5f90a519de2b16d2bd16811124acb2622305ae8b62c1fad5838ef384ed",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-workflow/lib/index.js": {
+            "after": "e8f701007332dbd36ce764608a434db6a4ab5387c71570b05e221a8daac3adc3",
+            "before": "9d7ccb5238318aae82cbf6ae497f00c2b45e4afa29ed430c7b5c7e7e2cd409e4"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzz-read-line-cr-truncation.diff",
+        "sha256": "041cd890e409e18d223090f109f138865aedfdcd0dc377dfa3e2ed0f4ebb621b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js": {
+            "after": "7272a6bfd420207046882ad93de64fd70146965e39b7f9c6ceefc6d1f64cc70e",
+            "before": "7146aa67fa9c1df61fc5472f6c52d814ef9e6ee41afcaca5f07c8ed7da175fae"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzz-web-fetch-unicode.diff",
+        "sha256": "6a829088387cd47c1cd8f10085e1a0540fb8dfa9725e30d68de56952041d1f35",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-web/lib/index.js": {
+            "after": "08a37554c57a8a1a98b47489cd6a0c53c43b646060bdcc94b2b211bf04c2498c",
+            "before": "129af8e6bf485d47d3f5f562877b5c266fd57f1a5cc14bfebacc2780b2837d46"
+          },
+          "node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js": {
+            "after": "4d6ebdc8be0404361aad52f75c4f4b3e264ba068dfaa0ba2a40f955d2337c064",
+            "before": "7dc058bdab2cbbe56cbd56593b4f1a1270fcb066928fc1b05d7541cb18c72937"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzz-skill-catalog-unicode.diff",
+        "sha256": "2e33b028dc079537a65aec760c6f622d71e16d93e0846fdb23b28617c14970ee",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-skill/lib/index.js": {
+            "after": "2cb9d675b941690582dde93c810c6c269d7413e9d21c810a4f3fe560e89467e2",
+            "before": "c41b4ea6843d7987927593a872777a7eddb348f66512c20209ab871ebf02a8b7"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzz-fs-text-bom.diff",
+        "sha256": "c11092a8cb9f5534e0d25c65c2b090e63893a5373c9ce4c86a9abf228e2cb94a",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "35ae78eb238828d528ef5c191961120924fbf34155c577e8b3a2ade4ed50e010",
+            "before": "6be4e8f4fb318548f8233eab7f6e494407cd1ae4ea9e868a08177e9bf48a7aa9"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzz-session-list-isolation.diff",
+        "sha256": "5d3d427a208e68f46838f670af919b10fcdb67b65348c34f4da29d24398ba410",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "828b8e84e5f922d3b3d137ada0be4df3187bc5c82bb51ec3fa3384ca3efbf60b",
+            "before": "cc1902a25ff5e1e4c66cef2ee26f97c0543a35687eac0159c4cb9f0bd5d5c25d"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzz-turn-outline-unicode.diff",
+        "sha256": "ad812c5c2610229203a00b92e9c229e26af4ce88c5c337084a5a9d7ba7b2063c",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-turn-outline/lib/index.js": {
+            "after": "8df29b7ad951745340ec6d9a8af4abc77bc9b9a3d570ce4e5b0dba30e60f0e7b",
+            "before": "724f09b4c13de7cfb2b0a5ed5ccf776217e9e7d08ec6f458be8784e65069d78a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzz-context-summary-unicode.diff",
+        "sha256": "e534fa308c7d748ef8308d4394c5cf17da67d048fbf50b1c4b437f96646002a8",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm/lib/index.js": {
+            "after": "2f3e4c549b158136d6355c6e29f25bc09e31c622f31dbbc2e82bab7cd537eda0",
+            "before": "8e541fc98a11897706a122fde1db42f8b2a41b3b354ba3fcb932e9a16929ac6a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzz-image-display-name-unicode.diff",
+        "sha256": "542f926f357550b9dd17d79a0d2da92dbc72a4c4da1c2d4ce3fcae86fb78bf1f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js": {
+            "after": "393dd55f0e5967626b5657c27b88f5eb0383bc54bb8a751a9e5b5d9596fb8202",
+            "before": "ff717f87226b59d6224aff67796b43d5fd72b98d0e74fa91a952affaf3285f9d"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzz-ralph-result-unicode.diff",
+        "sha256": "0b886020dfb938fe87464c478d6ff51e4151259cf574713d9d3d840d19730ade",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-ralph/lib/index.js": {
+            "after": "b3fb4b6dc932b3020d22e5d2427e912463a56f92471b21ed9a30ff6d857f7c8a",
+            "before": "ad2f2f60dc65faae99bb1bd10417000e495a6febfb9abb747c4d39cfa80143b7"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzz-repeat-json-own-key.diff",
+        "sha256": "9c70f9be01a81e39ab8f473b57c9818d0dcad45bf1a29543b1e9e7c486f5ca4b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js": {
+            "after": "c27587fc302f45c9ea6863bfaa2f96894a8a67e894ddfd74cf02477a79ab67e5",
+            "before": "6d582ef007597eacd69f81a044424107f564ec3a5ad0b04ebe031d80f14488a8"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzz-repeat-preview-unicode.diff",
+        "sha256": "a88f21144500f65edfdc4ff8f0d0bc24e67536a6a584b90d303b3d77ff229657",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js": {
+            "after": "07160bc51a4246d5473a0704e9f3f97cdec1ed70ce0b87d0c1e7f19a542345c6",
+            "before": "c27587fc302f45c9ea6863bfaa2f96894a8a67e894ddfd74cf02477a79ab67e5"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzz-json-equality-own-keys.diff",
+        "sha256": "17eaa5e7cd952a9eb6df0e994e3f1f14c2bb488187a99a6450a1f863420c7dbc",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-util-values/lib/index.js": {
+            "after": "5182011611180fcc1f7efc1506075848e6ffd3194f77f2afcf76fb21cab2c504",
+            "before": "8b4ffdf40126d48bd22017b4671f7e90612d01833fc865f7a0b60d3de4183e8b"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-recovery-index.diff",
+        "sha256": "ab59e1c04c002a5202c9c6200ff634b3047f7401e8b0900735f0bbae67a94892",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js": {
+            "after": "910ceb1907427dc53f1444461c4b440610d99f5631ab7ccb05a2ff03a6d8f4b5",
+            "before": "a50f853f9cc1d4d4d2eea6c4f21498ef604ef11ae3131bc41e21189fc5f4483a"
+          },
+          "node_modules/@deepseek-ai/dsh-storage-json/lib/index.js": {
+            "after": "62827d69b251c0ee88c35293257dc2480a276227c7da01d6a21ab986936c9b05",
+            "before": "fd735487e2053434485efca3af8ee75f026ad23ed475136fd62864c5e0b41583"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzz-tool-result-codepoint-count.diff",
+        "sha256": "abc3552040227c6725d61ffd8a4a1dcd011ae455b8f9d43b8077494880b97add",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-compaction-tool-result-pruner/lib/index.js": {
+            "after": "641f5f51dc284725247978b9cec63941cdbe24acfe7f64117e4b32bfce7bb128",
+            "before": "e86442e9a2403c392482b9035916e5610c251d62f3581892866404d69c064254"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-attachment-staging-error.diff",
+        "sha256": "52af64efb9807f962de0837ca41a9c59f407771982da26fcea3b9d17f6d2e3e6",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js": {
+            "after": "d99fe87a115b5d4eda5858d67a463ebf1a01d87c3bda891b25590ee3f01d4f51",
+            "before": "393dd55f0e5967626b5657c27b88f5eb0383bc54bb8a751a9e5b5d9596fb8202"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-reference-retention-size.diff",
+        "sha256": "d3de9e771d000e77580309bd39d1f9194019a9341c92dab915b9f128bbc6eb94",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-reference/lib/index.js": {
+            "after": "fa7d1fb76f062a19a3e8f2b19a072d86b9a9dd7435a8aad527458def09e783cc",
+            "before": "58e98b0ffe8d81870e12401be52dc2919d448413de376927a70c374db3f19f05"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-search-snippet-window.diff",
+        "sha256": "6e2a558bbc9107b3cd1c589f30cb80f8bed5a9ae724249a63eda941e9ee76c0f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js": {
+            "after": "9c347d1916155416f4af9ddf79f196e106be683884acfa107246745512853d35",
+            "before": "df611a74e9110af10d2716a09ec8c67ba9f7d4e51d1edddc68e80d12c8d106f3"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-workspace-capture-recovery.diff",
+        "sha256": "b9ee3d7159dc75469aa49749c1531bd279f8aea75ed4c4167d05234c352358bd",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-workspace-changes/lib/index.js": {
+            "after": "b73138187c8b251cf1da086fddf959fe3cca46df9c68d3aaca95bad01f3e9a62",
+            "before": "d265a6eac8de3541db34f47796856a6bc3a3d515e159586dac45af63340408cc"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-parent-kind.diff",
+        "sha256": "7c002869f7880187b3c35d24469cf377377c59c776bb4e7fab49540b86b581f8",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "c12489cdad3a5906d44bf3fbbe2753645bb1139f40c3b97e5ac150d0da6afe77",
+            "before": "35ae78eb238828d528ef5c191961120924fbf34155c577e8b3a2ade4ed50e010"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-line-style.diff",
+        "sha256": "c295d69984e365859bcaf74713e6b30334b2f376cc590714677c3eaeacd56a42",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "d22c2ead8df5061e7f5b5633959152143e3bc871c42fff81d2ac14de07cbfb00",
+            "before": "c12489cdad3a5906d44bf3fbbe2753645bb1139f40c3b97e5ac150d0da6afe77"
+          }
+        }
+      },
+      {
+        "name": "fs-create-link-denial.diff",
+        "sha256": "1a2604fa65c463c82683248bc2fd1481ae75c14aa4f72cc2de0961c53982e137",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "04fb3c9fe8a4a3eacdcf2b73fa72cb8d3fd9a10489c1e8c8fea68546fdf239fd",
+            "before": "d22c2ead8df5061e7f5b5633959152143e3bc871c42fff81d2ac14de07cbfb00"
+          }
+        }
+      },
+      {
+        "name": "fs-publication-short-names.diff",
+        "sha256": "ba629801e3e01c331768f540a6301cdf6a8aa1c432ccd2d846cf57515a4cdfa2",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-local/lib/index.js": {
+            "after": "4f36f666d2b2e707d795fa2b9c1b673926fd7609d3bea99dd0e2e105f9ce06f4",
+            "before": "04fb3c9fe8a4a3eacdcf2b73fa72cb8d3fd9a10489c1e8c8fea68546fdf239fd"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-fs-patch-equal-width.diff",
+        "sha256": "4d5ac97e49773e85b88b8663cdfa5b421c1a9b6aeeb1e3539d9b410824ab302c",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-fs-patch/lib/index.js": {
+            "after": "e92639f30b2afde10e83a2d359ae6268527f455c33ee8d8bb6472291d71ee0a3",
+            "before": "c70df243ca6524ef1f2209736a4c1b4609b683f35ff6f031d35c22397379ca8a"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-instruction-encoding-reuse.diff",
+        "sha256": "176152a471cd073f06406c05a0aa898ffc8e6fde592665a377afcebaf689a3a6",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js": {
+            "after": "9cec071823953a5ebd52e98618484918a208af468ab8bd3a4f7d50e2397c5603",
+            "before": "afbd526d1e3126a368774f24105140adc3ef532ca4aa93cfa0fb1318d5b9b75d"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-str-editor-bom.diff",
+        "sha256": "0206e82c88f49ced9eae962f362f6b3c500d3e86c463e5b5f739f71dd76fc926",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js": {
+            "after": "1c8526ee27d12ea6dc70a9d3fbf49b396b3bd5cd57cb3280a6047977a842b42f",
+            "before": "ad2ebafd722a97b7d641b59e03f5c969c0958aa989ea7361fcd7e78ff2c7e92d"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-document-count.diff",
+        "sha256": "9e79e939aa9c94f5e9d8ccbbbece2053d9040ed344c1d68f0515f2748c589e91",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-query-sqlite/lib/index.js": {
+            "after": "6a70f328528d9c799b9f15a0c4505712ebb259163d4e9abe7a6a7dfa0557730b",
+            "before": "9c347d1916155416f4af9ddf79f196e106be683884acfa107246745512853d35"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-lifecycle-enumeration.diff",
+        "sha256": "6c5910c3441ed20862a63708634e6c77a3e3f3ae209a8fe3693bf7b2b4b241c6",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "8a766569e14937ae833441cc75985e14ddbf5d07a201279d6386ef7cc8fea67b",
+            "before": "828b8e84e5f922d3b3d137ada0be4df3187bc5c82bb51ec3fa3384ca3efbf60b"
+          }
+        }
+      },
+      {
+        "name": "jsonl-materialize-rename.diff",
+        "sha256": "e19450894ed5f698294a5e6f9895555c26f1e6f93cb1aa1700543181e7044280",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "8066d9ade0906e7c4bb6d556e470f87b2773ee0d203787754510f2f57bd3a011",
+            "before": "8a766569e14937ae833441cc75985e14ddbf5d07a201279d6386ef7cc8fea67b"
+          }
+        }
+      },
+      {
+        "name": "jsonl-migration-link-fallback.diff",
+        "sha256": "4e7176f9562fba8c101855887bda7ad4bb9891577f135df09b3751dca8ffa664",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js": {
+            "after": "267a53ae30ee0e6d33097f7c78fb94c25f905bbffb4896c258d856f1973bc4d3",
+            "before": "8066d9ade0906e7c4bb6d556e470f87b2773ee0d203787754510f2f57bd3a011"
+          }
+        }
+      },
+      {
+        "name": "attachment-link-fallback.diff",
+        "sha256": "5ef9824fd987fdf7f7661762831d0db2f87edb4b0852cd11a1513e31f8472c69",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js": {
+            "after": "d530f581e816f0238f454388bcedb1541f98692286efbc3dbed7bd8b3e154d44",
+            "before": "d99fe87a115b5d4eda5858d67a463ebf1a01d87c3bda891b25590ee3f01d4f51"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-cold-hint-stat.diff",
+        "sha256": "0c284c7cdb4a1a4d681a50191d68e1840d22d7698cdd4cb3ee5cbad3ebd0ed50",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "5661abb18af697db2b18b6cc0cef700af40bf2289a68da73b0b3c817f13bca9c",
+            "before": "491160941daf50c0e8f644466f69a64924622057265c7b38dde3611e5721ea67"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-session-preset-resume-errors.diff",
+        "sha256": "9213c5400672a29a3a631fbe192b8b36039b6330b39b3c06466b18092cc15867",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "7c48bc2b02595c987149f0187239a2599eccbc73f876fe30c722495a8ad36523",
+            "before": "5661abb18af697db2b18b6cc0cef700af40bf2289a68da73b0b3c817f13bca9c"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-entry-lifecycle.diff",
+        "sha256": "6b44e602583dfa098bdbc5d8efd0ba21e2208f9ed23a65888767cacb302b430d",
+        "pins": {
+          "node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+            "after": "c0aa9b24d4d85b311792cb8bb1f43f5e5af767f679abe61b66262bd29017208b",
+            "before": "4f0a93a1ef5bb09bd6e1c64b30df11be25efd46c316b9505c5ddf308974367a6"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-loader-group-own-key.diff",
+        "sha256": "099b8a9281c51466711d3ce8aef9f800a6614881c89b0280bc3df5d2065b89f0",
+        "pins": {
+          "node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+            "after": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+            "before": "c0aa9b24d4d85b311792cb8bb1f43f5e5af767f679abe61b66262bd29017208b"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller-bundle.diff",
+        "sha256": "49b737f78ad7f845d46cb3b24e81217d73cde101f2f8208993ab3c111396a7ee",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js": {
+            "after": "eb891d29b281a0ed02e6b69c3128ee29ee525292c8565133999280cf20edcb5c",
+            "before": "f6c850cefce30831c4c5f160e831856b105935331bacd1ae0823129001614bc6"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-storage-json-postpublish.diff",
+        "sha256": "621e66e21489971796992756109e1dd25b0de7693b4f0c763445f3f929a2a5f3",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-storage-json/lib/index.js": {
+            "after": "30b255f943d5e24670cda9817c149700e88c490f17e7c244bfb6c0ce9685103f",
+            "before": "62827d69b251c0ee88c35293257dc2480a276227c7da01d6a21ab986936c9b05"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-credentials-record-own-key.diff",
+        "sha256": "71cb3670962b77aa0713a56427eafaa5827e430cd68a181114d84a4c1a0d1813",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-credentials-local/lib/index.js": {
+            "after": "75668bd81bab207ad782fc6681f14b108268b8ceb512aff23d30721cfeb3c2d8",
+            "before": "46c193e78c39303bfe394e022c3f29d4734887f926682cd5efe9bdc8027cf77e"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-piai-credential-wait-cancel.diff",
+        "sha256": "1cb15550b896f2fc1c2916f657132780deb3cdeb47f528f993f4d58d8b42526d",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js": {
+            "after": "0a99a2fc903a4285044b09114b3bd20ee1e612f39aa381e4a71b10d48ee9e9f7",
+            "before": "070c839e2c00e2d5f7c5d82307ca3d84dbb2323e46979daf265908751bbe8ae8"
+          }
+        }
+      },
+      {
+        "name": "piai-discovery-response-cancel.diff",
+        "sha256": "a2b7ca00cf432c7cc9c4f492d7d74cf37014d0c7a3a59153ad55d1a72c011413",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js": {
+            "after": "92830defeec4ddb42a9af7d6f48379274a0012c1baff3431cee52c712bf46731",
+            "before": "0a99a2fc903a4285044b09114b3bd20ee1e612f39aa381e4a71b10d48ee9e9f7"
+          }
+        }
+      },
+      {
+        "name": "attachment-direct-boundary.diff",
+        "sha256": "e756b4b4b1d244fa25cbbbea06925508ca42fe9b8d606369ff134435bb1029ac",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js": {
+            "after": "3c17ef1ee80f8e1c9dc9229df4dd680e63387af750a4d26c3d9d056841e2911d",
+            "before": "d530f581e816f0238f454388bcedb1541f98692286efbc3dbed7bd8b3e154d44"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-recall-gates.diff",
+        "sha256": "32b8c030287b1db3b00a5c2bf30f67a17fce8f89313f3880c192cfb0ad95ac9c",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js": {
+            "after": "bd6312f32ed51becac225e349061817c4c27ca0cf587124f923ce0fa860e94b1",
+            "before": "b0dd32851e8800694d0f18280538ad29727da7c167f7a23f325c73b31516024e"
+          },
+          "node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js": {
+            "after": "50f2ad189f66e5828f3953acd631f42be7b078de9c85d0bc8f4e8bb339805f70",
+            "before": "eafe4adbccc2b87377e4839f1a6093ebe1a0858caadc6c3dbffef19cb1dbc54b"
+          },
+          "node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js": {
+            "after": "2e265c0bb1b759035682f65a8243ac8c9a33d7c6e793530fa290b48b0c55605f",
+            "before": "955dc7bc7ca6c857ff4a7e373b87c143b96a4c43fc80325b67dc0982600dcc75"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/index.js": {
+            "after": "57b013af341a490b68573f934173c6ce2b1a2d3e1207b79fae5089b941846ba3",
+            "before": "2f3e4c549b158136d6355c6e29f25bc09e31c622f31dbbc2e82bab7cd537eda0"
+          },
+          "node_modules/@deepseek-ai/dsh-session-title-llm/lib/index.js": {
+            "after": "00621f421b1dffb0062e6e63cc482016221a8f768c64bc02f18cf7734eb3cf11",
+            "before": "5a4b2862aa53a16b9ff6cd02a833667b13eb970a74c6acefc758451c1b248b2d"
+          },
+          "node_modules/@deepseek-ai/dsh-session/lib/index.js": {
+            "after": "39c4181a4c132f42c7d639d2fdeac9a7794e92a127c789f87eb7c0f7f7db5925",
+            "before": "442c6d710f300b4fc32d17a59d99bfd9c7fe35e46654cf211cdec8e0c8be1575"
+          },
+          "node_modules/@deepseek-ai/dsh-subagent-fork-in-process/lib/index.js": {
+            "after": "ebabfb40f4eaba72aad1b424d7277503ab110560d83a67ceaaee103f83cad604",
+            "before": "2ce7fff41b6e0f634087ccd1a11a9e1538e7619b1fb936cb990ea3a11564cb99"
+          },
+          "node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js": {
+            "after": "4b458e437e3274765db5fbe430b6d3284fbdab361318c13ed6d14ba070ed388a",
+            "before": "ac76c82502d6888371869c3d48c4f1950ce377c4a4457cd89951f9461725fb03"
+          },
+          "node_modules/@deepseek-ai/dsh-tool-executor-native/lib/index.js": {
+            "after": "9211121d034ec6cd28e22fa78111ee27a3f7134295e99eb760219cb0d546957e",
+            "before": "db667cb6545bb642bc2609d49f797b1d7e852e4197d5d38bf541abc7ec078599"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js": {
+            "after": "b81acfa19e913d50c5c5b67eed76c49dfa3c718182581a577bab6fec05dc736e",
+            "before": "eb891d29b281a0ed02e6b69c3128ee29ee525292c8565133999280cf20edcb5c"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-caller.diff",
+        "sha256": "44bcb917b62184e8920a8f145ebaba4ff80e8eddc53156d870e04953104eff70",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js": {
+            "after": "01acaf2965cdd4389f7e2c7a73d364ed3e4329850692d1e1fb92e84469de8b63",
+            "before": "64dfc9127a47d9d453d72022b47d3b8d8a5c82cad756ac1114b09faf1a956120"
+          },
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/index.d.ts": {
+            "after": "8a62f38641cb39f122bbacc801a897b71b2448f63cdceb1f6405a9c198dc3b50",
+            "before": "a1b8499d30fe19a69d70c5332e7d447e87496e55b67f8ab25e5bb10021cc5596"
+          },
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts": {
+            "after": "fc9e870f41278b1750b704827cff70bca6c89d3f1a4e8bbfb041a375cfdc41b7",
+            "before": "32fa23472d05bbe322ccf4541d033e1467aa795770fb3e0c3817271416e82dfc"
+          },
+          "node_modules/@deepseek-ai/dsh-tool-executor-ptc/lib/index.js": {
+            "after": "ab3c91f18752f6c1f89754baf816a560b878f06d4e77ca518d708a317004488b",
+            "before": "aab21d46e71316a97ad2a071ab7d8d21aa876c4192a4cd98094f61b2800cad9a"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/types/batch.js": {
+            "after": "f6e8980e29f23ad8c36702bd24b6453d62dd6012544152ddd3441889f2a1a693",
+            "before": "fc31ae28425535a39eb2fa0b17d14294b186cea0e3a7951333cccbc6e6f07c3b"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/types/contracts.d.ts": {
+            "after": "1ffde725339118581cb60ae10e67fdc423a51ff14a545661e6a56124418ec5f8",
+            "before": "f0f4b71173ab97a28b1da0a748a9b1f6a33033f25ea5c3499c9701d3393381d3"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/types/pipeline.js": {
+            "after": "6b5dd713195a14603da23a3602ce251142dae15503f04b3850fd145308239243",
+            "before": "17952abbbb42b85deb49254a83f1d839c7e0a15836d2601614f733298f177d19"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-companion-signals.diff",
+        "sha256": "03607ee9d80819082e711e8eb66a05dca2595615a75a3259ad5bb5c5f6a0ea10",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js": {
+            "after": "7f5a2c438a9b32eb5c7beac97a6e589e1908b3df79b18abebb22ea192300cad1",
+            "before": "ae6be2d8b287b5e410d026acd2fdfc553ebb95565f7b361029c7fb5bcda5fd27"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/index.js": {
+            "after": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+            "before": "1889cbf718d64518dd83245d4dba1e1f080b2c5326259c3ed5b1be7a7666a2bd"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/pipeline.js": {
+            "after": "ffc614ba600aaf9f3c2a4497dff441c8e8c228c22212741b9de43a0958b0b907",
+            "before": "b81acfa19e913d50c5c5b67eed76c49dfa3c718182581a577bab6fec05dc736e"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end.diff",
+        "sha256": "bfd80d57501b415747d075d55d9345658fdc39aa95c30e610d776d8375d788ec",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js": {
+            "after": "851f298e025660da755bcd8207cba997a7520278ad189f4675e7e9c793c250a9",
+            "before": "01acaf2965cdd4389f7e2c7a73d364ed3e4329850692d1e1fb92e84469de8b63"
+          },
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.d.ts": {
+            "after": "0bd873abe12af48b5a6552fe26f75fb478518d93d05daca2de5fc9e1b7f2bfb8",
+            "before": "fc9e870f41278b1750b704827cff70bca6c89d3f1a4e8bbfb041a375cfdc41b7"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/types/batch.js": {
+            "after": "dc556cd5a3cbd9cdc48b1e9d161baefc29ca5990609d590171c90e2792058fd7",
+            "before": "f6e8980e29f23ad8c36702bd24b6453d62dd6012544152ddd3441889f2a1a693"
+          },
+          "node_modules/@deepseek-ai/dsh-tools/lib/types/events.d.ts": {
+            "after": "2a8c42015d2cf4f276ce1ddc507e87ed03353a34b45d64fe45639333489941a4",
+            "before": "d9b88e373fb94f038c2ee76a30c45fdcd34bd8cca39cef7cd09a8d56de352ac9"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-schema.diff",
+        "sha256": "719a6a8baf7af6b9eb5efc242557f5105ae42ed52de487411973a661dd3f76ba",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js": {
+            "after": "3af6303ee705551b6c44155549d6767dedd802a1a881b7aac0dcc84099c4e7b4",
+            "before": "851f298e025660da755bcd8207cba997a7520278ad189f4675e7e9c793c250a9"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-retry.diff",
+        "sha256": "af950986e481a1e42641583154020f1b4fecbb93ccbce4b400861441444469df",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js": {
+            "after": "a1ad048cbbb7caefe5471c583f076aa8e393f534efbc5b11b625308096efdace",
+            "before": "3af6303ee705551b6c44155549d6767dedd802a1a881b7aac0dcc84099c4e7b4"
+          }
+        }
+      },
+      {
+        "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-phone-run-end-live-retry.diff",
+        "sha256": "55368a71683d6e82dfbf7392ef9af18c128ba39444bef21448e90c2033b687cc",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js": {
+            "after": "00e0f6f5fed9adaeb78000cd0f00ae37037c48a88d441586be936b142178d343",
+            "before": "a1ad048cbbb7caefe5471c583f076aa8e393f534efbc5b11b625308096efdace"
+          }
+        }
+      },
+      {
+        "name": "terminal-job-cancel.diff",
+        "sha256": "1fc6e2b3304a0d6ada1d993183c61fecfa62dc59c34732d43b7ba5aadb162a0b",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js": {
+            "after": "64c970e2ad8e78b09aee7b377ca18320d696be8c98bff3069660224ef5bbb3cd",
+            "before": "65e58b624d4ab5d0bc8416faa3de664b2fdc34c600f5ee94e29e6f4e5bd08fbe"
+          }
+        }
+      },
+      {
+        "name": "provider-discovery-headers.diff",
+        "sha256": "04d580b4c21dfcfe44f184f62baf909208700af473cfe99f2978deee73f56a7a",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js": {
+            "after": "5545b645c42e7b7387f7153552317cc94e323133d9857e17edf4fba3efa3a411",
+            "before": "7e2fb3438bddc44c65a5448842b23397ce8a31b0591490386072a19d6b8ddf6c"
+          },
+          "node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js": {
+            "after": "71bef2194ebc72d9d86a0ce3a0fe24345b808208a4752fb077f71cf6603b04aa",
+            "before": "92830defeec4ddb42a9af7d6f48379274a0012c1baff3431cee52c712bf46731"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/index.js": {
+            "after": "e498311537374b963f955f57c9628961d55fdb518e9de77e86cc56f33f3562b3",
+            "before": "57b013af341a490b68573f934173c6ce2b1a2d3e1207b79fae5089b941846ba3"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/typert.host.js": {
+            "after": "911c981a5985c8116b0ef4c756b8456eeec957b314089c976d2ca1b6defc63a4",
+            "before": "f7ad1bf944fb7083c84a0626cf8e77d0ef037e12603ea6c2284794e6f20240de"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.d.ts": {
+            "after": "2d1f5fa5fa358957f4315a2889984a83dc624d5d2e582464aa469f53b50bee42",
+            "before": "d6deeb10ab6d7edb5ba6857efd28614df7ea69986ade836ba6d7dd23b8d92fe9"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/typert.remote-client.js": {
+            "after": "4f9413826f8dac7cb1b3a97d3ef0b9d0be403826258f36ce7a79fd798372a402",
+            "before": "fea6401fe00567f6f25bd58057e30167bb38a7c09f00dcd626116e1bc6c1fde6"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/types/index.d.ts": {
+            "after": "79fbbc98f2685727edb12978e3cb68585b12077201fcdb80708217a231cdf876",
+            "before": "895a2d357b3da2d2ec18eada1271274d43169acaa6591d57bb6e84878e1b88fe"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/types/index.js": {
+            "after": "efb126db36aa547f23077e4523c020cad555ab5e027e769fb93403d3a9753c73",
+            "before": "1058c07851a1cf39bc6fdbe02756861f3d79b3a670b1e52c1d36bf8b0e68af15"
+          },
+          "node_modules/@deepseek-ai/dsh-llm/lib/types/types.d.ts": {
+            "after": "29ea5d2268eee5da763bd324be45b661bd5bb0b41b78d76a44b902a231ce9510",
+            "before": "456d2f417065b73ea3308437c0c23cb12c895d371a6e669ec8610d032a5ff6e3"
+          }
+        }
+      },
+      {
+        "name": "session-format-error.diff",
+        "sha256": "6df786f91068f6e424205797715113bbcc6579050c3033ab0b5f25d57bc6366f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "8c9aa37cb3b8884d3da84c9d2e7216be3ea0e0aca91671b728d12e3c3220e8cb",
+            "before": "7c48bc2b02595c987149f0187239a2599eccbc73f876fe30c722495a8ad36523"
+          }
+        }
+      },
+      {
+        "name": "session-queue-steer-deletion.diff",
+        "sha256": "c8a414170fee5062d378bd150a386653377a37845e634ec03ef2a55120f2e6e6",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "3b24a3b02a80a859bc3cae31e081cee2a2e16d152d19f70bfd9fe4d981e0a790",
+            "before": "8c9aa37cb3b8884d3da84c9d2e7216be3ea0e0aca91671b728d12e3c3220e8cb"
+          }
+        }
+      },
+      {
+        "name": "webserver-resource-abort.diff",
+        "sha256": "9d16431e4bdb45c418ec3db42df269b538ac77191a066deae904a061aff3c912",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js": {
+            "after": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+            "before": "c9cb745e93e75b4627a2ff3851e17fa891d2cca785cad7062ee2bc11dcccf74d"
+          }
+        }
+      },
+      {
+        "name": "rrule-negative-position-range.diff",
+        "sha256": "a497a55e7fbc3ee0f98e7e284c6037cf3394f166070246683afdfcb4c952a827",
+        "pins": {
+          "node_modules/rrule/dist/es5/rrule.js": {
+            "after": "7a23596f28eeeadd7dbc80d8b73f1317a5d94a6f70e855933b06ca07a8e1d88c",
+            "before": "653c3065b3fa57aa510852ea943f4a359ebdfb3d962340f648a37f744f237204"
+          }
+        }
+      },
+      {
+        "name": "rrule-weekly-first-period.diff",
+        "sha256": "1c4ce473cb8ed4b05f64a847089ff3b1d440bf095a4c7f1035b8cc54d8580826",
+        "pins": {
+          "node_modules/rrule/dist/es5/rrule.js": {
+            "after": "93954dd2dedfef048e9ed7ee5c7c5f5bb9607cdbda9007545847cd25754999a6",
+            "before": "7a23596f28eeeadd7dbc80d8b73f1317a5d94a6f70e855933b06ca07a8e1d88c"
+          }
+        }
+      },
+      {
+        "name": "rrule-mixed-byday.diff",
+        "sha256": "44e07c0c21a219757f0f76d497b47117ba587e4ec3aa5e5f977fbf3d3f165c45",
+        "pins": {
+          "node_modules/rrule/dist/es5/rrule.js": {
+            "after": "ba775df437da7265acc536d406fdf72311b3d157e5053d72d9a8c3a7d32bc324",
+            "before": "93954dd2dedfef048e9ed7ee5c7c5f5bb9607cdbda9007545847cd25754999a6"
+          }
+        }
+      },
+      {
+        "name": "input-trigger-source-recovery.diff",
+        "sha256": "de026b9f70bd008d237ef621a460a7f30184af659a6ab8f1edcfb44401af4e06",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js": {
+            "after": "efd7a41a7dc2d3554d2e210371c3248f80d472a3b5c17ad7b1d5edef1da267de",
+            "before": "3f57b79e1f5f9a2378caadba05c3fead8baf1aa4dc80e3ffcd3718774f0b887f"
+          }
+        }
+      },
+      {
+        "name": "web-preset-save-freshness.diff",
+        "sha256": "bb7082ab272d9754ad6773d6de43a049b250ef086659e028a14f8fe17939bf03",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-client-ui-agent-preset/lib/client.js": {
+            "after": "d6e0ec30a1b851b6aa3f82699ba40f7a02b71e7cc9508b94764d1dbb7c4776cc",
+            "before": "b409e4dd4fdbea1c313382083532f46ca21650b1c3d07c0be0074f60c337b359"
+          }
+        }
+      },
+      {
+        "name": "web-search-key-write-result.diff",
+        "sha256": "f20435ac2d45d83443de8fdc011af84b5e5492ed2be3789be2438fbcf75371bd",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-client-ui-settings-web-search/lib/client.js": {
+            "after": "88445a93f6145c0e29521f257f7706516aef249fc262afa4365fb2d08cffbede",
+            "before": "1d42b683573864152655c88d0b2f41dbe88e4c25e5d692e2bdc275dfc708f0df"
+          }
+        }
+      },
+      {
+        "name": "deepseek-attachment-error.diff",
+        "sha256": "179d9192f9e6f23e8e020d2360c4498a7f5d550c8aff888ce77ca05bcf59f294",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js": {
+            "after": "33932219045bc1f31f96c94ce2a18883ad108ecdf0f7f74d7911e8a7d6257917",
+            "before": "2e265c0bb1b759035682f65a8243ac8c9a33d7c6e793530fa290b48b0c55605f"
+          }
+        }
+      },
+      {
+        "name": "fork-default-effort.diff",
+        "sha256": "ea1f5e4dceaa29b58547523ab187392d81a0d26cb5f8b7c7a0a3d8032290a760",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js": {
+            "after": "5e14c333b6e401448f17205b5afc4abfcd52b8ed706ff9253a43215a061c73cd",
+            "before": "3b24a3b02a80a859bc3cae31e081cee2a2e16d152d19f70bfd9fe4d981e0a790"
+          }
+        }
+      },
+      {
+        "name": "config-editor-lock-order.diff",
+        "sha256": "eefc909733439debe05e9e054e43fad29e133e20bc2fe03bf1bdbad0b887fd8e",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-config-editor/lib/index.js": {
+            "after": "5afb26351f03086d97f5c3028bf80c49c495c367dd68f26473a1da0424601427",
+            "before": "8bcc6f2ea0ace1438ea5497fbc5417b1af53f8805b663b776e8d6a5231c1940f"
+          }
+        }
+      },
+      {
+        "name": "piai-overflow-output-limit.diff",
+        "sha256": "0019ab069a2e15461647399d3c44133d39f92b95637eade5869ff950b6de51a8",
+        "pins": {
+          "node_modules/@earendil-works/pi-ai/dist/utils/overflow.js": {
+            "after": "9607498e3da8815d4f52ae1193d4f1d70cb2708930233903f2b4db3c7088e0e4",
+            "before": "bc0b743fdbf33fe3dd2bb69b1838166ac0b6957f74051213fcaf336c11d041a3"
+          }
+        }
+      },
+      {
+        "name": "schedule-authorization-availability.diff",
+        "sha256": "58d72b4df021b9f58dfd53fc13b5abb7c5ebc6968475d3381a0389ecc66c832f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-schedule/lib/index.js": {
+            "after": "303e9cfbc7f0f9816cfae71169d8a6ab262706b791192f20dc0dea61cbc72a98",
+            "before": "91b8796478bcd83d98ebfa7bb0ec4ea6c0110649a1dcf835cc3e3d868aea001c"
+          },
+          "node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js": {
+            "after": "171aca26959573cd7906bcd90121d8cc2ae9016f01f64a60a36414f30cf2953c",
+            "before": "42988ed17a706b69a190db1117b7acf067a6a0418d778353ce247f874b6e646b"
+          }
+        }
+      },
+      {
+        "name": "deepseek-refusal.diff",
+        "sha256": "e1db64554eb87c16c5b656a2016d2618dfa4855c3802e8caaefde531130c8c54",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js": {
+            "after": "074ea3696725abfbf1ed9c770130c2d6a1b5cc34f1991c4127e24cbc39a4d6be",
+            "before": "33932219045bc1f31f96c94ce2a18883ad108ecdf0f7f74d7911e8a7d6257917"
+          }
+        }
+      },
+      {
+        "name": "deepseek-unnamed-stream-error.diff",
+        "sha256": "bcffbe4740163d1ced6b6a6080be7c66de75bdb1c0e6c5e635e9de6b7b9caf5f",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-llm-deepseek/lib/index.js": {
+            "after": "0ace65d8cf477ebaeaeaaf3af7080ea4695d46f5cc8a34c7f92d5107715e08a9",
+            "before": "074ea3696725abfbf1ed9c770130c2d6a1b5cc34f1991c4127e24cbc39a4d6be"
+          }
+        }
+      },
+      {
+        "name": "web-empty-reply-notice.diff",
+        "sha256": "d873006f110178fd2efd1e559d847d506946d42458845ea15580b08de4123e44",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js": {
+            "after": "0925ad851ec8ff4ab56d2153e6138018aa70889853a9b8eded4405c35f33d3e4",
+            "before": "b7e645f2461231e8ece31381f026db2df72d058e425eaef19265f215c823d84e"
+          }
+        }
+      },
+      {
+        "name": "profile-root-installation-precedence.diff",
+        "sha256": "75a92d65c090390072d92d5bdb8563df6803f3b57139d3410dde8f41ce4e7535",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
+            "after": "94cfe0db086613da4c84cd321b98c19ca2d8c95e654300d02c3dd5ea1025193d",
+            "before": "0efe3b6c4be30e101982c0740b55d3e035fb754e32ad366a197a9b7ec5be6cdb"
+          }
+        }
+      },
+      {
+        "name": "suite-identity.diff",
+        "sha256": "7bfd6d4e32f764a69b99301fd00eba1f12e99db94ea62542905494a54078ef3e",
+        "pins": {
+          "node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+            "after": "9ff053e9120980810aef86a4995ab79cd2563aa0efe81384c911e8768a48b4b2",
+            "before": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d"
+          }
+        }
+      },
+      {
+        "name": "profile-lifetime.diff",
+        "sha256": "31c5f3133ce040292cbaf5093107fd825605a8cc5ef6c02671bf1de096ad5ff1",
+        "pins": {
+          "node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js": {
+            "after": "615d3ea9326e68109993185f2b1fcadc091e255c738249567b73a0d31e59918a",
+            "before": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c"
+          }
+        }
+      }
+    ],
+    "companionSha256": "25a4da7393ed29ec1427862796ea310c55e32368e616b6ab43e36a3a56976430"
+  }
+}

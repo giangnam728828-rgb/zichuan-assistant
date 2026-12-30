@@ -1,0 +1,48 @@
+dsh: warning: 1 entry did not activate
+zichuan-suite (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js): failed to import: Error: zichuan-suite identity rejected: package name mismatch
+    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:38:23)
+    at Include.import (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:373:3)
+    at importFailure (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5080:33)
+    at inactiveEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5112:36)
+    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5225:25)
+    at boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:9)
+    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:321:15)
+    at async round (file:///tmp/za-profile-wrong-name/suite-profile.mjs:103:15)
+    at async file:///tmp/za-profile-wrong-name/suite-profile.mjs:157:5
+Error: package name mismatch
+    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:32:48)
+    at Include.import (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:373:3)
+    at importFailure (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5080:33)
+    at inactiveEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5112:36)
+    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5225:25)
+    at boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:9)
+    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:321:15)
+    at async round (file:///tmp/za-profile-wrong-name/suite-profile.mjs:103:15)
+    at async file:///tmp/za-profile-wrong-name/suite-profile.mjs:157:5
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: zichuan-suite identity rejected: package name mismatch
+    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:38:23)
+    at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:4)
+    ... 7 lines matching cause stack trace ...
+    at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5) {
+  code: 'ERR_SUITE_IDENTITY',
+  [cause]: Error: package name mismatch
+      at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:32:48)
+      at Entry._init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:618:4)
+      at Entry.init (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:606:35)
+      at Entry.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:554:21)
+      at EntryGroup.create (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:99:15)
+      at file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:125:46
+      at Array.map (<anonymous>)
+      at EntryGroup.update (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:124:25)
+      at file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1022:22
+      at Include._scheduleApply (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:1027:5)
+}
+
+Node.js v24.22.1
+(node:3190) WARNING: Exited the environment with code 1
+    at asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:107:5)
+

@@ -1,0 +1,21 @@
+dsh: warning: 1 entry did not activate
+zichuan-suite (file:///opt/dsh/node_modules/zichuan-suite/lib/index.js): failed to import: Error: zichuan-suite identity rejected: unreadable entry
+    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:41:23)
+    at Include.import (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:376:3)
+    at importFailure (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5080:33)
+    at inactiveEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5112:36)
+    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5225:25)
+    at boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:9)
+    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:330:15)
+    at async round (file:///tmp/za-profile-permission/suite-profile.mjs:126:15)
+    at async file:///tmp/za-profile-permission/suite-profile.mjs:192:5
+Error: unreadable entry
+    at checkSuite (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:28:55)
+    at Include.import (file:///opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js:376:3)
+    at importFailure (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5080:33)
+    at inactiveEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5112:36)
+    at auditStartupEntries (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5225:25)
+    at boot (file:///opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:5293:9)
+    at async runProfile (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:330:15)
+    at async round (file:///tmp/za-profile-permission/suite-profile.mjs:126:15)
+    at async file:///tmp/za-profile-permission/suite-profile.mjs:192:5

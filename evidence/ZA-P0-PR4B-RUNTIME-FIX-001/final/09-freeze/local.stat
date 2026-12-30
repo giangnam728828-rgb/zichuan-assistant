@@ -1,0 +1,9 @@
+ runtime/lib/rtbuild.py                |  13 +++
+ runtime/patches/pins.json             |  37 ++++++-
+ runtime/patches/profile-lifetime.diff | 201 ++++++++++++++++++++++++++++++++++
+ runtime/patches/series                |   2 +
+ runtime/patches/suite-identity.diff   | 120 ++++++++++++++++++++
+ runtime/tests/profile-disposals.mjs   | 119 ++++++++++++++++++++
+ runtime/tests/run-suite-profile.py    | 160 +++++++++++++++++++++++++--
+ runtime/tests/suite-profile.mjs       |  60 ++++++++--
+ 8 files changed, 686 insertions(+), 26 deletions(-)

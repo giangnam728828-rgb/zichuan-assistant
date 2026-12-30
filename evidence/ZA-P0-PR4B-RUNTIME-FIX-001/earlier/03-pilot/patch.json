@@ -1,0 +1,19 @@
+{
+  "cmd": [
+    "python3",
+    "-I",
+    "runtime/lib/rtbuild.py",
+    "patch-dsh",
+    "--target",
+    "android",
+    "--prefix",
+    "<RUN_ROOT>/prefix-03-pilot",
+    "--patches",
+    "<RUN_ROOT>/repo/runtime/patches",
+    "--dsh-version",
+    "0.2.2-rc.1",
+    "--target-report",
+    "<RUN_ROOT>/evidence/03-pilot/target.json"
+  ],
+  "exit": 0
+}

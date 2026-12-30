@@ -1,0 +1,98 @@
+{
+  "opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js": {
+    "version": "4.1.0",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/cordis/-/cordis-4.1.0.tgz",
+    "sri": "sha512-CJrjNyBkKn1SfvBQUcgFYKFnLjS+uKrhdMsbHU60xabvi12d+xQ+IQSNlME5Z+B+4Zi6n4BDknKY94tEPeo47w==",
+    "npm": "627409afa06a265f7253200d3bc4648e88805c39fd3768568eb9b9518a31fe8f",
+    "baseline": "b8b87360ebc67df2d0aabea214b8ed30d4bde3767e354ebb1b85fc6c15b45a05",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js": {
+    "version": "1.1.0",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/cordis-plugin-loader/-/cordis-plugin-loader-1.1.0.tgz",
+    "sri": "sha512-154u0LnADauDvOdQ41QtoOrRFQtvP2Ih68aYYaXzI/l7gRPwX/5MDtDDsJWeDffQA3ELn2xt3MUYsyizi+O9KA==",
+    "npm": "4f0a93a1ef5bb09bd6e1c64b30df11be25efd46c316b9505c5ddf308974367a6",
+    "baseline": "2d41405fe84c0960bcc1e5b40133526edd38c331790915fcce3c923f1fc3769d",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh/-/dsh-0.2.2-rc.1.tgz",
+    "sri": "sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==",
+    "npm": "b6640801a5a65aae9f53ca21bcce3b2ea28bd9e9554c939c1ff7c4448d91fa18",
+    "baseline": "b6640801a5a65aae9f53ca21bcce3b2ea28bd9e9554c939c1ff7c4448d91fa18",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh/-/dsh-0.2.2-rc.1.tgz",
+    "sri": "sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==",
+    "npm": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c",
+    "baseline": "25c966fcb5ab8e58e31c2610ccec3360b0cb2069bbef844640d5afdf27aebe5c",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh/-/dsh-0.2.2-rc.1.tgz",
+    "sri": "sha512-ijR9UEVYkG15Q/Q79JzvzLBzQOQfc63VLr9n6flpwHPhr5IKn2UxthnSoto/P9l7qGd7pPvI1Ra6TW7LH3oKpg==",
+    "npm": "473b69ceb1e93d776c780c6f66e137d2243e09b0bfd46a362bc7b2b34089ce61",
+    "baseline": "473b69ceb1e93d776c780c6f66e137d2243e09b0bfd46a362bc7b2b34089ce61",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-app-boot/-/dsh-app-boot-0.2.2-rc.1.tgz",
+    "sri": "sha512-eDGdx7SySAOtj7IFZtU/DVMXkfI+6skNeVTtujURtZUEA0ZNaOmUbwT+z4EsFjkg5x5o8PRwtnsDg+GKk+nn4Q==",
+    "npm": "346f832224737cd9ab1b5e37d111ae232fdd78b5ab892fa3179c112baf6f0a22",
+    "baseline": "94cfe0db086613da4c84cd321b98c19ca2d8c95e654300d02c3dd5ea1025193d",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-base/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-base/-/dsh-base-0.2.2-rc.1.tgz",
+    "sri": "sha512-PZZkUxBaZ8zjyZaAQ4/ZeHMyB8Mv+VSe5KUmRkmPwiuQ1rD5ZNE0DUemV4Eu1jGZ7v9TYHENUWlyzSy9NhDAkA==",
+    "npm": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "baseline": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-host-webserver/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-host-webserver/-/dsh-host-webserver-0.2.2-rc.1.tgz",
+    "sri": "sha512-+H7hrb6h/6OKjfQrvfryJuL4Ouka/Fj6LyTIxy5Pwsp/x5zyHEcwpYs+pBqJVKwa6c0IKJeSKKXUWKYjUYk9+Q==",
+    "npm": "81a85ab619d8977e090e23124fd4e0e135c944c99b8b199eadea615532f2b2e3",
+    "baseline": "f1ec2e39c509d2662761e888cc782c048d1c6a6220aa95387f3bf8573038bd79",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-plugin-manager/-/dsh-plugin-manager-0.2.2-rc.1.tgz",
+    "sri": "sha512-6C48x7f9H6OJecb0NrO//ccOE9/xoHPMTiW5yYAYXrsHqpneXMvVdjuOR/hbeKaBOUZQEjwHRM6wu2BX6jngrQ==",
+    "npm": "6f0fdc6a6e4cd2bc9d969ba582636729ade450e415f0fc20bbef9da3f65823f3",
+    "baseline": "b3aae8aed987887d9c43c1f9c0ddd0c70e69d084fc35780589dd2d59fdfafe76",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-system-prompt/-/dsh-system-prompt-0.2.2-rc.1.tgz",
+    "sri": "sha512-1p9imdrenPnJTkLb6Coq+ELBDjngblM/YGP1Pa/xf1oisjLHcCoK2n9kkOUTIfgvoFtqWfxZJNZeKef71ZmlrA==",
+    "npm": "18b692b03bbb717589085f63b126cbcf22963763c5a0565bb3a7a5d254e8e4a7",
+    "baseline": "4b458e437e3274765db5fbe430b6d3284fbdab361318c13ed6d14ba070ed388a",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-tools/-/dsh-tools-0.2.2-rc.1.tgz",
+    "sri": "sha512-svB49dLPCHkKHgGwik3dTvEH0sL1vKwIzlQgqjE4qzEqFbSEROW8fByk3g2y2lxDv8TqgEUa0Vp2qFrVbm2lfw==",
+    "npm": "1889cbf718d64518dd83245d4dba1e1f080b2c5326259c3ed5b1be7a7666a2bd",
+    "baseline": "8ae46512081dde3af5a12b7c3d37c2d7a89f48e344c15e2fdc2887f4176c8bf0",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  },
+  "opt/dsh/node_modules/@deepseek-ai/dsh-web-app/lib/index.js": {
+    "version": "0.2.2-rc.1",
+    "tarball": "https://registry.npmmirror.com/@deepseek-ai/dsh-web-app/-/dsh-web-app-0.2.2-rc.1.tgz",
+    "sri": "sha512-Kke1tUc79v8o/RfO3KwBi6WWpCDoivskuUys9wArRARoPXG7BzUZA7bVnKWlEqYCh4EecXXu5esYdeevcWCrDg==",
+    "npm": "6662ca712368c56fb8818efa53039ef92ce215a328a76b9cdd5e1bed624a0e84",
+    "baseline": "6662ca712368c56fb8818efa53039ef92ce215a328a76b9cdd5e1bed624a0e84",
+    "priorEvidence": "112a3b3d6e4171e278e23cb8be199920a5c6e614"
+  }
+}

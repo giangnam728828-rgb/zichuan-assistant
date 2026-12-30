@@ -1,0 +1,9 @@
+{
+  "mode": "dispose-error",
+  "path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "before": "9a6bc76a36c80b7bddccd9721d88b3d6d632c87f3be4ab2942c225a935a44b07",
+  "special": null,
+  "during": "98035367d87bbdc6ea6d0b2c6ac27dbf4a04eda171e635b7fc75eb6cccae6a9f",
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "permissions": "0o644"
+}

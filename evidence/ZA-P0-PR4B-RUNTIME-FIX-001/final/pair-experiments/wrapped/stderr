@@ -1,0 +1,1 @@
+dsh: disabling profile plugin row "zichuan-suite": its declared dsh requirements cannot be validated: ENXIO: no such device or address, open '/opt/dsh/node_modules/zichuan-suite/package.json'

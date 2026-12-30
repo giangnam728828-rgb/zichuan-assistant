@@ -1,0 +1,18 @@
+{
+  "archive": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3",
+  "configuration": "wrapped",
+  "mode": "metadata-read-error",
+  "exit": 1,
+  "observer": "7296c87d052eb58fb33cfce09fb761df45ddba5d4a0a93863bc51b0e999f3071",
+  "elapsed": 5.546416521072388,
+  "watchdog": false,
+  "begun": 2746,
+  "completed": 2746,
+  "roots": [
+    769.6089600000005
+  ],
+  "pending": [
+    0
+  ],
+  "failed": []
+}
