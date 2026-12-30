@@ -402,8 +402,14 @@ def _record_registration_plan():
                 if tests is None and kind == 'node_tests' and len(a) > 1:
                     tests = a[1]
                 label = a[0] if a else k.get('name')
+                extra = k.get('extra')
+                if getattr(extra, '__name__', None) in ('plugin_contract_env', 'plugin_hmr_env'):
+                    plugin_prefix = extra().get('DSH_PREFIX') == str(self.out / 'targets/ohos-prefix')
+                else:
+                    plugin_prefix = False
                 recorded.append({'site': sys._getframe(1).f_lineno, 'kind': kind,
-                                 'label': str(label),
+                                 'label': str(label), 'mode': k.get('mode', 'plain'),
+                                 'plugin_prefix': plugin_prefix,
                                  'needs': sorted(map(str, k.get('needs') or ())),
                                  'tests': sorted(map(str, tests or ()))})
             return method
@@ -644,6 +650,30 @@ STAGE2_NON_CONSUMER_GROUPS = [
     'workspace-shell-plain',
 ]
 STAGE2_ARTIFACT_CONSUMER_GROUPS = ['output-utf8', 'grep-description-jit', 'grep-description-strict', 'grep-description-android-old-env', 'grep-description-linux-old-env', 'grep-description-openharmony-no-marker']
+# Outside the 133 common-env groups. These read DSH_PREFIX in the test,
+# plugin-package-harness.mjs or a spawned actor, not merely via injection.
+STAGE2_EXTRA_PREFIX_READERS = [
+    'plugin-effect-dispose',
+    'plugin-generation-boundaries-plain',
+    'plugin-generation-boundaries-strict',
+    'plugin-generation-reinstall',
+    'plugin-hmr-remove-failure',
+    'plugin-hmr-restart',
+    'plugin-hmr-update',
+    'plugin-hmr-write-failure',
+    'plugin-installer-sim',
+    'plugin-installer-strict',
+    'plugin-internal-workers',
+    'plugin-linkless-resolution-sim',
+    'plugin-linkless-resolution-strict',
+    'plugin-linkless-worker',
+    'plugin-locale-bom',
+    'plugin-market-capabilities-native',
+    'plugin-package-lifecycle',
+    'plugin-profile-recovery',
+    'plugin-registry-fallback',
+    'plugin-write-failure',
+]
 
 
 class Stage2DependencyClosureContract(unittest.TestCase):
@@ -666,9 +696,27 @@ class Stage2DependencyClosureContract(unittest.TestCase):
         self.assertEqual(len(set(labels)), 460)
 
     def test_stage2_prefix_consumers_declare_android_targets_directly(self):
-        missing = [g for g in STAGE2_PREFIX_CONSUMER_GROUPS + STAGE2_ARTIFACT_CONSUMER_GROUPS
-                   if 'android-targets' not in self._needs(g)]
+        consumers = (STAGE2_PREFIX_CONSUMER_GROUPS + STAGE2_ARTIFACT_CONSUMER_GROUPS
+                     + STAGE2_EXTRA_PREFIX_READERS)
+        missing = [g for g in consumers if 'android-targets' not in self._needs(g)]
         self.assertEqual(missing, [])
+
+    def test_plugin_prefix_registrations_match_audited_readers(self):
+        # A new helper user requires semantic review, not an automatic edge.
+        observed = [r['label'] for r in self.recorded if r['plugin_prefix']]
+        self.assertCountEqual(observed, STAGE2_EXTRA_PREFIX_READERS)
+        self.assertTrue(set(observed).isdisjoint(STAGE2_PREFIX_CONSUMER_GROUPS + STAGE2_NON_CONSUMER_GROUPS))
+        for stem, modes in [('plugin-generation-boundaries', ('strict', 'plain')),
+                            ('plugin-installer', ('sim', 'strict')),
+                            ('plugin-linkless-resolution', ('sim', 'strict'))]:
+            script = 'runtime/tests/ohos/' + stem + '.test.mjs'
+            rows = [r for r in self.recorded if script in r['tests']]
+            self.assertCountEqual([(r['label'], r['mode']) for r in rows],
+                                  [(stem + '-' + mode, mode) for mode in modes])
+            for row in rows:
+                self.assertTrue(row['plugin_prefix'], row['label'])
+                self.assertIn('ohos-test-helpers', row['needs'])
+                self.assertIn('android-targets', row['needs'])
 
     def test_confirmed_non_consumers_do_not_declare_android_targets(self):
         """FIX-001: injection of common() env vars is NOT consumption. Groups whose
@@ -698,7 +746,16 @@ class Stage2DependencyClosureContract(unittest.TestCase):
                     literal[str(node.args[0].value)] = node
                 else:
                     positional.append(node)
-        embedded = set(STAGE2_PREFIX_CONSUMER_GROUPS) | set(STAGE2_ARTIFACT_CONSUMER_GROUPS) | {'rg-inputs'}
+        embedded = (set(STAGE2_PREFIX_CONSUMER_GROUPS) | set(STAGE2_ARTIFACT_CONSUMER_GROUPS)
+                    | set(STAGE2_EXTRA_PREFIX_READERS) | {'rg-inputs'})
+        # Resolve loop labels at their actual call site. Only audited modes may be
+        # inferred this way: a single site can select different paths per mode.
+        dynamic_sites = {node.lineno: node for node in positional}
+        registrations = dict(literal)
+        for row in self.recorded:
+            if row['site'] in dynamic_sites and row['label'] in embedded:
+                registrations[row['label']] = dynamic_sites[row['site']]
+
         def consumer_reason(node, label=None):
             segment = ast.get_source_segment(source_text, node) or ''
             env_kw = next((k for k in node.keywords if k.arg == 'env'), None)
@@ -708,26 +765,22 @@ class Stage2DependencyClosureContract(unittest.TestCase):
             if label in embedded:
                 return 'audit-confirmed Stage 2 consumer list'
             return None
-        violators, checked = [], 0
-        for label, node in literal.items():
+        violators, covered = [], set()
+        for label, node in registrations.items():
             reason = consumer_reason(node, label)
             if reason:
-                checked += 1
+                covered.add(label)
                 if 'android-targets' not in self._needs(label):
                     violators.append((label, reason))
-        # Dynamic loop sites register several labels whose env VALUES differ per mode
-        # (e.g. payload() for strict vs prefix() for marker) and whose consumption is
-        # decided by whether the test reads the variable at all; those are covered by
-        # the audit-verified KEEP / NON_CONSUMER lists above, not by a segment scan.
         self.assertEqual(violators, [])
-        scanned = {label for label, node in literal.items() if consumer_reason(node, label)}
+        scanned = covered & literal.keys()
         self.assertTrue(scanned)
+        self.assertEqual(embedded - covered, set())
         # Exact edge-set equality: the android-targets edge exists exactly for the
         # audit-verified consumers plus the groups whose ORIGINAL contract already
         # declared it (outside the 133 common-env scope). No mechanical additions.
         preexisting = set(STAGE2_ORIGINAL_EDGE_GROUPS)
-        expected_edges = (set(STAGE2_PREFIX_CONSUMER_GROUPS) | set(STAGE2_ARTIFACT_CONSUMER_GROUPS)
-                          | {'rg-inputs'} | preexisting)
+        expected_edges = embedded | preexisting
         actual_edges = {label for label in self.plan if 'android-targets' in self._needs(label)}
         self.assertEqual(actual_edges, expected_edges,
                          sorted(actual_edges ^ expected_edges))

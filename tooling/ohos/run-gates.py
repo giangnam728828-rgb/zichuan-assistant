@@ -1300,15 +1300,15 @@ def main():
                 'DSH_PLUGIN_CAPABILITIES_MODULE': str(s / 'runtime/ohos/capabilities/snapshot.mjs'),
                 'DSH_PLUGIN_SIM_PRELOAD': str(s / 'runtime/ohos/sim/preload.mjs')}
     g.node_tests('plugin-package-lifecycle', [rt + 'plugin-package-lifecycle.test.mjs', rt + 'plugin-market-capabilities.test.mjs'],
-                 mode='strict', needs=('prepared-inputs', 'ohos-test-helpers'), extra=plugin_contract_env)
+                 mode='strict', needs=('prepared-inputs', 'ohos-test-helpers', 'android-targets'), extra=plugin_contract_env)
     g.node_tests('plugin-registry-fallback', [rt + 'plugin-registry-fallback.test.mjs'],
-                 mode='strict', needs=('prepared-inputs', 'ohos-test-helpers'), extra=plugin_contract_env)
+                 mode='strict', needs=('prepared-inputs', 'ohos-test-helpers', 'android-targets'), extra=plugin_contract_env)
     g.node_tests('plugin-market-capabilities-native', [rt + 'plugin-market-capabilities.test.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers'), extra=plugin_contract_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'android-targets'), extra=plugin_contract_env)
     g.node_tests('plugin-profile-recovery', [rt + 'plugin-profile-recovery.test.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers'), extra=plugin_contract_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'android-targets'), extra=plugin_contract_env)
     g.node_tests('plugin-write-failure', [rt + 'plugin-write-failure.test.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers'), extra=plugin_contract_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'android-targets'), extra=plugin_contract_env)
     for mode in ['plain', 'jitless']:
         g.node_tests('discovery-response-cleanup-' + mode, [rt + 'discovery-response-cleanup.test.mjs'],
                      mode=mode, needs=('prepared-inputs', 'android-targets'),
@@ -1339,31 +1339,31 @@ def main():
                 'NARB_DISABLE_NATIVE_CACHE': '1'}
     for mode in ['sim', 'strict']:
         g.node_tests('plugin-installer-' + mode, [rt + 'plugin-installer.test.mjs'],
-                     mode=mode, needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                     mode=mode, needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
         g.node_tests('plugin-linkless-resolution-' + mode, [rt + 'plugin-linkless-resolution.test.mjs'],
-                     mode=mode, needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                     mode=mode, needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-linkless-worker', [rt + 'plugin-linkless-worker.test.mjs'], mode='strict',
-                 imports=['runtime/ohos/plugins/preload.mjs'], needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 imports=['runtime/ohos/plugins/preload.mjs'], needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-internal-workers', [rt + 'plugin-internal-workers.test.mjs'], mode='strict',
                  imports=['runtime/ohos/plugins/preload.mjs', 'runtime/ohos/process/node-worker-preload.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'build-bash', 'build-regex'), extra=plugin_hmr_env, timeout=180)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'build-bash', 'build-regex', 'android-targets'), extra=plugin_hmr_env, timeout=180)
     g.node_tests('plugin-effect-dispose', [rt + 'plugin-effect-dispose.test.mjs'], mode='strict',
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-hmr-update', [rt + 'plugin-hmr-update.test.mjs'], mode='strict',
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-generation-reinstall', [rt + 'plugin-generation-reinstall.test.mjs'], mode='strict',
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-locale-bom', [rt + 'plugin-locale-bom.test.mjs'], mode='strict',
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     for mode in ['strict', 'plain']:
         g.node_tests('plugin-generation-boundaries-' + mode, [rt + 'plugin-generation-boundaries.test.mjs'],
-                     mode=mode, needs=('prepared-inputs', 'ohos-test-helpers'), extra=plugin_contract_env)
+                     mode=mode, needs=('prepared-inputs', 'ohos-test-helpers', 'android-targets'), extra=plugin_contract_env)
     g.node_tests('plugin-hmr-write-failure', [rt + 'plugin-hmr-write-failure.test.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-hmr-remove-failure', [rt + 'plugin-hmr-remove-failure.test.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     g.node_tests('plugin-hmr-restart', [rt + 'plugin-hmr-restart.test.mjs'],
-                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader'), extra=plugin_hmr_env)
+                 needs=('prepared-inputs', 'ohos-test-helpers', 'native-loader', 'android-targets'), extra=plugin_hmr_env)
     publication = ['publication-atomic', 'publication-atomic-fuse', 'publication-ledger', 'publication-ledger-lifecycle', 'publication-capabilities']
     lifecycle = ['lifecycle-journal', 'lifecycle-budget', 'lifecycle-tool-budgets', 'lifecycle-transport', 'lifecycle-engine', 'lifecycle-explicit-resume', 'runtime-capabilities']
     for parking_mode in ['plain', 'jitless']:
