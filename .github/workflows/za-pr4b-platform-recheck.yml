@@ -1,0 +1,383 @@
+name: ZA PR4B | unprivileged Profile and reconciled ELF inventory
+
+on:
+  push:
+    branches: [evidence/za-p0-pr4b-platform-recheck-001]
+    paths:
+      - .github/workflows/za-pr4b-platform-recheck.yml
+      - evidence/ZA-P0-PR4B-PLATFORM-RECHECK-001/profile-runner-unprivileged.py
+      - evidence/ZA-P0-PR4B-PLATFORM-RECHECK-001/elf-scope-classifier.py
+
+permissions:
+  contents: read
+
+env:
+  BASE: 2e7f4fe807c172395c43503135e7789500e84e48
+  WF: .github/workflows/za-pr4b-platform-recheck.yml
+  DRIVERS: evidence/ZA-P0-PR4B-PLATFORM-RECHECK-001
+  LC_ALL: C.UTF-8
+
+jobs:
+  platform:
+    if: github.repository == 'giangnam728828-rgb/zichuan-assistant' && github.ref == 'refs/heads/evidence/za-p0-pr4b-platform-recheck-001'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Record native runner before checkout
+        id: host
+        run: |
+          E="$RUNNER_TEMP/za-evidence"
+          mkdir -p "$E"/{host,build,source,t1}
+          echo "E=$E" >> "$GITHUB_ENV"
+          echo "ABI_OUT=$RUNNER_TEMP/za-runtime-evidence/arm64-v8a" >> "$GITHUB_ENV"
+          echo "PROFILE=$RUNNER_TEMP/za-profile-evidence" >> "$GITHUB_ENV"
+          cp /etc/os-release "$E/host/os-release"
+          {
+            date -u; uname -a; lscpu; dpkg --print-architecture; getconf PAGE_SIZE
+            df -h "$RUNNER_TEMP"; free -h; python3 -VV; sudo -n python3 -VV
+            printf 'OS=%s ARCH=%s ENVIRONMENT=%s IMAGE=%s VERSION=%s\n' "$RUNNER_OS" "$RUNNER_ARCH" "$RUNNER_ENVIRONMENT" "$ImageOS" "$ImageVersion"
+            /usr/sbin/chroot --version; sudo -n /usr/sbin/chroot / /usr/bin/uname -m
+          } 2>&1 | tee "$E/host/runner.log"
+          source /etc/os-release
+          [[ "$ID:$VERSION_ID" == ubuntu:24.04 && "$RUNNER_OS:$RUNNER_ARCH:$RUNNER_ENVIRONMENT" == Linux:ARM64:github-hosted ]]
+          [[ $(uname -m) == aarch64 && $(dpkg --print-architecture) == arm64 ]]
+          sudo -n python3 -c 'import platform,sys; assert platform.machine()=="aarch64" and sys.version_info[:2]==(3,12)'
+          printf '%s\n' 'Native Linux runner only. Not an Android device or an OpenHarmony SDK/device.' \
+            'ANDROID_16K_DEVICE_RUNTIME=NOT_RUN' 'APK_ZIP_ALIGNMENT=NOT_RUN' 'OHOS_DEVICE_VALIDATION=NOT_RUN' > "$E/host/device-scope.txt"
+
+      - name: Checkout only the immutable PR4 source tree
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2e7f4fe807c172395c43503135e7789500e84e48
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Bind run, evidence commit, source and frozen inputs
+        id: source
+        run: |
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$(git rev-parse HEAD^{tree})" = 08a6a1f5e8c235c917d0ec209395997e783ae8bd
+          git diff --exit-code "$BASE" --
+          git fetch --no-tags --depth=2 https://github.com/giangnam728828-rgb/zichuan-assistant.git "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_SHA^")" = "$BASE"
+          git diff --no-renames --name-status "$BASE" "$GITHUB_SHA" | tee "$E/source/changes.tsv"
+          {
+            printf 'A\t%s\n' "$WF" "$DRIVERS/elf-scope-classifier.py" "$DRIVERS/profile-runner-unprivileged.py"
+          } | diff -u - "$E/source/changes.tsv"
+          for path in "$WF" "$DRIVERS/elf-scope-classifier.py" "$DRIVERS/profile-runner-unprivileged.py"; do
+            git show "$GITHUB_SHA:$path" > "$E/source/${path##*/}"
+          done
+          (cd "$E/source" && sha256sum *.yml *.py > evidence.sha256)
+          /usr/bin/setpriv --version | tee "$E/host/setpriv.log"
+          git log --format='%H %P %T' "$BASE..$GITHUB_SHA" > "$E/source/parents.txt"
+          printf 'base=%s\nevidence=%s\nref=%s\nrun=%s\nattempt=%s\nurl=%s/%s/actions/runs/%s\n' \
+            "$BASE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" | tee "$E/source/run.txt"
+          git ls-files -z runtime/locks runtime/patches runtime/lib runtime/build-runtime.sh runtime/bridge dsh-suite \
+            runtime/tests/{run-suite-profile.py,suite-profile.mjs,profile-disposals.mjs} runtime/ohos/sim/README.md | xargs -0 sha256sum > "$E/source/baseline.sha256"
+          cp runtime/patches/{series,pins.json} "$E/source/"
+          cp runtime/ohos/sim/README.md "$E/source/ohos-simulation.md"
+          git ls-files -- '*.so' '*.aar' '*.apk' '*.aab' > "$E/source/tracked-native.txt"
+          for tool in curl file xz zstd readelf; do
+            if ! command -v "$tool"; then
+              sudo apt-get update && sudo apt-get install -y curl file xz-utils zstd binutils
+              break
+            fi
+          done
+          dpkg-query -W bash binutils coreutils curl file git python3 sudo tar xz-utils zstd | tee "$E/host/packages.tsv"
+
+      - name: Prefetch only byte-identical pinned inputs (no changes to recipe or locks)
+        timeout-minutes: 22
+        run: |
+          # Some pinned packages no longer exist on the primary mirror. Reuse the
+          # repository's inventory and content verifier; only verified bytes enter cache.
+          python3 -B - <<'PY' > "$E/build/prefetch.jsonl" 2> "$E/build/prefetch.stderr"
+          import concurrent.futures, hashlib, json, os, pathlib, shutil, sys, urllib.request
+          from urllib.error import HTTPError
+          from http.client import HTTPException
+          from pathlib import Path
+          sys.path.insert(0, 'runtime/lib')
+          import input_store as store
+          cache = Path('runtime/.cache').resolve()
+          cas = cache / 'input-store'
+          values, pins = store.shell_inputs(Path.cwd())
+          objects = [o for o in store.inventory(Path.cwd()) if any(
+              r.get('abi') in ('both','arm64-v8a') or r['kind']=='npm' for r in o['refs'])]
+          def get(o):
+              r=o['refs'][0]; kind=r['kind']; name=r['name']; urls=list(o['urls'])
+              dest=None
+              if kind=='npm':
+                  urls.insert(0,urls[0].replace('https://registry.npmmirror.com/', 'https://registry.npmjs.org/'))
+              elif kind=='ubuntu_deb':
+                  urls.insert(0,urls[0].replace(values['UBUNTU_ARCHIVE_ARM64'], 'https://ports.ubuntu.com/ubuntu-ports'))
+                  dest=cache/'ubuntu/debs'/name
+              elif kind=='termux_jni':
+                  urls.append(urls[0].replace('packages.termux.dev','termux.librehat.com'))
+                  dest=cache/'termux'/name
+              elif kind=='ubuntu_base':
+                  urls.insert(0,'https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/'+name)
+                  dest=cache/'ubuntu'/values['UBUNTU_VERSION']/name
+              elif kind=='node_guest':
+                  urls.insert(0,'https://nodejs.org/dist/v24.22.1/'+name)
+                  dest=cache/'node/v24.22.1'/name
+              elif kind=='python':
+                  urls.reverse(); dest=cache/'python'/values['PBS_RELEASE']/name
+              elif kind=='proot_source_for_COPYING':
+                  dest=cache/'termux'/name
+              else:
+                  raise ValueError(kind)
+              tries=[]
+              for url in dict.fromkeys(urls):
+                  try:
+                      req=urllib.request.Request(store.checked_url(url),headers={'User-Agent':'ZA-PR4B-verified-cache/1'})
+                      with urllib.request.urlopen(req,timeout=35) as resp:
+                          if not resp.url.startswith('https://'): raise ValueError('insecure redirect')
+                          incoming=store.store_stream(resp,o,cas)
+                  except (OSError,HTTPException,store.TransportError) as ex:
+                      tries.append([url,type(ex).__name__,getattr(ex,'code',None)])
+                      continue
+                  store.verify_file(incoming,o)
+                  if dest:
+                      dest.parent.mkdir(parents=True,exist_ok=True); os.link(incoming,dest)
+                  return dict(kind=kind,name=name,key=o['key'],sha256=store.digest_file(incoming,'sha256'),source=url,errors=tries)
+              return dict(kind=kind,name=name,key=o['key'],source=None,errors=tries)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              results=[]
+              for row in pool.map(get, objects):
+                  print(json.dumps(row),flush=True); results.append(row)
+          # npm ci is still performed unchanged by build-runtime.sh. When complete,
+          # let its existing warm-npm mode consume all the SRI-verified originals.
+          if all(r['source'] for r in results if r['kind']=='npm'):
+              with open(os.environ['GITHUB_ENV'],'a') as env:
+                  print('RUNTIME_INPUT_STORE_URL='+cas.as_uri(),file=env)
+          PY
+          nodefile=runtime/.cache/node/v24.22.1/node-v24.22.1-linux-arm64.tar.xz
+          echo "dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e  $nodefile" | sha256sum -c -
+          tar -xJf "$nodefile" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/node-v24.22.1-linux-arm64/bin" >> "$GITHUB_PATH"
+
+      - name: Build monolithic arm64-v8a Runtime from PR4
+        id: build
+        timeout-minutes: 50
+        run: |
+          { node --version; npm --version; node -p process.arch; } | tee "$E/host/node.log"
+          [[ $(node --version) == v24.22.1 && $(node -p process.arch) == arm64 ]]
+          test -f runtime/locks/dsh-0.2.2-rc.1/package-lock.json
+          test -f runtime/locks/pnpm-11.28.5/package-lock.json
+          test -f runtime/locks/ubuntu-noble-arm64.json
+          export COMPRESS=xz
+          export RUNTIME_LAYERS=0
+          export RUNTIME_OUT="$RUNNER_TEMP/za-runtime-evidence"
+          printf 'COMPRESS=%s RUNTIME_LAYERS=%s RUNTIME_OUT=%q RUNTIME_INPUT_STORE_URL=%q bash runtime/build-runtime.sh arm64-v8a\n' \
+            "$COMPRESS" "$RUNTIME_LAYERS" "$RUNTIME_OUT" "${RUNTIME_INPUT_STORE_URL:-}" > "$E/build/command.txt"
+          rc=0
+          bash runtime/build-runtime.sh arm64-v8a > "$E/build/stdout" 2> "$E/build/stderr" || rc=$?
+          echo "$rc" | tee "$E/build/exit"
+          tail -n 12 "$E/build/stderr"
+          exit "$rc"
+
+      - name: Hash original XZ, decompress TAR and bind manifest and report
+        id: hashes
+        run: |
+          xz -dc "$ABI_OUT/assets/runtime/rootfs-arm64-v8a.tar.xz" > "$RUNNER_TEMP/za-rootfs.tar"
+          python3 - <<'PY' | tee "$E/build/verified.json"
+          import os,hashlib,json
+          from pathlib import Path
+          root=Path(os.environ['ABI_OUT']); assets=root/'assets/runtime'
+          meta=json.loads((assets/'manifest.json').read_bytes()); report=json.loads((root/'build-report.json').read_bytes())
+          def sha(path):
+              with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+          tar=Path(os.environ['RUNNER_TEMP'])/'za-rootfs.tar'; xz=assets/'rootfs-arm64-v8a.tar.xz'
+          a,b=sha(xz),sha(tar)
+          print(json.dumps(dict(xzSha256=a,tarSha256=b,manifestTarSha256=meta['tarSha256'],runtimeVersion=meta['runtimeVersion'],
+              manifestSha256=sha(assets/'manifest.json'),buildReportSha256=sha(root/'build-report.json')),indent=2))
+          assert meta['rootfs']==xz.name and meta['abi']=='arm64-v8a' and meta['schema']==1
+          assert meta['nodeVersion']=='24.22.1' and meta['dshVersion']=='0.2.2-rc.1'
+          assert a==meta['rootfsSha256']==report['archiveSha256'] and xz.stat().st_size==meta['rootfsBytes']
+          assert b==meta['tarSha256']==report['tarSha256'] and tar.stat().st_size==report['tarBytes']
+          assert meta['build']['dshLockSha256']==sha(Path('runtime/locks/dsh-0.2.2-rc.1/package-lock.json'))
+          PY
+          sha256sum --quiet -c "$E/source/baseline.sha256"
+          git diff --exit-code "$BASE" --
+
+          echo "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3  $RUNNER_TEMP/za-rootfs.tar" | sha256sum -c -
+          echo "bf5e5d67067674b991f8e876b666ac84639d43100671670d60818afdf83dd40a  $ABI_OUT/build-report.json" | sha256sum -c -
+          (cd "$E/source" && sha256sum --quiet -c evidence.sha256)
+
+      - name: T1 | root preparation, all controls and 24 Profile cases under UID/GID 65534
+        id: profile
+        timeout-minutes: 18
+        run: |
+          args=(sudo -n python3 -IB "$E/source/profile-runner-unprivileged.py" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/za-rootfs.tar" "$ABI_OUT/assets/runtime/manifest.json" "$PROFILE")
+          printf '%q ' "${args[@]}" > "$E/t1/command.txt"
+          rc=0
+          "${args[@]}" > "$E/t1/stdout" 2> "$E/t1/stderr" || rc=$?
+          echo "$rc" | tee "$E/t1/exit"
+          tail -n 26 "$E/t1/stdout"; tail -n 12 "$E/t1/stderr"
+          exit "$rc"
+
+      - name: T1 | account for missing, failed and incomplete scenarios even on error
+        id: matrix
+        if: always()
+        env:
+          DRIVER: ${{ steps.profile.outcome }}
+        run: |
+          if [[ -d "$PROFILE" ]]; then
+            sudo chown -R --no-dereference "$(id -u):$(id -g)" "$PROFILE"
+            cp -a "$PROFILE" "$E/t1/profile"
+          fi
+          python3 - <<'PY' | tee "$E/t1/assessment.log"
+          import os,json,hashlib,ast
+          from pathlib import Path
+          e=Path(os.environ['E'])/'t1'; p=e/'profile'
+          cases='positive pair second restart missing dependency tools-missing invalid throw duplicate wrong-name wrong-version permission dir-permission syntax recovery metadata-missing metadata-escape metadata-read-error metadata-malformed metadata-nested entry-escape dispose-error overlap'.split()
+          def load(f): return json.loads(f.read_bytes())
+          rows=[]; issues=[]
+          try:
+              driver=ast.parse(Path('runtime/tests/run-suite-profile.py').read_text())
+              names=next(ast.literal_eval(n.value) for n in driver.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='CASES')
+              assert list(names)==cases and len(set(cases))==24
+              assert (p/'dsh-web.patch.yml').is_file()
+              matrix=load(p/'matrix.json'); assert [r['case'] for r in matrix]==cases
+          except Exception as ex:
+              issues.append('driver/overlay/matrix: '+repr(ex)); matrix=[]
+          for name in ['dump','cli']+cases:
+              d=p/name; row={'name':name,'status':'NOT_RUN'}
+              try:
+                  if not d.is_dir(): raise ValueError('missing directory')
+                  row['status']='FAIL'; cmd=load(d/'command.json'); row['exit']=cmd['exit']
+                  assert cmd['mode']==name and cmd['reaped'] and cmd['group_gone'] and not cmd['timeout']
+                  for stream in ('stdout','stderr'):
+                      raw=(d/stream).read_bytes()
+                      assert hashlib.sha256(raw).hexdigest()==cmd['streams'][stream]['sha256']
+                      assert b'shutdown watchdog expired' not in raw and b'forceExitOnce' not in raw
+                  ident=load(d/'identity.json'); status=ident['status']
+                  assert ident['verified'] and ident['pid']==cmd['pid'] and not cmd['residual']
+                  assert all(status[k].split()==['65534']*4 for k in ('Uid','Gid'))
+                  assert status['NoNewPrivs']=='1' and not int(status['CapBnd'],16)&6
+                  assert not any(int(status[k],16) for k in ('CapEff','CapPrm','CapAmb','CapInh'))
+                  assert ident['cwd'].endswith(cmd['env']['HOME']) and ident['argv'][0]=='/opt/node/bin/node'
+                  assert load(p/'result.json')['controls' if name in ('dump','cli') else 'cases'][
+                      (['dump','cli'] if name in ('dump','cli') else cases).index(name)]['status']=='PASS'
+                  if name=='dir-permission':
+                      proof=load(d/'denial.json'); probe=proof['probe']
+                      assert probe['mode']==0 and probe['list']==probe['entry']=='EACCES'
+                      assert not any(proof['counts'].values()) and proof['rejection'][0]['code']=='ERR_SUITE_IDENTITY'
+                  if name in cases:
+                      a=load(d/'assessment.json'); life=[json.loads(x) for x in (d/'disposals.jsonl').read_bytes().splitlines()]
+                      row.update(checks=len(a['checks']),failed=a['failed'],begun=a['disposers'],completed=a['completed'])
+                      assert a['case']==name and a['exit']==cmd['exit'] and a['checks'] and not a['failed'] and not a['early']
+                      assert a['disposers']==a['completed']>0 and not any(x['kind'] in ('watchdog','observer.error') for x in life)
+                      assert load(d/'mutation.json')['mode']==name
+                      if matrix: assert matrix[cases.index(name)]==a
+                  else:
+                      assert cmd['exit']==0 and (name!='cli' or cmd['cli_sigterm'])
+                  row['status']='PASS'
+              except Exception as ex: row['reason']=repr(ex)
+              rows.append(row); print(json.dumps(row))
+          ok=os.environ['DRIVER']=='success' and not issues and all(r['status']=='PASS' for r in rows)
+          result=dict(T1_ARM64_RUNTIME_PROFILE='PASS' if ok else 'FAIL',driver=os.environ['DRIVER'],issues=issues,
+                      controls=rows[:2],cases=rows[2:],passed=sum(x['status']=='PASS' for x in rows[2:]))
+          (e/'result.json').write_text(json.dumps(result,indent=2)+'\n'); raise SystemExit(int(not ok))
+          PY
+
+      - name: T2 | reproduce all raw records, verify scope, JNI and old report
+        if: always() && steps.hashes.outcome == 'success'
+        id: elf
+        timeout-minutes: 12
+        run: |
+          args=(python3 -IB "$E/source/elf-scope-classifier.py" "$RUNNER_TEMP/za-rootfs.tar" "$ABI_OUT" \
+            runtime/.work/arm64-v8a/jnilibs.json "$E/t2")
+          printf '%q ' "${args[@]}" > "$E/elf-command.txt"
+          "${args[@]}" 2> "$E/elf-stderr" | tee "$E/elf-stdout"
+
+      - name: Preserve diagnostic records, including partial execution, and verify checksums
+        id: collect
+        if: always()
+        env:
+          T1: ${{ steps.matrix.outcome }}
+          T2: ${{ steps.elf.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          VERIFY: ${{ steps.hashes.outcome }}
+          TEST: ${{ steps.profile.outcome }}
+        run: |
+          E="$RUNNER_TEMP/za-evidence"; mkdir -p "$E/build"
+          for f in "$ABI_OUT/build-report.json" "$ABI_OUT/assets/runtime/manifest.json" runtime/.work/arm64-v8a/{dsh-patches,dsh-patch-target,jni-elf,jnilibs}.json; do
+            if [[ -f "$f" ]]; then cp "$f" "$E/build/"; fi
+          done
+          if [[ -d "$ABI_OUT/jniLibs" ]]; then cp -a "$ABI_OUT/jniLibs" "$E/build/"; fi
+          if [[ -d "$ABI_OUT" ]]; then
+            (cd "$RUNNER_TEMP/za-runtime-evidence" && find . -type f -print0 | sort -z | xargs -0 -r sha256sum) > "$E/build/output.sha256"
+          fi
+          python3 - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          e=Path(os.environ['RUNNER_TEMP'])/'za-evidence'
+          def result(test):
+              path=e/test/'result.json'
+              return json.loads(path.read_text()) if path.is_file() else {}
+          a,b=result('t1'),result('t2')
+          status={k:os.environ[k] for k in ['BUILD','VERIFY','TEST','T1','T2']}
+          ok1=all(status[k]=='success' for k in ['BUILD','VERIFY','TEST','T1']) and a.get('passed')==24
+          keys=['T2_TARGET_LOADABLE_ELF_16K','T2_JNI_ELF_16K','T2_FULL_INVENTORY_RECONCILE']
+          outcomes={'T1_ARM64_RUNTIME_PROFILE':'PASS' if ok1 else 'FAIL',
+                    **{k:b.get(k,'FAIL') for k in keys},
+                    'T3_ANDROID_16K_DEVICE':'NOT_RUN','T4_OHOS_DEVICE':'NOT_RUN'}
+          summary=dict(outcomes=outcomes,steps=status,baseline=os.environ['BASE'],evidence=os.environ['GITHUB_SHA'],
+                       run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],cases=a.get('passed',0),elf=b)
+          (e/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as md:
+              print('### PR4B platform evidence — not a device acceptance\n',file=md)
+              for key,value in outcomes.items(): print(f'- {key}: **{value}**',file=md)
+              print(f"- Profile: {a.get('passed',0)}/24; ELF: {b.get('checked',0)}; original raw failures: {b.get('rawFailures','unknown')}.",file=md)
+          print('::notice title=Platform outcomes::'+json.dumps(outcomes))
+          with (e/'SHA256SUMS.txt').open('x') as out:
+              for path in sorted(e.rglob('*')):
+                  if path.is_symlink(): raise ValueError('unexpected evidence symlink')
+                  if path.is_file() and path!=e/'SHA256SUMS.txt':
+                      with path.open('rb') as stream: digest=hashlib.file_digest(stream,'sha256').hexdigest()
+                      print(digest,'',path.relative_to(e),file=out)
+          PY
+          (cd "$E" && sha256sum --quiet -c SHA256SUMS.txt && sha256sum SHA256SUMS.txt)
+
+      - name: Upload complete logs, original assessments, metadata, JNI, static reports and hashes
+        id: logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: za-pr4b-recheck-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/za-evidence/
+          if-no-files-found: error
+          retention-days: 30
+          include-hidden-files: true
+
+      - name: Retain original compressed rootfs separately for byte-level review (not Git)
+        id: archive
+        if: always() && steps.hashes.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: za-pr4b-recheck-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/za-runtime-evidence/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record Artifact URLs; require both CI checks without certifying devices
+        if: always()
+        env:
+          LOG_URL: ${{ steps.logs.outputs.artifact-url }}
+          ARCHIVE_URL: ${{ steps.archive.outputs.artifact-url }}
+        run: |
+          printf 'Run %s · [Evidence](%s) · [Runtime](%s)\n' "$GITHUB_RUN_ID" "$LOG_URL" "$ARCHIVE_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          test -n "$LOG_URL" && test -n "$ARCHIVE_URL"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['E'])/'summary.json').read_text())['outcomes']
+          print(r)
+          if any(value!='PASS' for key,value in r.items() if key.startswith(('T1_', 'T2_'))):
+              raise SystemExit('Evidence incomplete or failed; preserve the original diagnostics.')
+          PY
