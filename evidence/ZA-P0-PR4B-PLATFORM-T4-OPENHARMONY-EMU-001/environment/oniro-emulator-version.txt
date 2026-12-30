@@ -1,0 +1,7 @@
+oniro-app --version:
+0.23.0
+Oniro prebuilt release tag: v7.0.7
+Asset URL: https://github.com/eclipse-oniro4openharmony/device_board_oniro/releases/download/v7.0.7/oniro_emulator_arm64.zip
+Expected asset sha256: sha256:8f7b373fc3068bb37ab3cc09fa1b2661bee9434503c5e53afba47fcabecafcb3
+Expected asset size: 951605156
+Downloaded image bytes=951605156 sha256=8f7b373fc3068bb37ab3cc09fa1b2661bee9434503c5e53afba47fcabecafcb3

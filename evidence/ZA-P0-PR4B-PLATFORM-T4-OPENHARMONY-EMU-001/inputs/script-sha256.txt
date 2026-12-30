@@ -1,0 +1,7 @@
+0cb029b9c212a59a5aa9763089e59f769f1ebb4a902d3af0469c323e7f7d5068  runtime/ohos/native/build-hap-libs.py (12235 bytes)
+2a97f18a362e93a3efa43328653927f37dc13b748fd1acc7e21e8f1692a6bc8d  runtime/ohos/package/compose-runtime.py (34157 bytes)
+ede187eade7cb13a797e391a3364b7aae73c1cf9eaa20b065a81a94ac13a410e  tooling/ohos/check-arkts.sh (32797 bytes)
+8b118c7429de09aee5da6c465b1355fe1744107acb7743095048ef889b972402  tooling/ohos/audit-hap.py (15807 bytes)
+64a7e784c85b3e74b03ea20488748bd82ef171ac15b6abab45b2b7151b4cf4d9  tooling/ohos/device.sh (5737 bytes)
+2d0b7d0675654065db79643c47964f470c786a7d17036f35ca43748d410692c1  tooling/ohos/build-hap.sh (10309 bytes)
+e36a24f99cbd4468a0626ef7019bbe9cc221f110892088f145ab656d755195eb  tooling/ohos/hap-distribution.py (6719 bytes)

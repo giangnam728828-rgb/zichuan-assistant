@@ -1,0 +1,9 @@
+Oniro Emulator run 52688625198 connected via HDC and returned live guest shell answers:
+- hdc list targets: 127.0.0.1:55555
+- uname -m: aarch64; uname -a: Linux localhost 6.6.101 ... aarch64 Toybox
+- const.ohos.apiversion: 26; const.product.cpu.abilist: arm64-v8a
+- const.product.software.version: OpenHarmony 7.0.0.39; const.ohos.fullname: OpenHarmony-7.0.0.39
+- Three requested/fallback params do not exist in this image and returned raw errors (retained verbatim, never guessed):
+  bootevent.boot.completed (errNum 106), const.product.cpu.abi (errNum 106), const.product.arch (errNum 106).
+- Acceleration: host is aarch64 Neoverse-N2 without /dev/kvm, so QEMU runs ARM64 guest on ARM64 host via TCG (-accel tcg,thread=multi -cpu max,pauth-impdef=on).
+- hdc transport: official x86_64 hdc 3.2.0f from toolchains-linux-x64-26.0.0.38-Release.zip (inner SHA-256 50b8c27dbba4d9ee34840613b08f988cd164e30d46dadaa149883b6f14fd83b7) run under qemu-x86_64 with Ubuntu noble x86_64 sysroot; persistent server pre-started via `hdc -m` to avoid guest-arch execve spawn on aarch64 host.

@@ -1,0 +1,13 @@
+STATUS=BLOCKED_SIGNING_PROFILE
+
+Repository wrapper requirements (tooling/ohos/device.sh at 2e7f4fe, sha256 in inputs/script-sha256.txt):
+- Directory DSH_OHOS_SIGN (default ~/keys/dsh-ohos) must hold: key.p12 (keystore), password, debug.cer (AGC debug certificate), debug.p7b (AGC signed debug profile); alias dshDebug.
+- device.sh install calls hap-distribution.py sign and checks hdc install output for "install bundle successfully", then starts EntryAbility.
+- profile scope caveat: a profile restricted to a physical device UDID is not assumed valid for Oniro Emulator.
+
+What was checked (no secret values read or printed):
+- Local ~/keys and ~/keys/dsh-ohos do not exist (signing/local-signing-and-cache-check.txt).
+- DSH_OHOS_SIGN and all DSH_OHOS_SIGN_* environment variables are unset on executor.
+- Repository GitHub Actions secrets metadata lists ONLY 4 Android release keystore secret names (KEYSTORE_ALIAS, KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD); no OpenHarmony signing secret exists, and secret values were never accessed (signing/repo-actions-secrets-names-only.json). Those Android release secrets are also forbidden for use by task rules.
+- device.sh keygen was NOT run: it only generates a private key and CSR, cannot produce AGC-issued debug.cer/debug.p7b without an AGC account and authorized device/emulator profile, and task rule 3.5 explicitly forbids generating or uploading private keys or signing profiles.
+Therefore signing and device.sh install are NOT_RUN / BLOCKED_SIGNING_PROFILE; nothing was self-signed or fabricated.

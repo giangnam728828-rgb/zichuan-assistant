@@ -1,0 +1,39 @@
+{
+  "exit_code": 1,
+  "run_root": "/home/runner/work/_temp/arkts-hms-work/check-6SHtPPTa",
+  "diagnostics_head": "# hvigor 6.26.9; SDK 26.0.0.38; embedding 1.0.0-e034e7a293 (release); forks 1; full 0; NONOFFICIAL HMS stubs 1\n# hvigor exit 0; failed tasks: none\n# errors 0; tool errors 0; not compiled 0; warnings: own files 522, dependencies 593\n# HAP: /home/runner/work/_temp/arkts-hms-work/check-6SHtPPTa/entry/build/default/outputs/default/entry-default-unsigned.hap\n\n== ERRORS (0)\n\n== WARNINGS IN OWN FILES (522)\n-- entry/src/main/ets/companion/CompanionWidgetForms.ets (1)\n5:64 Function may throw exceptions. Special handling is required.\n-- entry/src/main/ets/companion/CompanionWidgetStore.ets (19)\n35:49 Function may throw exceptions. Special handling is required.",
+  "identity_verified": true,
+  "hap_sha": "a1f9597d04269efcff9e9c9a6d85942ed859bd83e6289d58b709c9eb5f3dfecb",
+  "profiles": {
+    "build-profile.json5": {
+      "runtimeOS": [
+        "OpenHarmony"
+      ],
+      "raw_lines": [
+        "\"compileSdkVersion\": \"26.0.0\",",
+        "\"compatibleSdkVersion\": \"26.0.0\",",
+        "\"runtimeOS\": \"OpenHarmony\","
+      ]
+    },
+    "entry__build-profile.json5": {
+      "runtimeOS": [
+        "OpenHarmony"
+      ],
+      "raw_lines": [
+        "\"runtimeOS\": \"OpenHarmony\""
+      ]
+    },
+    "hvigor__hvigor-config.json5": {
+      "runtimeOS": [
+        "absent"
+      ],
+      "raw_lines": []
+    },
+    "oh-package.json5": {
+      "runtimeOS": [
+        "absent"
+      ],
+      "raw_lines": []
+    }
+  }
+}

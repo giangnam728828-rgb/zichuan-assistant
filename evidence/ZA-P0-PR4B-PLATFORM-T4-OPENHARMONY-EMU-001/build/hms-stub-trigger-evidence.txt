@@ -1,0 +1,21 @@
+Base exit code=1
+HMS-related diagnostic lines matched=19
+1:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+17:34 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.
+4:35 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+4:33 10505001 Cannot find module '@kit.PDFKit' or its corresponding type declarations.
+5:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+6:39 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+7:44 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.
+2:28 10505001 Cannot find module '@kit.PDFKit' or its corresponding type declarations.
+2:33 10505001 Cannot find module '@kit.PDFKit' or its corresponding type declarations.
+2:36 10505001 Cannot find module '@kit.AppGalleryKit' or its corresponding type declarations.
+2:39 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.
+2:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+2:29 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+2:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+2:34 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+2:39 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+2:30 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+3:39 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+3:41 10505001 Cannot find module '@kit.AppGalleryKit' or its corresponding type declarations.

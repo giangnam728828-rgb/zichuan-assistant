@@ -1,0 +1,17 @@
+AOT TARGET: ohos-aot-2e7f4fe807c172395c43503135e7789500e84e48
+AOT STATUS: NOT_AVAILABLE -> gate BLOCKED_AOT_UNAVAILABLE
+
+1. GitHub Actions artifacts API full listing snapshot at 2026-12-30T05:52:54Z: 284 artifacts.
+   Names containing ohos / aot / hap: 0 (zero); exact name matches for ohos-aot-2e7f4fe807c172395c43503135e7789500e84e48: 0 (zero).
+   See inputs/aot-evidence/all-actions-artifacts-metadata.json and aot-search-summary.json.
+2. Artifacts whose workflow_run.head_sha equals fixed product SHA 2e7f4fe807c172395c43503135e7789500e84e48: 3 (all are Android APK artifacts produced by this task's own fixed-SHA Android verification runs).
+   Non-oversized candidates were downloaded and inspected member-by-member; oversized known APK artifacts (>100MB, filenames *.apk) recorded by metadata:
+  artifact 18199050104: [['phase0-pr2-update-tests.log', 73582], ['phase0-pr2-release-tests.log', 1231], ['phase0-pr2-tooling-tests.log', 4315]]
+  artifact 18198276476: [['flutter-analyze-baseline.json', 568975], ['flutter-analyze-diff.json', 561]]
+  artifact 18197468209: [['phase0-pr2-runtime-python.log', 26593]]
+   None contains arm64-v8a/app.so or flutter_assets/AssetManifest.bin.
+3. GitHub Actions workflow runs for head_sha=2e7f4fe...: only 3 Phase 0 PR-2 CI runs (inputs/aot-evidence/fixed-sha-workflow-runs.json); no OHOS build run at fixed SHA.
+4. Repository Actions workflows list contains no ohos-compile.yml (inputs/aot-evidence/actions-workflows.json); GitHub commits API for path .github/workflows/ohos-compile.yml returned [] (inputs/aot-evidence/ohos-compile-workflow-commits.json). Fixed tree .github/workflows/ listing: android.yml, collab-tests.yml, dsh-suite-security.yml, phase0-pr1-ci-observability.yml, phase0-pr2-test-baseline.yml.
+5. Local executor caches: find across /root, /tmp, /opt, /workspace found no ohos-aot* and no dsh-runtime-rawfile.zip (see signing/local-signing-and-cache-check.txt).
+6. macOS ARM64 build environment assessment: although a bare GitHub macos-15 Apple Silicon runner is reachable (see T3 evidence), building oh-flutter 3.47.9-ohos AOT via repository recipe additionally requires oh-flutter 3.47.9-ohos toolchain distribution (app/ohos/README.md states AOT artifacts are published for macOS ARM64 only) plus HarmonyOS Command Line Tools (ohpm/hvigor from Huawei login-gated download per app/ohos/README.md and tooling/ohos/build-hap.sh), DSH_OHOS_NATIVE_LIBS and DSH_OHOS_RUNTIME. No pre-existing authorized macOS ARM64 oh-flutter 3.47.9-ohos build environment with those prerequisites exists on this cloud host or repository runner. Per task T4-0B gate, full HAP build is NOT_RUN and final T4 runtime status is BLOCKED_AOT_UNAVAILABLE.
+7. Partial static-check unsigned packages produced by check-arkts.sh without --full are NOT product HAPs (script states they omit native libs and Dart artifacts). Their hashes are listed only in build/partial-static-hap-notes.txt; build/HAP_SHA256.txt records NOT_RUN for the product HAP.

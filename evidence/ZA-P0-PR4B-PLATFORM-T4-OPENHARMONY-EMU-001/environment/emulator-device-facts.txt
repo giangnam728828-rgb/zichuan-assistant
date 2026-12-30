@@ -1,0 +1,22 @@
+=== hdc version ===
+Ver: 3.2.0f
+=== hdc list targets ===
+127.0.0.1:55555
+=== hdc shell uname -a ===
+Linux localhost 6.6.101 #8 SMP PREEMPT_DYNAMIC Tue Dec 22 21:57:36 CST 2026 aarch64 Toybox
+=== hdc shell uname -m ===
+aarch64
+=== hdc shell param get const.ohos.apiversion ===
+26 
+=== hdc shell param get const.product.software.version ===
+OpenHarmony 7.0.0.39 
+=== hdc shell param get const.product.devicetype ===
+default 
+=== additional params ===
+const.ohos.fullname=OpenHarmony-7.0.0.39 
+const.product.model=ohos 
+const.product.brand=default 
+bootevent.boot.completed=Get parameter "bootevent.boot.completed" fail! errNum is:106!
+const.product.cpu.abi=Get parameter "const.product.cpu.abi" fail! errNum is:106!
+const.product.arch=Get parameter "const.product.arch" fail! errNum is:106!
+const.product.cpu.abilist=arm64-v8a 

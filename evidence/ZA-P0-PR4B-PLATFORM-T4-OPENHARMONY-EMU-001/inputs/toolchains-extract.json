@@ -1,0 +1,15 @@
+{
+  "inner": {
+    "member": "ohos-sdk/linux/toolchains-linux-x64-26.0.0.38-Release.zip",
+    "file": "/home/runner/work/_temp/tc-sdk/inner/toolchains-linux-x64-26.0.0.38-Release.zip",
+    "bytes": 96007471,
+    "sha256": "50b8c27dbba4d9ee34840613b08f988cd164e30d46dadaa149883b6f14fd83b7"
+  },
+  "hdcs": [
+    "/home/runner/work/_temp/tc-sdk/inner/unpacked/toolchains/hdc"
+  ],
+  "manifests": [
+    "/home/runner/work/_temp/tc-sdk/inner/unpacked/toolchains/oh-uni-package.json"
+  ],
+  "unpacked": "/home/runner/work/_temp/tc-sdk/inner/unpacked"
+}

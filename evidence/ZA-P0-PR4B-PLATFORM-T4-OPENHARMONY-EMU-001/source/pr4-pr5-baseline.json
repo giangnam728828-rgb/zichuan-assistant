@@ -1,0 +1,24 @@
+{
+  "4": {
+    "number": 4,
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+    "head_ref": "ai/phase0-pr4a-dsh-suite-security",
+    "base_sha": "cc8ffdb4590871360a15ef2fcd072ff8103840cc",
+    "base_ref": "feat/pet-integration-prep",
+    "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/pull/4"
+  },
+  "5": {
+    "number": 5,
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "head_sha": "5b2a7e0f94ee1de0f7f9cb1c4b1c3a37f9065a22",
+    "head_ref": "ai/phase0-pr5-complete-ci-gates",
+    "base_sha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "base_ref": "ai/phase0-pr4a-dsh-suite-security",
+    "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/pull/5"
+  }
+}

@@ -1,0 +1,2 @@
+NOT_RUN: audit-hap.py full HAP audit was NOT executed because full product HAP requires --aot/--native/--runtime inputs that are gated by BLOCKED_AOT_UNAVAILABLE.
+Executed `python3 tooling/ohos/audit-hap.py --help` output is saved in audit-hap-help.txt.

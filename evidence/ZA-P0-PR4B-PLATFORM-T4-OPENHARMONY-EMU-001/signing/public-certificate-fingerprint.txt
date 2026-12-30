@@ -1,0 +1,1 @@
+NOT_AVAILABLE: no product HAP was signed; no private key/certificate/profile material was generated, read, or stored.

@@ -1,0 +1,9 @@
+[2026-12-30T05:46:46Z] poll=1 qemu_alive=yes tconn=[Fail]Connect failed  targets=[Empty]  uname_m=[Fail]ExecuteCommand need connect-key? please confirm a device by help info boot_completed=[Fail]ExecuteCommandneedconnect-key?pleaseconfirmadevicebyhelpinfo
+[2026-12-30T05:46:58Z] poll=2 qemu_alive=yes tconn=[Fail]Connect failed  targets=[Empty]  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:47:31Z] poll=3 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:47:55Z] poll=4 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:48:11Z] poll=5 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:48:27Z] poll=6 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:48:44Z] poll=7 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:49:00Z] poll=8 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!
+[2026-12-30T05:49:15Z] poll=9 qemu_alive=yes tconn=[Info]Target is connected, repeat operation  targets=127.0.0.1:55555  uname_m=aarch64 boot_completed=Getparameter"bootevent.boot.completed"fail!errNumis:106!

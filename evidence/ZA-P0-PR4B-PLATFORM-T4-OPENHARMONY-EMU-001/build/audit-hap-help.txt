@@ -1,0 +1,16 @@
+usage: audit-hap.py [-h] --hap HAP --sdk SDK --aot AOT --native NATIVE
+                    --runtime RUNTIME --node-headers NODE_HEADERS
+                    --report REPORT
+
+List what a packaged HAP really holds and check it against its inputs. No
+device claim.
+
+options:
+  -h, --help            show this help message and exit
+  --hap HAP
+  --sdk SDK             Holds native/ and toolchains/
+  --aot AOT
+  --native NATIVE
+  --runtime RUNTIME
+  --node-headers NODE_HEADERS
+  --report REPORT

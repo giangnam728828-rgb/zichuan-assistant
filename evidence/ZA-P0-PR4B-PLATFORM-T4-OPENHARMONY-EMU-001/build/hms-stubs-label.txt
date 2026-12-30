@@ -1,0 +1,2 @@
+WARNING: build/hms-stubs/* results use NONOFFICIAL minimal HMS declarations via --hms-stubs.
+HMS APIs themselves were NOT compiled against official HMS SDK and were NOT device-verified.

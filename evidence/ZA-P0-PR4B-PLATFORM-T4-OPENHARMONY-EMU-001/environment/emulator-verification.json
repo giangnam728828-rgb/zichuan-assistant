@@ -1,0 +1,11 @@
+{
+  "connected": true,
+  "boot_completed": "Get parameter \"bootevent.boot.completed\" fail! errNum is:106!",
+  "uname_m": "aarch64",
+  "uname_a": "Linux localhost 6.6.101 #8 SMP PREEMPT_DYNAMIC Tue Dec 22 21:57:36 CST 2026 aarch64 Toybox",
+  "api_raw": "26",
+  "api_level": 26,
+  "guest_aarch64": true,
+  "api_ge_26": true,
+  "hdc_target": "see environment/hdc-targets.txt"
+}

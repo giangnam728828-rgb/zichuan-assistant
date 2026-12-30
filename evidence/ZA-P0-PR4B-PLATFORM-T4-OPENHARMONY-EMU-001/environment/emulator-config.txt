@@ -1,0 +1,21 @@
+RUN_SH=/home/runner/work/_temp/oniro-download/extracted/images/run.sh
+IMG_DIR=/home/runner/work/_temp/oniro-download/extracted/images
+total 7911364
+drwxrwxr-x 2 runner runner       4096 Dec 22 17:30 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:42 ..
+-rwxrwxr-x 1 runner runner   22933512 Dec 22 17:29 Image
+-rwxrwxr-x 1 runner runner      11558 Dec 22 17:29 LICENSE
+-rw-rw-r-- 1 runner runner       6259 Dec 22 17:29 README.md
+-rw-rw-r-- 1 runner runner        765 Dec 22 17:30 SHA256SUMS
+-rw-rw-r-- 1 runner runner   12582912 Dec 22 17:29 eng_system.img
+-rw-rw-r-- 1 runner runner    2885047 Dec 22 17:29 ramdisk.img
+-rwxr-xr-x 1 runner runner      35504 Dec 22 17:29 run.sh
+-rw-rw-r-- 1 runner runner 3221225472 Dec 22 17:29 system.img
+-rw-rw-r-- 1 runner runner   22264694 Dec 22 17:29 updater.img
+-rw-rw-r-- 1 runner runner 4294967296 Dec 22 17:29 userdata.img
+-rw-rw-r-- 1 runner runner  524288000 Dec 22 17:29 vendor.img
+4a842ddb8b1a769588a2c5826ca7399650909ff22619e5f86992b9a9b1ad95f6  /home/runner/work/_temp/oniro-download/extracted/images/Image
+ab66bd16bc2aabfe52a75db85cefff4b4def7db966cee31c4010785f6a6ff957  /home/runner/work/_temp/oniro-download/extracted/images/ramdisk.img
+781d6d1681c7e07cba4fdc2659b8f80ef708d4b5352d18df77511d55def90a56  /home/runner/work/_temp/oniro-download/extracted/images/vendor.img
+dc88784ecff8522f7e79acb3adf62263081acba02d20fa199198311bdbc76b8f  /home/runner/work/_temp/oniro-download/extracted/images/system.img
+15930f3b50021ddfd17d6b91cb376a94b86aa1754194f6767d69687a5fd35384  /home/runner/work/_temp/oniro-download/extracted/images/run.sh

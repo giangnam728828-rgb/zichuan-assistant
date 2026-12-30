@@ -1,0 +1,2 @@
+/home/runner/work/_temp/oniro-download/extracted/images/run.sh --headless --gpu off --audio none -a tcg -q /usr/bin/qemu-system-aarch64 -s 4 -m 4096M /home/runner/work/_temp/oniro-download/extracted/images
+run.sh pid=4006 started at 2026-12-30T05:46:34Z

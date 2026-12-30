@@ -1,0 +1,9 @@
+oniro-app sdk install 7.0 exit=0
+Official tarball URL=https://repo.huaweicloud.com/openharmony/os/7.0-Release/ohos-sdk-windows_linux-public_20260829.tar.gz
+Official tarball SHA-256 (from mirror .sha256 and script pin)=6bf6ae1efe8de0e8bd15ddbd7fac58bcb54d9620262a541b9b219439317a4c42
+Resolved SDK_DIR=/home/runner/setup-ohos-sdk/linux/26.0.0
+Script pin: SDK_API=26 SDK_TESTED=26.0.0.38
+ets/oh-uni-package.json: apiVersion=26 version=26.0.0.38 path=ets releaseType=Release
+js/oh-uni-package.json: apiVersion=26 version=26.0.0.38 path=js releaseType=Release
+native/oh-uni-package.json: apiVersion=26 version=26.0.0.38 path=native releaseType=Release
+toolchains/oh-uni-package.json: apiVersion=26 version=26.0.0.38 path=toolchains releaseType=Release

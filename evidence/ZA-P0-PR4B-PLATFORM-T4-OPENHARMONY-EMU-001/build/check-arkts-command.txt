@@ -1,0 +1,6 @@
+JAVA_HOME=/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64 OHOS_SDK=/home/runner/setup-ohos-sdk/linux/26.0.0 tooling/ohos/check-arkts.sh --sdk /home/runner/setup-ohos-sdk/linux/26.0.0 --work /home/runner/work/_temp/arkts-base-work --with-forks --werror
+NOTE: label=base-check hms-stubs=0 (hms-stubs is NONOFFICIAL minimal declarations; HMS uncompiled)
+JAVA_HOME=/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64 OHOS_SDK=/home/runner/setup-ohos-sdk/linux/26.0.0 tooling/ohos/check-arkts.sh --sdk /home/runner/setup-ohos-sdk/linux/26.0.0 --work /home/runner/work/_temp/arkts-hms-work --with-forks --werror --hms-stubs
+NOTE: label=hms-stubs hms-stubs=1 (hms-stubs is NONOFFICIAL minimal declarations; HMS uncompiled)
+JAVA_HOME=/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64 OHOS_SDK=/home/runner/setup-ohos-sdk/linux/26.0.0 tooling/ohos/check-arkts.sh --sdk /home/runner/setup-ohos-sdk/linux/26.0.0 --work /home/runner/work/_temp/arkts-hms-wo-work --with-forks --hms-stubs
+NOTE: label=hms-stubs-warnonly hms-stubs=1 (hms-stubs is NONOFFICIAL minimal declarations; HMS uncompiled)

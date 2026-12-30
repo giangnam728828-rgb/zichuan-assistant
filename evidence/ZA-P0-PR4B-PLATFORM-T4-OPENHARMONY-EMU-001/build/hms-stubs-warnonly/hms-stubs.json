@@ -1,0 +1,25 @@
+{
+  "status": "UNCOMPILED_HMS",
+  "notice": "非官方，只为检查调用方逻辑；不证明 HMS SDK 类型、链接或真机可用性",
+  "sdk_digest": "695f249a56c7eab4e3a9079c8256f05d04e7c266ef3bf7d2ac69d06e86d254c8",
+  "private_sdk": "/home/runner/work/_temp/arkts-hms-wo-work/sdk-hms-f931ca1fde2cde1d00e6",
+  "files": {
+    "api/@hms.ai.speechRecognizer.d.ts": "507f4eaf48d4224398b73881caf055421aad83427514cfaeed618dd8fa45ad4d",
+    "api/@hms.ai.textToSpeech.d.ts": "0f9d3f1cc4327f5ec9bd003762b2232b291fc7c90c6cda8047b74a5f811497d5",
+    "api/@hms.collaboration.systemShare.d.ts": "f96574e7002387e280acd9cd86fc6cd3c3278532314c848d26b9c537a955688e",
+    "api/@hms.core.appgalleryservice.productViewManager.d.ts": "e077d8bbaa01aecf197b098cedb5a22f8ad21364d4462d64b556c04f2e533173",
+    "api/@hms.core.scan.scanBarcode.d.ts": "938e717a3e325f3b16a6e36cb32e911c36900879f009340115124ee3f1cf46bc",
+    "api/@hms.core.scan.scanCore.d.ts": "cdf67e547961d339937f9b705f0da540f842697ac94baf015733597e70fa19a0",
+    "api/@hms.officeservice.pdfservice.d.ts": "25c4eb1486c9962458bafdfd1962c36381b128e335b48197a9307f7e16a0cc43",
+    "kits/@kit.AppGalleryKit.d.ts": "45965198a93b1291a3e68dd4a5b64f4af56e2f5711e33a8b2c22e1bc3bc5a961",
+    "kits/@kit.CoreSpeechKit.d.ts": "ec4c50a50a2e1814c9cf5bc268281ecbf56757bd1e2fe60cc74dbc4c55ea33b3",
+    "kits/@kit.PDFKit.d.ts": "92198e3c26c7fc43e79ace98e4fa2076d359780d9ba0b07b2e2d3e1c50005315",
+    "kits/@kit.ScanKit.d.ts": "b94a9569ed6a8e92e1eb8a5a4fa3a4f1b760101febfa9c6c043d470eccda7054",
+    "kits/@kit.ShareKit.d.ts": "527c22ad681798afbc4b3aea7023db05aeccea7d17183e0aa4914dc6f68334d3",
+    "kit_configs/@kit.AppGalleryKit.json": "9f718e8924519cd0d2e3417b7e5b17a95825fc9b7010819b3dfab5789267dd2c",
+    "kit_configs/@kit.CoreSpeechKit.json": "12a25f61b875faed642d7570841ad88d4570f5a63c0d2f2db5c9f6a3f600e09b",
+    "kit_configs/@kit.PDFKit.json": "686cfa421843e2e508404e13b602b70afef6c0eb9b838a4365b9d75ef7298730",
+    "kit_configs/@kit.ScanKit.json": "33070c1cc11d4b23cac82b54da482e94d651d1c86054832a2b1a5e69a6f4b749",
+    "kit_configs/@kit.ShareKit.json": "8a78c07ca20c7032e6b215e1a727a964105614d090484e7c8b4264a9a5ffe92e"
+  }
+}

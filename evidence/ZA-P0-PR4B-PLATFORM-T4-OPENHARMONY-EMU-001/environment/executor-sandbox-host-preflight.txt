@@ -1,0 +1,174 @@
+=== date ===
+2026-12-30T10:38:46+08:00
+=== uname -a ===
+Linux cubebox- 6.6.69-cube.guest.3.3.1.2-gb0027f4cd117 #1 SMP PREEMPT_DYNAMIC Thu Nov 19 20:24:49 CST 2026 x86_64 x86_64 x86_64 GNU/Linux
+=== uname -m ===
+x86_64
+=== lscpu ===
+Architecture:                         x86_64
+CPU op-mode(s):                       32-bit, 64-bit
+Address sizes:                        46 bits physical, 57 bits virtual
+Byte Order:                           Little Endian
+CPU(s):                               5
+On-line CPU(s) list:                  0-4
+Vendor ID:                            AuthenticAMD
+Model name:                           AMD EPYC 9K65 192-Core Processor
+BIOS Model name:                        CPU @ 0.0GHz
+BIOS CPU family:                      0
+CPU family:                           26
+Model:                                17
+Thread(s) per core:                   1
+Core(s) per socket:                   5
+Socket(s):                            1
+Stepping:                             0
+BogoMIPS:                             4500.06
+Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 clzero xsaveerptr wbnoinvd arat npt lbrv nrip_save tsc_scale vmcb_clean pausefilter pfthreshold v_vmsave_vmload vgif vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid movdiri movdir64b fsrm avx512_vp2intersect flush_l1d arch_capabilities
+Virtualization:                       AMD-V
+Hypervisor vendor:                    KVM
+Virtualization type:                  full
+L1d cache:                            144 KiB (3 instances)
+L1i cache:                            96 KiB (3 instances)
+L2 cache:                             3 MiB (3 instances)
+L3 cache:                             32 MiB (1 instance)
+NUMA node(s):                         1
+NUMA node0 CPU(s):                    0-4
+Vulnerability Gather data sampling:   Not affected
+Vulnerability Itlb multihit:          Not affected
+Vulnerability L1tf:                   Not affected
+Vulnerability Mds:                    Not affected
+Vulnerability Meltdown:               Not affected
+Vulnerability Mmio stale data:        Not affected
+Vulnerability Reg file data sampling: Not affected
+Vulnerability Retbleed:               Not affected
+Vulnerability Spec rstack overflow:   Not affected
+Vulnerability Spec store bypass:      Vulnerable
+Vulnerability Spectre v1:             Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+Vulnerability Spectre v2:             Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected
+Vulnerability Srbds:                  Not affected
+Vulnerability Tsx async abort:        Not affected
+=== free -h ===
+               total        used        free      shared  buff/cache   available
+Mem:           8.2Gi       1.3Gi       3.2Gi       3.1Mi       3.7Gi       6.8Gi
+Swap:             0B          0B          0B
+=== df -h ===
+Filesystem      Size  Used Avail Use% Mounted on
+overlay2        9.8G  2.7M  9.3G   1% /.oldroot
+tmpfs           4.1G     0  4.1G   0% /sys/fs/cgroup
+shm              64M     0   64M   0% /dev/shm
+tmpfs           4.1G   52K  4.1G   1% /.container_ro_22eb8f02
+tmpfs            10M  8.0K   10M   1% /.PlnPyKFp4CRfFtgC1_run
+/dev/vdd        125G  3.0G  116G   3% /ags/workbuddy-data
+overlay         125G  3.0G  116G   3% /
+=== java -version ===
+openjdk version "20" 2023-03-21
+OpenJDK Runtime Environment Zulu20.28+85-CA (build 20+36)
+OpenJDK 64-Bit Server VM Zulu20.28+85-CA (build 20+36, mixed mode, sharing)
+=== python3 --version ===
+Python 3.11.1
+=== node --version ===
+v22.22.3
+=== adb version ===
+(eval):2: command not found: adb
+=== sdkmanager --version ===
+=== emulator -version ===
+=== ls -l /dev/kvm ===
+ls: cannot access '/dev/kvm': No such file or directory
+=== qemu-system-aarch64 ===
+=== flutter / dart ===
+/opt/flutter/bin/flutter
+/opt/flutter/bin/dart
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+
+┌─────────────────────────────────────────────────────────┐
+│ A new version of Flutter is available!                  │
+│                                                         │
+│ To update to the latest version, run "flutter upgrade". │
+└─────────────────────────────────────────────────────────┘
+Flutter 3.0.0 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision ee4e09cce0 (4 years, 8 months ago) • 2022-05-09 16:45:18 -0700
+Engine • revision d1b9a6938a
+Tools • Dart 2.17.0 • DevTools 2.12.2
+=== env paths ===
+PATH=/root/miniconda/condabin:/root/.pyenv/shims:/root/.sdkman/candidates/maven/current/bin:/root/.sdkman/candidates/java/current/bin:/root/.sdkman/candidates/gradle/current/bin:/usr/local/go/bin:/usr/local/go-packages/bin:/root/.nvm/versions/node/v22.22.3/bin:/root/.yarn/bin:/root/.pnpm:/root/.pyenv/bin:/root/.cargo/bin:/root/.local/bin:/usr/games:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/flutter/bin
+=== candidate dirs ===
+/opt:
+total 28
+drwxr-xr-x 1 root root 4096 Dec 25 13:46 .
+drwxr-xr-x 1 root root 4096 Dec 30 10:34 ..
+drwx--x--x 4 root root 4096 Dec 25 13:46 containerd
+drwxr-xr-x 1 1016 1017 4096 May 12  2022 flutter
+drwxr-xr-x 3 root root   45 Nov  3 11:59 google
+drwxrwxrwx 3 root root   44 Dec 25 11:31 sandbox-prefetched
+drwxrwxrwx 3 root root   46 Dec 25 11:27 wb-tools
+
+/root:
+total 172
+drwx------  1 root root 4096 Dec 30 10:35 .
+drwxr-xr-x  1 root root 4096 Dec 30 10:34 ..
+drwxrwxrwx  3 root root   47 Dec 25 11:29 .agent-browser
+-rw-r--r--  1 root root  169 Mar 17  2025 .angular-config.json
+-rw-r--r--  1 root root 3346 Nov  2 15:18 .bashrc
+drwxr-xr-x  2 root root  105 Nov  3 11:42 .bashrc.d
+drwxr-xr-x  1 root root 4096 Dec 25 13:46 .cache
+drwxr-xr-x  3 root root  210 Nov  3 11:45 .cargo
+drwxrwxrwx  1 root root 4096 Dec 30 10:38 .codebuddy
+drwxrwxrwx 11 root root  285 Dec 25 11:31 .codebuddy-origin
+drwxr-xr-x  2 root root   55 Nov  3 10:23 .conda
+-rw-r--r--  1 root root   26 Nov  3 10:23 .condarc
+drwxr-xr-x  1 root root   47 Dec 25 11:27 .config
+drwxr-xr-x  4 root root  357 Nov  3 10:11 .dotnet
+-rw-r--r--  1 root root   78 Dec 30 10:39 .flutter
+-rw-r--r--  1 root root   89 Dec 25 13:46 .gitconfig
+drwxr-xr-x  7 root root  143 Nov  3 11:17 .gp_pyenv.d
+drwxr-xr-x  2 root root   50 Nov  3 10:17 .gradle
+drwxr-xr-x  1 root root 4096 Nov  2 15:18 .local
+drwxr-xr-x  2 root root   51 Nov  3 10:17 .m2
+drwxr-xr-x 18 root root  368 Nov  3 10:23 miniconda
+drwxr-xr-x  1 root root  105 Dec 25 11:53 .npm
+-rw-------  1 root root   42 Dec 25 11:28 .npmrc
+drwxr-xr-x  1 root root   47 Nov  3 10:19 .nvm
+drwxr--r-- 13 root root  445 Nov  2 15:18 .oh-my-zsh
+drwxrwxrwx  1 root root   44 Dec 25 11:29 .pki
+drwxr-xr-x  5 root root 4096 Dec 30 10:34 .pm2
+-rw-r--r--  1 root root  161 Apr 22  2024 .profile
+drwxrwxrwx  1 root root 4096 Dec 25 13:46 proxy
+drwxr-xr-x  1 root root 4096 Nov  3 10:22 .pyenv
+drwxr-xr-x  3 root root   45 Nov  3 11:16 .rembg
+drwxr-xr-x  6 root root  135 Nov  3 11:42 .rustup
+drwxr-xr-x  1 root root   49 Nov  3 10:17 .sdkman
+drwxr-xr-x  3 root root 4096 Dec 30 10:35 .sheetagent
+drwx------  2 root root   27 Nov  2 15:17 .ssh
+drwxrwxrwx  1 root root 4096 Dec 30 10:35 uploads
+-rw-r--r--  1 root root    1 Dec 25 13:46 .user_hosts
+-rw-r--r--  1 root root  165 Nov  2 15:18 .wget-hsts
+-rw-r--r--  1 root root 4355 Nov  3 09:41 .zshrc
+drwxr-xr-x  2 root root   88 Nov  3 11:17 .zshrc.d
+
+/usr/local:
+total 76
+drwxr-xr-x  1 root root  4096 Dec 25 11:31 .
+drwxr-xr-x  1 root root  4096 Dec  5 12:25 ..
+drwxr-xr-x  1 root root   190 Dec 25 11:53 bin
+drwxr-xr-x  2 root root    27 Jan 27  2025 etc
+drwxr-xr-x  2 root root    27 Jan 27  2025 games
+drwxr-xr-x 10 root root   321 Nov  2  2023 go
+drwxr-xr-x  3 root root    42 Nov  3 10:12 go-packages
+drwxr-xr-x  2 root root    27 Jan 27  2025 include
+drwxr-xr-x  3 root root    49 Feb  4  2025 lib
+drwxr-xr-x  3 root root    45 Nov  2 15:18 libexec
+lrwxrwxrwx  1 root root     9 Jan 27  2025 man -> share/man
+drwxr-xr-x  3 root root    44 Nov  3 11:59 sa
+drwxr-xr-x  3 root root    55 Nov  2 15:17 sbin
+drwxr-xr-x  1 root root  4096 Dec 25 13:22 share
+drwxr-xr-x  2 root root    27 Jan 27  2025 src
+drwxrwsr-x  2 root staff   27 Nov  2 15:17 stow
+drwxrwxrwx  3 root root    42 Dec 25 11:31 system
+drwxr-xr-x  4 root root    62 Nov  3 11:04 tmanager
+drwxrwxrwx  1 root root  4096 Dec 25 11:31 tna
+=== oniro / hdc ===
+oniro-app not found
+hdc not found
+qemu-system-aarch64 not found

@@ -1,0 +1,4 @@
+STATUS=NOT_RUN (gated by BLOCKED_AOT_UNAVAILABLE).
+dsh-runtime-rawfile.zip must contain one unencrypted Stored dsh-runtime/runtime.zip assembled by runtime/ohos/package/compose-runtime.py from an OpenHarmony native runtime prefix.
+No verified OHOS native runtime prefix exists on this host; assembling one is downstream of OHOS native libnode build, and task T4-0B directs stopping full packaging when AOT is unavailable. Android rootfs/runtime was never copied or relabelled as OHOS runtime.
+compose-runtime.py SHA-256 (fixed commit) recorded in inputs/script-sha256.txt.

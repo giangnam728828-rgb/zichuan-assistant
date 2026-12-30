@@ -1,0 +1,2 @@
+NOT_RUN: full OpenHarmony product HAP was NOT built because fixed-SHA OHOS AOT is unavailable (BLOCKED_AOT_UNAVAILABLE).
+check-arkts.sh without --full produces only a non-runnable static-check package (script explicitly states it lacks native libs and Dart artifacts); it is never reported as a product HAP.

@@ -1,0 +1,19 @@
+=== ArkTS initial ===
+HEAD detached at 2e7f4fe
+nothing to commit, working tree clean
+
+=== Oniro initial ===
+HEAD detached at 2e7f4fe
+nothing to commit, working tree clean
+2e7f4fe807c172395c43503135e7789500e84e48
+
+=== Oniro final (post emulator) ===
+HEAD detached at 2e7f4fe
+nothing to commit, working tree clean
+2e7f4fe807c172395c43503135e7789500e84e48
+
+=== ArkTS after checks ===
+HEAD detached at 2e7f4fe
+nothing to commit, working tree clean
+--- tracked modifications ---
+

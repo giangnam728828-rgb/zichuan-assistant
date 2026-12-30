@@ -1,0 +1,41 @@
+{
+  "total_count": 3,
+  "runs": [
+    {
+      "id": 52647954390,
+      "name": "Phase 0 PR-2 test baseline",
+      "workflow_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/workflows/468398455",
+      "head_branch": "ai/phase0-pr4a-dsh-suite-security",
+      "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52647954390",
+      "created_at": "2026-12-30T00:41:28Z"
+    },
+    {
+      "id": 52647954466,
+      "name": "Phase 0 PR-1 CI observability",
+      "workflow_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/workflows/468382946",
+      "head_branch": "ai/phase0-pr4a-dsh-suite-security",
+      "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52647954466",
+      "created_at": "2026-12-30T00:41:28Z"
+    },
+    {
+      "id": 52647954451,
+      "name": "DSH Suite security tests",
+      "workflow_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/workflows/468686674",
+      "head_branch": "ai/phase0-pr4a-dsh-suite-security",
+      "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52647954451",
+      "created_at": "2026-12-30T00:41:28Z"
+    }
+  ]
+}

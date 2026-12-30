@@ -1,0 +1,1303 @@
+# hvigor 6.26.9; SDK 26.0.0.38; embedding 1.0.0-e034e7a293 (release); forks 1; full 0; NONOFFICIAL HMS stubs 0
+# hvigor exit 255; failed tasks: entry:default@CompileArkTS
+# errors 41; tool errors 0; not compiled 0; warnings: own files 522, dependencies 594
+# HAP: not produced
+
+== ERRORS (41)
+-- entry/src/main/ets/phone/PhoneEffects.ets (1)
+1:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/AppLinksPlugin.ets (2)
+17:34 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.
+280:11 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+-- entry/src/main/ets/plugins/CompanionVoicePlugin.ets (3)
+4:35 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+147:22 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+198:20 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+-- entry/src/main/ets/plugins/HmsKits.ets (4)
+4:33 10505001 Cannot find module '@kit.PDFKit' or its corresponding type declarations.
+5:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+6:39 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+7:44 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsPdfKit.ets (1)
+2:28 10505001 Cannot find module '@kit.PDFKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsPdfPages.ets (6)
+2:33 10505001 Cannot find module '@kit.PDFKit' or its corresponding type declarations.
+85:13 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+90:13 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+102:11 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+102:42 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+141:30 10605999 Object is possibly 'undefined'.
+-- entry/src/main/ets/plugins/HmsPictureShortcutKit.ets (1)
+2:36 10505001 Cannot find module '@kit.AppGalleryKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsScanKit.ets (1)
+2:39 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsShareInbox.ets (2)
+2:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+128:16 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+-- entry/src/main/ets/plugins/HmsShareKit.ets (1)
+2:29 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsSharePlugin.ets (4)
+2:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.
+177:13 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+190:40 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+191:15 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+-- entry/src/main/ets/plugins/HmsSpeechKit.ets (1)
+2:34 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsStreamingAsr.ets (4)
+2:39 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+71:50 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+89:18 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+90:20 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+-- entry/src/main/ets/plugins/HmsTextToSpeechKit.ets (1)
+2:30 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+-- entry/src/main/ets/plugins/HmsVoiceRecognizer.ets (8)
+3:39 10505001 Cannot find module '@kit.CoreSpeechKit' or its corresponding type declarations.
+55:50 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+96:11 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+117:18 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+118:20 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+118:85 10605038 Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)
+173:11 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+189:11 10605008 Use explicit types instead of "any", "unknown" (arkts-no-any-unknown)
+-- entry/src/main/ets/plugins/OhosPictureShortcut.ets (1)
+3:41 10505001 Cannot find module '@kit.AppGalleryKit' or its corresponding type declarations.
+
+== WARNINGS IN OWN FILES (522)
+-- entry/src/main/ets/companion/CompanionWidgetForms.ets (1)
+5:64 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/companion/CompanionWidgetStore.ets (19)
+35:49 Function may throw exceptions. Special handling is required.
+38:41 Function may throw exceptions. Special handling is required.
+39:20 Function may throw exceptions. Special handling is required.
+39:47 Function may throw exceptions. Special handling is required.
+40:36 Function may throw exceptions. Special handling is required.
+43:22 Function may throw exceptions. Special handling is required.
+43:37 Function may throw exceptions. Special handling is required.
+46:12 Function may throw exceptions. Special handling is required.
+65:38 Function may throw exceptions. Special handling is required.
+66:17 Function may throw exceptions. Special handling is required.
+72:40 Function may throw exceptions. Special handling is required.
+85:38 Function may throw exceptions. Special handling is required.
+88:22 Function may throw exceptions. Special handling is required.
+88:39 Function may throw exceptions. Special handling is required.
+93:40 Function may throw exceptions. Special handling is required.
+97:16 Function may throw exceptions. Special handling is required.
+99:14 Function may throw exceptions. Special handling is required.
+100:38 Function may throw exceptions. Special handling is required.
+101:20 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/pages/Index.ets (2)
+5:28 'getShared' has been deprecated.
+11:21 'getContext' has been deprecated.
+-- entry/src/main/ets/phone/PhoneBridge.ets (10)
+79:46 Function may throw exceptions. Special handling is required.
+79:46 The system capacity of this api 'createRandom' is not supported on all devices
+79:61 Function may throw exceptions. Special handling is required.
+79:61 The system capacity of this api 'generateRandom' is not supported on all devices
+80:32 Function may throw exceptions. Special handling is required.
+80:32 The system capacity of this api 'createMd' is not supported on all devices
+81:14 Function may throw exceptions. Special handling is required.
+81:14 The system capacity of this api 'update' is not supported on all devices
+82:32 Function may throw exceptions. Special handling is required.
+82:32 The system capacity of this api 'digest' is not supported on all devices
+-- entry/src/main/ets/phone/PhoneEffects.ets (3)
+152:33 'createPlainTextData' has been deprecated.
+169:15 The system capacity of this api 'call' is not supported on all devices
+169:20 The system capacity of this api 'makeCall' is not supported on all devices
+-- entry/src/main/ets/phone/PhoneReminders.ets (1)
+78:49 To use this API, you need to apply for the permissions: ohos.permission.PUBLISH_AGENT_REMINDER
+-- entry/src/main/ets/plugins/AppLinksPlugin.ets (11)
+198:28 Function may throw exceptions. Special handling is required.
+203:29 Function may throw exceptions. Special handling is required.
+204:17 Function may throw exceptions. Special handling is required.
+205:28 Function may throw exceptions. Special handling is required.
+207:31 Function may throw exceptions. Special handling is required.
+212:34 Function may throw exceptions. Special handling is required.
+216:32 Function may throw exceptions. Special handling is required.
+222:23 Function may throw exceptions. Special handling is required.
+223:18 Function may throw exceptions. Special handling is required.
+224:28 Function may throw exceptions. Special handling is required.
+228:22 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/AttachmentFileStore.ets (2)
+92:33 Function may throw exceptions. Special handling is required.
+114:31 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/AuthorizedWorkspacesPlugin.ets (4)
+89:37 Function may throw exceptions. Special handling is required.
+90:34 Function may throw exceptions. Special handling is required.
+106:22 Function may throw exceptions. Special handling is required.
+107:22 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/ConnectivityPlugin.ets (2)
+114:34 Function may throw exceptions. Special handling is required.
+116:43 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/FilesMediaPlugin.ets (39)
+132:27 Function may throw exceptions. Special handling is required.
+133:15 Function may throw exceptions. Special handling is required.
+133:37 Function may throw exceptions. Special handling is required.
+147:15 Function may throw exceptions. Special handling is required.
+166:28 Function may throw exceptions. Special handling is required.
+170:30 Function may throw exceptions. Special handling is required.
+175:28 Function may throw exceptions. Special handling is required.
+182:14 Function may throw exceptions. Special handling is required.
+190:36 Function may throw exceptions. Special handling is required.
+190:36 The system capacity of this api 'createMd' is not supported on all devices
+191:18 Function may throw exceptions. Special handling is required.
+191:18 The system capacity of this api 'update' is not supported on all devices
+192:42 Function may throw exceptions. Special handling is required.
+192:42 The system capacity of this api 'digest' is not supported on all devices
+197:31 Function may throw exceptions. Special handling is required.
+199:26 Function may throw exceptions. Special handling is required.
+201:16 Function may throw exceptions. Special handling is required.
+205:22 Function may throw exceptions. Special handling is required.
+251:23 Function may throw exceptions. Special handling is required.
+261:74 Function may throw exceptions. Special handling is required.
+268:37 Function may throw exceptions. Special handling is required.
+270:32 Function may throw exceptions. Special handling is required.
+271:32 Function may throw exceptions. Special handling is required.
+303:21 Function may throw exceptions. Special handling is required.
+304:33 Function may throw exceptions. Special handling is required.
+305:21 Function may throw exceptions. Special handling is required.
+305:47 Function may throw exceptions. Special handling is required.
+340:29 Function may throw exceptions. Special handling is required.
+346:36 Function may throw exceptions. Special handling is required.
+350:18 Function may throw exceptions. Special handling is required.
+351:28 Function may throw exceptions. Special handling is required.
+354:33 Function may throw exceptions. Special handling is required.
+360:33 Function may throw exceptions. Special handling is required.
+362:28 Function may throw exceptions. Special handling is required.
+363:28 Function may throw exceptions. Special handling is required.
+392:35 Function may throw exceptions. Special handling is required.
+396:33 Function may throw exceptions. Special handling is required.
+398:28 Function may throw exceptions. Special handling is required.
+400:28 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/HmsSharePlugin.ets (1)
+188:31 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/HmsShareStorage.ets (13)
+31:27 Function may throw exceptions. Special handling is required.
+32:15 Function may throw exceptions. Special handling is required.
+32:37 Function may throw exceptions. Special handling is required.
+38:43 Function may throw exceptions. Special handling is required.
+97:29 Function may throw exceptions. Special handling is required.
+98:17 Function may throw exceptions. Special handling is required.
+107:31 Function may throw exceptions. Special handling is required.
+113:34 Function may throw exceptions. Special handling is required.
+120:32 Function may throw exceptions. Special handling is required.
+127:23 Function may throw exceptions. Special handling is required.
+128:18 Function may throw exceptions. Special handling is required.
+132:28 Function may throw exceptions. Special handling is required.
+149:30 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/LaunchClipPlugin.ets (20)
+55:51 Function may throw exceptions. Special handling is required.
+56:57 Function may throw exceptions. Special handling is required.
+57:57 Function may throw exceptions. Special handling is required.
+60:34 Function may throw exceptions. Special handling is required.
+61:38 Function may throw exceptions. Special handling is required.
+72:29 Function may throw exceptions. Special handling is required.
+73:17 Function may throw exceptions. Special handling is required.
+73:39 Function may throw exceptions. Special handling is required.
+73:69 Function may throw exceptions. Special handling is required.
+76:16 Function may throw exceptions. Special handling is required.
+164:32 Function may throw exceptions. Special handling is required.
+165:20 Function may throw exceptions. Special handling is required.
+165:47 Function may throw exceptions. Special handling is required.
+169:29 Function may throw exceptions. Special handling is required.
+171:27 Function may throw exceptions. Special handling is required.
+172:15 Function may throw exceptions. Special handling is required.
+189:34 The system capacity of this api 'media' is not supported on all devices
+201:34 The system capacity of this api 'media' is not supported on all devices
+204:70 The system capacity of this api 'media' is not supported on all devices
+246:31 The system capacity of this api 'media' is not supported on all devices
+-- entry/src/main/ets/plugins/LaunchPlugin.ets (2)
+45:47 Function may throw exceptions. Special handling is required.
+54:37 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/LauncherIconPlugin.ets (1)
+37:42 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/NativeFilesPlugin.ets (5)
+212:29 Function may throw exceptions. Special handling is required.
+214:29 Function may throw exceptions. Special handling is required.
+216:17 Function may throw exceptions. Special handling is required.
+221:28 Function may throw exceptions. Special handling is required.
+225:16 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/NativeMediaPlugin.ets (1)
+188:61 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/NotifyPlugin.ets (45)
+64:30 Function may throw exceptions. Special handling is required.
+64:30 The system capacity of this api 'createMd' is not supported on all devices
+65:12 Function may throw exceptions. Special handling is required.
+65:12 The system capacity of this api 'update' is not supported on all devices
+66:24 Function may throw exceptions. Special handling is required.
+66:24 The system capacity of this api 'digest' is not supported on all devices
+78:37 Function may throw exceptions. Special handling is required.
+79:31 Function may throw exceptions. Special handling is required.
+80:39 Function may throw exceptions. Special handling is required.
+80:39 The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+82:35 Function may throw exceptions. Special handling is required.
+82:35 The system capacity of this api 'generateSymKey' is not supported on all devices
+83:19 Function may throw exceptions. Special handling is required.
+83:42 Function may throw exceptions. Special handling is required.
+83:42 The system capacity of this api 'getEncoded' is not supported on all devices
+84:19 Function may throw exceptions. Special handling is required.
+89:17 Function may throw exceptions. Special handling is required.
+92:28 Function may throw exceptions. Special handling is required.
+92:28 The system capacity of this api 'convertKey' is not supported on all devices
+99:33 Function may throw exceptions. Special handling is required.
+99:33 The system capacity of this api 'createMac' is not supported on all devices
+100:15 Function may throw exceptions. Special handling is required.
+100:15 The system capacity of this api 'init' is not supported on all devices
+101:15 Function may throw exceptions. Special handling is required.
+101:15 The system capacity of this api 'update' is not supported on all devices
+102:27 Function may throw exceptions. Special handling is required.
+102:27 The system capacity of this api 'doFinal' is not supported on all devices
+313:35 Function may throw exceptions. Special handling is required.
+335:33 Function may throw exceptions. Special handling is required.
+337:33 Function may throw exceptions. Special handling is required.
+352:47 Function may throw exceptions. Special handling is required.
+354:42 Function may throw exceptions. Special handling is required.
+356:33 Function may throw exceptions. Special handling is required.
+357:40 Function may throw exceptions. Special handling is required.
+370:28 Function may throw exceptions. Special handling is required.
+379:46 Function may throw exceptions. Special handling is required.
+381:33 Function may throw exceptions. Special handling is required.
+421:31 Function may throw exceptions. Special handling is required.
+488:31 Function may throw exceptions. Special handling is required.
+504:35 Function may throw exceptions. Special handling is required.
+513:35 Function may throw exceptions. Special handling is required.
+517:50 Function may throw exceptions. Special handling is required.
+520:37 Function may throw exceptions. Special handling is required.
+534:42 Function may throw exceptions. Special handling is required.
+539:35 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosCallCapture.ets (15)
+65:12 The system capacity of this api 'audio' is not supported on all devices
+65:53 The system capacity of this api 'audio' is not supported on all devices
+66:9 The system capacity of this api 'audio' is not supported on all devices
+86:32 The system capacity of this api 'audio' is not supported on all devices
+86:96 The system capacity of this api 'audio' is not supported on all devices
+87:30 The system capacity of this api 'audio' is not supported on all devices
+87:100 The system capacity of this api 'audio' is not supported on all devices
+94:35 The system capacity of this api 'audio' is not supported on all devices
+94:88 The system capacity of this api 'audio' is not supported on all devices
+95:23 The system capacity of this api 'audio' is not supported on all devices
+95:82 The system capacity of this api 'audio' is not supported on all devices
+96:31 The system capacity of this api 'audio' is not supported on all devices
+98:49 The system capacity of this api 'audio' is not supported on all devices
+100:14 Function may throw exceptions. Special handling is required.
+101:14 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosCallRoute.ets (6)
+8:40 The system capacity of this api 'audio' is not supported on all devices
+36:50 The system capacity of this api 'audio' is not supported on all devices
+42:61 The system capacity of this api 'audio' is not supported on all devices
+58:19 Function may throw exceptions. Special handling is required.
+58:47 The system capacity of this api 'audio' is not supported on all devices
+58:74 The system capacity of this api 'audio' is not supported on all devices
+-- entry/src/main/ets/plugins/OhosClipPlayer.ets (15)
+74:27 Function may throw exceptions. Special handling is required.
+76:15 Function may throw exceptions. Special handling is required.
+79:26 The system capacity of this api 'media' is not supported on all devices
+79:32 Function may throw exceptions. Special handling is required.
+93:12 The system capacity of this api 'audio' is not supported on all devices
+93:54 The system capacity of this api 'audio' is not supported on all devices
+94:9 The system capacity of this api 'audio' is not supported on all devices
+103:41 The system capacity of this api 'audio' is not supported on all devices
+104:18 Function may throw exceptions. Special handling is required.
+106:33 The system capacity of this api 'audio' is not supported on all devices
+108:20 Function may throw exceptions. Special handling is required.
+122:62 Function may throw exceptions. Special handling is required.
+123:85 Function may throw exceptions. Special handling is required.
+149:20 Function may throw exceptions. Special handling is required.
+156:34 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosDeviceFacts.ets (1)
+50:61 The system capacity of this api 'supportedRefreshRates' is not supported on all devices
+-- entry/src/main/ets/plugins/OhosDiagnosticEvidence.ets (4)
+152:81 Function may throw exceptions. Special handling is required.
+154:26 Function may throw exceptions. Special handling is required.
+155:36 Function may throw exceptions. Special handling is required.
+156:15 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosKeyboardLog.ets (46)
+77:79 The system capacity of this api 'on' is not supported on all devices
+78:79 The system capacity of this api 'on' is not supported on all devices
+79:78 The system capacity of this api 'on' is not supported on all devices
+80:78 The system capacity of this api 'on' is not supported on all devices
+90:59 The system capacity of this api 'off' is not supported on all devices
+91:59 The system capacity of this api 'off' is not supported on all devices
+92:58 The system capacity of this api 'off' is not supported on all devices
+93:58 The system capacity of this api 'off' is not supported on all devices
+127:49 The system capacity of this api 'beginRect' is not supported on all devices
+128:47 The system capacity of this api 'endRect' is not supported on all devices
+133:14 The system capacity of this api 'animated' is not supported on all devices
+133:46 The system capacity of this api 'animated' is not supported on all devices
+133:62 The system capacity of this api 'animated' is not supported on all devices
+133:102 The system capacity of this api 'animated' is not supported on all devices
+134:14 The system capacity of this api 'config' is not supported on all devices
+134:59 The system capacity of this api 'config' is not supported on all devices
+134:66 The system capacity of this api 'curve' is not supported on all devices
+135:66 The system capacity of this api 'config' is not supported on all devices
+135:73 The system capacity of this api 'curve' is not supported on all devices
+136:34 The system capacity of this api 'config' is not supported on all devices
+136:41 The system capacity of this api 'curve' is not supported on all devices
+137:16 The system capacity of this api 'config' is not supported on all devices
+137:23 The system capacity of this api 'duration' is not supported on all devices
+137:70 The system capacity of this api 'config' is not supported on all devices
+137:77 The system capacity of this api 'duration' is not supported on all devices
+137:95 The system capacity of this api 'config' is not supported on all devices
+137:102 The system capacity of this api 'duration' is not supported on all devices
+137:124 The system capacity of this api 'config' is not supported on all devices
+137:131 The system capacity of this api 'duration' is not supported on all devices
+138:16 The system capacity of this api 'duration' is not supported on all devices
+138:32 The system capacity of this api 'config' is not supported on all devices
+138:39 The system capacity of this api 'duration' is not supported on all devices
+138:81 The system capacity of this api 'config' is not supported on all devices
+138:88 The system capacity of this api 'duration' is not supported on all devices
+140:16 The system capacity of this api 'config' is not supported on all devices
+140:23 The system capacity of this api 'param' is not supported on all devices
+140:51 The system capacity of this api 'config' is not supported on all devices
+140:58 The system capacity of this api 'param' is not supported on all devices
+140:84 The system capacity of this api 'config' is not supported on all devices
+140:91 The system capacity of this api 'param' is not supported on all devices
+141:16 The system capacity of this api 'param' is not supported on all devices
+141:29 The system capacity of this api 'config' is not supported on all devices
+141:36 The system capacity of this api 'param' is not supported on all devices
+141:84 The system capacity of this api 'config' is not supported on all devices
+141:91 The system capacity of this api 'param' is not supported on all devices
+143:13 The system capacity of this api 'config' is not supported on all devices
+-- entry/src/main/ets/plugins/OhosMediaVideo.ets (17)
+58:36 Function may throw exceptions. Special handling is required.
+59:15 Function may throw exceptions. Special handling is required.
+74:25 The system capacity of this api 'media' is not supported on all devices
+74:31 Function may throw exceptions. Special handling is required.
+98:14 The system capacity of this api 'audio' is not supported on all devices
+98:56 The system capacity of this api 'audio' is not supported on all devices
+99:11 The system capacity of this api 'audio' is not supported on all devices
+108:49 The system capacity of this api 'audio' is not supported on all devices
+117:62 The system capacity of this api 'audio' is not supported on all devices
+184:81 The system capacity of this api 'media' is not supported on all devices
+192:30 The system capacity of this api 'media' is not supported on all devices
+198:30 The system capacity of this api 'media' is not supported on all devices
+201:62 The system capacity of this api 'media' is not supported on all devices
+236:25 Function may throw exceptions. Special handling is required.
+240:57 Function may throw exceptions. Special handling is required.
+241:57 Function may throw exceptions. Special handling is required.
+244:34 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosPcmStream.ets (41)
+68:30 The system capacity of this api 'audio' is not supported on all devices
+69:28 The system capacity of this api 'audio' is not supported on all devices
+70:28 The system capacity of this api 'audio' is not supported on all devices
+78:21 The system capacity of this api 'audio' is not supported on all devices
+78:64 The system capacity of this api 'audio' is not supported on all devices
+80:28 The system capacity of this api 'audio' is not supported on all devices
+121:33 The system capacity of this api 'audio' is not supported on all devices
+122:27 The system capacity of this api 'audio' is not supported on all devices
+123:31 The system capacity of this api 'audio' is not supported on all devices
+124:31 The system capacity of this api 'audio' is not supported on all devices
+144:35 The system capacity of this api 'audio' is not supported on all devices
+145:19 The system capacity of this api 'audio' is not supported on all devices
+145:63 The system capacity of this api 'audio' is not supported on all devices
+146:23 The system capacity of this api 'audio' is not supported on all devices
+147:42 The system capacity of this api 'audio' is not supported on all devices
+148:9 The system capacity of this api 'audio' is not supported on all devices
+150:27 The system capacity of this api 'audio' is not supported on all devices
+154:21 Function may throw exceptions. Special handling is required.
+154:59 The system capacity of this api 'audio' is not supported on all devices
+154:86 The system capacity of this api 'audio' is not supported on all devices
+160:13 Function may throw exceptions. Special handling is required.
+163:15 Function may throw exceptions. Special handling is required.
+165:36 The system capacity of this api 'audio' is not supported on all devices
+167:13 Function may throw exceptions. Special handling is required.
+171:27 The system capacity of this api 'audio' is not supported on all devices
+201:47 The system capacity of this api 'audio' is not supported on all devices
+207:75 The system capacity of this api 'audio' is not supported on all devices
+210:16 The system capacity of this api 'audio' is not supported on all devices
+212:54 The system capacity of this api 'audio' is not supported on all devices
+224:14 The system capacity of this api 'audio' is not supported on all devices
+227:14 The system capacity of this api 'audio' is not supported on all devices
+335:50 The system capacity of this api 'audio' is not supported on all devices
+335:77 The system capacity of this api 'audio' is not supported on all devices
+383:22 The system capacity of this api 'audio' is not supported on all devices
+383:65 The system capacity of this api 'audio' is not supported on all devices
+413:32 The system capacity of this api 'audio' is not supported on all devices
+419:32 The system capacity of this api 'audio' is not supported on all devices
+419:85 The system capacity of this api 'audio' is not supported on all devices
+420:30 The system capacity of this api 'audio' is not supported on all devices
+427:34 The system capacity of this api 'audio' is not supported on all devices
+431:34 The system capacity of this api 'audio' is not supported on all devices
+-- entry/src/main/ets/plugins/OhosPictureShortcut.ets (10)
+97:36 Function may throw exceptions. Special handling is required.
+98:15 Function may throw exceptions. Special handling is required.
+98:37 Function may throw exceptions. Special handling is required.
+112:38 Function may throw exceptions. Special handling is required.
+138:14 Function may throw exceptions. Special handling is required.
+163:51 Function may throw exceptions. Special handling is required.
+172:28 Function may throw exceptions. Special handling is required.
+176:40 Function may throw exceptions. Special handling is required.
+180:14 Function may throw exceptions. Special handling is required.
+181:14 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosSpeechActivity.ets (15)
+61:12 The system capacity of this api 'audio' is not supported on all devices
+61:53 The system capacity of this api 'audio' is not supported on all devices
+62:9 The system capacity of this api 'audio' is not supported on all devices
+74:32 The system capacity of this api 'audio' is not supported on all devices
+74:96 The system capacity of this api 'audio' is not supported on all devices
+75:30 The system capacity of this api 'audio' is not supported on all devices
+75:100 The system capacity of this api 'audio' is not supported on all devices
+82:35 The system capacity of this api 'audio' is not supported on all devices
+82:88 The system capacity of this api 'audio' is not supported on all devices
+83:23 The system capacity of this api 'audio' is not supported on all devices
+83:82 The system capacity of this api 'audio' is not supported on all devices
+84:31 The system capacity of this api 'audio' is not supported on all devices
+86:28 The system capacity of this api 'audio' is not supported on all devices
+89:14 Function may throw exceptions. Special handling is required.
+90:14 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/OhosVoiceRecorder.ets (15)
+36:30 The system capacity of this api 'audio' is not supported on all devices
+37:28 The system capacity of this api 'audio' is not supported on all devices
+38:28 The system capacity of this api 'audio' is not supported on all devices
+55:33 The system capacity of this api 'audio' is not supported on all devices
+56:27 The system capacity of this api 'audio' is not supported on all devices
+57:31 The system capacity of this api 'audio' is not supported on all devices
+58:31 The system capacity of this api 'audio' is not supported on all devices
+66:35 The system capacity of this api 'audio' is not supported on all devices
+67:19 The system capacity of this api 'audio' is not supported on all devices
+67:63 The system capacity of this api 'audio' is not supported on all devices
+68:23 The system capacity of this api 'audio' is not supported on all devices
+69:31 The system capacity of this api 'audio' is not supported on all devices
+71:27 The system capacity of this api 'audio' is not supported on all devices
+74:13 Function may throw exceptions. Special handling is required.
+75:13 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/PastePlugin.ets (1)
+104:59 To use this API, you need to apply for the permissions: ohos.permission.READ_PASTEBOARD [since 12]
+-- entry/src/main/ets/plugins/PastePrompt.ets (5)
+44:94 The system capacity of this api 'WINDOW_DESTROYED' is not supported on all devices
+54:30 Function may throw exceptions. Special handling is required.
+58:20 Function may throw exceptions. Special handling is required.
+62:23 Function may throw exceptions. Special handling is required.
+70:17 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/PdfInput.ets (11)
+26:31 Function may throw exceptions. Special handling is required.
+27:19 Function may throw exceptions. Special handling is required.
+33:45 Function may throw exceptions. Special handling is required.
+34:22 Function may throw exceptions. Special handling is required.
+34:49 Function may throw exceptions. Special handling is required.
+35:44 Function may throw exceptions. Special handling is required.
+37:31 Function may throw exceptions. Special handling is required.
+43:32 Function may throw exceptions. Special handling is required.
+48:33 Function may throw exceptions. Special handling is required.
+54:30 Function may throw exceptions. Special handling is required.
+56:16 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/SecretVault.ets (30)
+73:68 The system capacity of this api 'HuksAuthStorageLevel' is not supported on all devices
+73:89 The system capacity of this api 'HUKS_AUTH_STORAGE_LEVEL_CE' is not supported on all devices
+99:68 The system capacity of this api 'HuksAuthStorageLevel' is not supported on all devices
+99:89 The system capacity of this api 'HUKS_AUTH_STORAGE_LEVEL_CE' is not supported on all devices
+119:38 The system capacity of this api 'createRandom' is not supported on all devices
+119:53 The system capacity of this api 'generateRandom' is not supported on all devices
+144:68 The system capacity of this api 'HuksAuthStorageLevel' is not supported on all devices
+144:89 The system capacity of this api 'HUKS_AUTH_STORAGE_LEVEL_CE' is not supported on all devices
+213:15 Function may throw exceptions. Special handling is required.
+213:37 Function may throw exceptions. Special handling is required.
+221:15 Function may throw exceptions. Special handling is required.
+221:32 Function may throw exceptions. Special handling is required.
+224:27 Function may throw exceptions. Special handling is required.
+226:31 Function may throw exceptions. Special handling is required.
+227:19 Function may throw exceptions. Special handling is required.
+233:32 Function may throw exceptions. Special handling is required.
+238:21 Function may throw exceptions. Special handling is required.
+240:26 Function may throw exceptions. Special handling is required.
+279:42 Function may throw exceptions. Special handling is required.
+279:42 The system capacity of this api 'createRandom' is not supported on all devices
+279:57 Function may throw exceptions. Special handling is required.
+279:57 The system capacity of this api 'generateRandom' is not supported on all devices
+291:30 Function may throw exceptions. Special handling is required.
+296:29 Function may throw exceptions. Special handling is required.
+302:34 Function may throw exceptions. Special handling is required.
+308:18 Function may throw exceptions. Special handling is required.
+309:28 Function may throw exceptions. Special handling is required.
+311:16 Function may throw exceptions. Special handling is required.
+351:70 The system capacity of this api 'HuksAuthStorageLevel' is not supported on all devices
+351:91 The system capacity of this api 'HUKS_AUTH_STORAGE_LEVEL_CE' is not supported on all devices
+-- entry/src/main/ets/plugins/VoicePlugin.ets (1)
+178:26 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/plugins/VoiceStopOverlay.ets (2)
+30:28 Function may throw exceptions. Special handling is required.
+30:52 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/BackgroundCompute.ets (1)
+37:35 To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+-- entry/src/main/ets/runtime/ContinuousTaskOwner.ets (10)
+61:27 Function may throw exceptions. Special handling is required.
+61:27 To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+62:27 Function may throw exceptions. Special handling is required.
+62:27 To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+65:41 Function may throw exceptions. Special handling is required.
+70:48 Function may throw exceptions. Special handling is required.
+70:48 To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+105:35 To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+106:35 To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+119:27 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/ManagedSkillInstaller.ets (18)
+56:40 Function may throw exceptions. Special handling is required.
+56:66 Function may throw exceptions. Special handling is required.
+62:16 Function may throw exceptions. Special handling is required.
+63:45 Function may throw exceptions. Special handling is required.
+87:34 Function may throw exceptions. Special handling is required.
+87:57 Function may throw exceptions. Special handling is required.
+131:34 Function may throw exceptions. Special handling is required.
+131:56 Function may throw exceptions. Special handling is required.
+148:29 Function may throw exceptions. Special handling is required.
+152:24 Function may throw exceptions. Special handling is required.
+152:39 Function may throw exceptions. Special handling is required.
+159:34 Function may throw exceptions. Special handling is required.
+163:18 Function may throw exceptions. Special handling is required.
+164:28 Function may throw exceptions. Special handling is required.
+168:16 Function may throw exceptions. Special handling is required.
+170:31 Function may throw exceptions. Special handling is required.
+171:22 Function may throw exceptions. Special handling is required.
+172:26 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/OhosLastKnownGoodStorage.ets (16)
+38:17 Function may throw exceptions. Special handling is required.
+38:39 Function may throw exceptions. Special handling is required.
+62:29 Function may throw exceptions. Special handling is required.
+63:17 Function may throw exceptions. Special handling is required.
+68:32 Function may throw exceptions. Special handling is required.
+142:29 Function may throw exceptions. Special handling is required.
+143:22 Function may throw exceptions. Special handling is required.
+154:41 Function may throw exceptions. Special handling is required.
+170:36 Function may throw exceptions. Special handling is required.
+171:24 Function may throw exceptions. Special handling is required.
+171:55 Function may throw exceptions. Special handling is required.
+172:30 Function may throw exceptions. Special handling is required.
+178:29 Function may throw exceptions. Special handling is required.
+179:17 Function may throw exceptions. Special handling is required.
+179:34 Function may throw exceptions. Special handling is required.
+180:50 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/OhosRecoveryStorage.ets (14)
+35:17 Function may throw exceptions. Special handling is required.
+35:39 Function may throw exceptions. Special handling is required.
+44:14 Function may throw exceptions. Special handling is required.
+45:14 Function may throw exceptions. Special handling is required.
+46:14 Function may throw exceptions. Special handling is required.
+89:27 Function may throw exceptions. Special handling is required.
+90:20 Function may throw exceptions. Special handling is required.
+104:14 Function may throw exceptions. Special handling is required.
+127:27 Function may throw exceptions. Special handling is required.
+128:15 Function may throw exceptions. Special handling is required.
+128:37 Function may throw exceptions. Special handling is required.
+128:66 Function may throw exceptions. Special handling is required.
+130:32 Function may throw exceptions. Special handling is required.
+140:14 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/OhosRuntimeArchive.ets (4)
+35:30 Function may throw exceptions. Special handling is required.
+156:30 Function may throw exceptions. Special handling is required.
+174:34 Function may throw exceptions. Special handling is required.
+223:34 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/OhosRuntimeStorage.ets (34)
+176:29 Function may throw exceptions. Special handling is required.
+177:17 Function may throw exceptions. Special handling is required.
+177:39 Function may throw exceptions. Special handling is required.
+215:25 Function may throw exceptions. Special handling is required.
+217:17 Function may throw exceptions. Special handling is required.
+217:39 Function may throw exceptions. Special handling is required.
+226:27 Function may throw exceptions. Special handling is required.
+227:15 Function may throw exceptions. Special handling is required.
+227:32 Function may throw exceptions. Special handling is required.
+228:21 Function may throw exceptions. Special handling is required.
+243:27 Function may throw exceptions. Special handling is required.
+250:32 Function may throw exceptions. Special handling is required.
+254:16 Function may throw exceptions. Special handling is required.
+266:14 Function may throw exceptions. Special handling is required.
+267:15 Function may throw exceptions. Special handling is required.
+268:28 Function may throw exceptions. Special handling is required.
+278:29 Function may throw exceptions. Special handling is required.
+294:16 Function may throw exceptions. Special handling is required.
+305:16 Function may throw exceptions. Special handling is required.
+306:16 Function may throw exceptions. Special handling is required.
+307:23 Function may throw exceptions. Special handling is required.
+310:18 Function may throw exceptions. Special handling is required.
+314:14 Function may throw exceptions. Special handling is required.
+333:29 Function may throw exceptions. Special handling is required.
+335:16 Function may throw exceptions. Special handling is required.
+345:31 Function may throw exceptions. Special handling is required.
+345:54 Function may throw exceptions. Special handling is required.
+346:15 Function may throw exceptions. Special handling is required.
+346:32 Function may throw exceptions. Special handling is required.
+347:14 Function may throw exceptions. Special handling is required.
+357:19 Function may throw exceptions. Special handling is required.
+357:41 Function may throw exceptions. Special handling is required.
+358:23 Function may throw exceptions. Special handling is required.
+359:18 Function may throw exceptions. Special handling is required.
+-- entry/src/main/ets/runtime/PersistedRuntimeLog.ets (8)
+108:44 Function may throw exceptions. Special handling is required.
+109:14 Function may throw exceptions. Special handling is required.
+126:26 Function may throw exceptions. Special handling is required.
+137:30 Function may throw exceptions. Special handling is required.
+160:52 Function may throw exceptions. Special handling is required.
+167:16 Function may throw exceptions. Special handling is required.
+176:30 Function may throw exceptions. Special handling is required.
+180:14 Function may throw exceptions. Special handling is required.
+
+== WARNINGS IN DEPENDENCIES (594)
+-- flutter_ohos/src/main/ets/embedding/engine/FlutterEngineConnectionRegistry.ets (9)
+286:29 Function may throw exceptions. Special handling is required.
+294:29 Function may throw exceptions. Special handling is required.
+302:40 Function may throw exceptions. Special handling is required.
+310:40 Function may throw exceptions. Special handling is required.
+318:31 Function may throw exceptions. Special handling is required.
+326:31 Function may throw exceptions. Special handling is required.
+335:29 Function may throw exceptions. Special handling is required.
+345:40 Function may throw exceptions. Special handling is required.
+357:31 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/FlutterEngineGroup.ets (3)
+103:24 Function may throw exceptions. Special handling is required.
+145:26 Function may throw exceptions. Special handling is required.
+232:24 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/FlutterEnginePreload.ets (2)
+55:51 Function may throw exceptions. Special handling is required.
+115:51 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/FlutterNapi.ets (1)
+7:77 Currently module for 'libflutter.so' is not verified. If you're importing napi, its verification will be enabled in later SDK version. Please make sure the corresponding .d.ts file is provided and the napis are correctly declared.
+-- flutter_ohos/src/main/ets/embedding/engine/dart/DartMessenger.ets (3)
+402:47 Function may throw exceptions. Special handling is required.
+443:16 Function may throw exceptions. Special handling is required.
+453:31 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/loader/FlutterLoader.ets (3)
+135:34 'decodeWithStream' has been deprecated.
+426:15 Function may throw exceptions. Special handling is required.
+426:40 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/mutatorsstack/FlutterMutatorView.ets (4)
+124:16 Function may throw exceptions. Special handling is required.
+125:24 Function may throw exceptions. Special handling is required.
+130:16 Function may throw exceptions. Special handling is required.
+131:24 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/mutatorsstack/FlutterMutatorsStack.ets (5)
+149:19 Function may throw exceptions. Special handling is required.
+162:19 Function may throw exceptions. Special handling is required.
+163:29 Function may throw exceptions. Special handling is required.
+175:19 Function may throw exceptions. Special handling is required.
+176:29 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/renderer/FlutterRenderer.ets (1)
+174:47 'createImageReceiver' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/engine/systemchannels/AccessibilityChannel.ets (7)
+19:21 Currently module for 'libflutter.so' is not verified. If you're importing napi, its verification will be enabled in later SDK version. Please make sure the corresponding .d.ts file is provided and the napis are correctly declared.
+46:39 Function may throw exceptions. Special handling is required.
+47:53 Function may throw exceptions. Special handling is required.
+53:44 Function may throw exceptions. Special handling is required.
+62:45 Function may throw exceptions. Special handling is required.
+70:45 Function may throw exceptions. Special handling is required.
+78:43 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/engine/systemchannels/LocalizationChannel.ets (4)
+84:29 'Locale' has been deprecated.
+85:24 'language' has been deprecated.
+86:24 'region' has been deprecated.
+87:24 'script' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/engine/systemchannels/PlatformChannel.ets (1)
+23:21 Currently module for 'libflutter.so' is not verified. If you're importing napi, its verification will be enabled in later SDK version. Please make sure the corresponding .d.ts file is provided and the napis are correctly declared.
+-- flutter_ohos/src/main/ets/embedding/engine/systemchannels/TextInputChannel.ets (3)
+112:17 Function may throw exceptions. Special handling is required.
+710:3 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+761:49 'getRectangleById' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/ohos/EmbeddingNodeController.ets (26)
+217:13 'screenX' has been deprecated.
+218:13 'screenY' has been deprecated.
+269:44 'vp2px' has been deprecated.
+270:44 'vp2px' has been deprecated.
+271:43 'vp2px' has been deprecated.
+272:43 'vp2px' has been deprecated.
+273:33 'screenX' has been deprecated.
+273:43 'vp2px' has been deprecated.
+273:73 'screenX' has been deprecated.
+274:33 'screenY' has been deprecated.
+274:43 'vp2px' has been deprecated.
+274:73 'screenY' has been deprecated.
+275:37 'vp2px' has been deprecated.
+276:37 'vp2px' has been deprecated.
+282:37 'vp2px' has been deprecated.
+283:37 'vp2px' has been deprecated.
+284:36 'vp2px' has been deprecated.
+285:36 'vp2px' has been deprecated.
+286:26 'screenX' has been deprecated.
+286:36 'vp2px' has been deprecated.
+286:59 'screenX' has been deprecated.
+287:26 'screenY' has been deprecated.
+287:36 'vp2px' has been deprecated.
+287:59 'screenY' has been deprecated.
+288:30 'vp2px' has been deprecated.
+289:30 'vp2px' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/ohos/FlutterAbility.ets (3)
+117:40 Function may throw exceptions. Special handling is required.
+149:18 Function may throw exceptions. Special handling is required.
+208:35 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/ohos/FlutterEntry.ets (1)
+89:25 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/ohos/FlutterManager.ets (51)
+89:9 Function may throw exceptions. Special handling is required.
+133:23 Function may throw exceptions. Special handling is required.
+143:22 Function may throw exceptions. Special handling is required.
+153:23 Function may throw exceptions. Special handling is required.
+163:18 Function may throw exceptions. Special handling is required.
+172:23 Function may throw exceptions. Special handling is required.
+180:22 Function may throw exceptions. Special handling is required.
+188:23 Function may throw exceptions. Special handling is required.
+196:18 Function may throw exceptions. Special handling is required.
+250:17 Function may throw exceptions. Special handling is required.
+818:86 Function may throw exceptions. Special handling is required.
+840:88 Function may throw exceptions. Special handling is required.
+924:18 The system capacity of this api 'setSpecificSystemBarEnabled' is not supported on all devices
+963:86 Function may throw exceptions. Special handling is required.
+970:65 The system capacity of this api 'getWindowStatus' is not supported on all devices
+972:35 The system capacity of this api 'WindowStatusType' is not supported on all devices
+972:52 The system capacity of this api 'MAXIMIZE' is not supported on all devices
+981:20 Function may throw exceptions. Special handling is required.
+981:20 The system capacity of this api 'getWindowDecorVisible' is not supported on all devices
+986:40 Function may throw exceptions. Special handling is required.
+986:40 The system capacity of this api 'getTitleButtonRect' is not supported on all devices
+987:45 The system capacity of this api 'height' is not supported on all devices
+992:31 'vp2px' has been deprecated.
+992:53 The system capacity of this api 'height' is not supported on all devices
+1006:86 Function may throw exceptions. Special handling is required.
+1089:24 'getContext' has been deprecated.
+1093:19 Function may throw exceptions. Special handling is required.
+1093:39 Function may throw exceptions. Special handling is required.
+1096:21 Function may throw exceptions. Special handling is required.
+1096:41 Function may throw exceptions. Special handling is required.
+1096:41 The system capacity of this api 'maximize' is not supported on all devices
+1096:57 The system capacity of this api 'MaximizePresentation' is not supported on all devices
+1096:78 The system capacity of this api 'ENTER_IMMERSIVE' is not supported on all devices
+1109:24 'getContext' has been deprecated.
+1113:19 Function may throw exceptions. Special handling is required.
+1113:39 Function may throw exceptions. Special handling is required.
+1116:21 Function may throw exceptions. Special handling is required.
+1116:41 Function may throw exceptions. Special handling is required.
+1116:41 The system capacity of this api 'maximize' is not supported on all devices
+1116:57 The system capacity of this api 'MaximizePresentation' is not supported on all devices
+1116:78 The system capacity of this api 'ENTER_IMMERSIVE' is not supported on all devices
+1131:19 The system capacity of this api 'WindowStatusType' is not supported on all devices
+1131:36 The system capacity of this api 'MINIMIZE' is not supported on all devices
+1134:19 The system capacity of this api 'WindowStatusType' is not supported on all devices
+1134:36 The system capacity of this api 'FULL_SCREEN' is not supported on all devices
+1135:19 The system capacity of this api 'WindowStatusType' is not supported on all devices
+1135:36 The system capacity of this api 'SPLIT_SCREEN' is not supported on all devices
+1136:19 The system capacity of this api 'WindowStatusType' is not supported on all devices
+1136:36 The system capacity of this api 'FLOATING' is not supported on all devices
+1137:19 The system capacity of this api 'WindowStatusType' is not supported on all devices
+1137:36 The system capacity of this api 'MAXIMIZE' is not supported on all devices
+-- flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets (2)
+14:21 Currently module for 'libflutter.so' is not verified. If you're importing napi, its verification will be enabled in later SDK version. Please make sure the corresponding .d.ts file is provided and the napis are correctly declared.
+316:18 The current component id "unfocus-xcomponent-node" is duplicate with flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets:310:18. 1118 WARN: ArkTS:WARN File: flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets:369:18 The current component id "unfocus-xcomponent-node" is duplicate with flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets:310:18. 1119 WARN: ArkTS:WARN File: flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets:375:18 The current component id "unfocus-xcomponent-node" is duplicate with flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets:310:18. 1120 WARN: ArkTS:WARN File: flutter_ohos/src/main/ets/embedding/ohos/FlutterPage.ets:252:18 The 'regular' property 'child as DVModel' cannot be assigned to the '@ObjectLink' property 'model'. 1121 WARN: ArkTS:WARN File: flutter_ohos/src/main/ets/view/DynamicView/dynamicView.ets:245:18 The 'regular' property 'child as DVModel' cannot be assigned to the '@ObjectLink' property 'model'. > hvigor ERROR: ArkTS Compiler Error 1 ERROR: 10605008 ArkTS Compiler Error Error Message: Use explicit types instead of "any", "unknown" (arkts-no-any-unknown) At File: entry/src/main/ets/plugins/AppLinksPlugin.ets:280:11
+-- flutter_ohos/src/main/ets/embedding/ohos/KeyData.ets (2)
+74:34 'decode' has been deprecated.
+85:70 'encode' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/ohos/PiPVisibilityBridge.ets (3)
+119:33 The system capacity of this api 'getGlobalWindowMode' is not supported on all devices
+120:29 The system capacity of this api 'GlobalWindowMode' is not supported on all devices
+120:46 The system capacity of this api 'PIP' is not supported on all devices
+-- flutter_ohos/src/main/ets/embedding/ohos/TouchEventProcessor.ets (14)
+349:41 Function may throw exceptions. Special handling is required.
+424:27 'vp2px' has been deprecated.
+425:27 'vp2px' has been deprecated.
+426:33 'vp2px' has been deprecated.
+427:33 'vp2px' has been deprecated.
+428:34 'vp2px' has been deprecated.
+429:34 'vp2px' has been deprecated.
+523:21 'vp2px' has been deprecated.
+524:21 'vp2px' has been deprecated.
+525:27 'vp2px' has been deprecated.
+526:27 'vp2px' has been deprecated.
+571:41 Function may throw exceptions. Special handling is required.
+675:49 'vp2px' has been deprecated.
+676:44 'vp2px' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/ohos/TouchEventTracker.ets (9)
+46:20 Function may throw exceptions. Special handling is required.
+47:23 Function may throw exceptions. Special handling is required.
+59:63 Function may throw exceptions. Special handling is required.
+60:22 Function may throw exceptions. Special handling is required.
+60:47 Function may throw exceptions. Special handling is required.
+64:60 Function may throw exceptions. Special handling is required.
+65:25 Function may throw exceptions. Special handling is required.
+68:46 Function may throw exceptions. Special handling is required.
+69:20 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/embedding/ohos/windowing/AbilityWindowHost.ets (2)
+93:33 Function may throw exceptions. Special handling is required.
+104:17 The system capacity of this api 'setWindowTitle' is not supported on all devices
+-- flutter_ohos/src/main/ets/embedding/ohos/windowing/AnchoredWindowHost.ets (7)
+165:17 The system capacity of this api 'on' is not supported on all devices
+193:20 The system capacity of this api 'rect' is not supported on all devices
+207:42 The system capacity of this api 'WINDOW_DESTROYED' is not supported on all devices
+284:17 The system capacity of this api 'off' is not supported on all devices
+317:23 The system capacity of this api 'setWindowCornerRadius' is not supported on all devices
+365:29 The system capacity of this api 'getAvailableArea' is not supported on all devices
+475:25 The system capacity of this api 'moveWindowToAsync' is not supported on all devices
+-- flutter_ohos/src/main/ets/embedding/ohos/windowing/DialogWindowHost.ets (1)
+77:23 The system capacity of this api 'moveWindowToAsync' is not supported on all devices
+-- flutter_ohos/src/main/ets/embedding/ohos/windowing/FlutterWindowHost.ets (10)
+240:9 The system capacity of this api 'setWindowTitle' is not supported on all devices
+251:32 Function may throw exceptions. Special handling is required.
+251:32 The system capacity of this api 'maximize' is not supported on all devices
+251:49 Function may throw exceptions. Special handling is required.
+251:49 The system capacity of this api 'restore' is not supported on all devices
+263:32 Function may throw exceptions. Special handling is required.
+263:32 The system capacity of this api 'minimize' is not supported on all devices
+263:49 Function may throw exceptions. Special handling is required.
+263:49 The system capacity of this api 'restore' is not supported on all devices
+275:9 'setFullScreen' has been deprecated.
+-- flutter_ohos/src/main/ets/embedding/ohos/windowing/SubWindowHost.ets (1)
+129:52 The system capacity of this api 'WINDOW_DESTROYED' is not supported on all devices
+-- flutter_ohos/src/main/ets/plugin/PlatformPlugin.ets (16)
+86:31 Function may throw exceptions. Special handling is required.
+92:33 Function may throw exceptions. Special handling is required.
+92:33 The system capacity of this api 'setWindowDecorVisible' is not supported on all devices
+96:59 Function may throw exceptions. Special handling is required.
+96:59 The system capacity of this api 'getTitleButtonRect' is not supported on all devices
+97:67 The system capacity of this api 'height' is not supported on all devices
+97:97 The system capacity of this api 'height' is not supported on all devices
+98:50 'vp2px' has been deprecated.
+226:22 Function may throw exceptions. Special handling is required.
+229:22 Function may throw exceptions. Special handling is required.
+334:12 'back' has been deprecated.
+363:28 To use this API, you need to apply for the permissions: ohos.permission.READ_PASTEBOARD [since 12]
+493:43 Function may throw exceptions. Special handling is required.
+551:47 The system capacity of this api 'enableStatusBarAnimation' is not supported on all devices
+552:51 The system capacity of this api 'enableNavigationBarAnimation' is not supported on all devices
+555:22 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/common/Any.ets (1)
+7:20 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- flutter_ohos/src/main/ets/plugin/common/JSONMessageCodec.ets (2)
+87:38 Function may throw exceptions. Special handling is required.
+91:15 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/common/SendableJSONMessageCodec.ets (2)
+92:38 Function may throw exceptions. Special handling is required.
+96:15 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/common/SendableStandardMessageCodec.ets (1)
+193:13 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/common/StandardMessageCodec.ets (1)
+196:13 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/editing/ListenableEditingState.ets (12)
+119:34 Function may throw exceptions. Special handling is required.
+122:34 Function may throw exceptions. Special handling is required.
+130:34 Function may throw exceptions. Special handling is required.
+145:34 Function may throw exceptions. Special handling is required.
+512:59 Function may throw exceptions. Special handling is required.
+534:28 Function may throw exceptions. Special handling is required.
+544:23 Function may throw exceptions. Special handling is required.
+546:28 Function may throw exceptions. Special handling is required.
+559:30 Function may throw exceptions. Special handling is required.
+561:23 Function may throw exceptions. Special handling is required.
+573:21 Function may throw exceptions. Special handling is required.
+575:30 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/editing/TextInputPlugin.ets (5)
+518:32 Function may throw exceptions. Special handling is required.
+618:34 Function may throw exceptions. Special handling is required.
+709:44 Function may throw exceptions. Special handling is required.
+711:44 Function may throw exceptions. Special handling is required.
+1388:34 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/localization/LocalizationPlugin.ets (2)
+52:21 'Locale' has been deprecated.
+97:44 'getSystemLocale' has been deprecated.
+-- flutter_ohos/src/main/ets/plugin/mouse/MouseCursorPlugin.ets (53)
+66:34 Function may throw exceptions. Special handling is required.
+67:34 Function may throw exceptions. Special handling is required.
+68:34 Function may throw exceptions. Special handling is required.
+69:34 Function may throw exceptions. Special handling is required.
+70:34 Function may throw exceptions. Special handling is required.
+71:34 Function may throw exceptions. Special handling is required.
+72:34 Function may throw exceptions. Special handling is required.
+73:34 Function may throw exceptions. Special handling is required.
+74:34 Function may throw exceptions. Special handling is required.
+75:34 Function may throw exceptions. Special handling is required.
+76:34 Function may throw exceptions. Special handling is required.
+77:34 Function may throw exceptions. Special handling is required.
+78:34 Function may throw exceptions. Special handling is required.
+79:34 Function may throw exceptions. Special handling is required.
+80:34 Function may throw exceptions. Special handling is required.
+81:34 Function may throw exceptions. Special handling is required.
+82:34 Function may throw exceptions. Special handling is required.
+83:34 Function may throw exceptions. Special handling is required.
+84:34 Function may throw exceptions. Special handling is required.
+85:34 Function may throw exceptions. Special handling is required.
+86:34 Function may throw exceptions. Special handling is required.
+87:34 Function may throw exceptions. Special handling is required.
+88:34 Function may throw exceptions. Special handling is required.
+89:34 Function may throw exceptions. Special handling is required.
+90:34 Function may throw exceptions. Special handling is required.
+91:34 Function may throw exceptions. Special handling is required.
+92:34 Function may throw exceptions. Special handling is required.
+93:34 Function may throw exceptions. Special handling is required.
+94:34 Function may throw exceptions. Special handling is required.
+95:34 Function may throw exceptions. Special handling is required.
+96:34 Function may throw exceptions. Special handling is required.
+97:34 Function may throw exceptions. Special handling is required.
+98:34 Function may throw exceptions. Special handling is required.
+99:34 Function may throw exceptions. Special handling is required.
+100:34 Function may throw exceptions. Special handling is required.
+101:34 Function may throw exceptions. Special handling is required.
+102:34 Function may throw exceptions. Special handling is required.
+103:34 Function may throw exceptions. Special handling is required.
+104:34 Function may throw exceptions. Special handling is required.
+105:34 Function may throw exceptions. Special handling is required.
+106:34 Function may throw exceptions. Special handling is required.
+107:34 Function may throw exceptions. Special handling is required.
+108:34 Function may throw exceptions. Special handling is required.
+109:34 Function may throw exceptions. Special handling is required.
+111:34 Function may throw exceptions. Special handling is required.
+112:34 Function may throw exceptions. Special handling is required.
+113:34 Function may throw exceptions. Special handling is required.
+114:34 Function may throw exceptions. Special handling is required.
+115:34 Function may throw exceptions. Special handling is required.
+116:34 Function may throw exceptions. Special handling is required.
+117:34 Function may throw exceptions. Special handling is required.
+118:34 Function may throw exceptions. Special handling is required.
+120:71 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/platform/PlatformViewRegistryImpl.ets (3)
+36:28 Function may throw exceptions. Special handling is required.
+40:24 Function may throw exceptions. Special handling is required.
+50:31 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/platform/PlatformViewsController.ets (4)
+1090:20 Function may throw exceptions. Special handling is required.
+1100:23 'px2vp' has been deprecated.
+1158:42 Function may throw exceptions. Special handling is required.
+1159:42 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/plugin/platform/PlatformViewsControllerHybrid.ets (39)
+649:25 Function may throw exceptions. Special handling is required.
+738:20 'px2vp' has been deprecated.
+739:19 'px2vp' has been deprecated.
+740:21 'px2vp' has been deprecated.
+741:22 'px2vp' has been deprecated.
+766:10 'px2vp' has been deprecated.
+767:10 'px2vp' has been deprecated.
+768:14 'px2vp' has been deprecated.
+769:15 'px2vp' has been deprecated.
+789:33 Function may throw exceptions. Special handling is required.
+843:29 'px2vp' has been deprecated.
+844:30 'px2vp' has been deprecated.
+847:29 'px2vp' has been deprecated.
+848:30 'px2vp' has been deprecated.
+967:22 'px2vp' has been deprecated.
+968:22 'px2vp' has been deprecated.
+969:22 'px2vp' has been deprecated.
+970:22 'px2vp' has been deprecated.
+1096:24 'px2vp' has been deprecated.
+1097:24 'px2vp' has been deprecated.
+1098:24 'px2vp' has been deprecated.
+1099:24 'px2vp' has been deprecated.
+1244:54 'px2vp' has been deprecated.
+1245:55 'px2vp' has been deprecated.
+1255:29 'px2vp' has been deprecated.
+1256:29 'px2vp' has been deprecated.
+1257:29 'px2vp' has been deprecated.
+1258:29 'px2vp' has been deprecated.
+1356:29 'px2vp' has been deprecated.
+1357:29 'px2vp' has been deprecated.
+1368:29 'px2vp' has been deprecated.
+1369:29 'px2vp' has been deprecated.
+1370:29 'px2vp' has been deprecated.
+1371:28 'px2vp' has been deprecated.
+1400:25 Function may throw exceptions. Special handling is required.
+1459:25 Function may throw exceptions. Special handling is required.
+1494:25 Function may throw exceptions. Special handling is required.
+1773:40 'px2vp' has been deprecated.
+1774:41 'px2vp' has been deprecated.
+-- flutter_ohos/src/main/ets/plugin/view/SensitiveContentPlugin.ets (2)
+59:28 'getContext' has been deprecated.
+65:28 To use this API, you need to apply for the permissions: ohos.permission.PRIVACY_WINDOW
+-- flutter_ohos/src/main/ets/util/ByteBuffer.ets (2)
+744:20 'decode' has been deprecated.
+780:29 'encodeInto' has been deprecated.
+-- flutter_ohos/src/main/ets/util/PasteboardUtils.ets (1)
+53:30 To use this API, you need to apply for the permissions: ohos.permission.READ_PASTEBOARD [since 12]
+-- flutter_ohos/src/main/ets/util/PathUtils.ets (1)
+43:13 Function may throw exceptions. Special handling is required.
+-- flutter_ohos/src/main/ets/util/StringUtils.ets (1)
+7:21 Currently module for 'libflutter.so' is not verified. If you're importing napi, its verification will be enabled in later SDK version. Please make sure the corresponding .d.ts file is provided and the napis are correctly declared.
+-- flutter_ohos/src/main/ets/view/DynamicView/dynamicView.ets (3)
+228:6 'clip' has been deprecated.
+233:6 'clip' has been deprecated.
+314:8 'clip' has been deprecated.
+-- flutter_ohos/src/main/ets/view/FlutterView.ets (28)
+379:39 The system capacity of this api 'getFoldStatus' is not supported on all devices
+464:33 Function may throw exceptions. Special handling is required.
+489:42 Function may throw exceptions. Special handling is required.
+491:23 Function may throw exceptions. Special handling is required.
+631:32 The system capacity of this api 'rect' is not supported on all devices
+666:24 The system capacity of this api 'on' is not supported on all devices
+668:24 The system capacity of this api 'on' is not supported on all devices
+669:24 The system capacity of this api 'on' is not supported on all devices
+705:15 The system capacity of this api 'on' is not supported on all devices
+721:24 The system capacity of this api 'off' is not supported on all devices
+723:24 The system capacity of this api 'off' is not supported on all devices
+724:24 The system capacity of this api 'off' is not supported on all devices
+764:15 The system capacity of this api 'off' is not supported on all devices
+795:34 Function may throw exceptions. Special handling is required.
+1023:14 'px2vp' has been deprecated.
+1024:15 'px2vp' has been deprecated.
+1033:37 Function may throw exceptions. Special handling is required.
+1247:44 'vp2px' has been deprecated.
+1248:45 'vp2px' has been deprecated.
+1380:50 Function may throw exceptions. Special handling is required.
+1524:31 Function may throw exceptions. Special handling is required.
+1532:31 Function may throw exceptions. Special handling is required.
+1540:38 Function may throw exceptions. Special handling is required.
+1548:38 Function may throw exceptions. Special handling is required.
+1566:56 Function may throw exceptions. Special handling is required.
+1567:17 Function may throw exceptions. Special handling is required.
+1571:49 Function may throw exceptions. Special handling is required.
+1572:17 Function may throw exceptions. Special handling is required.
+-- forks/file_picker/src/main/ets/components/plugin/FilePickerPlugin.ets (3)
+127:21 Function may throw exceptions. Special handling is required.
+132:10 Function may throw exceptions. Special handling is required.
+134:10 Function may throw exceptions. Special handling is required.
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/FlutterSecureStorage.ets (2)
+195:35 Function may throw exceptions. Special handling is required.
+205:72 Function may throw exceptions. Special handling is required.
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/FlutterSecureStorageOhosPlugin.ets (2)
+82:42 Argument of type 'null' is not assignable to parameter of type 'StreamHandler'.
+163:36 Argument of type 'null' is not assignable to parameter of type 'string'.
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/ciphers/RSACipher18Implementation.ets (43)
+40:39 Function may throw exceptions. Special handling is required.
+40:39 The system capacity of this api 'getEncoded' is not supported on all devices
+44:12 Function may throw exceptions. Special handling is required.
+44:37 The system capacity of this api 'CryptoMode' is not supported on all devices
+44:48 The system capacity of this api 'ENCRYPT_MODE' is not supported on all devices
+45:29 Function may throw exceptions. Special handling is required.
+56:12 Function may throw exceptions. Special handling is required.
+56:37 The system capacity of this api 'CryptoMode' is not supported on all devices
+56:48 The system capacity of this api 'DECRYPT_MODE' is not supported on all devices
+57:29 Function may throw exceptions. Special handling is required.
+66:43 Function may throw exceptions. Special handling is required.
+66:43 The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+67:65 Function may throw exceptions. Special handling is required.
+72:28 Function may throw exceptions. Special handling is required.
+72:28 The system capacity of this api 'createCipher' is not supported on all devices
+82:35 Function may throw exceptions. Special handling is required.
+83:35 Function may throw exceptions. Special handling is required.
+88:69 The system capacity of this api 'pubKey' is not supported on all devices
+88:76 Function may throw exceptions. Special handling is required.
+88:76 The system capacity of this api 'getEncoded' is not supported on all devices
+89:69 The system capacity of this api 'priKey' is not supported on all devices
+89:76 Function may throw exceptions. Special handling is required.
+89:76 The system capacity of this api 'getEncoded' is not supported on all devices
+91:24 Function may throw exceptions. Special handling is required.
+92:24 Function may throw exceptions. Special handling is required.
+93:30 Function may throw exceptions. Special handling is required.
+107:35 Function may throw exceptions. Special handling is required.
+109:40 Function may throw exceptions. Special handling is required.
+109:40 The system capacity of this api 'createAsyKeyGenerator' is not supported on all devices
+110:57 Function may throw exceptions. Special handling is required.
+111:32 The system capacity of this api 'pubKey' is not supported on all devices
+123:35 Function may throw exceptions. Special handling is required.
+125:40 Function may throw exceptions. Special handling is required.
+125:40 The system capacity of this api 'createAsyKeyGenerator' is not supported on all devices
+126:57 Function may throw exceptions. Special handling is required.
+127:32 The system capacity of this api 'priKey' is not supported on all devices
+133:24 Function may throw exceptions. Special handling is required.
+148:39 Function may throw exceptions. Special handling is required.
+149:39 Function may throw exceptions. Special handling is required.
+151:26 Function may throw exceptions. Special handling is required.
+152:26 Function may throw exceptions. Special handling is required.
+153:32 Function may throw exceptions. Special handling is required.
+161:45 The system capacity of this api 'createAsyKeyGenerator' is not supported on all devices
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/ciphers/RSACipherOAEPImplementation.ets (12)
+29:28 Function may throw exceptions. Special handling is required.
+29:28 The system capacity of this api 'createCipher' is not supported on all devices
+34:39 Function may throw exceptions. Special handling is required.
+34:39 The system capacity of this api 'getEncoded' is not supported on all devices
+38:12 Function may throw exceptions. Special handling is required.
+38:37 The system capacity of this api 'CryptoMode' is not supported on all devices
+38:48 The system capacity of this api 'ENCRYPT_MODE' is not supported on all devices
+39:29 Function may throw exceptions. Special handling is required.
+50:12 Function may throw exceptions. Special handling is required.
+50:37 The system capacity of this api 'CryptoMode' is not supported on all devices
+50:48 The system capacity of this api 'DECRYPT_MODE' is not supported on all devices
+51:29 Function may throw exceptions. Special handling is required.
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/ciphers/StorageCipher18Implementation.ets (26)
+28:62 The system capacity of this api 'createRandom' is not supported on all devices
+46:36 Function may throw exceptions. Special handling is required.
+48:68 Function may throw exceptions. Special handling is required.
+63:22 Function may throw exceptions. Special handling is required.
+64:28 Function may throw exceptions. Special handling is required.
+72:36 Function may throw exceptions. Special handling is required.
+75:68 Function may throw exceptions. Special handling is required.
+77:24 Function may throw exceptions. Special handling is required.
+78:30 Function may throw exceptions. Special handling is required.
+83:28 Function may throw exceptions. Special handling is required.
+83:28 The system capacity of this api 'createCipher' is not supported on all devices
+95:17 Function may throw exceptions. Special handling is required.
+95:42 The system capacity of this api 'CryptoMode' is not supported on all devices
+95:53 The system capacity of this api 'ENCRYPT_MODE' is not supported on all devices
+96:60 Function may throw exceptions. Special handling is required.
+97:53 The system capacity of this api 'iv' is not supported on all devices
+112:21 The system capacity of this api 'iv' is not supported on all devices
+115:17 Function may throw exceptions. Special handling is required.
+115:42 The system capacity of this api 'CryptoMode' is not supported on all devices
+115:53 The system capacity of this api 'DECRYPT_MODE' is not supported on all devices
+116:35 Function may throw exceptions. Special handling is required.
+123:40 Function may throw exceptions. Special handling is required.
+123:40 The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+124:65 Function may throw exceptions. Special handling is required.
+138:24 Function may throw exceptions. Special handling is required.
+138:24 The system capacity of this api 'generateRandomSync' is not supported on all devices
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/ciphers/StorageCipherFactory.ets (2)
+148:17 Function may throw exceptions. Special handling is required.
+149:17 Function may throw exceptions. Special handling is required.
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/ciphers/StorageCipherGCMImplementation.ets (17)
+37:28 Function may throw exceptions. Special handling is required.
+37:28 The system capacity of this api 'createCipher' is not supported on all devices
+49:17 Function may throw exceptions. Special handling is required.
+49:42 The system capacity of this api 'CryptoMode' is not supported on all devices
+49:53 The system capacity of this api 'ENCRYPT_MODE' is not supported on all devices
+50:37 Function may throw exceptions. Special handling is required.
+52:31 Function may throw exceptions. Special handling is required.
+54:65 The system capacity of this api 'iv' is not supported on all devices
+72:19 The system capacity of this api 'authTag' is not supported on all devices
+75:19 The system capacity of this api 'iv' is not supported on all devices
+78:17 Function may throw exceptions. Special handling is required.
+78:42 The system capacity of this api 'CryptoMode' is not supported on all devices
+78:53 The system capacity of this api 'DECRYPT_MODE' is not supported on all devices
+79:37 Function may throw exceptions. Special handling is required.
+81:35 Function may throw exceptions. Special handling is required.
+108:24 Function may throw exceptions. Special handling is required.
+108:24 The system capacity of this api 'generateRandomSync' is not supported on all devices
+-- forks/flutter_secure_storage_ohos/src/main/ets/components/plugin/utils/index.ts (1)
+27:28 'decodeWithStream' has been deprecated.
+-- forks/image_picker_ohos/src/main/ets/image_picker/ExifDataCopier.ets (4)
+33:25 Function may throw exceptions. Special handling is required.
+34:25 Function may throw exceptions. Special handling is required.
+39:26 'getImageProperty' has been deprecated.
+41:30 'modifyImageProperty' has been deprecated.
+-- forks/image_picker_ohos/src/main/ets/image_picker/FileUtils.ets (6)
+30:10 Function may throw exceptions. Special handling is required.
+42:12 Function may throw exceptions. Special handling is required.
+74:29 Function may throw exceptions. Special handling is required.
+79:12 Function may throw exceptions. Special handling is required.
+92:12 Function may throw exceptions. Special handling is required.
+93:12 Function may throw exceptions. Special handling is required.
+-- forks/image_picker_ohos/src/main/ets/image_picker/ImagePickerCache.ets (9)
+164:28 Function may throw exceptions. Special handling is required.
+189:78 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+189:150 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+204:19 Function may throw exceptions. Special handling is required.
+237:19 Function may throw exceptions. Special handling is required.
+251:19 Function may throw exceptions. Special handling is required.
+261:19 Function may throw exceptions. Special handling is required.
+271:19 Function may throw exceptions. Special handling is required.
+281:19 Function may throw exceptions. Special handling is required.
+-- forks/image_picker_ohos/src/main/ets/image_picker/ImagePickerDelegate.ets (18)
+95:35 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+96:18 Function may throw exceptions. Special handling is required.
+100:35 Function may throw exceptions. Special handling is required.
+105:32 Function may throw exceptions. Special handling is required.
+108:48 Function may throw exceptions. Special handling is required.
+112:41 Function may throw exceptions. Special handling is required.
+113:42 Function may throw exceptions. Special handling is required.
+114:50 Function may throw exceptions. Special handling is required.
+117:21 Function may throw exceptions. Special handling is required.
+199:18 Function may throw exceptions. Special handling is required.
+208:18 Function may throw exceptions. Special handling is required.
+291:8 Function may throw exceptions. Special handling is required.
+468:14 Function may throw exceptions. Special handling is required.
+480:36 Argument of type 'string | null' is not assignable to parameter of type 'string'. Type 'null' is not assignable to type 'string'.
+483:16 Function may throw exceptions. Special handling is required.
+494:21 Function may throw exceptions. Special handling is required.
+556:53 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+556:101 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- forks/image_picker_ohos/src/main/ets/image_picker/ImageResizer.ets (3)
+131:45 'packing' has been deprecated.
+135:20 Function may throw exceptions. Special handling is required.
+136:24 Function may throw exceptions. Special handling is required.
+-- forks/image_picker_ohos/src/main/ets/image_picker/Messages.ets (24)
+39:17 Function may throw exceptions. Special handling is required.
+40:17 Function may throw exceptions. Special handling is required.
+41:17 Function may throw exceptions. Special handling is required.
+43:17 Function may throw exceptions. Special handling is required.
+44:17 Function may throw exceptions. Special handling is required.
+45:17 Function may throw exceptions. Special handling is required.
+142:18 Function may throw exceptions. Special handling is required.
+143:18 Function may throw exceptions. Special handling is required.
+144:18 Function may throw exceptions. Special handling is required.
+235:18 Function may throw exceptions. Special handling is required.
+236:18 Function may throw exceptions. Special handling is required.
+237:18 Function may throw exceptions. Special handling is required.
+294:18 Function may throw exceptions. Special handling is required.
+344:18 Function may throw exceptions. Special handling is required.
+413:18 Function may throw exceptions. Special handling is required.
+414:18 Function may throw exceptions. Special handling is required.
+485:18 Function may throw exceptions. Special handling is required.
+486:18 Function may throw exceptions. Special handling is required.
+578:18 Function may throw exceptions. Special handling is required.
+580:18 Function may throw exceptions. Special handling is required.
+581:18 Function may throw exceptions. Special handling is required.
+601:24 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+601:43 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+612:9 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- forks/shared_preferences/src/main/ets/components/plugin/SharedPreferencesPlugin.ets (18)
+60:21 Function may throw exceptions. Special handling is required.
+61:21 Function may throw exceptions. Special handling is required.
+72:21 Function may throw exceptions. Special handling is required.
+73:21 Function may throw exceptions. Special handling is required.
+78:21 Function may throw exceptions. Special handling is required.
+79:21 Function may throw exceptions. Special handling is required.
+86:33 Function may throw exceptions. Special handling is required.
+89:25 Function may throw exceptions. Special handling is required.
+92:21 Function may throw exceptions. Special handling is required.
+97:36 Function may throw exceptions. Special handling is required.
+103:33 Function may throw exceptions. Special handling is required.
+113:20 Function may throw exceptions. Special handling is required.
+129:24 Function may throw exceptions. Special handling is required.
+145:20 Function may throw exceptions. Special handling is required.
+148:20 Function may throw exceptions. Special handling is required.
+151:20 Function may throw exceptions. Special handling is required.
+154:20 Function may throw exceptions. Special handling is required.
+156:18 Function may throw exceptions. Special handling is required.
+-- forks/url_launcher_ohos/src/main/ets/components/plugin/Messages.ets (2)
+28:19 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+205:79 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- forks/url_launcher_ohos/src/main/ets/components/plugin/UrlLauncher.ets (10)
+73:15 Function may throw exceptions. Special handling is required.
+140:26 'getSystemRegion' has been deprecated.
+183:9 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+214:5 The system capacity of this api 'call' is not supported on all devices
+214:10 The system capacity of this api 'makeCall' is not supported on all devices
+336:20 'showToast' has been deprecated.
+336:20 Function may throw exceptions. Special handling is required.
+350:12 'pushUrl' has been deprecated.
+359:42 Argument of type 'string | undefined' is not assignable to parameter of type 'Object'. Type 'undefined' is not assignable to type 'Object'.
+361:22 'showToast' has been deprecated.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/CookieManagerHostApiImpl.ets (2)
+36:34 'setCookie' has been deprecated.
+36:34 Function may throw exceptions. Special handling is required.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/DisplayListenerProxy.ets (1)
+19:31 Function may throw exceptions. Special handling is required.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/DownloadListenerFlutterApiImpl.ets (1)
+21:43 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/DynamicUtils.ets (1)
+8:74 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/FlutterAssetManager.ets (1)
+20:39 Function may throw exceptions. Special handling is required.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/GeneratedOhosWebView.ets (6)
+20:17 Function may throw exceptions. Special handling is required.
+21:17 Function may throw exceptions. Special handling is required.
+22:17 Function may throw exceptions. Special handling is required.
+24:17 Function may throw exceptions. Special handling is required.
+25:17 Function may throw exceptions. Special handling is required.
+26:17 Function may throw exceptions. Special handling is required.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/InstanceManager.ets (2)
+45:38 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+48:49 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/OhosWebView.ets (1)
+122:12 'wideViewModeAccess' has been deprecated.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/WebChromeClientFlutterApiImpl.ets (1)
+40:25 'Log' has been deprecated.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/WebChromeClientHostApiImpl.ets (1)
+284:26 Function may throw exceptions. Special handling is required.
+-- forks/webview_flutter_ohos/src/main/ets/io.flutter.plugins/webview_flutter/WebViewHostApiImpl.ets (18)
+76:29 Function may throw exceptions. Special handling is required.
+100:13 'getContext' has been deprecated.
+142:36 Function may throw exceptions. Special handling is required.
+147:36 Function may throw exceptions. Special handling is required.
+152:36 Function may throw exceptions. Special handling is required.
+157:29 Function may throw exceptions. Special handling is required.
+162:29 Function may throw exceptions. Special handling is required.
+167:29 Function may throw exceptions. Special handling is required.
+197:36 Function may throw exceptions. Special handling is required.
+273:29 Function may throw exceptions. Special handling is required.
+304:54 Usage of 'ESObject' type is restricted (arkts-limited-esobj)
+545:19 'getContext' has been deprecated.
+556:19 'getContext' has been deprecated.
+572:21 Function may throw exceptions. Special handling is required.
+587:21 Function may throw exceptions. Special handling is required.
+591:21 Function may throw exceptions. Special handling is required.
+600:21 Function may throw exceptions. Special handling is required.
+860:43 Function may throw exceptions. Special handling is required.

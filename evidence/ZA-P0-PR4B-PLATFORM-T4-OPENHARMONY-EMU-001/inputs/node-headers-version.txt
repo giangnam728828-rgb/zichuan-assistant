@@ -1,0 +1,11 @@
+URL=https://nodejs.org/dist/v24.22.1/node-v24.22.1.tar.xz
+Version=24.22.1
+SHA256=4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231
+Pinned_SHA256_from_BUILD_md=4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231
+Official_SHASUMS256_entry=4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231  node-v24.22.1.tar.xz
+VERIFIED=1
+DOWNLOAD_BYTES=57669336
+SRC_DIR=/tmp/node-src-headers/node-v24.22.1/src
+SRC_FILE_COUNT=459
+node_api.h present=yes
+node_api.h sha256=2d4560831e525b47b060ec8a0864ab73993df9e20215ce9f0fe7b24cd31af32a

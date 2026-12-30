@@ -1,0 +1,21 @@
+npm resolved @oniroproject/oniro-app version=0.23.0
+oniro-app --version:
+0.23.0
+oniro-app sdk install --help:
+Usage: oniro-app sdk install [options] [version]
+
+Download and install an OpenHarmony SDK (skips if already installed), or
+install one from a local archive with --from-archive.
+
+Options:
+  --from-archive <path>  Install from a local SDK .tar.gz instead of
+                         downloading, e.g. the full SDK. The API level is read
+                         from the archive.
+  --force                Reinstall even if the SDK is already present.
+  --tmp-dir <path>       Directory for download/extract temporaries (default:
+                         ONIRO_TMP_DIR, else .oniro-tmp next to the install
+                         target). Use this when that filesystem is short on
+                         space.
+  -h, --help             display help for command
+
+Tip: the full SDK (with system APIs) is not on the release mirror. Download an ohos-sdk-full archive from the OpenHarmony daily builds, https://dcp.openharmony.cn/workbench/cicd/dailybuild/dailylist, and install it with `oniro-app sdk install --from-archive <archive>`.

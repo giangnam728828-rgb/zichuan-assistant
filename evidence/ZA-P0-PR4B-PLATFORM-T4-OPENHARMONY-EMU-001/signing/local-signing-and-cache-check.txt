@@ -1,0 +1,12 @@
+/root/keys: exists=False
+/root/keys/dsh-ohos: exists=False
+/root/keys/dsh-ohos: exists=False
+find cache matches:
+
+Environment variable presence (booleans only, values never read/printed):
+DSH_OHOS_SIGN: set=False
+DSH_OHOS_SIGN_KEYSTORE: set=False
+DSH_OHOS_SIGN_CERTIFICATE: set=False
+DSH_OHOS_SIGN_PROFILE: set=False
+OHOS_SDK: set=False
+JAVA_HOME: set=True

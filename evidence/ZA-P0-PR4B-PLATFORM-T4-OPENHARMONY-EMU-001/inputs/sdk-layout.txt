@@ -1,0 +1,45 @@
+/home/runner/setup-ohos-sdk/linux/26.0.0:
+total 28
+drwxr-xr-x 7 runner runner 4096 Dec 30 03:14 .
+drwxr-xr-x 3 runner runner 4096 Dec 30 03:14 ..
+drwxr-xr-x 7 runner runner 4096 Dec 30 03:14 ets
+drwxr-xr-x 5 runner runner 4096 Dec 30 03:14 js
+drwxr-xr-x 8 runner runner 4096 Dec 30 03:14 native
+drwxr-xr-x 4 runner runner 4096 Dec 30 03:14 previewer
+drwxr-xr-x 8 runner runner 4096 Dec 30 03:14 toolchains
+
+/home/runner/setup-ohos-sdk/linux/26.0.0/toolchains:
+total 176448
+drwxr-xr-x 8 runner runner     4096 Dec 30 03:14 .
+drwxr-xr-x 7 runner runner     4096 Dec 30 03:14 ..
+-rw------- 1 runner runner   544152 Dec 30 03:14 NOTICE.txt
+-rwxr-xr-x 1 runner runner  3775552 Dec 30 03:14 ark_disasm
+drwxr-xr-x 2 runner runner     4096 Dec 30 03:14 configcheck
+-rwxr-xr-x 1 runner runner  5005120 Dec 30 03:14 diff
+-rwxr-xr-x 1 runner runner  2927712 Dec 30 03:14 glslang_validator
+-rwxr-xr-x 1 runner runner  6430784 Dec 30 03:14 hdc
+-rwxr-xr-x 1 runner runner   200520 Dec 30 03:14 hnpcli
+-rw-r--r-- 1 runner runner   978803 Dec 30 03:14 id_defined.json
+-rwxr-xr-x 1 runner runner  2137288 Dec 30 03:14 idl
+-rwxr-xr-x 1 runner runner 51857136 Dec 30 03:14 js_rawheap_translator
+drwxr-xr-x 2 runner runner     4096 Dec 30 03:14 lib
+-rwxr-xr-x 1 runner runner   189552 Dec 30 03:14 libpcre2.so
+-rwxr-xr-x 1 runner runner   186312 Dec 30 03:14 libselinux.so
+-rwxr-xr-x 1 runner runner   638592 Dec 30 03:14 libsepol.so
+-rwxr-xr-x 1 runner runner   116560 Dec 30 03:14 libusb_shared.so
+drwxr-xr-x 2 runner runner     4096 Dec 30 03:14 modulecheck
+-rw-r--r-- 1 runner runner      208 Dec 30 03:14 oh-uni-package.json
+-rwxr-xr-x 1 runner runner   185888 Dec 30 03:14 rawheap_translator
+drwxr-xr-x 2 runner runner     4096 Dec 30 03:14 rescheck
+-rwxr-xr-x 1 runner runner  1974848 Dec 30 03:14 restool
+-rw-r--r-- 1 runner runner     1546 Dec 30 03:14 restool_faq.json
+-rwxr-xr-x 1 runner runner  2845352 Dec 30 03:14 spirv-remap
+-rwxr-xr-x 1 runner runner   416536 Dec 30 03:14 syscap_tool
+drwxr-xr-x 2 runner runner     4096 Dec 30 03:14 syscapcheck
+-rwxr-xr-x 1 runner runner 51861232 Dec 30 03:14 t1
+-rwxr-xr-x 1 runner runner 48338560 Dec 30 03:14 t2
+drwxr-xr-x 6 runner runner     4096 Dec 30 03:14 taihe
+/home/runner/setup-ohos-sdk/linux/26.0.0/toolchains/ark_disasm
+/home/runner/setup-ohos-sdk/linux/26.0.0/toolchains/hdc
+/home/runner/setup-ohos-sdk/linux/26.0.0/toolchains/ark_disasm: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[md5/uuid]=286a600ee5bc7a736bc220be4ace111d, stripped
+/home/runner/setup-ohos-sdk/linux/26.0.0/toolchains/hdc:        ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[md5/uuid]=ae6cbe27cdc73e7e972fdb67a0fcef21, stripped

@@ -1,0 +1,20 @@
+[INFO]  Using QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+[INFO]  Host: Linux (aarch64)
+[INFO]  Image directory : /home/runner/work/_temp/oniro-download/extracted/images
+[INFO]  Connect key     : 127.0.0.1:55555
+[INFO]  Guest           : arm64
+[INFO]  CPUs: 4 | RAM: 4096M | Resolution: 360x720
+[INFO]  Acceleration    : -accel tcg,thread=multi -cpu max,pauth-impdef=on
+[INFO]  Audio           : none
+[INFO]  Rendering       : software
+[INFO]  Mode            : headless
+[INFO]    VNC display   : localhost:5900 (VNC :0)
+[INFO]    Serial console: localhost:4444 (telnet, one client at a time)
+
+[INFO]  To connect:
+[INFO]    VNC viewer -> localhost:0
+[INFO]    Serial     -> nc localhost 4444
+[INFO]    HDC        -> hdc tconn 127.0.0.1:55555
+[INFO]  Starting QEMU...
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) qemu-system-aarch64: terminating on signal 15 from pid 3013 (bash)

@@ -1,0 +1,13 @@
+{
+  "port": 5900,
+  "ok": true,
+  "server_banner": "RFB 003.008",
+  "security_types": [
+    1
+  ],
+  "width": 368,
+  "height": 720,
+  "server_name": "QEMU (Oniro Emulator)",
+  "initial_area": 264960,
+  "screenshot_1": "/home/runner/work/_temp/za-t4-emulator-evidence/runtime/screenshots/oniro-vnc-1.png"
+}

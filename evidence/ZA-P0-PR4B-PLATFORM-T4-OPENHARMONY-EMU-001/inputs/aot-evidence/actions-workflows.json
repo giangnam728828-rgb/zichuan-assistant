@@ -1,0 +1,92 @@
+[
+  {
+    "id": 424365778,
+    "name": "Android CI",
+    "state": "active",
+    "path": ".github/workflows/android.yml"
+  },
+  {
+    "id": 441960960,
+    "name": "Build duo debug APK",
+    "state": "active",
+    "path": ".github/workflows/build-duo-debug-apk.yml"
+  },
+  {
+    "id": 442389254,
+    "name": "Build pets-restore release APK",
+    "state": "active",
+    "path": ".github/workflows/build-pets-restore.yml"
+  },
+  {
+    "id": 442347245,
+    "name": "Build v2.6.0 release APK",
+    "state": "active",
+    "path": ".github/workflows/build-release-v2.6.0.yml"
+  },
+  {
+    "id": 432811868,
+    "name": "Collab tests",
+    "state": "active",
+    "path": ".github/workflows/collab-tests.yml"
+  },
+  {
+    "id": 468686674,
+    "name": "DSH Suite security tests",
+    "state": "active",
+    "path": ".github/workflows/dsh-suite-security.yml"
+  },
+  {
+    "id": 468382946,
+    "name": "Phase 0 PR-1 CI observability",
+    "state": "active",
+    "path": ".github/workflows/phase0-pr1-ci-observability.yml"
+  },
+  {
+    "id": 468398455,
+    "name": "Phase 0 PR-2 test baseline",
+    "state": "active",
+    "path": ".github/workflows/phase0-pr2-test-baseline.yml"
+  },
+  {
+    "id": 468824031,
+    "name": "Phase 0 PR-5 complete CI gates",
+    "state": "active",
+    "path": ".github/workflows/phase0-pr5-complete-ci-gates.yml"
+  },
+  {
+    "id": 473251982,
+    "name": "ZA-P0-PR4B T2 RUN-001 — isolated native x86_64 Python pair",
+    "state": "active",
+    "path": ".github/workflows/za-p0-pr4b-t2-run-001.yml"
+  },
+  {
+    "id": 473760492,
+    "name": "ZA PR4B | unprivileged Profile and reconciled ELF inventory",
+    "state": "active",
+    "path": ".github/workflows/za-pr4b-platform-recheck.yml"
+  },
+  {
+    "id": 473724414,
+    "name": "ZA PR4B | native ARM64 Profile and 16 KiB evidence",
+    "state": "active",
+    "path": ".github/workflows/za-pr4b-runtime-platform-evidence.yml"
+  },
+  {
+    "id": 473808187,
+    "name": "ZA T3 Android 16KB execution (temporary evidence producer)",
+    "state": "active",
+    "path": ".github/workflows/za-t3-16k-temp.yml"
+  },
+  {
+    "id": 473800979,
+    "name": "ZA T3/T4 Environment Probe (temporary)",
+    "state": "active",
+    "path": ".github/workflows/za-t3-t4-probe.yml"
+  },
+  {
+    "id": 473812009,
+    "name": "ZA T4 OpenHarmony execution (temporary evidence producer)",
+    "state": "active",
+    "path": ".github/workflows/za-t4-ohos-temp.yml"
+  }
+]

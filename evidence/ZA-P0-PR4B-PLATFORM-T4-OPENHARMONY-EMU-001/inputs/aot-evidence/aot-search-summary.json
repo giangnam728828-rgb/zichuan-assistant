@@ -1,0 +1,72 @@
+{
+  "snapshot_time_utc": "2026-12-30T05:52:54Z",
+  "total_artifacts": 284,
+  "ohos_aot_hap_name_matches": [],
+  "exact_target_name_matches": [],
+  "fixed_sha_artifacts": [
+    {
+      "id": 18199050104,
+      "name": "phase0-pr2-update-tests-52647954390",
+      "size_in_bytes": 13206,
+      "digest": "sha256:9761e744f040f40a1f5baac75c5e7af427a7c29e01f0383228ae3f1b51a99fa5",
+      "created_at": "2026-12-30T00:43:57Z",
+      "expires_at": "2027-03-30T00:41:28Z",
+      "expired": false,
+      "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48"
+    },
+    {
+      "id": 18198276476,
+      "name": "phase0-pr2-analyze-52647954390",
+      "size_in_bytes": 19955,
+      "digest": "sha256:488d631d4ebb1bce7a4a81bcd06c5fd803b5bf25a47c7d94b592dbc24a25fa21",
+      "created_at": "2026-12-30T00:44:08Z",
+      "expires_at": "2027-03-30T00:41:28Z",
+      "expired": false,
+      "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48"
+    },
+    {
+      "id": 18197468209,
+      "name": "phase0-pr2-runtime-python-52647954390",
+      "size_in_bytes": 4816,
+      "digest": "sha256:a39739ccf3e46e319ff52f6d2cd368dd2a708b56822fe0b629d02d01bd2e34c7",
+      "created_at": "2026-12-30T00:42:40Z",
+      "expires_at": "2027-03-30T00:41:28Z",
+      "expired": false,
+      "head_sha": "2e7f4fe807c172395c43503135e7789500e84e48"
+    }
+  ],
+  "fixed_sha_artifact_zip_members": {
+    "18199050104": [
+      [
+        "phase0-pr2-update-tests.log",
+        73582
+      ],
+      [
+        "phase0-pr2-release-tests.log",
+        1231
+      ],
+      [
+        "phase0-pr2-tooling-tests.log",
+        4315
+      ]
+    ],
+    "18198276476": [
+      [
+        "flutter-analyze-baseline.json",
+        568975
+      ],
+      [
+        "flutter-analyze-diff.json",
+        561
+      ]
+    ],
+    "18197468209": [
+      [
+        "phase0-pr2-runtime-python.log",
+        26593
+      ]
+    ]
+  },
+  "target_artifact_name": "ohos-aot-2e7f4fe807c172395c43503135e7789500e84e48",
+  "found_target": false
+}

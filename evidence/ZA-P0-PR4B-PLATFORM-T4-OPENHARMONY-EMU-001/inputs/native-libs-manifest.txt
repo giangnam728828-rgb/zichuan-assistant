@@ -1,0 +1,4 @@
+STATUS=NOT_RUN (gated by BLOCKED_AOT_UNAVAILABLE and BLOCKED_SIGNING_PROFILE).
+Expected libraries: libnode.so, libdsh_flock.so, libdsh_require_builtin.so (from runtime/ohos/native/build-hap-libs.py) plus libdsh_host.so built by hvigor during --full.
+No pre-existing verified OHOS libnode prefix was found in local caches or Actions artifacts; cross-building was not attempted once the AOT gate failed per task T4-0B instructions, and no Android libraries were reused.
+Fixed-source script SHA-256 and byte sizes recorded in inputs/script-sha256.txt.

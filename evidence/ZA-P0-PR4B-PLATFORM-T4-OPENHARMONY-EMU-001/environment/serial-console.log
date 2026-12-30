@@ -1,0 +1,645 @@
+[    1.716767][    T1] [E/HDF_LOG_TAG] HdfDriverManagerGetDriver:driver HDF_USB_PNP_NOTIFY not found
+[    1.718326][    T1] [E/devhost_service] failed to add device HDF_USB_PNP_NOTIFY, get driver failed
+[    1.718768][    T1] [E/devhost_service_clnt] failed to AddDevice hdf_usb_pnp_notify_service, ret = -207
+[    1.948579][    T1] [pid=1][Init][ERROR][device.c:74]Mount selinuxfs failed. No such file or directory
+[    1.956523][    T1] [pid=1][ueventd][ERROR][ueventd.c:397]Failed get default_boot_device value from cmdline
+[    2.393706][    T1] [pid=1][Init][ERROR][switch_root.c:121]Failed to mount moving /mnt/data to /usr/mnt/data, err = 2
+[    2.417904][    T1] [pid=1][BEGET][ERROR][fstab_mount.c:598]boot slot not need CheckVabMountInfo
+[    2.662695][   T81] [pid=81][Init][ERROR][init.c:99]prelinker prctl failed, errno = 22
+[    2.710357][    T1] [pid=1][PARAM][ERROR][param_server.c:255]Generate default sn now ...
+[    2.710539][    T1] [pid=1][Init][ERROR][init_utils.c:202]Failed to read file /sys/block/mmcblk0/device/cid errno:2
+[    2.711126][    T1] [pid=1][PARAM][ERROR][param_server.c:74]Read sn from /sys/block/mmcblk0/device/cid file failed!
+[    2.711673][    T1] [pid=1][Init][ERROR][init_utils.c:202]Failed to read file /proc/bootdevice/cid errno:2
+[    2.712273][    T1] [pid=1][PARAM][ERROR][param_server.c:74]Read sn from /proc/bootdevice/cid file failed!
+[    2.713765][    T1] [pid=1][Init][ERROR][init_utils.c:554]Read dir :/proc/dsmm/developer failed.2
+[    2.714012][    T1] [pid=1][Init][ERROR][init_utils.c:554]Read dir :/proc/dsmm/developer failed.2
+[    2.714648][    T1] [pid=1][PARAM][ERROR][param_dac.c:238]Read dir :/proc/dsmm/developer failed.2
+[    2.715888][    T1] [pid=1][Init][ERROR][init_utils.c:554]Read dir :/proc/dsmm/dsl failed.2
+[    2.716114][    T1] [pid=1][Init][ERROR][init_utils.c:554]Read dir :/proc/dsmm/dsl failed.2
+[    2.716592][    T1] [pid=1][PARAM][ERROR][param_dac.c:238]Read dir :/proc/dsmm/dsl failed.2
+[    3.376276][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:const.product.udid,errNum is:106
+[    3.376348][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:const.product.devUdid,errNum is:106
+[    3.378033][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:ohos.boot.sn,errNum is:106
+[    3.378155][    T1] [pid=1][BEGET][ERROR][udid_adp.c:71]Read param serial failed!
+[    3.378559][    T1] [pid=1][BEGET][ERROR][udid_adp.c:88]calculate udid is failed!
+[    3.389856][    T1] [pid=1][PARAM][ERROR][trigger_processor.c:257]Command array size must positive fs
+[    3.395622][    T1] [pid=1][Init][ERROR][init_config.c:61]Cfg error, /etc/init.usb.configfs.cfg not found
+[    3.398591][    T1] [pid=1][Init][ERROR][init_config.c:61]Cfg error, init.emulator.usb.cfg not found
+[    3.403379][    T1] [pid=1][Init][ERROR][init_service_manager.c:1100]failed get uid for service partner_device_agent
+[    3.403829][    T1] [pid=1][Init][ERROR][init_service_manager.c:1264]Service error partner_device_agent parse config error.
+[    3.446609][    T1] [pid=1][Init][ERROR][init_service_manager.c:240]Args size is wrong permission, 0
+[    3.490204][    T1] [pid=1][Init][ERROR][init_service_manager.c:1091]failed get path for service device_usage_stats_service
+[    3.490273][    T1] [pid=1][Init][ERROR][init_service_manager.c:1264]Service error device_usage_stats_service parse config error.
+[    3.543370][    T1] [pid=1][Init][ERROR][init_capability.c:126]service=backup_sa not support caps = CAP_CHMOD caps 41
+[    3.582843][    T1] [pid=1][Init][ERROR][init_service_manager.c:240]Args size is wrong permission_acls, 0
+[    3.669280][    T1] [pid=1][Init][ERROR][init_service_manager.c:1100]failed get uid for service fusion_ranging
+[    3.669344][    T1] [pid=1][Init][ERROR][init_service_manager.c:1264]Service error fusion_ranging parse config error.
+[    3.763835][    T1] [pid=1][PARAM][ERROR][trigger_processor.c:257]Command array size must positive services:telecom
+[    3.827348][    T1] [pid=1][PARAM][ERROR][trigger_processor.c:257]Command array size must positive post-fs-data
+[    3.841034][    T1] [pid=1][Init][ERROR][init.c:134]prelinker execution failed, ws = 256
+[    3.996402][   T82] [pid=82][ueventd][ERROR][ueventd.c:397]Failed get default_boot_device value from cmdline
+[    4.476525][    T1] EXT4-fs: usrquota option not supported
+[    4.494614][    T1] [pid=1][BEGET][ERROR][fstab_mount.c:598]boot slot not need CheckVabMountInfo
+[    4.503154][   T90] [pid=90][Init][ERROR][module_update_init.cpp:37]exec error, ret = [-1], err = [No such file or directory].
+[    4.558775][    T1] access_token_id: access_tokenid_ioctl: access tokenid cmd error, cmd:2147762457
+[    7.153450][    T1] [pid=1][PARAM][ERROR][param_persistadp.c:216]create file /data/service/el1/public/startup/persist_param_fixed fail error 2
+[    7.157462][    T1] cgroup: Unknown subsys name 'cpuset'
+[    7.158530][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /dev/cpuset, err 22.
+[    7.158831][    T1] cgroup: Unknown subsys name 'cpu'
+[    7.160203][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /dev/cpuctl, err 22.
+[    7.161201][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /sys/kernel/debug, err 16.
+[    7.163749][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/snapshot " to 0666, err=2
+[    7.164835][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/no_filter_events " to 0666, err=2
+[    7.167490][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/cpufreq_interactive/ " to 0755, err=2
+[    7.168392][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/cpufreq_interactive/enable " to 0666, err=2
+[    7.169522][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/fence/ " to 0755, err=2
+[    7.170381][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/fence/enable " to 0666, err=2
+[    7.173590][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/kmem/ion_heap_grow/ " to 0755, err=2
+[    7.174346][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/kmem/ion_heap_shrink/ " to 0755, err=2
+[    7.175192][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/kmem/ion_heap_grow/enable " to 0666, err=2
+[    7.175853][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/kmem/ion_heap_shrink/enable " to 0666, err=2
+[    7.176570][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/lowmemorykiller/ " to 0755, err=2
+[    7.178515][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/lowmemorykiller/lowmemory_kill/ " to 0755, err=2
+[    7.179578][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/lowmemorykiller/enable " to 0666, err=2
+[    7.180718][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/lowmemorykiller/lowmemory_kill/enable " to 0666,
+[    7.182095][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/mm_event/ " to 0755, err=2
+[    7.182322][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/mm_event/mm_event_record/ " to 0755, err=2
+[    7.183133][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/mm_event/mm_event_record/enable " to 0666, err=2
+[    7.184850][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/clock_set_rate/ " to 0755, err=2
+[    7.186135][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/cpu_frequency/ " to 0755, err=2
+[    7.186914][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/cpu_frequency_limits/ " to 0755, er
+[    7.188297][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power/gpu_frequency/ " to 0755, err=2
+[    7.188844][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/clock_set_rate/enable " to 0666, er
+[    7.190190][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/cpu_frequency_limits/enable " to 06
+[    7.191031][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/cpu_frequency/enable " to 0666, err
+[    7.191880][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power/gpu_frequency/enable " to 0666, err=2
+[    7.192382][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sched/sched_switch_lite/ " to 0755, err=2
+[    7.193224][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sched/sched_wakeup_lite/ " to 0755, err=2
+[    7.193869][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sched/sched_blocked_reason/ " to 0755, err=2
+[    7.195031][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sched/sched_switch_lite/enable " to 0666, err=2
+[    7.195898][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sched/sched_wakeup_lite/enable " to 0666, err=2
+[    7.196637][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sched/sched_blocked_reason/enable " to 0666, err
+[    7.198707][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sync/ " to 0755, err=2
+[    7.199039][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/sync/enable " to 0666, err=2
+[    7.201678][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/block/decrypt_endio_entry/ " to 0755, err=2
+[    7.202829][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/block/decrypt_endio_exit/ " to 0755, err=2
+[    7.204156][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/block/decrypt_endio_entry/enable " to 0666, err=2
+[    7.204779][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/block/decrypt_endio_exit/enable " to 0666, err=2
+[    7.212179][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_readpage/enable " to 0666, err=2
+[    7.212862][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_readpages/enable " to 0666, err=2
+[    7.214704][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/options/print-tgid " to 0666, err=2
+[    7.216110][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu4/ " to 0755, err=2
+[    7.216818][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu5/ " to 0755, err=2
+[    7.217594][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu6/ " to 0755, err=2
+[    7.218468][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu7/ " to 0755, err=2
+[    7.219245][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu8/ " to 0755, err=2
+[    7.219821][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu9/ " to 0755, err=2
+[    7.221603][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu10/ " to 0755, err=2
+[    7.222335][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu11/ " to 0755, err=2
+[    7.223132][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu12/ " to 0755, err=2
+[    7.223783][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu13/ " to 0755, err=2
+[    7.224517][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu14/ " to 0755, err=2
+[    7.225324][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu15/ " to 0755, err=2
+[    7.226382][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu4/trace " to 0666, err=2
+[    7.227118][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu5/trace " to 0666, err=2
+[    7.227701][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu6/trace " to 0666, err=2
+[    7.228487][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu7/trace " to 0666, err=2
+[    7.229250][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu8/trace " to 0666, err=2
+[    7.230001][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu9/trace " to 0666, err=2
+[    7.230607][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu10/trace " to 0666, err=2
+[    7.231356][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu11/trace " to 0666, err=2
+[    7.232076][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu12/trace " to 0666, err=2
+[    7.232695][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu13/trace " to 0666, err=2
+[    7.233459][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu14/trace " to 0666, err=2
+[    7.234162][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu15/trace " to 0666, err=2
+[    7.235265][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu4/buffer_size_kb " to 0666, err=2
+[    7.235885][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu5/buffer_size_kb " to 0666, err=2
+[    7.237060][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu6/buffer_size_kb " to 0666, err=2
+[    7.237793][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu7/buffer_size_kb " to 0666, err=2
+[    7.238560][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu8/buffer_size_kb " to 0666, err=2
+[    7.239384][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu9/buffer_size_kb " to 0666, err=2
+[    7.240144][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu10/buffer_size_kb " to 0666, err=2
+[    7.240769][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu11/buffer_size_kb " to 0666, err=2
+[    7.241556][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu12/buffer_size_kb " to 0666, err=2
+[    7.242342][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu13/buffer_size_kb " to 0666, err=2
+[    7.243118][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu14/buffer_size_kb " to 0666, err=2
+[    7.243761][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu15/buffer_size_kb " to 0666, err=2
+[    7.244519][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu0/snapshot " to 0666, err=2
+[    7.245325][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu1/snapshot " to 0666, err=2
+[    7.246085][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu2/snapshot " to 0666, err=2
+[    7.246711][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu3/snapshot " to 0666, err=2
+[    7.247496][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu4/snapshot " to 0666, err=2
+[    7.248316][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu5/snapshot " to 0666, err=2
+[    7.249115][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu6/snapshot " to 0666, err=2
+[    7.249758][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu7/snapshot " to 0666, err=2
+[    7.250573][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu8/snapshot " to 0666, err=2
+[    7.251336][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu9/snapshot " to 0666, err=2
+[    7.252049][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu10/snapshot " to 0666, err=2
+[    7.252663][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu11/snapshot " to 0666, err=2
+[    7.253421][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu12/snapshot " to 0666, err=2
+[    7.254173][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu13/snapshot " to 0666, err=2
+[    7.254828][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu14/snapshot " to 0666, err=2
+[    7.256324][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu15/snapshot " to 0666, err=2
+[    7.257122][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu0/snapshot_raw " to 0444, err=2
+[    7.257801][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu1/snapshot_raw " to 0444, err=2
+[    7.258818][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu2/snapshot_raw " to 0444, err=2
+[    7.259826][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu3/snapshot_raw " to 0444, err=2
+[    7.260622][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu4/snapshot_raw " to 0444, err=2
+[    7.261465][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu5/snapshot_raw " to 0444, err=2
+[    7.262301][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu6/snapshot_raw " to 0444, err=2
+[    7.263109][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu7/snapshot_raw " to 0444, err=2
+[    7.263704][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu8/snapshot_raw " to 0444, err=2
+[    7.266205][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu9/snapshot_raw " to 0444, err=2
+[    7.267615][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu10/snapshot_raw " to 0444, err=2
+[    7.268453][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu11/snapshot_raw " to 0444, err=2
+[    7.269264][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu12/snapshot_raw " to 0444, err=2
+[    7.269885][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu13/snapshot_raw " to 0444, err=2
+[    7.270616][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu14/snapshot_raw " to 0444, err=2
+[    7.271408][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/per_cpu/cpu15/snapshot_raw " to 0444, err=2
+[    7.273863][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/regulator/enable " to 0666, err=2
+[    7.279681][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/ftrace/enable " to 0666, err=2
+[    7.281895][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/mmc/enable " to 0666, err=2
+[    7.284036][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/ftrace/print/enable " to 0666, err=2
+[    7.285894][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/thermal_power_allocator/enable " to 0666, err=2
+[    7.286702][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/irq_enable/ " to 0755, err=2
+[    7.287592][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/irq_enable/enable " to 0666, err=2
+[    7.288445][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/irq_disable/ " to 0755, err=2
+[    7.289695][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/irq_disable/enable " to 0666, err=2
+[    7.290612][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/preempt_enable/ " to 0755, err=2
+[    7.291446][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/preempt_enable/enable " to 0666, err=2
+[    7.292310][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/preempt_disable/ " to 0755, err=2
+[    7.293264][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/preemptirq/preempt_disable/enable " to 0666, err
+[    7.297131][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/memory_bus/ " to 0755, err=2
+[    7.297327][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/memory_bus/enable " to 0666, err=2
+[    7.298627][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/xacct " to 0755, err=2
+[    7.299392][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/xacct/enable " to 0666, err=2
+[    7.300163][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/xacct/tracing_mark_write " to 0755, err=2
+[    7.300818][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/xacct/tracing_mark_write/enable " to 0666, err=2
+[    7.302196][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/ufs/ " to 0755, err=2
+[    7.303051][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/ufs/enable " to 0666, err=2
+[    7.305824][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/zbinder/ " to 0755, err=2
+[    7.308221][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/zbinder/enable " to 0666, err=2
+[    7.309033][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/cpu_idle " to 0755, err=2
+[    7.309701][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/power_kernel/cpu_idle/enable " to 0666, err=2
+[    7.310514][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs " to 0755, err=2
+[    7.312082][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_bread/enable " to 0666, err=2
+[    7.313067][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_bread_async/enable " to 0666, err=2
+[    7.313774][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_direct_IO_enter/enable " to 0666, err=2
+[    7.314602][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_direct_IO_exit/enable " to 0666, err=2
+[    7.315473][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_do_write_data_page/enable " to 0666, e
+[    7.317578][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_fscache_end_pages_io/enable " to 0666,
+[    7.318488][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_mmap_enter/enable " to 0666, err=2
+[    7.318665][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_mmap_exit/enable " to 0666, err=2
+[    7.319538][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_read_enter/enable " to 0666, err=2
+[    7.320887][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_read_exit/enable " to 0666, err=2
+[    7.322420][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_read_iter_enter/enable " to 0666, err=2
+[    7.323316][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_read_iter_exit/enable " to 0666, err=2
+[    7.324162][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_readpage/enable " to 0666, err=2
+[    7.324865][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_readpages/enable " to 0666, err=2
+[    7.328291][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_submit_buffers_write/enable " to 0666,
+[    7.330313][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_submit_read_io/enable " to 0666, err=2
+[    7.330521][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_submit_write_io/enable " to 0666, err=2
+[    7.331369][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_write_enter/enable " to 0666, err=2
+[    7.332215][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_write_exit/enable " to 0666, err=2
+[    7.333022][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_write_iter_enter/enable " to 0666, err
+[    7.334393][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_write_iter_exit/enable " to 0666, err=2
+[    7.334571][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_writepage/enable " to 0666, err=2
+[    7.335462][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_writepages/enable " to 0666, err=2
+[    7.336349][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_writepages_end_io/enable " to 0666, er
+[    7.337671][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_sync/enable " to 0666, err=2
+[    7.338052][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_sync_exit/enable " to 0666, err=2
+[    7.339417][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_sync_file_enter/enable " to 0666, err=2
+[    7.340259][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/hmfs/hmfs_sync_file_exit/enable " to 0666, err=2
+[    7.341151][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs " to 0755, err=2
+[    7.342025][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_read_enter/enable " to 0666, err=2
+[    7.344885][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_read_exit/enable " to 0666, err=2
+[    7.345935][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_read_iter_enter/enable " to 0666, er
+[    7.347587][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_read_iter_exit/enable " to 0666, err
+[    7.348450][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_readdir/enable " to 0666, err=2
+[    7.348633][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_lookup_start/enable " to 0666, err=2
+[    7.349481][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_lookup_end/enable " to 0666, err=2
+[    7.350795][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_getattr_enter/enable " to 0666, err=2
+[    7.351599][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_getattr_exit/enable " to 0666, err=2
+[    7.352515][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_listxattr_enter/enable " to 0666, er
+[    7.354018][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_listxattr_exit/enable " to 0666, err
+[    7.355082][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_raw_access_readpages_start/enable " 
+[    7.355802][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_raw_access_readpages_end/enable " to
+[    7.358696][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_read_raw_page_start/enable " to 0666
+[    7.360863][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/erofs_read_raw_page_end/enable " to 0666, 
+[    7.361585][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/z_erofs_vle_normalaccess_readpage_end/enab
+[    7.362809][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/z_erofs_vle_normalaccess_readpage_start/en
+[    7.364177][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/z_erofs_vle_normalaccess_readpages_end/ena
+[    7.364836][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/debug/tracing/events/erofs/z_erofs_vle_normalaccess_readpages_start/e
+[    7.400865][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/snapshot " to 0666, err=2
+[    7.401312][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/no_filter_events " to 0666, err=2
+[    7.402593][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/cpufreq_interactive/ " to 0755, err=2
+[    7.403393][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/cpufreq_interactive/enable " to 0666, err=2
+[    7.404295][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/fence/ " to 0755, err=2
+[    7.405005][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/fence/enable " to 0666, err=2
+[    7.407275][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/kmem/ion_heap_grow/ " to 0755, err=2
+[    7.407878][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/kmem/ion_heap_shrink/ " to 0755, err=2
+[    7.408709][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/kmem/ion_heap_grow/enable " to 0666, err=2
+[    7.409495][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/kmem/ion_heap_shrink/enable " to 0666, err=2
+[    7.410421][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/lowmemorykiller/ " to 0755, err=2
+[    7.411182][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/lowmemorykiller/lowmemory_kill/ " to 0755, err=2
+[    7.411834][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/lowmemorykiller/enable " to 0666, err=2
+[    7.412804][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/lowmemorykiller/lowmemory_kill/enable " to 0666, err=2
+[    7.415309][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/mm_event/ " to 0755, err=2
+[    7.416610][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/mm_event/mm_event_record/ " to 0755, err=2
+[    7.417559][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/mm_event/mm_event_record/enable " to 0666, err=2
+[    7.419180][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/clock_set_rate/ " to 0755, err=2
+[    7.419847][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/cpu_frequency/ " to 0755, err=2
+[    7.420717][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/cpu_frequency_limits/ " to 0755, err=2
+[    7.421555][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power/gpu_frequency/ " to 0755, err=2
+[    7.423150][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/clock_set_rate/enable " to 0666, err=2
+[    7.423781][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/cpu_frequency/enable " to 0666, err=2
+[    7.424640][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/cpu_frequency_limits/enable " to 0666, er
+[    7.426026][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power/gpu_frequency/enable " to 0666, err=2
+[    7.426338][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sched/sched_switch_lite/ " to 0755, err=2
+[    7.427204][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sched/sched_wakeup_lite/ " to 0755, err=2
+[    7.427868][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sched/sched_blocked_reason/ " to 0755, err=2
+[    7.428679][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sched/sched_switch_lite/enable " to 0666, err=2
+[    7.429640][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sched/sched_wakeup_lite/enable " to 0666, err=2
+[    7.430494][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sched/sched_blocked_reason/enable " to 0666, err=2
+[    7.431819][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sync/ " to 0755, err=2
+[    7.432676][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/sync/enable " to 0666, err=2
+[    7.434713][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/block/decrypt_endio_entry/ " to 0755, err=2
+[    7.435529][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/block/decrypt_endio_exit/ " to 0755, err=2
+[    7.436503][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/block/decrypt_endio_exit/enable " to 0666, err=2
+[    7.437351][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/block/decrypt_endio_entry/enable " to 0666, err=2
+[    7.439856][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_readpage/enable " to 0666, err=2
+[    7.440585][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_readpages/enable " to 0666, err=2
+[    7.442119][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/options/print-tgid " to 0666, err=2
+[    7.443449][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu4/ " to 0755, err=2
+[    7.444790][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu5/ " to 0755, err=2
+[    7.447189][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu6/ " to 0755, err=2
+[    7.447788][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu7/ " to 0755, err=2
+[    7.448466][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu8/ " to 0755, err=2
+[    7.449213][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu9/ " to 0755, err=2
+[    7.449811][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu10/ " to 0755, err=2
+[    7.450504][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu11/ " to 0755, err=2
+[    7.451247][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu12/ " to 0755, err=2
+[    7.451863][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu13/ " to 0755, err=2
+[    7.452527][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu14/ " to 0755, err=2
+[    7.453229][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu15/ " to 0755, err=2
+[    7.454243][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu4/trace " to 0666, err=2
+[    7.454826][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu5/trace " to 0666, err=2
+[    7.455589][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu6/trace " to 0666, err=2
+[    7.456404][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu7/trace " to 0666, err=2
+[    7.457195][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu8/trace " to 0666, err=2
+[    7.457826][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu9/trace " to 0666, err=2
+[    7.458615][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu10/trace " to 0666, err=2
+[    7.459319][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu11/trace " to 0666, err=2
+[    7.460029][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu12/trace " to 0666, err=2
+[    7.460583][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu13/trace " to 0666, err=2
+[    7.461322][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu14/trace " to 0666, err=2
+[    7.462007][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu15/trace " to 0666, err=2
+[    7.462876][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu4/buffer_size_kb " to 0666, err=2
+[    7.463538][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu5/buffer_size_kb " to 0666, err=2
+[    7.464367][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu6/buffer_size_kb " to 0666, err=2
+[    7.465111][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu7/buffer_size_kb " to 0666, err=2
+[    7.465747][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu8/buffer_size_kb " to 0666, err=2
+[    7.466518][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu9/buffer_size_kb " to 0666, err=2
+[    7.467313][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu10/buffer_size_kb " to 0666, err=2
+[    7.467890][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu11/buffer_size_kb " to 0666, err=2
+[    7.468540][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu12/buffer_size_kb " to 0666, err=2
+[    7.469377][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu13/buffer_size_kb " to 0666, err=2
+[    7.470115][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu14/buffer_size_kb " to 0666, err=2
+[    7.470704][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu15/buffer_size_kb " to 0666, err=2
+[    7.472244][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu0/snapshot " to 0666, err=2
+[    7.473106][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu1/snapshot " to 0666, err=2
+[    7.473640][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu2/snapshot " to 0666, err=2
+[    7.474427][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu3/snapshot " to 0666, err=2
+[    7.475154][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu4/snapshot " to 0666, err=2
+[    7.475666][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu5/snapshot " to 0666, err=2
+[    7.476459][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu6/snapshot " to 0666, err=2
+[    7.477157][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu7/snapshot " to 0666, err=2
+[    7.477805][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu8/snapshot " to 0666, err=2
+[    7.478564][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu9/snapshot " to 0666, err=2
+[    7.479696][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu10/snapshot " to 0666, err=2
+[    7.482347][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu11/snapshot " to 0666, err=2
+[    7.483154][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu12/snapshot " to 0666, err=2
+[    7.483776][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu13/snapshot " to 0666, err=2
+[    7.484835][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu14/snapshot " to 0666, err=2
+[    7.487589][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu15/snapshot " to 0666, err=2
+[    7.488614][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu0/snapshot_raw " to 0444, err=2
+[    7.490567][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu1/snapshot_raw " to 0444, err=2
+[    7.492344][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu2/snapshot_raw " to 0444, err=2
+[    7.493141][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu3/snapshot_raw " to 0444, err=2
+[    7.493773][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu4/snapshot_raw " to 0444, err=2
+[    7.496640][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu5/snapshot_raw " to 0444, err=2
+[    7.497460][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu6/snapshot_raw " to 0444, err=2
+[    7.498186][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu7/snapshot_raw " to 0444, err=2
+[    7.498821][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu8/snapshot_raw " to 0444, err=2
+[    7.501374][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu9/snapshot_raw " to 0444, err=2
+[    7.502541][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu10/snapshot_raw " to 0444, err=2
+[    7.503258][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu11/snapshot_raw " to 0444, err=2
+[    7.503829][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu12/snapshot_raw " to 0444, err=2
+[    7.505044][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu13/snapshot_raw " to 0444, err=2
+[    7.505591][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu14/snapshot_raw " to 0444, err=2
+[    7.506334][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/per_cpu/cpu15/snapshot_raw " to 0444, err=2
+[    7.507865][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/regulator/enable " to 0666, err=2
+[    7.510340][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/ftrace/enable " to 0666, err=2
+[    7.511426][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/mmc/enable " to 0666, err=2
+[    7.512803][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/ftrace/print/enable " to 0666, err=2
+[    7.514263][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/thermal_power_allocator/enable " to 0666, err=2
+[    7.514983][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/irq_enable/ " to 0755, err=2
+[    7.515588][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/irq_enable/enable " to 0666, err=2
+[    7.516336][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/irq_disable/ " to 0755, err=2
+[    7.517123][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/irq_disable/enable " to 0666, err=2
+[    7.517774][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/preempt_enable/ " to 0755, err=2
+[    7.518629][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/preempt_enable/enable " to 0666, err=2
+[    7.519423][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/preempt_disable/ " to 0755, err=2
+[    7.520138][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/preemptirq/preempt_disable/enable " to 0666, err=2
+[    7.520794][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/memory_bus/ " to 0755, err=2
+[    7.523852][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/memory_bus/enable " to 0666, err=2
+[    7.524597][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/xacct " to 0755, err=2
+[    7.525398][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/xacct/enable " to 0666, err=2
+[    7.526129][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/xacct/tracing_mark_write " to 0755, err=2
+[    7.526753][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/xacct/tracing_mark_write/enable " to 0666, err=2
+[    7.527859][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/ufs/ " to 0755, err=2
+[    7.528541][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/ufs/enable " to 0666, err=2
+[    7.529404][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/zbinder/ " to 0755, err=2
+[    7.530763][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/zbinder/enable " to 0666, err=2
+[    7.532147][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/cpu_idle " to 0755, err=2
+[    7.532756][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/power_kernel/cpu_idle/enable " to 0666, err=2
+[    7.533493][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs " to 0755, err=2
+[    7.534257][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_bread/enable " to 0666, err=2
+[    7.534864][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_bread_async/enable " to 0666, err=2
+[    7.535516][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_direct_IO_enter/enable " to 0666, err=2
+[    7.536421][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_direct_IO_exit/enable " to 0666, err=2
+[    7.537181][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_do_write_data_page/enable " to 0666, err=2
+[    7.537837][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_fscache_end_pages_io/enable " to 0666, err=2
+[    7.538685][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_mmap_enter/enable " to 0666, err=2
+[    7.539468][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_mmap_exit/enable " to 0666, err=2
+[    7.540299][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_read_enter/enable " to 0666, err=2
+[    7.541051][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_read_exit/enable " to 0666, err=2
+[    7.541830][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_read_iter_enter/enable " to 0666, err=2
+[    7.542713][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_read_iter_exit/enable " to 0666, err=2
+[    7.543545][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_readpage/enable " to 0666, err=2
+[    7.544354][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_readpages/enable " to 0666, err=2
+[    7.545171][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_submit_buffers_write/enable " to 0666, err=2
+[    7.545858][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_submit_read_io/enable " to 0666, err=2
+[    7.546659][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_submit_write_io/enable " to 0666, err=2
+[    7.547461][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_write_enter/enable " to 0666, err=2
+[    7.548258][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_write_exit/enable " to 0666, err=2
+[    7.549065][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_write_iter_enter/enable " to 0666, err=2
+[    7.549784][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_write_iter_exit/enable " to 0666, err=2
+[    7.550641][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_writepage/enable " to 0666, err=2
+[    7.551441][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_writepages/enable " to 0666, err=2
+[    7.552184][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_writepages_end_io/enable " to 0666, err=2
+[    7.552839][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_sync/enable " to 0666, err=2
+[    7.555786][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_sync_exit/enable " to 0666, err=2
+[    7.556561][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_sync_file_enter/enable " to 0666, err=2
+[    7.557682][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/hmfs/hmfs_sync_file_exit/enable " to 0666, err=2
+[    7.558834][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs " to 0755, err=2
+[    7.560154][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_read_enter/enable " to 0666, err=2
+[    7.560708][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_read_exit/enable " to 0666, err=2
+[    7.561546][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_read_iter_enter/enable " to 0666, err=2
+[    7.562355][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_read_iter_exit/enable " to 0666, err=2
+[    7.563156][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_readdir/enable " to 0666, err=2
+[    7.563827][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_lookup_start/enable " to 0666, err=2
+[    7.565163][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_lookup_end/enable " to 0666, err=2
+[    7.565819][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_getattr_enter/enable " to 0666, err=2
+[    7.566770][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_getattr_exit/enable " to 0666, err=2
+[    7.568365][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_listxattr_enter/enable " to 0666, err=2
+[    7.569137][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_listxattr_exit/enable " to 0666, err=2
+[    7.569802][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_raw_access_readpages_start/enable " to 066
+[    7.571500][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_raw_access_readpages_end/enable " to 0666,
+[    7.572243][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_read_raw_page_start/enable " to 0666, err=2
+[    7.572406][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/erofs_read_raw_page_end/enable " to 0666, err=2
+[    7.573260][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/z_erofs_vle_normalaccess_readpage_end/enable " t
+[    7.574506][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/z_erofs_vle_normalaccess_readpage_start/enable "
+[    7.575300][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/z_erofs_vle_normalaccess_readpages_end/enable " 
+[    7.576096][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/tracing/events/erofs/z_erofs_vle_normalaccess_readpages_start/enable 
+[    7.578625][    T1] [pid=1][PLUGIN][ERROR][init_trace.c:682]init trace disabled
+[    7.591319][    T1] [pid=1][BEGET][ERROR][sandbox.c:460]Failed to bind mount ' /log ' to ' /mnt/sandbox/system/log ', err = 2
+[    7.610845][    T1] [pid=1][Init][ERROR][init_common_cmds.c:310]failed fsync for target: 22
+[    7.611280][    T1] [pid=1][Init][ERROR][init_common_cmds.c:276]failed get real path /system/etc/prop.default
+[    7.621549][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/pressure/memory, err 2.
+[    7.622246][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/pressure/memory " to 0664, err=2
+[    7.642364][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/kernel/hungtask/userlist, err 2.
+[    7.651324][    T1] cgroup: Unknown subsys name 'pids'
+[    7.651761][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /dev/pids, err 22.
+[    7.655648][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/pids/tasks, err 2.
+[    7.656605][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/pids/cgroup.procs, err 2.
+[    7.657745][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/pids/tasks " to 0755, err=2
+[    7.660221][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/pids/cgroup.procs " to 0755, err=2
+[    7.660786][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/mali0 " to 0666, err=2
+[    7.662289][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/mali0, err 2.
+[    7.690716][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/sys/kernel/user_handle_freezing, err 2.
+[    7.697498][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/tasks, err 2.
+[    7.698775][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/foreground/tasks, err 2.
+[    7.699885][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/background/tasks, err 2.
+[    7.701469][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/top-app/tasks, err 2.
+[    7.703746][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/system-background/tasks, err 2.
+[    7.704809][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/tasks " to 0664, err=2
+[    7.706220][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/foreground/tasks " to 0664, err=2
+[    7.706768][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/background/tasks " to 0664, err=2
+[    7.708245][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/top-app/tasks " to 0664, err=2
+[    7.709537][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/system-background/tasks " to 0664, err=2
+[    7.711140][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/cgroup.procs, err 2.
+[    7.712579][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/foreground/cgroup.procs, err 2.
+[    7.714284][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/background/cgroup.procs, err 2.
+[    7.715584][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/top-app/cgroup.procs, err 2.
+[    7.717549][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuset/system-background/cgroup.procs, err 2.
+[    7.719190][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/cgroup.procs " to 0664, err=2
+[    7.720771][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/foreground/cgroup.procs " to 0664, err=2
+[    7.722209][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/background/cgroup.procs " to 0664, err=2
+[    7.723208][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/top-app/cgroup.procs " to 0664, err=2
+[    7.724173][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuset/system-background/cgroup.procs " to 0664, err=2
+[    7.728558][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/tasks, err 2.
+[    7.729909][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/foreground/tasks, err 2.
+[    7.731131][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/background/tasks, err 2.
+[    7.732506][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/top-app/tasks, err 2.
+[    7.734352][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/system-background/tasks, err 2.
+[    7.735216][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/cgroup.procs, err 2.
+[    7.736679][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/foreground/cgroup.procs, err 2.
+[    7.738299][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/background/cgroup.procs, err 2.
+[    7.739092][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/top-app/cgroup.procs, err 2.
+[    7.740235][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/cpuctl/system-background/cgroup.procs, err 2.
+[    7.740786][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/cgroup.procs " to 0664, err=2
+[    7.741611][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/foreground/cgroup.procs " to 0664, err=2
+[    7.743606][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/background/cgroup.procs " to 0664, err=2
+[    7.745784][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/top-app/cgroup.procs " to 0664, err=2
+[    7.747412][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/system-background/cgroup.procs " to 0664, err=2
+[    7.748528][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/tasks " to 0664, err=2
+[    7.749387][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/foreground/tasks " to 0664, err=2
+[    7.750144][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/background/tasks " to 0664, err=2
+[    7.751750][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/top-app/tasks " to 0664, err=2
+[    7.753286][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/cpuctl/system-background/tasks " to 0664, err=2
+[    7.754697][    T1] [pid=1][Init][ERROR][init_common_cmds.c:589]Failed unlink -rf err=30.
+[    7.756565][    T1] cgroup: Unknown subsys name 'freezer'
+[    7.758435][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /dev/frz, err 22.
+[    7.759917][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/frz/cgroup.procs, err 2.
+[    7.762628][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/frz/Frozen/cgroup.procs, err 2.
+[    7.765364][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/frz/Thawed/cgroup.procs, err 2.
+[    7.767354][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/frz/DeepFrozen/cgroup.procs, err 2.
+[    7.770662][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/frz/DeepFrozenTemporary/cgroup.procs, err 2.
+[    7.772684][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/frz/DeepFrozenTemporary/hm.freezer.pin_state, err 2.
+[    7.777549][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/class/hw_echub/ladder_standby/power_threshold, err 2.
+[    7.779469][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/class/hw_echub/ladder_standby/ulsr_wakeup_alarm, err 2.
+[    7.781398][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/devices/platform/ec_platform/ec_platform:ec_state_sync/s3_wakeup, err 2.
+[    7.783593][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/devices/platform/rtc-spmi-pmic_rtc/alarm_poweron, err 2.
+[    7.785414][    T1] [pid=1][Init][ERROR][init_common_cmds.c:358]Create directory '/log/crash' failed, err=2.
+[    7.793836][    T1] cgroup: Unknown subsys name 'memory'
+[    7.795376][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /dev/memcg, err 22.
+[    7.799472][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/memcg/tasks, err 2.
+[    7.801739][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/memcg/memory.oom_control, err 2.
+[    7.804400][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/memcg/cgroup.event_control, err 2.
+[    7.806323][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/memcg/memory.pressure_level, err 2.
+[    7.807924][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/memcg/tasks " to 0755, err=2
+[    7.809322][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/memcg/memory.oom_control " to 0755, err=2
+[    7.811180][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/memcg/cgroup.event_control " to 0755, err=2
+[    7.813275][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/memcg/memory.pressure_level " to 0755, err=2
+[    7.817832][   T93] [pid=93][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/kbox/snapshot_clear, err 2.
+[    7.819488][   T93] [pid=93][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/pdump, err 2.
+[    7.820260][   T93] [pid=93][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/lperf " to 0666, err=2
+[    7.840503][   T95] [pid=95][PLUGIN][ERROR][init_context_static.c:83]Invalid context 0
+[    7.859836][   T96] [pid=96][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[    7.909527][   T99] [pid=99][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[    8.147663][  T101] [pid=101][Init][ERROR][init_common_cmds.c:358]Create directory '/log/reliability/bbox/' failed, err=2.
+[    8.147828][  T101] [pid=101][Init][ERROR][init_common_cmds.c:358]Create directory '/log/reliability/bbox/panic_log' failed, err=2.
+[    8.151149][  T101] [pid=101][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/ucollection, err 2.
+[    8.154499][  T101] [pid=101][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/kernel/hungtask/userlist, err 2.
+[    8.156152][  T101] [pid=101][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/hungtask/userlist " to 0662, err=2
+[    8.159775][  T101] [pid=101][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/sys/hguard/user_list, err 2.
+[    8.162459][  T101] [pid=101][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/devhost/root/ldk_buddy_tracker, err 2.
+[    8.165297][  T101] [pid=101][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/workqueue_statistics_switch, err 2.
+[    8.166360][  T101] [pid=101][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/workqueue_statistics_switch " to 0664, err=2
+[    8.167780][  T101] [pid=101][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/sys/hguard/user_list " to 0662, err=2
+[    8.169697][  T101] [pid=101][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/ucollection " to 0664, err=2
+[    8.278700][    T1] [pid=1][Init][ERROR][init_cgroup.c:40]Failed to open file errno: 2 path: /dev/pids/native/appspawn/pid_102/cgroup.procs
+[    8.278812][    T1] [pid=1][Init][ERROR][init_cgroup.c:148]write pid to cgroup.procs fail /dev/pids/native/appspawn/pid_102/cgroup.procs
+[    8.414474][  T102] [pid=102][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[    8.446305][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/fs/selinux/policy " to 0444, err=2
+[    8.454328][    T1] [pid=1][BEGET][ERROR][fstab.c:433]LoadFscryptPolicy:buf or fscrypt policy is empty
+[   10.152436][    T1] [pid=1][Init][ERROR][init_common_service.c:683]ServiceStart pathArgs invalid, please check wifi_hal_service,/system/bin/wifi_hal_service
+[   10.152534][    T1] [pid=1][Init][ERROR][init_common_service.c:713]IsServiceInvalid falied: wifi_hal_service
+[   10.158848][    T1] [pid=1][Init][ERROR][init_service_manager.c:1348]Service wifi_hal_service start failed!
+[   10.164306][    T1] [pid=1][Init][ERROR][init_common_cmds.c:490]failed mount for /config, err 16.
+[   10.253607][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/fscklogs/log, err 2.
+[   10.253838][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/fscklogs/log " to 0770, err=2
+[   10.435502][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : partner_device_agent.
+[   10.435626][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/partner_device_agent, err 2.
+[   10.454819][    T1] [pid=1][Init][ERROR][init_common_cmds.c:358]Create directory '/data/update/upload' failed, err=2.
+[   10.460508][    T1] [pid=1][Init][ERROR][init_common_cmds.c:358]Create directory '/data/update/vab' failed, err=2.
+[   10.464442][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/update/vab, err 2.
+[   10.466534][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /data/update/vab " to 0775, err=2
+[   10.469632][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/update/upload, err 2.
+[   10.470439][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /data/update/upload " to 0770, err=2
+[   10.511816][    T1] [pid=1][Init][ERROR][init_common_cmds.c:276]failed get real path /chip_prod/etc/gps/grs_app_global_route_config.json
+[   10.513936][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/location/cccs_grs/router/grs_app_global_route_config.
+[   10.546833][  T168] [pid=168][Init][ERROR][init_cmds.c:287]DoExec: execute "/system/bin/hks_compatibility_bin" failed: 2.
+[   10.667751][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/background_task_mgr/running_task, err 2.
+[   10.670222][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/background_task_mgr/resource_record, err 2.
+[   10.673316][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/background_task_mgr/auth_record, err 2.
+[   10.676210][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/WorkScheduler/persisted_work, err 2.
+[   11.019477][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/ressched/top_scene.db, err 2.
+[   11.025790][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/ressched/device_version, err 2.
+[   11.032880][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/ressched/workingset, err 2.
+[   11.040683][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/efficiency_manager/task_detection_information, err 2.
+[   11.046555][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/power_off_record, err 2.
+[   11.051779][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/switch_status_record, err 2.
+[   11.059753][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/sleep_shared_pred.xml, err 2.
+[   11.070839][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/databases, err 2.
+[   11.086423][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/databases/sleep.db, err 2.
+[   11.098557][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/databases/sleep.db-shm, err 2.
+[   11.117962][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /data/service/el1/public/device_standby/databases/sleep.db-wal, err 2.
+[   11.424681][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : fusion_ranging.
+[   11.425504][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/fusion_ranging, err 2.
+[   12.757751][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/net/aware/bg_uids, err 2.
+[   12.759421][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/net/aware/bg_uids " to 0660, err=2
+[   12.762671][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/net/aware/bg_pids, err 2.
+[   12.764814][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/net/aware/bg_pids " to 0660, err=2
+[   12.772265][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/net/aware/fg_uids, err 2.
+[   12.779752][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/net/aware/fg_uids " to 0660, err=2
+[   12.785844][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/net/aware/aware_ctrl, err 2.
+[   12.786481][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/net/aware/aware_ctrl " to 0660, err=2
+[   12.892630][  T235] [pid=235][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[   13.010679][    T1] [pid=1][Init][ERROR][init_common_cmds.c:589]Failed unlink /data/data/.pulse_dir/runtime/pid err=2.
+[   13.414618][  T236] [pid=236][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[   17.949871][    T1] [pid=1][PARAM][ERROR][param_manager.c:631]Read-only param was already set const.sys.dfx.appfreeze.timeout_unit_time_ratio
+[   17.949999][    T1] [pid=1][PARAM][ERROR][param_manager.c:540]Invalid param value param: const.sys.dfx.appfreeze.timeout_unit_time_ratio=9999
+[   17.953502][    T1] [pid=1][PARAM][ERROR][param_service.c:153]failed set param 107 name const.sys.dfx.appfreeze.timeout_unit_time_ratio 9999
+[   18.115636][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/net/foreground_uid, err 2.
+[   18.193176][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/block/zram0/idle, err 2.
+[   18.193519][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/block/zram0/idle " to 0664, err=2
+[   18.211945][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/block/by-name/misc, err 2.
+[   19.469613][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/uhid, err 2.
+[   19.470565][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/rtkbt_dev " to 0777, err=2
+[   19.485624][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/xt_qtaguid " to 0640, err=2
+[   19.491447][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/net/xt_qtaguid/ctrl " to 0660, err=2
+[   19.499353][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/net/xt_qtaguid/stats " to 0440, err=2
+[   19.506993][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/dri/card1 " to 0666, err=2
+[   19.519401][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/dri/card1, err 2.
+[   19.538817][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/ion " to 0666, err=2
+[   19.543369][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/ion, err 2.
+[   19.544389][    T1] [pid=1][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/sched_rtg_ctrl " to 0666, err=2
+[   19.546688][    T1] [pid=1][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/sched_rtg_ctrl, err 2.
+[   20.077846][  T305] access_token_id: access_tokenid_ioctl: access tokenid cmd error, cmd:2147762457
+[   20.175899][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : i18n_service.
+[   20.186840][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/i18n/, err 2.
+[   20.236710][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : i18n_service.
+[   20.236810][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/i18n/timezone/, err 2.
+[   20.241465][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : i18n_service.
+[   20.244965][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/i18n/libphonenumber/, err 2.
+[   20.251852][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : i18n_service.
+[   20.257762][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/i18n/taboo/, err 2.
+[   20.263265][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : i18n_service.
+[   20.266608][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/i18n/global/, err 2.
+[   20.269939][    T1] [pid=1][Init][ERROR][init_common_cmds.c:325]SetOwner invalid uid : i18n_service.
+[   20.271661][    T1] [pid=1][Init][ERROR][init_common_cmds.c:390]failed change owner /data/service/el1/public/i18n/icu/, err 2.
+[   20.282687][  T348] [pid=348][Init][ERROR][init_cmds.c:287]DoExec: execute "/system/bin/hmos_cust_timezone_mount" failed: 2.
+[   20.290501][  T350] [pid=350][Init][ERROR][init_cmds.c:287]DoExec: execute "/system/bin/hmos_cust_libphonenumber_mount" failed: 2.
+[   20.301538][  T353] [pid=353][Init][ERROR][init_cmds.c:287]DoExec: execute "/system/bin/hmos_cust_taboo_mount" failed: 2.
+[   20.494112][    T1] [pid=1][Init][ERROR][init_common_cmds.c:589]Failed unlink /data/updater/rollback err=2.
+[   20.494405][    T1] [pid=1][Init][ERROR][init_common_cmds.c:540]DoRmdir: remove /data/updater/partitions failed: 2.
+[   20.842838][  T245] [pid=245][Init][ERROR][init_common_cmds.c:358]Create directory '/config/usb_gadget/g1/functions/mass_storage.usb' failed, err=2.
+[   20.859075][  T245] [pid=245][Init][ERROR][init_common_cmds.c:358]Create directory '/config/usb_gadget/g1/functions/fxfer.aoa' failed, err=2.
+[   20.917566][    T1] [pid=1][PLUGIN][ERROR][init_hisysevent.c:37]Failed to write event ret -5
+[   21.054114][  T358] [pid=358][Init][ERROR][init_common_cmds.c:358]Create directory '/log/reliability/bbox/' failed, err=2.
+[   21.054260][  T358] [pid=358][Init][ERROR][init_common_cmds.c:358]Create directory '/log/reliability/bbox/panic_log' failed, err=2.
+[   21.061434][  T358] [pid=358][Init][ERROR][init_common_cmds.c:337]failed change owner for /dev/ucollection, err 2.
+[   21.063113][  T358] [pid=358][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/kernel/hungtask/userlist, err 2.
+[   21.068478][  T358] [pid=358][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/kernel/hungtask/userlist " to 0662, err=2
+[   21.074861][  T358] [pid=358][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/sys/hguard/user_list, err 2.
+[   21.075635][  T358] [pid=358][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/devhost/root/ldk_buddy_tracker, err 2.
+[   21.081335][  T358] [pid=358][Init][ERROR][init_common_cmds.c:337]failed change owner for /proc/workqueue_statistics_switch, err 2.
+[   21.083245][  T358] [pid=358][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/workqueue_statistics_switch " to 0664, err=2
+[   21.083880][  T358] [pid=358][Init][ERROR][init_common_cmds.c:410]failed change mode " /proc/sys/hguard/user_list " to 0662, err=2
+[   21.086748][  T358] [pid=358][Init][ERROR][init_common_cmds.c:410]failed change mode " /dev/ucollection " to 0664, err=2
+[   24.550783][  T427] [pid=427][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/Camera/cgroup.procs errno:2.
+[   25.192842][  T435] [pid=435][Init][ERROR][init_common_cmds.c:337]failed change owner for /sys/hibernate/resume, err 2.
+[   25.200432][  T435] [pid=435][Init][ERROR][init_common_cmds.c:410]failed change mode " /sys/hibernate/resume " to 0660, err=2
+[   25.229633][  T438] [pid=438][Init][ERROR][init_common_cmds.c:490]failed mount for /sys/fs/bpf, err 2.
+[   25.933878][  T453] [pid=453][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[   26.545392][  T404] [E/devmgr_service] device hdf_usb_pnp_notify_service not in configed device list
+[   27.306450][  T439] [pid=439][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/stune/foreground/tasks errno:2.
+[   27.306690][  T439] [pid=439][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/blkio/foreground/tasks errno:2.
+[   27.587099][  T475] [pid=475][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/cpu/foreground/cgroup.procs errno:2.
+[   28.258570][  T479] [pid=479][Init][ERROR][init_common_cmds.c:358]Create directory '/data/storage/el1/bundle' failed, err=2.
+[   28.258831][  T479] [pid=479][Init][ERROR][init_common_cmds.c:358]Create directory '/data/storage/el2/base' failed, err=2.
+[   28.341277][  T487] [pid=487][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_critical/cgroup.procs errno:2.
+[   28.643570][  T479] [pid=479][Init][ERROR][init_common_cmds.c:358]Create directory '/data/storage/el2/database' failed, err=2.
+[   31.790308][  T479] [pid=479][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/memcg/perf_sensitive/cgroup.procs errno:2.
+[   32.545220][  T508] [pid=508][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/stune/foreground/tasks errno:2.
+[   32.545523][  T508] [pid=508][Init][ERROR][init_common_service.c:334]failed open realPath: (null)  /dev/blkio/foreground/tasks errno:2.
+[   37.605625][    T1] [pid=1][PARAM][ERROR][param_manager.c:631]Read-only param was already set ohos.boot.time.renderservice.ready
+[   37.605688][    T1] [pid=1][PARAM][ERROR][param_manager.c:540]Invalid param value param: ohos.boot.time.renderservice.ready=37556674
+[   37.697827][    T1] [pid=1][PARAM][ERROR][param_service.c:153]failed set param 107 name ohos.boot.time.renderservice.ready 37556674
+[   37.999161][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:sys.usb.ffs.ready,errNum is:106
+[   37.999241][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:sys.usb.ffs.ready,errNum is:106
+[   38.252441][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:sys.usb.ffs.ready,errNum is:106
+[   38.252602][    T1] [pid=1][PARAM][ERROR][param_manager.c:828]SystemReadParam failed!name is:sys.usb.ffs.ready,errNum is:106
+[   38.470380][    T1] [pid=1][PARAM][ERROR][param_service.c:144]Forbid to set parameter persist.booster.enable_wifi_delay_elevator
+[   38.713599][    T1] [pid=1][PARAM][ERROR][param_service.c:144]Forbid to set parameter persist.booster.enable_wifi_delay_weak_signal
+[   40.930525][    T1] [pid=1][Init][ERROR][init_cgroup.c:40]Failed to open file errno: 2 path: /dev/pids/native/installs/pid_626/cgroup.procs
+[   40.930678][    T1] [pid=1][Init][ERROR][init_cgroup.c:148]write pid to cgroup.procs fail /dev/pids/native/installs/pid_626/cgroup.procs
+[   93.471244][    T1] [pid=1][Init][ERROR][init_cgroup.c:40]Failed to open file errno: 2 path: /dev/pids/native/aimgr/pid_1226/cgroup.procs
+[   93.471323][    T1] [pid=1][Init][ERROR][init_cgroup.c:148]write pid to cgroup.procs fail /dev/pids/native/aimgr/pid_1226/cgroup.procs
+[  139.264568][  T150] fuse: Unknown parameter 'context'
+[  149.206789][    T1] [pid=1][Init][ERROR][init_cgroup.c:58]Open file fail /dev/pids/native/aimgr/pid_1226/cgroup.procs errno: 2
+[  175.422970][    T1] [pid=1][PARAM][ERROR][param_manager.c:631]Read-only param was already set ohos.boot.time.lockscreen.ready
+[  175.423257][    T1] [pid=1][PARAM][ERROR][param_manager.c:540]Invalid param value param: ohos.boot.time.lockscreen.ready=175373820
+[  175.437578][    T1] [pid=1][PARAM][ERROR][param_service.c:153]failed set param 107 name ohos.boot.time.lockscreen.ready 175373820

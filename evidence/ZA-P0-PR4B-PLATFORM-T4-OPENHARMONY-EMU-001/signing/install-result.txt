@@ -1,0 +1,7 @@
+PRODUCT INSTALL RESULT: NOT_RUN (BLOCKED_AOT_UNAVAILABLE and BLOCKED_SIGNING_PROFILE).
+No product HAP was built, signed, or installed; self-signed or unknown-source HAPs were never used.
+Below is real HDC bundle-manager query on the connected Oniro ARM64 emulator confirming ccchimneyyy.dsh.go is NOT installed:
+
+=== bm dump -n ccchimneyyy.dsh.go (expected not installed because HAP NOT_RUN) ===
+error: failed to get information and the parameters may be wrong.
+

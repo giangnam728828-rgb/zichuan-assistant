@@ -1,0 +1,39 @@
+{
+  "exit_code": 1,
+  "run_root": "/home/runner/work/_temp/arkts-base-work/check-YtKhuQxU",
+  "diagnostics_head": "# hvigor 6.26.9; SDK 26.0.0.38; embedding 1.0.0-e034e7a293 (release); forks 1; full 0; NONOFFICIAL HMS stubs 0\n# hvigor exit 255; failed tasks: entry:default@CompileArkTS\n# errors 41; tool errors 0; not compiled 0; warnings: own files 522, dependencies 594\n# HAP: not produced\n\n== ERRORS (41)\n-- entry/src/main/ets/phone/PhoneEffects.ets (1)\n1:34 10505001 Cannot find module '@kit.ShareKit' or its corresponding type declarations.\n-- entry/src/main/ets/plugins/AppLinksPlugin.ets (2)\n17:34 10505001 Cannot find module '@kit.ScanKit' or its corresponding type declarations.\n280:11 10605008 Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)\n-- entry/src/main/ets/plugins/CompanionVoicePlugin.ets (3)",
+  "identity_verified": true,
+  "hap_sha": null,
+  "profiles": {
+    "build-profile.json5": {
+      "runtimeOS": [
+        "OpenHarmony"
+      ],
+      "raw_lines": [
+        "\"compileSdkVersion\": \"26.0.0\",",
+        "\"compatibleSdkVersion\": \"26.0.0\",",
+        "\"runtimeOS\": \"OpenHarmony\","
+      ]
+    },
+    "entry__build-profile.json5": {
+      "runtimeOS": [
+        "OpenHarmony"
+      ],
+      "raw_lines": [
+        "\"runtimeOS\": \"OpenHarmony\""
+      ]
+    },
+    "hvigor__hvigor-config.json5": {
+      "runtimeOS": [
+        "absent"
+      ],
+      "raw_lines": []
+    },
+    "oh-package.json5": {
+      "runtimeOS": [
+        "absent"
+      ],
+      "raw_lines": []
+    }
+  }
+}

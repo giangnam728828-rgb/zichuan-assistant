@@ -1,0 +1,17 @@
+Archive:  /home/runner/work/_temp/oniro-download/oniro_emulator_arm64.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-22 17:30   images/
+      765  2026-12-22 17:30   images/SHA256SUMS
+3221225472  2026-12-22 17:29   images/system.img
+     6259  2026-12-22 17:29   images/README.md
+ 22933512  2026-12-22 17:29   images/Image
+524288000  2026-12-22 17:29   images/vendor.img
+ 12582912  2026-12-22 17:29   images/eng_system.img
+    35504  2026-12-22 17:29   images/run.sh
+4294967296  2026-12-22 17:29   images/userdata.img
+    11558  2026-12-22 17:29   images/LICENSE
+  2885047  2026-12-22 17:29   images/ramdisk.img
+ 22264694  2026-12-22 17:29   images/updater.img
+---------                     -------
+8101201019                     12 files

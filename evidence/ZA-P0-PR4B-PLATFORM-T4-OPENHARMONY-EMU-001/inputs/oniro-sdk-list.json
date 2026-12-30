@@ -1,0 +1,68 @@
+[
+  {
+    "version": "7.0",
+    "api": "26",
+    "installed": true,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "6.1",
+    "api": "23",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "6.0",
+    "api": "20",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "5.1.1",
+    "api": "19",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "5.1.0",
+    "api": "18",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "5.0.3",
+    "api": "15",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "5.0.2",
+    "api": "14",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "5.0.1",
+    "api": "13",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "5.0.0",
+    "api": "12",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "4.1",
+    "api": "11",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  },
+  {
+    "version": "4.0",
+    "api": "10",
+    "installed": false,
+    "flavour": "OpenHarmony"
+  }
+]

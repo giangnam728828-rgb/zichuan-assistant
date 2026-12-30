@@ -1,0 +1,11 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "dsh_app",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {},
+  "devDependencies": {}
+}

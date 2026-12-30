@@ -1,0 +1,25 @@
+check-arkts: UNCOMPILED_HMS — 非官方，只为检查调用方逻辑；原 SDK 未修改
+check-arkts: run-root /home/runner/work/_temp/arkts-hms-wo-work/check-Qe0EdrFk
+warning: refs/tags/13.1.0-ohos.2 006d9afbfdd236a12ff0d06c4d7df389bcc23935 is not a commit!
+warning: refs/tags/11.2.0-ohos.1 20581059cf05e3e19c120eb86630c94217d29c0a is not a commit!
+warning: refs/tags/2.1.6-ohos.2 b31f58b37e9a29492a940f618a71ef737a7b4e4b is not a commit!
+{
+  "package": "webview_flutter_ohos",
+  "inputTreeSha256": "0c440a901fa45ff34d46782ee86f6eba7ec64d40d3e7f10fb23c99f1badcd869",
+  "outputTreeSha256": "5dd073f6735bc07fd5f4fd4b07a293f75bd0965018bfee6cf33373c82d5d8ce6",
+  "changedFiles": [
+    "ohos/src/main/ets/io.flutter.plugins/webview_flutter/OhosWebView.ets",
+    "ohos/src/main/ets/io.flutter.plugins/webview_flutter/WebViewHostApiImpl.ets"
+  ]
+}
+check-arkts: hvigor 6.26.9, SDK 26.0.0.38, embedding 1.0.0-e034e7a293 (release), forks: 1, NONOFFICIAL HMS stubs: 1
+check-arkts: bytecode: PasteboardUtils settles its 3 exits with resolve('')
+check-arkts: bytecode: haptics play presets ['haptic.clock.timer', 'haptic.effect.hard', 'haptic.effect.soft'], timed only where the device has none
+# hvigor 6.26.9; SDK 26.0.0.38; embedding 1.0.0-e034e7a293 (release); forks 1; full 0; NONOFFICIAL HMS stubs 1
+# hvigor exit 0; failed tasks: none
+# errors 0; tool errors 0; not compiled 0; warnings: own files 522, dependencies 593
+# HAP: /home/runner/work/_temp/arkts-hms-wo-work/check-Qe0EdrFk/entry/build/default/outputs/default/entry-default-unsigned.hap
+
+== ERRORS (0)
+
+check-arkts: OK; all diagnostics in /home/runner/work/_temp/arkts-hms-wo-work/check-Qe0EdrFk/diagnostics.txt

@@ -1,0 +1,1206 @@
+[I][2026-12-30 05:46:32.432][2214c8e6][session.cpp:31] Program running. Ver: 3.2.0f Pid:3992
+[I][2026-12-30 05:46:32.437][2214c8e6][session.cpp:39] set UV_THREADPOOL_SIZE:128
+[D][2026-12-30 05:46:32.440][2214c8e6][session.cpp:50] loopMain init
+libusb: error [op_init] could not find usbfs
+[F][2026-12-30 05:46:32.443][2214c8e6][session.cpp:66] libusb_init failed ctxUSB is nullptr
+[D][2026-12-30 05:46:32.444][2214c8e6][base.cpp:1637] bufPath:/tm******pid(L:19) pidBuf:3992
+[D][2026-12-30 05:46:32.446][2214c8e6][base.cpp:1741] Write mutext to /tm******pid(L:19), pid:3992
+[F][2026-12-30 05:46:32.447][2214c8e6][base.cpp:2498] rename log file failed.
+[D][2026-12-30 05:46:32.461][2214c8e6][server_for_client.cpp:311] channelHost ::f******0.1(L:16), port: 8710
+[F][2026-12-30 05:46:32.465][2214c8e6][host_usb.cpp:157] InitLogging failed ctxUSB is nullptr
+[F][2026-12-30 05:46:32.467][2214c8e6][host_usb.cpp:57] USB mod ctxUSB is nullptr, recompile please
+[D][2026-12-30 05:46:32.469][2214c8e6][host_usb.cpp:59] HdcHostUSB init
+[D][2026-12-30 05:46:32.471][2214c8e6][host_usb.cpp:377] USBHost loopfind mode
+[D][2026-12-30 05:46:32.474][2214c8e6][host_uart.cpp:510] StartupUARTWork
+[D][2026-12-30 05:46:32.476][2214c8e6][host_uart.cpp:470] StartUartSendThread.
+[I][2026-12-30 05:46:32.479][2214c8e6][host_uart.cpp:478] StartUartSendThread success.
+[D][2026-12-30 05:46:32.479][8814f331][host_uart.cpp:63] UartWriteThread wait sendLock.
+[F][2026-12-30 05:46:32.482][700b93f8][uv_status.cpp:133] LoopMonitorWorker every 3000 ms check hung 500 us
+libusb: error [op_init] could not find usbfs
+[F][2026-12-30 05:46:32.485][2214c8e6][host_usb.cpp:285] WatchUsbNodeChange failed to init libusb, reprint count: 1
+[I][2026-12-30 05:46:34.445][2214c8e6][channel.cpp:522] Mallocchannel:3925935904
+[D][2026-12-30 05:46:34.447][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3925935904
+[D][2026-12-30 05:46:34.450][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:46:34.454][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3925935904 sid:0*0 handshake finished
+[F][2026-12-30 05:46:34.456][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3925935904
+[W][2026-12-30 05:46:34.458][2214c8e6][server_for_client.cpp:1420] No target channelId:3925935904
+[I][2026-12-30 05:46:34.460][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3925935904 sid:0*0 key:
+[W][2026-12-30 05:46:34.463][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3925935904 keepAlive:0
+[D][2026-12-30 05:46:34.465][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3925935904
+[D][2026-12-30 05:46:34.467][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3925935904
+[D][2026-12-30 05:46:34.469][2214c8e6][channel.cpp:824] channel info: id:3925935904 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:46:34.471][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:34.473][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3925935904 sid:0*0
+[I][2026-12-30 05:46:34.477][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3925935904 connectKey: command flag:5 command result:1 command take time:28ms faultInfo: ]
+[I][2026-12-30 05:46:34.479][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3925935904 sid:0*0 finish
+[D][2026-12-30 05:46:34.481][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:46:46.559][2214c8e6][channel.cpp:522] Mallocchannel:2262839800
+[D][2026-12-30 05:46:46.561][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2262839800
+[D][2026-12-30 05:46:46.565][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:46:46.569][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2262839800 sid:0*0 handshake finished
+[F][2026-12-30 05:46:46.571][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2262839800
+[W][2026-12-30 05:46:46.573][2214c8e6][server_for_client.cpp:1420] No target channelId:2262839800
+[I][2026-12-30 05:46:46.576][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:46:46.578][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2262839800 sid:0*0 key:
+[I][2026-12-30 05:46:46.582][2214c8e6][session.cpp:489] HdcSessionBase NewSession, sessionId:213******311(L:10), connType:1.
+[I][2026-12-30 05:46:46.585][2214c8e6][session.cpp:403] MallocSessionByConnectType init hWorkTCP sid:213******311(L:10)
+[I][2026-12-30 05:46:46.587][2214c8e6][session.cpp:773] HdcServer [ sessionId:213******311(L:10) connectKey:127******555(L:15) connType:1 connect state:1 faultInfo: commandCount:0 ] (Current)
+[I][2026-12-30 05:46:46.589][2214c8e6][session.cpp:781] alive session count:1
+[I][2026-12-30 05:46:46.591][2214c8e6][host_tcp.cpp:162] start tcp connect, connectKey:127******555(L:15) sid:213******311(L:10)
+[I][2026-12-30 05:46:46.594][2214c8e6][host_tcp.cpp:119] HdcHostTCP::Connect start session work thread, sid:213******311(L:10)
+[W][2026-12-30 05:46:46.629][c0db3de4][base.cpp:3010] turn On heartbeatSwitch
+[D][2026-12-30 05:46:46.632][c0db3de4][session.cpp:1561] StartHeartbeatWork
+[I][2026-12-30 05:46:46.634][c0db3de4][session.cpp:1586] !!!Workthread run begin, sid:213******311(L:10) instance:server
+[I][2026-12-30 05:46:46.636][c0db3de4][session.cpp:1532] session 213******311(L:10) not support heatbeat
+[W][2026-12-30 05:46:46.638][c0db3de4][session.cpp:1393] Dispatch MainThreadCommand  START_SESSION sessionId:213******311(L:10) instance:server
+[I][2026-12-30 05:46:46.641][c0db3de4][session.cpp:1323] start tcp open fdChildWorkTCP, sid:213******311(L:10)
+[I][2026-12-30 05:46:46.643][c0db3de4][session.cpp:1302] set version = Ver: 3.2.0f73c487f8b34a2ba5
+[W][2026-12-30 05:46:46.646][c0db3de4][base.cpp:3010] turn On heartbeatSwitch
+[W][2026-12-30 05:46:46.648][c0db3de4][base.cpp:3026] turn Off encryptTCPSwitch
+[I][2026-12-30 05:46:46.651][c0db3de4][session.cpp:1354] WorkThreadStartSession session 213******311(L:10) auth 0 send handshake hs: 
+OHOS HDC
+[I][2026-12-30 05:46:46.654][c0db3de4][tcp.cpp:102] HdcTCPBase::ReadStream < 0 end of file sid:213******311(L:10)
+[I][2026-12-30 05:46:46.656][c0db3de4][uv_status.cpp:121] FreeSession-213******311(L:10) loop[MainLoop] is idle
+[F][2026-12-30 05:46:46.658][c0db3de4][uv_status.cpp:119] FreeSession-213******311(L:10) loop[ChildLoop] is busy for [HdcTCPBase::ReadStream] start[472691] duration[6]
+[I][2026-12-30 05:46:46.660][2214c8e6][server_for_client.cpp:522] isRunningOk is false sessionId:213******311(L:10)
+[I][2026-12-30 05:46:46.663][c0db3de4][base.cpp:2884] AddDeletedSessionId:213******311(L:10)
+[I][2026-12-30 05:46:46.665][2214c8e6][server_for_client.cpp:571] channelId:2262839800 target:127******555(L:15) STATUS_OFFLINE
+[D][2026-12-30 05:46:46.667][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2262839800
+[D][2026-12-30 05:46:46.669][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:46:46.671][2214c8e6][channel.cpp:824] channel info: id:2262839800 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:46:46.673][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:46.675][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2262839800 sid:0*0
+[F][2026-12-30 05:46:46.677][2214c8e6][uv_status.cpp:119] FreeSession-213******311(L:10) loop[MainLoop] is busy for [HdcSessionBase::AsyncMainLoopTask] start[472709] duration[7]
+[I][2026-12-30 05:46:46.680][2214c8e6][uv_status.cpp:121] FreeSession-213******311(L:10) loop[ChildLoop] is idle
+[I][2026-12-30 05:46:46.682][2214c8e6][base.cpp:2881] SessionId:213******311(L:10) is already in the cache
+[I][2026-12-30 05:46:46.683][2214c8e6][session.cpp:746] Begin to free session, sessionid:213******311(L:10)
+[I][2026-12-30 05:46:46.685][2214c8e6][session.cpp:755] dataFdSend:0, dataFdRecv:0
+[I][2026-12-30 05:46:46.687][2214c8e6][session.cpp:759] FreeSession sessionId:213******311(L:10) ref:0
+[D][2026-12-30 05:46:46.689][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:46:46.691][2214c8e6][session.cpp:711] FreeSessionOpeate sid:213******311(L:10) ref:0
+[W][2026-12-30 05:46:46.694][c0db3de4][session.cpp:1399] Dispatch MainThreadCommand STOP_SESSION sessionId:213******311(L:10)
+[I][2026-12-30 05:46:46.695][2214c8e6][session.cpp:716] FreeSessionOpeate, send workthread for free. sessionId:213******311(L:10)
+[W][2026-12-30 05:46:46.696][c0db3de4][base.cpp:3010] turn On heartbeatSwitch
+[D][2026-12-30 05:46:46.697][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:46.698][c0db3de4][session.cpp:1521] session 213******311(L:10) stop heartbeatTimer
+[I][2026-12-30 05:46:46.699][2214c8e6][session.cpp:722] FreeSessionOpeate childCleared:0 sessionId:213******311(L:10)
+[I][2026-12-30 05:46:46.700][c0db3de4][session.cpp:1419] Dispatch MainThreadCommand try close hChildWorkTCP, sid:213******311(L:10)
+[I][2026-12-30 05:46:46.701][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2262839800 connectKey: command flag:7 command result:1 command take time:140ms faultInfo: ]
+[D][2026-12-30 05:46:46.702][c0db3de4][base.cpp:1072] before uv handle close, the uv handle type is 8
+[I][2026-12-30 05:46:46.703][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2262839800 sid:0*0 finish
+[W][2026-12-30 05:46:46.704][c0db3de4][session.cpp:1410] Dispatch MainThreadCommand uv stop childLoop sessionId:213******311(L:10)
+[D][2026-12-30 05:46:46.705][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:46:46.706][c0db3de4][session.cpp:1588] !!!Workthread run again, sid:213******311(L:10)
+[I][2026-12-30 05:46:46.708][c0db3de4][session.cpp:1493] ReChildLoopForSessionClear sessionId:213******311(L:10)
+[D][2026-12-30 05:46:46.710][c0db3de4][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:46:46.712][c0db3de4][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:46:46.725][c0db3de4][base.cpp:1031] Try close loop success
+[I][2026-12-30 05:46:46.727][c0db3de4][session.cpp:1592] !!!Workthread run finish, sid:213******311(L:10)
+[I][2026-12-30 05:46:46.747][2214c8e6][channel.cpp:522] Mallocchannel:3529523423
+[D][2026-12-30 05:46:46.749][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3529523423
+[D][2026-12-30 05:46:46.751][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:46:46.754][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3529523423 sid:0*0 handshake finished
+[F][2026-12-30 05:46:46.756][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3529523423
+[W][2026-12-30 05:46:46.758][2214c8e6][server_for_client.cpp:1420] No target channelId:3529523423
+[D][2026-12-30 05:46:46.760][2214c8e6][channel.cpp:135] ReadStream idle read channelId:3529523423
+[I][2026-12-30 05:46:46.762][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3529523423 sid:0*0 key:
+[W][2026-12-30 05:46:46.764][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3529523423 keepAlive:0
+[D][2026-12-30 05:46:46.766][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3529523423
+[D][2026-12-30 05:46:46.768][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3529523423
+[D][2026-12-30 05:46:46.770][2214c8e6][channel.cpp:824] channel info: id:3529523423 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:46:46.771][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:46.773][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3529523423 sid:0*0
+[I][2026-12-30 05:46:46.776][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3529523423 connectKey: command flag:5 command result:1 command take time:27ms faultInfo: ]
+[I][2026-12-30 05:46:46.779][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3529523423 sid:0*0 finish
+[D][2026-12-30 05:46:46.781][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:46:46.851][2214c8e6][channel.cpp:522] Mallocchannel:3914841661
+[D][2026-12-30 05:46:46.853][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3914841661
+[D][2026-12-30 05:46:46.855][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:46:46.859][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3914841661 sid:0*0 handshake finished
+[W][2026-12-30 05:46:46.861][2214c8e6][server_for_client.cpp:1378] No any key found channelId:3914841661
+[W][2026-12-30 05:46:46.863][2214c8e6][server_for_client.cpp:1420] No target channelId:3914841661
+[D][2026-12-30 05:46:46.865][2214c8e6][channel.cpp:135] ReadStream idle read channelId:3914841661
+[I][2026-12-30 05:46:46.867][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3914841661 sid:0*0 key:a***y
+[W][2026-12-30 05:46:46.869][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3914841661 keepAlive:0
+[D][2026-12-30 05:46:46.871][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3914841661
+[D][2026-12-30 05:46:46.873][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3914841661
+[D][2026-12-30 05:46:46.875][2214c8e6][channel.cpp:824] channel info: id:3914841661 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:46:46.877][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:46.879][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3914841661 sid:0*0
+[I][2026-12-30 05:46:46.881][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3914841661 connectKey:a***y command flag:1001 command result:0 command take time:28ms faultInfo:found no devices ]
+[I][2026-12-30 05:46:46.883][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3914841661 sid:0*0 finish
+[D][2026-12-30 05:46:46.886][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[D][2026-12-30 05:46:46.942][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:46.944][2214c8e6][session.cpp:667] FreeSessionContinue start close hWorkTCP, sid:213******311(L:10)
+[D][2026-12-30 05:46:46.947][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 8
+[I][2026-12-30 05:46:46.951][2214c8e6][session.cpp:549] FreeSessionByConnectType HdcSession [ serverOrDaemon:1 sessionId:213******311(L:10) handshakeOK:0 connectKey:127******555(L:15) connType:1 ]
+[I][2026-12-30 05:46:46.953][2214c8e6][session.cpp:622] FreeSessionFinally uvHandleRef:3 sessionId:213******311(L:10)
+[I][2026-12-30 05:46:46.955][2214c8e6][channel.cpp:522] Mallocchannel:673980816
+[D][2026-12-30 05:46:46.957][2214c8e6][server_for_client.cpp:229] AcceptClient uid:673980816
+[D][2026-12-30 05:46:46.960][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[I][2026-12-30 05:46:46.962][2214c8e6][session.cpp:659] closeSessionTCPHandle CloseSocketPair ctrlFd, sid:213******311(L:10)
+[I][2026-12-30 05:46:46.964][2214c8e6][session.cpp:773] HdcServer [ sessionId:213******311(L:10) connectKey:127******555(L:15) connType:1 connect state:0 faultInfo:end of file commandCount:0 ] (Current)
+[I][2026-12-30 05:46:46.965][2214c8e6][session.cpp:781] alive session count:0
+[I][2026-12-30 05:46:46.967][2214c8e6][session.cpp:642] !!!FreeSessionFinally sessionId:213******311(L:10) finish
+[D][2026-12-30 05:46:46.970][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[D][2026-12-30 05:46:46.972][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:673980816 sid:0*0 handshake finished
+[W][2026-12-30 05:46:46.974][2214c8e6][server_for_client.cpp:1378] No any key found channelId:673980816
+[W][2026-12-30 05:46:46.975][2214c8e6][server_for_client.cpp:1420] No target channelId:673980816
+[I][2026-12-30 05:46:46.977][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:673980816 sid:0*0 key:a***y
+[W][2026-12-30 05:46:46.980][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:673980816 keepAlive:0
+[D][2026-12-30 05:46:46.982][2214c8e6][channel.cpp:714] Begin to free channel, channelid:673980816
+[D][2026-12-30 05:46:46.983][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:673980816
+[D][2026-12-30 05:46:46.985][2214c8e6][channel.cpp:824] channel info: id:673980816 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:46:46.987][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:46:46.989][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:673980816 sid:0*0
+[I][2026-12-30 05:46:46.991][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:673980816 connectKey:a***y command flag:1001 command result:0 command take time:34ms faultInfo:found no devices ]
+[I][2026-12-30 05:46:46.993][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:673980816 sid:0*0 finish
+[D][2026-12-30 05:46:46.995][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:46:59.074][2214c8e6][channel.cpp:522] Mallocchannel:690581960
+[D][2026-12-30 05:46:59.076][2214c8e6][server_for_client.cpp:229] AcceptClient uid:690581960
+[D][2026-12-30 05:46:59.079][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:46:59.083][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:690581960 sid:0*0 handshake finished
+[F][2026-12-30 05:46:59.085][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:690581960
+[W][2026-12-30 05:46:59.087][2214c8e6][server_for_client.cpp:1420] No target channelId:690581960
+[I][2026-12-30 05:46:59.089][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:46:59.091][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:690581960 sid:0*0 key:
+[I][2026-12-30 05:46:59.093][2214c8e6][session.cpp:489] HdcSessionBase NewSession, sessionId:267******634(L:10), connType:1.
+[I][2026-12-30 05:46:59.095][2214c8e6][session.cpp:403] MallocSessionByConnectType init hWorkTCP sid:267******634(L:10)
+[I][2026-12-30 05:46:59.097][2214c8e6][session.cpp:773] HdcServer [ sessionId:267******634(L:10) connectKey:127******555(L:15) connType:1 connect state:1 faultInfo: commandCount:0 ] (Current)
+[I][2026-12-30 05:46:59.099][2214c8e6][session.cpp:781] alive session count:1
+[I][2026-12-30 05:46:59.101][2214c8e6][host_tcp.cpp:162] start tcp connect, connectKey:127******555(L:15) sid:267******634(L:10)
+[I][2026-12-30 05:46:59.103][2214c8e6][host_tcp.cpp:119] HdcHostTCP::Connect start session work thread, sid:267******634(L:10)
+[W][2026-12-30 05:46:59.105][c2dd9f73][base.cpp:3010] turn On heartbeatSwitch
+[D][2026-12-30 05:46:59.107][c2dd9f73][session.cpp:1561] StartHeartbeatWork
+[I][2026-12-30 05:46:59.111][c2dd9f73][session.cpp:1586] !!!Workthread run begin, sid:267******634(L:10) instance:server
+[I][2026-12-30 05:46:59.113][c2dd9f73][session.cpp:1532] session 267******634(L:10) not support heatbeat
+[W][2026-12-30 05:46:59.120][c2dd9f73][session.cpp:1393] Dispatch MainThreadCommand  START_SESSION sessionId:267******634(L:10) instance:server
+[I][2026-12-30 05:46:59.123][c2dd9f73][session.cpp:1323] start tcp open fdChildWorkTCP, sid:267******634(L:10)
+[I][2026-12-30 05:46:59.127][c2dd9f73][session.cpp:1302] set version = Ver: 3.2.0f73c487f8b34a2ba5
+[W][2026-12-30 05:46:59.130][c2dd9f73][base.cpp:3010] turn On heartbeatSwitch
+[W][2026-12-30 05:46:59.132][c2dd9f73][base.cpp:3026] turn Off encryptTCPSwitch
+[I][2026-12-30 05:46:59.134][c2dd9f73][session.cpp:1354] WorkThreadStartSession session 267******634(L:10) auth 0 send handshake hs: 
+OHOS HDC
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:00.135][2214c8e6][server_for_client.cpp:571] channelId:690581960 target:127******555(L:15) STATUS_OFFLINE
+[D][2026-12-30 05:47:00.138][2214c8e6][channel.cpp:714] Begin to free channel, channelid:690581960
+[D][2026-12-30 05:47:00.141][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:47:00.144][2214c8e6][channel.cpp:824] channel info: id:690581960 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:00.147][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:00.150][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:690581960 sid:0*0
+[I][2026-12-30 05:47:00.155][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:690581960 connectKey: command flag:7 command result:1 command take time:1075ms faultInfo: ]
+[I][2026-12-30 05:47:00.159][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:690581960 sid:0*0 finish
+[D][2026-12-30 05:47:00.161][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:00.227][2214c8e6][channel.cpp:522] Mallocchannel:11125901
+[D][2026-12-30 05:47:00.229][2214c8e6][server_for_client.cpp:229] AcceptClient uid:11125901
+[D][2026-12-30 05:47:00.231][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:00.234][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:11125901 sid:0*0 handshake finished
+[F][2026-12-30 05:47:00.236][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:11125901
+[W][2026-12-30 05:47:00.238][2214c8e6][server_for_client.cpp:1420] No target channelId:11125901
+[D][2026-12-30 05:47:00.240][2214c8e6][channel.cpp:135] ReadStream idle read channelId:11125901
+[I][2026-12-30 05:47:00.242][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:11125901 sid:0*0 key:
+[I][2026-12-30 05:47:00.244][c2dd9f73][server.cpp:618] handshake info is : SessionHandShake [ banner:OHOS HDC sessionId:0*0 authType:4 connectKey: version:Ver: 3.2.0f73c487f8b34a2ba5]
+[W][2026-12-30 05:47:00.246][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:11125901 keepAlive:0
+[D][2026-12-30 05:47:00.247][2214c8e6][channel.cpp:714] Begin to free channel, channelid:11125901
+[D][2026-12-30 05:47:00.249][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:11125901
+[I][2026-12-30 05:47:00.248][c2dd9f73][server.cpp:619] handshake.buf = emgmsg          0               devname         9               localhostdaemonauthstatus7               SUCCESS1200            6               enablesupportfeatures 21              heartbeat,encrypt_tcp
+[D][2026-12-30 05:47:00.251][2214c8e6][channel.cpp:824] channel info: id:11125901 isDead:1 ref:0, writeFailedTimes:0
+[I][2026-12-30 05:47:00.253][c2dd9f73][server.cpp:632] devname = loc******ost(L:9)
+[D][2026-12-30 05:47:00.254][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:00.255][c2dd9f73][server.cpp:637] emgmsg = 
+[I][2026-12-30 05:47:00.256][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:11125901 sid:0*0
+[I][2026-12-30 05:47:00.257][c2dd9f73][server.cpp:641] daemonauthstatus = SUCCESS
+[I][2026-12-30 05:47:00.260][c2dd9f73][server.cpp:645] shellOpt = enable
+[I][2026-12-30 05:47:00.259][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:11125901 connectKey: command flag:5 command result:1 command take time:30ms faultInfo: ]
+[I][2026-12-30 05:47:00.262][c2dd9f73][session.cpp:1734] peer support features are heartbeat,encrypt_tcp for session 267******634(L:10)
+[I][2026-12-30 05:47:00.262][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:11125901 sid:0*0 finish
+[I][2026-12-30 05:47:00.264][c2dd9f73][server.cpp:823] Session handshake successful connType:1 sid:267******634(L:10)
+[D][2026-12-30 05:47:00.265][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[W][2026-12-30 05:47:00.316][c2dd9f73][server.cpp:839] Die channelId :0 recv CMD_KERNEL_CHANNEL_CLOSE
+[I][2026-12-30 05:47:00.334][2214c8e6][channel.cpp:522] Mallocchannel:2554199894
+[D][2026-12-30 05:47:00.336][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2554199894
+[D][2026-12-30 05:47:00.338][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:00.341][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2554199894 sid:0*0 handshake finished
+[I][2026-12-30 05:47:00.347][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2554199894 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:47:00.349][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2554199894 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:04.114][c2dd9f73][session.cpp:1545] send heartbeat count is 0 and messages count is 1 for session 267******634(L:10)
+[I][2026-12-30 05:47:05.194][c2dd9f73][server.cpp:830] recv heartbeat count is 0 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:06.019][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2554199894 sid:267******634(L:10)
+[D][2026-12-30 05:47:06.021][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2554199894
+[D][2026-12-30 05:47:06.029][2214c8e6][channel.cpp:824] channel info: id:2554199894 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:06.032][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2554199894, sid:267******634(L:10)
+[D][2026-12-30 05:47:06.033][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:47:06.035][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:2554199894 sid:267******634(L:10)
+[D][2026-12-30 05:47:06.037][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2554199894
+[I][2026-12-30 05:47:06.110][2214c8e6][channel.cpp:522] Mallocchannel:2305068840
+[D][2026-12-30 05:47:06.112][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2305068840
+[D][2026-12-30 05:47:06.114][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:06.118][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2305068840 sid:0*0 handshake finished
+[I][2026-12-30 05:47:06.122][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2305068840 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:47:06.124][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2305068840 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:47:06.280][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:06.282][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2554199894 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:5946ms faultInfo: ]
+[I][2026-12-30 05:47:06.284][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2554199894 sid:267******634(L:10) finish
+[D][2026-12-30 05:47:06.286][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:09.115][c2dd9f73][session.cpp:1545] send heartbeat count is 1 and messages count is 4 for session 267******634(L:10)
+[I][2026-12-30 05:47:10.323][c2dd9f73][server.cpp:830] recv heartbeat count is 1 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:14.116][c2dd9f73][session.cpp:1545] send heartbeat count is 2 and messages count is 5 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:15.256][c2dd9f73][server.cpp:830] recv heartbeat count is 2 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:19.117][c2dd9f73][session.cpp:1545] send heartbeat count is 3 and messages count is 6 for session 267******634(L:10)
+[I][2026-12-30 05:47:19.920][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2305068840 sid:267******634(L:10)
+[D][2026-12-30 05:47:19.922][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2305068840
+[D][2026-12-30 05:47:19.930][2214c8e6][channel.cpp:824] channel info: id:2305068840 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:19.933][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2305068840, sid:267******634(L:10)
+[D][2026-12-30 05:47:19.932][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:47:19.937][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:19.941][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2305068840 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:13829ms faultInfo: ]
+[D][2026-12-30 05:47:19.938][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2305068840
+[I][2026-12-30 05:47:19.945][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2305068840 sid:267******634(L:10) finish
+[D][2026-12-30 05:47:19.947][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:20.364][c2dd9f73][server.cpp:830] recv heartbeat count is 3 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:24.118][c2dd9f73][session.cpp:1545] send heartbeat count is 4 and messages count is 9 for session 267******634(L:10)
+[I][2026-12-30 05:47:25.395][c2dd9f73][server.cpp:830] recv heartbeat count is 4 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:29.119][c2dd9f73][session.cpp:1545] send heartbeat count is 5 and messages count is 10 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:30.392][c2dd9f73][server.cpp:830] recv heartbeat count is 5 for session 267******634(L:10)
+[I][2026-12-30 05:47:32.026][2214c8e6][channel.cpp:522] Mallocchannel:1024624975
+[D][2026-12-30 05:47:32.030][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1024624975
+[D][2026-12-30 05:47:32.032][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:32.036][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1024624975 sid:0*0 handshake finished
+[F][2026-12-30 05:47:32.038][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:1024624975
+[W][2026-12-30 05:47:32.040][2214c8e6][server_for_client.cpp:1420] No target channelId:1024624975
+[I][2026-12-30 05:47:32.042][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:47:32.044][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:1024624975 sid:0*0 key:
+[F][2026-12-30 05:47:32.046][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:47:32.049][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:1024624975 keepAlive:0
+[D][2026-12-30 05:47:32.051][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1024624975
+[D][2026-12-30 05:47:32.052][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:1024624975
+[D][2026-12-30 05:47:32.054][2214c8e6][channel.cpp:824] channel info: id:1024624975 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:32.058][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:32.061][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:1024624975 sid:0*0
+[I][2026-12-30 05:47:32.063][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1024624975 connectKey: command flag:7 command result:0 command take time:35ms faultInfo: ]
+[I][2026-12-30 05:47:32.066][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1024624975 sid:0*0 finish
+[D][2026-12-30 05:47:32.068][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:32.136][2214c8e6][channel.cpp:522] Mallocchannel:1130062355
+[D][2026-12-30 05:47:32.140][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1130062355
+[D][2026-12-30 05:47:32.142][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:32.146][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1130062355 sid:0*0 handshake finished
+[F][2026-12-30 05:47:32.148][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:1130062355
+[W][2026-12-30 05:47:32.150][2214c8e6][server_for_client.cpp:1420] No target channelId:1130062355
+[I][2026-12-30 05:47:32.152][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:1130062355 sid:0*0 key:
+[W][2026-12-30 05:47:32.156][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:1130062355 keepAlive:0
+[D][2026-12-30 05:47:32.158][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1130062355
+[D][2026-12-30 05:47:32.160][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:1130062355
+[D][2026-12-30 05:47:32.162][2214c8e6][channel.cpp:824] channel info: id:1130062355 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:32.165][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:32.168][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:1130062355 sid:0*0
+[I][2026-12-30 05:47:32.171][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1130062355 connectKey: command flag:5 command result:1 command take time:31ms faultInfo: ]
+[I][2026-12-30 05:47:32.173][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1130062355 sid:0*0 finish
+[D][2026-12-30 05:47:32.175][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:32.244][2214c8e6][channel.cpp:522] Mallocchannel:942837860
+[D][2026-12-30 05:47:32.246][2214c8e6][server_for_client.cpp:229] AcceptClient uid:942837860
+[D][2026-12-30 05:47:32.250][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:32.254][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:942837860 sid:0*0 handshake finished
+[I][2026-12-30 05:47:32.258][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:942837860 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:47:32.260][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:942837860 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+libusb: error [op_init] could not find usbfs
+[F][2026-12-30 05:47:32.501][2214c8e6][host_usb.cpp:285] WatchUsbNodeChange failed to init libusb, reprint count: 2
+[I][2026-12-30 05:47:34.120][c2dd9f73][session.cpp:1545] send heartbeat count is 6 and messages count is 11 for session 267******634(L:10)
+[I][2026-12-30 05:47:35.478][c2dd9f73][server.cpp:830] recv heartbeat count is 6 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:38.812][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:942837860 sid:267******634(L:10)
+[D][2026-12-30 05:47:38.814][2214c8e6][channel.cpp:714] Begin to free channel, channelid:942837860
+[D][2026-12-30 05:47:38.821][2214c8e6][channel.cpp:824] channel info: id:942837860 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:38.823][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:47:38.825][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:942837860, sid:267******634(L:10)
+[W][2026-12-30 05:47:38.825][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:942837860 sid:267******634(L:10)
+[D][2026-12-30 05:47:38.827][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:942837860
+[I][2026-12-30 05:47:38.900][2214c8e6][channel.cpp:522] Mallocchannel:3702331502
+[D][2026-12-30 05:47:38.902][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3702331502
+[D][2026-12-30 05:47:38.905][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:38.908][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3702331502 sid:0*0 handshake finished
+[I][2026-12-30 05:47:38.914][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:3702331502 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:47:38.916][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:3702331502 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:47:39.072][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:39.074][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:942837860 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:6827ms faultInfo: ]
+[I][2026-12-30 05:47:39.076][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:942837860 sid:267******634(L:10) finish
+[D][2026-12-30 05:47:39.078][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:39.121][c2dd9f73][session.cpp:1545] send heartbeat count is 7 and messages count is 15 for session 267******634(L:10)
+[I][2026-12-30 05:47:40.529][c2dd9f73][server.cpp:830] recv heartbeat count is 7 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:43.804][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:3702331502 sid:267******634(L:10)
+[D][2026-12-30 05:47:43.806][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3702331502
+[D][2026-12-30 05:47:43.808][2214c8e6][channel.cpp:824] channel info: id:3702331502 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:43.811][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:3702331502, sid:267******634(L:10)
+[D][2026-12-30 05:47:43.812][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:47:43.814][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:3702331502 sid:267******634(L:10)
+[D][2026-12-30 05:47:43.818][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:3702331502
+[D][2026-12-30 05:47:44.059][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:44.061][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3702331502 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:5158ms faultInfo: ]
+[I][2026-12-30 05:47:44.064][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3702331502 sid:267******634(L:10) finish
+[D][2026-12-30 05:47:44.067][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:44.122][c2dd9f73][session.cpp:1545] send heartbeat count is 8 and messages count is 18 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:45.530][c2dd9f73][server.cpp:830] recv heartbeat count is 8 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:49.123][c2dd9f73][session.cpp:1545] send heartbeat count is 9 and messages count is 19 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:50.533][c2dd9f73][server.cpp:830] recv heartbeat count is 9 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:54.124][c2dd9f73][session.cpp:1545] send heartbeat count is 10 and messages count is 20 for session 267******634(L:10)
+[I][2026-12-30 05:47:55.558][c2dd9f73][server.cpp:830] recv heartbeat count is 10 for session 267******634(L:10)
+[I][2026-12-30 05:47:55.903][2214c8e6][channel.cpp:522] Mallocchannel:3334090313
+[D][2026-12-30 05:47:55.906][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3334090313
+[D][2026-12-30 05:47:55.909][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:55.914][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3334090313 sid:0*0 handshake finished
+[F][2026-12-30 05:47:55.916][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3334090313
+[W][2026-12-30 05:47:55.918][2214c8e6][server_for_client.cpp:1420] No target channelId:3334090313
+[I][2026-12-30 05:47:55.920][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:47:55.922][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3334090313 sid:0*0 key:
+[F][2026-12-30 05:47:55.923][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:47:55.927][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3334090313 keepAlive:0
+[D][2026-12-30 05:47:55.929][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3334090313
+[D][2026-12-30 05:47:55.930][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3334090313
+[D][2026-12-30 05:47:55.932][2214c8e6][channel.cpp:824] channel info: id:3334090313 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:55.935][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:55.937][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3334090313 sid:0*0
+[I][2026-12-30 05:47:55.939][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3334090313 connectKey: command flag:7 command result:0 command take time:34ms faultInfo: ]
+[I][2026-12-30 05:47:55.941][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3334090313 sid:0*0 finish
+[D][2026-12-30 05:47:55.944][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:56.009][2214c8e6][channel.cpp:522] Mallocchannel:2143554640
+[D][2026-12-30 05:47:56.012][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2143554640
+[D][2026-12-30 05:47:56.014][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:56.017][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2143554640 sid:0*0 handshake finished
+[F][2026-12-30 05:47:56.019][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2143554640
+[W][2026-12-30 05:47:56.021][2214c8e6][server_for_client.cpp:1420] No target channelId:2143554640
+[I][2026-12-30 05:47:56.023][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2143554640 sid:0*0 key:
+[W][2026-12-30 05:47:56.027][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:2143554640 keepAlive:0
+[D][2026-12-30 05:47:56.029][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2143554640
+[D][2026-12-30 05:47:56.031][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2143554640
+[D][2026-12-30 05:47:56.033][2214c8e6][channel.cpp:824] channel info: id:2143554640 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:56.037][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:56.039][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2143554640 sid:0*0
+[I][2026-12-30 05:47:56.041][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2143554640 connectKey: command flag:5 command result:1 command take time:30ms faultInfo: ]
+[I][2026-12-30 05:47:56.044][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2143554640 sid:0*0 finish
+[D][2026-12-30 05:47:56.047][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:56.115][2214c8e6][channel.cpp:522] Mallocchannel:4241761095
+[D][2026-12-30 05:47:56.118][2214c8e6][server_for_client.cpp:229] AcceptClient uid:4241761095
+[D][2026-12-30 05:47:56.121][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:56.124][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:4241761095 sid:0*0 handshake finished
+[I][2026-12-30 05:47:56.127][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:4241761095 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:47:56.129][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:4241761095 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:47:56.679][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:4241761095 sid:267******634(L:10)
+[D][2026-12-30 05:47:56.683][2214c8e6][channel.cpp:714] Begin to free channel, channelid:4241761095
+[D][2026-12-30 05:47:56.685][2214c8e6][channel.cpp:824] channel info: id:4241761095 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:56.690][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:47:56.692][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:4241761095 sid:267******634(L:10)
+[D][2026-12-30 05:47:56.692][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:4241761095, sid:267******634(L:10)
+[D][2026-12-30 05:47:56.695][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:4241761095
+[I][2026-12-30 05:47:56.774][2214c8e6][channel.cpp:522] Mallocchannel:1660011583
+[D][2026-12-30 05:47:56.776][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1660011583
+[D][2026-12-30 05:47:56.779][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:47:56.782][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1660011583 sid:0*0 handshake finished
+[I][2026-12-30 05:47:56.787][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:1660011583 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:47:56.789][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:1660011583 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:47:56.936][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:56.938][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:4241761095 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:822ms faultInfo: ]
+[I][2026-12-30 05:47:56.940][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:4241761095 sid:267******634(L:10) finish
+[D][2026-12-30 05:47:56.942][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:47:59.119][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:1660011583 sid:267******634(L:10)
+[D][2026-12-30 05:47:59.121][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1660011583
+[D][2026-12-30 05:47:59.123][2214c8e6][channel.cpp:824] channel info: id:1660011583 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:47:59.125][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:47:59.125][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:1660011583, sid:267******634(L:10)
+[D][2026-12-30 05:47:59.128][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:1660011583
+[W][2026-12-30 05:47:59.127][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:1660011583 sid:267******634(L:10)
+[I][2026-12-30 05:47:59.130][c2dd9f73][session.cpp:1545] send heartbeat count is 11 and messages count is 26 for session 267******634(L:10)
+[D][2026-12-30 05:47:59.373][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:47:59.375][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1660011583 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:2600ms faultInfo: ]
+[I][2026-12-30 05:47:59.377][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1660011583 sid:267******634(L:10) finish
+[D][2026-12-30 05:47:59.379][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:00.539][c2dd9f73][server.cpp:830] recv heartbeat count is 11 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:04.130][c2dd9f73][session.cpp:1545] send heartbeat count is 12 and messages count is 27 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:05.538][c2dd9f73][server.cpp:830] recv heartbeat count is 12 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:09.131][c2dd9f73][session.cpp:1545] send heartbeat count is 13 and messages count is 28 for session 267******634(L:10)
+[I][2026-12-30 05:48:10.544][c2dd9f73][server.cpp:830] recv heartbeat count is 13 for session 267******634(L:10)
+[I][2026-12-30 05:48:11.219][2214c8e6][channel.cpp:522] Mallocchannel:3859949682
+[D][2026-12-30 05:48:11.223][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3859949682
+[D][2026-12-30 05:48:11.225][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:11.228][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3859949682 sid:0*0 handshake finished
+[F][2026-12-30 05:48:11.230][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3859949682
+[W][2026-12-30 05:48:11.233][2214c8e6][server_for_client.cpp:1420] No target channelId:3859949682
+[I][2026-12-30 05:48:11.235][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:48:11.236][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3859949682 sid:0*0 key:
+[F][2026-12-30 05:48:11.238][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:48:11.242][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3859949682 keepAlive:0
+[D][2026-12-30 05:48:11.244][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3859949682
+[D][2026-12-30 05:48:11.245][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3859949682
+[D][2026-12-30 05:48:11.247][2214c8e6][channel.cpp:824] channel info: id:3859949682 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:11.250][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:11.252][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3859949682 sid:0*0
+[I][2026-12-30 05:48:11.254][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3859949682 connectKey: command flag:7 command result:0 command take time:34ms faultInfo: ]
+[I][2026-12-30 05:48:11.258][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3859949682 sid:0*0 finish
+[D][2026-12-30 05:48:11.260][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:11.336][2214c8e6][channel.cpp:522] Mallocchannel:2323035040
+[D][2026-12-30 05:48:11.339][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2323035040
+[D][2026-12-30 05:48:11.341][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:11.344][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2323035040 sid:0*0 handshake finished
+[F][2026-12-30 05:48:11.347][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2323035040
+[W][2026-12-30 05:48:11.349][2214c8e6][server_for_client.cpp:1420] No target channelId:2323035040
+[I][2026-12-30 05:48:11.351][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2323035040 sid:0*0 key:
+[W][2026-12-30 05:48:11.355][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:2323035040 keepAlive:0
+[D][2026-12-30 05:48:11.357][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2323035040
+[D][2026-12-30 05:48:11.359][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2323035040
+[D][2026-12-30 05:48:11.361][2214c8e6][channel.cpp:824] channel info: id:2323035040 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:11.365][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:11.368][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2323035040 sid:0*0
+[I][2026-12-30 05:48:11.370][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2323035040 connectKey: command flag:5 command result:1 command take time:30ms faultInfo: ]
+[I][2026-12-30 05:48:11.372][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2323035040 sid:0*0 finish
+[D][2026-12-30 05:48:11.374][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:11.439][2214c8e6][channel.cpp:522] Mallocchannel:467279401
+[D][2026-12-30 05:48:11.441][2214c8e6][server_for_client.cpp:229] AcceptClient uid:467279401
+[D][2026-12-30 05:48:11.444][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:11.448][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:467279401 sid:0*0 handshake finished
+[I][2026-12-30 05:48:11.453][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:467279401 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:48:11.455][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:467279401 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:13.480][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:467279401 sid:267******634(L:10)
+[D][2026-12-30 05:48:13.482][2214c8e6][channel.cpp:714] Begin to free channel, channelid:467279401
+[D][2026-12-30 05:48:13.484][2214c8e6][channel.cpp:824] channel info: id:467279401 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:13.486][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:48:13.488][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:467279401 sid:267******634(L:10)
+[D][2026-12-30 05:48:13.489][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:467279401, sid:267******634(L:10)
+[D][2026-12-30 05:48:13.491][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:467279401
+[I][2026-12-30 05:48:13.565][2214c8e6][channel.cpp:522] Mallocchannel:3198906549
+[D][2026-12-30 05:48:13.567][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3198906549
+[D][2026-12-30 05:48:13.570][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:13.574][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3198906549 sid:0*0 handshake finished
+[I][2026-12-30 05:48:13.579][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:3198906549 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:48:13.581][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:3198906549 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:48:13.735][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:13.737][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:467279401 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:2296ms faultInfo: ]
+[I][2026-12-30 05:48:13.739][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:467279401 sid:267******634(L:10) finish
+[D][2026-12-30 05:48:13.741][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:14.133][c2dd9f73][session.cpp:1545] send heartbeat count is 14 and messages count is 31 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:15.087][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:3198906549 sid:267******634(L:10)
+[D][2026-12-30 05:48:15.089][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3198906549
+[D][2026-12-30 05:48:15.091][2214c8e6][channel.cpp:824] channel info: id:3198906549 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:15.094][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:3198906549, sid:267******634(L:10)
+[D][2026-12-30 05:48:15.093][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:48:15.097][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:3198906549 sid:267******634(L:10)
+[D][2026-12-30 05:48:15.097][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:3198906549
+[D][2026-12-30 05:48:15.342][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:15.345][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3198906549 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:1778ms faultInfo: ]
+[I][2026-12-30 05:48:15.347][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3198906549 sid:267******634(L:10) finish
+[D][2026-12-30 05:48:15.349][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:15.545][c2dd9f73][server.cpp:830] recv heartbeat count is 14 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:19.134][c2dd9f73][session.cpp:1545] send heartbeat count is 15 and messages count is 34 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:20.545][c2dd9f73][server.cpp:830] recv heartbeat count is 15 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:24.135][c2dd9f73][session.cpp:1545] send heartbeat count is 16 and messages count is 35 for session 267******634(L:10)
+[I][2026-12-30 05:48:25.549][c2dd9f73][server.cpp:830] recv heartbeat count is 16 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:27.188][2214c8e6][channel.cpp:522] Mallocchannel:2733202887
+[D][2026-12-30 05:48:27.192][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2733202887
+[D][2026-12-30 05:48:27.194][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:27.198][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2733202887 sid:0*0 handshake finished
+[F][2026-12-30 05:48:27.200][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2733202887
+[W][2026-12-30 05:48:27.202][2214c8e6][server_for_client.cpp:1420] No target channelId:2733202887
+[I][2026-12-30 05:48:27.204][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:48:27.205][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2733202887 sid:0*0 key:
+[F][2026-12-30 05:48:27.207][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:48:27.210][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:2733202887 keepAlive:0
+[D][2026-12-30 05:48:27.212][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2733202887
+[D][2026-12-30 05:48:27.214][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2733202887
+[D][2026-12-30 05:48:27.216][2214c8e6][channel.cpp:824] channel info: id:2733202887 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:27.220][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:27.222][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2733202887 sid:0*0
+[I][2026-12-30 05:48:27.225][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2733202887 connectKey: command flag:7 command result:0 command take time:35ms faultInfo: ]
+[I][2026-12-30 05:48:27.228][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2733202887 sid:0*0 finish
+[D][2026-12-30 05:48:27.230][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:27.299][2214c8e6][channel.cpp:522] Mallocchannel:2778216143
+[D][2026-12-30 05:48:27.301][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2778216143
+[D][2026-12-30 05:48:27.303][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:27.307][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2778216143 sid:0*0 handshake finished
+[F][2026-12-30 05:48:27.309][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2778216143
+[W][2026-12-30 05:48:27.310][2214c8e6][server_for_client.cpp:1420] No target channelId:2778216143
+[D][2026-12-30 05:48:27.313][2214c8e6][channel.cpp:135] ReadStream idle read channelId:2778216143
+[I][2026-12-30 05:48:27.315][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2778216143 sid:0*0 key:
+[W][2026-12-30 05:48:27.319][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:2778216143 keepAlive:0
+[D][2026-12-30 05:48:27.320][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2778216143
+[D][2026-12-30 05:48:27.322][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2778216143
+[D][2026-12-30 05:48:27.324][2214c8e6][channel.cpp:824] channel info: id:2778216143 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:27.328][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:27.330][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2778216143 sid:0*0
+[I][2026-12-30 05:48:27.332][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2778216143 connectKey: command flag:5 command result:1 command take time:31ms faultInfo: ]
+[I][2026-12-30 05:48:27.335][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2778216143 sid:0*0 finish
+[D][2026-12-30 05:48:27.339][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:27.410][2214c8e6][channel.cpp:522] Mallocchannel:655212118
+[D][2026-12-30 05:48:27.412][2214c8e6][server_for_client.cpp:229] AcceptClient uid:655212118
+[D][2026-12-30 05:48:27.414][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:27.417][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:655212118 sid:0*0 handshake finished
+[I][2026-12-30 05:48:27.421][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:655212118 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:48:27.423][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:655212118 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+[I][2026-12-30 05:48:29.136][c2dd9f73][session.cpp:1545] send heartbeat count is 17 and messages count is 36 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:30.326][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:655212118 sid:267******634(L:10)
+[D][2026-12-30 05:48:30.328][2214c8e6][channel.cpp:714] Begin to free channel, channelid:655212118
+[D][2026-12-30 05:48:30.336][2214c8e6][channel.cpp:824] channel info: id:655212118 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:30.338][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:48:30.338][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:655212118, sid:267******634(L:10)
+[W][2026-12-30 05:48:30.340][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:655212118 sid:267******634(L:10)
+[D][2026-12-30 05:48:30.342][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:655212118
+[I][2026-12-30 05:48:30.415][2214c8e6][channel.cpp:522] Mallocchannel:1446829381
+[D][2026-12-30 05:48:30.417][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1446829381
+[D][2026-12-30 05:48:30.419][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:30.423][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1446829381 sid:0*0 handshake finished
+[I][2026-12-30 05:48:30.428][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:1446829381 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:48:30.430][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:1446829381 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:48:30.586][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:30.588][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:655212118 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:3176ms faultInfo: ]
+[I][2026-12-30 05:48:30.590][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:655212118 sid:267******634(L:10) finish
+[D][2026-12-30 05:48:30.592][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:30.594][c2dd9f73][server.cpp:830] recv heartbeat count is 17 for session 267******634(L:10)
+[I][2026-12-30 05:48:32.370][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:1446829381 sid:267******634(L:10)
+[D][2026-12-30 05:48:32.372][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1446829381
+[D][2026-12-30 05:48:32.379][2214c8e6][channel.cpp:824] channel info: id:1446829381 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:32.382][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:1446829381, sid:267******634(L:10)
+[D][2026-12-30 05:48:32.388][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:1446829381
+[D][2026-12-30 05:48:32.384][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:48:32.390][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:32.394][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1446829381 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:1975ms faultInfo: ]
+[I][2026-12-30 05:48:32.397][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1446829381 sid:267******634(L:10) finish
+[D][2026-12-30 05:48:32.399][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+[F][2026-12-30 05:48:32.521][2214c8e6][host_usb.cpp:285] WatchUsbNodeChange failed to init libusb, reprint count: 3
+[I][2026-12-30 05:48:34.138][c2dd9f73][session.cpp:1545] send heartbeat count is 18 and messages count is 42 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:35.608][c2dd9f73][server.cpp:830] recv heartbeat count is 18 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:39.139][c2dd9f73][session.cpp:1545] send heartbeat count is 19 and messages count is 43 for session 267******634(L:10)
+[I][2026-12-30 05:48:40.633][c2dd9f73][server.cpp:830] recv heartbeat count is 19 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:44.140][c2dd9f73][session.cpp:1545] send heartbeat count is 20 and messages count is 44 for session 267******634(L:10)
+[I][2026-12-30 05:48:44.475][2214c8e6][channel.cpp:522] Mallocchannel:2694697567
+[D][2026-12-30 05:48:44.477][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2694697567
+[D][2026-12-30 05:48:44.479][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:44.483][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2694697567 sid:0*0 handshake finished
+[F][2026-12-30 05:48:44.485][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2694697567
+[W][2026-12-30 05:48:44.487][2214c8e6][server_for_client.cpp:1420] No target channelId:2694697567
+[I][2026-12-30 05:48:44.489][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:48:44.491][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2694697567 sid:0*0 key:
+[F][2026-12-30 05:48:44.493][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:48:44.496][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:2694697567 keepAlive:0
+[D][2026-12-30 05:48:44.498][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2694697567
+[D][2026-12-30 05:48:44.500][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2694697567
+[D][2026-12-30 05:48:44.502][2214c8e6][channel.cpp:824] channel info: id:2694697567 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:44.504][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:44.506][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2694697567 sid:0*0
+[I][2026-12-30 05:48:44.508][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2694697567 connectKey: command flag:7 command result:0 command take time:30ms faultInfo: ]
+[I][2026-12-30 05:48:44.510][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2694697567 sid:0*0 finish
+[D][2026-12-30 05:48:44.513][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:44.583][2214c8e6][channel.cpp:522] Mallocchannel:2012233138
+[D][2026-12-30 05:48:44.585][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2012233138
+[D][2026-12-30 05:48:44.589][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:44.593][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2012233138 sid:0*0 handshake finished
+[F][2026-12-30 05:48:44.594][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:2012233138
+[W][2026-12-30 05:48:44.597][2214c8e6][server_for_client.cpp:1420] No target channelId:2012233138
+[I][2026-12-30 05:48:44.598][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:2012233138 sid:0*0 key:
+[W][2026-12-30 05:48:44.603][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:2012233138 keepAlive:0
+[D][2026-12-30 05:48:44.604][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2012233138
+[D][2026-12-30 05:48:44.606][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2012233138
+[D][2026-12-30 05:48:44.608][2214c8e6][channel.cpp:824] channel info: id:2012233138 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:44.612][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:44.615][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:2012233138 sid:0*0
+[I][2026-12-30 05:48:44.618][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2012233138 connectKey: command flag:5 command result:1 command take time:32ms faultInfo: ]
+[I][2026-12-30 05:48:44.619][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2012233138 sid:0*0 finish
+[D][2026-12-30 05:48:44.621][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:44.686][2214c8e6][channel.cpp:522] Mallocchannel:1386842635
+[D][2026-12-30 05:48:44.688][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1386842635
+[D][2026-12-30 05:48:44.691][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:44.694][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1386842635 sid:0*0 handshake finished
+[I][2026-12-30 05:48:44.701][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:1386842635 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:48:44.703][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:1386842635 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+[I][2026-12-30 05:48:45.713][c2dd9f73][server.cpp:830] recv heartbeat count is 20 for session 267******634(L:10)
+[I][2026-12-30 05:48:46.212][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:1386842635 sid:267******634(L:10)
+[D][2026-12-30 05:48:46.214][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1386842635
+[D][2026-12-30 05:48:46.221][2214c8e6][channel.cpp:824] channel info: id:1386842635 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:46.223][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:48:46.224][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:1386842635, sid:267******634(L:10)
+[W][2026-12-30 05:48:46.225][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:1386842635 sid:267******634(L:10)
+[D][2026-12-30 05:48:46.226][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:1386842635
+[I][2026-12-30 05:48:46.302][2214c8e6][channel.cpp:522] Mallocchannel:2807940407
+[D][2026-12-30 05:48:46.304][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2807940407
+[D][2026-12-30 05:48:46.308][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:48:46.311][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2807940407 sid:0*0 handshake finished
+[I][2026-12-30 05:48:46.317][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2807940407 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:48:46.319][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2807940407 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:48:46.471][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:46.473][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1386842635 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:1785ms faultInfo: ]
+[I][2026-12-30 05:48:46.476][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1386842635 sid:267******634(L:10) finish
+[D][2026-12-30 05:48:46.478][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:48.437][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2807940407 sid:267******634(L:10)
+[D][2026-12-30 05:48:48.439][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2807940407
+[D][2026-12-30 05:48:48.441][2214c8e6][channel.cpp:824] channel info: id:2807940407 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:48:48.444][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2807940407, sid:267******634(L:10)
+[D][2026-12-30 05:48:48.446][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:48:48.447][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:2807940407 sid:267******634(L:10)
+[D][2026-12-30 05:48:48.452][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2807940407
+[D][2026-12-30 05:48:48.692][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:48:48.695][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2807940407 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:2390ms faultInfo: ]
+[I][2026-12-30 05:48:48.698][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2807940407 sid:267******634(L:10) finish
+[D][2026-12-30 05:48:48.700][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:48:49.141][c2dd9f73][session.cpp:1545] send heartbeat count is 21 and messages count is 50 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:50.726][c2dd9f73][server.cpp:830] recv heartbeat count is 21 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:54.144][c2dd9f73][session.cpp:1545] send heartbeat count is 22 and messages count is 51 for session 267******634(L:10)
+[I][2026-12-30 05:48:55.727][c2dd9f73][server.cpp:830] recv heartbeat count is 22 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:48:59.145][c2dd9f73][session.cpp:1545] send heartbeat count is 23 and messages count is 52 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:00.547][2214c8e6][channel.cpp:522] Mallocchannel:1088677611
+[D][2026-12-30 05:49:00.550][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1088677611
+[D][2026-12-30 05:49:00.553][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:00.557][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1088677611 sid:0*0 handshake finished
+[F][2026-12-30 05:49:00.559][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:1088677611
+[W][2026-12-30 05:49:00.561][2214c8e6][server_for_client.cpp:1420] No target channelId:1088677611
+[I][2026-12-30 05:49:00.563][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:49:00.565][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:1088677611 sid:0*0 key:
+[F][2026-12-30 05:49:00.567][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:49:00.569][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:1088677611 keepAlive:0
+[D][2026-12-30 05:49:00.572][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1088677611
+[D][2026-12-30 05:49:00.574][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:1088677611
+[D][2026-12-30 05:49:00.576][2214c8e6][channel.cpp:824] channel info: id:1088677611 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:00.578][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:00.580][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:1088677611 sid:0*0
+[I][2026-12-30 05:49:00.584][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1088677611 connectKey: command flag:7 command result:0 command take time:35ms faultInfo: ]
+[I][2026-12-30 05:49:00.587][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1088677611 sid:0*0 finish
+[D][2026-12-30 05:49:00.590][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:00.657][2214c8e6][channel.cpp:522] Mallocchannel:3583018783
+[D][2026-12-30 05:49:00.660][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3583018783
+[D][2026-12-30 05:49:00.663][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:00.666][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3583018783 sid:0*0 handshake finished
+[F][2026-12-30 05:49:00.668][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3583018783
+[W][2026-12-30 05:49:00.670][2214c8e6][server_for_client.cpp:1420] No target channelId:3583018783
+[I][2026-12-30 05:49:00.672][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3583018783 sid:0*0 key:
+[W][2026-12-30 05:49:00.676][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3583018783 keepAlive:0
+[D][2026-12-30 05:49:00.678][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3583018783
+[D][2026-12-30 05:49:00.680][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3583018783
+[D][2026-12-30 05:49:00.682][2214c8e6][channel.cpp:824] channel info: id:3583018783 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:00.686][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:00.688][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3583018783 sid:0*0
+[I][2026-12-30 05:49:00.691][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3583018783 connectKey: command flag:5 command result:1 command take time:33ms faultInfo: ]
+[I][2026-12-30 05:49:00.694][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3583018783 sid:0*0 finish
+[D][2026-12-30 05:49:00.696][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:00.737][c2dd9f73][server.cpp:830] recv heartbeat count is 23 for session 267******634(L:10)
+[I][2026-12-30 05:49:00.765][2214c8e6][channel.cpp:522] Mallocchannel:459491764
+[D][2026-12-30 05:49:00.768][2214c8e6][server_for_client.cpp:229] AcceptClient uid:459491764
+[D][2026-12-30 05:49:00.770][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:00.774][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:459491764 sid:0*0 handshake finished
+[I][2026-12-30 05:49:00.778][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:459491764 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:00.780][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:459491764 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+[I][2026-12-30 05:49:01.993][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:459491764 sid:267******634(L:10)
+[D][2026-12-30 05:49:01.996][2214c8e6][channel.cpp:714] Begin to free channel, channelid:459491764
+[D][2026-12-30 05:49:01.999][2214c8e6][channel.cpp:824] channel info: id:459491764 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:02.003][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:459491764, sid:267******634(L:10)
+[D][2026-12-30 05:49:02.004][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:49:02.009][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:459491764 sid:267******634(L:10)
+[D][2026-12-30 05:49:02.010][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:459491764
+[I][2026-12-30 05:49:02.091][2214c8e6][channel.cpp:522] Mallocchannel:364349517
+[D][2026-12-30 05:49:02.093][2214c8e6][server_for_client.cpp:229] AcceptClient uid:364349517
+[D][2026-12-30 05:49:02.095][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:02.099][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:364349517 sid:0*0 handshake finished
+[I][2026-12-30 05:49:02.107][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:364349517 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:02.109][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:364349517 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:49:02.250][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:02.252][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:459491764 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:1485ms faultInfo: ]
+[I][2026-12-30 05:49:02.253][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:459491764 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:02.255][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:03.256][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:364349517 sid:267******634(L:10)
+[D][2026-12-30 05:49:03.258][2214c8e6][channel.cpp:714] Begin to free channel, channelid:364349517
+[D][2026-12-30 05:49:03.266][2214c8e6][channel.cpp:824] channel info: id:364349517 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:03.269][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:364349517, sid:267******634(L:10)
+[D][2026-12-30 05:49:03.272][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:364349517
+[D][2026-12-30 05:49:03.268][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:03.274][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:03.277][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:364349517 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:1183ms faultInfo: ]
+[I][2026-12-30 05:49:03.279][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:364349517 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:03.281][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:04.146][c2dd9f73][session.cpp:1545] send heartbeat count is 24 and messages count is 57 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:05.819][c2dd9f73][server.cpp:830] recv heartbeat count is 24 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:09.147][c2dd9f73][session.cpp:1545] send heartbeat count is 25 and messages count is 58 for session 267******634(L:10)
+[I][2026-12-30 05:49:10.831][c2dd9f73][server.cpp:830] recv heartbeat count is 25 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:14.148][c2dd9f73][session.cpp:1545] send heartbeat count is 26 and messages count is 59 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:15.363][2214c8e6][channel.cpp:522] Mallocchannel:4063328230
+[D][2026-12-30 05:49:15.365][2214c8e6][server_for_client.cpp:229] AcceptClient uid:4063328230
+[D][2026-12-30 05:49:15.367][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:15.371][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:4063328230 sid:0*0 handshake finished
+[F][2026-12-30 05:49:15.373][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:4063328230
+[W][2026-12-30 05:49:15.375][2214c8e6][server_for_client.cpp:1420] No target channelId:4063328230
+[D][2026-12-30 05:49:15.377][2214c8e6][channel.cpp:135] ReadStream idle read channelId:4063328230
+[I][2026-12-30 05:49:15.379][2214c8e6][translate.cpp:379] TargetConnect ip:127******0.1(L:9) port:55555
+[I][2026-12-30 05:49:15.381][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:4063328230 sid:0*0 key:
+[F][2026-12-30 05:49:15.383][2214c8e6][server.cpp:1141] Connected return
+[W][2026-12-30 05:49:15.386][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:4063328230 keepAlive:0
+[D][2026-12-30 05:49:15.388][2214c8e6][channel.cpp:714] Begin to free channel, channelid:4063328230
+[D][2026-12-30 05:49:15.390][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:4063328230
+[D][2026-12-30 05:49:15.392][2214c8e6][channel.cpp:824] channel info: id:4063328230 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:15.396][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:15.398][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:4063328230 sid:0*0
+[I][2026-12-30 05:49:15.401][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:4063328230 connectKey: command flag:7 command result:0 command take time:35ms faultInfo: ]
+[I][2026-12-30 05:49:15.404][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:4063328230 sid:0*0 finish
+[D][2026-12-30 05:49:15.406][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:15.474][2214c8e6][channel.cpp:522] Mallocchannel:1743031909
+[D][2026-12-30 05:49:15.476][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1743031909
+[D][2026-12-30 05:49:15.479][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:15.483][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1743031909 sid:0*0 handshake finished
+[F][2026-12-30 05:49:15.485][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:1743031909
+[W][2026-12-30 05:49:15.487][2214c8e6][server_for_client.cpp:1420] No target channelId:1743031909
+[I][2026-12-30 05:49:15.489][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:1743031909 sid:0*0 key:
+[W][2026-12-30 05:49:15.493][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:1743031909 keepAlive:0
+[D][2026-12-30 05:49:15.495][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1743031909
+[D][2026-12-30 05:49:15.497][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:1743031909
+[D][2026-12-30 05:49:15.499][2214c8e6][channel.cpp:824] channel info: id:1743031909 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:15.501][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:15.503][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:1743031909 sid:0*0
+[I][2026-12-30 05:49:15.507][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1743031909 connectKey: command flag:5 command result:1 command take time:32ms faultInfo: ]
+[I][2026-12-30 05:49:15.509][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1743031909 sid:0*0 finish
+[D][2026-12-30 05:49:15.513][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:15.589][2214c8e6][channel.cpp:522] Mallocchannel:2182172096
+[D][2026-12-30 05:49:15.591][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2182172096
+[D][2026-12-30 05:49:15.593][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:15.597][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2182172096 sid:0*0 handshake finished
+[I][2026-12-30 05:49:15.602][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2182172096 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:15.604][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2182172096 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+[I][2026-12-30 05:49:15.835][c2dd9f73][server.cpp:830] recv heartbeat count is 26 for session 267******634(L:10)
+[I][2026-12-30 05:49:16.170][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2182172096 sid:267******634(L:10)
+[D][2026-12-30 05:49:16.172][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2182172096
+[D][2026-12-30 05:49:16.174][2214c8e6][channel.cpp:824] channel info: id:2182172096 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:16.177][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2182172096, sid:267******634(L:10)
+[D][2026-12-30 05:49:16.176][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:16.184][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2182172096
+[W][2026-12-30 05:49:16.180][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:2182172096 sid:267******634(L:10)
+[I][2026-12-30 05:49:16.258][2214c8e6][channel.cpp:522] Mallocchannel:2179775948
+[D][2026-12-30 05:49:16.261][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2179775948
+[D][2026-12-30 05:49:16.264][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:16.267][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2179775948 sid:0*0 handshake finished
+[I][2026-12-30 05:49:16.271][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2179775948 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:16.273][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2179775948 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[D][2026-12-30 05:49:16.425][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:16.427][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2182172096 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:836ms faultInfo: ]
+[I][2026-12-30 05:49:16.429][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2182172096 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:16.431][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:16.775][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2179775948 sid:267******634(L:10)
+[D][2026-12-30 05:49:16.778][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2179775948
+[D][2026-12-30 05:49:16.780][2214c8e6][channel.cpp:824] channel info: id:2179775948 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:16.783][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2179775948, sid:267******634(L:10)
+[D][2026-12-30 05:49:16.785][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:49:16.788][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:2179775948 sid:267******634(L:10)
+[D][2026-12-30 05:49:16.789][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2179775948
+[I][2026-12-30 05:49:16.932][2214c8e6][channel.cpp:522] Mallocchannel:3472661675
+[D][2026-12-30 05:49:16.935][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3472661675
+[D][2026-12-30 05:49:16.938][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:16.941][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3472661675 sid:0*0 handshake finished
+[F][2026-12-30 05:49:16.943][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3472661675
+[W][2026-12-30 05:49:16.945][2214c8e6][server_for_client.cpp:1420] No target channelId:3472661675
+[I][2026-12-30 05:49:16.947][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3472661675 sid:0*0 key:
+[W][2026-12-30 05:49:16.950][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3472661675 keepAlive:0
+[D][2026-12-30 05:49:16.952][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3472661675
+[D][2026-12-30 05:49:16.954][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3472661675
+[D][2026-12-30 05:49:16.956][2214c8e6][channel.cpp:824] channel info: id:3472661675 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:16.959][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:16.961][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3472661675 sid:0*0
+[I][2026-12-30 05:49:16.963][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3472661675 connectKey: command flag:5 command result:1 command take time:30ms faultInfo: ]
+[I][2026-12-30 05:49:16.966][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3472661675 sid:0*0 finish
+[D][2026-12-30 05:49:16.968][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[D][2026-12-30 05:49:17.030][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:17.033][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2179775948 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:772ms faultInfo: ]
+[I][2026-12-30 05:49:17.035][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2179775948 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:17.038][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:17.041][2214c8e6][channel.cpp:522] Mallocchannel:2609660921
+[D][2026-12-30 05:49:17.044][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2609660921
+[D][2026-12-30 05:49:17.047][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:17.051][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2609660921 sid:0*0 handshake finished
+[I][2026-12-30 05:49:17.053][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2609660921 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:17.055][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2609660921 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+[I][2026-12-30 05:49:17.379][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2609660921 sid:267******634(L:10)
+[D][2026-12-30 05:49:17.381][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2609660921
+[D][2026-12-30 05:49:17.384][2214c8e6][channel.cpp:824] channel info: id:2609660921 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:17.386][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2609660921, sid:267******634(L:10)
+[D][2026-12-30 05:49:17.389][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:17.391][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:17.393][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2609660921 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:348ms faultInfo: ]
+[D][2026-12-30 05:49:17.393][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2609660921
+[I][2026-12-30 05:49:17.396][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2609660921 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:17.398][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:17.464][2214c8e6][channel.cpp:522] Mallocchannel:232725296
+[D][2026-12-30 05:49:17.466][2214c8e6][server_for_client.cpp:229] AcceptClient uid:232725296
+[D][2026-12-30 05:49:17.469][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:17.472][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:232725296 sid:0*0 handshake finished
+[I][2026-12-30 05:49:17.477][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:232725296 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:17.480][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:232725296 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:8
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:17.813][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:232725296 sid:267******634(L:10)
+[D][2026-12-30 05:49:17.815][2214c8e6][channel.cpp:714] Begin to free channel, channelid:232725296
+[D][2026-12-30 05:49:17.817][2214c8e6][channel.cpp:824] channel info: id:232725296 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:17.819][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:232725296, sid:267******634(L:10)
+[D][2026-12-30 05:49:17.821][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:49:17.823][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:232725296 sid:267******634(L:10)
+[D][2026-12-30 05:49:17.827][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:232725296
+[I][2026-12-30 05:49:17.898][2214c8e6][channel.cpp:522] Mallocchannel:4080186046
+[D][2026-12-30 05:49:17.901][2214c8e6][server_for_client.cpp:229] AcceptClient uid:4080186046
+[D][2026-12-30 05:49:17.903][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:17.907][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:4080186046 sid:0*0 handshake finished
+[I][2026-12-30 05:49:17.914][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:4080186046 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:17.916][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:4080186046 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:31
+[D][2026-12-30 05:49:18.067][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:18.069][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:232725296 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:602ms faultInfo: ]
+[I][2026-12-30 05:49:18.072][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:232725296 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:18.075][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:18.249][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:4080186046 sid:267******634(L:10)
+[D][2026-12-30 05:49:18.251][2214c8e6][channel.cpp:714] Begin to free channel, channelid:4080186046
+[D][2026-12-30 05:49:18.253][2214c8e6][channel.cpp:824] channel info: id:4080186046 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:18.256][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:4080186046, sid:267******634(L:10)
+[D][2026-12-30 05:49:18.255][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:18.260][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:4080186046
+[D][2026-12-30 05:49:18.262][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:18.265][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:4080186046 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:366ms faultInfo: ]
+[I][2026-12-30 05:49:18.268][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:4080186046 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:18.271][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:18.337][2214c8e6][channel.cpp:522] Mallocchannel:750166925
+[D][2026-12-30 05:49:18.339][2214c8e6][server_for_client.cpp:229] AcceptClient uid:750166925
+[D][2026-12-30 05:49:18.341][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:18.344][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:750166925 sid:0*0 handshake finished
+[I][2026-12-30 05:49:18.351][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:750166925 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:18.354][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:750166925 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:40
+[I][2026-12-30 05:49:18.913][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:750166925 sid:267******634(L:10)
+[D][2026-12-30 05:49:18.915][2214c8e6][channel.cpp:714] Begin to free channel, channelid:750166925
+[D][2026-12-30 05:49:18.918][2214c8e6][channel.cpp:824] channel info: id:750166925 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:18.921][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:18.923][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:750166925, sid:267******634(L:10)
+[W][2026-12-30 05:49:18.923][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:750166925 sid:267******634(L:10)
+[D][2026-12-30 05:49:18.927][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:750166925
+[I][2026-12-30 05:49:19.003][2214c8e6][channel.cpp:522] Mallocchannel:4092846308
+[D][2026-12-30 05:49:19.006][2214c8e6][server_for_client.cpp:229] AcceptClient uid:4092846308
+[D][2026-12-30 05:49:19.009][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:19.012][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:4092846308 sid:0*0 handshake finished
+[I][2026-12-30 05:49:19.017][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:4092846308 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:19.021][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:4092846308 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[I][2026-12-30 05:49:19.151][c2dd9f73][session.cpp:1545] send heartbeat count is 27 and messages count is 72 for session 267******634(L:10)
+[D][2026-12-30 05:49:19.169][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:19.171][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:750166925 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:831ms faultInfo: ]
+[I][2026-12-30 05:49:19.173][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:750166925 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:19.175][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:19.372][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:4092846308 sid:267******634(L:10)
+[D][2026-12-30 05:49:19.374][2214c8e6][channel.cpp:714] Begin to free channel, channelid:4092846308
+[D][2026-12-30 05:49:19.376][2214c8e6][channel.cpp:824] channel info: id:4092846308 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:19.379][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:19.379][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:4092846308, sid:267******634(L:10)
+[W][2026-12-30 05:49:19.381][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:4092846308 sid:267******634(L:10)
+[D][2026-12-30 05:49:19.386][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:4092846308
+[I][2026-12-30 05:49:19.455][2214c8e6][channel.cpp:522] Mallocchannel:4042271469
+[D][2026-12-30 05:49:19.458][2214c8e6][server_for_client.cpp:229] AcceptClient uid:4042271469
+[D][2026-12-30 05:49:19.461][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:19.464][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:4042271469 sid:0*0 handshake finished
+[I][2026-12-30 05:49:19.468][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:4042271469 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:19.470][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:4042271469 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:29
+[D][2026-12-30 05:49:19.626][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:19.629][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:4092846308 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:624ms faultInfo: ]
+[I][2026-12-30 05:49:19.632][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:4092846308 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:19.634][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:19.799][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:4042271469 sid:267******634(L:10)
+[D][2026-12-30 05:49:19.801][2214c8e6][channel.cpp:714] Begin to free channel, channelid:4042271469
+[D][2026-12-30 05:49:19.803][2214c8e6][channel.cpp:824] channel info: id:4042271469 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:19.806][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:4042271469, sid:267******634(L:10)
+[D][2026-12-30 05:49:19.805][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:19.808][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:4042271469
+[D][2026-12-30 05:49:19.809][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:19.811][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:4042271469 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:355ms faultInfo: ]
+[I][2026-12-30 05:49:19.813][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:4042271469 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:19.815][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:19.884][2214c8e6][channel.cpp:522] Mallocchannel:2892817367
+[D][2026-12-30 05:49:19.886][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2892817367
+[D][2026-12-30 05:49:19.888][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:19.893][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2892817367 sid:0*0 handshake finished
+[I][2026-12-30 05:49:19.898][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2892817367 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:19.900][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2892817367 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:29
+[I][2026-12-30 05:49:20.189][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2892817367 sid:267******634(L:10)
+[D][2026-12-30 05:49:20.191][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2892817367
+[D][2026-12-30 05:49:20.198][2214c8e6][channel.cpp:824] channel info: id:2892817367 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:20.201][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2892817367, sid:267******634(L:10)
+[D][2026-12-30 05:49:20.204][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2892817367
+[D][2026-12-30 05:49:20.204][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:20.208][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:20.212][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2892817367 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:325ms faultInfo: ]
+[I][2026-12-30 05:49:20.215][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2892817367 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:20.217][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:20.282][2214c8e6][channel.cpp:522] Mallocchannel:3592784211
+[D][2026-12-30 05:49:20.284][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3592784211
+[D][2026-12-30 05:49:20.286][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:20.289][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3592784211 sid:0*0 handshake finished
+[I][2026-12-30 05:49:20.295][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:3592784211 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:20.296][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:3592784211 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:29
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:20.680][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:3592784211 sid:267******634(L:10)
+[D][2026-12-30 05:49:20.682][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3592784211
+[D][2026-12-30 05:49:20.689][2214c8e6][channel.cpp:824] channel info: id:3592784211 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:20.692][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:3592784211, sid:267******634(L:10)
+[D][2026-12-30 05:49:20.696][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:20.698][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:3592784211
+[D][2026-12-30 05:49:20.700][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:20.702][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3592784211 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:417ms faultInfo: ]
+[I][2026-12-30 05:49:20.704][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3592784211 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:20.707][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:20.775][2214c8e6][channel.cpp:522] Mallocchannel:262689120
+[D][2026-12-30 05:49:20.777][2214c8e6][server_for_client.cpp:229] AcceptClient uid:262689120
+[D][2026-12-30 05:49:20.779][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:20.783][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:262689120 sid:0*0 handshake finished
+[I][2026-12-30 05:49:20.788][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:262689120 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:20.790][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:262689120 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:34
+[I][2026-12-30 05:49:20.836][c2dd9f73][server.cpp:830] recv heartbeat count is 27 for session 267******634(L:10)
+[I][2026-12-30 05:49:21.094][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:262689120 sid:267******634(L:10)
+[D][2026-12-30 05:49:21.096][2214c8e6][channel.cpp:714] Begin to free channel, channelid:262689120
+[D][2026-12-30 05:49:21.103][2214c8e6][channel.cpp:824] channel info: id:262689120 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:21.105][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:262689120, sid:267******634(L:10)
+[D][2026-12-30 05:49:21.111][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:262689120
+[D][2026-12-30 05:49:21.112][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:21.114][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:21.116][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:262689120 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:339ms faultInfo: ]
+[I][2026-12-30 05:49:21.119][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:262689120 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:21.122][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:21.190][2214c8e6][channel.cpp:522] Mallocchannel:3445795324
+[D][2026-12-30 05:49:21.193][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3445795324
+[D][2026-12-30 05:49:21.196][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:21.199][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3445795324 sid:0*0 handshake finished
+[I][2026-12-30 05:49:21.204][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:3445795324 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:21.206][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:3445795324 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:31
+[I][2026-12-30 05:49:21.512][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:3445795324 sid:267******634(L:10)
+[D][2026-12-30 05:49:21.514][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3445795324
+[D][2026-12-30 05:49:21.517][2214c8e6][channel.cpp:824] channel info: id:3445795324 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:21.522][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:21.522][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:3445795324, sid:267******634(L:10)
+[D][2026-12-30 05:49:21.525][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:3445795324
+[D][2026-12-30 05:49:21.525][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:21.527][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3445795324 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:335ms faultInfo: ]
+[I][2026-12-30 05:49:21.529][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3445795324 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:21.533][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:21.603][2214c8e6][channel.cpp:522] Mallocchannel:2295109045
+[D][2026-12-30 05:49:21.605][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2295109045
+[D][2026-12-30 05:49:21.608][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:21.611][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2295109045 sid:0*0 handshake finished
+[I][2026-12-30 05:49:21.618][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2295109045 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:21.620][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2295109045 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:28
+[I][2026-12-30 05:49:21.966][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:2295109045 sid:267******634(L:10)
+[D][2026-12-30 05:49:21.968][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2295109045
+[D][2026-12-30 05:49:21.970][2214c8e6][channel.cpp:824] channel info: id:2295109045 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:21.972][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:21.973][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2295109045, sid:267******634(L:10)
+[W][2026-12-30 05:49:21.974][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:2295109045 sid:267******634(L:10)
+[D][2026-12-30 05:49:21.976][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:2295109045
+[I][2026-12-30 05:49:22.047][2214c8e6][channel.cpp:522] Mallocchannel:1805311595
+[D][2026-12-30 05:49:22.049][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1805311595
+[D][2026-12-30 05:49:22.053][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:22.057][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1805311595 sid:0*0 handshake finished
+[I][2026-12-30 05:49:22.061][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:1805311595 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:22.063][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:1805311595 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:35
+[D][2026-12-30 05:49:22.221][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:22.223][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2295109045 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:618ms faultInfo: ]
+[I][2026-12-30 05:49:22.225][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2295109045 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:22.227][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:22.391][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:1805311595 sid:267******634(L:10)
+[D][2026-12-30 05:49:22.393][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1805311595
+[D][2026-12-30 05:49:22.395][2214c8e6][channel.cpp:824] channel info: id:1805311595 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:22.398][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:1805311595, sid:267******634(L:10)
+[D][2026-12-30 05:49:22.397][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:49:22.401][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:1805311595 sid:267******634(L:10)
+[D][2026-12-30 05:49:22.405][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:1805311595
+[I][2026-12-30 05:49:22.478][2214c8e6][channel.cpp:522] Mallocchannel:3597222632
+[D][2026-12-30 05:49:22.480][2214c8e6][server_for_client.cpp:229] AcceptClient uid:3597222632
+[D][2026-12-30 05:49:22.483][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:22.487][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:3597222632 sid:0*0 handshake finished
+[F][2026-12-30 05:49:22.490][2214c8e6][server_for_client.cpp:1371] connectKey.size 0 channelId:3597222632
+[W][2026-12-30 05:49:22.493][2214c8e6][server_for_client.cpp:1420] No target channelId:3597222632
+[I][2026-12-30 05:49:22.495][2214c8e6][server_for_client.cpp:1507] ReadChannel cid:3597222632 sid:0*0 key:
+[W][2026-12-30 05:49:22.498][2214c8e6][channel.cpp:171] ReadStream childRet:-3 channelId:3597222632 keepAlive:0
+[D][2026-12-30 05:49:22.500][2214c8e6][channel.cpp:714] Begin to free channel, channelid:3597222632
+[D][2026-12-30 05:49:22.502][2214c8e6][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:3597222632
+[D][2026-12-30 05:49:22.503][2214c8e6][channel.cpp:824] channel info: id:3597222632 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:22.505][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:22.508][2214c8e6][channel.cpp:536] FreeChannelFinally uvHandleRef:1 channelId:3597222632 sid:0*0
+[I][2026-12-30 05:49:22.510][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:3597222632 connectKey: command flag:5 command result:1 command take time:30ms faultInfo: ]
+[I][2026-12-30 05:49:22.512][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:3597222632 sid:0*0 finish
+[D][2026-12-30 05:49:22.514][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[D][2026-12-30 05:49:22.646][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:22.648][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1805311595 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:599ms faultInfo: ]
+[I][2026-12-30 05:49:22.650][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1805311595 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:22.652][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:22.858][2214c8e6][channel.cpp:522] Mallocchannel:1889895921
+[D][2026-12-30 05:49:22.860][2214c8e6][server_for_client.cpp:229] AcceptClient uid:1889895921
+[D][2026-12-30 05:49:22.863][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:22.867][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:1889895921 sid:0*0 handshake finished
+[I][2026-12-30 05:49:22.870][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:1889895921 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:22.872][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:1889895921 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:50
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:24.150][c2dd9f73][session.cpp:1545] send heartbeat count is 28 and messages count is 90 for session 267******634(L:10)
+[I][2026-12-30 05:49:25.835][c2dd9f73][server.cpp:830] recv heartbeat count is 28 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:28.527][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:1889895921 sid:267******634(L:10)
+[D][2026-12-30 05:49:28.529][2214c8e6][channel.cpp:714] Begin to free channel, channelid:1889895921
+[D][2026-12-30 05:49:28.531][2214c8e6][channel.cpp:824] channel info: id:1889895921 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:28.534][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:1889895921, sid:267******634(L:10)
+[D][2026-12-30 05:49:28.533][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:49:28.537][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:1889895921 sid:267******634(L:10)
+[D][2026-12-30 05:49:28.541][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:1889895921
+[I][2026-12-30 05:49:28.612][2214c8e6][channel.cpp:522] Mallocchannel:125512595
+[D][2026-12-30 05:49:28.616][2214c8e6][server_for_client.cpp:229] AcceptClient uid:125512595
+[D][2026-12-30 05:49:28.618][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:28.622][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:125512595 sid:0*0 handshake finished
+[I][2026-12-30 05:49:28.626][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:125512595 sid:267******634(L:10) key:127******555(L:15)
+[D][2026-12-30 05:49:28.632][c2dd9f73][server_for_client.cpp:1110] remote client mode channelId:125512595
+[D][2026-12-30 05:49:28.634][c2dd9f73][server_for_client.cpp:1118] parameters: rec******peg(L:189)
+[I][2026-12-30 05:49:28.636][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:125512595 sid:267******634(L:10) key:127******555(L:15) commandID:3000 sizeSend:184
+[I][2026-12-30 05:49:28.643][c2dd9f73][session.cpp:1676] New HTaskInfo cid:125512595 sid:267******634(L:10) command:12
+[I][2026-12-30 05:49:28.645][c2dd9f73][session.cpp:911] AdminTask add task type:0 cid:125512595 sid:267******634(L:10) mapsize:1
+[I][2026-12-30 05:49:28.691][c2dd9f73][server_for_client.cpp:431] SendCommandToClient cid:125512595 sid:267******634(L:10) commandID:3001 payloadSize:186
+[I][2026-12-30 05:49:28.708][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:125512595 sid:267******634(L:10) key:127******555(L:15) commandID:3002 sizeSend:8
+[I][2026-12-30 05:49:28.740][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:125512595 sid:267******634(L:10) key:127******555(L:15) commandID:3004 sizeSend:1
+[I][2026-12-30 05:49:28.756][c2dd9f73][server_for_client.cpp:431] SendCommandToClient cid:125512595 sid:267******634(L:10) commandID:3004 payloadSize:1
+[I][2026-12-30 05:49:28.762][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:125512595 sid:267******634(L:10) key:127******555(L:15) commandID:2 sizeSend:1
+[I][2026-12-30 05:49:28.767][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:125512595 sid:267******634(L:10)
+[W][2026-12-30 05:49:28.769][c2dd9f73][session.cpp:163] BeginRemoveTask taskType:0 channelId:125512595
+[W][2026-12-30 05:49:28.771][c2dd9f73][session.cpp:193] ClearOwnTasks OP_CLEAR finish, sessionId:267******634(L:10) channelIDInput:125512595
+[W][2026-12-30 05:49:28.773][c2dd9f73][session.cpp:118] taskClassDeleteRetry start clear task, taskType:0 cid:125512595 sid:267******634(L:10)
+[D][2026-12-30 05:49:28.773][2214c8e6][channel.cpp:714] Begin to free channel, channelid:125512595
+[D][2026-12-30 05:49:28.775][c2dd9f73][session.cpp:129] TaskDelay task remove retry count 0/30, taskType:0 channelId:125512595, sessionId:267******634(L:10)
+[D][2026-12-30 05:49:28.775][2214c8e6][channel.cpp:824] channel info: id:125512595 isDead:1 ref:0, writeFailedTimes:0
+[W][2026-12-30 05:49:28.777][c2dd9f73][session.cpp:137] TaskDelay task remove finish, channelId:125512595
+[D][2026-12-30 05:49:28.778][c2dd9f73][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:28.779][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:28.781][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:125512595, sid:267******634(L:10)
+[W][2026-12-30 05:49:28.781][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:125512595 sid:267******634(L:10)
+[D][2026-12-30 05:49:28.785][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:125512595
+[D][2026-12-30 05:49:28.785][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:28.788][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:1889895921 connectKey:127******555(L:15) command flag:1001 command result:1 command take time:5927ms faultInfo: ]
+[I][2026-12-30 05:49:28.790][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:1889895921 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:28.792][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:28.857][2214c8e6][channel.cpp:522] Mallocchannel:2513613487
+[D][2026-12-30 05:49:28.859][2214c8e6][server_for_client.cpp:229] AcceptClient uid:2513613487
+[D][2026-12-30 05:49:28.861][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:28.864][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:2513613487 sid:0*0 handshake finished
+[I][2026-12-30 05:49:28.868][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:2513613487 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:28.870][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:2513613487 sid:267******634(L:10) key:127******555(L:15) commandID:1005 sizeSend:0
+[D][2026-12-30 05:49:29.026][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:29.028][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:125512595 connectKey:127******555(L:15) command flag:3000 command result:1 command take time:414ms faultInfo: ]
+[I][2026-12-30 05:49:29.032][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:125512595 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:29.035][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:29.151][c2dd9f73][session.cpp:1545] send heartbeat count is 29 and messages count is 105 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:30.837][c2dd9f73][server.cpp:830] recv heartbeat count is 29 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[F][2026-12-30 05:49:32.543][2214c8e6][host_usb.cpp:285] WatchUsbNodeChange failed to init libusb, reprint count: 4
+[I][2026-12-30 05:49:34.150][c2dd9f73][session.cpp:1545] send heartbeat count is 30 and messages count is 896 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:35.839][c2dd9f73][server.cpp:830] recv heartbeat count is 30 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:39.150][c2dd9f73][session.cpp:1545] send heartbeat count is 31 and messages count is 1615 for session 267******634(L:10)
+[I][2026-12-30 05:49:40.840][c2dd9f73][server.cpp:830] recv heartbeat count is 31 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:44.150][c2dd9f73][session.cpp:1545] send heartbeat count is 32 and messages count is 2105 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:45.842][c2dd9f73][server.cpp:830] recv heartbeat count is 32 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:49.151][c2dd9f73][session.cpp:1545] send heartbeat count is 33 and messages count is 3092 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[I][2026-12-30 05:49:50.843][c2dd9f73][server.cpp:830] recv heartbeat count is 33 for session 267******634(L:10)
+libusb: error [op_init] could not find usbfs
+[D][2026-12-30 05:49:53.793][c2dd9f73][channel.cpp:142] ReadStream channelId:2513613487 failed:EOF
+[I][2026-12-30 05:49:53.795][c2dd9f73][channel.cpp:705] FreeChannel not uv_thread_self channelid:2513613487
+[D][2026-12-30 05:49:53.795][2214c8e6][channel.cpp:714] Begin to free channel, channelid:2513613487
+[D][2026-12-30 05:49:53.797][c2dd9f73][channel.cpp:192] Read Stream needExit, FreeChannel finish channelId:2513613487
+[D][2026-12-30 05:49:53.797][2214c8e6][channel.cpp:824] channel info: id:2513613487 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:53.802][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:53.803][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:2513613487, sid:267******634(L:10)
+[W][2026-12-30 05:49:53.808][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:2513613487 sid:267******634(L:10)
+[D][2026-12-30 05:49:53.809][c2dd9f73][server.cpp:1372] Childchannel free direct, cid:2513613487
+[F][2026-12-30 05:49:53.815][c2dd9f73][server.cpp:849] FetchCommand channelId:2513613487 isDead
+[F][2026-12-30 05:49:53.870][c2dd9f73][server.cpp:849] FetchCommand channelId:2513613487 isDead
+[I][2026-12-30 05:49:54.004][2214c8e6][channel.cpp:522] Mallocchannel:497653350
+[D][2026-12-30 05:49:54.007][2214c8e6][server_for_client.cpp:229] AcceptClient uid:497653350
+[D][2026-12-30 05:49:54.010][2214c8e6][server_for_client.cpp:254] Server ver:Ver: 3.2.0f73c487f8b34a2ba5
+[D][2026-12-30 05:49:54.013][2214c8e6][server_for_client.cpp:1416] ServerForClient cid:497653350 sid:0*0 handshake finished
+[I][2026-12-30 05:49:54.017][c2dd9f73][server_for_client.cpp:1507] ReadChannel cid:497653350 sid:267******634(L:10) key:127******555(L:15)
+[I][2026-12-30 05:49:54.019][c2dd9f73][server_for_client.cpp:445] SendToDaemon cid:497653350 sid:267******634(L:10) key:127******555(L:15) commandID:1001 sizeSend:29
+[D][2026-12-30 05:49:54.048][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[I][2026-12-30 05:49:54.050][2214c8e6][channel.cpp:728] HdcServerForClient [ channelId:2513613487 connectKey:127******555(L:15) command flag:1005 command result:0 command take time:25190ms faultInfo:EOF ]
+[I][2026-12-30 05:49:54.051][2214c8e6][channel.cpp:558] !!!FreeChannelFinally channelId:2513613487 sid:267******634(L:10) finish
+[D][2026-12-30 05:49:54.053][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:54.152][c2dd9f73][session.cpp:1545] send heartbeat count is 34 and messages count is 4084 for session 267******634(L:10)
+[I][2026-12-30 05:49:55.852][c2dd9f73][server.cpp:830] recv heartbeat count is 34 for session 267******634(L:10)
+[I][2026-12-30 05:49:56.272][c2dd9f73][server.cpp:874] CMD_KERNEL_CHANNEL_CLOSE cid:497653350 sid:267******634(L:10)
+[D][2026-12-30 05:49:56.275][2214c8e6][channel.cpp:714] Begin to free channel, channelid:497653350
+[D][2026-12-30 05:49:56.283][2214c8e6][channel.cpp:824] channel info: id:497653350 isDead:1 ref:0, writeFailedTimes:0
+[D][2026-12-30 05:49:56.286][c2dd9f73][server.cpp:1367] Childchannel begin close, cid:497653350, sid:267******634(L:10)
+[D][2026-12-30 05:49:56.285][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:56.293][c2dd9f73][server.cpp:1381] Childchannel free callback, cid:497653350
+[W][2026-12-30 05:49:56.292][2214c8e6][channel.cpp:686] FreeChannelOpeate childCleared:0 channelId:497653350 sid:267******634(L:10)
+[I][2026-12-30 05:49:56.331][c2dd9f73][tcp.cpp:102] HdcTCPBase::ReadStream < 0 end of file sid:267******634(L:10)
+[I][2026-12-30 05:49:56.333][c2dd9f73][uv_status.cpp:121] FreeSession-267******634(L:10) loop[MainLoop] is idle
+[F][2026-12-30 05:49:56.334][c2dd9f73][uv_status.cpp:119] FreeSession-267******634(L:10) loop[ChildLoop] is busy for [HdcTCPBase::ReadStream] start[662368] duration[5]
+[I][2026-12-30 05:49:56.336][c2dd9f73][base.cpp:2884] AddDeletedSessionId:267******634(L:10)
+[F][2026-12-30 05:49:56.338][2214c8e6][uv_status.cpp:119] FreeSession-267******634(L:10) loop[MainLoop] is busy for [HdcSessionBase::AsyncMainLoopTask] start[662376] duration[1]
+[F][2026-12-30 05:49:56.340][2214c8e6][uv_status.cpp:119] FreeSession-267******634(L:10) loop[ChildLoop] is busy for [HdcTCPBase::ReadStream] start[662368] duration[11]
+[I][2026-12-30 05:49:56.342][2214c8e6][base.cpp:2881] SessionId:267******634(L:10) is already in the cache
+[I][2026-12-30 05:49:56.344][2214c8e6][session.cpp:746] Begin to free session, sessionid:267******634(L:10)
+[I][2026-12-30 05:49:56.346][2214c8e6][session.cpp:755] dataFdSend:0, dataFdRecv:1796825
+[I][2026-12-30 05:49:56.348][2214c8e6][session.cpp:759] FreeSession sessionId:267******634(L:10) ref:0
+[D][2026-12-30 05:49:56.350][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 6
+[I][2026-12-30 05:49:56.352][2214c8e6][session.cpp:711] FreeSessionOpeate sid:267******634(L:10) ref:0
+[I][2026-12-30 05:49:56.353][2214c8e6][session.cpp:716] FreeSessionOpeate, send workthread for free. sessionId:267******634(L:10)
+[W][2026-12-30 05:49:56.354][c2dd9f73][session.cpp:1399] Dispatch MainThreadCommand STOP_SESSION sessionId:267******634(L:10)
+[D][2026-12-30 05:49:56.355][2214c8e6][base.cpp:1072] before uv handle close, the uv handle type is 13
+[W][2026-12-30 05:49:56.356][c2dd9f73][base.cpp:3010] turn On heartbeatSwitch
+[I][2026-12-30 05:49:56.357][2214c8e6][session.cpp:722] FreeSessionOpeate childCleared:0 sessionId:267******634(L:10)
+[I][2026-12-30 05:49:56.358][c2dd9f73][session.cpp:1521] session 267******634(L:10) stop heartbeatTimer
+[I][2026-12-30 05:49:56.360][c2dd9f73][session.cpp:1419] Dispatch MainThreadCommand try close hChildWorkTCP, sid:267******634(L:10)
+[D][2026-12-30 05:49:56.361][c2dd9f73][base.cpp:1072] before uv handle close, the uv handle type is 8
+[W][2026-12-30 05:49:56.363][c2dd9f73][session.cpp:1410] Dispatch MainThreadCommand uv stop childLoop sessionId:267******634(L:10)
+[I][2026-12-30 05:49:56.365][c2dd9f73][session.cpp:1588] !!!Workthread run again, sid:267******634(L:10)
+[I][2026-12-30 05:49:56.367][c2dd9f73][session.cpp:1493] ReChildLoopForSessionClear sessionId:267******634(L:10)
+[D][2026-12-30 05:49:56.369][c2dd9f73][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:56.371][c2dd9f73][base.cpp:1072] before uv handle close, the uv handle type is 13
+[D][2026-12-30 05:49:56.383][c2dd9f73][base.cpp:1031] Try close loop success
+[I][2026-12-30 05:49:56.385][c2dd9f73][session.cpp:1592] !!!Workthread run finish, sid:267******634(L:10)

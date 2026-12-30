@@ -1,0 +1,17 @@
+SYSROOT_OK=1
+INDEX OK https://archive.ubuntu.com/ubuntu/dists/noble-updates/main/binary-amd64/Packages.xz 1596856
+INDEX OK https://archive.ubuntu.com/ubuntu/dists/noble-security/main/binary-amd64/Packages.xz 1318736
+INDEX OK https://archive.ubuntu.com/ubuntu/dists/noble/main/binary-amd64/Packages.xz 1401160
+INDEX OK https://security.ubuntu.com/ubuntu/dists/noble-updates/main/binary-amd64/Packages.xz 1596856
+INDEX OK https://security.ubuntu.com/ubuntu/dists/noble-security/main/binary-amd64/Packages.xz 1318736
+INDEX OK https://security.ubuntu.com/ubuntu/dists/noble/main/binary-amd64/Packages.xz 1401160
+EXTRACTED OK libatomic1
+EXTRACTED OK libc6
+EXTRACTED OK libgcc-s1
+EXTRACTED OK libstdc++6
+ld-linux regular file exists= True
+Wrapper content:
+#!/usr/bin/env bash
+exec "/usr/bin/qemu-x86_64" -L "/home/runner/work/_temp/x86_64-sysroot/root" -E "LD_LIBRARY_PATH=/home/runner/work/_temp/tc-sdk/inner/unpacked/toolchains:/home/runner/work/_temp/tc-sdk/inner/unpacked/toolchains/lib:/home/runner/work/_temp/x86_64-sysroot/root/usr/lib/x86_64-linux-gnu:/home/runner/work/_temp/x86_64-sysroot/root/lib/x86_64-linux-gnu" "/home/runner/work/_temp/tc-sdk/inner/unpacked/toolchains/hdc" "$@"
+hdc server wrapper pid=3992
+pretest=1 body=[Empty]

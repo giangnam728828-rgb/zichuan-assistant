@@ -1,0 +1,88 @@
+{
+  "arkts_source_run": {
+    "run_id": 52668551398,
+    "run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52668551398",
+    "workflow_branch_head_sha": "4a31483b78e3e6cf3c6bae5970bac4f6a042342b",
+    "artifact_download_records_for_run": [
+      {
+        "artifact_id": 18209005977,
+        "name": "za-t4-emulator-evidence-52668551398",
+        "api_size_in_bytes": 52768,
+        "downloaded_size_in_bytes": 52768,
+        "api_digest": "sha256:c474829467a42ee0380fd9f46e4c17beb2ca5c7b0b53009def42315d34e3028b",
+        "downloaded_zip_sha256": "c474829467a42ee0380fd9f46e4c17beb2ca5c7b0b53009def42315d34e3028b",
+        "digest_match": true,
+        "size_match": true,
+        "created_at": "2026-12-30T03:38:47Z",
+        "expires_at": "2027-01-29T03:38:46Z",
+        "expired": false,
+        "archive_download_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18209005977/zip",
+        "workflow_run_head_sha": "4a31483b78e3e6cf3c6bae5970bac4f6a042342b",
+        "workflow_run_id": 52668551398,
+        "local_zip_path": "/tmp/za/t4-downloads-r2/zips/18209005977-za-t4-emulator-evidence-52668551398.zip",
+        "local_extract_dir": "/tmp/za/t4-downloads-r2/unpacked/za-t4-emulator-evidence-52668551398",
+        "files_in_zip": 45
+      },
+      {
+        "artifact_id": 18207371343,
+        "name": "za-t4-arkts-evidence-52668551398",
+        "api_size_in_bytes": 181975,
+        "downloaded_size_in_bytes": 181975,
+        "api_digest": "sha256:8fbee559efafc6607eaa67df27f46af191f47d6f3375db0a25d3de603b8ada14",
+        "downloaded_zip_sha256": "8fbee559efafc6607eaa67df27f46af191f47d6f3375db0a25d3de603b8ada14",
+        "digest_match": true,
+        "size_match": true,
+        "created_at": "2026-12-30T03:19:17Z",
+        "expires_at": "2027-01-29T03:19:16Z",
+        "expired": false,
+        "archive_download_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18207371343/zip",
+        "workflow_run_head_sha": "4a31483b78e3e6cf3c6bae5970bac4f6a042342b",
+        "workflow_run_id": 52668551398,
+        "local_zip_path": "/tmp/za/t4-downloads-r2/zips/18207371343-za-t4-arkts-evidence-52668551398.zip",
+        "local_extract_dir": "/tmp/za/t4-downloads-r2/unpacked/za-t4-arkts-evidence-52668551398",
+        "files_in_zip": 71
+      }
+    ],
+    "inner_sha256sums_verified": true
+  },
+  "oniro_emulator_authoritative_run": {
+    "run_id": 52688625198,
+    "run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52688625198",
+    "workflow_branch_head_sha": "5b35c82051aa4e31db19950499752bf2f6a04bb0",
+    "artifact_download_records_for_run": [
+      {
+        "artifact_id": 18215661370,
+        "name": "za-t4-emulator-evidence-52688625198",
+        "api_size_in_bytes": 328605,
+        "downloaded_size_in_bytes": 328605,
+        "api_digest": "sha256:ab1060dfd81e32ac9700ee33454b38d61b1cbdced91c39c9739fe0858d0bf43a",
+        "downloaded_zip_sha256": "ab1060dfd81e32ac9700ee33454b38d61b1cbdced91c39c9739fe0858d0bf43a",
+        "digest_match": true,
+        "size_match": true,
+        "created_at": "2026-12-30T05:50:00Z",
+        "expires_at": "2027-01-29T05:49:58Z",
+        "expired": false,
+        "archive_download_url": "https://api.github.com/repos/giangnam728828-rgb/zichuan-assistant/actions/artifacts/18215661370/zip",
+        "workflow_run_head_sha": "5b35c82051aa4e31db19950499752bf2f6a04bb0",
+        "workflow_run_id": 52688625198,
+        "local_zip_path": "/tmp/za/t4-emu-downloads-r6/zips/18215661370-za-t4-emulator-evidence-52688625198.zip",
+        "local_extract_dir": "/tmp/za/t4-emu-downloads-r6/unpacked/za-t4-emulator-evidence-52688625198",
+        "files_in_zip": 42
+      }
+    ],
+    "inner_sha256sums_verified": true,
+    "verified": {
+      "hdc_connected": true,
+      "guest_uname_m": "aarch64",
+      "apiversion": 26,
+      "software_version": "OpenHarmony 7.0.0.39"
+    }
+  },
+  "oniro_emulator_system_lockscreen_screenshot_source_run": {
+    "run_id": 52686794271,
+    "run_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52686794271",
+    "workflow_branch_head_sha": "e41e8fc88b2e077c6f0967851e31e869e2c2b53e",
+    "note": "Used only for the emulator system lockscreen VNC PNG; HDC wrapper in r5 had -L path typo fixed in r6."
+  },
+  "note": "workflow_branch_head_sha is temporary workflow driver branch commit; every job checked out product ref 2e7f4fe807c172395c43503135e7789500e84e48 and verified clean tracked source. Temporary ci/* driver branches will be deleted after evidence branches are verified."
+}
