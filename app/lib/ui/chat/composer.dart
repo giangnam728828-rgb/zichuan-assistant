@@ -189,14 +189,18 @@ class Composer extends StatefulWidget {
 
   /// Editor lines for a page whose [pageContext] still carries the keyboard
   /// inset: six, or as many as fit in two fifths of the height above the
-  /// keyboard at the current text size, never under two (two keep newlines
-  /// and the field's own scrolling). A phone on its side with the keyboard
-  /// up, or very large text, would otherwise push the chat to nothing; an
-  /// upright phone under a tall keyboard keeps six up to about 1.2× text.
+  /// keyboard at the current text size. Two is the usual floor (they keep
+  /// newlines and the field's own scrolling); a window under 160 dp above the
+  /// keyboard gets one, so the ChatList keeps a usable strip. An upright phone
+  /// under a tall keyboard still keeps six up to about 1.2× text.
   static int linesFor(BuildContext pageContext) {
     final available = MediaQuery.sizeOf(pageContext).height - MediaQuery.viewInsetsOf(pageContext).bottom;
     final line = MediaQuery.textScalerOf(pageContext).scale(_fontSize) * _lineHeight;
     if (line <= 0 || available <= 0) return 2;
+    // A window this short (a phone landscape or split view under a keyboard)
+    // cannot give two editor lines and still leave a usable ChatList: one line
+    // is the floor here, and the editor scrolls the rest of the draft.
+    if (available < 160) return 1;
     return (available * 0.4 / line).floor().clamp(2, 6);
   }
 

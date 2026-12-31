@@ -664,7 +664,7 @@ class _CollabFailureDetailState extends State<CollabFailureDetail> {
                       ),
                     ),
                     Icon(
-                      _open ? Icons.expand_less : Icons.expand_more,
+                      _open ? AppIcons.collapse : AppIcons.expand,
                       size: 14,
                       color: colors.onSurfaceVariant,
                     ),

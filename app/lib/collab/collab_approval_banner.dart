@@ -6,6 +6,8 @@
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 
+import '../ui/theme/app_icons.dart';
+
 import '../notify/chat_alerts.dart' show approvalText;
 import 'collab_approvals.dart';
 
@@ -25,7 +27,7 @@ class CollabApprovalBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
         child: Row(
           children: [
-            Icon(Icons.shield_outlined, size: 18, color: theme.colorScheme.onTertiaryContainer),
+            Icon(AppIcons.approval, size: 18, color: theme.colorScheme.onTertiaryContainer),
             const SizedBox(width: 8),
             Expanded(
               child: Column(

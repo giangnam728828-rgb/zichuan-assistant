@@ -8,6 +8,8 @@
 // 4. 所有页面走同一个 [brandOf] + [ProviderBrandIcon]，不各写一套。
 
 import 'package:flutter/material.dart';
+
+import '../theme/app_icons.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 enum ModelBrand {
@@ -149,8 +151,8 @@ String? brandAsset(ModelBrand brand) => switch (brand) {
 
 /// 列表里的小图标兜底：真实品牌图走 [BrandGlyph]，这里只给没有素材的场合。
 IconData brandIconData(ModelBrand brand) => switch (brand) {
-  ModelBrand.other => Icons.smart_toy_outlined,
-  _ => Icons.circle,
+  ModelBrand.other => AppIcons.bot,
+  _ => AppIcons.radioOff,
 };
 
 /// 36dp 的圆钮（输入栏的模型键）：品牌色淡底 + 真实品牌图。
