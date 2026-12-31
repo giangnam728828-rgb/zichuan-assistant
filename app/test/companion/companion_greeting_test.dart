@@ -32,6 +32,7 @@ class _Bridge extends DshConnection {
   final getPaths = <String>[];
   final postPaths = <String>[];
   int revision = 0;
+  int turnProbes = 0;
   int getCount = 0;
   DshHttpResponse snapshot() => DshHttpResponse(
     200,
@@ -61,6 +62,12 @@ class _Bridge extends DshConnection {
     bool followRedirects = true,
     int? maxResponseBytes,
   }) async {
+    // Chat independently probes pause/resume support on connect. This
+    // host has no such route; it must not consume the pending room read.
+    if (path == turnControlCapabilityPath) {
+      turnProbes++;
+      return DshHttpResponse(404, 'text/plain', Uint8List(0));
+    }
     getPaths.add(path);
     getCount++;
     return getCount == 1 ? initialRead.future : snapshot();
@@ -185,6 +192,8 @@ class _Room {
     await flush(tester);
     expect(state.loading, isFalse);
     expect(bridge.getCount, 1);
+    expect(bridge.getPaths, [dshGoCompanionPath]);
+    expect(bridge.turnProbes, 1);
     commands.clear();
   }
 
