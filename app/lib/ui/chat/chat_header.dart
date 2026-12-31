@@ -167,6 +167,11 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
     // A1 边缘渐隐:顶栏不再铺纱幕,内容滚到顶栏后面时由列表的 EdgeFade 渐隐,
     // 顶栏本身全透明。
     final showsMenu = widget.onOpenDrawer != null && (chrome?.showsMenuKey ?? true);
+    // Keep the primary keys mirrored on landscape phones. The overflow
+    // action stays available just inside New Chat, not outside its edge.
+    final mirrorKeys = showsMenu && (chrome?.isPhoneLandscape ?? false);
+    final more = widget.moreOverride ??
+        _HeaderMoreKey(onCompanion: widget.onCompanion, showsDetails: chrome?.showsPanelKey ?? false);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -305,6 +310,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                           padding: const EdgeInsets.only(left: headerPieceGap),
                           child: ConversationModeSwitcher(mode: mode),
                         ),
+                      if (mirrorKeys) more,
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
                         child: widget.onNewChat == null
@@ -336,8 +342,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                                 ),
                               ),
                       ),
-                      widget.moreOverride ??
-                          _HeaderMoreKey(onCompanion: widget.onCompanion, showsDetails: chrome?.showsPanelKey ?? false),
+                      if (!mirrorKeys) more,
                     ],
                   ),
                 ],

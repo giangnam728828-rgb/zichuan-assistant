@@ -30,12 +30,12 @@ class AdaptiveChrome extends InheritedWidget {
   static AdaptiveLayout? layoutOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<AdaptiveChrome>()?.layout;
 
-  /// The chat header draws its ≡ key: only when the persistent sidebar is on
-  /// screen, where ≡ folds it. The rail carries its own key; on a phone the
-  /// drawer is no longer an entry (川水 3a: 底部导航接管), so there is none.
-  bool get showsMenuKey =>
-      layout.left == LeftPane.sidebar ||
-      (layout.windowClass == WindowClass.compact && layout.window.width > layout.window.height);
+  /// Use the whole window, not the inset-trimmed width of a chat column.
+  bool get isPhoneLandscape => layout.windowClass == WindowClass.compact && layout.window.width > layout.window.height;
+
+  /// The rail owns its own key. A sidebar uses this key to fold; a phone
+  /// on its side needs it to reach history beside the cutout.
+  bool get showsMenuKey => layout.left == LeftPane.sidebar || isPhoneLandscape;
 
   /// What the ≡ key says it does.
   String get menuTooltip => menuTooltipFor(layout);

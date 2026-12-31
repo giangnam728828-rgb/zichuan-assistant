@@ -16,11 +16,11 @@ import 'package:dsh_app/ui/bots/bot_sheets.dart' show confirmDelete;
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/chat/dock/dock_stack.dart';
-import 'package:dsh_app/ui/chat/model_sheet.dart' show ModelChip;
 import 'package:dsh_app/ui/chat/widgets/approval_card.dart';
 import 'package:dsh_app/ui/chat/widgets/whale_tail.dart' show WhaleSprites;
 import 'package:dsh_app/ui/common/app_sheet.dart' show SheetDragHandle;
 import 'package:dsh_app/ui/session/session_detail_page.dart';
+import 'package:dsh_app/ui/settings/about_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/shell/session_search_page.dart';
 import 'package:dsh_app/ui/terminal/terminal_keys.dart';
@@ -98,8 +98,17 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byKey(const ValueKey('rail-menu')), findsNothing);
         expect(find.byKey(const ValueKey('adaptive-panel-hairline')), findsNothing);
+        final bar = _key(tester, 'chat-header-bar');
         final menu = _key(tester, 'chat-menu');
         final newChat = _key(tester, 'chat-new-chat');
+        final more = _key(tester, 'chat-more');
+        debugPrint('${win.name}: safe=${win.padding} header=$bar menu=$menu more=$more new=$newChat');
+        expect(bar.top, _near(win.top));
+        expect(bar.left, _near(side + 12));
+        expect(bar.center.dx, _near(centre));
+        expect(menu.center.dy, _near(bar.center.dy));
+        expect(more.right, lessThanOrEqualTo(newChat.left));
+        expect(newChat.size, const Size.square(44));
         expect(menu.left, _near(side + 12));
         expect(win.size.width - newChat.right, _near(side + 12));
         expect(menu.size, const Size.square(44));
@@ -126,6 +135,7 @@ void main() {
         await pumpFrames(tester, 8);
 
         final composer = tester.getRect(find.byType(Composer));
+        debugPrint('${win.name}: keyboard=200 composer=$composer topInset=${win.top}');
         // 8 above the keyboard plus the composer's own 8.
         expect(composer.bottom, _near(win.size.height - 200 - 16));
         // Folded to nothing toward the composer (still mounted, unseen).
@@ -179,11 +189,14 @@ void main() {
 
       testWidgets('a sheet is centred on the glass', (tester) async {
         await _home(tester, win);
-        await tester.tap(find.byType(ModelChip));
+        final model = find.byKey(const ValueKey('composer-model'));
+        expect(model.hitTestable(), findsOneWidget);
+        await tester.tap(model);
         await pumpFrames(tester, 8);
         final sheet = tester.getRect(
           find.ancestor(of: find.byType(SheetDragHandle), matching: find.byType(GlassSurface)).first,
         );
+        debugPrint('${win.name}: sheet=$sheet');
         expect(sheet.center.dx, _near(centre));
         expect(sheet.width, _near(640));
       });
@@ -205,10 +218,23 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
-        expect(tester.getRect(find.byTooltip('返回')).left, _near(side + 12));
+        // Settings is a root tab. Only its pushed pages have a back key.
+        expect(find.byTooltip('返回'), findsNothing);
         final title = tester.getRect(find.text('设置').first);
         // The column: 720 centred (24 in for the large title).
         expect(title.left, _near(((win.size.width - AppSpace.readingWidth) / 2).floorToDouble() + 24));
+        Navigator.of(tester.element(find.byType(SettingsScreen))).push<void>(
+          MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+        );
+        await pumpFrames(tester, 10);
+        final back = tester.getRect(find.byTooltip('返回'));
+        debugPrint('${win.name}: settings title=$title back=$back');
+        expect(back.left, _near(side + 12));
+        expect(back.top, greaterThanOrEqualTo(win.top));
+        await tester.tap(find.byTooltip('返回'));
+        await pumpFrames(tester, 10);
+        expect(find.byType(AboutPage), findsNothing);
+        expect(find.byType(SettingsScreen), findsOneWidget);
       });
     });
   }
