@@ -281,7 +281,9 @@ class SettingsTile extends StatelessWidget {
         ),
       ),
     );
-    if (!constrainValueWidth) return anchorSpot(spot, content(null));
+    // A switch is a trailing widget, not a value. Avoid a LayoutBuilder
+    // in that case: onboarding asks this row for its intrinsic height.
+    if (!constrainValueWidth || value == null) return anchorSpot(spot, content(null));
     return anchorSpot(
       spot,
       LayoutBuilder(

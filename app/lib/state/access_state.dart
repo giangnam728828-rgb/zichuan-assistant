@@ -275,7 +275,13 @@ abstract class AccessDriver {
 
 /// The real phone: the same channels the features use.
 class SystemAccessDriver implements AccessDriver {
-  SystemAccessDriver(this.ref);
+  SystemAccessDriver(this.ref) {
+    // The controller owns its outer deadline. The driver also owns one
+    // deadline per platform read, including reads that never answer.
+    ref.onDispose(_timeouts.cancelAll);
+  }
+
+  final _timeouts = BoundedTimeouts();
 
   final Ref ref;
 
@@ -289,9 +295,10 @@ class SystemAccessDriver implements AccessDriver {
   /// for a while; the bound only stops a never-returning call from hanging.
   static const openTimeout = Duration(minutes: 5);
 
-  static Future<T?> _safe<T>(Future<T?> Function() read, {Duration timeout = readTimeout}) async {
+  Future<T?> _safe<T>(Future<T?> Function() read, {Duration timeout = readTimeout}) async {
+    if (!ref.mounted) return null;
     try {
-      return await read().timeout(timeout);
+      return await _timeouts.run<T?>(read, timeout, () => null);
     } catch (_) {
       // No native side (tests, desktop), timed out, or it failed: unknown.
       return null;
@@ -320,7 +327,7 @@ class SystemAccessDriver implements AccessDriver {
       final mic = _readMic();
       final notify = _readNotifications();
       final readings = AccessReadings(mic: await mic, notifications: await notify);
-      ref.invalidate(notifySystemStatusProvider);
+      if (ref.mounted) ref.invalidate(notifySystemStatusProvider);
       return readings;
     }
     final bridge = ref.read(runtimeBridgeProvider);
@@ -338,9 +345,10 @@ class SystemAccessDriver implements AccessDriver {
     });
     final overlay = _safe(pet.refresh);
     await phoneRead;
-    final status = ref.read(phoneProvider).status;
     final petStatus = await overlay;
     final settings = await info;
+    if (!ref.mounted) return const AccessReadings();
+    final status = ref.read(phoneProvider).status;
     // Keep the pages that show the same facts in step.
     ref.invalidate(batteryExemptProvider);
     ref.invalidate(notifySystemStatusProvider);
