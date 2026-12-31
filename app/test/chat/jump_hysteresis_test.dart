@@ -48,10 +48,27 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 Future<void> _distance(WidgetTester tester, double distance) async {
+  final wasVisible = _visible(tester);
   final p = _position(tester);
   p.jumpTo(p.maxScrollExtent - distance);
-  await tester.pump();
+  // Hysteresis uses the distance at the scroll event, before relayout.
   expect(p.maxScrollExtent - p.pixels, closeTo(distance, 0.01));
+  await tester.pump();
+  // Check all three outcomes independently: no geometry change, an
+  // unpinned anchor correction on show, and follow-to-end on re-pin.
+  final shouldShow = distance > (wasVisible ? 24 : 160);
+  expect(_visible(tester), shouldShow);
+  final view = tester.widget<CustomScrollView>(find.byType(CustomScrollView));
+  final padding = p.viewportDimension * (1 - view.anchor);
+  const hiddenPad = 6.0 + 8;
+  const shownPad = 18.0 + 44 + 8;
+  expect(padding, closeTo(shouldShow ? shownPad : hiddenPad, 0.01));
+  if (wasVisible && !shouldShow) {
+    expect(p.pixels, p.maxScrollExtent, reason: 're-pinning follows the new bottom');
+  } else {
+    final correction = !wasVisible && shouldShow ? shownPad - hiddenPad : 0.0;
+    expect(p.maxScrollExtent - p.pixels - correction, closeTo(distance, 0.01));
+  }
 }
 
 void main() {
