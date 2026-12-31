@@ -16,6 +16,7 @@ import '../../state/account_state.dart' show accountBrowserProvider;
 import '../../state/workshop_account_state.dart';
 import '../common/app_sheet.dart';
 import '../common/brief_notice.dart';
+import '../common/smooth_size.dart';
 import '../theme/theme.dart';
 
 Future<void> showWorkshopSignInSheet(BuildContext context) =>
@@ -147,7 +148,7 @@ class _SignInSheetState extends ConsumerState<_SignInSheet> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: kSheetGutter),
-          child: AnimatedSize(
+          child: SmoothSize(
             // 登录步骤切换：减少动画时直接换内容。
             duration: AppMotion.of(context, AppMotion.standard),
             curve: Curves.easeOutCubic,
