@@ -1,4 +1,4 @@
-# TEAM-WAKEUP-TIMING-001: historical probes only. Never substitutes for PR-5 shards.
+# TEAM-WAKEUP-TIMING-001: extra stress coverage, not a replacement for the four PR-5 shards.
 name: Team wake timing
 on:
   push:
@@ -6,20 +6,14 @@ on:
     paths:
       - .github/workflows/team-wake-timing.yml
       - tooling/ci/team_wake_timing.py
+      - app/lib/team/**
+      - app/test/team/team_orchestrator_test.dart
 permissions:
   contents: read
 jobs:
-  reproduce:
-    if: github.event.before == '27c9294b2afb42e365a8cb5233da58541e03c2f7'
+  repeat:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        sha:
-          - f567728ac489115953ed7f110d2c3c39caaea68f
-          - 956733dce1615de4fc8ff1c631c00eec9b2e1953
-          - 27c9294b2afb42e365a8cb5233da58541e03c2f7
     env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
@@ -28,12 +22,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout: tooling/ci
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          path: subject
-          ref: ${{ matrix.sha }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
@@ -44,11 +32,11 @@ jobs:
           flutter-version: '3.50.1'
           cache: true
       - name: Record exact subject, fonts and locked environment
-        working-directory: subject/app
+        working-directory: app
         run: |
           set -euo pipefail
-          mkdir ../../evidence
-          test "$(git rev-parse HEAD)" = '${{ matrix.sha }}'
+          mkdir ../evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra
           font="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
@@ -64,13 +52,13 @@ jobs:
             echo "$LANG $LC_ALL $TZ $ImageVersion"
             flutter pub get --enforce-lockfile
             git diff --exit-code
-          } 2>&1 | tee ../../evidence/environment.txt
-      - name: Run isolated controls, 20 traces and adverse interleavings
-        working-directory: subject/app
-        run: python3 ../../tooling/ci/team_wake_timing.py ../../evidence
+          } 2>&1 | tee ../evidence/environment.txt
+      - name: Repeat the wake group 20 times and run the whole team directory
+        working-directory: app
+        run: python3 ../tooling/ci/team_wake_timing.py ../evidence
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: wake-${{ matrix.sha }}-${{ github.run_id }}
+          name: wake-${{ github.sha }}-${{ github.run_id }}
           path: evidence
           if-no-files-found: error

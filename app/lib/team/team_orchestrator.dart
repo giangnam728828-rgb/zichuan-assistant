@@ -146,6 +146,8 @@ final class TeamOrchestrator {
 
   /// 每个团队的定时唤醒。
   final _wakeTimers = <String, Timer>{};
+  // 配置写盘期间 load 仍能读到旧配置，不能据此把刚取消的表重新挂上。
+  final _wakeChanges = <String, Future<TeamState>>{};
 
   /// 每个团队一把写锁：可写的队友排队跑，避免两个 agent 同时改同一份文件。
   final _writeGates = <String, Future<void>>{};
@@ -324,7 +326,7 @@ final class TeamOrchestrator {
           ],
         );
       });
-      if (targets.isEmpty) return after;
+      if (_disposed || _gone(teamId) || targets.isEmpty) return after;
       _active.add(teamId);
       // 群聊一轮从点名到级联收尾都要进程活着（V5.0.5 · P0 · 5）。
       unawaited(_work.hold('team:$teamId'));
@@ -374,15 +376,21 @@ final class TeamOrchestrator {
     }
     // 先停表再改配置：关掉唤醒时不能等落盘完才停，那一拍足够再催一次。
     _wakeTimers.remove(teamId)?.cancel();
-    final state = await _update(teamId, (current) {
+    final change = _wakeChanges[teamId] = _update(teamId, (current) {
       return current.copyWith(
         wakeMinutes: minutes,
         clearWake: minutes == null,
         wakePrompt: (wakePrompt ?? '').trim().isEmpty ? null : wakePrompt!.trim(),
       );
     });
-    _scheduleWake(state);
-    return state;
+    try {
+      final state = await change;
+      // 并发修改时只有最后一次设置可以启动定时器。
+      if (identical(_wakeChanges[teamId], change)) _scheduleWake(state);
+      return state;
+    } finally {
+      if (identical(_wakeChanges[teamId], change)) _wakeChanges.remove(teamId);
+    }
   }
 
   /// 开关「可写队友排队」。
@@ -390,13 +398,13 @@ final class TeamOrchestrator {
       _update(teamId, (current) => current.copyWith(exclusiveWrite: on));
 
   /// 到点：像用户发了一句那样驱动一轮。
-  Future<void> _wake(String teamId) async {
-    if (_disposed || _gone(teamId)) return;
-    final state = await load(teamId);
-    if (state == null || state.wakeMinutes == null) return;
-    if (_active.contains(teamId) || _aborted.contains(teamId)) return;
-    // 读取与发送之间可能刚被关掉：再问一次内存里最新的一份。
-    if (_latest[teamId]?.wakeMinutes == null) return;
+  Future<void> _wake(String teamId, Timer timer) async {
+    if (_disposed || _gone(teamId) || !identical(_wakeTimers[teamId], timer)) return;
+    // 注册前快照已发布。这里到 send 占住 _locks 之间不让出执行权：
+    // _active 要到首条消息落盘后才置位，慢写期间的 tick 也必须跳过。
+    final state = _latest[teamId];
+    if (state == null || state.wakeMinutes == null || _aborted.contains(teamId)) return;
+    if (_locks.containsKey(teamId) || _runActive.contains(teamId) || _scheduler.isBusy(teamId)) return;
     try {
       await send(teamId, state.wakePrompt);
     } catch (_) {
@@ -407,8 +415,8 @@ final class TeamOrchestrator {
   void _scheduleWake(TeamState state) {
     _wakeTimers.remove(state.id)?.cancel();
     final minutes = state.wakeMinutes;
-    if (minutes == null || minutes <= 0 || _disposed) return;
-    _wakeTimers[state.id] = Timer.periodic(_wakeInterval(minutes), (_) => _wake(state.id));
+    if (minutes == null || minutes <= 0 || _disposed || _gone(state.id)) return;
+    _wakeTimers[state.id] = Timer.periodic(_wakeInterval(minutes), (timer) => _wake(state.id, timer));
   }
 
   /// 跑一批人的回合；答完看谁把活交给了别人，接着跑下一批。
@@ -1095,9 +1103,9 @@ final class TeamOrchestrator {
 
   Future<TeamState?> load(String teamId) async {
     final loaded = _latest[teamId] ?? await _store.load(teamId);
-    if (loaded == null) return null;
-    _latest[teamId] = loaded;
-    var state = loaded;
+    if (loaded == null || _gone(teamId)) return null;
+    // 读盘期间可能已有更新落盘，不让较早的读请求覆盖它。
+    var state = _latest[teamId] ??= loaded;
     // 盘上还记着「谁在跑」，但这个进程里没有一轮在跑：上次进程留下的残影，
     // 擦掉再显示，免得页面永远挂着「正在跑」。
     if (state.running.isNotEmpty && !_active.contains(state.id)) {
@@ -1108,7 +1116,9 @@ final class TeamOrchestrator {
       }
     }
     // 盘上有唤醒配置但内存里没在跑（进程刚起来）：接上。
-    if (state.wakeMinutes != null && !_wakeTimers.containsKey(state.id)) _scheduleWake(state);
+    if (state.wakeMinutes != null && !_wakeTimers.containsKey(state.id) && !_wakeChanges.containsKey(state.id)) {
+      _scheduleWake(state);
+    }
     return state;
   }
 
@@ -1133,6 +1143,9 @@ final class TeamOrchestrator {
       timer.cancel();
     }
     _wakeTimers.clear();
+    // 不等模型网络请求；已开始的原子替换必须在 dispose 返回前结束。
+    _aborted.addAll(_active);
+    await _queue;
     await _events.close();
   }
 
@@ -1701,6 +1714,7 @@ final class TeamOrchestrator {
   /// 串行更新：读最新 → 改 → 原子落盘 → 广播。
   Future<TeamState> _update(String teamId, TeamState Function(TeamState current) mutate) {
     final task = _queue.then((_) async {
+      if (_disposed) throw StateError('团队编排器已释放');
       // 团队已经删掉：迟到的这一笔不能再落盘，否则历史里会复活一条。
       if (_deleted.contains(teamId)) throw StateError('团队已删除：$teamId');
       final current = _latest[teamId] ?? await _store.load(teamId);

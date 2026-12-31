@@ -121,6 +121,46 @@ Future<void> waitUntil(bool Function() predicate, {Duration timeout = const Dura
   }
 }
 
+// 卡住首条用户消息，放行后仍走真实的原子写入。
+final class _WakeStore extends TeamStore {
+  _WakeStore(super.root);
+
+  final entered = Completer<void>();
+  final release = Completer<void>();
+  int commits = 0;
+
+  @override
+  Future<void> save(TeamState state) async {
+    if (!entered.isCompleted && state.messages.any((m) => m.role == TeamMsgRole.user)) {
+      entered.complete();
+      await release.future;
+    }
+    await super.save(state);
+    commits++;
+  }
+}
+
+// 只计数真实的周期回调，不手工触发定时器。
+final class _WakeClock {
+  final timers = <Timer>[];
+  int callbacks = 0;
+
+  Future<T> observe<T>(Future<T> Function() body) => runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(
+      createPeriodicTimer: (self, parent, zone, duration, callback) {
+        if (duration != const Duration(milliseconds: 25)) return parent.createPeriodicTimer(zone, duration, callback);
+        final result = parent.createPeriodicTimer(zone, duration, (timer) {
+          callbacks++;
+          callback(timer);
+        });
+        timers.add(result);
+        return result;
+      },
+    ),
+  );
+}
+
 void main() {
   late Directory dir;
   late TeamStore store;
@@ -716,18 +756,31 @@ void main() {
   });
 
   group('定时唤醒', () {
+    // 只观察已发布的快照，不重复 load 来帮一次失败的恢复重新挂表。
+    Future<TeamState> waitForWake(String id, String prompt) async {
+      final elapsed = Stopwatch()..start();
+      while (elapsed.elapsed < const Duration(seconds: 3)) {
+        final current = orch.peek(id);
+        if (current != null && current.messages.any((m) => m.role == TeamMsgRole.user && m.text == prompt)) {
+          return current;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      fail('3 秒内未观察到真实唤醒消息：$prompt (rev=${orch.peek(id)?.rev})');
+    }
+
     test('到点自动在群里发一句，队友接着答', () async {
       boot(wakeInterval: (_) => const Duration(milliseconds: 25));
       final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
       final woke = await orch.setWake(team.id, 1);
       expect(woke.wakeMinutes, 1);
 
-      // 等两拍，至少催过一次。
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      final after = (await orch.load(team.id))!;
+      final after = await waitForWake(team.id, TeamState.defaultWakePrompt);
       final wakes = after.messages.where((m) => m.role == TeamMsgRole.user).toList();
       expect(wakes, isNotEmpty);
       expect(wakes.first.text, TeamState.defaultWakePrompt);
+      await waitUntil(() => orch.peek(team.id)!.messages.any((m) => m.role == TeamMsgRole.teammate));
+      expect(orch.peek(team.id)!.messages.any((m) => m.role == TeamMsgRole.teammate), isTrue);
     });
 
     test('关掉唤醒之后不再发', () async {
@@ -759,10 +812,215 @@ void main() {
       final restored = await orch.load(team.id);
       expect(restored!.wakeMinutes, 1);
       expect(restored.wakePrompt, '进度如何');
+      expect(restored.messages.where((m) => m.role == TeamMsgRole.user), isEmpty);
 
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      final after = (await orch.load(team.id))!;
+      final after = await waitForWake(team.id, '进度如何');
       expect(after.messages.where((m) => m.role == TeamMsgRole.user).map((m) => m.text), contains('进度如何'));
+    });
+
+    test('设好即释放：旧表已取消，盘上只有自定义配置', () async {
+      final clock = _WakeClock();
+      boot(wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      await clock.observe(() => orch.setWake(team.id, 7, wakePrompt: '七分钟的进展？'));
+      await orch.dispose();
+      expect(clock.timers.single.isActive, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 80)); // 跨过三个旧周期。
+      expect(clock.callbacks, 0);
+      expect(driver.opened, isEmpty);
+      final disk = (await TeamStore(dir).load(team.id))!;
+      expect(disk.wakeMinutes, 7);
+      expect(disk.wakePrompt, '七分钟的进展？');
+      expect(disk.messages, isEmpty);
+    });
+
+    test('重启并发和重复 load 只注册一个有效定时器', () async {
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      await orch.setWake(team.id, 17, wakePrompt: '十七分钟的进展？');
+      await orch.dispose();
+      final intervals = <int>[];
+      boot(
+        wakeInterval: (minutes) {
+          intervals.add(minutes);
+          return const Duration(milliseconds: 25);
+        },
+      );
+      final clock = _WakeClock();
+      await clock.observe(() async {
+        await Future.wait(List.generate(5, (_) => orch.load(team.id)));
+        await orch.load(team.id);
+      });
+      expect(intervals, [17]);
+      expect(clock.timers.single.isActive, isTrue);
+      final after = await waitForWake(team.id, '十七分钟的进展？');
+      expect(after.wakeMinutes, 17);
+      expect(after.wakePrompt, '十七分钟的进展？');
+      expect(clock.callbacks, greaterThan(0));
+      expect(intervals, [17]);
+    });
+
+    test('重启后首写慢于 120ms：等真实消息，关停时不重挂也不积压', () async {
+      final delayed = _WakeStore(dir);
+      store = delayed;
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      await orch.setWake(team.id, 1, wakePrompt: '进度如何');
+      await orch.dispose();
+      boot(wakeInterval: (_) => const Duration(milliseconds: 25));
+      final clock = _WakeClock();
+      await clock.observe(() async {
+        await orch.load(team.id);
+        var seen = false;
+        final observed = waitForWake(team.id, '进度如何').then((state) {
+          seen = true;
+          return state;
+        });
+        late Future<TeamState> closing;
+        try {
+          await delayed.entered.future.timeout(const Duration(seconds: 3));
+          // 只为制造慢写：在原检查点之后仍不许提前报成功。
+          await Future<void>.delayed(const Duration(milliseconds: 140));
+          await waitUntil(() => clock.callbacks >= 3);
+          expect(clock.callbacks, greaterThanOrEqualTo(3));
+          expect(seen, isFalse);
+          expect(orch.peek(team.id)!.messages, isEmpty);
+          expect((await store.load(team.id))!.messages, isEmpty);
+          closing = orch.setWake(team.id, null);
+          await orch.load(team.id); // 关闭也在等首写，此时不能恢复旧表。
+          expect(clock.timers.single.isActive, isFalse);
+        } finally {
+          delayed.release.complete();
+        }
+        expect((await observed).messages.first.text, '进度如何');
+        expect((await closing).wakeMinutes, isNull);
+        // 同队正常发送作队尾屏障：如果前面积压了唤醒，它们必定先出现。
+        await orch.send(team.id, '手动检查');
+        final disk = (await store.load(team.id))!;
+        expect(disk.messages.where((m) => m.role == TeamMsgRole.user).map((m) => m.text), ['进度如何', '手动检查']);
+        expect(clock.timers, hasLength(1));
+      });
+    });
+
+    test('模型在飞时跨过多拍再关闭：跳过而非延后补发', () async {
+      boot(scripts: {'m1': const Script(FakeKind.hang)}, wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      final clock = _WakeClock();
+      await clock.observe(() => orch.setWake(team.id, 1));
+      await waitUntil(() => driver.inflight == 1);
+      expect(driver.inflight, 1);
+      final before = clock.callbacks;
+      await waitUntil(() => clock.callbacks >= before + 3);
+      expect(clock.callbacks, greaterThanOrEqualTo(before + 3));
+      expect(driver.inflight, 1);
+      await orch.setWake(team.id, null);
+      expect(clock.timers.single.isActive, isFalse);
+      driver._hangs.values.single.complete(const TurnOutcome(kind: TurnKind.completed, text: '收到'));
+      await orch.send(team.id, '@阿橙 手动检查');
+      final disk = (await store.load(team.id))!;
+      expect(disk.messages.where((m) => m.role == TeamMsgRole.user).map((m) => m.text), [
+        TeamState.defaultWakePrompt,
+        '手动检查',
+      ]);
+      expect(driver.peak, 1);
+    });
+
+    test('写盘期间 dispose 排空已开始的写入，不再拉起模型或追加状态', () async {
+      final delayed = _WakeStore(dir);
+      store = delayed;
+      boot(wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      final clock = _WakeClock();
+      await clock.observe(() => orch.setWake(team.id, 1));
+      await delayed.entered.future.timeout(const Duration(seconds: 3));
+      var disposed = false;
+      final closing = orch.dispose().then((_) => disposed = true);
+      try {
+        await Future<void>.delayed(Duration.zero);
+        expect(disposed, isFalse);
+        expect(clock.timers.single.isActive, isFalse);
+      } finally {
+        delayed.release.complete();
+      }
+      await closing;
+      final atClose = delayed.commits;
+      expect((await store.load(team.id))!.messages.single.text, TeamState.defaultWakePrompt);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(delayed.commits, atClose);
+      expect(driver.opened, isEmpty);
+    });
+
+    test('模型尚在飞时释放：迟到的回复不能写回或再唤醒', () async {
+      boot(scripts: {'m1': const Script(FakeKind.hang)}, wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      final clock = _WakeClock();
+      await clock.observe(() => orch.setWake(team.id, 1));
+      await waitUntil(() => driver.inflight == 1);
+      expect(driver.inflight, 1);
+      await orch.dispose().timeout(const Duration(seconds: 3));
+      expect(clock.timers.single.isActive, isFalse);
+      final before = (await store.load(team.id))!;
+      driver._hangs.values.single.complete(const TurnOutcome(kind: TurnKind.completed, text: '迟到的回复'));
+      await waitUntil(() => driver.inflight == 0);
+      expect(driver.inflight, 0);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      final disk = (await store.load(team.id))!;
+      expect(disk.rev, before.rev);
+      expect(disk.messages.single.text, TeamState.defaultWakePrompt);
+      expect(driver.opened, hasLength(1));
+    });
+
+    test('连续启用、改文案、关闭：旧的落盘完成不能重新启表', () async {
+      boot(wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      final clock = _WakeClock();
+      await clock.observe(() async {
+        await Future.wait([
+          orch.setWake(team.id, 1, wakePrompt: '旧提示'),
+          orch.setWake(team.id, 7, wakePrompt: '最新提示'),
+          orch.setWake(team.id, null),
+        ]);
+        await orch.load(team.id);
+      });
+      expect(clock.timers, isEmpty);
+      final disk = (await store.load(team.id))!;
+      expect(disk.wakeMinutes, isNull);
+      expect(disk.wakePrompt, '最新提示');
+      expect(disk.messages, isEmpty);
+    });
+
+    test('首写中删除：迟到的回调不能复活团队或重新注册', () async {
+      final delayed = _WakeStore(dir);
+      store = delayed;
+      boot(wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      final clock = _WakeClock();
+      await clock.observe(() => orch.setWake(team.id, 1));
+      await delayed.entered.future.timeout(const Duration(seconds: 3));
+      final deleting = orch.deleteTeam(team.id);
+      delayed.release.complete();
+      await deleting;
+      expect(clock.timers.single.isActive, isFalse);
+      final atDelete = delayed.commits;
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(await store.load(team.id), isNull);
+      expect(orch.peek(team.id), isNull);
+      expect(delayed.commits, atDelete);
+      expect(dir.listSync(), isEmpty);
+      expect(driver.opened, isEmpty);
+    });
+
+    test('首条唤醒写入失败：缓存和磁盘都不能假报发送成功', () async {
+      final delayed = _WakeStore(dir);
+      store = delayed;
+      boot(wakeInterval: (_) => const Duration(milliseconds: 25));
+      final team = await orch.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+      await orch.setWake(team.id, 1);
+      await delayed.entered.future.timeout(const Duration(seconds: 3));
+      final closing = orch.setWake(team.id, null);
+      delayed.release.completeError(StateError('模拟首写失败'));
+      await closing;
+      expect(orch.peek(team.id)!.messages, isEmpty);
+      expect((await store.load(team.id))!.messages, isEmpty);
+      expect(driver.opened, isEmpty);
     });
   });
 
