@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/state/bots_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/drawer_view_state.dart';
@@ -19,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../plugins/support/fake_plugin_host.dart';
 import '../providers/support.dart' show FakeProviderBackend;
+import '../workspace/support.dart' show EmptyHostSessionBook;
 
 class SwitchConnection extends Notifier<AsyncValue<HostConnection?>> {
   SwitchConnection(this.initial);
@@ -131,6 +133,8 @@ List<Override> listOverrides(
   workspacesProvider.overrideWith(() => workspaces ?? SwitchWorkspaces()),
   workspacePrefsProvider.overrideWith(() => prefs ?? SwitchWorkspacePrefs()),
   dsBotOwnedSessionsProvider.overrideWithValue(const {}),
+  // The fake host has no on-disk collaboration book. Keep the real list and debounce.
+  collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
   if (cache != null) readListCacheProvider.overrideWithValue(cache),
 ];
 
@@ -278,9 +282,12 @@ void main() {
     final initialError = expectLater(initial, throwsStateError);
     final refresh = c.read(sessionsProvider.notifier).refresh();
     final refreshDone = expectLater(refresh, completes);
+    expect(host.requests['sessions'], isNull, reason: 'refresh must wait for the session owner lookup');
+    await c.pump();
     expect(host.requests['sessions'], hasLength(1));
     host.requests['sessions']!.single.completeError(StateError('initial list unavailable'));
     await Future.wait([initialError, refreshDone]);
+    expect(host.requests['sessions'], hasLength(1), reason: 'a failed initial read must not be retried by refresh');
     expect(c.read(sessionsProvider).hasError, isTrue);
   });
 

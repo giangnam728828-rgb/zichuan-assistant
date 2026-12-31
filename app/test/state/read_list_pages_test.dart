@@ -303,6 +303,10 @@ void main() {
     c.read(switchConnectionProvider.notifier).set(other.connection);
     c.read(sessionsProvider.future);
     final start = tester.binding.clock.now();
+    // Reconnect resumes after the session owner lookup, before time advances.
+    await tester.pump(Duration.zero);
+    expect(tester.binding.clock.now(), start);
+    expect(other.requests['sessions'], hasLength(1));
     final waiting = other.requests['sessions']!.single;
     Timer(const Duration(seconds: 3), () {
       registry.set(ready);
