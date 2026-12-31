@@ -107,7 +107,9 @@ void main() {
     test('low device defaults do not create user preference keys', () async {
       start();
       await loaded(container);
-      expect(container.read(settingsProvider).autoStartLocal, isFalse);
+      // The engine must start even in light mode; this isn't a stored opt-in.
+      expect(container.read(performanceDefaultsProvider).lightweight, isTrue);
+      expect(container.read(settingsProvider).autoStartLocal, isTrue);
       expect(container.read(settingsProvider).autoStartLocalExplicit, isFalse);
       expect(container.read(petPrefsProvider).packId, noPetId);
       expect(container.read(petPrefsProvider).packExplicit, isFalse);
@@ -117,15 +119,29 @@ void main() {
     });
 
     test('existing explicit on choices survive a low device and thermal changes', () async {
-      SharedPreferences.setMockInitialValues({'auto_start_local': true, 'pet.pack': 'whale-girl'});
+      SharedPreferences.setMockInitialValues({'auto_start_local': true, 'pet.pack': 'user-favourite'});
       start();
       await loaded(container);
       channel.events.add(snapshot(DeviceTier.low, hot: true, sequence: 2));
       expect(container.read(settingsProvider).autoStartLocal, isTrue);
-      expect(container.read(petPrefsProvider).packId, 'whale-girl');
+      expect(container.read(petPrefsProvider).packId, 'user-favourite');
       expect(container.read(settingsProvider).autoStartLocalExplicit, isTrue);
       expect(container.read(petPrefsProvider).packExplicit, isTrue);
     });
+
+    for (final retired in ['whale-girl', 'deepy-whale']) {
+      test('a retired selection $retired migrates once and remains explicit while hot', () async {
+        SharedPreferences.setMockInitialValues({'pet.pack': retired});
+        start();
+        await loaded(container);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('pet.pack'), defaultPetId);
+        channel.events.add(snapshot(DeviceTier.low, hot: true, sequence: 2));
+        expect(container.read(petPrefsProvider).packId, defaultPetId);
+        expect(container.read(petPrefsProvider).packExplicit, isTrue);
+        expect(container.read(settingsProvider).autoStartLocalExplicit, isFalse);
+      });
+    }
 
     test('existing explicit off choices survive the full mode on a high device', () async {
       SharedPreferences.setMockInitialValues({
@@ -145,7 +161,9 @@ void main() {
       await loaded(container);
       expect(container.read(settingsProvider).autoStartLocal, isTrue);
       channel.events.add(snapshot(DeviceTier.high, hot: true, sequence: 2));
-      expect(container.read(settingsProvider).autoStartLocal, isFalse);
+      expect(container.read(performanceDefaultsProvider).lightweight, isTrue);
+      expect(container.read(settingsProvider).autoStartLocal, isTrue);
+      expect(container.read(settingsProvider).autoStartLocalExplicit, isFalse);
       expect(container.read(petPrefsProvider).packId, noPetId);
       channel.events.add(snapshot(DeviceTier.high, sequence: 3));
       expect(container.read(settingsProvider).autoStartLocal, isTrue);
@@ -160,15 +178,15 @@ void main() {
       await loaded(container);
       channel.events.add(snapshot(DeviceTier.high, hot: true, sequence: 2));
       await container.read(settingsProvider.notifier).setAutoStartLocal(true);
-      await container.read(petPrefsProvider.notifier).setPack('whale-girl');
+      await container.read(petPrefsProvider.notifier).setPack('user-favourite');
       await container.read(performancePrefsProvider.notifier).setMode(PerformanceMode.light);
       channel.events.add(snapshot(DeviceTier.high, sequence: 3));
       expect(container.read(settingsProvider).autoStartLocal, isTrue);
-      expect(container.read(petPrefsProvider).packId, 'whale-girl');
+      expect(container.read(petPrefsProvider).packId, 'user-favourite');
       expect(container.read(performanceDefaultsProvider).lightweight, isTrue);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('auto_start_local'), isTrue);
-      expect(prefs.getString('pet.pack'), 'whale-girl');
+      expect(prefs.getString('pet.pack'), 'user-favourite');
     });
 
     test('startup settings remain loading while device facts are pending', () async {
@@ -179,7 +197,9 @@ void main() {
       expect(container.read(settingsProvider).loaded, isFalse);
       pending.complete(snapshot(DeviceTier.low));
       await loaded(container);
-      expect(container.read(settingsProvider).autoStartLocal, isFalse);
+      expect(container.read(performanceProvider).tier, DeviceTier.low);
+      expect(container.read(settingsProvider).autoStartLocal, isTrue);
+      expect(container.read(settingsProvider).autoStartLocalExplicit, isFalse);
     });
 
     test('a late method reply cannot overwrite a newer thermal event', () async {
@@ -241,7 +261,7 @@ void main() {
         'performance.blur': true,
         'performance.animations': true,
         'auto_start_local': true,
-        'pet.pack': 'whale-girl',
+        'pet.pack': 'user-favourite',
       });
       start();
       await loaded(container);
@@ -250,7 +270,7 @@ void main() {
       expect(container.read(performanceDefaultsProvider).blur, isFalse);
       expect(container.read(performanceDefaultsProvider).reduceMotion, isFalse);
       expect(container.read(settingsProvider).autoStartLocal, isTrue);
-      expect(container.read(petPrefsProvider).packId, 'whale-girl');
+      expect(container.read(petPrefsProvider).packId, 'user-favourite');
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('performance.blur'), isFalse);
       expect(prefs.containsKey('performance.animations'), isFalse);
@@ -266,7 +286,12 @@ void main() {
       PerformanceDefaults defaults() => container.read(performanceDefaultsProvider);
       // 低端机默认只关装饰动效（fluid），基础动效仍在（V4.2 · S3）。
       expect(defaults().reduceMotion, isFalse);
+      expect(defaults().motion.decorativeByDefault, isFalse);
+      expect(defaults().fluidMotion, isTrue, reason: 'the stored override wins over a low-tier default');
+      await prefs.setAnimations(false);
+      expect(defaults().reduceMotion, isTrue);
       expect(defaults().fluidMotion, isFalse);
+      expect(container.read(performancePrefsProvider).fluid, isTrue);
       await prefs.setAnimations(true);
       expect(defaults().fluidMotion, isTrue);
       await prefs.setFluid(false);
