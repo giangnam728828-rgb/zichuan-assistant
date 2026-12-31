@@ -7,6 +7,7 @@
 
 import 'dart:async';
 
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
@@ -353,6 +354,14 @@ FakeWorkspaceHost sampleWorkspaceHost({DateTime? now}) {
 
 // ── Overrides ─────────────────────────────────────────────────────────────────
 
+/// The in-memory host has no saved collaboration sessions. A widget test
+/// runs on a fake clock: do not wait for path_provider or real file I/O
+/// before it can subscribe to the host. Keep the actual session filter.
+class EmptyHostSessionBook extends CollabSessionBookNotifier {
+  @override
+  Future<Map<String, CollabSessionOwner>> loadOwners() async => const {};
+}
+
 class FixedWorkspacePrefs extends WorkspacePrefsController {
   FixedWorkspacePrefs(this.initial);
 
@@ -379,6 +388,7 @@ List<Override> workspaceOverrides(
   HostConnection? connection,
 }) => [
   activeConnectionProvider.overrideWithValue(AsyncData(connection ?? workspaceHost(host))),
+  collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
   localRuntimeProvider.overrideWith(() => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus))),
   settingsProvider.overrideWith(() => FakeSettings(AppSettings(loaded: true, phoneStorage: phoneStorage))),
   // Live: the real controller over (mocked) shared preferences.

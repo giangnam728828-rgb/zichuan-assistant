@@ -1,5 +1,6 @@
 // 协作会话登记表：落盘往返、去重、恢复，以及历史列表用的过滤函数。
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dsh_app/collab/collab_session_book.dart';
@@ -108,6 +109,20 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(second.read(collabSessionFilterProvider)('s1'), isTrue);
       expect(second.read(collabSessionBookProvider)['s1']!.label, 'V41 Flash');
+    });
+
+    test('a first ready read after disk restoration completes does not hang', () async {
+      await CollabSessionBook(dir).save({'s1': _owner('s1')});
+      final c = container();
+      addTearDown(c.dispose);
+      // Wait for a real disk restore without reading ready ahead of time.
+      final restored = Completer<void>();
+      c.listen(collabSessionBookProvider, (_, owners) {
+        if (owners.containsKey('s1')) restored.complete();
+      });
+      await restored.future.timeout(const Duration(seconds: 5));
+      await c.read(collabSessionBookProvider.notifier).ready.timeout(const Duration(seconds: 5));
+      expect(c.read(collabSessionFilterProvider)('s1'), isTrue);
     });
 
     test('移除后不再过滤', () async {
