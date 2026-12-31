@@ -10,7 +10,7 @@ import '../ui/theme/accent.dart';
 
 /// 配色从哪来。
 enum AccentSource {
-  /// 六套预设之一([AppearanceSettings.presetId])。
+  /// 可见预设或显式保存的历史预设（见 [AppearanceSettings.presetId]）。
   preset,
 
   /// 用户挑的颜色([AppearanceSettings.customColor]),过对比度守卫。
@@ -25,15 +25,16 @@ enum AccentSource {
 class AppearanceSettings {
   const AppearanceSettings({
     this.source = AccentSource.preset,
-    this.presetId = 'river',
+    this.presetId,
     this.customColor = defaultCustom,
     this.loaded = false,
   });
 
   final AccentSource source;
 
-  /// 最近一次选的预设;切到自定义 / 壁纸再切回来时用。
-  final String presetId;
+  /// 最近一次选的预设。读取偏好前没有选项，按 [AppAccent.preset] 的
+  /// 缺省色渲染；不能用保留给老用户的 river 代表尚未选择。
+  final String? presetId;
 
   /// 自定义色(ARGB),守卫之前的原色。
   final int customColor;
@@ -114,7 +115,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
   );
 
   /// 关掉跟随壁纸:回到上一次的预设。
-  Future<void> leaveWallpaper() => selectPreset(state.presetId);
+  Future<void> leaveWallpaper() => selectPreset(state.presetId ?? AppAccent.mist.id);
 }
 
 final appearanceProvider = NotifierProvider<AppearanceController, AppearanceSettings>(AppearanceController.new);

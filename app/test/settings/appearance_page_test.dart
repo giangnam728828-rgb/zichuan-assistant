@@ -99,9 +99,18 @@ Widget _goldenApp(Widget home, Brightness brightness, AppAccent accent, List<Ove
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('unconfigured appearance uses the missing-key fallback, not a legacy preset', () {
+    for (final state in const [AppearanceSettings(), AppearanceSettings(loaded: true)]) {
+      expect(state.presetId, isNull);
+      expect(AppAccent.preset(state.presetId), same(AppAccent.mist));
+    }
+  });
+
   testWidgets('a preset swatch switches the whole app and is stored', (tester) async {
     final container = await _pumpApp(tester);
     expect(_scheme(tester).primary, AppAccent.mist.seed);
+    expect(container.read(appearanceProvider).presetId, 'mist');
+    expect((await SharedPreferences.getInstance()).containsKey('appearance.preset'), isFalse);
 
     await tester.tap(find.bySemanticsLabel('配色：琥珀'));
     await tester.pumpAndSettle();
