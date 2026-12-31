@@ -88,8 +88,8 @@ dsh-go App 会读 `$DSH_HOME/dsh-go/ui.json`（`DSH_HOME` 默认 `~/.dsh`），�
 | `density` | `compact` 或 `comfortable` |
 | `hide` | 要藏起来的元素：`turnFooter`（回合脚注）、`tokenCount`（token 数）、`reasoningDetails`（思考过程）、`activityStrip`（生成中的活动条）、`whaleTail`（鲸尾动画）、`todoPill`（待办条）、`goalBar`（目标条）、`pluginCapsule`（聊天输入框上方由 App 绘制的「插件」入口） |
 | `theme.mode` | `system`、`light`、`dark` |
-| `theme.accentPreset` | `mist` 雾蓝、`daiqing` 黛青、`dusk` 暮紫、`turquoise` 松石、`amber` 琥珀、`graphite` 石墨 |
-| `theme.accent` | 自定义强调色 `#RRGGBB`（App 会自动调到对比度达标）；和 `accentPreset` 二选一 |
+| `theme.accentPreset` | 设置页只显示 `chuanqing` 川青、`mist` 雾蓝、`daiqing` 黛青、`dusk` 暮紫、`turquoise` 松石、`amber` 琥珀。旧配置 `river` 知川紫、`graphite` 石墨保留原 ID 和配色，不新增色块。未知 ID 在 `ui.json` 中报错并忽略该项；恢复本地配色偏好时，未知或缺失 ID 回退雾蓝。 |
+| `theme.accent` | 自定义强调色 `#RRGGBB`，和 `accentPreset` 二选一。两项在 `ui.json` 中都只解析和校验，尚未接入运行时主题；实际配色由 App 外观设置控制。 |
 | `pet` | `id`、`position`（`top-left` / `top-right` / `bottom-left` / `bottom-right`）、`quiet`（布尔）。当前只校验，不改变界面 |
 | `shortcuts` | 平板外接键盘快捷键，≤ 20 条：`keys` 如 `ctrl+k`、`ctrl+shift+n`、`alt+1`、`f5`（必须带 ctrl 或 alt，F 键除外；不能用 meta/cmd/win；`ctrl+a/c/v/x/y/z`、`ctrl+shift+v/z`、`alt+f4` 被占用）+ `action` |
 | `plugins.seats` | 插件在原生界面里怎么出现：`{ "<slot>": { "<npm 包名>": "native" \| "island" \| "web" \| "hidden" } }`（原生画 / 内嵌网页 / 在网页版打开 / 隐藏）。slot 名见 `schema.json` 的 `x-dsh-go.slots.known`；`unseatable` 里的是 App 自己的界面，不放插件 |

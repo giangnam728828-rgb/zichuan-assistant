@@ -306,15 +306,19 @@ class AppAccent {
   );
 
   /// 设置页里的顺序。川青排第一,作为默认主色。
-  // 川青顶替知川紫;river 仍可用 `preset('river')` 选中与持久化,只是不列在预设行里。
-  static const presets = [chuanqing, mist, daiqing, dusk, turquoise, amber];
+  static const visiblePresets = [chuanqing, mist, daiqing, dusk, turquoise, amber];
+  static const presets = visiblePresets;
+
+  /// 只用于恢复历史偏好与配置,不增加设置页色块。
+  static const legacyCompatiblePresets = [river, graphite];
+  static const _configPresets = [...visiblePresets, ...legacyCompatiblePresets];
 
   static const customId = 'custom';
   static const wallpaperId = 'wallpaper';
 
   /// 按 [id] 取预设;未知 / 缺失回退雾蓝(向前兼容旧值)。
   static AppAccent preset(String? id) {
-    for (final p in presets) {
+    for (final p in _configPresets) {
       if (p.id == id) return p;
     }
     return mist;

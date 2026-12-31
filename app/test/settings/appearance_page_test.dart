@@ -114,6 +114,26 @@ void main() {
     expect(prefs.getInt(AppearanceController.notifyColorKey), AppAccent.amber.seed.toARGB32());
   });
 
+  for (final (id, expected) in const [
+    ('river', AppAccent.river),
+    ('graphite', AppAccent.graphite),
+    ('unexpected', AppAccent.mist),
+  ]) {
+    testWidgets('restores $id without rewriting preferences or adding a swatch', (tester) async {
+      SharedPreferences.setMockInitialValues({'appearance.preset': id});
+      final container = await _pumpApp(tester);
+      expect(container.read(accentProvider), same(expected));
+      expect(_scheme(tester).primary, expected.seed);
+      for (final p in AppAccent.visiblePresets) {
+        expect(find.bySemanticsLabel('配色：${p.label}'), findsOneWidget);
+      }
+      for (final p in AppAccent.legacyCompatiblePresets) {
+        expect(find.bySemanticsLabel('配色：${p.label}'), findsNothing);
+      }
+      expect((await SharedPreferences.getInstance()).getString('appearance.preset'), id);
+    });
+  }
+
   testWidgets('the stored palette comes back at launch', (tester) async {
     SharedPreferences.setMockInitialValues({'appearance.accent_source': 'preset', 'appearance.preset': 'dusk'});
     final container = await _pumpApp(tester);
