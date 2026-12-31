@@ -95,6 +95,8 @@ void main() {
     final entry = _source('shortcuts/EntryActivity.kt');
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     final applicationId = RegExp(r'applicationId = "([^"]+)"').firstMatch(gradle)!.group(1)!;
+    final namespace = RegExp(r'namespace = "([^"]+)"').firstMatch(gradle)!.group(1)!;
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     final strings = readRes('values-zh/entry_strings.xml');
 
     final shortcuts = RegExp(r'<shortcut\b([\s\S]*?)</shortcut>').allMatches(xml).map((m) => m.group(1)!).toList();
@@ -125,9 +127,18 @@ void main() {
         [for (final s in shortcuts) attr(s, 'action')],
         [_constant(entry, 'ACTION_NEW_CHAT'), _constant(entry, 'ACTION_VOICE')],
       );
+      // PackageManager resolves targetPackage by the install id. A relative
+      // manifest class is expanded against the namespace, not that id.
+      final entryPackage = RegExp(r'^package ([\w.]+)$', multiLine: true).firstMatch(entry)!.group(1)!;
+      expect(entryPackage, '$namespace.shortcuts');
+      expect(entry, contains('class EntryActivity : Activity()'));
+      final declaration = RegExp(r'<activity\s[^>]*android:name="\.shortcuts\.EntryActivity"[^>]*>')
+          .firstMatch(manifest);
+      expect(declaration, isNotNull);
+      expect(attr(declaration!.group(0)!, 'exported'), 'false');
       for (final s in shortcuts) {
         expect(attr(s, 'targetPackage'), applicationId);
-        expect(attr(s, 'targetClass'), '$applicationId.shortcuts.EntryActivity');
+        expect(attr(s, 'targetClass'), '$entryPackage.EntryActivity');
       }
     });
   });
