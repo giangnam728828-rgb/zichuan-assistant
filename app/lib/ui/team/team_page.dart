@@ -1236,6 +1236,7 @@ class _TeamModeViewState extends ConsumerState<TeamModeView> {
           for (final approval in _inbox!.pending)
             CollabApprovalBanner(
               key: ValueKey('team-approval-${approval.eventId}'),
+              icon: AppIcons.approval,
               approval: approval,
               onDecide: (decision) => _respond(approval.eventId, decision),
             ),

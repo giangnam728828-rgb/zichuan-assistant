@@ -118,6 +118,7 @@ class SettingsPageMeta {
   SettingsPageMeta(
     this.id, {
     required this.title,
+    this.entryTitle,
     this.parent = SettingsPageId.hub,
     this.group,
     this.keywords,
@@ -133,6 +134,9 @@ class SettingsPageMeta {
 
   final SettingsPageId id;
   final Label title;
+
+  /// A configuration row may use a different label from its destination.
+  final Label? entryTitle;
 
   /// Its one home; null only for the hub.
   final SettingsPageId? parent;
@@ -167,7 +171,7 @@ class SettingsPageMeta {
   late final SettingSpot entry = SettingSpot(
     'page:${id.name}',
     page: parent ?? SettingsPageId.hub,
-    title: title,
+    title: entryTitle ?? title,
     group: group,
     keywords: keywords,
     ohosKeywords: ohosKeywords,
@@ -383,6 +387,7 @@ final _pages = <SettingsPageMeta>[
   SettingsPageMeta(
     SettingsPageId.models,
     title: (l) => l.hubSettingsProviders,
+    entryTitle: (l) => l.hubConfigModel,
     group: _ai,
     keywords: (l) => l.searchKwModels,
     freq: Freq.medium,
