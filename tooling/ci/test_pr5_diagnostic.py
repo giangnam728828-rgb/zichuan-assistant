@@ -238,7 +238,10 @@ class CompareTest(unittest.TestCase):
             self.assertIs(data['attribution_blocked'], not complete)
             self.assertEqual(data['problems'], triage.load(report / 'incomplete-evidence.json'))
             self.assertTrue(data['primary_counts']['head']['FAIL'])
-            replayed = sorted(triage.load(report / 'execution.json'))
+            self.executions = triage.load(report / 'execution.json')
+            self.observations = [json.loads(line) for line in (report / 'observations.jsonl').read_text().splitlines()]
+            self.markdown = (report / '诊断初报.md').read_text()
+            replayed = sorted(self.executions)
             self.assertIn('primary-head-3/primary', replayed)
             if label == 'missing-primary':
                 self.assertIn('repeat-base-0/repeat1', replayed)
@@ -258,6 +261,178 @@ class CompareTest(unittest.TestCase):
                 sample(label + '-environment', {k: v for k, v in triage.load(report / 'environment.json').items()
                                                if k.startswith('primary-') and k.endswith('-0')})
             return data
+
+    def timeout_compare(self, label, stream, *, change=None, corrupt_log=False, bad_index=False, post=lambda *_: None):
+        # Use the real reporter/accounting format. Only the Flutter inputs are synthetic;
+        # the same compare CLI, archive checks and normal sibling repeats run end to end.
+        def mutate(part, raw):
+            if part != 'repeat-base-0':
+                return
+            path = raw / 'repeat1.jsonl'
+            receipt_path = raw / 'repeat1-command.json'
+            cmd = triage.load(receipt_path)
+            cmd.update(status='TIMEOUT', timed_out=True, exit=None, termination_returncode=-9,
+                       ended_at='2026-01-01T00:28:20Z', jsonl_complete=False)
+            if stream is None:
+                self.assertEqual(path.resolve(), raw.resolve() / 'repeat1.jsonl')
+                path.unlink()  # only the temporary fixture
+                del cmd['jsonl_bytes'], cmd['jsonl_sha256']
+                cmd.update(report_error='FileNotFoundError: repeat1.jsonl')
+            else:
+                path.write_text(stream)
+                exit_code = (change or {}).get('exit')
+                _, stats = parse(path, [FAIL], INV['plan'], exit_code)
+                save(raw / 'repeat1-stats.json', stats)
+                cmd.update(describe(path, 'jsonl'), incomplete_tests=stats['incomplete_tests'],
+                           jsonl_complete=stats['stream_complete'])
+            cmd.update(change or {})
+            save(receipt_path, cmd)
+            if corrupt_log:
+                log = raw / 'repeat1.log'
+                log.write_bytes(b'X' * cmd['log_bytes'])  # same size; only the command SHA differs
+            if bad_index:
+                save(raw / 'repeat1-goldens.json', {})
+            sample(label + '-input', dict(command=cmd, stream=stream, log=(raw / 'repeat1.log').read_text()))
+
+        data = self.compare(label, mutate, post=post)
+        self.assertEqual(data['status'], 'INCOMPLETE_EVIDENCE')
+        self.assertEqual(data['pr_verdict'], 'NOT_EVALUATED')
+        self.assertEqual(data['all_observed_failures']['unresolved'], 1)
+        rows = [r for r in self.observations if r['part'] == 'repeat-base-0']
+        sample(label + '-replay', dict(rows=rows, execution=self.executions.get('repeat-base-0/repeat1'),
+                                       markdown=self.markdown))
+        partial = [r for r in rows if r['attempt'] == 'repeat1']
+        self.assertNotIn('PASS', [r['status'] for r in partial])
+        return data, partial
+
+    def test_V16_A_timeout_replays_partial_events(self):
+        items = events([FAIL])[:-1] + [dict(type='testStart', test=dict(id=1, suiteID=0, name='unfinished'))]
+        data, rows = self.timeout_compare('V16-A', jsonl(items))
+        self.assertEqual([r['status'] for r in rows], ['INCOMPLETE', 'INCOMPLETE'])
+        info, = data['timeouts']
+        self.assertEqual((info['part'], info['command'], info['partial_event_count'], info['observation_count']),
+                         ('repeat-base-0', 'repeat1', len(items), 2))
+        self.assertEqual(info['incomplete_tests'], ['unfinished'])
+        self.assertEqual(info['argv'][-1], FAIL)
+        for text in ('TIMEOUT', 'unfinished', 'repeat1-command.json', 'repeat1.jsonl', 'repeat1.log'):
+            self.assertIn(text, self.markdown)
+        self.assertFalse(self.executions['repeat-base-0/repeat1']['evidence_complete'])
+
+    def test_V16_B_closed_failure_is_observed_not_attributed(self):
+        items = events([FAIL])[:-1]
+        items[-1]['result'] = 'failure'
+        items.insert(-1, dict(type='error', testID=0, error='observed before timeout'))
+        data, rows = self.timeout_compare('V16-B', jsonl(items))
+        row, = rows
+        self.assertEqual((row['status'], row['first'], row['errors']), ('FAIL', 'observed before timeout', [5]))
+        self.assertEqual(data['all_observed_failures']['HEAD_REGRESSION'], 0)
+        self.assertEqual(data['timeouts'][0]['incomplete_tests'], [])
+
+    def test_V16_C_unfinished_even_with_error(self):
+        items = events([FAIL])[:-2] + [dict(type='error', testID=0, error='pending')]
+        data, rows = self.timeout_compare('V16-C', jsonl(items))
+        row, = rows
+        self.assertEqual((row['status'], row['end']), ('INCOMPLETE', 0))
+        self.assertEqual(row['event'], 'repeat1.jsonl:L4')
+        self.assertEqual(data['timeouts'][0]['incomplete_tests'], ['case ' + FAIL])
+
+    def test_V16_D_missing_jsonl_is_blocked(self):
+        data, rows = self.timeout_compare('V16-D', None)
+        self.assertFalse(rows)
+        self.assertNotIn('repeat-base-0/repeat1', self.executions)
+        self.assertTrue(any('repeat1.jsonl' in p['reason'] for p in data['problems']))
+        self.assertIsNone(data['timeouts'][0]['partial_event_count'])
+
+    def test_V16_E_wrong_log_sha_is_blocked(self):
+        data, rows = self.timeout_compare('V16-E', jsonl(events([FAIL])[:-1]), corrupt_log=True)
+        self.assertFalse(rows)
+        self.assertTrue(any('damaged log' in p['reason'] for p in data['problems']))
+        self.assertIsNone(data['timeouts'][0]['partial_event_count'])
+
+    def test_V16_F_timeout_preserves_both_siblings(self):
+        self.timeout_compare('V16-F', jsonl(events([FAIL])[:-2]))
+        self.assertEqual(len(self.executions), 22)
+        for name in ('repeat2', 'repeat3'):
+            self.assertTrue(self.executions['repeat-base-0/' + name]['evidence_complete'])
+            self.assertEqual([r['status'] for r in self.observations if r['part'] == 'repeat-base-0'
+                              and r['attempt'] == name], ['PASS'])
+
+    def test_V16_G_done_and_zero_termination_are_not_a_pass(self):
+        _, rows = self.timeout_compare('V16-G', jsonl(events([FAIL])), change={'termination_returncode': 0})
+        self.assertEqual([r['status'] for r in rows], ['INCOMPLETE'])
+        stats = self.executions['repeat-base-0/repeat1']
+        self.assertEqual(stats['done'], [True])
+        self.assertIsNone(stats['exit'])
+        self.assertFalse(stats['stream_complete'])
+        self.assertNotIn('PASS', stats['counts'])
+
+    def test_V16_H_bad_middle_and_tail_keep_valid_events(self):
+        items = events([FAIL])[:-1]
+        items[-1]['result'] = 'failure'
+        stream = jsonl(items[:-1]) + '{bad}\n' + jsonl(items[-1:]) + '{"type":'
+        data, rows = self.timeout_compare('V16-H', stream)
+        self.assertEqual([(r['end'], r['status']) for r in rows], [(6, 'FAIL')])
+        self.assertEqual(data['timeouts'][0]['partial_event_count'], len(items))
+        problems = self.executions['repeat-base-0/repeat1']['problems']
+        self.assertEqual(sum('invalid JSONL' in p for p in problems), 2)
+
+    def test_V16_archive_damage_rejects_only_the_affected_repeat(self):
+        def corrupt(root):
+            (root / 'inputs' / f'{KEY}-raw-repeat-base-0/repeat1.jsonl').write_text('damaged')
+        data, rows = self.timeout_compare('V16-archive', jsonl(events([FAIL])), post=corrupt)
+        self.assertFalse(rows)
+        self.assertIsNone(data['timeouts'][0]['partial_event_count'])
+        self.assertNotIn('repeat-base-0/repeat1', self.executions)
+        self.assertEqual(len(self.executions), 21)
+        self.assertTrue(any(p['step'] == 'archive' and 'repeat1.jsonl' in p['reason'] for p in data['problems']))
+
+    def test_V16_primary_timeout_preserves_hidden_and_failed_tests(self):
+        def mutate(part, raw):
+            if part != 'primary-base-0':
+                return
+            targets = triage.load(raw / 'inventory.json')['targets']
+            items = events(targets)[:-1]
+            items[4 + targets.index(FAIL) * 3]['result'] = 'failure'
+            items.extend([dict(type='testStart', test=dict(id=99, suiteID=0, name='hidden case')),
+                          dict(type='testDone', testID=99, skipped=False, hidden=True, result='success')])
+            path = raw / 'primary.jsonl'
+            path.write_text(jsonl(items))
+            _, stats = parse(path, targets, INV['plan'], None)
+            save(raw / 'primary-stats.json', stats)
+            cmd = triage.load(raw / 'primary-command.json')
+            cmd['argv'][6] = f'json:/runner/raw/{part}/primary.jsonl'
+            cmd.update(status='TIMEOUT', timed_out=True, exit=None, termination_returncode=-9,
+                       ended_at='2026-01-01T01:20:00Z', jsonl_complete=False, **describe(path, 'jsonl'))
+            save(raw / 'primary-command.json', cmd)
+        data = self.compare('V16-primary', mutate)
+        self.assertEqual(data['primary_counts']['base']['FAIL'], 1)
+        self.assertEqual(data['timeouts'][0]['command'], 'primary')
+        self.assertTrue(any('failure missing from isolated reruns' in p['reason'] for p in data['problems']))
+        partial = [r for r in self.observations if r['part'] == 'primary-base-0' and r['attempt'] == 'primary']
+        self.assertTrue(any(r['hidden'] and r['status'] == 'INCOMPLETE' for r in partial))
+        self.assertFalse(any(r['status'] == 'PASS' for r in partial))
+
+    def test_V16_rejects_malformed_or_disguised_receipts(self):
+        for change in [dict(timed_out=False), dict(exit=0), dict(status='FAILED'), dict(timeout=600),
+                       dict(started_at='2026-01-02T00:00:00Z'), dict(ended_at='2026-01-01T00:28:20'),
+                       dict(argv=[*triage.TEST, 'json:/wrong/repeat1.jsonl', FAIL]),
+                       dict(argv=[*triage.TEST, 'json:/runner/raw/repeat-base-0/repeat1.jsonl', TARGET]),
+                       dict(jsonl_bytes=1), dict(jsonl_sha256=HASH), dict(log_bytes=1),
+                       dict(termination_returncode=False), dict(timed_out=False, exit=0, status='SUCCESS'),
+                       dict(timed_out=False, exit=1, status='FAILED')]:
+            with self.subTest(change=change):
+                items = events([FAIL])
+                if change.get('exit') == 1:
+                    items[-2]['result'], items[-1]['success'] = 'failure', False
+                label = 'invalid-timeout-' + fingerprint(change)[:8]
+                _, rows = self.timeout_compare(label, jsonl(items), change=change)
+                self.assertFalse(rows)
+                self.assertNotIn('repeat-base-0/repeat1', self.executions)
+
+    def test_V16_missing_golden_index_cannot_erase_timeout_observations(self):
+        data, rows = self.timeout_compare('V16-index', jsonl(events([FAIL])[:-2]), bad_index=True)
+        self.assertEqual([r['status'] for r in rows], ['INCOMPLETE'])
+        self.assertTrue(any('missing Golden index' in p['reason'] for p in data['problems']))
 
     def test_V06_missing_repeat1_command(self):
         def remove(part, raw):

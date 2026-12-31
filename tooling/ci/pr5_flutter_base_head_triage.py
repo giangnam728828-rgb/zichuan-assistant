@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
-from pr5_flutter_command import describe, now, run, save, verify_record
+from pr5_flutter_command import now, run, save, verify_record
 from pr5_flutter_pairing import (fingerprint, host_environment, host_issues, pair_status,
                                  paired_shards, probe, subject_plan)
 
@@ -359,21 +359,25 @@ def verified_receipt(part):
 def verify_archive(part, rec, errors):
     raw = input_dir('raw', part)
     actual = {str(p.relative_to(raw)) for p in raw.rglob('*') if p.is_file()}
+    damaged = set()
     for file in sorted(actual | rec['files'].keys()):
         path = raw / file
         valid = (file in actual and path.resolve().is_relative_to(raw.resolve())
                  and digest(path) == rec['files'].get(file))
         if not valid:
-            # Missing commands are handled one by one below so valid sibling attempts survive.
+            # Isolate failed attempts without trusting their contents or losing siblings.
             if file.endswith('-command.json'):
                 errors.append(problem(part, 'archive', f'missing/unlisted/corrupt {file}', file.removesuffix('-command.json')))
+            elif Path(file).stem in ATTEMPTS and file.endswith(('.jsonl', '.log')):
+                damaged.add(Path(file).stem)
+                errors.append(problem(part, 'archive', f'missing/unlisted/corrupt {file}', Path(file).stem))
             else:
                 raise ValueError(f'missing/unlisted/corrupt {file}')
     result = load(raw / 'result.json')
     check(result['failed'] == rec['failed'] and result['problems'] == rec['problems'], 'selection receipt')
     for issue in result['problems']:
         errors.append(problem(part, 'measure', issue))
-    return result
+    return result, damaged
 
 
 def command_record(raw, rec, name):
@@ -383,19 +387,46 @@ def command_record(raw, rec, name):
     return load(path)
 
 
-def replay(raw, rec, name, targets, plan, primary):
+def replay(raw, rec, name, targets, plan, primary, damaged, errors):
     cmd = command_record(raw, rec, name)
+    timeout = None
+    if cmd.get('status') == 'TIMEOUT' or cmd.get('timed_out') is True:
+        # Register the blocker before checking files. Unknown counts are not zero.
+        timeout = problem(rec['part'], 'timeout', 'TIMEOUT: no test exit status', name)
+        timeout.update(artifact=rec['id'], log_file=name + '.log', jsonl_file=name + '.jsonl',
+                       partial_event_count=None, observation_count=None, incomplete_tests=None)
+        errors.append(timeout)
+    check(name not in damaged, 'damaged attempt archive')
     reporter = cmd['argv'][6]
-    check(reporter.startswith('json:') and reporter.endswith(f'/{name}.jsonl'), 'bad reporter path')
-    verify_record(raw, name, cmd, [*TEST, reporter, *targets], limit(name))
-    check(cmd['log_bytes'] and (raw / (name + '-targets.txt')).read_text().splitlines() == targets,
-          'missing log or incorrect targets')
     path = raw / (name + '.jsonl')
-    check(all(cmd[k] == v for k, v in describe(path, 'jsonl').items()), 'damaged jsonl')
-    rows, stats = parse(path, targets, plan, cmd['exit'])
-    check(stats == load(raw / (name + '-stats.json')), 'reporter replay mismatch')
-    check(cmd['jsonl_complete'] is stats['stream_complete'] and cmd['incomplete_tests'] == stats['incomplete_tests'],
-          'contradictory reporter completeness')
+    check(reporter.startswith('json:') and reporter.endswith(f'/{name}.jsonl'), 'bad reporter path')
+    if timeout:
+        # The reporter can be local or point back to raw/<part> on the measuring runner.
+        check(reporter == f'json:{path}' or (reporter.startswith('json:/') and
+              reporter.endswith(f'/raw/{rec["part"]}/{path.name}')), 'wrong TIMEOUT reporter path')
+    verify_record(raw, name, cmd, [*TEST, reporter, *targets], limit(name))
+    check(cmd['log_bytes'] or cmd['timed_out'], 'empty log')
+    check((raw / (name + '-targets.txt')).read_text().splitlines() == targets, 'incorrect targets')
+    events = Counter() if timeout else None
+    rows, stats = parse(path, targets, plan, cmd['exit'], event_counts=events)
+    if timeout:
+        timeout.update(argv=cmd['argv'], timeout=cmd['timeout'], partial_event_count=sum(events.values()),
+                       event_counts=dict(events), observation_count=len(rows), incomplete_tests=stats['incomplete_tests'])
+    try:
+        check(stats == load(raw / (name + '-stats.json')), 'reporter replay mismatch')
+        check(cmd['jsonl_complete'] is (stats['stream_complete'] and not cmd['timed_out'])
+              and cmd['incomplete_tests'] == stats['incomplete_tests'], 'contradictory reporter completeness')
+        gold = verify_indexes(raw, rec, name, rows, primary, cmd, reporter)
+    except INPUT_ERRORS as exc:
+        if not timeout:
+            raise
+        # A broken derived index cannot invalidate independently verified raw events.
+        errors.append(problem(rec['part'], 'reporter', exc, name))
+        gold = []
+    return rows, stats, gold
+
+
+def verify_indexes(raw, rec, name, rows, primary, cmd, reporter):
     if primary and cmd['exit']:
         select = name + '-failed'
         selector = command_record(raw, rec, select)
@@ -412,7 +443,7 @@ def replay(raw, rec, name, targets, plan, primary):
         diff = 'union_mask' if image['kind'] == 'dimension' else 'isolatedDiff'
         check(all(item[k] in rec['files'] for k in ('baseline', 'masterImage', 'testImage', diff)),
               'missing Golden files')
-    return rows, stats, gold
+    return gold
 
 
 def validate_inventory(raw):
@@ -451,7 +482,7 @@ def collect():
         phase, side, number = part.split('-')
         raw = input_dir('raw', part)
         try:
-            result = verify_archive(part, rec, errors)
+            result, damaged = verify_archive(part, rec, errors)
         except INPUT_ERRORS as exc:
             errors.append(problem(part, 'archive', exc))
             continue
@@ -498,7 +529,7 @@ def collect():
             continue
         for name, targets in required.items():
             try:
-                rows, health, images = replay(raw, rec, name, targets, inv['plan'], phase == 'primary')
+                rows, health, images = replay(raw, rec, name, targets, inv['plan'], phase == 'primary', damaged, errors)
                 if not health['evidence_complete'] or health['problems'] or health['unreached']:
                     errors.append(problem(part, 'reporter', f'incomplete report: {health["problems"][:3]}, '
                                           f'unreached={len(health["unreached"])}', name))
@@ -508,8 +539,13 @@ def collect():
                     check(key not in observations[side, name] and key not in batch, f'duplicate key {key}')
                     if phase == 'primary' and row['status'] == 'FAIL':
                         needed = inv['plan'].get(row['file'], [row['file']])
-                        check(set(needed) <= set(rec['failed']), 'failure missing from isolated reruns')
-                    row.update(part=part, artifact=rec['id'], event=f'{name}.jsonl:L{row["begin"]}-L{row["end"]}')
+                        if not set(needed) <= set(rec['failed']):
+                            check(health['exit'] is None, 'failure missing from isolated reruns')
+                            errors.append(problem(part, 'selection', 'failure missing from isolated reruns', name))
+                    event = f'{name}.jsonl:L{row["begin"]}'
+                    if row['end']:
+                        event += f'-L{row["end"]}'
+                    row.update(part=part, artifact=rec['id'], event=event)
                     batch[key] = row
                 linked = [dict(part=part, artifact=rec['id'], side=side, **im) for im in images]
                 stats[part + '/' + name] = health
@@ -672,7 +708,8 @@ def compare():
         return {k: c[k] for k in (*categories, 'unresolved')}
     primary = [r for r in failures if r['primary_failure']]
     head = [r for r in primary if r['head_primary'] == 'FAIL']
-    data = dict(pins=PINS, diagnostic_sha=ENV.get('GITHUB_SHA'), run_id=ENV.get('GITHUB_RUN_ID'),
+    timeouts = [p for p in errors if p['step'] == 'timeout']
+    data = dict(pins=PINS, diagnostic_sha=ENV.get('GITHUB_SHA'), run_id=ENV.get('GITHUB_RUN_ID'), timeouts=timeouts,
                 attempt=ENV.get('GITHUB_RUN_ATTEMPT'), artifacts=artifacts, inventory={s: i['counts'] for s, i in inv.items()},
                 evidence_complete=not errors, problems=errors, environment_differences=drift,
                 host_pairs=pairs, attribution_blocked=bool(errors),
@@ -697,6 +734,16 @@ def compare():
              '需人工复核设计依据和源码，先处理加载与行为问题，禁止按比例更新 Golden。',
              '旧主门禁 52950968021 的 Stage 2 是 BLOCKED_NOT_RUN。本次没有运行或替代正式门禁。', '',
              '## 原始工件 ID / SHA-256', *(f"- {p}: {r['id']} / {r['sha256']}" for p, r in artifacts.items())]
+    if timeouts:
+        lines.append('## TIMEOUT 命令（仅供观察，禁止归因）')
+    for item in timeouts:
+        detail = '输入未通过验证，不采计事件'
+        if item['partial_event_count'] is not None:
+            names = json.dumps(item['incomplete_tests'], ensure_ascii=False)
+            detail = (f"{item['timeout']} 秒，合法事件 {item['partial_event_count']} 条，"
+                      f"测试观察 {item['observation_count']} 条，未闭合测试：{names}")
+        lines.append(f"- {item['part']}/{item['command']}：{detail}。原始工件 {item['artifact']}："
+                     f"{item['command_file']}、{item['log_file']}、{item['jsonl_file']}")
     (REPORT / '诊断初报.md').write_text('\n\n'.join(lines) + '\n')
     summary('\n\n'.join(lines))
     return data['evidence_complete']

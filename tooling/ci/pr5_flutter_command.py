@@ -81,9 +81,25 @@ def verify_record(raw, name, cmd, args, timeout, split=False):
     check(cmd['argv'] == args and cmd['timeout'] == timeout, 'wrong command or timeout')
     start, end = [datetime.fromisoformat(cmd[k]) for k in ('started_at', 'ended_at')]
     check(start.tzinfo and end.tzinfo and end >= start, 'bad command timestamps')
-    for ext, prefix in [('.log', 'log')] + ([('.txt', 'stdout')] if split else []):
-        check(all(cmd[k] == v for k, v in describe(raw / (name + ext), prefix).items()),
-              f'damaged {prefix}')
-    check(cmd['timed_out'] is False and type(cmd['exit']) is int and 'error' not in cmd and 'report_error' not in cmd
+    files = [('.log', 'log')]
+    if split:
+        files.append(('.txt', 'stdout'))
+    if ('--file-reporter' in args or cmd.get('jsonl_complete') is not None
+            or 'jsonl_sha256' in cmd or (raw / (name + '.jsonl')).is_file()):
+        files.append(('.jsonl', 'jsonl'))
+    for ext, prefix in files:
+        path = raw / (name + ext)
+        check(path.is_file(), f'missing {path.name}')
+        check(type(cmd[prefix + '_bytes']) is int and
+              all(cmd[k] == v for k, v in describe(path, prefix).items()), f'damaged {prefix}')
+    check('error' not in cmd and 'report_error' not in cmd, 'command or reporter error')
+    if cmd['timed_out'] is True:
+        # A verified timeout is replayable, not a completed test process. Even a
+        # zero returncode from reaping the process cannot supply the missing exit.
+        check(cmd['status'] == 'TIMEOUT' and cmd['exit'] is None and
+              ('termination_returncode' not in cmd or type(cmd['termination_returncode']) is int),
+              'contradictory TIMEOUT receipt')
+        return
+    check(cmd['timed_out'] is False and type(cmd['exit']) is int and 'termination_returncode' not in cmd
           and cmd['status'] == ('SUCCESS' if cmd['exit'] == 0 else 'FAILED'),
           f'incomplete command: {cmd.get("status")}')

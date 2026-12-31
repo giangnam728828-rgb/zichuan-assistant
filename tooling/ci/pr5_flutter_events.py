@@ -154,7 +154,7 @@ def _text(value):
     return value
 
 
-def parse(path, targets, plan, exit_code):
+def parse(path, targets, plan, exit_code, *, event_counts=None):
     """Keep recoverable events; only a consistent, closed stream can establish PASS."""
     suites, starts, ends, declared, final = {}, {}, {}, [], []
     messages = defaultdict(list)
@@ -171,8 +171,8 @@ def parse(path, targets, plan, exit_code):
                 check(not final, 'event after done')
                 check((number == 1) == (kind == 'start'), 'missing or misplaced start')
                 if kind == 'start':
-                    continue
-                if kind == 'suite':
+                    pass
+                elif kind == 'suite':
                     suite = e['suite']
                     i = _number(suite['id'])
                     check(i not in suites, 'duplicate suite')
@@ -216,6 +216,8 @@ def parse(path, targets, plan, exit_code):
                     check(_number(e['suiteID']) in suites, 'unbound debug event')
                 else:
                     raise ValueError('unknown event type')
+                if event_counts is not None:
+                    event_counts[kind] += 1
             except (ValueError, KeyError, TypeError, RecursionError) as error:
                 problems.append(f'invalid JSONL at {number}: {error}')
     if declared != [len(suites)]:
@@ -246,7 +248,7 @@ def parse(path, targets, plan, exit_code):
         if end and event['skipped'] != test.get('metadata', {}).get('skip', False):
             problems.append(f'contradictory skip at {begin}')
             stream_complete = False
-        if event.get('hidden') and status == 'PASS':
+        if event.get('hidden') and status == 'PASS' and exit_code is not None:
             counts['hidden_pass'] += 1
             continue
         if not load and not event.get('hidden'):
