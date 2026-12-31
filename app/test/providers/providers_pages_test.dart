@@ -12,8 +12,9 @@ import 'package:dsh_app/ui/providers/provider_form_page.dart';
 import 'package:dsh_app/ui/providers/provider_widgets.dart' show Monogram;
 import 'package:dsh_app/ui/providers/providers_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
+import 'package:dsh_app/ui/settings/settings_widgets.dart' show SettingsSection;
 import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:dsh_client/dsh_client.dart' hide SettingsSection;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -33,12 +34,17 @@ Future<void> _pump(WidgetTester tester, Widget home, List<Override> overrides) a
 }
 
 void main() {
-  testWidgets('the settings hub has a 模型 row in AI', (tester) async {
+  testWidgets('the settings hub has a single 模型 entry in the overview and 权限 in AI', (tester) async {
     await _pump(tester, const SettingsScreen(), providerOverrides(sampleBackend()));
     await tester.scrollUntilVisible(find.text('模型'), 200);
     await settle(tester);
-    final group = find.ancestor(of: find.text('模型'), matching: find.byType(Column));
-    expect(find.descendant(of: group, matching: find.text('权限')), findsWidgets);
+    final overview = find.byType(SettingsOverview);
+    expect(find.text('模型'), findsOneWidget);
+    expect(find.descendant(of: overview, matching: find.text('模型')), findsOneWidget);
+    final l10n = tester.element(overview).l10n;
+    expect(find.descendant(of: overview, matching: find.text(l10n.hubConfigHost)), findsOneWidget);
+    final group = find.byWidgetPredicate((w) => w is SettingsSection && w.title == l10n.hubGroupModels);
+    expect(find.descendant(of: group, matching: find.text('权限')), findsOneWidget);
     await tester.tap(find.text('模型'));
     await settle(tester);
     expect(find.byType(ProvidersPage), findsOneWidget);

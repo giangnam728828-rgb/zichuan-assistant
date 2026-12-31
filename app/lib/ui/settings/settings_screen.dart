@@ -560,7 +560,7 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
                 ),
                 _ConfigRow(
                   icon: AppIcons.providers,
-                  label: l10n.hubConfigModel,
+                  label: SettingsIndex.entry(SettingsPageId.models).title(l10n),
                   value: modelLabel,
                   note: effort == null ? null : effortLabel(effort),
                   // 设置里唯一的模型入口：搜索「模型」也落到这一行。

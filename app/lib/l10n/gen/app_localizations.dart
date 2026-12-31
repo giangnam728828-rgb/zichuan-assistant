@@ -5468,6 +5468,18 @@ abstract class L10n {
   /// **'不显示'**
   String get botsPetNone;
 
+  /// No description provided for @botsPetMascot.
+  ///
+  /// In zh, this message translates to:
+  /// **'知川桌宠'**
+  String get botsPetMascot;
+
+  /// No description provided for @botsPetImported.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入的宠物'**
+  String get botsPetImported;
+
   /// No description provided for @botsPets.
   ///
   /// In zh, this message translates to:

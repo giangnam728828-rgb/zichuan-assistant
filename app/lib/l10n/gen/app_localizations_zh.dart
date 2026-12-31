@@ -2945,6 +2945,12 @@ class L10nZh extends L10n {
   String get botsPetNone => '不显示';
 
   @override
+  String get botsPetMascot => '知川桌宠';
+
+  @override
+  String get botsPetImported => '导入的宠物';
+
+  @override
   String get botsPets => '宠物';
 
   @override

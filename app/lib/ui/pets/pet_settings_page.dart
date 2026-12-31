@@ -1,6 +1,6 @@
-// 设置 › 主题 › 宠物 (docs/design/pets.md §2.1): which pet (with live
+// 设置 › 宠物 (docs/design/pets.md §2.1): which pet (with live
 // previews), its size, quiet mode, and the out-of-app overlay's group.
-// Entry: [PetEntryTile] on the 主题 page.
+// Entry: [PetEntryTile] on the settings hub.
 
 import 'dart:async';
 
@@ -27,6 +27,18 @@ import 'overlay_settings_tile.dart';
 import 'pet_custom_size.dart';
 import 'pet_picker.dart';
 
+// A temporary hide can expire while Settings is still open. Only invalidate
+// the displayed value; the stage and the stored selection own their state.
+final _shownPetId = Provider.autoDispose<String>((ref) {
+  final prefs = ref.watch(petPrefsProvider);
+  if (!prefs.enabled) return noPetId;
+  final now = ref.watch(petClockProvider)();
+  if (!prefs.hiddenAt(now)) return prefs.packId;
+  final timer = Timer(prefs.hiddenUntil!.difference(now), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return noPetId;
+});
+
 /// 设置 › 宠物: the chosen pet (or 不显示) on the right; opens
 /// [PetSettingsPage].
 class PetEntryTile extends ConsumerWidget {
@@ -37,9 +49,9 @@ class PetEntryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = ref.watch(petPrefsProvider.select((p) => p.packId));
-    final packName = id == noPetId ? null : ref.watch(petPackProvider(id)).value?.name;
-    final name = AppLocale.isEnglish ? petNames[id] ?? packName ?? id : packName ?? petNames[id] ?? id;
+    final id = ref.watch(_shownPetId);
+    final packName = isUserPet(id) ? ref.watch(petPackProvider(id)).value?.name : null;
+    final name = petDisplayName(context.l10n, id, packName);
     return SettingsTile(
       icon: AppIcons.pet,
       tint: tint,

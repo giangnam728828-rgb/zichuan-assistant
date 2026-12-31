@@ -3,18 +3,29 @@
 // group headings on the 24 line, rows 56 tall, the search capsule over the
 // 当前配置 card on the same edges; every icon is the same 川青 square.
 
+import 'dart:async';
+
 import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/pets/pet_pack.dart';
+import 'package:dsh_app/pets/pet_prefs.dart';
+import 'package:dsh_app/pets/pet_signals.dart';
+import 'package:dsh_app/pets/pet_state.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/common/search_capsule.dart';
+import 'package:dsh_app/ui/pets/pet_settings_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
+import 'package:dsh_app/ui/shell/page_frame.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../pets/pet_library_test.dart' show packJson;
+import '../pets/support.dart' show FixedPetPrefs;
 import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../shell/golden_harness.dart';
 
@@ -23,6 +34,81 @@ const _width = 390.0;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  group('B4 pet status', () {
+    Future<ProviderContainer> showTile(WidgetTester tester, PetPrefs prefs, {Future<PetPack>? load}) async {
+      final container = ProviderContainer(
+        overrides: [
+          petPrefsProvider.overrideWith(() => FixedPetPrefs(prefs)),
+          petClockProvider.overrideWithValue(tester.binding.clock.now),
+          petPackProvider.overrideWith((ref, id) {
+            expect(id, prefs.packId);
+            return load ?? Future.error(StateError('no pack'));
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: Scaffold(body: PetEntryTile())),
+        ),
+      );
+      expect(find.textContaining(prefs.packId), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('zichuan-mascot')), findsNothing);
+      expect(container.read(petPrefsProvider), same(prefs));
+      return container;
+    }
+
+    for (final (locale, mascot, none) in const [
+      (AppLocale.zhCN, '知川桌宠', '不显示'),
+      (AppLocale.en, 'Zichuan Mascot', 'None'),
+    ]) {
+      testWidgets('built-in name does not need an asset read ($locale)', (tester) async {
+        final old = AppLocale.current;
+        addTearDown(() => AppLocale.use(old));
+        AppLocale.use(locale);
+        final c = await showTile(tester, const PetPrefs(loaded: true));
+        expect(find.text(mascot), findsOneWidget);
+        expect(c.exists(petPackProvider(defaultPetId)), isFalse);
+        await c.read(petPrefsProvider.notifier).setPack(noPetId);
+        await tester.pump();
+        expect(find.text(none), findsOneWidget);
+        expect(find.text(mascot), findsNothing);
+        expect(c.exists(petPackProvider(noPetId)), isFalse);
+      });
+    }
+
+    testWidgets('temporary hiding expires without changing the selected pet', (tester) async {
+      const duration = Duration(hours: 1);
+      final prefs = PetPrefs(loaded: true, hiddenUntil: tester.binding.clock.now().add(duration));
+      final c = await showTile(tester, prefs);
+      expect(find.text('不显示'), findsOneWidget);
+      await tester.pump(duration);
+      await tester.pump();
+      expect(find.text('知川桌宠'), findsOneWidget);
+      expect(c.read(petPrefsProvider), same(prefs));
+    });
+
+    for (final name in ['小栗', 'user-cat', defaultPetId, null]) {
+      testWidgets('imported pet pending then resolved: $name', (tester) async {
+        const prefs = PetPrefs(packId: 'user-cat', loaded: true);
+        final load = Completer<PetPack>();
+        final c = await showTile(tester, prefs, load: load.future);
+        expect(find.text('导入的宠物'), findsOneWidget);
+        if (name == null) {
+          load.completeError(StateError('missing pack'));
+        } else {
+          load.complete(PetPack.parse(packJson(id: prefs.packId, name: name)));
+        }
+        await tester.pumpAndSettle();
+        expect(find.text(name == '小栗' ? '小栗' : '导入的宠物'), findsOneWidget);
+        expect(find.textContaining(defaultPetId), findsNothing);
+        expect(find.textContaining(prefs.packId), findsNothing);
+        expect(c.read(petPrefsProvider), same(prefs));
+      });
+    }
+  });
 
   testWidgets('six groups on one grid', (tester) async {
     tester.view.devicePixelRatio = 2;
@@ -47,6 +133,18 @@ void main() {
     final sections = tester.widgetList<SettingsSection>(find.byType(SettingsSection)).toList();
     expect([for (final s in sections) s.title], ['模型与协作', '能力', '外观与交互', '主机与连接', '通用与帮助']);
 
+    final page = tester.widget<AppPage>(find.byType(AppPage));
+    expect(page.title, appL10n.commonSettings);
+    expect(page.showBack, isFalse);
+    expect(find.byTooltip(appL10n.commonBack), findsNothing);
+    expect(find.bySemanticsLabel(appL10n.commonBack), findsNothing);
+    expect(find.text('模型'), findsOneWidget);
+    expect(find.descendant(of: find.byType(SettingsOverview), matching: find.text('模型')), findsOneWidget);
+    expect(find.textContaining('zichuan-mascot'), findsNothing);
+    expect(
+      tester.getBottomLeft(find.byType(SettingsOverview)).dy,
+      equals(tester.getTopLeft(find.byType(SettingsSection).first).dy),
+    );
     final capsule = tester.getRect(find.byType(SearchCapsuleButton));
     for (final section in find.byType(SettingsSection).evaluate()) {
       final card = tester.getRect(

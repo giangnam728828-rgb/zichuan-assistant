@@ -3128,6 +3128,12 @@ class L10nEn extends L10n {
   String get botsPetNone => 'None';
 
   @override
+  String get botsPetMascot => 'Zichuan Mascot';
+
+  @override
+  String get botsPetImported => 'Imported pet';
+
+  @override
   String get botsPets => 'Pets';
 
   @override
