@@ -109,7 +109,8 @@ final class TeamOrchestrator {
   bool _disposed = false;
 
   /// 串行队列：所有状态更新依次执行，避免并发队友互相覆盖。
-  Future<void> _queue = Future<void>.value();
+  /// 空闲时不保留已完成的 Future，避免释放时向已经停止的 Zone 调度微任务。
+  Future<void>? _queue;
 
   /// 最新快照的内存索引（重启后由 load 补齐）。
   final _latest = <String, TeamState>{};
@@ -1145,7 +1146,8 @@ final class TeamOrchestrator {
     _wakeTimers.clear();
     // 不等模型网络请求；已开始的原子替换必须在 dispose 返回前结束。
     _aborted.addAll(_active);
-    await _queue;
+    final pending = _queue;
+    if (pending != null) await pending;
     await _events.close();
   }
 
@@ -1713,7 +1715,7 @@ final class TeamOrchestrator {
 
   /// 串行更新：读最新 → 改 → 原子落盘 → 广播。
   Future<TeamState> _update(String teamId, TeamState Function(TeamState current) mutate) {
-    final task = _queue.then((_) async {
+    final task = (_queue ?? Future<void>.value()).then((_) async {
       if (_disposed) throw StateError('团队编排器已释放');
       // 团队已经删掉：迟到的这一笔不能再落盘，否则历史里会复活一条。
       if (_deleted.contains(teamId)) throw StateError('团队已删除：$teamId');
@@ -1727,7 +1729,14 @@ final class TeamOrchestrator {
       _emit(next);
       return next;
     });
-    _queue = task.then((_) {}, onError: (_) {});
+    // 只允许最后一笔清空队尾；写失败仍由原 task 报给调用方。
+    late final Future<void> tail;
+    void clearTail() {
+      if (identical(_queue, tail)) _queue = null;
+    }
+
+    tail = task.then<void>((_) => clearTail(), onError: (Object _) => clearTail());
+    _queue = tail;
     return task;
   }
 

@@ -755,6 +755,31 @@ void main() {
     });
   });
 
+  test('跨区释放空闲编排器：不向已停止的创建区回投微任务', () async {
+    for (final configured in [false, true]) {
+      var stopped = false;
+      var callbacks = 0;
+      // 模拟 widget 测试体退出后在外层执行 tearDown。记录但仍转发，旧版应立即失败而非挂十分钟。
+      final zone = ZoneSpecification(
+        scheduleMicrotask: (self, parent, zone, task) {
+          if (stopped) callbacks++;
+          parent.scheduleMicrotask(zone, task);
+        },
+      );
+      late TeamOrchestrator inner;
+      await runZoned(() async {
+        inner = TeamOrchestrator(driver: driver, store: store);
+        if (configured) {
+          final team = await inner.create(teammates: [mate('m1', '阿蓝'), mate('m2', '阿橙')]);
+          await inner.setWake(team.id, 1);
+        }
+      }, zoneSpecification: zone);
+      stopped = true;
+      await inner.dispose().timeout(const Duration(seconds: 3));
+      expect(callbacks, 0, reason: 'configured=$configured');
+    }
+  });
+
   group('定时唤醒', () {
     // 只观察已发布的快照，不重复 load 来帮一次失败的恢复重新挂表。
     Future<TeamState> waitForWake(String id, String prompt) async {
