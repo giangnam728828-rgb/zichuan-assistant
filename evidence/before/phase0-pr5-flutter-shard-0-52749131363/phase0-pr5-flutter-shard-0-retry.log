@@ -1,0 +1,2108 @@
+00:00 +0: loading /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart
+00:00 +0: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: (setUpAll)
+00:00 +0: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 0.0 (±0.5)
+  Actual: <-18.0>
+   Which: -18.0 is not in the range of 0.0 (±0.5).
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart:112:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart line 112
+The test description was:
+  in the composer column: above the strip, same side edges
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -1: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) states
+00:02 +0 -1: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges [E]
+  Test failed. See exception logs above.
+  The test description was: in the composer column: above the strip, same side edges
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:02 +0 -1: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) states
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/dock_states_dark.png": Pixel test failed, 0.25%, 724px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart:108:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -2: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+00:02 +0 -2: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) states [E]
+  Test failed. See exception logs above.
+  The test description was: states
+  
+00:03 +1 -2: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+00:03 +1 -2: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) deck: todo, goal, strip folded into one row, then spread
+
+Warning: A call to tap() with finder "Found 1 widget with type "ActivityStrip": [
+  ActivityStrip(dependencies: [InheritedCupertinoTheme, MediaQuery, _InheritedTheme, _LocalizationsScope-[GlobalKey#9c742]], state: _ActivityStripState#48ad6),
+]" derived an Offset (Offset(195.0, 689.8)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#a7fda relayoutBoundary=up10
+The hit test result at that offset is: HitTestResult(RenderPointerListener#18d83@Offset(183.0, 30.0), RenderSemanticsGestureHandler#8f498@Offset(183.0, 30.0), RenderSemanticsAnnotations#04252@Offset(183.0, 30.0), RenderFlex#ccf75@Offset(183.0, 30.0), RenderPadding#84381@Offset(195.0, 30.0), RenderFlex#d0eed@Offset(195.0, 689.8), _RenderInkFeatures#8957d@Offset(195.0, 689.8), RenderCustomPaint#93791@Offset(195.0, 689.8), RenderClipPath#8b0dd@Offset(195.0, 689.8), RenderStack#cda3a@Offset(195.0, 689.8), RenderCustomMultiChildLayoutBox#462e9@Offset(195.0, 689.8), _RenderInkFeatures#58233@Offset(195.0, 689.8), RenderPhysicalModel#398e1@Offset(195.0, 689.8), RenderSemanticsAnnotations#fef6a@Offset(195.0, 689.8), RenderRepaintBoundary#ab69b@Offset(195.0, 689.8), RenderIgnorePointer#1aa47@Offset(195.0, 689.8), RenderAnimatedOpacity#2deb1@Offset(195.0, 689.8), _RenderSnapshotWidget#1fd02@Offset(195.0, 689.8), RenderStack#066db@Offset(195.0, 689.8), RenderStack#da99a@Offset(195.0, 689.8), RenderRepaintBoundary#e6ab5@Offset(195.0, 689.8), RenderSemanticsAnnotations#37d1d@Offset(195.0, 689.8), RenderOffstage#3c474@Offset(195.0, 689.8), RenderSemanticsAnnotations#8fa42@Offset(195.0, 689.8), _RenderTheater#a5390@Offset(195.0, 689.8), RenderAbsorbPointer#3ea76@Offset(195.0, 689.8), RenderPointerListener#409a5@Offset(195.0, 689.8), RenderSemanticsAnnotations#6b3af@Offset(195.0, 689.8), RenderSemanticsAnnotations#fcf5e@Offset(195.0, 689.8), RenderSemanticsAnnotations#20e86@Offset(195.0, 689.8), RenderSemanticsAnnotations#293f4@Offset(195.0, 689.8), RenderTapRegionSurface#607e2@Offset(195.0, 689.8), RenderSemanticsAnnotations#9287a@Offset(195.0, 689.8), RenderSemanticsAnnotations#cda00@Offset(195.0, 689.8), HitTestEntry<HitTestTarget>#1ee83(_ReusableRenderView#6e3b0), HitTestEntry<HitTestTarget>#85348(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart:129:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:03 +2 -2: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+00:03 +3 -2: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 0.0 (±0.5)
+  Actual: <-18.0>
+   Which: -18.0 is not in the range of 0.0 (±0.5).
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart:141:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart line 141
+The test description was:
+  folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +3 -3: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) goal sheet
+00:03 +3 -3: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them [E]
+  Test failed. See exception logs above.
+  The test description was: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+  
+00:04 +4 -3: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+00:04 +5 -3: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 0.0 (±0.5)
+  Actual: <-18.0>
+   Which: -18.0 is not in the range of 0.0 (±0.5).
+f0
+
+When the exception was thrown, this was the stack:
+#4      _framesWithoutSeam (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart:69:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart:164:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart line 69
+The test description was:
+  bars rising and sinking: the list follows every frame
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +5 -4: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) 清除 confirmation
+00:04 +5 -4: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame [E]
+  Test failed. See exception logs above.
+  The test description was: bars rising and sinking: the list follows every frame
+  
+00:04 +5 -4: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (dark) 清除 confirmation
+00:04 +6 -4: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) states
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/dock_states_light.png": Pixel test failed, 0.32%, 939px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart:108:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +6 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) states [E]
+  Test failed. See exception logs above.
+  The test description was: states
+  
+00:05 +6 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) stack: todo, goal, strip, composer over the chat
+00:05 +7 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) deck: todo, goal, strip folded into one row, then spread
+
+Warning: A call to tap() with finder "Found 1 widget with type "ActivityStrip": [
+  ActivityStrip(dependencies: [InheritedCupertinoTheme, MediaQuery, _InheritedTheme, _LocalizationsScope-[GlobalKey#9483e]], state: _ActivityStripState#8bf6b),
+]" derived an Offset (Offset(195.0, 689.8)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#a6a10 relayoutBoundary=up10
+The hit test result at that offset is: HitTestResult(RenderPointerListener#48139@Offset(183.0, 30.0), RenderSemanticsGestureHandler#145db@Offset(183.0, 30.0), RenderSemanticsAnnotations#38b0c@Offset(183.0, 30.0), RenderFlex#d856a@Offset(183.0, 30.0), RenderPadding#7e3bb@Offset(195.0, 30.0), RenderFlex#d3a4b@Offset(195.0, 689.8), _RenderInkFeatures#d84ad@Offset(195.0, 689.8), RenderCustomPaint#c438c@Offset(195.0, 689.8), RenderClipPath#6e022@Offset(195.0, 689.8), RenderStack#95520@Offset(195.0, 689.8), RenderCustomMultiChildLayoutBox#0ccbe@Offset(195.0, 689.8), _RenderInkFeatures#5e8a6@Offset(195.0, 689.8), RenderPhysicalModel#3f23f@Offset(195.0, 689.8), RenderSemanticsAnnotations#d5b77@Offset(195.0, 689.8), RenderRepaintBoundary#dba18@Offset(195.0, 689.8), RenderIgnorePointer#de804@Offset(195.0, 689.8), RenderAnimatedOpacity#899a6@Offset(195.0, 689.8), _RenderSnapshotWidget#76396@Offset(195.0, 689.8), RenderStack#427c9@Offset(195.0, 689.8), RenderStack#7227e@Offset(195.0, 689.8), RenderRepaintBoundary#8cae6@Offset(195.0, 689.8), RenderSemanticsAnnotations#9e95f@Offset(195.0, 689.8), RenderOffstage#57fa3@Offset(195.0, 689.8), RenderSemanticsAnnotations#b6ae0@Offset(195.0, 689.8), _RenderTheater#084b3@Offset(195.0, 689.8), RenderAbsorbPointer#5e11b@Offset(195.0, 689.8), RenderPointerListener#4c8ed@Offset(195.0, 689.8), RenderSemanticsAnnotations#4c03b@Offset(195.0, 689.8), RenderSemanticsAnnotations#2d14f@Offset(195.0, 689.8), RenderSemanticsAnnotations#d5a40@Offset(195.0, 689.8), RenderSemanticsAnnotations#3fa2a@Offset(195.0, 689.8), RenderTapRegionSurface#9dfee@Offset(195.0, 689.8), RenderSemanticsAnnotations#cb26c@Offset(195.0, 689.8), RenderSemanticsAnnotations#ab227@Offset(195.0, 689.8), HitTestEntry<HitTestTarget>#045e8(_ReusableRenderView#6e3b0), HitTestEntry<HitTestTarget>#2b0e5(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart:129:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:05 +8 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) stack, checklist open
+00:05 +9 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) goal sheet
+00:05 +10 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) goal sheet, blocked
+00:05 +11 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: goldens (light) 清除 confirmation
+00:06 +12 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: bars are the strip height
+00:06 +13 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/chat/dock/dock_golden_test.dart: (tearDownAll)
+00:06 +13 -5: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a quiet delayed arrival greets and still records its visit and vitals
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:351:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  a quiet delayed arrival greets and still records its visit and vitals
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +13 -6: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a quiet delayed arrival greets and still records its visit and vitals [E]
+  Test failed. See exception logs above.
+  The test description was: a quiet delayed arrival greets and still records its visit and vitals
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:07 +13 -6: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a touch supersedes a pending greeting without dropping visit state
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:367:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  a touch supersedes a pending greeting without dropping visit state
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +13 -7: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a touch supersedes a pending greeting without dropping visit state [E]
+  Test failed. See exception logs above.
+  The test description was: a touch supersedes a pending greeting without dropping visit state
+  
+00:07 +13 -7: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a late greeting cannot cancel the snack line before its timer fires
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:385:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  a late greeting cannot cancel the snack line before its timer fires
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +13 -8: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a late greeting cannot cancel the snack line before its timer fires [E]
+  Test failed. See exception logs above.
+  The test description was: a late greeting cannot cancel the snack line before its timer fires
+  
+00:08 +13 -8: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: an accepted send awaiting its session read already supersedes the greeting
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:411:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  an accepted send awaiting its session read already supersedes the greeting
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +13 -9: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: an accepted send awaiting its session read already supersedes the greeting [E]
+  Test failed. See exception logs above.
+  The test description was: an accepted send awaiting its session read already supersedes the greeting
+  
+00:08 +13 -9: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: becoming idle before the arrival read finishes does not revive its greeting
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:432:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  becoming idle before the arrival read finishes does not revive its greeting
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +13 -10: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: loading diagnostic is visible with description=Saved custom preset
+00:08 +13 -10: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: becoming idle before the arrival read finishes does not revive its greeting [E]
+  Test failed. See exception logs above.
+  The test description was: becoming idle before the arrival read finishes does not revive its greeting
+  
+00:09 +13 -10: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a marker-only reply coalesced through completion supersedes a pending greeting
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:455:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  a marker-only reply coalesced through completion supersedes a pending greeting
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +13 -11: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: loading diagnostic is visible with description=Saved custom preset
+00:09 +13 -11: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: a marker-only reply coalesced through completion supersedes a pending greeting [E]
+  Test failed. See exception logs above.
+  The test description was: a marker-only reply coalesced through completion supersedes a pending greeting
+  
+00:09 +13 -11: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: old idle history and an unchanged status notification still permit the arrival greeting
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+
+When the exception was thrown, this was the stack:
+#4      _Room.open (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:187:5)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart:483:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart line 187
+The test description was:
+  old idle history and an unchanged status notification still permit the arrival greeting
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +13 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: loading diagnostic is visible with description=Saved custom preset
+00:09 +13 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/companion/companion_greeting_test.dart: old idle history and an unchanged status notification still permit the arrival greeting [E]
+  Test failed. See exception logs above.
+  The test description was: old idle history and an unchanged status notification still permit the arrival greeting
+  
+00:09 +14 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: loading diagnostic is visible with description=null
+00:09 +15 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: healthy preset keeps its description
+00:09 +16 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: 新建: creator mode gets the bundle, the chat opens
+00:10 +17 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: 复制: a free id and the source composition
+00:11 +18 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: 标识 already taken is flagged in place
+00:11 +19 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: custom preset: 编辑 replaces its bundle, 删除 removes it
+00:11 +20 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: 删除 asks, then removes the declaring bundle
+00:11 +21 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: built-in presets offer no 编辑 / 删除
+00:11 +22 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (dark) new preset
+00:12 +23 -12: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (dark) new preset
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/preset_editor_new_dark.png": Pixel test failed, 0.07%, 871px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart:284:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +23 -13: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization complete Host task is readable and can be explicitly authorized from the editor
+00:12 +23 -13: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (dark) new preset [E]
+  Test failed. See exception logs above.
+  The test description was: new preset
+  
+00:12 +24 -13: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization complete Host task is readable and can be explicitly authorized from the editor
+00:13 +25 -13: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization complete Host task is readable and can be explicitly authorized from the editor
+00:13 +25 -13: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (light) new preset
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/preset_editor_new_light.png": Pixel test failed, 0.07%, 872px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart:284:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:13 +25 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization complete Host task is readable and can be explicitly authorized from the editor
+00:13 +25 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (light) new preset [E]
+  Test failed. See exception logs above.
+  The test description was: new preset
+  
+00:13 +26 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (light) tool switches
+00:14 +27 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization fast edit request is visible in full and waits for explicit selection and submit
+00:14 +28 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/preset_editor_test.dart: goldens (light) custom preset sheet
+00:14 +29 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization withdrawal removes the card and its held callback cannot answer
+00:14 +30 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization leaving the editor rejects only the old pending request
+00:14 +31 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization Host selection retires the old card before the replacement connection resolves
+00:14 +32 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: authorization creation observes its new session before the prompt can emit a question
+00:14 +33 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: edit a custom rule is shown as such and a new name leaves it alone
+00:14 +34 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: edit switching to 工作日 sends a weekly change with the new name
+00:15 +35 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: edit only the name changed: no run-time change is sent
+00:15 +36 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: edit a refused update shows a short reason and stays
+00:15 +37 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: edit 高级: cron is checked as it is typed and described
+00:15 +38 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: edit 间隔 and 每月 save as every_seconds and cron
+00:16 +39 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: restricted settings guide picks the ROM from the device, switches, opens system pages
+00:16 +40 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: restricted settings guide picks the ROM from the device, switches, opens system pages
+00:17 +41 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: restricted settings guide picks the ROM from the device, switches, opens system pages
+00:17 +42 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: create another workspace: the conversation is created in it; a retry reuses it
+00:17 +43 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: create another workspace: the conversation is created in it; a retry reuses it
+00:17 +44 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 USB debugging note only appears on Xiaomi: Xiaomi
+00:17 +45 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: create an existing conversation gets the request; a turn without a task fails softly
+00:17 +46 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: create an existing conversation gets the request; a turn without a task fails softly
+00:17 +47 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Shizuku compatibility note follows Android version 35
+00:17 +48 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: detail 立即运行 sends the instruction into its conversation
+00:17 +49 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Shizuku compatibility note follows Android version 37
+00:17 +50 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: list search filters by name, instruction and rule; clears
+00:18 +51 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: list search filters by name, instruction and rule; clears
+00:18 +52 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Shizuku: install link, grant, enable, turn off
+00:18 +53 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Shizuku: install link, grant, enable, turn off
+00:18 +54 -14: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Shizuku: install link, grant, enable, turn off
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "授权给 DSH Go": []" (used in a call to "tap()") could not find
+any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2094:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart:136:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Shizuku: install link, grant, enable, turn off
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:18 +54 -15: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: geometry: 间隔 field and unit pill share height and centre, 16 from the card edges
+00:18 +54 -15: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Shizuku: install link, grant, enable, turn off [E]
+  Test failed. See exception logs above.
+  The test description was: Shizuku: install link, grant, enable, turn off
+  
+00:18 +55 -15: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Sui can grant and enable without the Shizuku manager
+00:18 +56 -15: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Sui can grant and enable without the Shizuku manager
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "授权给 DSH Go": []" (used in a call to "tap()") could not find
+any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2094:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart:165:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Sui can grant and enable without the Shizuku manager
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:18 +56 -16: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) new task
+00:18 +56 -16: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 Sui can grant and enable without the Shizuku manager [E]
+  Test failed. See exception logs above.
+  The test description was: Sui can grant and enable without the Shizuku manager
+  
+00:18 +57 -16: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) new task
+00:18 +58 -16: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) new task
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/schedule_editor_new_dark.png": Pixel test failed, 0.16%, 2050px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart:814:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:19 +58 -17: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 不打扰模式 自连 ADB: walkthrough, notification pairing, manual pairing, connect
+00:19 +58 -17: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) new task [E]
+  Test failed. See exception logs above.
+  The test description was: new task
+  
+00:19 +59 -17: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) edit, weekly in another zone
+00:19 +60 -17: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) edit, weekly in another zone
+00:19 +61 -17: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) edit, weekly in another zone
+00:19 +62 -17: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) edit, weekly in another zone
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/schedule_editor_edit_dark.png": Pixel test failed, 0.17%, 2218px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart:833:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:20 +62 -18: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 应用名单 loosening shows the risk first; tightening does not
+00:20 +62 -18: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) edit, weekly in another zone [E]
+  Test failed. See exception logs above.
+  The test description was: edit, weekly in another zone
+  
+00:20 +63 -18: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) time-zone sheet
+00:20 +64 -18: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) time-zone sheet
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/schedule_zone_sheet_dark.png": Pixel test failed, 0.12%, 1535px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart:846:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:20 +64 -19: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_pages_test.dart: 应用名单 unreadable list says so
+00:20 +64 -19: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (dark) time-zone sheet [E]
+  Test failed. See exception logs above.
+  The test description was: time-zone sheet
+  
+00:20 +65 -19: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) new task
+00:20 +66 -19: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) new task
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/schedule_editor_new_light.png": Pixel test failed, 0.16%, 2055px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart:814:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:21 +66 -20: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) new task [E]
+  Test failed. See exception logs above.
+  The test description was: new task
+  
+00:21 +66 -20: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) edit, weekly in another zone
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/schedule_editor_edit_light.png": Pixel test failed, 0.17%, 2220px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart:833:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:21 +66 -21: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) edit, weekly in another zone [E]
+  Test failed. See exception logs above.
+  The test description was: edit, weekly in another zone
+  
+00:21 +66 -21: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) time-zone sheet
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/schedule_zone_sheet_light.png": Pixel test failed, 0.12%, 1604px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart:846:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:22 +66 -22: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: goldens (light) time-zone sheet [E]
+  Test failed. See exception logs above.
+  The test description was: time-zone sheet
+  
+00:22 +66 -22: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: labels
+00:22 +67 -22: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/features/schedule_editor_test.dart: (tearDownAll)
+00:22 +67 -22: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page all three off by default, with the 不碰 list next door
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "DSH Go 自身": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart:65:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart line 65
+The test description was:
+  all three off by default, with the 不碰 list next door
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +67 -23: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page all three off by default, with the 不碰 list next door [E]
+  Test failed. See exception logs above.
+  The test description was: all three off by default, with the 不碰 list next door
+  
+00:23 +67 -23: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page on: the confirmation page; a tap or a short press does nothing, 1.5 s does
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "由此造成的账号、资金、数据或设备损失由你自行承担，DSH Go
+及其开发者不承担责任。": []>
+   Which: means none were found but some were expected
+由此造成的账号、资金、数据或设备损失由你自行承担，DSH Go 及其开发者不承担责任。
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart:96:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart line 96
+The test description was:
+  on: the confirmation page; a tap or a short press does nothing, 1.5 s does
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:24 +67 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page on: the confirmation page; a tap or a short press does nothing, 1.5 s does [E]
+  Test failed. See exception logs above.
+  The test description was: on: the confirmation page; a tap or a short press does nothing, 1.5 s does
+  
+00:24 +67 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page the hold is 1.5 s of real time with the system's remove animations off
+00:24 +68 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page the hold is 1.5 s of real time with the system's remove animations on
+00:24 +69 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page the hold is not an accessibility action: no tap or long press to fire it
+00:24 +70 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: the page off: one tap, no page
+00:24 +71 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:24 +72 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:24 +73 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:24 +74 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +75 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +76 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +77 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +78 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +79 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +80 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:25 +81 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:26 +81 -24: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: 手机操控 确认方式 says what stays with you, and where each is changed
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _DescendantWidgetFinder:<Found 0 widgets with text "DSH Go 自身" descending from widgets
+with key [<'confirm-yours'>]: []>
+   Which: means none were found but one was expected
+DSH Go 自身
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart:276:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart line 276
+The test description was:
+  确认方式 says what stays with you, and where each is changed
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:26 +81 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (dark)
+00:26 +81 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: 手机操控 确认方式 says what stays with you, and where each is changed [E]
+  Test failed. See exception logs above.
+  The test description was: 确认方式 says what stays with you, and where each is changed
+  
+00:26 +82 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/phone/phone_unlock_test.dart: 手机操控 a lifted rule drops out of that list
+00:26 +83 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (light)
+00:26 +84 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_voice (light)
+00:26 +85 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_advanced (dark)
+00:26 +86 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_advanced (light)
+00:27 +87 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_search (dark)
+00:27 +88 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_search (light)
+00:28 +89 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_staged (dark)
+00:28 +90 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_dark)
+00:28 +91 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_dark)
+00:29 +92 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_dark)
+00:29 +93 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_dark)
+00:29 +94 -25: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/composer_bar_zh_dark.png": Pixel test failed, 9.15%, 120477px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart:255:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:29 +94 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_failed (light)
+00:29 +94 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_dark) [E]
+  Test failed. See exception logs above.
+  The test description was: the bar above the composer (zh_dark)
+  
+00:29 +95 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a reply menu with a plugin group (zh_dark)
+00:30 +96 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a reply menu with a plugin group (zh_dark)
+00:30 +97 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_web (light)
+00:30 +98 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a native panel page (zh_dark)
+00:30 +99 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (dark)
+00:30 +100 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (dark)
+00:30 +101 -26: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/plugin_config_hub_r7_dark.png": Pixel test failed, 0.07%, 1053px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      configGolden.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart:51:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +101 -27: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_light)
+00:31 +101 -27: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: plugin_config_hub_r7 (dark)
+  
+00:31 +101 -27: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/composer_bar_zh_light.png": Pixel test failed, 8.97%, 118140px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart:255:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +101 -28: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (light)
+00:31 +101 -28: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (zh_light) [E]
+  Test failed. See exception logs above.
+  The test description was: the bar above the composer (zh_light)
+  
+00:31 +101 -28: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/plugin_config_hub_r7_light.png": Pixel test failed, 0.07%, 1053px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      configGolden.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart:51:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +101 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a reply menu with a plugin group (zh_light)
+00:31 +101 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_hub_r7 (light) [E]
+  Test failed. See exception logs above.
+  The test description was: plugin_config_hub_r7 (light)
+  
+00:31 +102 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_fixed (dark)
+00:32 +103 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_fixed (dark)
+00:32 +104 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: 对话详情 › 插件 with one native panel (zh_light)
+00:32 +105 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_fixed (light)
+00:32 +106 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugin_config/plugin_config_golden_test.dart: plugin_config_fixed (light)
+00:32 +107 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (en_dark)
+00:32 +108 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (en_dark)
+00:32 +109 -29: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (en_dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/composer_bar_en_dark.png": Pixel test failed, 8.20%, 107996px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart:255:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:33 +109 -30: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (en_dark) [E]
+  Test failed. See exception logs above.
+  The test description was: the bar above the composer (en_dark)
+  
+00:33 +109 -30: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a reply menu with a plugin group (en_dark)
+00:33 +110 -30: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a native panel page (en_dark)
+00:33 +111 -30: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: 对话详情 › 插件 with one native panel (en_dark)
+00:33 +112 -30: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the plugin native settings (en_dark)
+00:33 +113 -30: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (en_light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/composer_bar_en_light.png": Pixel test failed, 8.19%, 107859px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart:255:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:34 +113 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: the bar above the composer (en_light) [E]
+  Test failed. See exception logs above.
+  The test description was: the bar above the composer (en_light)
+  
+00:34 +113 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a reply menu with a plugin group (en_light)
+00:34 +114 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: a native panel page (en_light)
+00:34 +115 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/native/native_slots_golden_test.dart: 对话详情 › 插件 with one native panel (en_light)
+00:34 +116 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: changed during the initial plugin read refreshes after that read
+00:34 +117 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: changed during the initial plugin read refreshes after that read
+00:35 +118 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: ready during the initial plugin read refreshes after that read
+00:35 +119 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: burst during the initial plugin read refreshes after that read
+00:35 +120 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: a later Host change can refresh after the initial read fails
+00:35 +121 -31: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: a queued change cannot refresh either Host after its owner is replaced
+Pending timers:
+Timer (duration: 0:00:00.000000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#5      _DefaultVsync.scheduleRefresh (package:riverpod/src/core/scheduler.dart:36:19)
+#6      ProviderScheduler._scheduleRefreshTask (package:riverpod/src/core/scheduler.dart:150:18)
+#7      ProviderScheduler._scheduleTaskWithVsyncs (package:riverpod/src/core/scheduler.dart:134:26)
+#8      ProviderScheduler._scheduleTask (package:riverpod/src/core/scheduler.dart:123:19)
+#9      ProviderScheduler.scheduleProviderRefresh (package:riverpod/src/core/scheduler.dart:87:5)
+#10     ProviderElement.invalidateSelf (package:riverpod/src/core/element.dart:837:27)
+#11     Ref._invalidateSelf (package:riverpod/src/core/ref.dart:349:14)
+#12     Ref.watch.<anonymous closure> (package:riverpod/src/core/ref.dart:728:24)
+#13     InternalProviderContainer.runBinaryGuarded (package:riverpod/src/core/provider_container.dart:812:9)
+#14     ProviderSubscriptionImpl._notifyData (package:riverpod/src/core/provider_subscription.dart:203:32)
+#15     InternalProviderContainer.runBinaryGuarded (package:riverpod/src/core/provider_container.dart:812:9)
+#16     ProviderElement._notifyListeners (package:riverpod/src/core/element.dart:910:21)
+#17     ProviderElement.setValue (package:riverpod/src/core/element.dart:478:7)
+#18     ElementWithFuture.asyncTransition (package:riverpod/src/core/element.dart:66:18)
+#19     ElementWithFuture.onData (package:riverpod/src/core/element.dart:145:22)
+#20     $StreamProviderElement.onData (package:riverpod/src/providers/stream_provider.dart:182:18)
+#21     ElementWithFuture._handleAsync.<anonymous closure> (package:riverpod/src/core/element.dart:284:11)
+#29     _readListMuxProvider.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:dsh_app/state/read_list_identity.dart:90:25)
+(elided 27 frames from dart:async and package:stack_trace)
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running invariant verifications after a test:
+A Timer is still pending even after the widget tree was disposed.
+'package:flutter_test/src/binding.dart':
+Failed assertion: line 2657 pos 12: '!timersPending'
+
+When the exception was thrown, this was the stack:
+#2      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2657:12)
+#3      TestWidgetsFlutterBinding.postTest (package:flutter_test/src/binding.dart:2207:9)
+#4      AutomatedTestWidgetsFlutterBinding.postTest (package:flutter_test/src/binding.dart:2662:11)
+#6      Invoker.runTearDowns.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:296:18)
+#7      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:17)
+#10     Invoker._waitForOutstandingCallbacks (package:test_api/src/backend/invoker.dart:314:5)
+#11     Invoker.runTearDowns.<anonymous closure> (package:test_api/src/backend/invoker.dart:295:9)
+<asynchronous suspension>
+#12     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+(elided 5 frames from class _AssertionError and dart:async)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:35 +121 -32: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/plugins/plugin_initial_refresh_test.dart: a queued change cannot refresh either Host after its owner is replaced [E]
+  Test failed. See exception logs above.
+  The test description was: a queued change cannot refresh either Host after its owner is replaced
+  
+00:36 +121 -32: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: open: the host, the session list and a long conversation
+00:39 +121 -32: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "新对话会放进这个工作区。旧对话不会自动移入，可在「全部对话」中找到。": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:39 +121 -33: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: open: the host, the session list and a long conversation
+00:39 +121 -33: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.0x
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:39 +121 -33: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: open: the host, the session list and a long conversation
+TRAFFIC open host + session list + long chat
+  messages 46, bytes 524.1 KB
+  call session/list                            x1     msgs 2     up 62 B      down 291.7 KB
+  item session/follow:snapshot                 x1     msgs 1     up 0 B       down 201.5 KB
+  item session/control                         x1     msgs 1     up 0 B       down 15.4 KB
+  call session/projections                     x1     msgs 2     up 84 B      down 7.1 KB
+  rest hosts                                   x2     msgs 0     up 600 B     down 1.8 KB
+  connect (hello+noise)                        x1     msgs 6     up 900 B     down 700 B
+  item workspace/follow                        x1     msgs 1     up 0 B       down 1.5 KB
+  rest api.device                              x1     msgs 0     up 300 B     down 600 B
+  open session/follow                          x1     msgs 2     up 266 B     down 2 B
+  probe harness.transport.describe             x1     msgs 2     up 51 B      down 214 B
+  call settings/describe                       x3     msgs 6     up 162 B     down 72 B
+  call permissionPresets/catalog               x2     msgs 4     up 124 B     down 48 B
+  item $events                                 x1     msgs 1     up 0 B       down 143 B
+  open workspace/follow                        x1     msgs 2     up 125 B     down 2 B
+
+00:39 +122 -33: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.3x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "新对话会放进这个工作区。旧对话不会自动移入，可在「全部对话」中找到。": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.3x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:39 +122 -34: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: idle ten minutes: the tunnel health probe and nothing else
+00:39 +122 -34: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.3x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: zh_CN Brightness.dark 1.3x
+  
+00:40 +122 -34: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: idle ten minutes: the tunnel health probe and nothing else
+TRAFFIC idle 10 min
+  messages 48, bytes 6.2 KB
+  probe harness.transport.describe             x24    msgs 48    up 1.2 KB    down 5.0 KB
+
+00:40 +123 -34: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.dark 2.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "新对话会放进这个工作区。旧对话不会自动移入，可在「全部对话」中找到。": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: zh_CN Brightness.dark 2.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:40 +123 -35: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:40 +123 -35: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.dark 2.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: zh_CN Brightness.dark 2.0x
+  
+00:40 +123 -35: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.light 1.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "新对话会放进这个工作区。旧对话不会自动移入，可在「全部对话」中找到。": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: zh_CN Brightness.light 1.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:40 +123 -36: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:40 +123 -36: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.light 1.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: zh_CN Brightness.light 1.0x
+  
+00:40 +123 -36: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.light 1.3x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "新对话会放进这个工作区。旧对话不会自动移入，可在「全部对话」中找到。": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: zh_CN Brightness.light 1.3x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:40 +123 -37: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:40 +123 -37: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.light 1.3x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: zh_CN Brightness.light 1.3x
+  
+00:41 +123 -37: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.light 2.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "新对话会放进这个工作区。旧对话不会自动移入，可在「全部对话」中找到。": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: zh_CN Brightness.light 2.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:41 +123 -38: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:41 +123 -38: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: zh_CN Brightness.light 2.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: zh_CN Brightness.light 2.0x
+  
+00:41 +123 -38: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.dark 1.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "New chats go in this workspace. Earlier
+chats are not moved here automatically; find them in All chats.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: en Brightness.dark 1.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:41 +123 -39: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:41 +123 -39: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.dark 1.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: en Brightness.dark 1.0x
+  
+00:41 +123 -39: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+TRAFFIC send + streamed reply with tool calls
+  messages 3259, bytes 853.5 KB
+  item session/follow:assistant-stream         x3208  msgs 3208  up 0 B       down 797.2 KB
+  item session/control                         x20    msgs 20    up 0 B       down 28.5 KB
+  item session/follow:event                    x25    msgs 25    up 0 B       down 27.0 KB
+  item $events                                 x6     msgs 6     up 0 B       down 879 B
+
+00:42 +123 -39: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.dark 1.3x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "New chats go in this workspace. Earlier
+chats are not moved here automatically; find them in All chats.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: en Brightness.dark 1.3x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:42 +123 -40: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:42 +123 -40: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.dark 1.3x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: en Brightness.dark 1.3x
+  
+00:42 +123 -40: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.dark 2.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "New chats go in this workspace. Earlier
+chats are not moved here automatically; find them in All chats.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: en Brightness.dark 2.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:42 +123 -41: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:42 +123 -41: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.dark 2.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: en Brightness.dark 2.0x
+  
+00:43 +123 -41: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 1.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "New chats go in this workspace. Earlier
+chats are not moved here automatically; find them in All chats.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: en Brightness.light 1.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:43 +123 -42: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:43 +123 -42: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 1.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: en Brightness.light 1.0x
+  
+00:43 +123 -42: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 1.3x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "New chats go in this workspace. Earlier
+chats are not moved here automatically; find them in All chats.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: en Brightness.light 1.3x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:43 +123 -43: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+00:43 +123 -43: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 1.3x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: en Brightness.light 1.3x
+  
+00:43 +123 -43: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart:127:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart line 127
+The test description was:
+  a streamed reply with tool calls reads the session list once, at its end
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:43 +123 -44: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 2.0x
+00:43 +123 -44: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a streamed reply with tool calls reads the session list once, at its end [E]
+  Test failed. See exception logs above.
+  The test description was: a streamed reply with tool calls reads the session list once, at its end
+  
+00:43 +123 -44: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 2.0x
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "New chats go in this workspace. Earlier
+chats are not moved here automatically; find them in All chats.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart:47:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart line 47
+The test description was:
+  empty workspace keeps old chats reachable: en Brightness.light 2.0x
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:43 +123 -45: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:43 +123 -45: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/issue52_empty_workspace_test.dart: empty workspace keeps old chats reachable: en Brightness.light 2.0x [E]
+  Test failed. See exception logs above.
+  The test description was: empty workspace keeps old chats reachable: en Brightness.light 2.0x
+  
+00:44 +123 -45: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+TRAFFIC 5 subagent turns + 3 re-announced + 1 turn start
+  messages 16, bytes 8.5 KB
+  item $events                                 x14    msgs 14    up 0 B       down 8.2 KB
+  probe harness.transport.describe             x1     msgs 2     up 51 B      down 214 B
+
+00:47 +123 -45: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: drawer the switcher filters the list; 全部对话 shows everything again
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: an object with length of <6>
+  Actual: []
+   Which: has length of <0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart:83:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart line 83
+The test description was:
+  the switcher filters the list; 全部对话 shows everything again
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:47 +123 -46: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:47 +123 -46: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: drawer the switcher filters the list; 全部对话 shows everything again [E]
+  Test failed. See exception logs above.
+  The test description was: the switcher filters the list; 全部对话 shows everything again
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:47 +123 -46: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: drawer long-press pins a conversation into 置顶 and unpins it
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "DeepSeek API 计费怎么算": []" (used in a call to "longPress()")
+could not find any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2094:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.longPress (package:flutter_test/src/controller.dart:1211:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart:116:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  long-press pins a conversation into 置顶 and unpins it
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:47 +123 -47: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:47 +123 -47: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: drawer long-press pins a conversation into 置顶 and unpins it [E]
+  Test failed. See exception logs above.
+  The test description was: long-press pins a conversation into 置顶 and unpins it
+  
+00:47 +124 -47: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:49 +124 -47: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: 添加工作区 browse from 主目录, create a folder, add it; it becomes the shown workspace
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "这里还没有对话": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart:199:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart line 199
+The test description was:
+  browse from 主目录, create a folder, add it; it becomes the shown workspace
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:49 +124 -48: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:49 +124 -48: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: 添加工作区 browse from 主目录, create a folder, add it; it becomes the shown workspace [E]
+  Test failed. See exception logs above.
+  The test description was: browse from 主目录, create a folder, add it; it becomes the shown workspace
+  
+00:50 +125 -48: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:50 +126 -48: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:50 +127 -48: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:50 +127 -48: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: 管理工作区 rename (with a clash), pin, group, remove with confirmation
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "4 个对话": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart:256:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart line 256
+The test description was:
+  rename (with a clash), pin, group, remove with confirmation
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:50 +127 -49: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:50 +127 -49: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: 管理工作区 rename (with a clash), pin, group, remove with confirmation [E]
+  Test failed. See exception logs above.
+  The test description was: rename (with a clash), pin, group, remove with confirmation
+  
+00:50 +128 -49: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:50 +129 -49: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+00:50 +130 -49: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list
+10:43 +130 -50: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a remote host without a directory uses the workspace used last
+10:43 +130 -50: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: subagent turns and re-announced conversations read no session list [E]
+  TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.
+  dart:isolate  _RawReceivePort._handleMessage
+  
+10:50 +130 -51: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: an edge landing while the list is read reads it once more instead
+10:50 +130 -51: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a remote host without a directory uses the workspace used last [E]
+  TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.
+  dart:isolate  _RawReceivePort._handleMessage
+  
+20:43 +130 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:43 +130 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: an edge landing while the list is read reads it once more instead [E]
+  TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.
+  dart:isolate  _RawReceivePort._handleMessage
+  
+20:44 +130 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: out of sight, a running conversation streams no tokens; back, it follows again once
+[resume] pause tab=chat mode=chat size=390.0x844.0 viewInsets=0.0 padding=24.0 reveal=1.000 collapsed=false keyboard=false
+[resume] chat-list inactive pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] chat-list hidden pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] chat-list paused pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+TRAFFIC background 2 min with a turn running
+  messages 102, bytes 303.7 KB
+  item session/follow:snapshot                 x1     msgs 1     up 0 B       down 202.3 KB
+  item session/control                         x35    msgs 35    up 0 B       down 49.8 KB
+  item session/follow:event                    x43    msgs 43    up 0 B       down 48.8 KB
+  item $events                                 x9     msgs 9     up 0 B       down 1.3 KB
+  probe harness.transport.describe             x5     msgs 10    up 255 B     down 1.0 KB
+  open session/follow                          x1     msgs 2     up 243 B     down 2 B
+  cancel session/follow                        x1     msgs 2     up 51 B      down 2 B
+
+[resume] chat-list hidden pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] chat-list inactive pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] resume-pending tab=chat mode=chat size=390.0x844.0 viewInsets=0.0 padding=24.0 reveal=1.000 collapsed=false keyboard=false
+[resume] chat-list resumed pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] resume tab=chat mode=chat size=390.0x844.0 viewInsets=0.0 padding=24.0 reveal=1.000 collapsed=false keyboard=false
+TRAFFIC back on screen
+  messages 3, bytes 169.9 KB
+  item session/follow:snapshot                 x1     msgs 1     up 0 B       down 169.6 KB
+  open session/follow                          x1     msgs 2     up 266 B     down 2 B
+
+20:44 +131 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:44 +131 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a short trip away keeps the stream as it is
+[resume] pause tab=chat mode=chat size=390.0x844.0 viewInsets=0.0 padding=24.0 reveal=1.000 collapsed=false keyboard=false
+[resume] chat-list inactive pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] chat-list hidden pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] chat-list inactive pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] resume-pending tab=chat mode=chat size=390.0x844.0 viewInsets=0.0 padding=24.0 reveal=1.000 collapsed=false keyboard=false
+[resume] chat-list resumed pixels=0.0 max=0.0 viewport=649.8 pinned=true anchor=635.8 composer=0.0
+[resume] resume tab=chat mode=chat size=390.0x844.0 viewInsets=0.0 padding=24.0 reveal=1.000 collapsed=false keyboard=false
+TRAFFIC background 10 s during a turn
+  messages 3263, bytes 854.0 KB
+  item session/follow:assistant-stream         x3208  msgs 3208  up 0 B       down 797.2 KB
+  item session/control                         x20    msgs 20    up 0 B       down 28.5 KB
+  item session/follow:event                    x25    msgs 25    up 0 B       down 27.0 KB
+  item $events                                 x6     msgs 6     up 0 B       down 879 B
+  probe harness.transport.describe             x2     msgs 4     up 102 B     down 428 B
+
+20:44 +132 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:45 +132 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: a dropped connection reconnects and re-subscribes each stream once
+TRAFFIC drop + reconnect
+  messages 34, bytes 514.1 KB
+  call session/list                            x1     msgs 2     up 62 B      down 291.7 KB
+  item session/follow:snapshot                 x1     msgs 1     up 0 B       down 201.5 KB
+  item session/control                         x1     msgs 1     up 0 B       down 15.4 KB
+  connect (hello+noise)                        x1     msgs 6     up 900 B     down 700 B
+  item workspace/follow                        x1     msgs 1     up 0 B       down 1.5 KB
+  rest api.device                              x1     msgs 0     up 300 B     down 600 B
+  open session/follow                          x1     msgs 2     up 266 B     down 2 B
+  probe harness.transport.describe             x1     msgs 2     up 51 B      down 214 B
+  item $events                                 x1     msgs 1     up 0 B       down 143 B
+  open workspace/follow                        x1     msgs 2     up 125 B     down 2 B
+  open session/control                         x1     msgs 2     up 124 B     down 2 B
+  open $events                                 x1     msgs 2     up 116 B     down 2 B
+  call skills/list                             x1     msgs 2     up 76 B      down 24 B
+  call commands/list                           x1     msgs 2     up 64 B      down 24 B
+
+20:45 +133 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:45 +133 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/remote/traffic/remote_traffic_test.dart: the Host offline ten minutes: backoff, not a storm; back, one reconnect
+TRAFFIC host offline 10 min
+  messages 0, bytes 16.7 KB
+  rest api.device                              x19    msgs 0     up 5.6 KB    down 11.1 KB
+
+TRAFFIC host back online
+  messages 34, bytes 514.1 KB
+  call session/list                            x1     msgs 2     up 62 B      down 291.7 KB
+  item session/follow:snapshot                 x1     msgs 1     up 0 B       down 201.5 KB
+  item session/control                         x1     msgs 1     up 0 B       down 15.4 KB
+  connect (hello+noise)                        x1     msgs 6     up 900 B     down 700 B
+  item workspace/follow                        x1     msgs 1     up 0 B       down 1.5 KB
+  rest api.device                              x1     msgs 0     up 300 B     down 600 B
+  open session/follow                          x1     msgs 2     up 266 B     down 2 B
+  probe harness.transport.describe             x1     msgs 2     up 51 B      down 214 B
+  item $events                                 x1     msgs 1     up 0 B       down 143 B
+  open workspace/follow                        x1     msgs 2     up 125 B     down 2 B
+  open session/control                         x1     msgs 2     up 124 B     down 2 B
+  open $events                                 x1     msgs 2     up 116 B     down 2 B
+  call skills/list                             x1     msgs 2     up 76 B      down 24 B
+  call commands/list                           x1     msgs 2     up 64 B      down 24 B
+
+20:45 +134 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:49 +134 -52: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_geometry_test.dart: drawer switcher glyph on the 20 line, highlight on the 10 line, 36 tall, one centre line
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "今天": []" (used in a call to "getTopLeft()") could not find
+any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2094:7)
+#1      WidgetController.getTopLeft (package:flutter_test/src/controller.dart:1962:12)
+#2      WidgetController.getRect (package:flutter_test/src/controller.dart:2346:23)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_geometry_test.dart:53:30)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  glyph on the 20 line, highlight on the 10 line, 36 tall, one centre line
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:49 +134 -53: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:49 +134 -53: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_geometry_test.dart: drawer switcher glyph on the 20 line, highlight on the 10 line, 36 tall, one centre line [E]
+  Test failed. See exception logs above.
+  The test description was: glyph on the 20 line, highlight on the 10 line, 36 tall, one centre line
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+20:49 +135 -53: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:49 +136 -53: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them
+20:50 +136 -54: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected a send that beats the lists waits for them [E]
+  TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.
+  dart:isolate  _RawReceivePort._handleMessage
+  
+20:50 +136 -54: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:53 +136 -54: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: drawer_workspace (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/drawer_workspace_dark.png": Pixel test failed, 10.89%, 143323px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:53 +136 -55: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:53 +136 -55: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: drawer_workspace (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: drawer_workspace (dark)
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+20:54 +136 -55: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: drawer_workspace (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/drawer_workspace_light.png": Pixel test failed, 10.61%, 139738px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:54 +136 -56: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:54 +136 -56: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: drawer_workspace (light) [E]
+  Test failed. See exception logs above.
+  The test description was: drawer_workspace (light)
+  
+20:55 +136 -56: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_sheet (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/workspace_sheet_dark.png": Pixel test failed, 3.76%, 49496px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:55 +136 -57: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:55 +136 -57: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_sheet (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: workspace_sheet (dark)
+  
+20:55 +136 -57: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_sheet (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/workspace_sheet_light.png": Pixel test failed, 4.07%, 53602px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:55 +136 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:55 +136 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_sheet (light) [E]
+  Test failed. See exception logs above.
+  The test description was: workspace_sheet (light)
+  
+20:56 +137 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:56 +138 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:56 +139 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:56 +140 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:57 +140 -58: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspaces_page (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/workspaces_page_dark.png": Pixel test failed, 0.09%, 1163px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:57 +140 -59: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:57 +140 -59: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspaces_page (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: workspaces_page (dark)
+  
+20:57 +140 -59: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspaces_page (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/workspaces_page_light.png": Pixel test failed, 0.09%, 1163px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:57 +140 -60: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:57 +140 -60: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspaces_page (light) [E]
+  Test failed. See exception logs above.
+  The test description was: workspaces_page (light)
+  
+20:58 +141 -60: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:58 +142 -60: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:58 +142 -60: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_actions (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/workspace_actions_dark.png": Pixel test failed, 0.18%, 2420px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:58 +142 -61: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:58 +142 -61: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_actions (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: workspace_actions (dark)
+  
+20:59 +142 -61: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_actions (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/workspace_actions_light.png": Pixel test failed, 0.18%, 2420px diff detected.
+Failure feedback can be found at
+/home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      goldenBoth.<anonymous closure> (file:///home/runner/work/zichuan-assistant/zichuan-assistant/app/test/shell/golden_harness.dart:261:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+20:59 +142 -62: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_flows_test.dart: a new conversation with no workspace selected lists that never arrive still let the conversation start
+20:59 +142 -62: /home/runner/work/zichuan-assistant/zichuan-assistant/app/test/workspace/workspace_golden_test.dart: workspace_actions (light) [E]
+  Test failed. See exception logs above.
+  The test description was: workspace_actions (light)
+  

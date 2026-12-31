@@ -1,0 +1,3 @@
+Targeted JVM selector set executed (NOT all src/test files).
+JVM source files in app/android/app/src/test: 308 (NOT_IN_THIS_REQUIRED_GATE for unselected classes)
+Instrumented source files in app/android/app/src/androidTest: 3 (NOT_RUN, needs device/emulator)

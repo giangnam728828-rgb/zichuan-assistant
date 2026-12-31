@@ -1,0 +1,408 @@
+TAP version 13
+# Subtest: HTTP operations are a fixed executable/argv map
+ok 1 - HTTP operations are a fixed executable/argv map
+  ---
+  duration_ms: 1.335357
+  type: 'test'
+  ...
+# Subtest: unknown operation and shell syntax are rejected
+ok 2 - unknown operation and shell syntax are rejected
+  ---
+  duration_ms: 10.082794
+  type: 'test'
+  ...
+# Subtest: timeout requires an integer within bounds
+ok 3 - timeout requires an integer within bounds
+  ---
+  duration_ms: 1.997164
+  type: 'test'
+  ...
+# Subtest: cwd is canonical and contained, including symlink escape
+ok 4 - cwd is canonical and contained, including symlink escape
+  ---
+  duration_ms: 1.982213
+  type: 'test'
+  ...
+# Subtest: request body uses exact UTF-8 byte limits and returns 413
+ok 5 - request body uses exact UTF-8 byte limits and returns 413
+  ---
+  duration_ms: 1.380909
+  type: 'test'
+  ...
+# Subtest: invalid JSON and non-object bodies are rejected
+ok 6 - invalid JSON and non-object bodies are rejected
+  ---
+  duration_ms: 0.567601
+  type: 'test'
+  ...
+# Subtest: safeName rejects traversal, absolute and mixed separators
+ok 7 - safeName rejects traversal, absolute and mixed separators
+  ---
+  duration_ms: 2.437046
+  type: 'test'
+  ...
+# Subtest: deliver writes valid names in nested temporary directories
+ok 8 - deliver writes valid names in nested temporary directories
+  ---
+  duration_ms: 11.728685
+  type: 'test'
+  ...
+# Subtest: deliver copies regular source files through a staged stream
+ok 9 - deliver copies regular source files through a staged stream
+  ---
+  duration_ms: 7.817006
+  type: 'test'
+  ...
+# Subtest: deliver rejects symlink directory escape
+ok 10 - deliver rejects symlink directory escape
+  ---
+  duration_ms: 1.876542
+  type: 'test'
+  ...
+# Subtest: same-target concurrent deliveries are atomic and never mix bytes
+ok 11 - same-target concurrent deliveries are atomic and never mix bytes
+  ---
+  duration_ms: 3.032873
+  type: 'test'
+  ...
+# Subtest: deliver rejects symlink source paths
+ok 12 - deliver rejects symlink source paths
+  ---
+  duration_ms: 3.922302
+  type: 'test'
+  ...
+# Subtest: cancelled deliver removes its staged temporary file
+ok 13 - cancelled deliver removes its staged temporary file
+  ---
+  duration_ms: 3.051803
+  type: 'test'
+  ...
+# Subtest: failed source copy removes its temporary file
+ok 14 - failed source copy removes its temporary file
+  ---
+  duration_ms: 2.958707
+  type: 'test'
+  ...
+# Subtest: HTTP process uses shell:false and bounded output
+ok 15 - HTTP process uses shell:false and bounded output
+  ---
+  duration_ms: 25.285003
+  type: 'test'
+  ...
+# Subtest: child environment excludes unapproved secret variables
+ok 16 - child environment excludes unapproved secret variables
+  ---
+  duration_ms: 3.733666
+  type: 'test'
+  ...
+# Subtest: abort signal is forwarded and settles as aborted
+ok 17 - abort signal is forwarded and settles as aborted
+  ---
+  duration_ms: 53.847199
+  type: 'test'
+  ...
+# Subtest: busy leases reject concurrent requests and cannot release a newer lease
+ok 18 - busy leases reject concurrent requests and cannot release a newer lease
+  ---
+  duration_ms: 0.173019
+  type: 'test'
+  ...
+# Subtest: request listeners are removed after success and oversize rejection
+ok 19 - request listeners are removed after success and oversize rejection
+  ---
+  duration_ms: 0.403999
+  type: 'test'
+  ...
+# Subtest: timeout kills the spawned process group including a descendant
+ok 20 - timeout kills the spawned process group including a descendant
+  ---
+  duration_ms: 254.115255
+  type: 'test'
+  ...
+# Subtest: isolated HTTP host returns structured 413 and stable 4xx responses
+ok 21 - isolated HTTP host returns structured 413 and stable 4xx responses
+  ---
+  duration_ms: 33.470857
+  type: 'test'
+  ...
+# Subtest: isolated HTTP host cancels its process when the client disconnects
+ok 22 - isolated HTTP host cancels its process when the client disconnects
+  ---
+  duration_ms: 33.735987
+  type: 'test'
+  ...
+# Subtest: isolated HTTP host preserves busy state across concurrent requests
+ok 23 - isolated HTTP host preserves busy state across concurrent requests
+  ---
+  duration_ms: 6.839657
+  type: 'test'
+  ...
+# Subtest: client lifecycle and HTTP error contracts remain wired
+ok 24 - client lifecycle and HTTP error contracts remain wired
+  ---
+  duration_ms: 1.112528
+  type: 'test'
+  ...
+# Subtest: build handler enforces application/json content-type before reading or spawning
+ok 25 - build handler enforces application/json content-type before reading or spawning
+  ---
+  duration_ms: 9.190205
+  type: 'test'
+  ...
+# Subtest: status and ping handlers are GET-only and status omits internal path/profile fields
+ok 26 - status and ping handlers are GET-only and status omits internal path/profile fields
+  ---
+  duration_ms: 12.54974
+  type: 'test'
+  ...
+# Subtest: status/ping wiring in index.js keeps DEC-04 default and model-side runShell untouched
+ok 27 - status/ping wiring in index.js keeps DEC-04 default and model-side runShell untouched
+  ---
+  duration_ms: 0.903092
+  type: 'test'
+  ...
+# Subtest: deliver rejects missing or dual text/sourcePath and never overwrites existing files
+ok 28 - deliver rejects missing or dual text/sourcePath and never overwrites existing files
+  ---
+  duration_ms: 2.202233
+  type: 'test'
+  ...
+# Subtest: client SEATS disposer releases seat for re-registration and avoids duplicate apply
+ok 29 - client SEATS disposer releases seat for re-registration and avoids duplicate apply
+  ---
+  duration_ms: 3.757521
+  type: 'test'
+  ...
+# Subtest: client polls every 15s after success, dedupes in-flight status requests and recovers from errors
+ok 30 - client polls every 15s after success, dedupes in-flight status requests and recovers from errors
+  ---
+  duration_ms: 3.33256
+  type: 'test'
+  ...
+# Subtest: client build buttons require known httpBuild=true and surface 429 and invalid JSON messages
+ok 31 - client build buttons require known httpBuild=true and surface 429 and invalid JSON messages
+  ---
+  duration_ms: 2.297714
+  type: 'test'
+  ...
+# Subtest: client malformed status shapes including diskFreeGb=null never crash panel rendering
+ok 32 - client malformed status shapes including diskFreeGb=null never crash panel rendering
+  ---
+  duration_ms: 5.024772
+  type: 'test'
+  ...
+# Subtest: client status and build requests time out on the client and release busy without timer leaks
+ok 33 - client status and build requests time out on the client and release busy without timer leaks
+  ---
+  duration_ms: 5.659207
+  type: 'test'
+  ...
+# Subtest: client Alt+Z ignores editable targets and Escape only closes an open panel
+ok 34 - client Alt+Z ignores editable targets and Escape only closes an open panel
+  ---
+  duration_ms: 3.423887
+  type: 'test'
+  ...
+# Subtest: fix1: hard link success path stays atomic via link() and unchanged return shape
+ok 35 - fix1: hard link success path stays atomic via link() and unchanged return shape
+  ---
+  duration_ms: 2.686887
+  type: 'test'
+  ...
+# Subtest: fix1: link() EACCES triggers safe O_EXCL fallback (text and sourcePath), bytes exact, temp cleaned
+ok 36 - fix1: link() EACCES triggers safe O_EXCL fallback (text and sourcePath), bytes exact, temp cleaned
+  ---
+  duration_ms: 8.101841
+  type: 'test'
+  ...
+# Subtest: fix1: link() EPERM / ENOTSUP / EXDEV / EMLINK take explicit safe fallback; other errno does not
+ok 37 - fix1: link() EPERM / ENOTSUP / EXDEV / EMLINK take explicit safe fallback; other errno does not
+  ---
+  duration_ms: 8.851363
+  type: 'test'
+  ...
+# Subtest: fix1: fallback never overwrites existing target even when link() fails with EACCES
+ok 38 - fix1: fallback never overwrites existing target even when link() fails with EACCES
+  ---
+  duration_ms: 2.867354
+  type: 'test'
+  ...
+# Subtest: fix1: concurrent fallback deliveries of same target never mix content and clean all temps
+ok 39 - fix1: concurrent fallback deliveries of same target never mix content and clean all temps
+  ---
+  duration_ms: 10.401437
+  type: 'test'
+  ...
+# Subtest: fix1/rf2: cancel during fallback copy closes handles, removes .tmp staging and retains partial target (never path-unlinked)
+ok 40 - fix1/rf2: cancel during fallback copy closes handles, removes .tmp staging and retains partial target (never path-unlinked)
+  ---
+  duration_ms: 4.332798
+  type: 'test'
+  ...
+# Subtest: fix1: inode mismatch guard never deletes a foreign replacement file after fallback failure
+ok 41 - fix1: inode mismatch guard never deletes a foreign replacement file after fallback failure
+  ---
+  duration_ms: 3.064716
+  type: 'test'
+  ...
+# Subtest: fix2: clipboard execCommand success inserts directly with no clipboard call
+ok 42 - fix2: clipboard execCommand success inserts directly with no clipboard call
+  ---
+  duration_ms: 1.724391
+  type: 'test'
+  ...
+# Subtest: fix2: execCommand fails and Clipboard resolves -> real success toast, no fallback text
+ok 43 - fix2: execCommand fails and Clipboard resolves -> real success toast, no fallback text
+  ---
+  duration_ms: 1.910219
+  type: 'test'
+  ...
+# Subtest: fix2: execCommand fails and Clipboard rejects -> full selectable read-only template, no fake success, clean on switch/close
+ok 44 - fix2: execCommand fails and Clipboard rejects -> full selectable read-only template, no fake success, clean on switch/close
+  ---
+  duration_ms: 4.822157
+  type: 'test'
+  ...
+# Subtest: fix2: Clipboard API missing still provides read-only full template fallback without fake success
+ok 45 - fix2: Clipboard API missing still provides read-only full template fallback without fake success
+  ---
+  duration_ms: 1.40158
+  type: 'test'
+  ...
+# Subtest: rf2: normalizeMaxTimeoutMs config layer accepts 1000..900000 (including 900000) and safely normalizes invalid values
+ok 46 - rf2: normalizeMaxTimeoutMs config layer accepts 1000..900000 (including 900000) and safely normalizes invalid values
+  ---
+  duration_ms: 0.167527
+  type: 'test'
+  ...
+# Subtest: rf2: model-side zichuan_build keeps 900000 config ceiling and per-call defaults/schema; HTTP keeps independent 600000 cap
+ok 47 - rf2: model-side zichuan_build keeps 900000 config ceiling and per-call defaults/schema; HTTP keeps independent 600000 cap
+  ---
+  duration_ms: 6.044843
+  type: 'test'
+  ...
+# Subtest: rf2 P1: deterministic TOCTOU race — external rename replacement during paused failure cleanup is NEVER deleted
+    # Subtest: race mode=stat
+    ok 1 - race mode=stat
+      ---
+      duration_ms: 2.266791
+      type: 'test'
+      ...
+    # Subtest: race mode=write
+    ok 2 - race mode=write
+      ---
+      duration_ms: 2.185819
+      type: 'test'
+      ...
+    # Subtest: race mode=sync
+    ok 3 - race mode=sync
+      ---
+      duration_ms: 2.507252
+      type: 'test'
+      ...
+    # Subtest: race mode=abort
+    ok 4 - race mode=abort
+      ---
+      duration_ms: 2.179208
+      type: 'test'
+      ...
+    # Subtest: race mode=close
+    ok 5 - race mode=close
+      ---
+      duration_ms: 2.774923
+      type: 'test'
+      ...
+    1..5
+ok 48 - rf2 P1: deterministic TOCTOU race — external rename replacement during paused failure cleanup is NEVER deleted
+  ---
+  duration_ms: 14.611371
+  type: 'test'
+  ...
+# Subtest: rf2 P1: dedicated targetHandle.stat() exception injection closes all handles, removes .tmp and retains empty partial target safely
+ok 49 - rf2 P1: dedicated targetHandle.stat() exception injection closes all handles, removes .tmp and retains empty partial target safely
+  ---
+  duration_ms: 2.351833
+  type: 'test'
+  ...
+# Subtest: rf2 P1: fallback failure never unlinks finalPath by path even without external replacement (retains partial, cleans temp, no fd leak)
+ok 50 - rf2 P1: fallback failure never unlinks finalPath by path even without external replacement (retains partial, cleans temp, no fd leak)
+  ---
+  duration_ms: 2.020903
+  type: 'test'
+  ...
+# Subtest: rf2 P2 deferred \#1: A pending -> choose B -> A reject must NOT show A; B resolve still shows success for B
+ok 51 - rf2 P2 deferred \#1: A pending -> choose B -> A reject must NOT show A; B resolve still shows success for B
+  ---
+  duration_ms: 3.661866
+  type: 'test'
+  ...
+# Subtest: rf2 P2 deferred \#2: A pending -> close panel (Escape, close button, Corner, Dock, Alt+Z) -> A reject never reopens panel
+ok 52 - rf2 P2 deferred \#2: A pending -> close panel (Escape, close button, Corner, Dock, Alt+Z) -> A reject never reopens panel
+  ---
+  duration_ms: 4.490429
+  type: 'test'
+  ...
+# Subtest: rf2 P2 deferred \#2b: Dock quick template selection invalidates pending card template A (reject and resolve)
+ok 53 - rf2 P2 deferred \#2b: Dock quick template selection invalidates pending card template A (reject and resolve)
+  ---
+  duration_ms: 1.501592
+  type: 'test'
+  ...
+# Subtest: rf2 P2 deferred \#3: A pending -> unmount -> A reject never modifies unmounted instance or shared store
+ok 54 - rf2 P2 deferred \#3: A pending -> unmount -> A reject never modifies unmounted instance or shared store
+  ---
+  duration_ms: 1.484323
+  type: 'test'
+  ...
+# Subtest: rf2 P2 deferred \#4: A pending -> choose B -> A resolve must NOT show A copy-success toast
+ok 55 - rf2 P2 deferred \#4: A pending -> choose B -> A resolve must NOT show A copy-success toast
+  ---
+  duration_ms: 1.401505
+  type: 'test'
+  ...
+# Subtest: rf3: stat() failure diagnostic reaches zichuan_deliver output and rendered tool result
+ok 56 - rf3: stat() failure diagnostic reaches zichuan_deliver output and rendered tool result
+  ---
+  duration_ms: 5.12338
+  type: 'test'
+  ...
+# Subtest: rf3: write and fsync failures surface manual clean-up guidance in final tool result
+    # Subtest: mode=write
+    ok 1 - mode=write
+      ---
+      duration_ms: 3.980906
+      type: 'test'
+      ...
+    # Subtest: mode=fsync
+    ok 2 - mode=fsync
+      ---
+      duration_ms: 5.588378
+      type: 'test'
+      ...
+    1..2
+ok 57 - rf3: write and fsync failures surface manual clean-up guidance in final tool result
+  ---
+  duration_ms: 11.195757
+  type: 'test'
+  ...
+# Subtest: rf3: AbortError keeps cancellation semantics and exposes retained partial target path
+ok 58 - rf3: AbortError keeps cancellation semantics and exposes retained partial target path
+  ---
+  duration_ms: 4.741949
+  type: 'test'
+  ...
+# Subtest: rf3: ordinary failures without retained partial target never misreport retained files
+ok 59 - rf3: ordinary failures without retained partial target never misreport retained files
+  ---
+  duration_ms: 9.687248
+  type: 'test'
+  ...
+1..59
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 709.963961

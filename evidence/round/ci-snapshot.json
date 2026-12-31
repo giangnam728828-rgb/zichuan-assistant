@@ -1,0 +1,89 @@
+{
+  "capturedAt": "2026-12-31T09:43:51+08:00",
+  "repository": "giangnam728828-rgb/zichuan-assistant",
+  "pr": 5,
+  "branch": "ai/phase0-pr5-complete-ci-gates",
+  "headSha": "30fad6016f3261030875131c7f1005771d96b53a",
+  "baseSha": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "startingHeadSha": "956733dce1615de4fc8ff1c631c00eec9b2e1953",
+  "run": {
+    "id": 52879444209,
+    "event": "pull_request",
+    "status": "in_progress",
+    "conclusion": null,
+    "attempt": 1,
+    "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209"
+  },
+  "jobs": [
+    {
+      "id": 163704275705,
+      "name": "Runtime runner contract tests",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704275705"
+    },
+    {
+      "id": 163704276071,
+      "name": "Runtime Stage 2 input preflight",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276071"
+    },
+    {
+      "id": 163704276161,
+      "name": "Flutter test shards (2/4)",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276161"
+    },
+    {
+      "id": 163704276164,
+      "name": "DSH Suite security tests",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276164"
+    },
+    {
+      "id": 163704276166,
+      "name": "Flutter test shards (0/4)",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276166"
+    },
+    {
+      "id": 163704276170,
+      "name": "Flutter test shards (1/4)",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276170"
+    },
+    {
+      "id": 163704276218,
+      "name": "Android JVM and debug build smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276218"
+    },
+    {
+      "id": 163704276237,
+      "name": "Flutter test shards (3/4)",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276237"
+    },
+    {
+      "id": 163704276372,
+      "name": "Runtime Node tests and route guard",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704276372"
+    },
+    {
+      "id": 163704384102,
+      "name": "Runtime Stage 2 full matrix",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/giangnam728828-rgb/zichuan-assistant/actions/runs/52879444209/job/163704384102"
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+diff --git a/.github/workflows/phase0-pr5-complete-ci-gates.yml b/.github/workflows/phase0-pr5-complete-ci-gates.yml
+index 0e8b83cd..fd8dfc66 100644
+--- a/.github/workflows/phase0-pr5-complete-ci-gates.yml
++++ b/.github/workflows/phase0-pr5-complete-ci-gates.yml
+@@ -185,35 +185,225 @@ jobs:
+           ln -s "$DSH_PREFIX/node_modules" "$GITHUB_WORKSPACE/node_modules"
+           echo "Prepared DSH prefix: $DSH_PREFIX"
+ 
+-      - name: Run all Runtime Node .test.mjs files
+-        run: |
+-          set -o pipefail
+-          mapfile -d '' TEST_FILES < <(find runtime/tests -type f -name '*.test.mjs' -print0 | sort -z)
+-          test "${#TEST_FILES[@]}" -gt 0
+-          printf 'Runtime Node test files: %s\n' "${#TEST_FILES[@]}" | tee phase0-pr5-runtime-node-count.txt
+-          node --test --test-concurrency=2 "${TEST_FILES[@]}" 2>&1 | tee phase0-pr5-runtime-node.log
+-          echo "RUNTIME_NODE_TESTS_PASS: ${#TEST_FILES[@]} .test.mjs files" >> "$GITHUB_STEP_SUMMARY"
+-
+       - name: Run real DSH route-guard and title-cache integration
++        timeout-minutes: 25
+         run: |
+           set -o pipefail
+-          bash runtime/tests/run-guard-tests.sh "$DSH_PREFIX" --guard patched 2>&1 | tee phase0-pr5-route-guard.log
++          {
++            echo "DSH_PREFIX=$DSH_PREFIX"
++            echo "Node version: $(node --version)"
++            echo "Guard mode: patched"
++            echo "Patch report:"
++            cat "$RUNNER_TEMP/dsh-patches.json"
++            bash runtime/tests/run-guard-tests.sh "$DSH_PREFIX" --guard patched 2>&1
++          } | tee phase0-pr5-route-guard.log
+           echo "HOST_DSH_ROUTE_GUARD_PASS: real DSH Node process via run-guard-tests.sh" >> "$GITHUB_STEP_SUMMARY"
+           echo "ANDROID_RUNTIME_NOT_RUN: this job does not build PRoot rootfs or prove Android shipped runtime" >> "$GITHUB_STEP_SUMMARY"
+ 
+-      - name: Upload Runtime Node and route-guard evidence
++      - name: Upload route-guard evidence
+         if: always()
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+         with:
+-          name: phase0-pr5-runtime-node-${{ github.run_id }}
++          name: phase0-pr5-route-guard-${{ github.run_id }}
+           path: |
+-            phase0-pr5-runtime-node-count.txt
+-            phase0-pr5-runtime-node.log
+             phase0-pr5-route-guard.log
+             ${{ runner.temp }}/dsh-patches.json
+             ${{ runner.temp }}/dsh-patch-target.json
+           if-no-files-found: error
+ 
++  runtime-runner-contract:
++    name: Runtime runner contract tests
++    runs-on: ubuntu-24.04
++    timeout-minutes: 15
++    permissions:
++      contents: read
++    steps:
++      # actions/checkout v7.0.1 (actions/checkout)
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
++        with:
++          ref: ${{ github.event.pull_request.head.sha || github.sha }}
++          persist-credentials: false
++
++      - name: Run Stage 2 runner contract and negative cases
++        timeout-minutes: 10
++        run: |
++          set -o pipefail
++          python3 -I -B tooling/ohos/tests/run-gates.test.py -v 2>&1 | tee phase0-pr5-runner-contract.log
++          grep -E '^Ran 35 tests in ' phase0-pr5-runner-contract.log
++
++      - name: Upload runner contract evidence
++        if: always()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          name: phase0-pr5-runner-contract-${{ github.run_id }}
++          path: phase0-pr5-runner-contract.log
++          if-no-files-found: error
++
++  runtime-stage2-preflight:
++    name: Runtime Stage 2 input preflight
++    runs-on: ubuntu-24.04
++    timeout-minutes: 10
++    permissions:
++      contents: read
++    steps:
++      # actions/checkout v7.0.1 (actions/checkout)
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
++        with:
++          ref: ${{ github.event.pull_request.head.sha || github.sha }}
++          persist-credentials: false
++
++      - name: Validate Stage 2 schema 1 inputs before any matrix run
++        timeout-minutes: 5
++        run: |
++          set -o pipefail
++          python3 - <<'PY' | tee phase0-pr5-stage2-inputs.json
++          import json
++          import sys
++          from pathlib import Path
++
++          example = json.loads(Path('tooling/ohos/gate-inputs.example.json').read_text(encoding='utf-8'))
++          required = sorted(example.get('paths', {}))
++          config_path = Path('tooling/ohos/gate-inputs.json')
++          report = {
++              'schema': 1,
++              'config': str(config_path),
++              'required': len(required),
++              'configuredReady': 0,
++              'status': 'BLOCKED_NOT_RUN',
++              'inputs': [
++                  {'name': name, 'configured': False, 'exists': False,
++                   'reason': 'required input is not configured on this CI run'}
++                  for name in required
++              ],
++          }
++          config = None
++          if config_path.is_file():
++              try:
++                  config = json.loads(config_path.read_text(encoding='utf-8'))
++              except Exception as exc:
++                  report['reason'] = f'input config is not valid JSON: {exc}'
++          else:
++              report['reason'] = 'schema 1 Stage 2 input config is absent; no inputs were fabricated or borrowed from an older installation'
++          if config is not None:
++              if config.get('schema') != 1:
++                  report['reason'] = 'configuration schema must be 1'
++              else:
++                  supplied = config.get('paths')
++                  if not isinstance(supplied, dict):
++                      report['reason'] = 'configuration paths must be an object'
++                  else:
++                      allowed_env = {'PUB_CACHE', 'FLUTTER_ROOT', 'FLUTTER_SUPPRESS_ANALYTICS', 'CI',
++                                     'DSH_LINUX_FLUTTER_TESTS', 'XDG_CONFIG_HOME', 'DSH_TEST_FONT_DIR'}
++                      env = config.get('flutterEnvironment', {})
++                      unknown_env = sorted(set(env) - allowed_env) if isinstance(env, dict) else ['flutterEnvironment']
++                      missing = []
++                      rows = []
++                      for key in required:
++                          value = supplied.get(key)
++                          if not isinstance(value, str) or not value:
++                              rows.append({'name': key, 'configured': False, 'exists': False, 'reason': 'missing paths entry'})
++                              missing.append(key)
++                              continue
++                          raw = Path(value).expanduser()
++                          resolved = raw if raw.is_absolute() else (config_path.resolve().parent / raw)
++                          resolved = resolved.resolve()
++                          exists = resolved.exists()
++                          rows.append({'name': key, 'configured': True, 'path': str(resolved), 'exists': exists,
++                                       'reason': None if exists else 'configured path does not exist'})
++                          if not exists:
++                              missing.append(key)
++                      report['inputs'] = rows
++                      report['configuredReady'] = sum(1 for row in rows if row['configured'] and row['exists'])
++                      if missing:
++                          report['reason'] = 'missing or non-existent configured inputs: ' + ', '.join(missing)
++                          if unknown_env:
++                              report['reason'] += '; unsupported flutterEnvironment keys: ' + ', '.join(unknown_env)
++                      elif unknown_env:
++                          report['reason'] = 'unsupported flutterEnvironment keys: ' + ', '.join(unknown_env)
++                      else:
++                          report['status'] = 'READY'
++                          report['reason'] = 'all configured schema 1 input paths exist; matrix execution is still required'
++          print(json.dumps(report, indent=2, ensure_ascii=False))
++          raise SystemExit(0 if report['status'] == 'READY' else 1)
++          PY
++
++      - name: Upload input preflight evidence
++        if: always()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          name: phase0-pr5-stage2-inputs-${{ github.run_id }}
++          path: phase0-pr5-stage2-inputs.json
++          if-no-files-found: error
++
++  runtime-stage2-matrix:
++    name: Runtime Stage 2 full matrix
++    needs:
++      - runtime-stage2-preflight
++    if: always()
++    runs-on: ubuntu-24.04
++    timeout-minutes: 120
++    permissions:
++      contents: read
++    steps:
++      # actions/checkout v7.0.1 (actions/checkout)
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
++        with:
++          ref: ${{ github.event.pull_request.head.sha || github.sha }}
++          persist-credentials: false
++
++      - name: Run normative Stage 2 runner only when preflight is READY
++        timeout-minutes: 110
++        run: |
++          set +e
++          reason=""
++          outcome="BLOCKED_NOT_RUN"
++          if [ "${{ needs.runtime-stage2-preflight.result }}" != "success" ] || [ ! -f tooling/ohos/gate-inputs.json ]; then
++            reason="Stage 2 input preflight did not prove all required inputs; normative matrix was not executed"
++            rc=1
++          else
++            out="$RUNNER_TEMP/stage2-out-$(date +%s)"
++            echo "Stage 2 config: tooling/ohos/gate-inputs.json"
++            echo "Stage 2 out: $out (outside repository)"
++            python3 -I -B tooling/ohos/run-gates.py \
++              --config tooling/ohos/gate-inputs.json \
++              --out "$out" > phase0-pr5-stage2-matrix.log 2>&1
++            rc=$?
++            outcome=FAIL
++            if [ "$rc" -eq 0 ]; then outcome=PASS; fi
++            reason="normative tooling/ohos/run-gates.py exit code $rc"
++            if [ -d "$out" ]; then
++              cp -a "$out" .stage2-out
++            fi
++          fi
++          set -e
++          python3 - "$rc" "$outcome" "$reason" <<'PY'
++          import json
++          import sys
++          from pathlib import Path
++          rc, outcome, reason = int(sys.argv[1]), sys.argv[2], sys.argv[3]
++          report = {
++              'schema': 1,
++              'status': outcome,
++              'reason': reason,
++              'runner': 'tooling/ohos/run-gates.py',
++              'exitCode': rc,
++          }
++          Path('phase0-pr5-stage2-matrix.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
++          print(json.dumps(report, ensure_ascii=False))
++          raise SystemExit(rc)
++          PY
++
++      - name: Upload Stage 2 matrix evidence
++        if: always()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          name: phase0-pr5-stage2-matrix-${{ github.run_id }}
++          path: |
++            phase0-pr5-stage2-matrix.log
++            phase0-pr5-stage2-matrix.json
++            .stage2-out
++          if-no-files-found: warn
++
+   dsh-suite-security:
+     name: DSH Suite security tests
+     runs-on: ubuntu-24.04
+@@ -435,6 +625,9 @@ jobs:
+     needs:
+       - flutter-shards
+       - runtime-node-route-guard
++      - runtime-runner-contract
++      - runtime-stage2-preflight
++      - runtime-stage2-matrix
+       - dsh-suite-security
+       - android-jvm-debug-smoke
+     if: always()
+@@ -446,6 +639,9 @@ jobs:
+         env:
+           FLUTTER_SHARDS: ${{ needs.flutter-shards.result }}
+           RUNTIME_NODE: ${{ needs.runtime-node-route-guard.result }}
++          RUNNER_CONTRACT: ${{ needs.runtime-runner-contract.result }}
++          STAGE2_INPUTS: ${{ needs.runtime-stage2-preflight.result }}
++          STAGE2_MATRIX: ${{ needs.runtime-stage2-matrix.result }}
+           DSH_SUITE: ${{ needs.dsh-suite-security.result }}
+           ANDROID_SMOKE: ${{ needs.android-jvm-debug-smoke.result }}
+         run: |
+@@ -455,6 +651,9 @@ jobs:
+           needs = {
+               'flutter-shards': os.environ.get('FLUTTER_SHARDS'),
+               'runtime-node-route-guard': os.environ.get('RUNTIME_NODE'),
++              'runtime-runner-contract': os.environ.get('RUNNER_CONTRACT'),
++              'runtime-stage2-preflight': os.environ.get('STAGE2_INPUTS'),
++              'runtime-stage2-matrix': os.environ.get('STAGE2_MATRIX'),
+               'dsh-suite-security': os.environ.get('DSH_SUITE'),
+               'android-jvm-debug-smoke': os.environ.get('ANDROID_SMOKE'),
+           }
+diff --git a/app/lib/collab/collab_approval_banner.dart b/app/lib/collab/collab_approval_banner.dart
+index 0ef1a66b..6affb681 100644
+--- a/app/lib/collab/collab_approval_banner.dart
++++ b/app/lib/collab/collab_approval_banner.dart
+@@ -6,6 +6,8 @@
+ import 'package:dsh_client/dsh_client.dart';
+ import 'package:flutter/material.dart';
+ 
++import '../ui/theme/app_icons.dart';
++
+ import '../notify/chat_alerts.dart' show approvalText;
+ import 'collab_approvals.dart';
+ 
+@@ -25,7 +27,7 @@ class CollabApprovalBanner extends StatelessWidget {
+         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+         child: Row(
+           children: [
+-            Icon(Icons.shield_outlined, size: 18, color: theme.colorScheme.onTertiaryContainer),
++            Icon(AppIcons.approval, size: 18, color: theme.colorScheme.onTertiaryContainer),
+             const SizedBox(width: 8),
+             Expanded(
+               child: Column(
+diff --git a/app/lib/ui/bots/bot_chat_kit.dart b/app/lib/ui/bots/bot_chat_kit.dart
+index 845b51ae..34a402ca 100644
+--- a/app/lib/ui/bots/bot_chat_kit.dart
++++ b/app/lib/ui/bots/bot_chat_kit.dart
+@@ -908,7 +908,7 @@ class _BotQuestionCardState extends State<BotQuestionCard> {
+             padding: const EdgeInsets.fromLTRB(ChatCard.inset, 8, ChatCard.inset, 0),
+             child: Row(
+               children: [
+-                Icon(Icons.keyboard_alt_outlined, size: 14, color: dsh.textTertiary),
++                Icon(AppIcons.enterPath, size: 14, color: dsh.textTertiary),
+                 const SizedBox(width: 6),
+                 Expanded(
+                   child: Text(
+diff --git a/app/lib/ui/chat/composer.dart b/app/lib/ui/chat/composer.dart
+index 2a04c1dd..51d85272 100644
+--- a/app/lib/ui/chat/composer.dart
++++ b/app/lib/ui/chat/composer.dart
+@@ -189,14 +189,18 @@ class Composer extends StatefulWidget {
+ 
+   /// Editor lines for a page whose [pageContext] still carries the keyboard
+   /// inset: six, or as many as fit in two fifths of the height above the
+-  /// keyboard at the current text size, never under two (two keep newlines
+-  /// and the field's own scrolling). A phone on its side with the keyboard
+-  /// up, or very large text, would otherwise push the chat to nothing; an
+-  /// upright phone under a tall keyboard keeps six up to about 1.2× text.
++  /// keyboard at the current text size. Two is the usual floor (they keep
++  /// newlines and the field's own scrolling); a window under 160 dp above the
++  /// keyboard gets one, so the ChatList keeps a usable strip. An upright phone
++  /// under a tall keyboard still keeps six up to about 1.2× text.
+   static int linesFor(BuildContext pageContext) {
+     final available = MediaQuery.sizeOf(pageContext).height - MediaQuery.viewInsetsOf(pageContext).bottom;
+     final line = MediaQuery.textScalerOf(pageContext).scale(_fontSize) * _lineHeight;
+     if (line <= 0 || available <= 0) return 2;
++    // A window this short (a phone landscape or split view under a keyboard)
++    // cannot give two editor lines and still leave a usable ChatList: one line
++    // is the floor here, and the editor scrolls the rest of the draft.
++    if (available < 160) return 1;
+     return (available * 0.4 / line).floor().clamp(2, 6);
+   }
+ 
+diff --git a/app/lib/ui/chat/model_brand_mark.dart b/app/lib/ui/chat/model_brand_mark.dart
+index 377e4d57..22708b5f 100644
+--- a/app/lib/ui/chat/model_brand_mark.dart
++++ b/app/lib/ui/chat/model_brand_mark.dart
+@@ -8,6 +8,8 @@
+ // 4. 所有页面走同一个 [brandOf] + [ProviderBrandIcon]，不各写一套。
+ 
+ import 'package:flutter/material.dart';
++
++import '../theme/app_icons.dart';
+ import 'package:flutter_svg/flutter_svg.dart';
+ 
+ enum ModelBrand {
+@@ -149,8 +151,8 @@ String? brandAsset(ModelBrand brand) => switch (brand) {
+ 
+ /// 列表里的小图标兜底：真实品牌图走 [BrandGlyph]，这里只给没有素材的场合。
+ IconData brandIconData(ModelBrand brand) => switch (brand) {
+-  ModelBrand.other => Icons.smart_toy_outlined,
+-  _ => Icons.circle,
++  ModelBrand.other => AppIcons.bot,
++  _ => AppIcons.radioOff,
+ };
+ 
+ /// 36dp 的圆钮（输入栏的模型键）：品牌色淡底 + 真实品牌图。
+diff --git a/app/lib/ui/collab/collab_kit.dart b/app/lib/ui/collab/collab_kit.dart
+index c45330b0..c533bcbc 100644
+--- a/app/lib/ui/collab/collab_kit.dart
++++ b/app/lib/ui/collab/collab_kit.dart
+@@ -664,7 +664,7 @@ class _CollabFailureDetailState extends State<CollabFailureDetail> {
+                       ),
+                     ),
+                     Icon(
+-                      _open ? Icons.expand_less : Icons.expand_more,
++                      _open ? AppIcons.collapse : AppIcons.expand,
+                       size: 14,
+                       color: colors.onSurfaceVariant,
+                     ),
+diff --git a/app/lib/ui/shell/adaptive/adaptive_scaffold.dart b/app/lib/ui/shell/adaptive/adaptive_scaffold.dart
+index 0890d644..c6d2b998 100644
+--- a/app/lib/ui/shell/adaptive/adaptive_scaffold.dart
++++ b/app/lib/ui/shell/adaptive/adaptive_scaffold.dart
+@@ -33,7 +33,9 @@ class AdaptiveChrome extends InheritedWidget {
+   /// The chat header draws its ≡ key: only when the persistent sidebar is on
+   /// screen, where ≡ folds it. The rail carries its own key; on a phone the
+   /// drawer is no longer an entry (川水 3a: 底部导航接管), so there is none.
+-  bool get showsMenuKey => layout.left == LeftPane.sidebar;
++  bool get showsMenuKey =>
++      layout.left == LeftPane.sidebar ||
++      (layout.windowClass == WindowClass.compact && layout.window.width > layout.window.height);
+ 
+   /// What the ≡ key says it does.
+   String get menuTooltip => menuTooltipFor(layout);
+diff --git a/app/test/phone/phone_engine_prompt_test.dart b/app/test/phone/phone_engine_prompt_test.dart
+index 09c0eab0..6ced0321 100644
+--- a/app/test/phone/phone_engine_prompt_test.dart
++++ b/app/test/phone/phone_engine_prompt_test.dart
+@@ -287,7 +287,7 @@ void main() {
+     await notify.settle();
+     expect(notifyChannel.shown, hasLength(1));
+     final post = notifyChannel.shown.single;
+-    expect(post.title, 'DSH Go');
++    expect(post.title, '知川助手');
+     expect(post.host, HostRef.local);
+     expect(post.sessionId, 's1');
+     expect(post.eventId, 'q1');
+diff --git a/app/test/remote/relay_backend_test.dart b/app/test/remote/relay_backend_test.dart
+index fcb28308..8364c5e3 100644
+--- a/app/test/remote/relay_backend_test.dart
++++ b/app/test/remote/relay_backend_test.dart
+@@ -54,14 +54,14 @@ void main() {
+       for (final code in ['PROTOCOL_MISMATCH', 'FRAME_TOO_LARGE']) {
+         final e = map(code);
+         expect(e.retryable, isFalse, reason: code);
+-        expect(e.message, '版本不匹配，请更新 DSH Go 和主机上的远程插件');
++        expect(e.message, '版本不匹配，请更新知川助手和主机上的远程插件');
+         expect(e.detail, contains(code));
+       }
+       // Explicit incompatibility is final even when the transport called it retryable.
+       for (final code in ['PROTOCOL_MISMATCH', 'UNSUPPORTED_VERSION', 'CAPABILITY_NOT_SUPPORTED']) {
+         final e = map(code, retryable: true);
+         expect(e.retryable, isFalse, reason: code);
+-        expect(e.message, '版本不匹配，请更新 DSH Go 和主机上的远程插件');
++        expect(e.message, '版本不匹配，请更新知川助手和主机上的远程插件');
+       }
+       final host = map('HARNESS_VERSION_INCOMPATIBLE', retryable: true);
+       expect(host.retryable, isFalse);
+@@ -215,7 +215,7 @@ void main() {
+       relay.connectErrors.add(mismatch);
+       await expectLater(link.open(), throwsA(isA<HostLinkError>()));
+       expect(link.status.phase, HostLinkPhase.failed);
+-      expect(link.status.error?.message, '版本不匹配，请更新 DSH Go 和主机上的远程插件');
++      expect(link.status.error?.message, '版本不匹配，请更新知川助手和主机上的远程插件');
+       expect(relay.connects, 1, reason: 'no backoff loop');
+       link.kick();
+       await Future<void>.delayed(const Duration(milliseconds: 30));

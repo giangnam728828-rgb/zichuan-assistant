@@ -1,0 +1,2 @@
+ad546b213177a2dd3cda28298ab71c886aa2d4f0	956733dce1615de4fc8ff1c631c00eec9b2e1953	fix(app): replace direct Icons uses and restore tiny-window and landscape access
+30fad6016f3261030875131c7f1005771d96b53a	ad546b213177a2dd3cda28298ab71c886aa2d4f0	ci(phase0): restore independent Runtime gates and fail-closed Stage 2 preflight

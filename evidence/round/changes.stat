@@ -1,0 +1,10 @@
+ .github/workflows/phase0-pr5-complete-ci-gates.yml | 227 +++++++++++++++++++--
+ app/lib/collab/collab_approval_banner.dart         |   4 +-
+ app/lib/ui/bots/bot_chat_kit.dart                  |   2 +-
+ app/lib/ui/chat/composer.dart                      |  12 +-
+ app/lib/ui/chat/model_brand_mark.dart              |   6 +-
+ app/lib/ui/collab/collab_kit.dart                  |   2 +-
+ app/lib/ui/shell/adaptive/adaptive_scaffold.dart   |   4 +-
+ app/test/phone/phone_engine_prompt_test.dart       |   2 +-
+ app/test/remote/relay_backend_test.dart            |   6 +-
+ 9 files changed, 237 insertions(+), 28 deletions(-)

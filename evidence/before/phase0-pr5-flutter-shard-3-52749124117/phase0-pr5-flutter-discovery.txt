@@ -1,0 +1,4 @@
+Flutter test files discovered: 1297
+Generated bundles: 136
+Solo files: 27
+Shard total: 4
