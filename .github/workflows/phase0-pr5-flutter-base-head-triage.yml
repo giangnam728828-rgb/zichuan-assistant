@@ -1,0 +1,149 @@
+name: PR5 Flutter Base vs HEAD (evidence only)
+run-name: 'PR5 diagnostics only · f567728 vs e1b0e21 · ${{ github.run_id }}'
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+  TZ: Asia/Shanghai
+  SCRIPT: diagnostic/tooling/ci/pr5_flutter_base_head_triage.py
+  RUN_KEY: pr5-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  primary:
+    if: github.ref == 'refs/heads/ai/phase0-pr5-complete-ci-gates'
+    name: Full inventory / ${{ matrix.side }} / ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 125
+    strategy: &matrix
+      fail-fast: false
+      matrix:
+        side: [base, head]
+        shard: [0, 1, 2, 3]
+    env:
+      PART: primary-${{ matrix.side }}-${{ matrix.shard }}
+    steps:
+      - &tool
+        name: Check out diagnostic tools only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: diagnostic
+          ref: ${{ github.sha }}
+          sparse-checkout: tooling/ci
+      - &subject
+        name: Check out immutable subject separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: subject
+          ref: ${{ matrix.side == 'base' && 'f567728ac489115953ed7f110d2c3c39caaea68f' || 'e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654' }}
+      - &java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - &flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - &setup
+        name: Install PR fonts and image evidence reader
+        run: |
+          mkdir -p raw
+          sudo apt-get update 2>&1 | tee raw/update.log
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra python3-pil 2>&1 | tee raw/install.log
+          font="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
+          test -s "$font"
+          echo "DSH_TEST_FONT_DIR=$(dirname "$font")" >> "$GITHUB_ENV"
+        shell: bash
+      - &measure
+        name: Run tests and preserve each observation (not a PR verdict)
+        timeout-minutes: 100
+        run: /usr/bin/python3 -B "$SCRIPT" measure
+      - &raw
+        name: Preserve raw evidence even after execution errors
+        id: raw
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ env.RUN_KEY }}-raw-${{ env.PART }}
+          path: raw/
+          if-no-files-found: error
+      - &receipt
+        name: Bind evidence ID and digest to manifest
+        if: always() && steps.raw.outcome == 'success'
+        env:
+          ARCHIVE_ID: ${{ steps.raw.outputs.artifact-id }}
+          ARCHIVE_SHA: ${{ steps.raw.outputs.artifact-digest }}
+        run: /usr/bin/python3 -B "$SCRIPT" receipt
+      - &index
+        name: Publish lightweight selection and receipt
+        if: always() && steps.raw.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ env.RUN_KEY }}-index-${{ env.PART }}
+          path: index/
+          if-no-files-found: error
+
+  repeat:
+    needs: primary
+    if: "!cancelled() && needs.primary.result != 'skipped'"
+    name: Three isolated repeats / ${{ matrix.side }} / ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 125
+    strategy: *matrix
+    env:
+      PART: repeat-${{ matrix.side }}-${{ matrix.shard }}
+    steps:
+      - *tool
+      - *subject
+      - *java
+      - *flutter
+      - *setup
+      - name: Collect both sides' complete failed-member lists
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: ${{ env.RUN_KEY }}-index-primary-*
+          path: inputs
+          digest-mismatch: error
+      - *measure
+      - *raw
+      - *receipt
+      - *index
+
+  compare:
+    needs: [primary, repeat]
+    if: "!cancelled() && needs.primary.result != 'skipped'"
+    name: Evidence integrity and comparison (NOT a gate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - *tool
+      - name: Download this attempt only; verify archive digests
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: ${{ env.RUN_KEY }}-*
+          path: inputs
+          digest-mismatch: error
+      - name: Verify coverage and construct case / file / Golden matrices
+        run: /usr/bin/python3 -B "$SCRIPT" compare
+      - name: Publish report, including incomplete-evidence status
+        id: report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ env.RUN_KEY }}-comparison
+          path: report/
+          if-no-files-found: error
+      - name: Record report receipt outside its own archive
+        if: always() && steps.report.outcome == 'success'
+        run: |
+          echo 'Comparison artifact ${{ steps.report.outputs.artifact-id }} SHA-256 ${{ steps.report.outputs.artifact-digest }}' >> "$GITHUB_STEP_SUMMARY"
