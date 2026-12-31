@@ -12,6 +12,7 @@ import 'package:dsh_app/ui/common/undo_notice_window.dart';
 import 'package:dsh_app/ui/plugins/plugins_screen.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
+import 'package:dsh_app/ui/shell/root_tab.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -152,8 +153,13 @@ Future<PendingPluginRemoval> _remove(
 Future<void> _backHome(WidgetTester tester) async {
   await tester.tap(find.byTooltip('返回')); // Plugins -> Settings.
   await _settle(tester);
-  await tester.tap(find.byTooltip('返回')); // Settings -> HomeShell.
+  // Settings lives on HomeShell, not on a second pushed route.
+  final container = ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
+  expect(container.read(rootTabProvider), RootTab.settings);
+  expect(find.byTooltip('返回'), findsNothing);
+  expect(await tester.binding.handlePopRoute(), isTrue);
   await _settle(tester);
+  expect(container.read(rootTabProvider), RootTab.chat);
 }
 
 void main() {
@@ -232,12 +238,16 @@ void main() {
     final (host, container, root, _) = await _start(tester);
     await _archive(tester);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
-    // The pending snackbar covers f87's bottom Settings button. Dismiss the
-    // visible bar by its real swipe gesture; the underlying waiting plan is
-    // still sent at once when the later plugin plan takes over the shared slot.
-    await tester.drag(find.byType(SnackBar), const Offset(0, 150));
+    // Target the visible message, not the floating SnackBar's outer margin.
+    const message = '已归档「Archive A」';
     await tester.pumpAndSettle();
+    expect(snackBarOnTop(tester, message), isTrue);
+    await tester.drag(find.text(message).hitTestable(), const Offset(0, 150));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+    expect(host.argsOf('workspace/archiveSession'), isEmpty);
     await _openPlugins(tester, root);
+    expect(host.argsOf('workspace/archiveSession'), isEmpty);
     final pending = await _remove(tester, container, host, root);
     expect(host.argsOf('workspace/archiveSession'), hasLength(1), reason: 'A lost its notice, so it is sent now');
     expect(find.text('已卸载「Cross B」'), findsOneWidget);

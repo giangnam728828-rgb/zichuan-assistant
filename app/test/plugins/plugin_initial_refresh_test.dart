@@ -17,8 +17,13 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  DshClient? replacement;
+
   tearDown(() async {
+    // Closing a mux emits a state change. Detach its Riverpod listeners first.
     container.dispose();
+    await replacement?.close();
+    replacement = null;
     await client.close();
   });
 
@@ -85,7 +90,7 @@ void main() {
     await changed(tester);
     final other = FakePluginCarrier();
     final otherClient = DshClient.withCarrier(other);
-    addTearDown(otherClient.close);
+    replacement = otherClient;
     other.handlers['pluginManager/listBundles'] = (_) => [bundleJson('other-host-plugin')];
     container.updateOverrides(pluginOverrides(fakeHost(otherClient)));
     await tester.pump(Duration.zero);
@@ -97,5 +102,10 @@ void main() {
     expect(container.read(installedPluginsProvider).value?.map((bundle) => bundle.name), ['other-host-plugin']);
     expect(reads, 1);
     expect(other.argsOf('pluginManager/listBundles'), hasLength(1));
+    // Prove the old owner's event cannot fire on the new debounce deadline.
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(reads, 1);
+    expect(other.argsOf('pluginManager/listBundles'), hasLength(1));
+    expect(container.read(installedPluginsProvider).requireValue!.single.name, 'other-host-plugin');
   });
 }
