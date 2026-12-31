@@ -10,6 +10,7 @@ import 'package:dsh_app/ui/theme/accent.dart';
 import 'package:dsh_app/ui/theme/app_theme.dart';
 import 'package:dsh_app/ui/theme/palette.dart';
 import 'package:dsh_app/ui/theme/semantic_colors.dart';
+import 'package:dsh_app/ui/theme/surfaces.dart';
 import 'package:dsh_app/wallpaper/custom_wallpaper.dart';
 import 'package:dsh_app/wallpaper/wallpaper_look.dart';
 import 'package:dsh_app/wallpaper/wallpaper_render.dart';
@@ -18,7 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-ThemeData buildThemeFor(Brightness b) => b == Brightness.dark ? buildDarkTheme() : buildLightTheme();
+ThemeData buildThemeFor(Brightness b) =>
+    b == Brightness.dark ? buildDarkTheme(accent: AppAccent.mist) : buildLightTheme(accent: AppAccent.mist);
 
 void main() {
   Future<ui.Image> bake(WidgetTester tester, CustomWallpaper w, WallpaperFrame frame, {double? density}) async =>
@@ -81,7 +83,7 @@ void main() {
   }
 
   testWidgets('every palette keeps its secondary text readable on both pictures', (tester) async {
-    for (final accent in AppAccent.presets) {
+    for (final accent in [...AppAccent.presets, ...AppAccent.legacyCompatiblePresets]) {
       for (final brightness in Brightness.values) {
         final frame = phoneFrame(brightness, accent: accent);
         for (final path in [brightFixture, darkFixture]) {
@@ -157,6 +159,26 @@ void main() {
     final image = await tester.runAsync(() => renderer.bake(fixtureWallpaper(pngFixture), frame));
     expect(image, isNotNull);
     image!.dispose();
+  });
+
+  test('dark text contrast is achievable on the wallpaper and on opaque cards and pills', () {
+    for (final accent in [...AppAccent.presets, ...AppAccent.legacyCompatiblePresets]) {
+      final look = WallpaperLook.forAccent(accent, Brightness.dark);
+      final surfaces = DshSurfaces.dark(accent);
+      final text = DshPalette.darkScheme(accent).onSurfaceVariant.computeLuminance();
+      for (final veil in [look.veilTop, look.veilBottom]) {
+        final l = WallpaperLook.liftOf(veil, look.lift).computeLuminance();
+        expect(l, lessThanOrEqualTo(look.edgeBound), reason: accent.id);
+        expect(contrastOf(l, text), greaterThanOrEqualTo(4.5), reason: accent.id);
+      }
+      for (final style in [surfaces.card, surfaces.pill]) {
+        for (final fill in [style.fill, style.fallbackFill]) {
+          if (fill.a == 1.0) {
+            expect(contrastOf(fill.computeLuminance(), text), greaterThanOrEqualTo(4.5), reason: accent.id);
+          }
+        }
+      }
+    }
   });
 
   test('guarded colours read at 4.6 on the bound; the ones that already did are untouched', () {

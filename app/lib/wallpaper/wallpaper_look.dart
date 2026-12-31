@@ -60,12 +60,17 @@ class WallpaperLook {
     final scheme = dark ? DshPalette.darkScheme(accent) : DshPalette.lightScheme(accent);
     final secondary = scheme.onSurfaceVariant.computeLuminance();
     final bound = dark ? (secondary + 0.05) / wallpaperContrast - 0.05 : wallpaperContrast * (secondary + 0.05) - 0.05;
-    // Dark cards and pills are a little white over the page, and text sits on them too.
-    final lift = dark
-        ? [
-            for (final g in [surfaces.card, surfaces.pill]) ...[g.fill.a, g.fallbackFill.a],
-          ].reduce(math.max)
-        : 0.0;
+    // Only translucent surfaces mix with the wallpaper. Treating an
+    // opaque slate card as 100% white makes every dark bake impossible.
+    // Bound translucent overlays conservatively by white at the same alpha.
+    var lift = 0.0;
+    if (dark) {
+      for (final style in [surfaces.card, surfaces.pill]) {
+        for (final fill in [style.fill, style.fallbackFill]) {
+          if (fill.a < 1.0) lift = math.max(lift, fill.a);
+        }
+      }
+    }
     double lum(Color c) => liftOf(c, lift).computeLuminance();
     final top = lum(surfaces.backdropTop);
     final bottom = lum(surfaces.backdropBottom);
