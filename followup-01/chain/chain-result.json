@@ -1,0 +1,81 @@
+{
+  "status": "VERIFIED_DIAGNOSTICS_AND_PRODUCT_CHECKOUT",
+  "run": 52651078366,
+  "job": 162936223788,
+  "fresh_connector_snapshot": {
+    "sha256": "e7660245176ff31cc4c7e3f74e4d279bbf5ef2bf7fd1805400bd56863e95936d",
+    "fields": [
+      "p4",
+      "p5",
+      "refs",
+      "tree4",
+      "parent4",
+      "producer",
+      "workflow",
+      "run_artifacts (id,bytes,digest,producer)"
+    ],
+    "source": "Transcribed selected fields from authenticated GitHub connector responses; 2027-01-01 08:32-08:34 UTC. No live mutations."
+  },
+  "historical_transcription": {
+    "sha256": "67c9492b33478bd98126413ef83bde6c728241e74ac40c9967cef0f88e12d9b1",
+    "fields": [
+      "attempt, job id and step outcomes, historical run conclusion",
+      "artifact names / head branch / workflow_run details"
+    ],
+    "not_requeried_by_this_script": true
+  },
+  "zip_crc_verified": 314,
+  "zip_sha256_verified": 313,
+  "diagnostics_id": 18199571925,
+  "source_260_sha256": "420d4ef1fef0070fe40285e39bec6a679878d6668d0b60f52619aef7c13581d5",
+  "ci_product_matches": 260,
+  "local": {
+    "head": "678c626bc4c67cf68b214b00606b6ae424161979",
+    "tree": "be22a2581ecbd2fab1307cc32a9464fe7f1a77e1",
+    "parent": "2e7f4fe807c172395c43503135e7789500e84e48",
+    "clean": true,
+    "head_worktree_matches": 260,
+    "unchanged": 258,
+    "test_only": {
+      "runtime/tests/run-suite-profile.py": "806cb874e1c387b4574ca4c60da81841ea74d2f4ce3da98ee02a8934e0cf5646",
+      "runtime/tests/suite-profile.mjs": "25d627936a93fe77c8f92dcf451b7725292157c4c569d0e78103863b7842e987"
+    }
+  },
+  "versions": {
+    "dshVersion": "0.2.2-rc.1",
+    "nodeVersion": "24.22.1",
+    "pnpmVersion": "11.28.5",
+    "ubuntuVersion": "24.04.5"
+  },
+  "entries": {
+    "dir": 7426,
+    "file": 49268,
+    "symlink": 2100
+  },
+  "producer": "aecbbf8c0daf0ef2db42d74124fb32a22a03bcdf",
+  "product": "2e7f4fe807c172395c43503135e7789500e84e48",
+  "tree": "08a6a1f5e8c235c917d0ec209395997e783ae8bd",
+  "workflow_blob": "bfa41d82bd898499f1e7f7a63a44018e4bd6d1b6",
+  "diagnostics_sha256": "1a523afd96e2d27d5e96385d4fec3ec48fc73f9aecf0a1ef8eb3372adad01f02",
+  "source_count": 260,
+  "source_exact_set": true,
+  "build_exit": 0,
+  "original_run_conclusion": "failure",
+  "manifest_sha256": "097eb7a59f9e547dab36be2b2241f0920686489287f20b9db1b0e3e68e7ca199",
+  "build_report_sha256": "bf5e5d67067674b991f8e876b666ac84639d43100671670d60818afdf83dd40a",
+  "runtime_zip_official": {
+    "id": 18200215701,
+    "bytes": 555238968,
+    "digest": "sha256:7a862a54baffc2318482eb79dfe978b78def8aca998547d32741bcf3f8f2ff7c"
+  },
+  "archive_claims": {
+    "abi": "arm64-v8a",
+    "runtimeVersion": "r16-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-0726c96870d9",
+    "rootfs": "rootfs-arm64-v8a.tar.xz",
+    "rootfsBytes": 554307872,
+    "rootfsSha256": "91f7e1c77aa54eb50bedd0a6865da39f91761fd628e3965a18159d666d2288be",
+    "tarBytes": 2467287040,
+    "tarSha256": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3"
+  },
+  "boundary": "Runtime ZIP / XZ / TAR payloads were not read by this verifier. No matrix or rebuild."
+}
