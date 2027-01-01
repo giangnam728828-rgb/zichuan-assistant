@@ -15,19 +15,18 @@ env:
   RUN_KEY: pr5-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
-  primary:
+  special:
     if: github.ref == 'refs/heads/ai/phase0-pr5-complete-ci-gates'
-    name: Full inventory / Base then HEAD / ${{ matrix.shard }}
+    name: DIAG-003 / fixed SDK, late ready and bounded workspace
     runs-on: ubuntu-24.04
-    timeout-minutes: 280
-    strategy: &matrix
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3]
+    timeout-minutes: 115
+    outputs:
+      manifest: ${{ steps.sdk_verify.outputs.manifest }}
     env:
-      PHASE: primary
+      PHASE: special
     steps:
       - &tool
+        id: tool
         name: Check out diagnostic tools only
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -49,6 +48,21 @@ jobs:
           persist-credentials: false
           path: head
           ref: e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654
+      - &sdk
+        name: Check out only the pinned SDK input
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: giangnam728828-rgb/dsh-Go
+          ref: a5fa6738f9c430c3d6a356c12f4a5823c5eadd63
+          path: sdk-source
+          sparse-checkout: /sdk/plugin-kit/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - &sdk_verify
+        name: Verify both subjects and inject byte-identical SDK inputs
+        id: sdk_verify
+        if: "!cancelled() && steps.tool.outcome == 'success'"
+        run: /usr/bin/python3 -B diagnostic/tooling/ci/pr5_flutter_special.py prepare
       - &java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
@@ -72,6 +86,40 @@ jobs:
           test -s "$font"
           echo "DSH_TEST_FONT_DIR=$(dirname "$font")" >> "$GITHUB_ENV"
         shell: bash
+      - name: Execute real paired probes outside product inventory
+        run: |
+          cp raw/{update,install}.log special/
+          /usr/bin/python3 -B diagnostic/tooling/ci/pr5_flutter_special.py special
+      - name: Preserve preflight including partial events and setup blockers
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ env.RUN_KEY }}-special
+          path: special/
+          if-no-files-found: error
+
+  primary:
+    needs: special
+    if: needs.special.result == 'success' && github.ref == 'refs/heads/ai/phase0-pr5-complete-ci-gates'
+    name: Full inventory / Base then HEAD / ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 280
+    strategy: &matrix
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      PHASE: primary
+      EXPECTED_SDK: ${{ needs.special.outputs.manifest }}
+    steps:
+      - *tool
+      - *base
+      - *head
+      - *sdk
+      - *sdk_verify
+      - *java
+      - *flutter
+      - *setup
       - &measure_base
         name: Measure base and retain observations
         if: "!cancelled() && steps.setup.outcome == 'success'"
@@ -144,18 +192,21 @@ jobs:
           if-no-files-found: error
 
   repeat:
-    needs: primary
-    if: "!cancelled() && needs.primary.result != 'skipped'"
+    needs: [special, primary]
+    if: "!cancelled() && needs.special.result == 'success' && needs.primary.result != 'skipped'"
     name: Three isolated repeats / Base then HEAD / ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 280
     strategy: *matrix
     env:
       PHASE: repeat
+      EXPECTED_SDK: ${{ needs.special.outputs.manifest }}
     steps:
       - *tool
       - *base
       - *head
+      - *sdk
+      - *sdk_verify
       - *java
       - *flutter
       - *setup
@@ -175,8 +226,10 @@ jobs:
       - *index_head
 
   compare:
-    needs: [primary, repeat]
-    if: "!cancelled() && needs.primary.result != 'skipped'"
+    needs: [special, primary, repeat]
+    if: "!cancelled() && needs.special.result == 'success' && needs.primary.result != 'skipped'"
+    env:
+      EXPECTED_SDK: ${{ needs.special.outputs.manifest }}
     name: Evidence integrity and comparison (NOT a gate)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -189,9 +242,14 @@ jobs:
           pattern: ${{ env.RUN_KEY }}-*
           path: inputs
           digest-mismatch: error
+      - name: Bind all 16 manifests to the same successful preflight
+        id: sdk_compare
+        if: "!cancelled()"
+        run: /usr/bin/python3 -B diagnostic/tooling/ci/pr5_flutter_special.py compare
       - name: Verify coverage and construct case / file / Golden matrices
         if: "!cancelled()"
         env:
+          SDK_OUTCOME: ${{ steps.sdk_compare.outcome }}
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
           PRIMARY_OUTCOME: ${{ needs.primary.result }}
           REPEAT_OUTCOME: ${{ needs.repeat.result }}

@@ -92,17 +92,18 @@ def verify_env(meta):
           and re.search(r'version "21[."]', fp['java']), 'toolchain')
 
 
-def environment(side, shard):
+def environment(side, shard, *, app=APP, raw=RAW):
     host, version = host_environment()
-    source = dict(commit=probe(git, APP, 'HEAD'), tree=probe(git, APP, 'HEAD^{tree}'),
-                  lock=probe(digest, APP / 'pubspec.lock'), planner=probe(digest, APP / 'tool/bundle_tests.py'),
-                  helper=probe(digest, APP / 'test/support/bundle.dart'))
+    source = dict(commit=probe(git, app, 'HEAD'), tree=probe(git, app, 'HEAD^{tree}'),
+                  lock=probe(digest, app / 'pubspec.lock'), planner=probe(digest, app / 'tool/bundle_tests.py'),
+                  helper=probe(digest, app / 'test/support/bundle.dart'))
     meta = dict(side=side, shard=shard, run=ENV['RUN_KEY'], part=PART, pair_id=ENV.get('PAIR_ID', 'unavailable'),
                 sampled_at=now(), tool=probe(git, TOOL, 'HEAD'), tool_tree=probe(git, TOOL, 'HEAD^{tree}'),
                 host=host, host_sha256=fingerprint(host), source=source, source_sha256=fingerprint(source),
                 flutter_version=version, font_dir=ENV.get('DSH_TEST_FONT_DIR', 'unavailable'))
-    save(RAW / 'environment.json', meta)
+    save(raw / 'environment.json', meta)
     verify_env(meta)
+    return meta
 
 
 def setup(name):
@@ -197,7 +198,7 @@ def capture(name, before, rows, problems):
     save(RAW / (name + '-goldens.json'), linked)
 
 
-def invocation(name, targets, plan, failed):
+def invocation(name, targets, plan, failed, sdk_tests=()):
     before = snapshot()
     path = RAW / (name + '.jsonl')
     (RAW / (name + '-targets.txt')).write_text(''.join(t + '\n' for t in targets))
@@ -209,6 +210,9 @@ def invocation(name, targets, plan, failed):
                       problems=[cmd.get('report_error', 'missing test stream')])
     save(RAW / (name + '-stats.json'), health)
     issues = list(health['problems'])
+    for row in rows:
+        if row['file'] in sdk_tests and row['status'] == 'SKIP':
+            issues.append(f'BLOCKED_SETUP: SDK test skipped: {row["file"]}: {row["title"]}')
     if not cmd['jsonl_complete'] or not health['evidence_complete'] or health['unreached']:
         issues.append(f'{name}: incomplete test coverage ({cmd["status"]})')
     if failed is not None and not health['evidence_complete']:
@@ -248,8 +252,25 @@ def selection(problems):
     return union
 
 
+def verify_sdk():
+    from pr5_flutter_sdk import verify
+    try:
+        manifest = ROOT / 'special/sdk-manifest.json'
+        check(digest(manifest) == ENV['EXPECTED_SDK'], 'SDK preflight digest mismatch')
+        data = load(manifest)
+        verify(ROOT, data)
+        save(RAW / 'sdk-manifest.json', data)
+        save(RAW / 'node.json', load(ROOT / 'special/node.json'))
+        return {ref['test'].removeprefix('app/') for ref in data['scan'][ENV['PART'].split('-')[1]]['references']}
+    except Exception as exc:
+        summary(f'BLOCKED_SETUP: {exc}')
+        save(RAW / 'setup-error.json', dict(status='BLOCKED_SETUP', error=str(exc)))
+        raise
+
+
 def measure():
     phase, side, number = ENV['PART'].split('-')
+    sdk_tests = verify_sdk()
     shard = int(number)
     os.chdir(APP)
     environment(side, shard)
@@ -272,11 +293,12 @@ def measure():
         commands = [(n, chosen) for n in ATTEMPTS[1:4]] if chosen else []
     for name, targets in commands:
         try:
-            problems.extend(invocation(name, targets, inv['plan'], failed if phase == 'primary' else None))
+            problems.extend(invocation(name, targets, inv['plan'], failed if phase == 'primary' else None, sdk_tests))
         except Exception:
             problems.append(traceback.format_exc())
             # Preserve images on reporter or process failure too.
             save(RAW / (name + '-emergency.json'), {str(p): store_image(p) for p in snapshot()})
+    verify_sdk()
     if not failed <= inv['files'].keys():
         problems.append('unmapped failed members')
     if output('git', 'status', '--porcelain', '--untracked-files=no', '--', 'lib', 'test', 'assets', 'pubspec.lock'):
@@ -648,7 +670,7 @@ def compare():
     for key in ('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_SHA', 'RUN_KEY'):
         if not ENV.get(key):
             errors.append(dict(step='run identity', reason=f'missing {key}'))
-    for key in ('DOWNLOAD_OUTCOME', 'PRIMARY_OUTCOME', 'REPEAT_OUTCOME'):
+    for key in ('SDK_OUTCOME', 'DOWNLOAD_OUTCOME', 'PRIMARY_OUTCOME', 'REPEAT_OUTCOME'):
         if ENV.get(key) != 'success':
             errors.append(dict(step=key, reason=ENV.get(key, 'unavailable')))
     for phase in ('primary', 'repeat'):

@@ -224,7 +224,9 @@ class CompareTest(unittest.TestCase):
                 fixture(root, part, i + 1, mutate)
             post(root)
             env = dict(os.environ, GITHUB_SHA=TOOL, RUN_KEY=KEY, GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1',
-                       DOWNLOAD_OUTCOME='success', PRIMARY_OUTCOME='success', REPEAT_OUTCOME='success')
+                       SDK_OUTCOME='success', DOWNLOAD_OUTCOME='success', PRIMARY_OUTCOME='success', REPEAT_OUTCOME='success')
+            if label == 'sdk-unverified':
+                env['SDK_OUTCOME'] = 'failure'
             for k in ('PART', 'GITHUB_STEP_SUMMARY'):
                 env.pop(k, None)
             cli = subprocess.run([sys.executable, '-B', triage.__file__, 'compare'], cwd=root, env=env,
@@ -443,6 +445,10 @@ class CompareTest(unittest.TestCase):
         data = self.compare('V06', remove)
         self.assertTrue(any(p.get('command') == 'repeat1' and p['job'] == 'repeat' and p['side'] == 'base'
                             and p['shard'] == 0 and p['step'] == 'measure' for p in data['problems']))
+
+    def test_unverified_sdk_blocks_attribution(self):
+        data = self.compare('sdk-unverified')
+        self.assertIn({'step': 'SDK_OUTCOME', 'reason': 'failure'}, data['problems'])
 
     def test_V11_same_host_pairs_but_different_workers_between_jobs(self):
         data = self.compare('V11', complete=True)
