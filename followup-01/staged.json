@@ -6,17 +6,17 @@
   "members": 58794,
   "counts": {
     "file": 49268,
-    "dir": 7426,
-    "symlink": 2100
+    "syllink": 2100,
+    "dir": 7426
   },
   "contentBytes": 2422666018,
   "extra": 0,
   "normalizedLinks": [],
-  "manifeseSha256": "097eb7a59f9e547dab36be2b2241f09206864897f20b9db1b0e3e68e7ca199c",
+  "manifestSha256": "097eb7a59f9e547dab36be2b2241f0920686489287f20b9db1b0e3e68e7ca199",
   "xzSha256": "91f7e1c77aa54eb50bedd0a6865da39f91761fd628e3965a18159d666d2288be",
   "tarSha256": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3",
-  "tarBytes": 2467286040,
+  "tarBytes": 2467287040,
   "verifiedTar": "21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3",
-  "available": 767452200,
-  "elapped": 246.410935936
+  "available": 777408512,
+  "elapsed": 246.4109359360009
 }
