@@ -1,0 +1,32 @@
+# ZA-P0-PR4B 证据精简包
+
+> 2027-01-01 UTC | 仅本地证据交付，非产品验收
+> 原始证据保留在 `/sdcard/zichuan2/`，本包为精简交付
+
+## 文件索引
+
+| 路径 | 说明 |
+|---|---|
+| SUMMARY/T1-T6结果汇总.md | 各测试阶段状态 |
+| SUMMARY/24场景矩阵.csv | 24场景结果及证据定位 |
+| SUMMARY/独立复核报告.md | 历史+新根独立验算 |
+| SUMMARY/时序复核报告.md | dispose-error 时序分析 |
+| CRITICAL-EVIDENCE/ | 关键失败证据摘录 |
+| INDEX/原始证据索引.csv | 原始证据文件清单及SHA-256 |
+| INDEX/原始证据SHA256SUMS | 原始证据SHA-256 |
+| SHA256SUMS | 精简包内文件SHA-256 |
+
+## 验收状态
+
+- T1-T4: PASS
+- T5: PARTIAL（21 PASS / 1 FAIL / 2 BLOCKED_NOT_RUN）
+- T6: PARTIAL（dispose-error 强退未自然完成）
+- permission/dir-permission: BLOCKED_NOT_RUN（需原生 ARM64 Linux）
+- PR #4/#5: Open/Draft/Unmerged，未修改
+
+## 关键结论
+
+1. 全新根 dispose-error（PID 29262）再次 watchdog 强退，与旧首轮（PID 16848）在同一位置失败
+2. 两次历史正常负例不抵消两次失败
+3. 权限两项因宿主不能真实降权而 BLOCKED_NOT_RUN
+4. 未修改产品、未降低断言、未推送源码

@@ -1,0 +1,50 @@
+﻿原始路径,大小(字节),SHA-256,用途,精简包内对应
+evidence/attempt01/dispose-error/stdout,40919,d864aa3de34b1f6d4ec38c8f1541f0d7040dcb589931e4c256fb12101e386094,旧首轮 dispose-error stdout,未纳入精简包（原件保留）
+evidence/attempt01/dispose-error/stderr,534,e2aef977ab5a026192813dcebae353d6d5689ea194e624d676ef68dcc63f2fbd,旧首轮 dispose-error stderr,未纳入精简包（原件保留）
+evidence/attempt01/dispose-error/disposals.jsonl,810056,a359262a0bab89d9362dd89c655671a60af99cfba47d44431dcee5febaaef5ce,旧首轮 dispose-error disposals.jsonl,未纳入精简包（原件保留）
+evidence/attempt01/dispose-error/assessment.json,4807,d0c40d145ebe1743244dca397c40e8e210f744569374796ccedfe563a7514681,旧首轮 dispose-error assessment,未纳入精简包（原件保留）
+evidence/attempt01/dispose-error/command.json,1527,e725df2726a343f94162d80ed6fb00bef531e0ef2ad17e3752cf41444826d49e,旧首轮 dispose-error command,未纳入精简包（原件保留）
+evidence/attempt01/dispose-error/mutation.json,370,db5e624739208ad126eaab0c4b04d9b1ad27d87e4bbc0cdbafef9a75f938989f,旧首轮 dispose-error mutation,未纳入精简包（原件保留）
+evidence/attempt01/dispose-error/fixture-index.js,10736,98035367d87bbdc6ea6d0b2c6ac27dbf4a04eda171e635b7fc75eb6cccae6a9f,旧首轮 dispose-error fixture,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/stdout,40342,b0bab9573a6243963d37e376b7cd04eccfaa4f89228e0a087f5e6bcd00266440,新根 dispose-error stdout,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/stderr,534,152aa001c13955788eb1db48cbe3838e7cda3ebe47c16bf58f578c9711e978cb,新根 dispose-error stderr,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/disposals.jsonl,808976,3d2f613f6d234166b0898d2ae50b9d5f351479f39a8aede553766185d3253380,新根 dispose-error disposals.jsonl,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/assessment.json,4572,9fec21f86900e4bfab898bf1dcb6c778b833fc443cb1ea4f31e9c983c238c67c,新根 dispose-error assessment,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/command.json,1564,fc209ced0ab83c9eb3f628a3a1084d707c749a451ed44105552bf449831795c5,新根 dispose-error command,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/mutation.json,370,db5e624739208ad126eaab0c4b04d9b1ad27d87e4bbc0cdbafef9a75f938989f,新根 dispose-error mutation,未纳入精简包（原件保留）
+followup-01/fresh/dispose-error/fixture-index.js,10736,98035367d87bbdc6ea6d0b2c6ac27dbf4a04eda171e635b7fc75eb6cccae6a9f,新根 dispose-error fixture,未纳入精简包（原件保留）
+evidence/attempt01/matrix.json,214197,d94fecb7f22fcebbe66da1982fed9c037e47bdfdb41a08ac23151101ca15316f,24场景矩阵,SUMMARY/24场景矩阵.csv
+evidence/repeat01/dispose-error/stdout,42156,5408a86856e76efd423b2844f46aabe535cb54ea3071703522cff962fc29d27b,复测1 stdout,未纳入精简包（原件保留）
+evidence/repeat01/dispose-error/stderr,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,复测1 stderr,未纳入精简包（原件保留）
+evidence/repeat01/dispose-error/disposals.jsonl,828771,d9648b0f202bda6a008a3e57e210cfa7cf4d7047c9142d248c0d0087cfdefe01,复测1 disposals,未纳入精简包（原件保留）
+evidence/repeat01/dispose-error/assessment.json,5012,96a55d00c9cc592d5a29a83a8940ca8bf85acc7ea2208ab62e89faa7776bd4b7,复测1 assessment,未纳入精简包（原件保留）
+evidence/repeat02/dispose-error/stdout,41659,2620434f29f710378e0bd59aca5ba705015e7f6e66171765950029ca8989eec0,复测2 stdout,未纳入精简包（原件保留）
+evidence/repeat02/dispose-error/stderr,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,复测2 stderr,未纳入精简包（原件保留）
+evidence/repeat02/dispose-error/disposals.jsonl,828173,9fb70882d0e30ff34655d8d37309b8119f5404de031f1ca0e51206515a7aa0fb,复测2 disposals,未纳入精简包（原件保留）
+evidence/repeat02/dispose-error/assessment.json,5015,d8666bedfe218439c9b5bf8c315aa2e78aa903ba2338d37e6a0cede9389c2646,复测2 assessment,未纳入精简包（原件保留）
+followup-01/preflight/archive-identity.json,1172,835e5494152e1e489b1bfe0905dbfa3422c4fabfa703c47140d26f0ebbbf4449,合成预检身份,未纳入精简包（原件保留）
+followup-01/fresh/gates.json,315,de5ea2112c0464a7ea1502a4c14a00849eb3e1d24e201f8a22b01e0470388b28,权限门禁记录,未纳入精简包（原件保留）
+followup-01/permission/fresh-gate/result.json,3465,def450bab4a160c3581131ca82d608b4eca6daa8cd8fa27fe4ddecf59a3def32,权限验算结果,未纳入精简包（原件保留）
+followup-01/permission/previous/result.json,3552,a65df147f054c2aaf860d7fb9f0f1f2754f9fd9e8a92f29607b3194efd77f4e1,旧权限验算结果,未纳入精简包（原件保留）
+followup-01/chain/chain-result.json,3082,96078cd80f1bee26ac58032a3710737fbeaa62b61fc8c7f2f1a327e9bb776bb0,生产链验证,CRITICAL-EVIDENCE/生产链验证.txt
+followup-01/chain/source-260.tsv,107153,420d4ef1fef0070fe40285e39bec6a679878d6668d0b60f52619aef7c13581d5,260项清单,未纳入精简包（原件保留）
+followup-01/staged.json,701,ccb89956adc3cbdf80c64fe437d223929850fa0024614959934d956285899307,归档校验,未纳入精简包（原件保留）
+followup-01/shutdown-source.json,2531,c3aca0ac4d79e81e384b466dfc67e39f1f9b1d7446c55dc75a87e5c8b19d1e97,看门狗源码,未纳入精简包（原件保留）
+followup-01/boundary.json,3662,47e4b6b1abde5973e1d7367e90886a715c94d156e6e111c0bc37469ad8a48f06,释放时间边界,未纳入精简包（原件保留）
+followup-01/before.json,8467,317e96490407f0bbc00852b8b6f56e9a0eb18b393d0727a04f3c32e5770b9987,运行前状态,未纳入精简包（原件保留）
+followup-01/after.json,7862,00f77048e7a8d931700124fb3e427862799ef2b8fe49035201cef329b20d8039,运行后状态,未纳入精简包（原件保留）
+followup-01/cleanup.json,371,9071141dd834c70aa76abcdd5195eb0057cbd4c69dd61957b96b64a3d90a4100,清理记录,未纳入精简包（原件保留）
+followup-01/independent/历史复核.zh.md,6016,9fe309dda303ee37c27188d7b1b0ae0eef0d1761fa13e93cb63a2fac769ac134,历史复核报告,SUMMARY/独立复核报告.md
+followup-01/independent/新根复核.zh.md,6736,68a9dd63ce384a4507f1aebe23ef41d1000010f845c3df8f9ed9387e8f616840,新根复核报告,SUMMARY/独立复核报告.md
+followup-01/independent/compare.json,18838,9e50a9a6d5fdb42c0d8f28c5434d8252d38132c6bf857e19f0bdfb3b9f858075,四例比较,未纳入精简包（原件保留）
+followup-01/independent/fieldwise.json,5687,7b058f7859e4ca82e049d6ea080b382284bec2f9bd141243f355d3a1689d3aae,逐字段比较,未纳入精简包（原件保留）
+followup-01/timing/README.zh.md,8443,7f2b26de98280176911f397da37ba87cf309c360c4657a534147f43a66f27062,时序说明,SUMMARY/时序复核报告.md
+followup-01/timing/fresh-01/第四例复核.md,5692,2d0fde77c749ef6c0715299499bf34bf13afce7693a4e8b830b07ab0718c9d37,第四例复核,SUMMARY/时序复核报告.md
+followup-01/timing/fresh-01/result.json,77815,fc2dd47c0fcfbab0364fab7310598c7d3faa02546dc8a39d9089fdddb46a47fe,四例时序结果,SUMMARY/时序复核报告.md
+followup-01/timing/fresh-01/segments.json,6525,ccc36d2ce826e7d54bd9e6ef2f5fd74252eee5b456a670cda75f604f879c0d16,分段时序,SUMMARY/时序复核报告.md
+followup-01/README.zh.md,6522,cbb7ca5b93fc044e77e2d856a37e635bedd6bd321317d23a8690b7f59d91cf81,交付说明,README.zh.md
+ZA-MASTER-001_PR4B_工作备忘录.md,11632,7ca3c9e99184df138e1d661b4d4689b6c2a63ed4664da8d53d5edb35524517b7,工作备忘录,SUMMARY/T1-T6结果汇总.md
+ZA-MASTER-001_PR4B_交接手册.md,13013,60a166ca8b399516dce2ed4546e0d3dc1f2983bb032651d87ef51023317aba47,交接手册,SUMMARY/T1-T6结果汇总.md
+followup-01/permission/README.zh.md,9664,1498a240cb9d3dc5cb7f390b847c147b8c3c2c5168f9f41c944fcd949296188d,权限说明,CRITICAL-EVIDENCE/权限阻断关键记录.txt
+evidence/SHA256SUMS.txt,49178,c933d546183695a904e0dc153030e5a0536eecde46d8d512d523cba116304e2b,旧证据SHA256SUMS,未纳入精简包（原件保留）
+followup-01/SHA256SUMS.txt,21329,3f8ade58ffeb89c4d398490a9d01d102429b4462c55e7d7004f6c0ceaee11713,本轮SHA256SUMS,未纳入精简包（原件保留）

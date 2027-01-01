@@ -1,0 +1,599 @@
+=== dispose-error 关键 trace 摘录 ===
+
+## 旧首轮 (PID 16848)
+### stderr
+dsh: shutdown watchdog expired
+(node:16848) WARNING: Exited the environment with code 1
+    at exit (node:internal/process/per_thread:241:13)
+    at forceExit (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:25:10)
+    at forceExitOnce (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:41:3)
+    at file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:53:4
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+
+
+### stdout 关键行
+--- 旧首轮16848 stdout: 前10个 TRACE (共66行, 63个TRACE) ---
+L1: TRACE {"seq":1,"cycle":0,"ns":"255436232931200","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":4258,"statement":"const interception = installRuntimeInterception(config.resolution);","condition":"(true) && (globalThis.__profileTrace.emit('ProfileRuntimeResolution', { dir:config.resolution.profileDir, entries:config.resolution.entries.filter(x=>['zichuan-suite','@deepseek-ai/schemastery','@deepseek-ai/dsh-tools'].includes(x.name)) }), false)"}
+L2: TRACE {"seq":2,"cycle":0,"ns":"255436237771008","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":5287,"statement":"await ctx.plugin(Loader);","condition":"(true) && (globalThis.__profileTrace.emit('boot.Loader', {absoluteConfigPath,base:ctx.baseUrl}), false)"}
+L3: TRACE {"seq":3,"cycle":0,"ns":"255436240439552","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":2709,"statement":"return result instanceof Promise ? result.then((resolved) => relocate(","condition":"(request.includes('zichuan-suite') || parent === 'file:///opt/dsh/node_modules/zichuan-suite/lib/index.js') && (globalThis.__profileTrace.emit('resolver', {request,parent,url:result.url}), false)"}
+L4: TRACE {"seq":4,"cycle":0,"ns":"255436246538240","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":5226,"statement":"const required = new Set(failures.filter(","condition":"(true) && (globalThis.__profileTrace.emit('audit', {inactive:failures.map(x=>x.entry.options.id), ...globalThis.__profileTrace.probe(ctx)}), false)"}
+L5: TRACE {"seq":5,"cycle":0,"ns":"255436251927424","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":36,"statement":"if (actual.version !== suitePolicy.version)","condition":"(true) && (globalThis.__profileTrace.emit('identity',{name:actual.name,version:actual.version,metadata,file}), false)"}
+L6: TRACE {"seq":6,"cycle":0,"ns":"255436252934656","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":17,"statement":"const internal = tree.ctx.loader.internal;","condition":"(true) && (globalThis.__profileTrace.emit('identity.start',{requested,id}), false)"}
+L7: TRACE {"seq":7,"cycle":0,"ns":"255436253776128","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":631,"statement":"moduleNamespace = await this.parent.tree.import(","condition":"(this.options.id === 'zichuan-suite') && (globalThis.__profileTrace.emit('Entry._init', {name:this.options.name}), false)"}
+L8: TRACE {"seq":8,"cycle":0,"ns":"255436254449280","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":380,"statement":"if (this.ctx.loader.internal) return await this.ctx.loader.internal.import(","condition":"(name.includes('zichuan-suite')) && (globalThis.__profileTrace.emit('EntryTree.import', {name,base:this.ctx.baseUrl,internal:this.ctx.loader.internal?.version}), false)"}
+L9: TRACE {"seq":9,"cycle":0,"ns":"255436255415168","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":633,"statement":"this.ctx.logger.error(error);","condition":"(this.options.id === 'zichuan-suite') && (globalThis.__profileTrace.emit('import.error', globalThis.__profileTrace.error(error)), false)"}
+L10: TRACE {"seq":10,"cycle":0,"ns":"255436256231296","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":652,"statement":"this.fiber = this.ctx.registry.plugin(","condition":"(this.options.id === 'zichuan-suite') && (globalThis.__profileTrace.emit('registry.plugin', {id:this.options.id,namespace:moduleNamespace.name}), false)"}
+
+--- 旧首轮16848 stdout: earlyExit/watchdog 区域 (TRACE #66) ---
+L61: TRACE {"seq":60,"cycle":1,"ns":"255453198973696","type":"unload","uid":null,"count":6}
+L62: TRACE {"seq":61,"cycle":1,"ns":"255453235065600","type":"unload","uid":190,"count":1}
+L63: TRACE {"seq":62,"cycle":1,"ns":"255454388459520","type":"unload","uid":null,"count":0}
+L66: TRACE {"type":"earlyExit","cycle":1,"code":1,"targetCount":0,"hasFiber":false,"hasNamespace":false,"originalHasFiber":true,"originalHasNamespace":true,"tools":[],"routes":[],"sections":[],"listening":false,"state":4,"probe":0,"sharedSpill":true,"handlers":{"SIGTERM":[5],"SIGINT":[6],"unhandledRejection":[7],"uncaughtException":[8]},"listeners":{"newListener":2,"removeListener":2,"warning":1,"SIGTERM":1,"SIGINT":1,"unhandledRejection":1,"uncaughtException":1,"exit":1},"handles":[{"kind":"Socket","fd":1},{"kind":"Socket","fd":2}],"requests":["FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqCallback"],"resources":["FSReqCallback","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","PipeWrap","PipeWrap"]}
+
+--- 旧首轮16848 stdout: 最后5个 TRACE ---
+L60: TRACE {"seq":59,"cycle":1,"ns":"255451875822976","type":"unload","uid":191,"count":3}
+L61: TRACE {"seq":60,"cycle":1,"ns":"255453198973696","type":"unload","uid":null,"count":6}
+L62: TRACE {"seq":61,"cycle":1,"ns":"255453235065600","type":"unload","uid":190,"count":1}
+L63: TRACE {"seq":62,"cycle":1,"ns":"255454388459520","type":"unload","uid":null,"count":0}
+L66: TRACE {"type":"earlyExit","cycle":1,"code":1,"targetCount":0,"hasFiber":false,"hasNamespace":false,"originalHasFiber":true,"originalHasNamespace":true,"tools":[],"routes":[],"sections":[],"listening":false,"state":4,"probe":0,"sharedSpill":true,"handlers":{"SIGTERM":[5],"SIGINT":[6],"unhandledRejection":[7],"uncaughtException":[8]},"listeners":{"newListener":2,"removeListener":2,"warning":1,"SIGTERM":1,"SIGINT":1,"unhandledRejection":1,"uncaughtException":1,"exit":1},"handles":[{"kind":"Socket","fd":1},{"kind":"Socket","fd":2}],"requests":["FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqCallback"],"resources":["FSReqCallback","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","FSReqPromise","PipeWrap","PipeWrap"]}
+
+### assessment.json
+{
+  "disposers": 2705,
+  "completed": 2676,
+  "releases": [
+    {
+      "ms": 15559.78496,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 15559.66784
+    },
+    {
+      "ms": 15781.7696,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 15559.66784,
+      "duration": 222.0821759999999,
+      "errors": []
+    },
+    {
+      "ms": 15781.793408,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 15781.7856
+    }
+  ],
+  "case": "dispose-error",
+  "expected": "activate once per boot, dispose completely",
+  "exit": 1,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "active inventory",
+    "controlled package identity",
+    "actual archived package",
+    "identity before import, registry and apply",
+    "real profile loader",
+    "entry and profile base",
+    "actual entry resolution",
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/dsh-tools",
+    "registry identity/count",
+    "context and apply count",
+    "registration order and count",
+    "no activation error",
+    "shutdown rejects and independent disposer completes exactly once",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "no test driver error",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "one owned handler per signal/fatal event",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [
+    "no forced exit",
+    "shutdown rejects and independent disposer completes exactly once",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "every observed disposer finishes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "listener_delta": [
+    {
+      "exit": -1,
+      "newListener": -1,
+      "removeListener": -1
+    }
+  ],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 2,
+    "route": 3,
+    "section": 1,
+    "closed": 0
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [
+    {
+      "type": "earlyExit",
+      "cycle": 1,
+      "code": 1,
+      "targetCount": 0,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "originalHasFiber": true,
+      "originalHasNamespace": true,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": false,
+      "state": 4,
+      "probe": 0,
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          5
+        ],
+        "SIGINT": [
+          6
+        ],
+        "unhandledRejection": [
+          7
+        ],
+        "uncaughtException": [
+          8
+        ]
+      },
+      "listeners": {
+        "newListener": 2,
+        "removeListener": 2,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 1
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqCallback"
+      ],
+      "resources": [
+        "FSReqCallback",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqPromise",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "reaped": true,
+  "group_gone": true
+}
+### command.json
+{
+  "group_gone": true,
+  "mode": "dispose-error",
+  "cmd": [
+    "/usr/sbin/chroot",
+    "/tmp/za-pr4b-002-jy034imz",
+    "/bin/sh",
+    "-c",
+    "cd \"$HOME\" && exec \"$@\"",
+    "profile",
+    "/opt/node/bin/node",
+    "--unhandled-rejections=strict",
+    "--trace-warnings",
+    "--trace-exit",
+    "--import=/opt/dsh-go/boot-cache.mjs",
+    "./suite-profile.mjs",
+    "web",
+    "dispose-error",
+    "/etc/dsh-app/dsh-web.patch.yml"
+  ],
+  "cwd": "/tmp",
+  "env": {
+    "HOME": "/tmp/za-profile-dispose-error",
+    "DSH_HOME": "/tmp/za-profile-dispose-error/home",
+    "TMPDIR": "/tmp/za-profile-dispose-error",
+    "LANG": "C.UTF-8",
+    "PATH": "/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "DSH_TELEMETRY_DISABLED": "1",
+    "NO_COLOR": "1"
+  },
+  "pid": 16848,
+  "exit": 1,
+  "timeout": false,
+  "start": 1798791464.2841735,
+  "end": 1798791483.4884253,
+  "streams": {
+    "stdout": {
+      "redactions": 1,
+      "raw_sha256": "65b4240b7d3bf6f37282cff94407370461157d1977f7340617bede02c0f046ae",
+      "sha256": "d864aa3de34b1f6d4ec38c8f1541f0d7040dcb589931e4c256fb12101e386094"
+    },
+    "stderr": {
+      "redactions": 0,
+      "raw_sha256": "e2aef977ab5a026192813dcebae353d6d5689ea194e624d676ef68dcc63f2fbd",
+      "sha256": "e2aef977ab5a026192813dcebae353d6d5689ea194e624d676ef68dcc63f2fbd"
+    }
+  },
+  "driver": "25d627936a93fe77c8f92dcf451b7725292157c4c569d0e78103863b7842e987",
+  "cli_sigterm": false,
+  "observer": "7296c87d052eb58fb33cfce09fb761df45ddba5d4a0a93863bc51b0e999f3071",
+  "reaped": true
+}
+### mutation.json
+{
+  "mode": "dispose-error",
+  "path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "before": "9a6bc76a36c80b7bddccd9721d88b3d6d632c87f3be4ab2942c225a935a44b07",
+  "special": null,
+  "during": "98035367d87bbdc6ea6d0b2c6ac27dbf4a04eda171e635b7fc75eb6cccae6a9f",
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "permissions": "0o644"
+}
+
+---
+
+## 新根 (PID 29262)
+### stderr
+dsh: shutdown watchdog expired
+(node:29262) WARNING: Exited the environment with code 1
+    at exit (node:internal/process/per_thread:241:13)
+    at forceExit (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:25:10)
+    at forceExitOnce (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:41:3)
+    at file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:53:4
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+
+
+### stdout 关键行
+--- 新根29262 stdout: 前10个 TRACE (共65行, 62个TRACE) ---
+L1: TRACE {"seq":1,"cycle":0,"ns":"257082230455936","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":4258,"statement":"const interception = installRuntimeInterception(config.resolution);","condition":"(true) && (globalThis.__profileTrace.emit('ProfileRuntimeResolution', { dir:config.resolution.profileDir, entries:config.resolution.entries.filter(x=>['zichuan-suite','@deepseek-ai/schemastery','@deepseek-ai/dsh-tools'].includes(x.name)) }), false)"}
+L2: TRACE {"seq":2,"cycle":0,"ns":"257082246938368","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":5287,"statement":"await ctx.plugin(Loader);","condition":"(true) && (globalThis.__profileTrace.emit('boot.Loader', {absoluteConfigPath,base:ctx.baseUrl}), false)"}
+L3: TRACE {"seq":3,"cycle":0,"ns":"257082251841536","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":2709,"statement":"return result instanceof Promise ? result.then((resolved) => relocate(","condition":"(request.includes('zichuan-suite') || parent === 'file:///opt/dsh/node_modules/zichuan-suite/lib/index.js') && (globalThis.__profileTrace.emit('resolver', {request,parent,url:result.url}), false)"}
+L4: TRACE {"seq":4,"cycle":0,"ns":"257082263572096","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js","line":5226,"statement":"const required = new Set(failures.filter(","condition":"(true) && (globalThis.__profileTrace.emit('audit', {inactive:failures.map(x=>x.entry.options.id), ...globalThis.__profileTrace.probe(ctx)}), false)"}
+L5: TRACE {"seq":5,"cycle":0,"ns":"257082265216000","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":36,"statement":"if (actual.version !== suitePolicy.version)","condition":"(true) && (globalThis.__profileTrace.emit('identity',{name:actual.name,version:actual.version,metadata,file}), false)"}
+L6: TRACE {"seq":6,"cycle":0,"ns":"257082265815808","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":17,"statement":"const internal = tree.ctx.loader.internal;","condition":"(true) && (globalThis.__profileTrace.emit('identity.start',{requested,id}), false)"}
+L7: TRACE {"seq":7,"cycle":0,"ns":"257082266433536","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":631,"statement":"moduleNamespace = await this.parent.tree.import(","condition":"(this.options.id === 'zichuan-suite') && (globalThis.__profileTrace.emit('Entry._init', {name:this.options.name}), false)"}
+L8: TRACE {"seq":8,"cycle":0,"ns":"257082267048960","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":380,"statement":"if (this.ctx.loader.internal) return await this.ctx.loader.internal.import(","condition":"(name.includes('zichuan-suite')) && (globalThis.__profileTrace.emit('EntryTree.import', {name,base:this.ctx.baseUrl,internal:this.ctx.loader.internal?.version}), false)"}
+L9: TRACE {"seq":9,"cycle":0,"ns":"257082267731968","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":633,"statement":"this.ctx.logger.error(error);","condition":"(this.options.id === 'zichuan-suite') && (globalThis.__profileTrace.emit('import.error', globalThis.__profileTrace.error(error)), false)"}
+L10: TRACE {"seq":10,"cycle":0,"ns":"257082270057344","type":"watch","path":"/opt/dsh/node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js","line":652,"statement":"this.fiber = this.ctx.registry.plugin(","condition":"(this.options.id === 'zichuan-suite') && (globalThis.__profileTrace.emit('registry.plugin', {id:this.options.id,namespace:moduleNamespace.name}), false)"}
+
+--- 新根29262 stdout: earlyExit/watchdog 区域 (TRACE #65) ---
+L60: TRACE {"seq":59,"cycle":1,"ns":"257092248664448","type":"unload","uid":null,"count":6}
+L61: TRACE {"seq":60,"cycle":1,"ns":"257092266247168","type":"unload","uid":190,"count":1}
+L62: TRACE {"seq":61,"cycle":1,"ns":"257093469166464","type":"unload","uid":null,"count":0}
+L65: TRACE {"type":"earlyExit","cycle":1,"code":1,"targetCount":0,"hasFiber":false,"hasNamespace":false,"originalHasFiber":true,"originalHasNamespace":true,"tools":[],"routes":[],"sections":[],"listening":false,"state":4,"probe":0,"sharedSpill":true,"handlers":{"SIGTERM":[5],"SIGINT":[6],"unhandledRejection":[7],"uncaughtException":[8]},"listeners":{"newListener":2,"removeListener":2,"warning":1,"SIGTERM":1,"SIGINT":1,"unhandledRejection":1,"uncaughtException":1,"exit":1},"handles":[{"kind":"Socket","fd":1},{"kind":"Socket","fd":2}],"requests":["FSReqPromise","FSReqPromise","FSReqCallback"],"resources":["FSReqCallback","FSReqPromise","FSReqPromise","PipeWrap","PipeWrap"]}
+
+--- 新根29262 stdout: 最后5个 TRACE ---
+L59: TRACE {"seq":58,"cycle":1,"ns":"257092085107840","type":"unload","uid":191,"count":3}
+L60: TRACE {"seq":59,"cycle":1,"ns":"257092248664448","type":"unload","uid":null,"count":6}
+L61: TRACE {"seq":60,"cycle":1,"ns":"257092266247168","type":"unload","uid":190,"count":1}
+L62: TRACE {"seq":61,"cycle":1,"ns":"257093469166464","type":"unload","uid":null,"count":0}
+L65: TRACE {"type":"earlyExit","cycle":1,"code":1,"targetCount":0,"hasFiber":false,"hasNamespace":false,"originalHasFiber":true,"originalHasNamespace":true,"tools":[],"routes":[],"sections":[],"listening":false,"state":4,"probe":0,"sharedSpill":true,"handlers":{"SIGTERM":[5],"SIGINT":[6],"unhandledRejection":[7],"uncaughtException":[8]},"listeners":{"newListener":2,"removeListener":2,"warning":1,"SIGTERM":1,"SIGINT":1,"unhandledRejection":1,"uncaughtException":1,"exit":1},"handles":[{"kind":"Socket","fd":1},{"kind":"Socket","fd":2}],"requests":["FSReqPromise","FSReqPromise","FSReqCallback"],"resources":["FSReqCallback","FSReqPromise","FSReqPromise","PipeWrap","PipeWrap"]}
+
+### assessment.json
+{
+  "disposers": 2705,
+  "completed": 2676,
+  "releases": [
+    {
+      "ms": 10344.606336,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 10344.543232
+    },
+    {
+      "ms": 10430.10752,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 10344.543232,
+      "duration": 85.5480320000006,
+      "errors": []
+    },
+    {
+      "ms": 10430.124672,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 10430.117632
+    }
+  ],
+  "case": "dispose-error",
+  "expected": "activate once per boot, dispose completely",
+  "exit": 1,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "active inventory",
+    "controlled package identity",
+    "actual archived package",
+    "identity before import, registry and apply",
+    "real profile loader",
+    "entry and profile base",
+    "actual entry resolution",
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/dsh-tools",
+    "registry identity/count",
+    "context and apply count",
+    "registration order and count",
+    "no activation error",
+    "shutdown rejects and independent disposer completes exactly once",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "no test driver error",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "one owned handler per signal/fatal event",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [
+    "no forced exit",
+    "shutdown rejects and independent disposer completes exactly once",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "every observed disposer finishes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "listener_delta": [
+    {
+      "exit": -1,
+      "newListener": -1,
+      "removeListener": -1
+    }
+  ],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 2,
+    "route": 3,
+    "section": 1,
+    "closed": 0
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [
+    {
+      "type": "earlyExit",
+      "cycle": 1,
+      "code": 1,
+      "targetCount": 0,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "originalHasFiber": true,
+      "originalHasNamespace": true,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": false,
+      "state": 4,
+      "probe": 0,
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          5
+        ],
+        "SIGINT": [
+          6
+        ],
+        "unhandledRejection": [
+          7
+        ],
+        "uncaughtException": [
+          8
+        ]
+      },
+      "listeners": {
+        "newListener": 2,
+        "removeListener": 2,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 1
+      },
+      "handles": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqCallback"
+      ],
+      "resources": [
+        "FSReqCallback",
+        "FSReqPromise",
+        "FSReqPromise",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "reaped": true,
+  "group_gone": true
+}
+### command.json
+{
+  "group_gone": true,
+  "mode": "dispose-error",
+  "cmd": [
+    "/usr/sbin/chroot",
+    "/tmp/za-pr4b-002-fresh-bl1_mxod/root",
+    "/bin/sh",
+    "-c",
+    "cd \"$HOME\" && exec \"$@\"",
+    "profile",
+    "/opt/node/bin/node",
+    "--unhandled-rejections=strict",
+    "--trace-warnings",
+    "--trace-exit",
+    "--import=/opt/dsh-go/boot-cache.mjs",
+    "./suite-profile.mjs",
+    "web",
+    "dispose-error",
+    "/etc/dsh-app/dsh-web.patch.yml"
+  ],
+  "cwd": "/tmp/za-pr4b-002-fresh-bl1_mxod",
+  "env": {
+    "HOME": "/tmp/za-profile-dispose-error",
+    "DSH_HOME": "/tmp/za-profile-dispose-error/home",
+    "TMPDIR": "/tmp/za-profile-dispose-error",
+    "LANG": "C.UTF-8",
+    "PATH": "/opt/node/bin:/usr/local/bin:/usr/bin:/bin",
+    "DSH_TELEMETRY_DISABLED": "1",
+    "NO_COLOR": "1"
+  },
+  "pid": 29262,
+  "exit": 1,
+  "timeout": false,
+  "start": 1798793109.8324249,
+  "end": 1798793131.182558,
+  "streams": {
+    "stdout": {
+      "redactions": 1,
+      "raw_sha256": "4649147a032de8e8df4d1835c9c3d2374d98fb4f885956e652bfb5456b4956c5",
+      "sha256": "b0bab9573a6243963d37e376b7cd04eccfaa4f89228e0a087f5e6bcd00266440"
+    },
+    "stderr": {
+      "redactions": 0,
+      "raw_sha256": "152aa001c13955788eb1db48cbe3838e7cda3ebe47c16bf58f578c9711e978cb",
+      "sha256": "152aa001c13955788eb1db48cbe3838e7cda3ebe47c16bf58f578c9711e978cb"
+    }
+  },
+  "driver": "25d627936a93fe77c8f92dcf451b7725292157c4c569d0e78103863b7842e987",
+  "cli_sigterm": false,
+  "observer": "7296c87d052eb58fb33cfce09fb761df45ddba5d4a0a93863bc51b0e999f3071",
+  "reaped": true
+}
+### mutation.json
+{
+  "mode": "dispose-error",
+  "path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "before": "9a6bc76a36c80b7bddccd9721d88b3d6d632c87f3be4ab2942c225a935a44b07",
+  "special": null,
+  "during": "98035367d87bbdc6ea6d0b2c6ac27dbf4a04eda171e635b7fc75eb6cccae6a9f",
+  "permission_path": "/opt/dsh/node_modules/zichuan-suite/lib/index.js",
+  "permissions": "0o644"
+}

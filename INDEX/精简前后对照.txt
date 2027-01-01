@@ -1,0 +1,38 @@
+# 精简前后文件对照
+
+## 精简包内文件
+| 文件 | 大小 |
+|---|---|
+| README.zh.md | 1,226 B |
+| SUMMARY/T1-T6结果汇总.md | 2,036 B |
+| SUMMARY/24场景矩阵.csv | 1,684 B |
+| SUMMARY/独立复核报告.md | 12,849 B |
+| SUMMARY/时序复核报告.md | 14,229 B |
+| CRITICAL-EVIDENCE/dispose-error关键trace.txt | 26,803 B |
+| CRITICAL-EVIDENCE/disposals关键摘录.txt | 40,419 B |
+| CRITICAL-EVIDENCE/权限阻断关键记录.txt | 14,741 B |
+| CRITICAL-EVIDENCE/生产链验证.txt | 10,095 B |
+| INDEX/原始证据索引.csv | ~3,000 B |
+| INDEX/原始证据SHA256SUMS | ~2,000 B |
+| INDEX/编码检查结果.txt | ~1,000 B |
+| SHA256SUMS | ~1,000 B |
+
+## 未纳入精简包的原始证据（原件保留在 /sdcard/zichuan2/）
+
+| 文件 | 大小 | 原因 |
+|---|---|---|
+| evidence/attempt01/dispose-error/disposals.jsonl | 810,056 B | 太大，仅保留摘录 |
+| followup-01/fresh/dispose-error/disposals.jsonl | 808,976 B | 太大，仅保留摘录 |
+| evidence/attempt01/dispose-error/stdout | 40,919 B | 仅保留关键行 |
+| followup-01/fresh/dispose-error/stdout | 40,342 B | 仅保留关键行 |
+| evidence/attempt01/dispose-error/fixture-index.js | 10,736 B | 已在索引中记录SHA-256 |
+| followup-01/fresh/dispose-error/fixture-index.js | 10,736 B | 同上 |
+| evidence/attempt01/matrix.json | 214,197 B | 已提取为CSV |
+| evidence/repeat01/dispose-error/* | ~50 KB | 正常复测，仅SHA-256索引 |
+| evidence/repeat02/dispose-error/* | ~50 KB | 正常复测，仅SHA-256索引 |
+| 其他场景目录 | ~500 KB | PASS场景，仅SHA-256索引 |
+
+## 体积对照
+- 原始全部证据: ~2.5 MB (followup-01) + ~3 MB (evidence)
+- 精简包: ~130 KB
+- 压缩后: 预计 < 50 KB

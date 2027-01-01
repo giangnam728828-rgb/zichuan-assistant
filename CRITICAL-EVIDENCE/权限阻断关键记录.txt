@@ -1,0 +1,333 @@
+=== 权限阻断关键记录 ===
+
+## 权限测试说明
+# PR-4B｜权限两例：离线验算与受限重跑
+
+**本地结论：两项仍为 `BLOCKED_NOT_RUN`，不是权限拒绝测试通过，也不是 Loader 测试失败。** 本目录记录本轮对旧证据的独立验算，以及当前会话仅对自身 PID 的门槛检查。未在本机执行来宾、切换身份、修改测试器或运行真实 Profile。此目录不代替主管验收。
+
+## 1. 实际留证
+
+以下在本目录执行；每个标签均为独立新目录，包含 `command`、`result.json`、`stderr`、`exit`、`tool.sha256`、`SHA256SUMS`。记录器的退出码透传给调用者，不把 78 折算成通过。验算器使用 Python 3.12 标准库，只读输入，输出 JSON 到标准输出；记录器只在自身目录创建新标签。重复标签不覆盖。
+
+```bash
+old=/sdcard/zichuan2/evidence/attempt01
+probe=/sdcard/zichuan2/evidence/preflight/archive-identity.json
+bash record.sh previous "$old" --preflight "$probe"                    # 78
+bash record.sh previous-only "$old"                                   # 78
+bash record.sh missing-root /sdcard/zichuan2/followup-01/permission/no-such-input --preflight "$probe"  # 2
+bash record.sh wrong-kind "$old" --preflight "$old/permission/host.json" # 3
+bash record.sh local-host --host-only                                 # 78
+```
+
+- `previous/result.json`：两份 host 的 SHA-256 相同，宿主 PID 32742，内核 UID/GID 四列 10775，CapEff 为 0；两行矩阵均明确 `exit:null`、`cannot drop privileges`。两个目录均仅有 host，不能从缺少 stdout 推论真实拒绝。逐项 `BLOCKED_HOST`，`identity`、`mode_000`、`all_denials` 均为 null，`loader=NO_DATA`。
+- 同一报告的 `synthetic` 是独立的旧合成预检。PID 20427 一致，但 Node 自报 0、内核 10775；000 文件仍可读、000 目录仍可列，只有目录内打开入口得到 EACCES(-13)。`child_exit=0` 只是探针进程正常退出，`profileInvoked=false`，不能把三次访问拼成两个真实负例。
+- `previous-only` 证明可省略预检；`missing-root` 使用不存在的根且给出真实旧预检，仍为无数据；`wrong-kind` 故意把**现存未改的**宿主 JSON 当成可选预检，正确拒绝其格式。没有构造任何假输入或人为放行。
+- `local-host/result.json`：本轮独立 Python 进程 PID 20299，UID/GID 四列 10775，CapEff 为 0；架构、Python、PID 核对相符，原门槛及 chroot 能力位均未达到。此结果和旧 PID 不是同一次执行。原生脚本在这里仅做语法、参数、内置指纹对照和 `--host-only` 未过门禁核验，**未测试原生执行分支或真实成功路径**。
+
+## 2. 只读复查接口
+
+```bash
+python3 -I -B check_permission.py /absolute/attempt-root
+python3 -I -B check_permission.py /absolute/attempt-root --preflight /absolute/archive-identity.json
+# 要保存新日志时换用全新的小写标签，不能复用上面的标签
+bash record.sh another-run /absolute/attempt-root --preflight /absolute/archive-identity.json
+```
+
+根目录直接包含 `permission/`、`dir-permission/`；`matrix.json` 可省略，有则按 case 对账。可选预检只接受旧 `archive-identity.json` 结构（`node`、`kernel`、`childExit`、`gate`、`profileInvoked`），单独出结论。验算器不导入项目、不读取实时进程、不跑 shell 或来宾、不按 JSON 内路径打开文件。只用于静态、可信、已脱敏的原测试器归档；输入应为常规文件，单件最多 64 MiB，不接受场景目录和文件符号链接。工具不重做归档来源认证、所有 T6 断言或独立验收。
+
+按 `cases` 逐项看宿主、同 PID 身份、mode、拒绝和 Loader，不能只看总码。总码优先级如下：
+
+| 码 | 解释 |
+|---|---|
+| 3 | `INVALID`/`CONFLICT`：格式错误、相互矛盾、固定指纹或流哈希错等，先调查数据。 |
+| 1 | `FAIL`：捕获失败、强退、未按预期拒绝、断言失败等。进程非零本身不是有效负例。 |
+| 2 | `NO_DATA`/`INCOMPLETE`：证据不存在或缺项；参数错误由 argparse 同样返回 2。 |
+| 78 | `BLOCKED_HOST`、`BLOCKED_IDENTITY`、`BLOCKED_ACCESS`、`BLOCKED_SYNTHETIC`。确认阻断，不是 PASS。 |
+| 0 | 两项实测证据均 `EVIDENCE_CONSISTENT`，若同时提交可选预检还须 `SYNTHETIC_ONLY`。只表示这些交叉核验相符。 |
+
+## 3. 需要用户提供的真实条件
+
+1. 明确指定可使用的**隔离、原生 ARM64 Linux** 主机及受限执行方式，或由其获授权运维者回传下文原始证据。不要发密码、令牌或个人数据。需 Python 3.12、GNU `/usr/sbin/chroot`、真实内核 procfs、可执行且支持 Unix mode/chown 的本地文件系统。隔离外网及真实资料，保留回环。不要在日常系统、PRoot 或现用 DSH 目录操作；chroot 自身不构成安全沙箱。不可提权、模拟身份或修改断言绕开阻断。
+2. **宿主与来宾角色不同。** 原启动器第 481–494 行要求宿主四列 UID 均 0 且 `(CapEff & 0xc1) == 0xc1`（CHOWN、SETGID、SETUID）。这只是必要条件；还要能真正执行 chroot、chown、设置附加组、读子进程身份、还原临时权限。辅助脚本另外要求 SYS_CHROOT 能力位、原生架构、Python 3.12 与 `-I -B`；通过宿主自查不证明实际可成功降权。只有普通账号或界面显示 root 都不够。
+3. 原 `capture` 在新来宾工作区使用 `--userspec=65534:65534 --groups=65534`。同一命令 PID、Node 的 PID/uid/euid/gid/egid/groups、内核四列 UID/GID 和 Groups 逐项核对；目标为 65534，组仅 `[65534]`，CapEff=0。身份门禁未过不放行 Profile。原启动器仅转属工作目录，两个驱动文件设为 0644，不改产品。
+4. 原 `variant` 对入口文件或其 `lib` 父目录分别设 000，记录 `mutation.json`，最后恢复。文件例须实际 `open` 入口拒绝；目录例须先 `scandir` 父目录、再 `open` 入口，两次均拒绝，均须同 PID、精确路径和 EACCES(-13) 或 EPERM(-1)。只看 000、只看进程退出码、只拒绝最后一次都不足。
+5. 真实 `start → boot.Loader → audit → boot.rejected → beforeExit` 另核。要求 `ERR_SUITE_IDENTITY`，未到 EntryTree.import、无注册、无激活或监听，审计服务在场，当前树与原引用无 fiber/namespace；与原 `assessment.json`、流指纹、释放配对、回收结果一同复查。测试器期望的是可诊断的拒绝，不是任意启动错误。
+
+## 4. 原生机仅两例复跑（未来授权操作，非本地实测）
+
+先由负责人重核 PR #4/#5 与三分支未漂移。固定产品 `2e7f4fe807c172395c43503135e7789500e84e48`，仅使用本地测试器修正 `678c626bc4c67cf68b214b00606b6ae424161979` 对应字节。原 CLI 会固定跑 dump、cli 和全部 24 例，没有仅两项选项；**若只授权两例，不直接运行全量 CLI**。证据侧 `native_pair.py` 仅按固定 SHA 校验后载入原 Python 模块，沿用其 `variant → capture → assess`、两道门禁和原驱动，不修改仓库、CASE 集合或产品。它是独立的定向复测，不可写成完整原矩阵重跑。
+
+- 先核上游来源、固定构建输入以及本地干净副本。使用可信只读源、私有无并发写入的输出父目录；源、单体未压缩 TAR、ABI manifest、新证据目录均取无符号链接的绝对规范路径。新目录不能预先存在，须在源码之外。预留 TAR 约 2.47 GB、展开约 2.43 GB、文件系统开销和日志余量。脚本每次仅新建一个临时根，以原 `filter='data'` 展开；两例之间由原 `variant` 恢复，退出自动清除临时根，捕获和失败写在根外保留。不得不经核验直接复用旧来宾。
+- 唯一绑定：`arm64-v8a`，Node `24.22.1`，DSH `0.2.2-rc.1`；manifest SHA-256 `097eb7a59f9e547dab36be2b2241f0920686489287f20b9db1b0e3e68e7ca199`，TAR 2467287040 字节、SHA-256 `21e7e54157136e398c43495691246a8cb8a8c1e06944ec656378ad654811c9f3`。脚本还固定三测试文件、锁、源与来宾入口、Node、overlay 指纹。新构建若不完全相符，停止报告，不编辑常量。
+
+```bash
+# 在已授权原生机、已核对工具目录执行。先保存自查，非 0 即停止。
+bash record.sh native-host --host-only
+```
+
+以下需另行获得执行授权，且上步退出 0、条件和输入均已人工核实。把示例路径替换为该主机真实路径。输出父目录预先私有，日志文件名均须尚未占用。
+
+```bash
+set -C
+src=/trusted/source
+tar=/trusted/ROOTFS.tar
+abi=/trusted/manifest.json
+dest=/private/new-session
+out="$dest/pair"
+args=(python3 -I -B native_pair.py --run-native-pair "$src" "$tar" "$abi" "$out")
+printf '%q ' "${args[@]}" >"$dest/pair.command" || exit 1
+rc=0
+"${args[@]}" >"$dest/pair.stdout" 2>"$dest/pair.stderr" || rc=$?
+printf '%s\n' "$rc" >"$dest/pair.exit"
+# 只读验算（保留上面原始退出码）；不要拼入不同机器或轮次的合成预检。
+bash record.sh native-review "$out"
+```
+
+保留并回传：准确命令、主机必要条件自查、原始退出码、stderr/stdout、输入和脚本哈希、独立两例目录、`native-inputs.json`、`matrix.json`、完整 TRACE、拒绝/身份、mutation、assessment、disposals、验算结果及逐件 SHA-256。若准备阶段退出、未产生场景目录，明确记录终止环节，不补造文件。核对是否回收、是否出现 watchdog，失败记录不可覆盖。原生辅助脚本返回 78 表示预检阻断，返回 1 也可能是准备异常，需结合 stderr 和逐项目录；与验算器分开解读。无合格主机则保留现状，等待主管。
+
+
+## fresh-gate 验算结果
+{
+  "scope": "offline check only; no execution or acceptance",
+  "sha256": {},
+  "cases": {
+    "permission": {
+      "sha256": {
+        "host.json": "649d565d73d57606246b95ad7f57dea7835413786d53cf7435d66325f48b575f"
+      },
+      "loader": "NO_DATA",
+      "identity": null,
+      "mode_000": null,
+      "all_denials": null,
+      "absent": [
+        "mutation.json",
+        "command.json",
+        "stdout",
+        "stderr",
+        "credentials.json",
+        "assessment.json",
+        "disposals.jsonl"
+      ],
+      "matrix_entry": false,
+      "host": {
+        "pid": 28944,
+        "uid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "gid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "groups": [
+          1079,
+          3003,
+          9997,
+          20775,
+          50775,
+          99909997
+        ],
+        "cap_eff": "0000000000000000"
+      },
+      "host_gate": "BLOCKED",
+      "status": "BLOCKED_HOST"
+    },
+    "dir-permission": {
+      "sha256": {
+        "host.json": "649d565d73d57606246b95ad7f57dea7835413786d53cf7435d66325f48b575f"
+      },
+      "loader": "NO_DATA",
+      "identity": null,
+      "mode_000": null,
+      "all_denials": null,
+      "absent": [
+        "mutation.json",
+        "command.json",
+        "stdout",
+        "stderr",
+        "credentials.json",
+        "assessment.json",
+        "disposals.jsonl"
+      ],
+      "matrix_entry": false,
+      "host": {
+        "pid": 28944,
+        "uid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "gid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "groups": [
+          1079,
+          3003,
+          9997,
+          20775,
+          50775,
+          99909997
+        ],
+        "cap_eff": "0000000000000000"
+      },
+      "host_gate": "BLOCKED",
+      "status": "BLOCKED_HOST"
+    }
+  },
+  "synthetic": {
+    "sha256": {
+      "synthetic": "835e5494152e1e489b1bfe0905dbfa3422c4fabfa703c47140d26f0ebbbf4449"
+    },
+    "identity": {
+      "node": {
+        "pid": 29171,
+        "uid": 0,
+        "euid": 0,
+        "gid": 0,
+        "egid": 0,
+        "groups": [
+          0
+        ]
+      },
+      "kernel": {
+        "pid": 29171,
+        "uid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "gid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "groups": [
+          1079,
+          3003,
+          9997,
+          20775,
+          50775,
+          99909997
+        ],
+        "cap_eff": "0000000000000000"
+      },
+      "same_pid": true,
+      "node_kernel_match": false,
+      "target_65534_no_caps": false
+    },
+    "runtime_matches": true,
+    "not_profile": true,
+    "child_exit": 0,
+    "reported_gate": "BLOCKED_NOT_RUN",
+    "probes": [
+      {
+        "operation": "file.open",
+        "mode_000": true,
+        "readable": true,
+        "denial": false,
+        "errno": null
+      },
+      {
+        "operation": "dir.list",
+        "mode_000": true,
+        "readable": true,
+        "denial": false,
+        "errno": null
+      },
+      {
+        "operation": "dir.open",
+        "mode_000": true,
+        "readable": false,
+        "denial": true,
+        "errno": -13
+      }
+    ],
+    "all_denied_mode_000": false,
+    "status": "BLOCKED_SYNTHETIC"
+  },
+  "checker_exit": 78
+}
+
+## 合成预检身份
+{
+  "node": {
+    "pid": 29171,
+    "uid": 0,
+    "euid": 0,
+    "gid": 0,
+    "egid": 0,
+    "groups": [
+      0
+    ],
+    "node": "v24.22.1",
+    "exec": "/opt/node/bin/node",
+    "nodeSha": "c8c5721679d8d1a09e9987e345d5f9a64899bb85f7a384783ba8a93e6e62348a",
+    "dsh": "0.2.2-rc.1",
+    "probe": [
+      {
+        "label": "file",
+        "kind": "open",
+        "mode": "0",
+        "readable": true
+      },
+      {
+        "label": "dir",
+        "kind": "list",
+        "mode": "0",
+        "readable": true
+      },
+      {
+        "label": "dir",
+        "kind": "open",
+        "mode": "0",
+        "errno": -13,
+        "code": "EACCES",
+        "syscall": "open",
+        "path": "/tmp/p4-priv-w7J2dl/entry"
+      }
+    ]
+  },
+  "kernel": [
+    "Pid:\t29171",
+    "Uid:\t10775\t10775\t10775\t10775",
+    "Gid:\t10775\t10775\t10775\t10775",
+    "Groups:\t1079 3003 9997 20775 50775 99909997 ",
+    "CapInh:\t0000000000000000",
+    "CapPrm:\t0000000000000000",
+    "CapEff:\t0000000000000000",
+    "CapBnd:\t0000000000000000",
+    "CapAmb:\t0000000000000000",
+    "NoNewPrivs:\t1"
+  ],
+  "childExit": 0,
+  "gate": "BLOCKED_NOT_RUN",
+  "profileInvoked": false
+}
+
+## 门禁记录
+[
+  {
+    "case": "permission",
+    "status": "BLOCKED_NOT_RUN",
+    "exit": null,
+    "profileInvoked": false,
+    "reason": "cannot drop privileges"
+  },
+  {
+    "case": "dir-permission",
+    "status": "BLOCKED_NOT_RUN",
+    "exit": null,
+    "profileInvoked": false,
+    "reason": "cannot drop privileges"
+  }
+]
