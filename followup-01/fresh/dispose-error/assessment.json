@@ -1,0 +1,190 @@
+{
+  "disposers": 2705,
+  "completed": 2676,
+  "releases": [
+    {
+      "ms": 10344.606336,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "start",
+      "start": 10344.543232
+    },
+    {
+      "ms": 10430.10752,
+      "kind": "release",
+      "profile": "web",
+      "name": "reload",
+      "phase": "end",
+      "start": 10344.543232,
+      "duration": 85.5480320000006,
+      "errors": []
+    },
+    {
+      "ms": 10430.124672,
+      "kind": "release",
+      "profile": "web",
+      "name": "root",
+      "phase": "start",
+      "start": 10430.117632
+    }
+  ],
+  "case": "dispose-error",
+  "expected": "activate once per boot, dispose completely",
+  "exit": 1,
+  "errors": [],
+  "checks": [
+    "child and process group gone",
+    "no forced exit",
+    "active inventory",
+    "controlled package identity",
+    "actual archived package",
+    "identity before import, registry and apply",
+    "real profile loader",
+    "entry and profile base",
+    "actual entry resolution",
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/dsh-tools",
+    "registry identity/count",
+    "context and apply count",
+    "registration order and count",
+    "no activation error",
+    "shutdown rejects and independent disposer completes exactly once",
+    "shutdown calls coalesced",
+    "natural process exit",
+    "no test driver error",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "one owned handler per signal/fatal event",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "both nested and top-level disposers observed",
+    "every observed disposer finishes",
+    "expected individual disposal outcomes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "spill singleton installed at most once",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "failed": [
+    "no forced exit",
+    "shutdown rejects and independent disposer completes exactly once",
+    "natural process exit",
+    "repeated shutdown and registration cleanup",
+    "natural exit after cleanup",
+    "observer healthy and watchdog idle",
+    "all observed fibers finish unloading",
+    "every observed disposer finishes",
+    "each owned release stage exactly once",
+    "release failures visible to caller",
+    "source and callback pairing: SIGINT",
+    "source and callback pairing: SIGTERM",
+    "source and callback pairing: unhandledRejection",
+    "source and callback pairing: uncaughtException"
+  ],
+  "listener_delta": [
+    {
+      "exit": -1,
+      "newListener": -1,
+      "removeListener": -1
+    }
+  ],
+  "beforeExit": 0,
+  "counts": {
+    "registry.plugin": 1,
+    "apply": 1,
+    "tool": 2,
+    "route": 3,
+    "section": 1,
+    "closed": 0
+  },
+  "live": [
+    {
+      "state": 2,
+      "tools": [
+        "zichuan_build",
+        "zichuan_deliver"
+      ],
+      "routes": [
+        "/zichuan/api/status",
+        "/zichuan/api/build",
+        "/zichuan/api/ping"
+      ],
+      "sections": [
+        "zichuan-workflow"
+      ],
+      "listening": true,
+      "probe": 0
+    }
+  ],
+  "early": [
+    {
+      "type": "earlyExit",
+      "cycle": 1,
+      "code": 1,
+      "targetCount": 0,
+      "hasFiber": false,
+      "hasNamespace": false,
+      "originalHasFiber": true,
+      "originalHasNamespace": true,
+      "tools": [],
+      "routes": [],
+      "sections": [],
+      "listening": false,
+      "state": 4,
+      "probe": 0,
+      "sharedSpill": true,
+      "handlers": {
+        "SIGTERM": [
+          5
+        ],
+        "SIGINT": [
+          6
+        ],
+        "unhandledRejection": [
+          7
+        ],
+        "uncaughtException": [
+          8
+        ]
+      },
+      "listeners": {
+        "newListener": 2,
+        "removeListener": 2,
+        "warning": 1,
+        "SIGTERM": 1,
+        "SIGINT": 1,
+        "unhandledRejection": 1,
+        "uncaughtException": 1,
+        "exit": 1
+      },
+      "handlers": [
+        {
+          "kind": "Socket",
+          "fd": 1
+        },
+        {
+          "kind": "Socket",
+          "fd": 2
+        }
+      ],
+      "requests": [
+        "FSReqPromise",
+        "FSReqPromise",
+        "FSReqCallback"
+      ],
+      "resources": [
+        "FSReqCallback",
+        "FSReqPromise",
+        "FSReqPromise",
+        "PipeWrap",
+        "PipeWrap"
+      ]
+    }
+  ],
+  "reaped": true,
+  "group_gone": true
+}
