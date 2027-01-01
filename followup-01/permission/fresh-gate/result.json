@@ -1,0 +1,170 @@
+{
+  "scope": "offline check only; no execution or acceptance",
+  "sha256": {},
+  "cases": {
+    "permission": {
+      "sha256": {
+        "host.json": "649d565d73d57606246b95ad7f57dea7835413786d53cf7435d66325f48b575f"
+      },
+      "loader": "NO_DATA",
+      "identity": null,
+      "mode_000": null,
+      "all_denials": null,
+      "absent": [
+        "mutation.json",
+        "command.json",
+        "stdout",
+        "stderr",
+        "credentials.json",
+        "assessment.json",
+        "disposals.jsonl"
+      ],
+      "matrix_entry": false,
+      "host": {
+        "pid": 28944,
+        "uid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "gid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "groups": [
+          1079,
+          3003,
+          9997,
+          20775,
+          50775,
+          99909997
+        ],
+        "cap_eff": "0000000000000000"
+      },
+      "host_gate": "BLOCKED",
+      "status": "BLOCKED_HOST"
+    },
+    "dir-permission": {
+      "sha256": {
+        "host.json": "649d565d73d57606246b95ad7f57dea7835413786d53cf7435d66325f48b575f"
+      },
+      "loader": "NO_DATA",
+      "identity": null,
+      "mode_000": null,
+      "all_denials": null,
+      "absent": [
+        "mutation.json",
+        "command.json",
+        "stdout",
+        "stderr",
+        "credentials.json",
+        "assessment.json",
+        "disposals.jsonl"
+      ],
+      "matrix_entry": false,
+      "host": {
+        "pid": 28944,
+        "uid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "gid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "groups": [
+          1079,
+          3003,
+          9997,
+          20775,
+          50775,
+          99909997
+        ],
+        "cap_eff": "0000000000000000"
+      },
+      "host_gate": "BLOCKED",
+      "status": "BLOCKED_HOST"
+    }
+  },
+  "synthetic": {
+    "sha256": {
+      "synthetic": "835e5494152e1e489b1bfe0905dbfa3422c4fabfa703c47140d26f0ebbbf4449"
+    },
+    "identity": {
+      "node": {
+        "pid": 29171,
+        "uid": 0,
+        "euid": 0,
+        "gid": 0,
+        "egid": 0,
+        "groups": [
+          0
+        ]
+      },
+      "kernel": {
+        "pid": 29171,
+        "uid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "gid": [
+          10775,
+          10775,
+          10775,
+          10775
+        ],
+        "groups": [
+          1079,
+          3003,
+          9997,
+          20775,
+          50775,
+          99909997
+        ],
+        "cap_eff": "0000000000000000"
+      },
+      "same_pid": true,
+      "node_kernel_match": false,
+      "target_65534_no_caps": false
+    },
+    "runtime_matches": true,
+    "not_profile": true,
+    "child_exit": 0,
+    "reported_gate": "BLOCKED_NOT_RUN",
+    "probes": [
+      {
+        "operation": "file.open",
+        "mode_000": true,
+        "readable": true,
+        "denial": false,
+        "errno": null
+      },
+      {
+        "operation": "dir.list",
+        "mode_000": true,
+        "readable": true,
+        "denial": false,
+        "errno": null
+      },
+      {
+        "operation": "dir.open",
+        "mode_000": true,
+        "readable": false,
+        "denial": true,
+        "errno": -13
+      }
+    ],
+    "all_denied_mode_000": false,
+    "status": "BLOCKED_SYNTHETIC"
+  },
+  "checker_exit": 78
+}
