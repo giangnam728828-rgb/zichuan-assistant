@@ -1,0 +1,16 @@
+{
+  "time": 1798793295.239431,
+  "root": "/tmp/za-pr4b-002-fresh-bl1_mxod/root",
+  "inode": 8921560,
+  "parent": "/tmp/za-pr4b-002-fresh-bl1_mxod",
+  "parentIndoe": 6896847,
+  "critical_sha256_count": 43,
+  "unchanged": true,
+  "pid": 29262,
+  "reaped": true,
+  "group_gone": true,
+  "trace_copied": true,
+  "before": 765968344,
+  "after": 3511033952,
+  "absent": true
+}
