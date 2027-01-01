@@ -6,15 +6,19 @@ Set PR5_DIAGNOSTIC_SAMPLES to a fresh output directory to keep small test receip
 import csv
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import chdir
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID
 
 import pr5_flutter_base_head_triage as triage
+import pr5_flutter_special as special
 from pr5_flutter_command import describe, run, save
 from pr5_flutter_events import digest, parse
 from pr5_flutter_pairing import fingerprint, paired_shards
@@ -79,6 +83,13 @@ class CommandTest(unittest.TestCase):
         self.assertEqual((self.raw / 'V04.log').read_bytes(), b'partial\n')
         self.assertEqual((self.raw / 'V04.jsonl').read_text(), fragment)
         self.assertTrue(rec['timed_out'])
+        self.assertEqual((rec['status'], rec['exit'], rec['termination_returncode'], rec['diagnostic_status']),
+                         ('TIMEOUT', None, -signal.SIGKILL, 'INCOMPLETE'))
+        term = rec['termination']
+        self.assertEqual((term['signal'], term['sent'], term['reaped']), ('SIGKILL', True, True))
+        self.assertEqual((rec['pgid'], rec['sid']), (rec['pid'], rec['pid']))
+        for key in ('log_bytes', 'jsonl_bytes'):
+            self.assertEqual(term['before'][key], rec[key])
         self.assertFalse(rec['jsonl_complete'])
         self.assertEqual(rec['jsonl_sha256'], digest(self.raw / 'V04.jsonl'))
         self.assertEqual(rec['incomplete_tests'], ['case ' + TARGET])
@@ -98,6 +109,7 @@ class CommandTest(unittest.TestCase):
         (_, rows, stats), cmd = self.execute('V05', f'open("V05.jsonl","w").write({fragment!r})',
                                              report=([TARGET], {TARGET: [TARGET]}))
         self.assertEqual(cmd['exit'], 0)
+        self.assertEqual((cmd['status'], cmd['diagnostic_status']), ('SUCCESS', 'INCOMPLETE'))
         self.assertFalse(cmd['jsonl_complete'])
         self.assertNotIn('PASS', stats['counts'])
         self.assertEqual(rows[0]['status'], 'INCOMPLETE')
@@ -110,7 +122,7 @@ class CommandTest(unittest.TestCase):
         previous = Path.cwd()
         self.addCleanup(os.chdir, previous)
         os.chdir(self.raw)
-        with patch.multiple(triage, RAW=self.raw, APP=self.raw, limit=lambda _: 1,
+        with patch.multiple(triage, RAW=self.raw, APP=self.raw, limit=lambda name, part: 1,
                             TEST=[sys.executable, '-B', '-c', child]):
             issues = triage.invocation('repeat1', [TARGET], {TARGET: [TARGET]}, None)
         cmd = triage.load(self.raw / 'repeat1-command.json')
@@ -127,6 +139,81 @@ class CommandTest(unittest.TestCase):
         self.assertIsNone(health)
         self.assertEqual(cmd, triage.load(self.raw / 'spawn-command.json'))
         self.assertEqual((cmd['exit'], cmd['status'], cmd['jsonl_complete']), (None, 'ERROR', False))
+        self.assertEqual(cmd['diagnostic_status'], 'INCOMPLETE')
+
+    def test_V17_framework_timeout_is_a_closed_failure_not_a_killed_process(self):
+        target = special.plan('base')['workspace'][0]
+        for label, message, expected in [
+                ('framework', 'TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.', 'FRAMEWORK_TIMEOUT'),
+                ('application', 'TimeoutException after 0:10:00.000000: application deadline', 'FAIL')]:
+            items = events([target])
+            items[3]['test']['name'] = special.WORKSPACE
+            items[-2]['result'], items[-1]['success'] = 'error', False
+            items.insert(-2, dict(type='error', testID=0, error=message))
+            path = self.raw / (label + '.jsonl')
+            source = f'open({path.name!r},"w").write({jsonl(items)!r});raise SystemExit(1)'
+            (_, rows, stats), cmd = self.execute(label, source, report=([target], {}))
+            self.assertEqual((cmd['status'], cmd['exit'], cmd['timed_out'], cmd['diagnostic_status']),
+                             ('FAILED', 1, False, 'COMPLETE'))
+            self.assertNotIn('termination_returncode', cmd)
+            row, = rows
+            self.assertEqual((row['status'], row['first'], row['errors'], row['end']), ('FAIL', message, [5], 6))
+            self.assertEqual(special.outcome('base', 'workspace', cmd, rows, stats, path), expected)
+
+    def test_V18_measure_keeps_three_distinct_processes_and_both_environments(self):
+        # Replace only external setup and Flutter; run the actual scheduler, writer and parser.
+        child = f'''import json, os, signal, sys
+from pathlib import Path
+path = Path(sys.argv[1].removeprefix('json:'))
+items = {events([TARGET])!r}
+items[0]['pid'] = os.getpid()
+if path.stem == 'repeat1':
+    items = items[:-2]
+path.write_text(''.join(json.dumps(e) + '\\n' for e in items))
+print(path.stem, os.getpid(), flush=True)
+if path.stem == 'repeat2':
+    signal.raise_signal(signal.SIGTERM)
+'''
+        inv = dict(targets=[TARGET], plan={TARGET: [TARGET]}, files={TARGET: HASH})
+        for side, bound in [('base', 4400), ('head', 1500)]:
+            part = f'repeat-{side}-1'
+            raw = self.raw / part
+            meta = fixture_meta(part)
+            env = dict(PART=part, RUN_KEY=KEY, GITHUB_SHA=TOOL, PAIR_ID=meta['pair_id'], DSH_TEST_FONT_DIR='/fonts')
+            with chdir(self.raw), patch.multiple(
+                    triage, PART=part, ENV=env, RAW=raw, APP=self.raw, TEST=[sys.executable, '-B', '-c', child],
+                    verify_sdk=lambda: set(), setup=lambda _: None, inventory=lambda *_: inv, selection=lambda _: {TARGET},
+                    environment=partial(triage.environment, app=self.raw, raw=raw),
+                    host_environment=lambda: (meta['host'], 'Flutter 3.50.1'), output=lambda *_: '',
+                    git=lambda repo, ref: TOOL if repo == triage.TOOL else triage.PINS[side][ref != 'HEAD'],
+                    digest=lambda p: triage.LOCK if str(p).endswith('pubspec.lock') else HASH):
+                with self.assertRaisesRegex(ValueError, 'incomplete test coverage'):
+                    triage.measure()
+            recorded = triage.load(raw / 'environment.json')
+            self.assertEqual({k: recorded[k] for k in meta}, meta)
+            self.assertEqual(triage.load(raw / 'result.json')['attempts'], ['repeat1', 'repeat2', 'repeat3'])
+            hashes = set()
+            for name, rc, status in [('repeat1', 0, 'SUCCESS'), ('repeat2', -signal.SIGTERM, 'FAILED'),
+                                     ('repeat3', 0, 'SUCCESS')]:
+                cmd = triage.load(raw / (name + '-command.json'))
+                stats = triage.load(raw / (name + '-stats.json'))
+                path, log = raw / (name + '.jsonl'), raw / (name + '.log')
+                self.assertEqual(cmd['argv'][-2:], [f'json:{path}', TARGET])
+                self.assertEqual((raw / (name + '-targets.txt')).read_text(), TARGET + '\n')
+                self.assertEqual((cmd['timeout'], cmd['exit'], cmd['status'], cmd['timed_out']), (bound, rc, status, False))
+                self.assertNotIn('termination_returncode', cmd)
+                self.assertEqual(json.loads(path.read_text().splitlines()[0])['pid'], cmd['pid'])
+                self.assertEqual(log.read_text(), f"{name} {cmd['pid']}\n")
+                self.assertEqual((cmd['jsonl_sha256'], cmd['log_sha256']), (digest(path), digest(log)))
+                hashes.add(stats['sha256'])
+                self.assertEqual(stats, parse(path, [TARGET], inv['plan'], rc)[1])
+                complete = name == 'repeat3'
+                self.assertEqual(cmd['diagnostic_status'], 'COMPLETE' if complete else 'INCOMPLETE')
+                self.assertIs(cmd['jsonl_complete'], complete)
+                self.assertEqual(stats['counts'], {'PASS' if complete else 'INCOMPLETE': 1})
+                sample(part + '-' + name, dict(command=cmd, stats=stats, log=log.read_text(), stream=path.read_text()))
+            self.assertEqual(len(hashes), 3)
+            sample(part + '-environment', recorded)
 
 
 # Isolated synthetic archives exercise the actual compare CLI and digest checks, not a mock collector.
@@ -204,7 +291,7 @@ def fixture(root, part, index, mutate):
         (raw / (name + '-targets.txt')).write_text(''.join(t + '\n' for t in wanted))
         save(raw / (name + '-stats.json'), stats)
         save(raw / (name + '-goldens.json'), [])
-        receipt(raw, name, [*triage.TEST, 'json:' + str(path), *wanted], triage.limit(name), code=int(bad), stats=stats)
+        receipt(raw, name, [*triage.TEST, 'json:' + str(path), *wanted], triage.limit(name, part), code=int(bad), stats=stats)
         if phase == 'primary' and bad:
             failed.add(FAIL)
             receipt(raw, name + '-failed', ['python3', 'tool/bundle_tests.py', '--failed', str(path)], 120, [FAIL])
@@ -420,6 +507,7 @@ class CompareTest(unittest.TestCase):
                        dict(argv=[*triage.TEST, 'json:/wrong/repeat1.jsonl', FAIL]),
                        dict(argv=[*triage.TEST, 'json:/runner/raw/repeat-base-0/repeat1.jsonl', TARGET]),
                        dict(jsonl_bytes=1), dict(jsonl_sha256=HASH), dict(log_bytes=1),
+                       dict(diagnostic_status='COMPLETE'), dict(termination=dict(signal='SIGKILL', sent=True, reaped=False)),
                        dict(termination_returncode=False), dict(timed_out=False, exit=0, status='SUCCESS'),
                        dict(timed_out=False, exit=1, status='FAILED')]:
             with self.subTest(change=change):
@@ -435,6 +523,38 @@ class CompareTest(unittest.TestCase):
         data, rows = self.timeout_compare('V16-index', jsonl(events([FAIL])[:-2]), bad_index=True)
         self.assertEqual([r['status'] for r in rows], ['INCOMPLETE'])
         self.assertTrue(any('missing Golden index' in p['reason'] for p in data['problems']))
+
+    def test_V19_compare_rejects_truncation_and_abnormal_exit_without_timeout(self):
+        for label, stream, rc in [('cut', jsonl(events([FAIL])[:-1]) + '{"type":', 0),
+                                  ('abnormal', jsonl(events([FAIL])), 17)]:
+            def mutate(part, raw):
+                if part != 'repeat-base-0':
+                    return
+                path = raw / 'repeat1.jsonl'
+                path.write_text(stream)
+                _, stats = parse(path, [FAIL], INV['plan'], rc)
+                save(raw / 'repeat1-stats.json', stats)
+                receipt(raw, 'repeat1', [*triage.TEST, f'json:{path}', FAIL], 2200, code=rc, stats=stats)
+            data = self.compare(label, mutate)
+            self.assertEqual((data['status'], data['timeouts']), ('INCOMPLETE_EVIDENCE', []))
+            stats = self.executions['repeat-base-0/repeat1']
+            self.assertEqual((stats['exit'], stats['counts']), (rc, {'INCOMPLETE': 1}))
+            row, = [r for r in self.observations if r['part'] == 'repeat-base-0' and r['attempt'] == 'repeat1']
+            self.assertEqual((row['raw'], row['status'], row['end']), ('success', 'INCOMPLETE', 5))
+            if label == 'cut':
+                self.assertIn('invalid JSONL at 6', stats['problems'][0])
+
+    def test_V20_compare_binds_shard_one_limits_and_subject_even_with_new_digest(self):
+        def change_pin(part, raw):
+            if part == 'repeat-head-1':
+                meta = fixture_meta(part)
+                meta['source']['commit'] = triage.PINS['base'][0]
+                meta['source_sha256'] = fingerprint(meta['source'])
+                save(raw / 'environment.json', meta)
+        with patch(__name__ + '.FAIL', next(f for f in FILES if OWNER[f] == 1)):
+            self.compare('shard-one', complete=True)
+            data = self.compare('wrong-pin', change_pin)
+            self.assertTrue(any(p['step'] == 'environment' and 'wrong subject' in p['reason'] for p in data['problems']))
 
     def test_V06_missing_repeat1_command(self):
         def remove(part, raw):

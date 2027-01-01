@@ -123,7 +123,7 @@ jobs:
       - &measure_base
         name: Measure base and retain observations
         if: "!cancelled() && steps.setup.outcome == 'success'"
-        timeout-minutes: 125
+        timeout-minutes: ${{ env.PHASE == 'repeat' && (matrix.shard == 1 && 240 || 130) || 125 }}
         env:
           PART: ${{ env.PHASE }}-base-${{ matrix.shard }}
         run: |
@@ -158,7 +158,7 @@ jobs:
       - &measure_head
         name: Measure head and retain observations
         if: "!cancelled() && steps.setup.outcome == 'success'"
-        timeout-minutes: 125
+        timeout-minutes: ${{ env.PHASE == 'repeat' && (matrix.shard == 1 && 95 || 130) || 125 }}
         env:
           PART: ${{ env.PHASE }}-head-${{ matrix.shard }}
         run: |
@@ -196,7 +196,7 @@ jobs:
     if: "!cancelled() && needs.special.result == 'success' && needs.primary.result != 'skipped'"
     name: Three isolated repeats / Base then HEAD / ${{ matrix.shard }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 280
+    timeout-minutes: ${{ matrix.shard == 1 && 355 || 280 }}
     strategy: *matrix
     env:
       PHASE: repeat

@@ -69,8 +69,17 @@ SETUP = {
 TEST = ['flutter', 'test', '--no-pub', '--reporter', 'expanded', '--file-reporter']
 
 
-def limit(name):
-    return 600 if name == 'focused' else 4800 if name == 'primary' else 2200
+def limit(name, part=''):
+    if name == 'focused':
+        return 600
+    if name == 'primary':
+        return 4800
+    # Run 53103137543: six serial 600s framework timeouts in the Base
+    # workspace suite, not six concurrent waits. Keep the native timeout,
+    # full target list and three separate invocations. Only the watchdog
+    # differs: 6*600+800 on Base; HEAD took <=124s (allow two extra waits).
+    # Paired job: 240+95 min of measurement + 20 min outside those steps.
+    return {'repeat-base-1': 4400, 'repeat-head-1': 1500}.get(part, 2200)
 
 
 def verify_env(meta):
@@ -203,7 +212,7 @@ def invocation(name, targets, plan, failed, sdk_tests=()):
     path = RAW / (name + '.jsonl')
     (RAW / (name + '-targets.txt')).write_text(''.join(t + '\n' for t in targets))
     cmd, rows, health = run(RAW, APP, name, [*TEST, f'json:{path}', *targets],
-                            timeout=limit(name), report=(targets, plan))
+                            timeout=limit(name, PART), report=(targets, plan))
     code = cmd['exit']
     if health is None:
         health = dict(counts={}, unreached=[f for t in targets for f in plan.get(t, [t])], evidence_complete=False,
@@ -426,7 +435,7 @@ def replay(raw, rec, name, targets, plan, primary, damaged, errors):
         # The reporter can be local or point back to raw/<part> on the measuring runner.
         check(reporter == f'json:{path}' or (reporter.startswith('json:/') and
               reporter.endswith(f'/raw/{rec["part"]}/{path.name}')), 'wrong TIMEOUT reporter path')
-    verify_record(raw, name, cmd, [*TEST, reporter, *targets], limit(name))
+    verify_record(raw, name, cmd, [*TEST, reporter, *targets], limit(name, rec['part']))
     check(cmd['log_bytes'] or cmd['timed_out'], 'empty log')
     check((raw / (name + '-targets.txt')).read_text().splitlines() == targets, 'incorrect targets')
     events = Counter() if timeout else None
@@ -438,6 +447,9 @@ def replay(raw, rec, name, targets, plan, primary, damaged, errors):
         check(stats == load(raw / (name + '-stats.json')), 'reporter replay mismatch')
         check(cmd['jsonl_complete'] is (stats['stream_complete'] and not cmd['timed_out'])
               and cmd['incomplete_tests'] == stats['incomplete_tests'], 'contradictory reporter completeness')
+        if 'diagnostic_status' in cmd:
+            expected = 'COMPLETE' if stats['evidence_complete'] and cmd['jsonl_complete'] else 'INCOMPLETE'
+            check(cmd['diagnostic_status'] == expected, 'diagnostic replay mismatch')
         gold = verify_indexes(raw, rec, name, rows, primary, cmd, reporter)
     except INPUT_ERRORS as exc:
         if not timeout:

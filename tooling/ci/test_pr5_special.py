@@ -88,6 +88,23 @@ class SpecialTest(unittest.TestCase):
         self.assertEqual(list(map(t.limit, t.ATTEMPTS)), [4800, *repeat_limits, 600])
         self.assertEqual(len(t.parts('primary') + t.parts('repeat')), 16)
 
+    def test_paired_repeat_budgets_and_pinned_subjects(self):
+        t = special.triage
+        self.assertEqual(t.PINS, {
+            'base': ('f567728ac489115953ed7f110d2c3c39caaea68f', '61890f8a25789af7945d33fb63429a642f7f6590'),
+            'head': ('e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654', 'ace490904ce9c9852f8cd7a3c2d4706988436721')})
+        self.assertEqual(t.LOCK, '3ca413148b8502ce6846f4cc29cf6995f10b46a853f9e0bc474a8020abebedf7')
+        self.assertEqual(special.sdk.IDENTITY['commit'], 'a5fa6738f9c430c3d6a356c12f4a5823c5eadd63')
+        for shard in range(4):
+            base, head, job = (240, 95, 355) if shard == 1 else (130, 130, 280)
+            self.assertGreaterEqual(job - base - head, 20)
+            for side, step in [('base', base), ('head', head)]:
+                part = f'repeat-{side}-{shard}'
+                seconds = {'repeat-base-1': 4400, 'repeat-head-1': 1500}.get(part, 2200)
+                limits = [t.limit(name, part) for name in t.ATTEMPTS[1:4]]
+                self.assertEqual(limits, [seconds] * 3)
+                self.assertGreaterEqual(step * 60 - sum(limits), 1200)
+
 
 if __name__ == '__main__':
     unittest.main()
