@@ -1,0 +1,54 @@
+{
+  "node": {
+    "pid": 29171,
+    "uid": 0,
+    "euid": 0,
+    "gid": 0,
+    "egid": 0,
+    "groups": [
+      0
+    ],
+    "node": "v24.22.1",
+    "exec": "/opt/node/bin/node",
+    "nodeSha": "c8c5721679d8d1a09e9987e345d5f9a64899bb85f7a384783ba8a93e6e62348a",
+    "dsh": "0.2.2-rc.1",
+    "probe": [
+      {
+        "label": "file",
+        "kind": "open",
+        "mode": "0",
+        "readable": true
+      },
+      {
+        "label": "dir",
+        "kind": "list",
+        "mode": "0",
+        "readable": true
+      },
+      {
+        "label": "dir",
+        "kind": "open",
+        "mode": "0",
+        "errno": -13,
+        "code": "EACCES",
+        "syscall": "open",
+        "path": "/tmp/p4-priv-w7J2dl/entry"
+      }
+    ]
+  },
+  "kernel": [
+    "Pid:\t29171",
+    "Uid:\t10775\t10775\t10775\t10775",
+    "Gid:\t10775\t10775\t10775\t10775",
+    "Groups:\t1079 3003 9997 20775 50775 99909997 ",
+    "CapInh:\t0000000000000000",
+    "CapPrm:\t0000000000000000",
+    "CapEff:\t0000000000000000",
+    "CapBnd:\t0000000000000000",
+    "CapAmb:\t0000000000000000",
+    "NoNewPrivs:\t1"
+  ],
+  "childExit": 0,
+  "gate": "BLOCKED_NOT_RUN",
+  "profileInvoked": false
+}
