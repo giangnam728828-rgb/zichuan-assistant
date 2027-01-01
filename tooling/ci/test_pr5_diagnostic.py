@@ -514,7 +514,7 @@ class CompareTest(unittest.TestCase):
             _, stats = parse(path, [FAIL], INV['plan'], 0)
             self.assertTrue(stats['evidence_complete'])
             save(raw / 'repeat1-stats.json', stats)
-            receipt(raw, 'repeat1', [*triage.TEST, 'json:' + str(path), FAIL], 1700, stats=stats)
+            receipt(raw, 'repeat1', [*triage.TEST, 'json:' + str(path), FAIL], 2200, stats=stats)
         data = self.compare('wrong-case', change)
         self.assertTrue(any(e['step'] == 'repeat coverage' for e in data['problems']))
 

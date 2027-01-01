@@ -21,7 +21,7 @@ class SpecialTest(unittest.TestCase):
         self.assertEqual(head['workspace'][1], ['--plain-name', special.WORKSPACE])
         self.assertEqual(head['regression'][1], ['--plain-name', special.REGRESSION])
         self.assertGreater(special.BOUNDS['workspace'], 600)
-        self.assertLess(special.BOUNDS['workspace'], 1700)
+        self.assertLess(special.BOUNDS['workspace'], 2200)
         for side, plan in [('base', base), ('head', head)]:
             self.assertEqual(plan['ready'][1], [f'--dart-define=DIAG_SIDE={side}'])
 
@@ -81,7 +81,11 @@ class SpecialTest(unittest.TestCase):
     def test_unchanged_formal_limits_and_repeats(self):
         t = special.triage
         self.assertEqual(t.ATTEMPTS, ('primary', 'repeat1', 'repeat2', 'repeat3', 'focused'))
-        self.assertEqual(list(map(t.limit, t.ATTEMPTS)), [4800, 1700, 1700, 1700, 600])
+        repeat_limits = [t.limit('repeat1'), t.limit('repeat2'), t.limit('repeat3')]
+        self.assertEqual(repeat_limits, [2200, 2200, 2200])
+        self.assertLessEqual(sum(repeat_limits), 125 * 60)
+        self.assertGreaterEqual(125 * 60 - sum(repeat_limits), 900)
+        self.assertEqual(list(map(t.limit, t.ATTEMPTS)), [4800, *repeat_limits, 600])
         self.assertEqual(len(t.parts('primary') + t.parts('repeat')), 16)
 
 

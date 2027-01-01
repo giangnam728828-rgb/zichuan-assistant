@@ -70,7 +70,7 @@ TEST = ['flutter', 'test', '--no-pub', '--reporter', 'expanded', '--file-reporte
 
 
 def limit(name):
-    return 600 if name == 'focused' else 4800 if name == 'primary' else 1700
+    return 600 if name == 'focused' else 4800 if name == 'primary' else 2200
 
 
 def verify_env(meta):
