@@ -1,0 +1,14 @@
+# Markdown 编码检查结果
+
+| 文件 | 字节 | 编码 | SHA-256 |
+|---|---|---|---|
+| followup-01/README.zh.md | 6522 | valid UTF-8 | `cbb7ca5b93fc044e77e2d856a37e635bedd6bd321317d23a8690b7f59d91cf81` |
+| followup-01/timing/fresh-01/第四例复核.md | 5692 | valid UTF-8 | `2d0fde77c749ef6c0715299499bf34bf13afce7693a4e8b830b07ab0718c9d37` |
+| followup-01/independent/新根复核.zh.md | 6736 | valid UTF-8 | `68a9dd63ce384a4507f1aebe23ef41d1000010f845c3df8f9ed9387e8f616840` |
+| followup-01/independent/历史复核.zh.md | 6016 | valid UTF-8 | `9fe309dda303ee37c27188d7b1b0ae0eef0d1761fa13e93cb63a2fac769ac134` |
+| ZA-MASTER-001_PR4B_工作备忘录.md | 11632 | valid UTF-8 | `7ca3c9e99184df138e1d661b4d4689b6c2a63ed4664da8d53d5edb35524517b7` |
+| ZA-MASTER-001_PR4B_交接手册.md | 13013 | valid UTF-8 | `60a166ca8b399516dce2ed4546e0d3dc1f2983bb032651d87ef51023317aba47` |
+| followup-01/permission/README.zh.md | 9664 | valid UTF-8 | `1498a240cb9d3dc5cb7f390b847c147b8c3c2c5168f9f41c944fcd949296188d` |
+| followup-01/timing/README.zh.md | 8443 | valid UTF-8 | `7f2b26de98280176911f397da37ba87cf309c360c4657a534147f43a66f27062` |
+
+结论：所有 Markdown 文件均为有效 UTF-8 编码，无二进制尾随数据。
