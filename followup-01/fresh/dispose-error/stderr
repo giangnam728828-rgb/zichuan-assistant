@@ -1,8 +1,9 @@
 dsh: shutdown watchdog expired
-(node:29262) WARNING Whatchdog expired
-from forceExitOnce
-  from fixture-index.js: 147,128 
-  from fixture-index.js: 147,128 
-  from fixture-index.js: 147,128
-  from fixture-index.js: 147,128
-  from fixture-index.js: 147,128
+(node:29262) WARNING: Exited the environment with code 1
+    at exit (node:internal/process/per_thread:241:13)
+    at forceExit (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:25:10)
+    at forceExitOnce (file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:41:3)
+    at file:///opt/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-e2mS45fC.js:53:4
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+
