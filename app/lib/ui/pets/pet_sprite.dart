@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import '../../performance/motion_policy.dart';
 import '../../pets/pet_pack.dart';
 import '../../pets/pet_sheets.dart';
 import '../../pets/pet_state.dart';
@@ -122,6 +123,7 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver, Singl
   Duration? _remaining;
   VoidCallback? _pending;
   bool _reduced = false;
+  bool _quietLoops = false;
   bool _ticking = true;
   bool _appVisible = true;
   bool _ended = false;
@@ -212,17 +214,16 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver, Singl
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduced = AppMotion.reduced(context);
-    final ticking = TickerMode.valuesOf(context).enabled;
-    final first = _shown == null && _generation == 0;
-    if (first || reduced != _reduced || ticking != _ticking) {
-      _reduced = reduced;
-      _ticking = ticking;
-      if (first) {
-        _start();
-      } else {
-        _schedule();
-      }
+    final wasStill = _still;
+    _reduced = AppMotion.reduced(context);
+    _ticking = TickerMode.valuesOf(context).enabled;
+    // Light mode and heat change the default for decorative loops, not
+    // one-shot feedback. An explicit opt-in still yields to reduced motion.
+    _quietLoops = !MotionPolicy.of(context).decorativeByDefault && !AppMotion.fluid(context);
+    if (_shown == null && _generation == 0) {
+      _start();
+    } else if (wasStill != _still) {
+      _schedule();
     }
     _syncBreath();
   }
@@ -281,7 +282,7 @@ class PetSpriteState extends State<PetSprite> with WidgetsBindingObserver, Singl
     widget.onShown?.call();
   }
 
-  bool get _still => widget.still || _reduced || !_ticking;
+  bool get _still => widget.still || _reduced || !_ticking || (_quietLoops && widget.anim.loop);
   bool get _paused => widget.paused || !_appVisible;
 
   void _schedule() {

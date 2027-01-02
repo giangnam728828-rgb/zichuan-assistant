@@ -1,4 +1,4 @@
-// The list settles without a jolt: frame by frame, the last row stays 8 above
+// The list settles without a jolt: frame by frame, the last row keeps its gap above
 // the composer column (no seam while the activity strip rises or sinks), and
 // the reply / the sent bubble only ever move one way while a turn ends or a
 // message is echoed (no "pushed up, then falls back").
@@ -8,6 +8,7 @@ import 'package:dsh_app/state/composer_quote.dart';
 import 'package:dsh_app/ui/chat/chat_list.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
+import 'package:dsh_app/ui/chat/shared/conversation_scroll_engine.dart';
 import 'package:dsh_app/ui/chat/widgets/assistant_message.dart';
 import 'package:dsh_app/ui/chat/widgets/user_bubble.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -37,10 +38,14 @@ double _lastRowBottom(WidgetTester tester) {
 double _columnTop(WidgetTester tester) =>
     tester.getRect(find.ancestor(of: find.byType(Composer), matching: find.byType(SafeArea)).first).top;
 
-/// The seam between the last row and the column; 0 when it sits the list's
-/// fade tail (32, see ChatList) above it. 8 was that tail when this helper
-/// was written.
-double _seam(WidgetTester tester) => _columnTop(tester) - 32 - _lastRowBottom(tester);
+/// The split viewport must end at the composer column, and the last row
+/// must keep its 32dp clearance, including during deck animations.
+double _seam(WidgetTester tester) {
+  final list = find.byType(ChatList);
+  expect(tester.widget<ChatList>(list).bottomExtent, isNull);
+  expect(tester.getBottomLeft(list).dy, closeTo(_columnTop(tester), 0.5));
+  return _columnTop(tester) - 32 - _lastRowBottom(tester);
+}
 
 double _top(WidgetTester tester, Type type) => tester.getRect(find.byType(type).last).top;
 
@@ -63,9 +68,8 @@ Future<void> _settle(WidgetTester tester, Type watch, {int frames = 30}) async {
     await tester.pump(const Duration(milliseconds: 16));
     final p = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.position;
     expect(p.maxScrollExtent, greaterThan(p.minScrollExtent));
-    // 输入栏高度是在布局之后才写回列表的：动画里列表最多落后一帧
-    // （strip 长高的那一帧，十几 px 以内，看不出来）。停下来必须归零。
-    if (i > 0) expect(_seam(tester).abs(), lessThan(16), reason: 'f$i');
+    // The list is laid out above the column in this very frame.
+    expect(_seam(tester).abs(), lessThan(0.5), reason: 'f$i');
     tops.add(_top(tester, watch));
   }
   expect(_seam(tester).abs(), lessThan(2), reason: 'settled');
@@ -77,6 +81,16 @@ Future<void> _settle(WidgetTester tester, Type watch, {int frames = 30}) async {
 }
 
 void main() {
+  testWidgets('split viewport keeps 32dp clearance above the composer column', (tester) async {
+    await _open(tester, runInfoState(finished: true));
+
+    final list = find.byType(ChatList);
+    final columnTop = _columnTop(tester);
+    expect(tester.widget<ChatList>(list).bottomExtent, isNull);
+    expect(tester.getBottomLeft(list).dy, closeTo(columnTop, 0.5));
+    expect(columnTop - _lastRowBottom(tester), closeTo(ConversationScrollEngine.fadeTail, 0.5));
+  });
+
   testWidgets('a turn ends: actions and cards ease in as the strip sinks', (tester) async {
     final chat = await _open(tester, const ChatState(loading: false));
     for (final seq in [6, 12, 20, 30, 38]) {
@@ -144,7 +158,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
         final p = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.position;
         expect(p.maxScrollExtent, greaterThan(p.minScrollExtent));
-        expect(_seam(tester).abs(), lessThan(16), reason: 'f$i');
+        expect(_seam(tester).abs(), lessThan(0.5), reason: 'f$i');
         heights.add(glass());
         tops.add(_top(tester, AssistantMessage));
       }

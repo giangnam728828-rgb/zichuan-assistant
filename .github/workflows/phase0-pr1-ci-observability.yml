@@ -5,9 +5,11 @@ on:
     branches:
       - feat/pet-integration-prep
       - ai/phase0-pr1-ci-observability
+      - ai/phase0-pr5-complete-ci-gates
   pull_request:
     branches:
       - feat/pet-integration-prep
+      - ai/phase0-pr4a-dsh-suite-security
 
 permissions:
   contents: read

@@ -99,9 +99,18 @@ Widget _goldenApp(Widget home, Brightness brightness, AppAccent accent, List<Ove
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('unconfigured appearance uses the missing-key fallback, not a legacy preset', () {
+    for (final state in const [AppearanceSettings(), AppearanceSettings(loaded: true)]) {
+      expect(state.presetId, isNull);
+      expect(AppAccent.preset(state.presetId), same(AppAccent.mist));
+    }
+  });
+
   testWidgets('a preset swatch switches the whole app and is stored', (tester) async {
     final container = await _pumpApp(tester);
     expect(_scheme(tester).primary, AppAccent.mist.seed);
+    expect(container.read(appearanceProvider).presetId, 'mist');
+    expect((await SharedPreferences.getInstance()).containsKey('appearance.preset'), isFalse);
 
     await tester.tap(find.bySemanticsLabel('配色：琥珀'));
     await tester.pumpAndSettle();
@@ -113,6 +122,26 @@ void main() {
     expect(prefs.getString('appearance.accent_source'), 'preset');
     expect(prefs.getInt(AppearanceController.notifyColorKey), AppAccent.amber.seed.toARGB32());
   });
+
+  for (final (id, expected) in const [
+    ('river', AppAccent.river),
+    ('graphite', AppAccent.graphite),
+    ('unexpected', AppAccent.mist),
+  ]) {
+    testWidgets('restores $id without rewriting preferences or adding a swatch', (tester) async {
+      SharedPreferences.setMockInitialValues({'appearance.preset': id});
+      final container = await _pumpApp(tester);
+      expect(container.read(accentProvider), same(expected));
+      expect(_scheme(tester).primary, expected.seed);
+      for (final p in AppAccent.visiblePresets) {
+        expect(find.bySemanticsLabel('配色：${p.label}'), findsOneWidget);
+      }
+      for (final p in AppAccent.legacyCompatiblePresets) {
+        expect(find.bySemanticsLabel('配色：${p.label}'), findsNothing);
+      }
+      expect((await SharedPreferences.getInstance()).getString('appearance.preset'), id);
+    });
+  }
 
   testWidgets('the stored palette comes back at launch', (tester) async {
     SharedPreferences.setMockInitialValues({'appearance.accent_source': 'preset', 'appearance.preset': 'dusk'});

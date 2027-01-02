@@ -6,7 +6,6 @@
 // 落盘 <应用支持目录>/collab/sessions.json：进程重启后仍然认得这些会话，
 // 不会在列表里重新冒出来。
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -106,15 +105,17 @@ final class CollabSessionBook {
 /// 内存里的登记表；[build] 先给空表，随后异步把盘上的合并进来。
 class CollabSessionBookNotifier extends Notifier<Map<String, CollabSessionOwner>> {
   CollabSessionBook? _book;
-  Completer<void>? _ready;
+  late Future<void> _ready;
 
   /// 盘上的登记表读完（或读失败）之后完成。历史列表等它，避免内部会话
   /// 先冒出来、随后才被过滤掉的闪现。
-  Future<void> get ready => (_ready ??= Completer<void>()).future;
+  Future<void> get ready => _ready;
 
   @override
   Map<String, CollabSessionOwner> build() {
-    unawaited(_restore());
+    // Store the operation itself: a first reader arriving after restore
+    // must observe the completed future, not a new, never-completed latch.
+    _ready = _restore();
     return const {};
   }
 
@@ -124,18 +125,18 @@ class CollabSessionBookNotifier extends Notifier<Map<String, CollabSessionOwner>
     return _book = CollabSessionBook(await ref.read(collabSessionRootProvider)());
   }
 
+  /// Storage boundary for a host with no persistent application directory.
+  Future<Map<String, CollabSessionOwner>> loadOwners() async => (await _open()).load();
+
   Future<void> _restore() async {
     try {
-      final loaded = await (await _open()).load();
+      final loaded = await loadOwners();
       if (loaded.isNotEmpty) {
         // 已登记过的（本次运行刚建的新会话）优先。
         state = {...loaded, ...state};
       }
     } on Object {
       // 读不出来不算错：只是折叠不了历史列表里的旧会话。
-    } finally {
-      final ready = _ready;
-      if (ready != null && !ready.isCompleted) ready.complete();
     }
   }
 

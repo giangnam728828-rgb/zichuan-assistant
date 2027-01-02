@@ -101,6 +101,7 @@ import 'composer.dart';
 import 'conversation_mode_switcher.dart';
 import 'composer_toast.dart';
 import 'shared/conversation_mode_host.dart';
+import 'shared/conversation_scroll_engine.dart' show ConversationScrollEngine;
 import 'dock/chat_dock.dart';
 import 'dock/dock_stack.dart';
 import 'empty_state.dart';
@@ -2006,6 +2007,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                   // 列表已在输入栏上方结束：不再需要「伸到输入栏
                                   // 下面」的留白或按输入栏高度做底部渐隐。
                                   bottomInset: _ChatLayout.overlap,
+                                  // The viewport already excludes the column. Keep the
+                                  // same final-row clearance as the overlaid list,
+                                  // without adding the composer height a second time.
+                                  minBottomClearance: ConversationScrollEngine.fadeTail,
                                   scrolledUnder: _scrolledUnder,
                                   onWithdraw: _withdraw,
                                   onSendNow: _sendNow,
@@ -2747,16 +2752,14 @@ enum _Slot { body, pluginOverlay, header, palette, composer }
 class _ChatLayout extends MultiChildLayoutDelegate {
   _ChatLayout(this.veilHeight);
 
-  /// 列表底部与输入条上沿之间的呼吸：列表已裁在输入条上方，这里只留
-  /// 一点点空隙，最后一行不贴着玻璃边。
+  /// 列表与输入条间的基础间距，参与浮动键定位。正文还要避开底部渐隐。
   static const overlap = 6.0;
 
   /// 斜杠面板离屏幕两边、离输入条上沿的距离。
   static const _side = 12.0;
   static const _gap = 6.0;
 
-  /// 输入栏高度。A1 前写给底色遮罩;现在作为列表的 bottomExtent 和
-  /// composer toast 的定位高度。
+  /// 输入栏高度，供 composer toast 定位。分离布局的列表不用它计算留白。
   final ValueNotifier<double> veilHeight;
 
   @override
@@ -2768,8 +2771,7 @@ class _ChatLayout extends MultiChildLayoutDelegate {
     final composer = layoutChild(_Slot.composer, along);
     final top = size.height - composer.height;
     positionChild(_Slot.composer, Offset(0, top));
-    // A1 边缘渐隐:列表铺满整屏,内容滚到输入栏后面由 EdgeFade 渐隐。
-    // veilHeight 现在存的是输入栏高度(给列表 bottomExtent 和 toast 定位)。
+    // 列表位置在本帧完成布局，toast 另行订阅输入栏高度。
     // 通知放到这一帧之后:布局里同步 setState 会触发
     // 「Build scheduled during frame」(输入栏随键盘变高的那一帧)。
     if (veilHeight.value != composer.height) {

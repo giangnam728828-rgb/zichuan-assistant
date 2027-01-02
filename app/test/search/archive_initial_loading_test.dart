@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/share_code/guest_fs.dart';
@@ -132,6 +133,7 @@ void main() {
             overrides: [
               onboardingPrefsProvider.overrideWith(FakeOnboardingPrefs.new),
               accountWalletBalanceProvider.overrideWithValue(null),
+              collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
               drawerClockProvider.overrideWithValue(() => sampleNow),
               activeHostProvider.overrideWith(_LocalHost.new),
               localRuntimeProvider.overrideWith(_Runtime.new),

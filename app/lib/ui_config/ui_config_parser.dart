@@ -249,7 +249,7 @@ class _Validator {
                     entry(UiSettingKey.themeMode, fp, m);
                   }
                 case 'accentPreset':
-                  if (choice(field, fp, UiSchema.accentPresets) case final id?) {
+                  if (choice(field, fp, UiSchema.supportedAccentIds) case final id?) {
                     if (accent != null && accent.rgb != null) {
                       issue(entries[UiSettingKey.accent]!.pointer, UiMessages.accentBoth, UiIssueKind.ignored);
                     }

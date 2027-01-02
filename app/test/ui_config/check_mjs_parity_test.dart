@@ -49,6 +49,7 @@ void main() {
 
     test('generated cases agree with the app', () async {
       final cases = [
+        for (final id in [...UiSchema.supportedAccentIds, 'unexpected']) '{"version":1,"theme":{"accentPreset":"$id"}}',
         '{"version": 1, "x": "${'a' * (64 * 1024)}"}',
         '{"version": 1, "header": {"actions": [{"id": "x1", "icon": "bolt", "label": "\\u0000\\u2028", "action": {"type": "send", "text": "a"}}]}}',
         '{"version": 1, "composer": {"quickActions": [{"label": "x", "action": {"type": "send", "text": "${'字' * 2001}"}}]}}',

@@ -183,10 +183,14 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
   static const titleRetryMax = Duration(minutes: 10);
 
   @override
-  Future<List<SessionSummary>> build() async {
-    final r = ref;
+  Future<List<SessionSummary>> build() => _buildRead = _buildList(ref);
+
+  // Publish the entire first read to refresh(), including the asynchronous
+  // owner lookup. A refresh in that gap must not dispatch a second list.
+  Future<List<SessionSummary>> _buildList(Ref r) async {
     // 先把协作会话登记表读完：队友/席位的内部会话不能先冒进列表再消失。
-    await ref.read(collabSessionBookProvider.notifier).ready;
+    await r.read(collabSessionBookProvider.notifier).ready;
+    if (!r.mounted) return const [];
     _retireArchives();
     ref.listen(activeHostProvider, (previous, next) {
       if (previous != next && _hasArchivePlans) {
@@ -283,7 +287,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
       unawaited(sub.cancel());
       unawaited(workspaces.cancel());
     });
-    return _buildRead = _load(r, conn.client, seq, identity);
+    return _load(r, conn.client, seq, identity);
   }
 
   Future<List<SessionSummary>> _load(Ref r, DshClient client, int seq, ReadListIdentity? identity) async {

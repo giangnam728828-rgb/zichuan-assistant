@@ -81,12 +81,17 @@ void main() {
       expect(search.top - menu.bottom, _near(8));
       expect(settings.left, _near(menu.left));
       expect(settings.bottom, _near(composer.bottom));
-      // The rail owns ≡: the header has none, and the mode switcher takes the
-      // lead, so the pill starts after it.
+      // The rail owns ≡, so the title leads. The read-only type badge
+      // now sits immediately before New Chat in the trailing action row.
       expect(find.byKey(const ValueKey('chat-menu')), findsNothing);
-      final mode = _key(tester, 'conversation-mode');
-      expect(mode.left, _near(68 + 12));
-      expect(pill.left, _near(mode.right + 8));
+      final mode = _key(tester, 'mode-chip');
+      final fresh = _key(tester, 'chat-new-chat');
+      expect(pill.left, _near(68 + 12));
+      expect(mode.left, greaterThanOrEqualTo(pill.right + 8));
+      expect(mode.center.dy, _near(pill.center.dy));
+      expect(mode.height, _near(44));
+      expect(fresh.left, _near(mode.right + 8));
+      expect(fresh.center.dy, _near(pill.center.dy));
     });
 
     testWidgets('panel: edges, bar on the header line, tabs on 16', (tester) async {

@@ -11,7 +11,9 @@ import 'collab_approvals.dart';
 
 /// 一条等处理的协作审批。
 class CollabApprovalBanner extends StatelessWidget {
-  const CollabApprovalBanner({super.key, required this.approval, required this.onDecide});
+  const CollabApprovalBanner({super.key, required this.icon, required this.approval, required this.onDecide});
+
+  final IconData icon;
 
   final CollabApproval approval;
   final void Function(ApprovalDecision decision) onDecide;
@@ -25,7 +27,7 @@ class CollabApprovalBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
         child: Row(
           children: [
-            Icon(Icons.shield_outlined, size: 18, color: theme.colorScheme.onTertiaryContainer),
+            Icon(icon, size: 18, color: theme.colorScheme.onTertiaryContainer),
             const SizedBox(width: 8),
             Expanded(
               child: Column(

@@ -1375,7 +1375,11 @@ class _CouncilModeViewState extends ConsumerState<CouncilModeView> {
       banners: [
         if (_inbox?.pending.isNotEmpty ?? false)
           for (final approval in _inbox!.pending)
-            CollabApprovalBanner(approval: approval, onDecide: (decision) => _respond(approval.eventId, decision)),
+            CollabApprovalBanner(
+              icon: AppIcons.approval,
+              approval: approval,
+              onDecide: (decision) => _respond(approval.eventId, decision),
+            ),
       ],
       error: _error == null ? null : _errorRow(_error!),
       // 插件 `/命令` 落到主席（没有就任一已有席位的子会话）；一条都还没有

@@ -16,6 +16,7 @@ import '../common/smooth_size.dart';
 import '../fx/voice_glow/voice_beam.dart';
 import '../pets/pet_perch.dart';
 import '../settings/voice_settings_page.dart';
+import '../shell/adaptive/adaptive_scaffold.dart' show AdaptiveChrome;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'voice/voice_controller.dart';
@@ -187,12 +188,9 @@ class Composer extends StatefulWidget {
   /// 由页面按 [tightFor] 算好传进来——卡片自己的 context 已经看不到键盘。
   final bool tight;
 
-  /// Editor lines for a page whose [pageContext] still carries the keyboard
-  /// inset: six, or as many as fit in two fifths of the height above the
-  /// keyboard at the current text size, never under two (two keep newlines
-  /// and the field's own scrolling). A phone on its side with the keyboard
-  /// up, or very large text, would otherwise push the chat to nothing; an
-  /// upright phone under a tall keyboard keeps six up to about 1.2× text.
+  /// Keep the editor multiline even when there is only space to show one
+  /// line. A maxLines of one would install Flutter's single-line formatter
+  /// and strip newlines before the controller sees them.
   static int linesFor(BuildContext pageContext) {
     final available = MediaQuery.sizeOf(pageContext).height - MediaQuery.viewInsetsOf(pageContext).bottom;
     final line = MediaQuery.textScalerOf(pageContext).scale(_fontSize) * _lineHeight;
@@ -200,13 +198,14 @@ class Composer extends StatefulWidget {
     return (available * 0.4 / line).floor().clamp(2, 6);
   }
 
-  /// 状态栏与键盘之间放不下一张完整卡片（空草稿也放不下）时收紧布局。
-  /// 只在真正挤到放不下时成立：竖屏开了键盘仍然宽松，卡片尺寸不变，
-  /// 键盘进出时输入栏不跳。
+  /// On a landscape phone reserve space for the last few messages while
+  /// the header and dock are folded. An upright keyboard normally needs no
+  /// change. The keyboard already covers the bottom system inset.
   static bool tightFor(BuildContext pageContext) {
     final media = MediaQuery.of(pageContext);
-    final available = media.size.height - media.viewInsets.bottom - media.viewPadding.top - media.viewPadding.bottom;
-    return available < 132;
+    final available = media.size.height - media.viewInsets.bottom - media.padding.vertical;
+    final typingLandscape = media.viewInsets.bottom > 0 && (AdaptiveChrome.maybeOf(pageContext)?.isPhoneLandscape ?? false);
+    return available < 132 || (typingLandscape && available < 200);
   }
 
   @override
@@ -391,8 +390,8 @@ class _ComposerState extends State<Composer> {
     // One line centred in the keys' 40: the padding that makes it so, at
     // the current text size (very large text just grows the row).
     final line = MediaQuery.textScalerOf(context).scale(_fontSize) * _lineHeight;
-    final textPad = math.max(4.0, (_keySize - line) / 2);
     final tight = widget.tight;
+    final textPad = tight ? 0.0 : math.max(4.0, (_keySize - line) / 2);
     final voice = widget.voice;
     voice?.ensureFresh();
 
@@ -592,12 +591,17 @@ class _ComposerState extends State<Composer> {
                 // 输入区独占一行；新的一行让卡片长高而不是跳一下，锚在底部，
                 // 光标与按键都不动。
                 Padding(
-                  padding: EdgeInsets.fromLTRB(_textInset, tight ? 8 : _textPadY, _textInset, 0),
+                  padding: EdgeInsets.fromLTRB(_textInset, tight ? 6 : _textPadY, _textInset, 0),
                   child: SmoothSize(
                     duration: AppMotion.of(context, AppMotion.quick),
                     curve: AppMotion.std,
                     alignment: Alignment.bottomCenter,
-                    child: field,
+                    // Bound the viewport, not the input. Leave a little room
+                    // for fractional font metrics and the editing caret.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: tight ? line.ceilToDouble() + 2 : double.infinity),
+                      child: field,
+                    ),
                   ),
                 ),
                 Padding(

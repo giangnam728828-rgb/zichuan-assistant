@@ -146,7 +146,12 @@
       "enum": ["turnFooter", "tokenCount", "reasoningDetails", "activityStrip", "whaleTail", "todoPill", "goalBar", "pluginCapsule"]
     },
     "themeMode": { "enum": ["system", "light", "dark"] },
-    "accentPreset": { "enum": ["mist", "daiqing", "dusk", "turquoise", "amber", "graphite"] },
+    "accentPreset": {
+      "description": "设置页可见川青、雾蓝、黛青、暮紫、松石、琥珀；river、graphite 只兼容旧配置。未知 ID 在此校验报错，恢复本地偏好时回退雾蓝。ui.json 强调色尚未接入应用主题。",
+      "enum": ["chuanqing", "mist", "daiqing", "dusk", "turquoise", "amber", "river", "graphite"],
+      "x-visible": ["chuanqing", "mist", "daiqing", "dusk", "turquoise", "amber"],
+      "x-legacy": ["river", "graphite"]
+    },
     "petPosition": { "enum": ["top-left", "top-right", "bottom-left", "bottom-right"] },
     "seatMode": { "enum": ["native", "island", "web", "hidden"] },
     "page": {

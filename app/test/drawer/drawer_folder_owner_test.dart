@@ -1,6 +1,7 @@
 // Real drawer folder actions and persisted per-Host views. UNRUN fixture.
 import 'dart:convert';
 
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/pets/pet_overlay_actions.dart';
 import 'package:dsh_app/ui/shell/drawer/drawer_filter_bar.dart';
@@ -73,6 +74,7 @@ Future<(ProviderContainer, DrawerView)> _start(WidgetTester tester, {required bo
         settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, phoneStorage: true))),
         workspacePrefsProvider.overrideWith(() => FixedWorkspacePrefs(const WorkspacePrefs(loaded: true))),
         currentSessionProvider.overrideWith(() => FakeCurrentSession(null)),
+        collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
         switchConnectionProvider.overrideWith(() => SwitchConnection(connectionA)),
         activeConnectionProvider.overrideWith((ref) => ref.watch(switchConnectionProvider)),
       ],

@@ -100,6 +100,7 @@ class ChatList extends ConsumerStatefulWidget {
     required this.topInset,
     this.scrolledUnder,
     required this.bottomInset,
+    this.minBottomClearance = 0,
     this.bottomExtent,
     this.onWithdraw,
     this.onSendNow,
@@ -120,10 +121,13 @@ class ChatList extends ConsumerStatefulWidget {
   /// 顶栏占的高度(含状态栏)。
   final double topInset;
 
-  /// How far the viewport extends below the composer's top edge. Overflowing
-  /// content stops `bottomInset + 8` above the viewport bottom; short content
-  /// stays aligned to the top instead.
+  /// Bottom inset used by both the message tail and the jump button.
   final double bottomInset;
+
+  /// Minimum clearance above a dock when the list ends at its top. This is
+  /// not an inset for the jump button. Lists without a dock keep their inset
+  /// plus the normal tail; short content remains aligned to the top.
+  final double minBottomClearance;
 
   /// 输入栏(composer)的高度。提供时(聊天页 A1 边缘渐隐),列表铺满整屏,
   /// 内容滚到输入栏后面由 EdgeFade 渐隐;底部留白用它动态计算,让最新一行
@@ -896,7 +900,7 @@ class _ChatListState extends ConsumerState<ChatList>
           final bottomPad = ConversationViewportMetrics.bottomPadFor(
             base: widget.bottomExtent != null
                 ? composerHeight + ConversationScrollEngine.fadeTail
-                : widget.bottomInset + AppSpace.sm,
+                : math.max(widget.minBottomClearance, widget.bottomInset + AppSpace.sm),
             jumpBottom: jumpBottom,
             jumpVisible: jumpReserved,
             headroom: headroom,

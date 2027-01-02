@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../performance/support.dart';
+import '../support/english_preview.dart';
 import 'support.dart';
 
 /// The built-in pack, read the way the app reads it (rootBundle).
@@ -506,6 +507,29 @@ void main() {
       expect(find.text(girl.name), findsOneWidget);
       expect(find.text('不显示'), findsOneWidget);
       expect(find.byKey(const ValueKey('pet-option-zichuan-mascot')), findsOneWidget);
+    });
+
+    testWidgets('English picker names the mascot and keeps imported/none labels distinct', (tester) async {
+      useEnglish();
+      usePhoneView(tester);
+      final mascot = (await tester.runAsync(builtIn))!;
+      await tester.pumpWidget(
+        testApp(
+          inEnglish(const PetPicker()),
+          overrides: [
+            broughtPetsOverride,
+            petPackProvider.overrideWith((ref, id) async => id == defaultPetId ? mascot : diskPack(id)),
+            petPrefsProvider.overrideWith(() => FixedPetPrefs(const PetPrefs(loaded: true))),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Zichuan Mascot'), findsOneWidget);
+      expect(find.text('Imported pet'), findsNothing, reason: 'named imported packs keep their pack name');
+      expect(find.text(deepy.name), findsOneWidget);
+      expect(find.text(girl.name), findsOneWidget);
+      expect(find.text('None'), findsOneWidget);
     });
 
     testWidgets('picking the built-in pet selects and saves it', (tester) async {

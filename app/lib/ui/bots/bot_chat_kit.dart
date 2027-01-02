@@ -908,7 +908,7 @@ class _BotQuestionCardState extends State<BotQuestionCard> {
             padding: const EdgeInsets.fromLTRB(ChatCard.inset, 8, ChatCard.inset, 0),
             child: Row(
               children: [
-                Icon(Icons.keyboard_alt_outlined, size: 14, color: dsh.textTertiary),
+                Icon(AppIcons.enterPath, size: 14, color: dsh.textTertiary),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(

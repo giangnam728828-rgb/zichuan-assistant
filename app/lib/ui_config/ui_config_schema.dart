@@ -77,8 +77,10 @@ abstract final class UiSchema {
   ];
   static const themeModes = ['system', 'light', 'dark'];
 
-  /// `AppAccent.presets` ids (lib/ui/theme/accent.dart).
-  static const accentPresets = ['river', 'mist', 'daiqing', 'dusk', 'turquoise', 'amber', 'graphite'];
+  /// Keep the wire format independent of the settings picker order/visibility.
+  static const visibleAccentIds = ['chuanqing', 'mist', 'daiqing', 'dusk', 'turquoise', 'amber'];
+  static const legacyAccentIds = ['river', 'graphite'];
+  static const supportedAccentIds = [...visibleAccentIds, ...legacyAccentIds];
   static const petPositions = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
   // ── shortcuts ──────────────────────────────────────────────────────────

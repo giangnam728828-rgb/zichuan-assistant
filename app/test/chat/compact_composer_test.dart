@@ -150,6 +150,37 @@ void main() {
     });
   }
 
+  testWidgets('a tiny editor stays multiline and editable across keyboard and window changes', (tester) async {
+    const small = Size(390, 320);
+    final input = await _open(tester, size: small, keyboard: 180);
+    final field = find.byType(TextField);
+    await tester.enterText(field, _draft);
+    await pumpFrames(tester);
+    final editor = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(tester.widget<TextField>(field).maxLines, greaterThanOrEqualTo(2));
+    expect(input.text, _draft);
+    expect(editor.renderEditable.offset.pixels, greaterThan(0));
+    input.selection = const TextSelection.collapsed(offset: 0);
+    editor.bringIntoView(input.selection.extent);
+    await pumpFrames(tester);
+    expect(editor.renderEditable.offset.pixels, 0);
+    const edited = TextEditingValue(text: '!$_draft', selection: TextSelection.collapsed(offset: 1));
+    tester.testTextInput.updateEditingValue(edited);
+    await pumpFrames(tester);
+    expect(input.value, edited);
+    for (final (size, inset) in [(small, 0.0), (const Size(390, 844), 0.0), (small, 180.0)]) {
+      _view(tester, size, inset);
+      await pumpFrames(tester);
+      expect(input.text, edited.text);
+      expect(tester.widget<TextField>(field).controller, same(input));
+    }
+    await tester.enterText(field, _draft);
+    await pumpFrames(tester);
+    expect(input.text, _draft);
+    expect(tester.getSize(find.byType(ChatList)).height, greaterThan(32));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('restoring height restores six-line growth without losing the draft', (tester) async {
     final input = await _open(tester, size: const Size(844, 390), keyboard: 180);
     await tester.enterText(find.byType(TextField), _draft);

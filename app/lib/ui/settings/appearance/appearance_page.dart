@@ -467,7 +467,7 @@ class PalettePicker extends ConsumerWidget {
     final customAccent = AppAccent.derive(Color(appearance.customColor));
     bool chosen(AppAccent p) => appearance.source == AccentSource.preset && appearance.presetId == p.id;
     final items = [
-      for (final p in AppAccent.presets)
+      for (final p in AppAccent.visiblePresets)
         _Swatch(
           label: p.label,
           selected: chosen(p),

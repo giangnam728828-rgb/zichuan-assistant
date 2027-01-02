@@ -40,11 +40,14 @@ double _lastRowBottom(WidgetTester tester) {
 double _columnTop(WidgetTester tester) =>
     tester.getRect(find.ancestor(of: find.byType(Composer), matching: find.byType(SafeArea)).first).top;
 
-/// 0 when the last row sits exactly the list's fade tail above the composer
-/// column: `ChatList` stops content `composerHeight + _fadeTail` above the
-/// viewport bottom, so the seam is measured against that tail (32), not the
-/// 8 the tail was when this helper was written.
-double _seam(WidgetTester tester) => _columnTop(tester) - 32 - _lastRowBottom(tester);
+/// The split viewport must end at the composer column, and the last row
+/// must remain clear of its 32dp fade, including during deck animations.
+double _seam(WidgetTester tester) {
+  final list = find.byType(ChatList);
+  expect(tester.widget<ChatList>(list).bottomExtent, isNull);
+  expect(tester.getBottomLeft(list).dy, closeTo(_columnTop(tester), 0.5));
+  return _columnTop(tester) - 32 - _lastRowBottom(tester);
+}
 
 Future<FakeChatController> _open(WidgetTester tester, ChatState state) async {
   usePhoneView(tester);
@@ -112,6 +115,40 @@ void main() {
     expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
   });
 
+  testWidgets('rotating with asymmetric safe insets keeps the dock in the composer column', (tester) async {
+    SharedPreferences.setMockInitialValues({DockFoldController.key: false});
+    final running = runInfoState();
+    await _open(
+      tester,
+      ChatState(
+        items: running.items,
+        running: true,
+        loading: false,
+        turns: running.turns,
+        todos: running.todos,
+        goal: goalOf(),
+      ),
+    );
+    tester.view.physicalSize = const Size(1688, 780);
+    tester.view.padding = tester.view.viewPadding = const FakeViewPadding(left: 76, right: 24, bottom: 32);
+    await pumpFrames(tester, 24);
+    final composer = tester.getRect(find.byType(Composer));
+    final fold = tester.getRect(find.byKey(const ValueKey('dock-fold')));
+    final todo = tester.getRect(find.byType(TodoBar));
+    expect(composer.left, greaterThanOrEqualTo(38 + 12));
+    expect(composer.right, lessThanOrEqualTo(844 - 12 - 12));
+    for (final type in [DockStack, GoalBar, ActivityStrip]) {
+      final rect = tester.getRect(find.byType(type));
+      expect(rect.left - composer.left, 0);
+      expect(rect.right - composer.right, 0);
+    }
+    expect(todo.left - composer.left, 0);
+    expect(fold.right - composer.right, 0);
+    expect(fold.top, todo.top);
+    expect(fold.left - todo.right, DockStackMetrics.accessoryGap);
+    expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
+  });
+
   testWidgets('folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them', (
     tester,
   ) async {
@@ -140,8 +177,12 @@ void main() {
     expect(find.textContaining('进度 '), findsOneWidget);
     expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
 
-    await tester.tap(find.byType(ActivityStrip));
+    // The folded deck owns taps; the individual cards are IgnorePointer.
+    final fold = find.byKey(const ValueKey('dock-fold')).hitTestable();
+    expect(fold, findsNothing);
+    await tester.tap(find.byType(DockStack).hitTestable());
     await _framesWithoutSeam(tester);
+    expect(fold, findsOneWidget);
     expect(tester.getRect(find.byType(TodoBar)).bottom, lessThan(tester.getRect(find.byType(GoalBar)).top));
     expect(tester.getRect(find.byType(GoalBar)).bottom, lessThan(tester.getRect(find.byType(ActivityStrip)).top));
     expect(find.textContaining('进度 '), findsNothing);

@@ -142,10 +142,13 @@ void main() {
     await tester.pumpAndSettle();
     BuildContext context() => tester.element(find.byKey(const ValueKey('policy-probe')));
     expect(DshSurfaces.of(context()).blurEnabled, isFalse);
-    expect(AppMotion.of(context(), AppMotion.standard), Duration.zero);
+    expect(AppMotion.of(context(), AppMotion.standard), AppMotion.standard);
+    expect(AppMotion.fluid(context()), isFalse);
+    expect(MotionPolicy.of(context()).decorativeByDefault, isFalse);
     await c.read(performancePrefsProvider.notifier).setMode(PerformanceMode.full);
     await tester.pumpAndSettle();
     expect(DshSurfaces.of(context()).blurEnabled, isTrue);
+    expect(AppMotion.fluid(context()), isTrue);
     expect(AppMotion.of(context(), AppMotion.standard), AppMotion.standard);
   });
 
@@ -159,6 +162,19 @@ void main() {
     expect(AppMotion.reduced(context), isTrue);
     expect(DshSurfaces.of(context).blurEnabled, isTrue);
   });
+
+  // Non-interactive pushes fade and rise. Only a back gesture translates on x.
+  Future<void> checkRisingPage(WidgetTester tester) async {
+    final page = find.text('page');
+    final center = tester.getCenter(page);
+    expect(center.dx, 195);
+    expect(center.dy, greaterThan(500));
+    final fade = find.ancestor(of: page, matching: find.byType(FadeTransition)).first;
+    expect(tester.widget<FadeTransition>(fade).opacity.value, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(page), const Offset(195, 500));
+    expect(tester.widget<FadeTransition>(fade).opacity.value, 1);
+  }
 
   testWidgets('remove animations turned on with the app open takes the transition off pages', (tester) async {
     window(tester);
@@ -189,7 +205,7 @@ void main() {
     expect(AppMotion.reduced(tester.element(find.text('push'))), isTrue);
     await tester.tap(find.text('push'));
     await tester.pump();
-    expect(tester.getCenter(find.text('page')).dx, 195);
+    expect(tester.getCenter(find.text('page')), const Offset(195, 500));
     Navigator.of(tester.element(find.text('page'))).pop();
     await tester.pumpAndSettle();
 
@@ -200,8 +216,7 @@ void main() {
     await tester.tap(find.text('push'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(tester.getCenter(find.text('page')).dx, greaterThan(195));
-    await tester.pumpAndSettle();
+    await checkRisingPage(tester);
   });
 
   testWidgets('the animation switch takes the transition off pages and sheets', (tester) async {
@@ -240,8 +255,7 @@ void main() {
     await tester.tap(find.text('push'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(tester.getCenter(find.text('page')).dx, greaterThan(195));
-    await tester.pumpAndSettle();
+    await checkRisingPage(tester);
     navigator().pop();
     await tester.pump();
     expect(find.text('page'), findsOneWidget, reason: 'still on its way out');
@@ -262,7 +276,7 @@ void main() {
     expect(AppMotion.reduced(tester.element(find.text('push'))), isTrue);
     await tester.tap(find.text('push'));
     await tester.pump();
-    expect(tester.getCenter(find.text('page')).dx, 195);
+    expect(tester.getCenter(find.text('page')), const Offset(195, 500));
     navigator().pop();
     await tester.pump();
     expect(find.text('page'), findsNothing);
@@ -285,13 +299,15 @@ void main() {
           final widths = <double>[];
           for (final mode in PerformanceMode.values) {
             final row = find.byKey(ValueKey('performance-mode-${mode.name}'));
-            await tester.ensureVisible(row);
+            // Default alignment puts the centre under the pinned title at 2x.
+            await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
             await tester.pumpAndSettle();
             final rect = tester.getRect(row);
             expect(rect.height, greaterThanOrEqualTo(48));
             expect(rect.left, closeTo(16, 0.01));
             expect(320 - rect.right, closeTo(16, 0.01));
             widths.add(rect.width);
+            expect(row.hitTestable(), findsOneWidget);
             await tester.tap(row);
             await tester.pumpAndSettle();
             expect(c.read(performancePrefsProvider).mode, mode);
@@ -299,12 +315,16 @@ void main() {
           }
           expect(widths.toSet(), hasLength(1));
           final blur = find.byKey(const ValueKey('performance-blur'));
-          await tester.ensureVisible(blur);
+          await Scrollable.ensureVisible(tester.element(blur), alignment: 0.5);
+          await tester.pumpAndSettle();
+          expect(blur.hitTestable(), findsOneWidget);
           await tester.tap(blur);
           await tester.pumpAndSettle();
           expect(c.read(performancePrefsProvider).blur, isTrue);
           final reset = find.byKey(const ValueKey('performance-reset-effects'));
-          await tester.ensureVisible(reset);
+          await Scrollable.ensureVisible(tester.element(reset), alignment: 0.5);
+          await tester.pumpAndSettle();
+          expect(reset.hitTestable(), findsOneWidget);
           await tester.tap(reset);
           await tester.pumpAndSettle();
           expect(c.read(performancePrefsProvider).blur, isNull);
@@ -350,8 +370,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(scoped(tester), isFalse);
       final fluid = find.byKey(const ValueKey('performance-fluid'));
+      // Light mode leaves standard animation on; the finer choice starts off.
+      expect(tester.widget<SettingsSwitchTile>(fluid).value, isFalse);
+      await c.read(performancePrefsProvider.notifier).setAnimations(false);
+      await tester.pumpAndSettle();
       expect(fluid, findsNothing);
-      // Light mode leaves animations off; asking for them brings the finer choice.
       await c.read(performancePrefsProvider.notifier).setAnimations(true);
       await c.read(performancePrefsProvider.notifier).setFluid(true);
       await tester.pumpAndSettle();
@@ -436,7 +459,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a real looping sprite becomes still in light mode and resumes in full', (tester) async {
+  Future<ProviderContainer> mountLoop(WidgetTester tester, {FakePerformanceChannel? channel}) async {
     window(tester);
     const anim = PetAnimation(
       name: 'idle',
@@ -468,12 +491,17 @@ void main() {
       final loaded = await PetSheets.instance.load(pack, anim, _SheetBundle(await png(16, 8)));
       loaded.dispose();
     });
-    final c = await mount(
+    return mount(
       tester,
       const Center(
         child: PetSprite(pack: pack, anim: anim, scale: 4),
       ),
+      channel: channel,
     );
+  }
+
+  testWidgets('a real looping sprite becomes still in light mode and resumes in full', (tester) async {
+    final c = await mountLoop(tester);
     await tester.pump(const Duration(milliseconds: 110));
     PetSpriteState sprite() => tester.state(find.byType(PetSprite));
     expect(sprite().frame, 1);
@@ -487,6 +515,37 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 110));
     expect(sprite().frame, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('heat pauses a decorative loop by default; explicit motion still yields to mute', (tester) async {
+    final channel = FakePerformanceChannel(Future.value(snapshot(DeviceTier.high)));
+    final c = await mountLoop(tester, channel: channel);
+    final prefs = c.read(performancePrefsProvider.notifier);
+    final sprite = tester.state<PetSpriteState>(find.byType(PetSprite));
+    Future<void> checkPlayback({required bool plays}) async {
+      await tester.pump();
+      expect(sprite.frame, 0);
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(sprite.frame, plays ? 1 : 0);
+    }
+
+    await checkPlayback(plays: true);
+    channel.events.add(snapshot(DeviceTier.high, hot: true, sequence: 2));
+    await checkPlayback(plays: false);
+    expect(c.read(performancePrefsProvider).fluid, isNull);
+    expect(AppMotion.of(sprite.context, AppMotion.standard), AppMotion.standard);
+    await prefs.setFluid(true);
+    await checkPlayback(plays: true);
+    await prefs.setAnimations(false);
+    await checkPlayback(plays: false);
+    await prefs.setAnimations(true);
+    await checkPlayback(plays: true);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    await checkPlayback(plays: false);
+    expect(c.read(performancePrefsProvider).fluid, isTrue);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+    await checkPlayback(plays: true);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

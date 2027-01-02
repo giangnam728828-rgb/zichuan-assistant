@@ -8,6 +8,12 @@
 - **位置**：`app/assets/whale/` 目录包含生成的 river-mark 精灵图（one still frame + three loops）
 - **来源**：非上游 DSH Go 的鲸鱼/桌宠素材，为独立创作
 
+## 知川桌宠（随 APK 内置）
+
+- **唯一内置宠物**：中文「知川桌宠」；英文「Zichuan Mascot」。[打包声明](app/pubspec.yaml)只列出 `assets/pets/zichuan-mascot/` 这一宠物包。
+- **署名**：[运行时清单](app/assets/pets/zichuan-mascot/pack.json)的 `author`、`license`、`source` 均为 `null`。不得补写「来自 DSH-TUI」，也不能从内置状态推断再发行许可。
+- **用户导入**：包名与内置名称分别处理；署名和许可只用包内实际提供的元数据。显示规则见[宠物规格 §2.1、§9](docs/design/pets.md)。
+
 ## 知川角色美术（源素材，不随 APK 发行）
 
 - **来源**：用户提供的 `Zichuan_Dual_Companion_Visual_Assets_v1.1.zip`，用户自有素材。
@@ -29,9 +35,8 @@
 - `assets/star/star_whale.webp` - 上游星星鲸鱼素材
 - `app/tool/pet_src/`、`app/tool/make_pet_pack.py` - 上述素材的源文件与构建管线
 
-桌宠改为只支持用户导入的宠物包；品牌改用自有 river mark。
-上游 pack 清单（纯 JSON，无美术）仅作为测试 fixture 保留在 `app/test/fixtures/pets/`，
-Android overlay 测试由运行时合成的纯色图集驱动。
+- **历史规则（2026-12-12）**：当时[清理记录](docs/pets/cleanup-followup-2026-12-12.md)中的“仅导入”限制现有一个例外：内置知川桌宠。不恢复 Deepy、鲸娘或其他上游受限美术，也不改变品牌标识。
+- 上游 pack 清单（纯 JSON，无美术）仅作为测试 fixture 保留在 `app/test/fixtures/pets/`，Android overlay 测试由运行时合成的纯色图集驱动。
 
 ## 第三方许可
 
@@ -53,4 +58,4 @@ Android overlay 测试由运行时合成的纯色图集驱动。
 
 ---
 
-> 最后更新：2026-12-12
+> 最后更新：2027-01-02

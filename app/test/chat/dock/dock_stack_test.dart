@@ -87,6 +87,17 @@ Widget _deck(List<Widget> cards, {Widget? accessory}) => testApp(
 
 double _deckHeight(WidgetTester tester) => tester.getSize(find.byType(DockStack)).height;
 
+// Folded cards ignore pointers. Exercise the deck over the front card, not
+// the inert face; a missed deck or a misplaced centre must fail the test.
+Finder _foldedDeck(WidgetTester tester, String label) {
+  final card = find.byKey(ValueKey(label));
+  final deck = find.byType(DockStack).hitTestable();
+  expect(deck, findsOneWidget);
+  expect(card.hitTestable(), findsNothing);
+  expect(tester.getRect(card).contains(tester.getCenter(deck)), isTrue);
+  return deck;
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -112,7 +123,7 @@ void main() {
     expect(find.byKey(const ValueKey('dock-fold')).hitTestable(), findsNothing);
 
     // The folded deck takes the tap: the front card's own doesn't fire.
-    await tester.tap(find.byKey(const ValueKey('strip')));
+    await tester.tap(_foldedDeck(tester, 'strip'));
     await pumpFrames(tester);
     expect(taps, 0);
     expect(_deckHeight(tester), 3 * _bar);
@@ -142,7 +153,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(_deck(const [_Card('todo'), _Card('goal'), _Card('strip')]));
     await pumpFrames(tester);
-    await tester.tap(find.byKey(const ValueKey('strip')));
+    await tester.tap(_foldedDeck(tester, 'strip'));
     final heights = <double>[];
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 30));
@@ -164,7 +175,7 @@ void main() {
     final frontTop = top('strip');
 
     // Down: the next one behind comes forward, the front one goes to the back.
-    await tester.drag(find.byKey(const ValueKey('strip')), const Offset(0, 60));
+    await tester.drag(_foldedDeck(tester, 'strip'), const Offset(0, 60));
     await pumpFrames(tester);
     expect(top('goal'), frontTop);
     expect(top('todo'), frontTop - DockStackMetrics.peek);
@@ -178,12 +189,12 @@ void main() {
     expect(_deckHeight(tester), 2 * DockStackMetrics.peek + _bar);
 
     // A short slow drag (past the touch slop, so not a tap) changes nothing.
-    await tester.timedDrag(find.byKey(const ValueKey('goal')), const Offset(0, 26), const Duration(milliseconds: 400));
+    await tester.timedDrag(_foldedDeck(tester, 'goal'), const Offset(0, 26), const Duration(milliseconds: 400));
     await pumpFrames(tester);
     expect(top('goal'), frontTop);
 
     // Up: back the way it came.
-    await tester.drag(find.byKey(const ValueKey('goal')), const Offset(0, -60));
+    await tester.drag(_foldedDeck(tester, 'goal'), const Offset(0, -60));
     await pumpFrames(tester);
     expect(top('strip'), frontTop);
     expect(top('goal'), frontTop - DockStackMetrics.peek);
@@ -204,7 +215,7 @@ void main() {
       ]),
     );
     await pumpFrames(tester);
-    await tester.drag(find.byKey(const ValueKey('strip')), const Offset(0, 60));
+    await tester.drag(_foldedDeck(tester, 'strip'), const Offset(0, 60));
     await pumpFrames(tester);
     final goalFront = tester.getRect(find.byKey(const ValueKey('goal'))).top;
     strip.value = false;
@@ -264,6 +275,7 @@ void main() {
       _deck(
         const [_Card('goal'), _Card('strip')],
         accessory: GestureDetector(
+          key: const ValueKey('chip-target'),
           behavior: HitTestBehavior.opaque,
           onTap: () => off++,
           child: const SizedBox(key: ValueKey('chip'), width: 60, height: DockMetrics.height),
@@ -277,7 +289,9 @@ void main() {
     expect(chip.top, front.top);
     expect(chip.left - front.right, DockStackMetrics.accessoryGap);
     expect(chip.right, moreOrLessEquals(goal.right + goal.width * DockStackMetrics.shrink / 2, epsilon: 0.5));
-    await tester.tap(find.byKey(const ValueKey('chip')));
+    final target = find.byKey(const ValueKey('chip-target')).hitTestable();
+    expect(tester.getRect(target), chip);
+    await tester.tap(target);
     await pumpFrames(tester);
     expect(off, 1);
     // Still folded.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/state/agents_state.dart';
 import 'package:dsh_app/state/commands_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../plugins/support/fake_plugin_host.dart';
+import '../workspace/support.dart' show EmptyHostSessionBook;
 
 class _Active extends ActiveHostController {
   @override
@@ -97,6 +99,7 @@ void main() {
     b = _Client(FakePluginCarrier());
     container = ProviderContainer(
       overrides: [
+        collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
         activeHostProvider.overrideWith(_Active.new),
         activeConnectionProvider.overrideWith((ref) => AsyncData(ref.watch(_connection))),
         hostSessionsProvider.overrideWithValue(const {}),
@@ -186,21 +189,35 @@ void main() {
     expect(container.read(sessionsProvider).requireValue.single.sessionId, 'new');
   });
 
-  test('ready before subscriptions is not replayed; reconnect refreshes each cache once', () async {
+  testWidgets('ready before subscriptions is not replayed; reconnect refreshes each cache once', (tester) async {
     a.fake.handlers['pluginManager/listBundles'] = (_) => <Object?>[];
     a.hosts.add(const HostReadyEvent('initial', '/root'));
-    await _tick();
+    await tester.pump(Duration.zero);
     container.listen(sessionsProvider, (_, _) {});
     container.listen(modelCatalogProvider, (_, _) {});
     container.listen(installedPluginsProvider, (_, _) {});
+    await tester.pump(Duration.zero);
+    expect(container.read(sessionsProvider).hasValue, isTrue);
     await container.read(sessionsProvider.future);
     await container.read(modelCatalogProvider.future);
     await container.read(installedPluginsProvider.future);
+    // Give a replayed event time to fire before testing the real reconnect.
+    await tester.pump(const Duration(milliseconds: 450));
     expect(a.listCalls, 1);
     expect(a.modelCalls, 1);
     expect(a.fake.argsOf('pluginManager/listBundles'), hasLength(1));
     a.hosts.add(const HostReadyEvent('reconnected', '/root'));
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    // Deliver the broadcast before advancing the 300/400 ms debounce clocks.
+    await tester.pump(Duration.zero);
+    await tester.pump(const Duration(milliseconds: 299));
+    expect(a.listCalls, 1);
+    expect(a.fake.argsOf('pluginManager/listBundles'), hasLength(1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(a.listCalls, 1);
+    expect(a.fake.argsOf('pluginManager/listBundles'), hasLength(2));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(a.listCalls, 2);
+    await tester.pump(const Duration(milliseconds: 450));
     expect(a.listCalls, 2);
     expect(a.modelCalls, 2);
     expect(a.fake.argsOf('pluginManager/listBundles'), hasLength(2));

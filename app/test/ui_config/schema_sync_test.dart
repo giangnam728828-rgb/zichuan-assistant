@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dsh_app/plugins/seams/slot_catalog.dart';
+import 'package:dsh_app/ui/theme/accent.dart';
 import 'package:dsh_app/ui_config/ui_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,7 +26,7 @@ void main() {
     expect(enumOf('density'), UiSchema.densities);
     expect(enumOf('hideItem'), UiSchema.hideItems);
     expect(enumOf('themeMode'), UiSchema.themeModes);
-    expect(enumOf('accentPreset'), UiSchema.accentPresets);
+    expect(enumOf('accentPreset'), UiSchema.supportedAccentIds);
     expect(enumOf('petPosition'), UiSchema.petPositions);
     expect(enumOf('seatMode'), UiSchema.seatModes);
     expect(enumOf('page'), UiSchema.pages);
@@ -97,10 +98,47 @@ void main() {
     }
   });
 
-  test('accent presets are the app\'s presets', () {
-    final accent = File('$appDir/lib/ui/theme/accent.dart').readAsStringSync();
-    final match = RegExp(r'static const presets = \[([^\]]*)\]').firstMatch(accent)!;
-    expect(match.group(1)!.split(',').map((s) => s.trim()), UiSchema.accentPresets);
+  test('accent presets are partitioned into the visible picker and legacy IDs', () {
+    final preset = defs['accentPreset'] as Map;
+    expect(preset['x-visible'], UiSchema.visibleAccentIds);
+    expect(preset['x-legacy'], UiSchema.legacyAccentIds);
+    expect(AppAccent.presets, AppAccent.visiblePresets);
+    expect(AppAccent.visiblePresets.map((p) => p.id), UiSchema.visibleAccentIds);
+    expect(AppAccent.legacyCompatiblePresets.map((p) => p.id), UiSchema.legacyAccentIds);
+    expect(UiSchema.visibleAccentIds, ['chuanqing', 'mist', 'daiqing', 'dusk', 'turquoise', 'amber']);
+    expect(UiSchema.legacyAccentIds, ['river', 'graphite']);
+    expect(UiSchema.supportedAccentIds.toSet(), hasLength(8));
+  });
+
+  for (final (id, palette, light, dark) in const [
+    ('chuanqing', AppAccent.chuanqing, 0xFF0E7C72, 0xFF4FD1C0),
+    ('mist', AppAccent.mist, 0xFF4B67B4, 0xFF97B1F0),
+    ('daiqing', AppAccent.daiqing, 0xFF236185, 0xFF8CB9D7),
+    ('dusk', AppAccent.dusk, 0xFF726291, 0xFFB8ABD2),
+    ('turquoise', AppAccent.turquoise, 0xFF34766F, 0xFF8DBEB7),
+    ('amber', AppAccent.amber, 0xFF8D6636, 0xFFCCAC87),
+    ('river', AppAccent.river, 0xFF754D9E, 0xFFD3B4F8),
+    ('graphite', AppAccent.graphite, 0xFF2C2E32, 0xFFE5E8ED),
+  ]) {
+    test('accent $id parses, round-trips and restores its original palette', () {
+      final load = parseUiConfig('{"version":1,"theme":{"accentPreset":"$id"}}');
+      expect(load.issues, isEmpty);
+      final accent = load.config.accent!;
+      expect(accent.presetId, id);
+      expect(accent.toJson(), id);
+      final restored = AppAccent.preset(accent.presetId);
+      expect(restored, same(palette));
+      expect(restored.seed.toARGB32(), light);
+      expect(restored.seedDark.toARGB32(), dark);
+    });
+  }
+
+  test('unknown accent is invalid on the wire; unknown or absent saved ID restores mist', () {
+    final load = parseUiConfig('{"version":1,"theme":{"accentPreset":"unexpected"}}');
+    expect(load.issues.single.pointer, '/theme/accentPreset');
+    expect(load.config.accent, isNull);
+    expect(AppAccent.preset('unexpected'), same(AppAccent.mist));
+    expect(AppAccent.preset(null), same(AppAccent.mist));
   });
 
   test('the manifest lists every bundled file and SKILL.md is a valid managed skill', () async {

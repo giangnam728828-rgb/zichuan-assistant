@@ -1,0 +1,803 @@
+name: Phase 0 PR-5 complete CI gates
+
+on:
+  pull_request:
+    branches:
+      - ai/phase0-pr4a-dsh-suite-security
+      - feat/pet-integration-prep
+  push:
+    branches:
+      - ai/phase0-pr5-complete-ci-gates
+      - feat/pet-integration-prep
+  # workflow_dispatch is only for repeated stability verification of the same ref/SHA;
+  # it never replaces the automatic pull_request / push triggers.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-pr5-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter-shards:
+    name: Flutter test shards (${{ matrix.shard }}/4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      TZ: Asia/Shanghai
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # actions/setup-java v6.3.0 (actions/setup-java)
+      - &regression-java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # subosito/flutter-action v2.24.0 (subosito/flutter-action)
+      - &regression-flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - &regression-fonts
+        name: Install deterministic Noto CJK fonts and print toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra
+          font="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
+          test -s "$font"
+          echo "DSH_TEST_FONT_DIR=$(dirname "$font")" >> "$GITHUB_ENV"
+          echo "Font file: $font"
+          sha256sum "$font"
+          uname -sm
+          flutter --version
+          dart --version
+          python3 --version
+          java -version
+          echo "Locale: $LANG / $LC_ALL; Timezone: $TZ"
+
+      - &regression-pub
+        name: Resolve locked Flutter dependencies
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
+      - name: Validate bundle planner and solo list
+        working-directory: app
+        run: python3 -m unittest discover -s tool -p 'test_bundle_tests.py' -v
+
+      - name: Discover dynamic test inventory
+        id: inventory
+        working-directory: app
+        run: |
+          set -eo pipefail
+          python3 - <<'PY' | tee ../phase0-pr5-flutter-discovery.txt
+          import sys
+          sys.path.insert(0, 'tool')
+          import bundle_tests
+          solo, bundles = bundle_tests.plan()
+          files = sum(len(members) for _, _, members in bundles) + len(solo)
+          print(f'Flutter test files discovered: {files}')
+          print(f'Generated bundles: {len(bundles)}')
+          print(f'Solo files: {len(solo)}')
+          print('Shard total: 4')
+          PY
+
+      # Independent regressions are additional to (never a replacement for)
+      # the complete dynamic inventory. Keep their evidence even on timeout.
+      - name: Run focused Flutter regression tests
+        working-directory: app
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          case ${{ matrix.shard }} in
+            0) tests=(test/collab/collab_session_book_test.dart) ;;
+            1) tests=(test/chat/compact_composer_test.dart) ;;
+            2) tests=(test/arch/import_direction_test.dart test/icons/app_icons_test.dart) ;;
+            3) tests=(test/landscape/landscape_geometry_test.dart test/settings/index/index_sync_test.dart) ;;
+          esac
+          prefix=../phase0-pr5-regression-${{ matrix.shard }}
+          printf 'Independent tests: %s\n' "${tests[*]}"
+          flutter test --no-pub --reporter expanded --file-reporter "json:$prefix.jsonl" \
+            "${tests[@]}" 2>&1 | tee "$prefix.log"
+
+      - name: Upload independent regression evidence
+        if: ${{ !cancelled() && steps.inventory.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-regression-${{ matrix.shard }}-${{ github.run_id }}
+          path: phase0-pr5-regression-${{ matrix.shard }}.*
+          if-no-files-found: error
+
+      - name: Generate and run shard ${{ matrix.shard }}/4
+        id: shard
+        if: ${{ !cancelled() && steps.inventory.outcome == 'success' }}
+        working-directory: app
+        run: &full-shard |
+          set -o pipefail
+          python3 tool/bundle_tests.py --shard ${{ matrix.shard }}/4 \
+            > "$RUNNER_TEMP/shard_targets.txt" \
+            2> "../phase0-pr5-flutter-shard-${{ matrix.shard }}-stats.txt"
+          cat "../phase0-pr5-flutter-shard-${{ matrix.shard }}-stats.txt"
+          cp "$RUNNER_TEMP/shard_targets.txt" "../phase0-pr5-flutter-shard-${{ matrix.shard }}-targets.txt"
+          mapfile -t SHARD_TARGETS < "$RUNNER_TEMP/shard_targets.txt"
+          test "${#SHARD_TARGETS[@]}" -gt 0
+          printf 'Shard %s/4 targets: %s\n' "${{ matrix.shard }}" "${#SHARD_TARGETS[@]}"
+          flutter test --no-pub --reporter expanded \
+            --file-reporter "json:../phase0-pr5-flutter-shard-${{ matrix.shard }}.jsonl" \
+            "${SHARD_TARGETS[@]}" 2>&1 | tee "../phase0-pr5-flutter-shard-${{ matrix.shard }}.log"
+
+      - name: Diagnose shard ${{ matrix.shard }}/4 failures in isolation
+        if: ${{ !cancelled() && steps.shard.outcome == 'failure' }}
+        working-directory: app
+        run: |
+          set -eo pipefail
+          report="../phase0-pr5-flutter-shard-${{ matrix.shard }}.jsonl"
+          if [ -s "$report" ]; then
+            python3 tool/bundle_tests.py --failed "$report" > "$RUNNER_TEMP/failed_members.txt"
+            mapfile -t FAILED_MEMBERS < "$RUNNER_TEMP/failed_members.txt"
+            printf 'Isolated rerun members: %s\n' "${#FAILED_MEMBERS[@]}"
+            # Diagnostic only: the original shard failure already failed this job.
+            flutter test --no-pub --reporter expanded \
+              --file-reporter "json:../phase0-pr5-flutter-shard-${{ matrix.shard }}-retry.jsonl" \
+              "${FAILED_MEMBERS[@]}" 2>&1 | tee "../phase0-pr5-flutter-shard-${{ matrix.shard }}-retry.log"
+          else
+            echo "No JSON reporter output: initial failure occurred before tests ran."
+          fi
+
+      - name: Upload shard and Golden comparison evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-flutter-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: |
+            phase0-pr5-flutter-discovery.txt
+            app/test/**/failures/*.png
+            phase0-pr5-flutter-shard-${{ matrix.shard }}-stats.txt
+            phase0-pr5-flutter-shard-${{ matrix.shard }}-targets.txt
+            phase0-pr5-flutter-shard-${{ matrix.shard }}.log
+            phase0-pr5-flutter-shard-${{ matrix.shard }}.jsonl
+            phase0-pr5-flutter-shard-${{ matrix.shard }}-retry.log
+            phase0-pr5-flutter-shard-${{ matrix.shard }}-retry.jsonl
+          if-no-files-found: error
+
+      - name: Remove generated test bundles
+        if: always()
+        working-directory: app
+        run: rm -rf test/_bundles
+
+  # A1: one historical comparison on the recovery push only. Never replace
+  # the four current-HEAD shards or feed historical results into Aggregate.
+  flutter-paired-baseline:
+    name: A1 historical ${{ matrix.revision }} (${{ matrix.shard }}/4)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ai/phase0-pr5-complete-ci-gates' && github.event.before == '30fad6016f3261030875131c7f1005771d96b53a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [f567728ac489115953ed7f110d2c3c39caaea68f, 956733dce1615de4fc8ff1c631c00eec9b2e1953]
+        shard: [0, 1, 2, 3]
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - *regression-java
+      - *regression-flutter
+      - *regression-fonts
+      - *regression-pub
+      - name: Record comparison environment and verify checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ matrix.revision }}"
+          {
+            git rev-parse HEAD HEAD:app
+            uname -sm
+            flutter --version
+            dart --version
+            echo "$LANG $LC_ALL $TZ"
+            sha256sum app/pubspec.lock app/test/flutter_test_config.dart app/test/support/test_fonts.dart
+            sha256sum "$DSH_TEST_FONT_DIR"/*.ttc
+          } 2>&1 | tee phase0-pr5-toolchain.txt
+      - name: Run historical shard without modifying its tests or Goldens
+        working-directory: app
+        run: *full-shard
+      - name: Upload paired evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-a1-${{ matrix.revision }}-${{ matrix.shard }}-${{ github.run_id }}
+          path: |
+            phase0-pr5-toolchain.txt
+            phase0-pr5-flutter-shard-${{ matrix.shard }}*
+            app/test/**/failures/*.png
+          if-no-files-found: error
+
+  route-guard:
+    name: Route Guard integration tests (patched DSH and title-cache)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # actions/setup-node v4.4.0 (actions/setup-node)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
+
+      - name: Print Node toolchain
+        run: |
+          node --version
+          npm --version
+          python3 --version
+
+      - name: Prepare locked DSH npm prefix and apply pinned patches
+        run: |
+          set -euo pipefail
+          DSH_PREFIX="$RUNNER_TEMP/dsh-prefix"
+          mkdir -p "$DSH_PREFIX"
+          cp runtime/locks/dsh-0.2.2-rc.1/package.json runtime/locks/dsh-0.2.2-rc.1/package-lock.json "$DSH_PREFIX/"
+          npm ci --prefix "$DSH_PREFIX"
+          python3 -I runtime/lib/rtbuild.py patch-dsh \
+            --prefix "$DSH_PREFIX" \
+            --dsh-version 0.2.2-rc.1 \
+            --target android \
+            --patches runtime/patches \
+            --out "$RUNNER_TEMP/dsh-patches.json" \
+            --target-report "$RUNNER_TEMP/dsh-patch-target.json"
+          echo "DSH_PREFIX=$DSH_PREFIX" >> "$GITHUB_ENV"
+          ln -s "$DSH_PREFIX/node_modules" "$GITHUB_WORKSPACE/node_modules"
+          echo "Prepared DSH prefix: $DSH_PREFIX"
+
+      - name: Run real DSH route-guard and title-cache integration
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          {
+            echo "DSH_PREFIX=$DSH_PREFIX"
+            echo "Node version: $(node --version)"
+            echo "Guard mode: patched"
+            echo "Patch report:"
+            cat "$RUNNER_TEMP/dsh-patches.json"
+            bash runtime/tests/run-guard-tests.sh "$DSH_PREFIX" --guard patched 2>&1
+          } | tee phase0-pr5-route-guard.log
+          echo "Route Guard integration only: patched DSH and title-cache passed. Not Runtime Full Matrix or all Runtime Node tests." >> "$GITHUB_STEP_SUMMARY"
+          echo "ANDROID_RUNTIME_NOT_RUN: this job does not build PRoot rootfs or prove Android shipped runtime" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload route-guard evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-route-guard-${{ github.run_id }}
+          path: |
+            phase0-pr5-route-guard.log
+            ${{ runner.temp }}/dsh-patches.json
+            ${{ runner.temp }}/dsh-patch-target.json
+          if-no-files-found: error
+
+  runtime-runner-contract:
+    name: Runner Contract (Stage 2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Run Stage 2 runner contract and negative cases
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          python3 -I -B tooling/ohos/tests/run-gates.test.py -v 2>&1 | tee phase0-pr5-runner-contract.log
+          grep -E '^Ran 35 tests in ' phase0-pr5-runner-contract.log
+
+      - name: Upload runner contract evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-runner-contract-${{ github.run_id }}
+          path: phase0-pr5-runner-contract.log
+          if-no-files-found: error
+
+  runtime-stage2-preflight:
+    name: Runtime Stage 2 input preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Validate Stage 2 schema 1 inputs before any matrix run
+        timeout-minutes: 5
+        run: &check-stage2-inputs |
+          set -eo pipefail
+          python3 - <<'PY' | tee phase0-pr5-stage2-inputs.json
+          import json
+          import sys
+          from pathlib import Path
+
+          example = json.loads(Path('tooling/ohos/gate-inputs.example.json').read_text(encoding='utf-8'))
+          required = sorted(example.get('paths', {}))
+          config_path = Path('tooling/ohos/gate-inputs.json')
+          report = {
+              'schema': 1,
+              'config': str(config_path),
+              'required': len(required),
+              'configuredReady': 0,
+              'status': 'BLOCKED_NOT_RUN',
+              'inputs': [
+                  {'name': name, 'configured': False, 'exists': False,
+                   'reason': 'required input is not configured on this CI run'}
+                  for name in required
+              ],
+          }
+          config = None
+          if config_path.is_file():
+              try:
+                  config = json.loads(config_path.read_text(encoding='utf-8'))
+              except Exception as exc:
+                  report['reason'] = f'input config is not valid JSON: {exc}'
+          else:
+              report['reason'] = 'schema 1 Stage 2 input config is absent; no inputs were fabricated or borrowed from an older installation'
+          if len(required) != 36:
+              report['reason'] = 'expected exactly 36 Stage 2 input keys'
+          elif config is None:
+              report.setdefault('reason', 'expected a schema 1 input object')
+          else:
+              if not isinstance(config, dict) or type(config.get('schema')) is not int or config['schema'] != 1:
+                  report['reason'] = 'configuration schema must be 1'
+              else:
+                  supplied = config.get('paths')
+                  if not isinstance(supplied, dict):
+                      report['reason'] = 'configuration paths must be an object'
+                  else:
+                      allowed_env = {'PUB_CACHE', 'FLUTTER_ROOT', 'FLUTTER_SUPPRESS_ANALYTICS', 'CI',
+                                     'DSH_LINUX_FLUTTER_TESTS', 'XDG_CONFIG_HOME', 'DSH_TEST_FONT_DIR'}
+                      env = config.get('flutterEnvironment', {})
+                      unknown_env = sorted(set(env) - allowed_env) if isinstance(env, dict) else ['flutterEnvironment']
+                      import os
+                      executables = {'cc', 'cxx', 'dart', 'flutter', 'fetch_node'}
+                      files = executables | {'tinyemu_source_archive', 'tinyemu_diskimage_archive',
+                              'tinyemu_alpine_archive', 'tinyemu_guest_config', 'embedding_har',
+                              'lifecycle_before_route', 'path_provider_source', 'fork_roots'}
+                      markers = {
+                          'node_root': ['bin/node', 'include/node/node.h'],
+                          'node_source': ['src/node_version.h', 'deps/undici/undici.js'],
+                          'native_library_dir': ['libdsh_flock.so', 'libdsh_require_builtin.so'],
+                          'prepared': ['prepared-inputs.json', 'target-report.json', 'patch-results.json'],
+                          'android_pristine': ['package-lock.json', 'node_modules/.package-lock.json'],
+                          'android_baseline': ['runtime/build-runtime.sh'],
+                          'java_home': ['bin/java'],
+                          'pnpm_prefix': ['package-lock.json', 'node_modules/.package-lock.json'],
+                      }
+                      missing = []
+                      rows = []
+                      for key in required:
+                          value = supplied.get(key)
+                          if not isinstance(value, str) or not value:
+                              rows.append({'name': key, 'configured': False, 'exists': False, 'reason': 'missing paths entry'})
+                              missing.append(key)
+                              continue
+                          raw = Path(value).expanduser()
+                          resolved = raw if raw.is_absolute() else (config_path.resolve().parent / raw)
+                          resolved = resolved.resolve()
+                          valid = resolved.is_file() and resolved.stat().st_size > 0 if key in files else (
+                              resolved.is_dir() and any(resolved.iterdir()))
+                          if key in executables:
+                              valid = valid and os.access(resolved, os.X_OK)
+                          valid = valid and all((resolved / m).is_file() and (resolved / m).stat().st_size
+                                                for m in markers.get(key, []))
+                          rows.append({'name': key, 'configured': True, 'path': str(resolved),
+                                       'exists': resolved.exists(), 'valid': valid,
+                                       'reason': None if valid else 'absent, empty, wrong kind or missing required content'})
+                          if not valid:
+                              missing.append(key)
+                      report['inputs'] = rows
+                      report['configuredReady'] = sum(1 for row in rows if row.get('valid'))
+                      if missing:
+                          report['reason'] = 'missing or invalid inputs: ' + ', '.join(missing)
+                          if unknown_env:
+                              report['reason'] += '; unsupported flutterEnvironment keys: ' + ', '.join(unknown_env)
+                      elif not config.get('ownedHttpHost') or config.get('ownedHttpHost') in (
+                              'YOUR_OWNED_INTERFACE_IP', '0.0.0.0', '::', '127.0.0.1', '::1'):
+                          report['reason'] = 'explicitly owned non-loopback HTTP host required'
+                      elif unknown_env:
+                          report['reason'] = 'unsupported flutterEnvironment keys: ' + ', '.join(unknown_env)
+                      else:
+                          report['status'] = 'READY'
+                          report['reason'] = '36 input structure checks passed; not a matrix result'
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+          raise SystemExit(0 if report['status'] == 'READY' else 1)
+          PY
+
+      - name: Upload input preflight evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-stage2-inputs-${{ github.run_id }}
+          path: phase0-pr5-stage2-inputs.json
+          if-no-files-found: error
+
+  runtime-stage2-matrix:
+    name: Runtime Full Matrix (Stage 2)
+    outputs:
+      status: ${{ steps.matrix.outputs.status }}
+    needs:
+      - runtime-stage2-preflight
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # Hosted jobs have different filesystems. Check this runner too.
+      - name: Recheck all inputs on the matrix host
+        id: local_inputs
+        if: needs.runtime-stage2-preflight.result == 'success'
+        run: *check-stage2-inputs
+
+      - name: Run normative Stage 2 runner only when preflight is READY
+        id: matrix
+        if: ${{ !cancelled() }}
+        timeout-minutes: 110
+        env:
+          PREFLIGHT: ${{ needs.runtime-stage2-preflight.result }}
+          LOCAL_INPUTS: ${{ steps.local_inputs.outcome }}
+        run: |
+          set -euo pipefail
+          outcome=BLOCKED_NOT_RUN
+          reason="Input preflight did not verify all 36 inputs on this host"
+          rc=1
+          if [[ "$PREFLIGHT" == success && "$LOCAL_INPUTS" == success && -f tooling/ohos/gate-inputs.json ]]; then
+            out="$RUNNER_TEMP/stage2-out"
+            rc=0
+            python3 -I -B tooling/ohos/run-gates.py \
+              --config tooling/ohos/gate-inputs.json \
+              --out "$out" > phase0-pr5-stage2-matrix.log 2>&1 || rc=$?
+            outcome=FAIL
+            if [[ "$rc" == 0 ]]; then outcome=PASS; fi
+            reason="normative tooling/ohos/run-gates.py exit code $rc"
+          fi
+          echo "status=$outcome" >> "$GITHUB_OUTPUT"
+          echo "Runtime Full Matrix: $outcome — $reason" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - "$rc" "$outcome" "$reason" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          rc, outcome, reason = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+          started = outcome != 'BLOCKED_NOT_RUN'
+          report = {'schema': 1, 'status': outcome, 'reason': reason,
+                    'runner': 'tooling/ohos/run-gates.py', 'runnerStarted': started,
+                    'exitCode': rc if started else None, 'gateExitCode': rc}
+          Path('phase0-pr5-stage2-matrix.json').write_text(json.dumps(report, indent=2) + '\n')
+          print(json.dumps(report))
+          raise SystemExit(rc)
+          PY
+
+      - name: Upload Stage 2 matrix evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-stage2-matrix-${{ github.run_id }}
+          path: |
+            phase0-pr5-stage2-matrix.log
+            phase0-pr5-stage2-matrix.json
+            phase0-pr5-stage2-inputs.json
+            ${{ runner.temp }}/stage2-out/summary.json
+            ${{ runner.temp }}/stage2-out/plan.json
+            ${{ runner.temp }}/stage2-out/coverage.json
+            ${{ runner.temp }}/stage2-out/groups/
+          if-no-files-found: error
+
+  dsh-suite-security:
+    name: DSH Suite security tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # actions/setup-node v4.4.0 (actions/setup-node)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+
+      - name: Syntax checks
+        run: |
+          node --version
+          node --check dsh-suite/lib/index.js
+          node --check dsh-suite/lib/security.js
+          node --check dsh-suite/lib/client.js
+          node --check dsh-suite/tests/security.test.js
+
+      - name: DSH Suite security tests
+        run: |
+          set -o pipefail
+          node --test dsh-suite/tests/security.test.js 2>&1 | tee phase0-pr5-dsh-suite.log
+          grep -E '^# (tests|pass|fail|skipped)' phase0-pr5-dsh-suite.log >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Diff whitespace check
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE_SHA="$PR_BASE_SHA"
+            HEAD_SHA="$PR_HEAD_SHA"
+            echo "Checking PR diff whitespace: event=pull_request base=$BASE_SHA head=$HEAD_SHA"
+            git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE_SHA"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            HEAD_SHA="$PUSH_HEAD_SHA"
+            if [ -z "$PUSH_BEFORE_SHA" ] || [ "$PUSH_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              if [ "$GITHUB_REF_NAME" != "ai/phase0-pr5-complete-ci-gates" ]; then
+                echo "fail-closed: zero before SHA on unauthorized branch $GITHUB_REF_NAME" >&2
+                exit 1
+              fi
+              git fetch --no-tags origin ai/phase0-pr4a-dsh-suite-security
+              if ! BASE_SHA="$(git merge-base "$HEAD_SHA" FETCH_HEAD)"; then
+                echo "fail-closed: cannot compute merge-base for $HEAD_SHA and ai/phase0-pr4a-dsh-suite-security" >&2
+                exit 1
+              fi
+              if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+                echo "fail-closed: invalid merge-base $BASE_SHA" >&2
+                exit 1
+              fi
+              EXPECTED_BASE_SHA='f567728ac489115953ed7f110d2c3c39caaea68f'
+              if [ "$BASE_SHA" != "$EXPECTED_BASE_SHA" ]; then
+                echo "fail-closed: unexpected merge-base $BASE_SHA (expected $EXPECTED_BASE_SHA)" >&2
+                exit 1
+              fi
+              echo "First push: using merge-base with ai/phase0-pr4a-dsh-suite-security as whitespace baseline"
+            else
+              BASE_SHA="$PUSH_BEFORE_SHA"
+            fi
+            echo "Checking push diff whitespace: event=push base=$BASE_SHA head=$HEAD_SHA"
+          else
+            HEAD_SHA="$(git rev-parse HEAD)"
+            BASE_SHA="$(git rev-parse HEAD~1)"
+            echo "Checking dispatch diff whitespace: event=$EVENT_NAME base=$BASE_SHA head=$HEAD_SHA"
+          fi
+          git diff --stat "$BASE_SHA" "$HEAD_SHA"
+          if git diff --check "$BASE_SHA" "$HEAD_SHA"; then
+            echo "git diff --check exit_code=0 ($BASE_SHA -> $HEAD_SHA)" | tee phase0-pr5-dsh-suite-diff-check.log
+          else
+            rc=$?
+            echo "git diff --check exit_code=$rc ($BASE_SHA -> $HEAD_SHA)" | tee phase0-pr5-dsh-suite-diff-check.log
+            exit "$rc"
+          fi
+
+      - name: Upload DSH Suite evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-dsh-suite-${{ github.run_id }}
+          path: |
+            phase0-pr5-dsh-suite.log
+            phase0-pr5-dsh-suite-diff-check.log
+          if-no-files-found: error
+
+  android-jvm-debug-smoke:
+    name: Android JVM and debug build smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v7.0.1 (actions/checkout)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # actions/setup-java v6.3.0 (actions/setup-java)
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # subosito/flutter-action v2.24.0 (subosito/flutter-action)
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Android SDK packages and print versions
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y zstd xz-utils curl ninja-build
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          echo "sdkmanager: $SDKMGR"
+          test -n "$SDKMGR"
+          BIN=$(dirname "$SDKMGR")
+          echo "$BIN" >> "$GITHUB_PATH"
+          set +e
+          yes | "$SDKMGR" --licenses > /dev/null
+          sdkmanager_status=${PIPESTATUS[1]}
+          set -e
+          if [ "$sdkmanager_status" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $sdkmanager_status" >&2
+            exit "$sdkmanager_status"
+          fi
+          "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
+          {
+            echo "Android Debug build smoke toolchain"
+            echo "java: $(java -version 2>&1 | head -1)"
+            echo "flutter: $(flutter --version | head -1)"
+            echo "sdkmanager: $SDKMGR"
+            echo "ndk: $ANDROID_NDK_HOME"
+          } | tee phase0-pr5-android-toolchain.txt
+
+      - name: Resolve locked Flutter dependencies
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
+      - name: Debug APK build smoke (no signing secrets)
+        working-directory: app
+        env:
+          KEYSTORE: ''
+          KEYSTORE_PASSWORD: ''
+          KEYSTORE_ALIAS: ''
+          KEY_PASSWORD: ''
+        run: |
+          set -o pipefail
+          env -u KEYSTORE flutter build apk --debug --flavor arm64 --target-platform android-arm64 --no-pub 2>&1 | tee ../phase0-pr5-android-debug-build.log
+
+      - name: Targeted JVM regression (existing verified selector set)
+        working-directory: app/android
+        run: |
+          set -o pipefail
+          ./gradlew :app:testArm64DebugUnitTest \
+            --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeUpgrade*' \
+            --tests 'io.github.ccch1mneyyy.dsh_app.runtime.RuntimeInstallerRecoveryTest' \
+            --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ActiveWorkLedgerTest' \
+            --tests 'io.github.ccch1mneyyy.dsh_app.pet.*' \
+            --tests 'io.github.ccch1mneyyy.dsh_app.launch.*' \
+            --console=plain 2>&1 | tee ../../phase0-pr5-android-jvm.log
+          python3 - <<'PY' | tee -a ../../phase0-pr5-android-jvm-summary.txt
+          import glob
+          import sys
+          import xml.etree.ElementTree as ET
+          files = glob.glob('../build/app/test-results/testArm64DebugUnitTest/*.xml')
+          total = failures = errors = 0
+          for path in files:
+              root = ET.parse(path).getroot()
+              total += int(root.get('tests', 0))
+              failures += int(root.get('failures', 0))
+              errors += int(root.get('errors', 0))
+          print(f'JVM XML summary: {total} total, {failures} failures, {errors} errors, {len(files)} classes')
+          sys.exit(1 if total == 0 or failures or errors else 0)
+          PY
+          cd ../..
+          src_files=$(find app/android/app/src/test -type f \( -name '*.kt' -o -name '*.java' \) | wc -l)
+          inst_files=$(find app/android/app/src/androidTest -type f \( -name '*.kt' -o -name '*.java' \) | wc -l)
+          {
+            echo "Targeted JVM selector set executed (NOT all src/test files)."
+            echo "JVM source files in app/android/app/src/test: $src_files (NOT_IN_THIS_REQUIRED_GATE for unselected classes)"
+            echo "Instrumented source files in app/android/app/src/androidTest: $inst_files (NOT_RUN, needs device/emulator)"
+          } | tee phase0-pr5-android-coverage-note.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Android smoke and JVM evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase0-pr5-android-${{ github.run_id }}
+          path: |
+            phase0-pr5-android-toolchain.txt
+            phase0-pr5-android-debug-build.log
+            phase0-pr5-android-jvm.log
+            phase0-pr5-android-jvm-summary.txt
+            phase0-pr5-android-coverage-note.txt
+            app/build/app/test-results/testArm64DebugUnitTest/*.xml
+          if-no-files-found: error
+
+  pr5-aggregate:
+    name: PR-5 Aggregate (required gates)
+    needs:
+      - flutter-shards
+      - route-guard
+      - runtime-runner-contract
+      - runtime-stage2-preflight
+      - runtime-stage2-matrix
+      - dsh-suite-security
+      - android-jvm-debug-smoke
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Verify every required gate succeeded
+        env:
+          FLUTTER_SHARDS: ${{ needs.flutter-shards.result }}
+          ROUTE_GUARD: ${{ needs.route-guard.result }}
+          RUNNER_CONTRACT: ${{ needs.runtime-runner-contract.result }}
+          STAGE2_INPUTS: ${{ needs.runtime-stage2-preflight.result }}
+          STAGE2_MATRIX: ${{ needs.runtime-stage2-matrix.result }}
+          MATRIX_STATUS: ${{ needs.runtime-stage2-matrix.outputs.status }}
+          DSH_SUITE: ${{ needs.dsh-suite-security.result }}
+          ANDROID_SMOKE: ${{ needs.android-jvm-debug-smoke.result }}
+        run: |
+          set -eo pipefail
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os
+          import sys
+          needs = {
+              'Flutter shards': os.environ.get('FLUTTER_SHARDS'),
+              'Runner Contract': os.environ.get('RUNNER_CONTRACT'),
+              'Route Guard integration': os.environ.get('ROUTE_GUARD'),
+              'Stage 2 input preflight': os.environ.get('STAGE2_INPUTS'),
+              'Runtime Full Matrix': os.environ.get('STAGE2_MATRIX'),
+              'DSH Suite security': os.environ.get('DSH_SUITE'),
+              'Android JVM/debug smoke': os.environ.get('ANDROID_SMOKE'),
+          }
+          status = os.environ.get('MATRIX_STATUS') or (
+              'BLOCKED_NOT_RUN' if needs['Stage 2 input preflight'] != 'success' else 'MISSING')
+          print('| PR-5 gate | Job result | Execution |')
+          print('|---|---|---|')
+          for name, result in needs.items():
+              detail = status if name == 'Runtime Full Matrix' else '—'
+              print(f'| {name} | {result or "missing"} | {detail} |')
+          if status != 'PASS' or any(result != 'success' for result in needs.values()):
+              print(f'PR-5 aggregate FAILED. Runtime Full Matrix: {status}')
+              sys.exit(1)
+          print('PR-5 all required gates passed')
+          PY

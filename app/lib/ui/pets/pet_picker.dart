@@ -26,9 +26,15 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'pet_sprite.dart';
 
-/// Names for the picker before a pack has loaded (and for 不显示).
-/// A built-in pet shows its pack's own `name` once it loads, like an imported one.
-Map<String, String> get petNames => {noPetId: appL10n.botsPetNone};
+/// Keep the picker, its semantics and the hub consistent even before the
+/// asynchronous pack read finishes. Storage keys are not display names.
+String petDisplayName(L10n l10n, String id, String? packName) {
+  if (id == noPetId) return l10n.botsPetNone;
+  if (id == defaultPetId) return l10n.botsPetMascot;
+  final name = packName?.trim();
+  if (name == null || name.isEmpty || name == id || name == defaultPetId) return l10n.botsPetImported;
+  return name;
+}
 
 /// Picks a pack zip: a file the importer can read. Null when cancelled.
 final petPackPickerProvider = Provider<Future<File?> Function()>(
@@ -274,7 +280,7 @@ class _Option extends ConsumerWidget {
     final dark = theme.brightness == Brightness.dark;
     final duration = AppMotion.of(context, AppMotion.quick);
     final pack = id == noPetId ? null : ref.watch(petPackProvider(id)).value;
-    final name = AppLocale.isEnglish ? petNames[id] ?? pack?.name ?? id : pack?.name ?? petNames[id] ?? id;
+    final name = petDisplayName(context.l10n, id, pack?.name);
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,

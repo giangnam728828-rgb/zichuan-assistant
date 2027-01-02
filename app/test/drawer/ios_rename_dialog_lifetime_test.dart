@@ -1,3 +1,4 @@
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/state/drawer_view_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
@@ -56,6 +57,7 @@ void main() {
             overrides: [
               for (final o in ui.overrides)
                 if (o.origin != activeConnectionProvider && o.origin != sessionsProvider) o,
+              collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
               activeConnectionProvider.overrideWithValue(AsyncData(connection)),
               workspacePrefsProvider.overrideWith(() => FixedWorkspacePrefs(const WorkspacePrefs(loaded: true))),
             ],

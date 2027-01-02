@@ -124,6 +124,8 @@
     <string name="pet_notif_stop">Turn off pet</string>
     <string name="pet_window_title">DSH pet</string>
     <string name="pet_label">Pet</string>
+    <string name="pet_mascot">Zichuan Mascot</string>
+    <string name="pet_imported">Imported pet</string>
     <string name="pet_open_channel">Open from pet</string>
     <string name="pet_tap_open">Tap to open</string>
     <string name="pet_probe_title">Fix sign-in</string>

@@ -12,6 +12,7 @@
 //   (chat_state.dart) and takes them up again on return.
 import 'dart:async';
 
+import 'package:dsh_app/collab/collab_session_book.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/chat_state.dart';
@@ -25,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shell/golden_harness.dart';
+import '../../workspace/support.dart' show EmptyHostSessionBook;
 import 'fake_host.dart';
 import 'traffic_meter.dart';
 
@@ -85,6 +87,7 @@ Future<_App> _open(WidgetTester tester) async {
         localRuntimeProvider.overrideWith(
           () => FakeRuntime(const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.notInstalled))),
         ),
+        collabSessionBookProvider.overrideWith(EmptyHostSessionBook.new),
         relayBackendProvider.overrideWithValue(backend),
         networkKicksProvider.overrideWithValue(kicks.stream),
       ],
