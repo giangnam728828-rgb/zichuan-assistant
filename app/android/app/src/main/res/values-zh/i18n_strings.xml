@@ -119,6 +119,8 @@
     <string name="pet_notif_stop">关闭桌宠</string>
     <string name="pet_window_title">DSH 宠物</string>
     <string name="pet_label">宠物</string>
+    <string name="pet_mascot">知川桌宠</string>
+    <string name="pet_imported">导入的宠物</string>
     <string name="pet_open_channel">从宠物打开</string>
     <string name="pet_tap_open">点这里打开</string>
     <string name="pet_probe_title">修复登录</string>

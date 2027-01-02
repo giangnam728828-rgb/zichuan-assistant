@@ -456,6 +456,8 @@ Engine detach
 
 ### 11.2 Phase 0：**未通过（阻塞）**
 
+> **历史基线（2027-01-02 补注）**：下表记录当时的待决项。`builtInPets` 为空不再代表现状；唯一内置项为知川桌宠（Zichuan Mascot），导入包保留包名，不恢复上游受限美术。入口规则见[宠物规格](../design/pets.md)和[设置首页](../design/settings-ia.md)，不据此推定素材授权或阶段验收。
+
 | 阻塞项 | 需要谁决定 |
 |---|---|
 | 正式素材从哪来（`android_desktop_pet_assets.zip` 未提供） | 用户 |

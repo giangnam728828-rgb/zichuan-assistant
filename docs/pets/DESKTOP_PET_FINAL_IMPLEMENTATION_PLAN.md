@@ -275,6 +275,8 @@ Dart 的 producerId 不得被当作 Android producerToken。
 
 ## 3.1 资源现状
 
+**历史基线（2027-01-02 补注）**：以下“`builtInPets` 为空 / 默认没有内置宠物”是本计划形成时的资源审计快照，不是当前入口规则。现行唯一内置项为知川桌宠（Zichuan Mascot），不恢复 Deepy、鲸娘等上游受限美术。见[宠物规格](../design/pets.md)和[设置首页](../design/settings-ia.md)。
+
 目前：
 - `builtInPets` 为空。
 - 默认没有内置宠物。

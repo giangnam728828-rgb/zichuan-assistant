@@ -62,6 +62,15 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+/** Mirror Flutter's petDisplayName: a pack's storage key is never its accessibility label. */
+internal fun overlayPetName(id: String, name: String, mascot: String, imported: String): String {
+    val mascotId = "zichuan-mascot"
+    if (id == mascotId) return mascot
+    // Dart trim uses Unicode separators, TAB..CR, NEL and BOM, not JVM isWhitespace.
+    val label = name.trim { Character.isSpaceChar(it) || it in '\t'..'\r' || it == '\u0085' || it == '\uFEFF' }
+    return label.takeUnless { it.isEmpty() || it == id || it == mascotId } ?: imported
+}
+
 /**
  * The out-of-app pet (docs/design/pets.md): a window the size of the pack's wide hit
  * box (grown around the lifted pose while held, and around an animation that reaches past it while
@@ -1128,6 +1137,16 @@ internal object PetOverlay {
 
     private fun edge(ctx: Context) = ctx.dp(EDGE_DP)
 
+    private fun petContentDescription(): String {
+        val strings = AppStrings.context(app)
+        val pack = loaded?.pack ?: return strings.getString(R.string.pet_label)
+        return overlayPetName(
+            pack.id, pack.name,
+            strings.getString(R.string.pet_mascot),
+            strings.getString(R.string.pet_imported),
+        )
+    }
+
     /** The pet window, on the right host; false when it couldn't be added. */
     private fun attachPet(): Boolean {
         val want = overlayHost()
@@ -1150,7 +1169,7 @@ internal object PetOverlay {
                 removeWindows()
                 return false
             }
-            view.contentDescription = loaded?.pack?.name ?: AppStrings.get(app, R.string.pet_label)
+            view.contentDescription = petContentDescription()
             dimmed = false
             systemShown = true
             val pos = EdgeSnap.position(dock, view.reach, safeArea(), edge(ctx))
@@ -2395,7 +2414,11 @@ internal object PetOverlay {
             val diff = lastConfig?.diff(newConfig) ?: 0
             lastConfig = Configuration(newConfig)
             val relevant = ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_UI_MODE or ActivityInfo.CONFIG_DENSITY or ActivityInfo.CONFIG_FONT_SCALE
-            if (diff and relevant == 0) return
+            if (diff and relevant == 0) {
+                // A locale-only change keeps the current window and its accessibility node.
+                if (diff and ActivityInfo.CONFIG_LOCALE != 0) petView?.contentDescription = petContentDescription()
+                return
+            }
             capture.invalidate()
             removeWindows()
             if (diff and ActivityInfo.CONFIG_DENSITY != 0) {

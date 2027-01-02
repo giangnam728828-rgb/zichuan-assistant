@@ -110,7 +110,7 @@ class _MenuPreview extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            pack.name,
+            petDisplayName(context.l10n, pack.id, pack.name),
             style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurface),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

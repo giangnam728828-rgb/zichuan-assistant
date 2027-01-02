@@ -121,6 +121,34 @@ class BuiltInMascotTest {
         "trans_working_to_success", "trans_working_to_idle", "acknowledge_gentle",
     )
 
+    private val overlayLabels = listOf("知川桌宠" to "导入的宠物", "Zichuan Mascot" to "Imported pet")
+
+    @Test fun overlayLocalizesOnlyTheShippedId() {
+        for ((mascot, fallback) in overlayLabels) {
+            for (name in listOf(pack.name, "", "Other name")) {
+                assertEquals(mascot, overlayPetName(pack.id, name, mascot, fallback))
+            }
+            val userId = "user-${pack.id}"
+            for (name in listOf("小栗", "知川桌宠", "Zichuan Mascot", "${pack.id} Jr.")) {
+                assertEquals(name, overlayPetName(userId, name, mascot, fallback))
+            }
+            for (name in listOf("", "  ", userId, pack.id, " $userId\t")) {
+                assertEquals(fallback, overlayPetName(userId, name, mascot, fallback))
+            }
+        }
+    }
+
+    @Test fun overlayTrimsImportedLabelsLikeDart() {
+        val id = "user-orchid"
+        for ((mascot, fallback) in overlayLabels) {
+            for (name in listOf("\uFEFF", "\u0085$id", "\uFEFF${pack.id}\u0085")) {
+                assertEquals(fallback, overlayPetName(id, name, mascot, fallback))
+            }
+            assertEquals("星 光", overlayPetName(id, "\uFEFF 星 光\u3000\u0085", mascot, fallback))
+            assertEquals("星\uFEFF光", overlayPetName(id, " 星\uFEFF光 ", mascot, fallback))
+        }
+    }
+
     @Test fun parsesTheShippedManifest() {
         assertEquals(dir.name, pack.id)
         assertEquals("zichuan-mascot", pack.id)

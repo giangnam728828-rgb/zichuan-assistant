@@ -3,6 +3,7 @@
 // (the pet's bubble replaces the glass banner while it is on screen), the
 // empty state's whale, and 宠物设置.
 
+import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
@@ -13,6 +14,7 @@ import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
 import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
 import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/pets/pet_bubble.dart';
+import 'package:dsh_app/ui/pets/pet_menu.dart';
 import 'package:dsh_app/ui/pets/pet_picker.dart';
 import 'package:dsh_app/ui/pets/pet_settings_page.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/english_preview.dart';
+import 'pet_library_test.dart' show packJson;
 import 'support.dart';
 
 ChatAlert alert(AlertKind kind, String id) =>
@@ -218,17 +221,21 @@ void main() {
       mascot = await PetPack.load(defaultPetId);
     });
 
-    Future<ProviderContainer> page(WidgetTester tester) async {
+    Future<ProviderContainer> page(WidgetTester tester, {List<PetPack>? packs, bool english = false}) async {
+      if (english) useEnglish();
       usePhoneView(tester);
-      final clock = TestClock();
+      final brought = packs ?? [deepy, girl];
+      final byId = {mascot.id: mascot, for (final pack in brought) pack.id: pack};
+      final prefs = PetPrefs(loaded: true, packId: brought.first.id);
+      const settings = PetSettingsPage();
       await tester.pumpWidget(
         testApp(
-          const PetSettingsPage(),
+          english ? inEnglish(settings) : settings,
           overrides: [
-            broughtPetsOverride,
-            petClockProvider.overrideWithValue(clock.call),
-            petPackProvider.overrideWith((ref, id) async => id == defaultPetId ? mascot : diskPack(id)),
-            petPrefsProvider.overrideWith(() => FixedPetPrefs(PetPrefs(loaded: true, packId: deepy.id))),
+            userPetsProvider.overrideWith(() => FixturePets(brought)),
+            petClockProvider.overrideWithValue(TestClock().call),
+            petPackProvider.overrideWith((ref, id) async => byId[id]!),
+            petPrefsProvider.overrideWith(() => FixedPetPrefs(prefs)),
           ],
         ),
       );
@@ -300,6 +307,8 @@ void main() {
       expect(find.text('鲸娘'), findsOneWidget);
       expect(find.text('不显示'), findsOneWidget);
       expect(find.textContaining('来自 DSH-TUI'), findsOneWidget);
+      expect(find.text('导入'), findsOneWidget);
+      expect(find.textContaining(appL10n.botsPetImportHint), findsOneWidget);
       expect(find.text('大小'), findsOneWidget);
       for (final s in ['小', '标准', '大', '自定义']) {
         expect(find.text(s), findsOneWidget);
@@ -307,6 +316,65 @@ void main() {
       expect(find.text('安静模式'), findsOneWidget);
       expect(find.text('只做动作，不冒气泡'), findsOneWidget);
     });
+
+    for (final (english, name, none, imported, credit) in const [
+      (false, '知川桌宠', '不显示', '导入的宠物', '来自 Mira'),
+      (true, 'Zichuan Mascot', 'None', 'Imported pet', 'From Mira'),
+    ]) {
+      testWidgets('picker labels and credits follow the selected pack ($name)', (tester) async {
+        final legacy = PetPack.parse(packJson(id: 'old-cat', name: ' 小栗 Sky ')..['author'] = '  Mira  ');
+        // Both packs have just a license. Only a modern import displays it.
+        final unsigned = PetPack.parse(packJson(id: 'old-bird', name: '小鸟')..remove('author'));
+        final unnamed = PetPack.parse(
+          packJson(id: 'user-fox')
+            ..remove('name')
+            ..remove('author'),
+        );
+        final c = await page(tester, packs: [legacy, unsigned, unnamed], english: english);
+        final hint = appL10n.botsPetImportHint;
+        final picker = find.byType(PetPicker);
+        for (final label in [name, '小栗 Sky', unsigned.name, imported, none]) {
+          expect(find.descendant(of: picker, matching: find.text(label)), findsOneWidget);
+          expect(find.bySemanticsLabel(label), findsOneWidget);
+        }
+        for (final id in [defaultPetId, legacy.id, unsigned.id, unnamed.id]) {
+          expect(find.textContaining(id), findsNothing);
+          expect(find.bySemanticsLabel(RegExp(RegExp.escape(id))), findsNothing);
+        }
+        expect(c.read(petPrefsProvider).packId, legacy.id);
+        expect(find.text('$credit\n$hint'), findsOneWidget);
+
+        for (final (id, footer) in [
+          (unsigned.id, hint),
+          (unnamed.id, 'CC0\n$hint'),
+          (defaultPetId, '$name\n$hint'),
+          (noPetId, hint),
+        ]) {
+          await tester.tap(find.byKey(ValueKey('pet-option-$id')));
+          await tester.pumpAndSettle();
+          expect(c.read(petPrefsProvider).packId, id);
+          expect(find.text(footer), findsOneWidget, reason: id);
+        }
+        expect(c.exists(petPackProvider(noPetId)), isFalse);
+      });
+
+      testWidgets('menu preview announces the same mascot name ($name)', (tester) async {
+        if (english) useEnglish();
+        usePhoneView(tester);
+        final opener = Builder(
+          builder: (context) => GestureDetector(
+            onTap: () => showPetMenu(context, pack: mascot),
+            child: const Text('open'),
+          ),
+        );
+        await tester.pumpWidget(testApp(english ? inEnglish(opener) : opener));
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        expect(find.text(name), findsOneWidget);
+        expect(find.bySemanticsLabel(name), findsOneWidget);
+        expect(find.textContaining(defaultPetId), findsNothing);
+      });
+    }
 
     testWidgets('choosing: the pet, its size, quiet; 不显示 folds the rest away', (tester) async {
       final c = await page(tester);
@@ -329,6 +397,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(petPrefsProvider).packId, noPetId);
+      expect(find.textContaining('来自 DSH-TUI'), findsNothing);
       expect(find.text('安静模式'), findsNothing);
       // 不显示 + 内置的知川桌宠 + 两个导入夹具。
       expect(find.byType(PetPreview), findsNWidgets(4));

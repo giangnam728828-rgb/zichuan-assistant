@@ -8,6 +8,7 @@ import 'package:dsh_app/state/composer_quote.dart';
 import 'package:dsh_app/ui/chat/chat_list.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
+import 'package:dsh_app/ui/chat/shared/conversation_scroll_engine.dart';
 import 'package:dsh_app/ui/chat/widgets/assistant_message.dart';
 import 'package:dsh_app/ui/chat/widgets/user_bubble.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -38,7 +39,7 @@ double _columnTop(WidgetTester tester) =>
     tester.getRect(find.ancestor(of: find.byType(Composer), matching: find.byType(SafeArea)).first).top;
 
 /// The split viewport must end at the composer column, and the last row
-/// must remain clear of its 32dp fade, including during deck animations.
+/// must keep its 32dp clearance, including during deck animations.
 double _seam(WidgetTester tester) {
   final list = find.byType(ChatList);
   expect(tester.widget<ChatList>(list).bottomExtent, isNull);
@@ -80,6 +81,16 @@ Future<void> _settle(WidgetTester tester, Type watch, {int frames = 30}) async {
 }
 
 void main() {
+  testWidgets('split viewport keeps 32dp clearance above the composer column', (tester) async {
+    await _open(tester, runInfoState(finished: true));
+
+    final list = find.byType(ChatList);
+    final columnTop = _columnTop(tester);
+    expect(tester.widget<ChatList>(list).bottomExtent, isNull);
+    expect(tester.getBottomLeft(list).dy, closeTo(columnTop, 0.5));
+    expect(columnTop - _lastRowBottom(tester), closeTo(ConversationScrollEngine.fadeTail, 0.5));
+  });
+
   testWidgets('a turn ends: actions and cards ease in as the strip sinks', (tester) async {
     final chat = await _open(tester, const ChatState(loading: false));
     for (final seq in [6, 12, 20, 30, 38]) {

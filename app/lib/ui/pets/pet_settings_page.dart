@@ -81,7 +81,7 @@ class PetSettingsPage extends ConsumerWidget {
       title: l10n.botsPets,
       children: [
         SettingsSection(
-          footer: Text(_source(l10n, prefs.packId, ref.watch(petPackProvider(prefs.packId)).value)),
+          footer: Text(_source(l10n, prefs.packId, ref.watch(currentPetPackProvider))),
           children: const [PetPicker(importable: true)],
         ),
         // 自己带来的素材：交给新对话里的 AI，用 pet-theme 技能转成宠物包.
@@ -167,9 +167,14 @@ class PetSettingsPage extends ConsumerWidget {
   /// Who made the chosen pet, as its pack says (docs/design/pets.md §9), and
   /// how to bring your own.
   static String _source(L10n l10n, String id, PetPack? pack) {
-    final made = !isUserPet(id)
-        ? l10n.botsPetSource
-        : [?pack?.author, ?pack?.license].where((s) => s.trim().isNotEmpty).join(' · ');
+    final author = pack?.author?.trim() ?? '';
+    final made = switch (id) {
+      noPetId => '',
+      defaultPetId => l10n.botsPetMascot,
+      _ when isUserPet(id) => [?pack?.author, ?pack?.license].where((s) => s.trim().isNotEmpty).join(' · '),
+      // Legacy packs have no user- prefix. Only credit a declared author.
+      _ => author.isEmpty ? '' : l10n.plugViewFrom(author),
+    };
     return [if (made.isNotEmpty) made, l10n.botsPetImportHint].join('\n');
   }
 

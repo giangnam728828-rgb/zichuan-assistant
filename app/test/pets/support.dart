@@ -27,19 +27,18 @@ import 'fixture_packs.dart';
 
 export '../chat/support/harness.dart' show testApp, usePhoneView, testTheme;
 
-/// A fixture pack read from disk. 知川助手 ships no built-in mascots (the
-/// upstream whale art is excluded), so `assets/pets/` is not declared in
-/// pubspec and cannot load through the asset bundle.  Give the parsed pack a
-/// `dir` so sheets are read as files — exactly how an imported (brought) pet
-/// is loaded in the app (PetLibrary.load → PetSheets.load).
+/// A fixture pack read from disk. The built-in mascot is loaded from the
+/// asset bundle in its own tests; these saved manifests and synthetic sheets
+/// stand in for user-imported packs so picker and prefs tests stay offline.
+/// Give each parsed pack a [dir] so sheets are read as files — exactly how an
+/// imported (brought) pet is loaded in the app (PetLibrary.load → PetSheets.load).
 ///
-/// The legacy whale art itself is gone; [deepy] and [girl] below are built
-/// from their saved manifests plus synthetic sheets (fixture_packs.dart).
+/// The legacy whale art itself is gone; [deepy] and [girl] below are test
+/// fixtures built from saved manifests plus synthetic sheets.
 PetPack diskPack(String id) => syntheticPack(id);
 
-/// The fixture packs above stand in for pets the person imported. The product
-/// has no built-in pets (`builtInPets` is empty), so the picker lists only
-/// brought pets — feed these in as brought so the fixtures stay testable.
+/// The fixture packs above stand in for pets the person imported. The shipped
+/// mascot is tested separately and remains available alongside these packs.
 class FixturePets extends UserPetsController {
   FixturePets(this.packs);
 
