@@ -1,0 +1,3 @@
+HEAD 797964772d3dd0628dd99c409a7743ccefe50eb3 / unstaged 26 + 2 untracked / zero staged
+git diff --check + git apply --check --whitespace=error-all + apply in scratch + 28/28 byte equality + reverse check: OK
+changes.patch 73983 46f63f68abc109f2fd003146dcc43eafa74b911415931a9c39bf709f72b36ddd

@@ -1,0 +1,59 @@
+MODE after ; SHA-256 verified 10 jars
+Extracted exactly (only package/import/container added):
+package io.github.ccch1mneyyy.dsh_app.pet
+
+internal fun overlayPetName(id: String, name: String, mascot: String, imported: String): String {
+    val mascotId = "zichuan-mascot"
+    if (id == mascotId) return mascot
+    // Dart trim uses Unicode separators, TAB..CR, NEL and BOM, not JVM isWhitespace.
+    val label = name.trim { Character.isSpaceChar(it) || it in '\t'..'\r' || it == '\u0085' || it == '\uFEFF' }
+    return label.takeUnless { it.isEmpty() || it == id || it == mascotId } ?: imported
+}
+package io.github.ccch1mneyyy.dsh_app.pet
+
+import kotlin.math.ceil
+
+internal object PetSprites {
+        const val SHEET_BYTES = 6 * 1024 * 1024
+        fun perLogicalFor(packScale: Int, screenScale: Float, anim: PetAnimation, budget: Int): Int {
+            var r = minOf(packScale, ceil(screenScale.toDouble()).toInt().coerceAtLeast(1))
+            val cellsW = minOf(anim.cols, anim.cells)
+            while (r > 1 && 4L * cellsW * anim.box.w * r * anim.rows * anim.box.h * r > budget) r--
+            return r
+        }
+}
+
+Unmodified tests + full pure sources, no Android build, device or instrumentation.
+550dc5adf0445f3636c8f98310ec6b01cb8fe04c0d6245582ca47eee38fabdf6 app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt
+36b5abb0625886afc7398212544e4d5b0e4e8e373f561602a7b079bba9441fc0 app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetSprites.kt
+e111adc807c9f658e23bf72868ff520c892673e0f8003977f3dabe6bc92e5db8 app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/Json.kt
+e40493440740a0b7164cbaf4b17bba3557e989e665ae665da5bd03cd2537f32b app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPack.kt
+a9269c1d2c865a7cd7997a40a7783f003b17d3e68b30a4f34668e5335cb7a2d9 app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetVisual.kt
+f8983dc36608080f42d703cf5aab804ddfc6ee12cdab241c702773b637c8f27a app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayPolicy.kt
+cc006ba670f1a45c8940d79d1b8cc0c94fbcae3c6493df06abd86a47b81c6607 app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/BuiltInMascotTest.kt
+44017cea0762b27729fd232dca0c803a01874c1075adf3a448c35c91da43cd17 app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPackTest.kt
+e5a77c487d6abcb03b89032eb919e6cf9cf083136f231626960802ca75d1224e app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPushTest.kt
+a724d4f85d856b54e9f0bcc75bc228a32097ec654a0b694085382f02ae71b644 app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayMachineTest.kt
+859a30cc08622508869a4c348005d9fd38f8413e9d40c8a1475307d3c0933ca4 app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetVisualFixturesTest.kt
+ef7411e307eb378025f0dcf2dfa9b95e7ce261bb32262a2bd9cb7d5af87f6bed OverlayName.kt
+469293d08dbda4f1a167ec6980a556a5dbbe6530b894a3676545355f547886f1 PetSprites.kt
+5c302972ef8574c8a519c20c8460230c9337754315e417c7daf2d9c475cb39b0 Matrix.kt
+622f1957d691860cd4c04b8db8831c83cb8b94fcb0f733e3232c4b56df23be92 app/assets/pets/zichuan-mascot/pack.json
+6c5bfee15676f9344aa8958d4f7fbaae5033d24f83138441bfe78288c9d5a228 oracle.json
++ java -XX:ActiveProcessorCount=2 -XX:-UsePerfData -Xmx480m -Djava.io.tmpdir=/root/za-pr5-triage91/align123/android/jvm-4vbhcvd2 -Duser.home=/root/za-pr5-triage91/align123/android/jvm-4vbhcvd2 -Dfile.encoding=UTF-8 -cp /root/za-pr5-triage91/align123/android/tool-jars/kotlin-compiler-embeddable-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/kotlin-build-tools-api-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/kotlin-stdlib-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/kotlin-script-runtime-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/kotlin-reflect-1.6.10.jar:/root/za-pr5-triage91/align123/android/tool-jars/kotlin-daemon-embeddable-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/annotations-13.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/junit-4.13.2.jar:/root/za-pr5-triage91/align123/android/tool-jars/hamcrest-core-1.3.jar org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -version -no-stdlib -no-reflect -jvm-target 17 -classpath /root/za-pr5-triage91/align123/android/tool-jars/kotlin-stdlib-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/annotations-13.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/junit-4.13.2.jar:/root/za-pr5-triage91/align123/android/tool-jars/hamcrest-core-1.3.jar -d /root/za-pr5-triage91/align123/android/jvm-4vbhcvd2/classes /root/za-pr5-triage91/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/Json.kt /root/za-pr5-triage91/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPack.kt /root/za-pr5-triage91/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetVisual.kt /root/za-pr5-triage91/repo/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayPolicy.kt /root/za-pr5-triage91/repo/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/BuiltInMascotTest.kt /root/za-pr5-triage91/repo/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPackTest.kt /root/za-pr5-triage91/repo/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPushTest.kt /root/za-pr5-triage91/repo/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayMachineTest.kt /root/za-pr5-triage91/repo/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetVisualFixturesTest.kt /root/za-pr5-triage91/align123/android/jvm-4vbhcvd2/OverlayName.kt /root/za-pr5-triage91/align123/android/jvm-4vbhcvd2/PetSprites.kt /root/za-pr5-triage91/align123/android/Matrix.kt
+info: kotlinc-jvm 2.4.0 (JRE 21.0.13.1+2-1-24.04.1-Ubuntu)
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPack.kt:205:69: warning: expression is unused.
+        sequences.filterKeys { it !in skipStates }.values.forEach { names::addAll }
+                                                                    ^^^^^^^^^^^^^
+[exit code: 0]
++ java -XX:ActiveProcessorCount=2 -XX:-UsePerfData -Xmx480m -Djava.io.tmpdir=/root/za-pr5-triage91/align123/android/jvm-4vbhcvd2 -Duser.home=/root/za-pr5-triage91/align123/android/jvm-4vbhcvd2 -Dfile.encoding=UTF-8 -cp /root/za-pr5-triage91/align123/android/jvm-4vbhcvd2/classes:/root/za-pr5-triage91/align123/android/tool-jars/kotlin-stdlib-2.4.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/annotations-13.0.jar:/root/za-pr5-triage91/align123/android/tool-jars/junit-4.13.2.jar:/root/za-pr5-triage91/align123/android/tool-jars/hamcrest-core-1.3.jar io.github.ccch1mneyyy.dsh_app.pet.MatrixKt after /root/za-pr5-triage91/align123/android/oracle.json /root/za-pr5-triage91/repo/app/assets/pets/zichuan-mascot/pack.json
+Real pack parser + PetPush.fromMap + overlayPetName: 114 Dart comparisons; mismatches=0
+Single UTF-16 code units=65536; fallback in Dart only: []; in Kotlin only: []
+JUnit BuiltInMascotTest run=10, failed=0, ignored=0, assumption failures=0
+JUnit PetPackTest run=26, failed=0, ignored=0, assumption failures=0
+JUnit PetPushTest run=11, failed=0, ignored=0, assumption failures=0
+JUnit OverlayMachineTest run=19, failed=0, ignored=0, assumption failures=0
+JUnit PetVisualFixturesTest run=10, failed=0, ignored=0, assumption failures=0
+JUnit total=76, failed=0; mode=after
+PASS: isolated JVM contract and JUnit
+[exit code: 0]

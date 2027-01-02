@@ -1,0 +1,24 @@
+2027-01-02T13:19:59+08:00
+aarch64
+git version 2.43.0
+ai/phase0-pr5-complete-ci-gates
+797964772d3dd0628dd99c409a7743ccefe50eb3
+797964772d3dd0628dd99c409a7743ccefe50eb3
+51ecebe41968f1346a53870a41bd4ea590c3eb9b
+51ecebe41968f1346a53870a41bd4ea590c3eb9b
+61890f8a25789af7945d33fb63429a642f7f6590
+ace490904ce9c9852f8cd7a3c2d4706988436721
+M	app/lib/ui/chat/chat_list.dart
+M	app/lib/ui/chat/chat_screen.dart
+M	app/lib/ui/pets/pet_picker.dart
+M	app/lib/ui/pets/pet_settings_page.dart
+M	app/lib/ui/pets/pet_sprite.dart
+d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453  /root/r003/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf
+6d7a29d074b7a85f68f2f53b4459755d68940e488616d51a1501b0b40ac850c6  app/assets/fonts/DshIcons.ttf
+a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f  app/assets/fonts/JetBrainsMono-Regular.ttf
+31c92d01a8a08528b718a43addf0ad3df0af2ca4b7b3290a452f70f358e14d3d  app/assets/fonts/JetBrainsMono-Medium.ttf
+5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb  app/assets/fonts/JetBrainsMono-Bold.ttf
+9d0a1f7a708e6af183f1193b7e81d40da294f5c67682c085d8401c60aac8ded4  app/assets/fonts/JetBrainsMono-Italic.ttf
+872def437cf8b9c41bf1736da891e34a8c25b764c0c4a51418d3745570660f42  /root/r003/deps/usr/share/fonts/opentype/noto/NotoSansCJK-Light.ttc
+b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a  /root/r003/deps/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb  /root/r003/deps/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc

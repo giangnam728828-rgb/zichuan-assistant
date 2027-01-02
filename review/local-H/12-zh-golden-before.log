@@ -1,0 +1,77 @@
+start=2027-01-02T12:57:08,188045632+08:00 cwd=/root/za-pr5-triage91/contract-evidence-tests/work/app
+command=flutter test --no-pub --reporter expanded --concurrency=1 --name \^宠物设置\ golden\ \\\(\(dark\|light\)\\\)\$ test/pets/pet_parts_test.dart 
+00:00 +0: loading /root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/pet_parts_test.dart
+00:00 +0: 宠物设置 (setUpAll)
+00:00 +0: 宠物设置 golden (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/pet_settings_dark.png": Pixel test failed, 0.00%, 20px diff detected.
+Failure feedback can be found at
+/root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/pet_parts_test.dart:264:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -1: 宠物设置 golden (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (dark)
+  
+00:02 +0 -1: 宠物设置 golden (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/pet_settings_light.png": Pixel test failed, 0.00%, 7px diff detected.
+Failure feedback can be found at
+/root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/pet_parts_test.dart:264:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +0 -2: 宠物设置 golden (light) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (light)
+  
+00:03 +0 -2: 宠物设置 (tearDownAll)
+00:03 +0 -2: Some tests failed.
+
+Failing tests:
+  /root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark)
+  /root/za-pr5-triage91/contract-evidence-tests/work/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)
+exit=1 end=2027-01-02T12:57:21,252080192+08:00

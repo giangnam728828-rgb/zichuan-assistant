@@ -1,0 +1,221 @@
+B=H 2ecc9775989a99e3ef9a3f16699315c589745694 app/test/chat/chat_golden_test.dart
+B=H 5f6b852177774210833453f9e45c7433d01e9f08 app/test/pets/pet_parts_test.dart
+B=H c6707cf9cc29baa58dc078bb017c8f4367f86b8b app/test/chat/goldens
+B=H 3be70eff274ae35b1ca129d08228e4a45d335eb3 app/test/pets/goldens
+B=H 0f75d352474668bca131459a515b8b67e302ab95 app/pubspec.lock
+B=H 8ad563079a076b5ba3d03b286ced26ad6f18e7c0 app/test/support/test_fonts.dart
+B verified Git blobs: 4618
+2027-01-02T13:19:35+08:00
+pubspec.lock: OK
+test/chat/goldens/auto_approve_dark.png: OK
+test/chat/goldens/auto_approve_light.png: OK
+test/pets/goldens/pet_settings_dark.png: OK
+test/pets/goldens/pet_settings_light.png: OK
+test/pets/goldens/en_pet_settings_light.png: OK
+Resolving dependencies...
+Downloading packages...
+Got dependencies!
+command: flutter test --no-pub --concurrency=1 --reporter expanded --name \^\(auto-approve\ mode\ \\\(\(dark\|light\)\\\)\|宠物设置\ golden\ \\\(\(dark\|light\|en\)\\\)\)\$ test/chat/chat_golden_test.dart test/pets/pet_parts_test.dart 
+
+┌─ Shader Warning ───────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/root/za-pr5-triage91/align123/base/tree/app/shaders/fx/voice_ring_refract.frag":   │
+│ Fragment shader uses texture samplers alongside multiple 'return' statements in `main()`. This │
+│ has the potential to cause compilation errors during shader compilation on Windows.            │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See   │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                  │
+└────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ Shader Warning ───────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/root/za-pr5-triage91/align123/base/tree/app/shaders/fx/distortion_wave_lens.frag": │
+│ Fragment shader uses texture samplers alongside multiple 'return' statements in `main()`. This │
+│ has the potential to cause compilation errors during shader compilation on Windows.            │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See   │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                  │
+└────────────────────────────────────────────────────────────────────────────────────────────────┘
+00:00 +0: loading /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart
+00:00 +0: /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: (setUpAll)
+00:00 +0: /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: auto-approve mode (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/auto_approve_dark.png": Pixel test failed, 4.57%, 15033px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/align123/base/tree/app/test/chat/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart:85:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +0 -1: /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: auto-approve mode (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: auto-approve mode (dark)
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:03 +0 -1: /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: auto-approve mode (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/auto_approve_light.png": Pixel test failed, 1.93%, 6346px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/align123/base/tree/app/test/chat/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart:85:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +0 -2: /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: auto-approve mode (light) [E]
+  Test failed. See exception logs above.
+  The test description was: auto-approve mode (light)
+  
+00:04 +0 -2: /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: (tearDownAll)
+00:04 +0 -2: loading /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart
+00:07 +0 -2: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 (setUpAll)
+00:07 +0 -2: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/pet_settings_dark.png": Pixel test failed, 0.00%, 20px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/align123/base/tree/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart:264:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +0 -3: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (dark)
+  
+00:10 +0 -3: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/pet_settings_light.png": Pixel test failed, 0.00%, 7px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/align123/base/tree/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart:264:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -4: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (light)
+  
+00:11 +0 -4: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/en_pet_settings_light.png": Pixel test failed, 0.00%, 7px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/align123/base/tree/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart:293:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +0 -5: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (en)
+  
+00:12 +0 -5: /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 (tearDownAll)
+00:12 +0 -5: Some tests failed.
+
+Failing tests:
+  /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: auto-approve mode (dark)
+  /root/za-pr5-triage91/align123/base/tree/app/test/chat/chat_golden_test.dart: auto-approve mode (light)
+  /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark)
+  /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+  /root/za-pr5-triage91/align123/base/tree/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)
+base_flutter_exit=1
+2027-01-02T13:20:42+08:00
+pubspec.lock: OK
+test/chat/goldens/auto_approve_dark.png: OK
+test/chat/goldens/auto_approve_light.png: OK
+test/pets/goldens/pet_settings_dark.png: OK
+test/pets/goldens/pet_settings_light.png: OK
+test/pets/goldens/en_pet_settings_light.png: OK

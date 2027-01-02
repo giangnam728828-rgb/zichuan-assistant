@@ -1,0 +1,32 @@
+Static document checks only; git HEAD 797964772d3dd0628dd99c409a7743ccefe50eb3
+MATCH docs/guide/zh/06-pets.md app/assets/skills/dsh-go-guide/zh-06-pets.md
+MATCH docs/guide/en/06-pets.md app/assets/skills/dsh-go-guide/en-06-pets.md
+MATCH docs/guide/harmony/zh/06-pets.md app/assets/skills/dsh-go-guide/harmony-zh-06-pets.md
+MATCH docs/guide/harmony/en/06-pets.md app/assets/skills/dsh-go-guide/harmony-en-06-pets.md
+History: four annotations only; original snapshots preserved
+Matrix: 10 distinct questions, each with rule, evidence and tests
+Source anchors: geometry, manifest, single registry entry, zh/en ARB and Android XML, test assertions
+8393bd4e22828ad4c916003800b572eaa378546fc55f491a5b00083ef1207009 docs/design/CONTRACT-CONFLICT-MATRIX.md
+1e5dce3d97fd8aca2ff06d652cd24487a7bbd57dd25153083850c2c58c441143 docs/design/page-design.md
+cca2fdefb3eb420f31dfff9079d6ec62f50123aad2575fa08c2479161237eb0c docs/design/pets.md
+8b5dcafe69e4800b5b1c1d2f0b29039ca41cf80ec56d6c4e3b3204b60e9baef1 docs/design/settings-ia.md
+b17bcae4236f5c6191069926023c9064e9b7bba351a50770f2fed9d507be80b6 ASSETS.md
+4f4b20cec6d418ae7c086319813ab4e2676aceefd907b9c342cf0fb993dd68fa docs/pets/cleanup-followup-2026-12-12.md
+3132a77c2693da3fe47cfd86c8413e622970c3feb4c0ed7801188edf6f65aee0 docs/pets/DESKTOP_PET_FINAL_IMPLEMENTATION_PLAN.md
+5e92628c105b6c44e8b64b0de7a94499efdff6d8b348eec299aaf1c199f43746 docs/pets/DESKTOP_PET_INTEGRATION_PREP.md
+b977c74e9dc4ed42dafacac312eea008fd95bd867a4bd9a04dd471c79a7cefd0 docs/pets/DESKTOP_PET_RISK_REGISTER.md
+a3b02e6fcc3f45581023f398c59ce9dab3de4cb22f7ded1f0c6c489a7b0d713b docs/guide/zh/06-pets.md
+a3b02e6fcc3f45581023f398c59ce9dab3de4cb22f7ded1f0c6c489a7b0d713b app/assets/skills/dsh-go-guide/zh-06-pets.md
+9cd88bea928c920a0e8209045128d2dd7980c7d020073225fdfb1f28d3328e61 docs/guide/en/06-pets.md
+9cd88bea928c920a0e8209045128d2dd7980c7d020073225fdfb1f28d3328e61 app/assets/skills/dsh-go-guide/en-06-pets.md
+bd57e79ceea3c79d2bfbccd02c4c7f0e23f3962af071cd8bc45e6aaeeb3d8169 docs/guide/harmony/zh/06-pets.md
+bd57e79ceea3c79d2bfbccd02c4c7f0e23f3962af071cd8bc45e6aaeeb3d8169 app/assets/skills/dsh-go-guide/harmony-zh-06-pets.md
+c6bc1dbc896b5dee7c1c38e1cffdc1972d877cfe9e1a3f736439dec801961d3b docs/guide/harmony/en/06-pets.md
+c6bc1dbc896b5dee7c1c38e1cffdc1972d877cfe9e1a3f736439dec801961d3b app/assets/skills/dsh-go-guide/harmony-en-06-pets.md
+17 files: 86 local links (including anchors), 12 deep links (syntax/allowlist only), 1 external links not fetched
+git diff --check: tracked docs clean; no staged docs
+B=H 55d20eafa160d1850f8880b91cc59528fae0f946 app/lib/ui/pets/pet_menu.dart
+B=H 8fe4363a7c6be4795c2c9b8dbb848c2651cb509f app/lib/pets/pet_prefs.dart
+B=H 322bed9e52625fdfc1527e2638703fe81aca1e7d app/assets/pets/zichuan-mascot/pack.json
+B/H diff: split floor and English label change confirmed f567728ac489115953ed7f110d2c3c39caaea68f e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654
+PASS: static documents only; no Flutter, Android, golden or device test run

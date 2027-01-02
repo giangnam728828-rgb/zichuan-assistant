@@ -1,0 +1,47 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":11249,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"/root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart"},"type":"suite","time":6}
+{"test":{"id":1,"name":"loading /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":8}
+{"count":2,"time":23,"type":"allSuites"}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":12778}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":12782}
+{"test":{"id":3,"name":"(setUpAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":87,"column":3,"url":"file:///root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart"},"type":"testStart","time":12783}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":12859}
+{"test":{"id":4,"name":"auto-approve: both themes keep 32dp above the column and count the safe inset once","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":102,"root_column":3,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart"},"type":"testStart","time":12860}
+{"testID":4,"messageType":"print","message":"dark: column=687.75 last=655.75 gap=32.0 pet=0.0 jump=false","type":"print","time":18222}
+{"testID":4,"messageType":"print","message":"dark: column=663.75 last=631.75 gap=32.0 pet=0.0 jump=false","type":"print","time":18504}
+{"testID":4,"messageType":"print","message":"light: column=687.75 last=655.75 gap=32.0 pet=0.0 jump=false","type":"print","time":19679}
+{"testID":4,"messageType":"print","message":"light: column=663.75 last=631.75 gap=32.0 pet=0.0 jump=false","type":"print","time":19925}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":19991}
+{"test":{"id":5,"name":"auto-approve: pet and jump guards preserve the reading position (dark)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":133,"root_column":5,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart"},"type":"testStart","time":19992}
+{"testID":5,"messageType":"print","message":"dark: column=443.75 last=411.75 gap=32.0 pet=20.0 jump=false","type":"print","time":20802}
+{"testID":5,"messageType":"print","message":"dark: column=443.75 last=376.94999999999993 gap=66.80000000000007 pet=66.8 jump=false","type":"print","time":20917}
+{"testID":5,"messageType":"print","message":"dark: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false","type":"print","time":21006}
+{"testID":5,"messageType":"print","message":"dark: first=96.0 reserved=70.0 pet=66.8 jump=true","type":"print","time":21524}
+{"testID":5,"messageType":"print","message":"dark: first=96.0 reserved=100.00000000000001 pet=100.0 jump=true","type":"print","time":21606}
+{"testID":5,"messageType":"print","message":"dark: first=96.0 reserved=70.0 pet=0.0 jump=true","type":"print","time":21690}
+{"testID":5,"messageType":"print","message":"dark: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false","type":"print","time":21987}
+{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":22062}
+{"test":{"id":6,"name":"auto-approve: pet and jump guards preserve the reading position (light)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":133,"root_column":5,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart"},"type":"testStart","time":22065}
+{"testID":6,"messageType":"print","message":"light: column=443.75 last=411.75 gap=32.0 pet=20.0 jump=false","type":"print","time":23253}
+{"testID":6,"messageType":"print","message":"light: column=443.75 last=376.94999999999993 gap=66.80000000000007 pet=66.8 jump=false","type":"print","time":23421}
+{"testID":6,"messageType":"print","message":"light: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false","type":"print","time":23549}
+{"testID":6,"messageType":"print","message":"light: first=96.0 reserved=70.0 pet=66.8 jump=true","type":"print","time":23903}
+{"testID":6,"messageType":"print","message":"light: first=96.0 reserved=100.00000000000001 pet=100.0 jump=true","type":"print","time":23974}
+{"testID":6,"messageType":"print","message":"light: first=96.0 reserved=70.0 pet=0.0 jump=true","type":"print","time":24063}
+{"testID":6,"messageType":"print","message":"light: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false","type":"print","time":24379}
+{"testID":6,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":24428}
+{"test":{"id":7,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":24429}
+{"testID":7,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":24438}
+{"suite":{"id":8,"platform":"vm","path":"/root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart"},"type":"suite","time":24637}
+{"test":{"id":9,"name":"loading /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart","suiteID":8,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":24637}
+{"testID":9,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":27670}
+{"group":{"id":10,"suiteID":8,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":27672}
+{"test":{"id":11,"name":"split viewport keeps 32dp clearance above the composer column","suiteID":8,"groupIDs":[10],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":84,"root_column":3,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart"},"type":"testStart","time":27672}
+{"testID":11,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34626}
+{"test":{"id":12,"name":"a turn ends: actions and cards ease in as the strip sinks","suiteID":8,"groupIDs":[10],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":94,"root_column":3,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart"},"type":"testStart","time":34629}
+{"testID":12,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40588}
+{"test":{"id":13,"name":"a message is echoed: \"发送中\" folds as the strip rises","suiteID":8,"groupIDs":[10],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":108,"root_column":3,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart"},"type":"testStart","time":40593}
+{"testID":13,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43140}
+{"test":{"id":14,"name":"a quote unfolds above the composer and folds away","suiteID":8,"groupIDs":[10],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":145,"root_column":3,"root_url":"file:///root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart"},"type":"testStart","time":43141}
+{"testID":14,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":45313}
+{"success":true,"type":"done","time":45485}

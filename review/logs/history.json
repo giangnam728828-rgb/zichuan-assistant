@@ -1,0 +1,337 @@
+{
+  "tool": "797964772d3dd0628dd99c409a7743ccefe50eb3",
+  "app_head": "e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654",
+  "historical_base": "f567728ac489115953ed7f110d2c3c39caaea68f",
+  "comparison": {
+    "auto_approve_dark": {
+      "source": "chat/chat_golden_test.dart",
+      "title": "auto-approve mode (dark)",
+      "reference": "app/test/chat/goldens/auto_approve_dark.png",
+      "blob": "ef21075eb0eda9755234d36d6cb808bc26d4ffb4",
+      "size": [
+        390,
+        844
+      ],
+      "before": {
+        "pixels": 76999,
+        "box_exclusive": [
+          3,
+          9,
+          374,
+          721
+        ],
+        "sha256": {
+          "masterImage": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+          "testImage": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+          "isolatedDiff": "beb365de84ce6e3489b834c5355c728029f4956175f571035b5b01374a51ce4a",
+          "maskedDiff": "4afb71fdb45b511c6bded3e0ed1744a667a20efcb8f512f05f1580c49b623e36"
+        },
+        "message_edges": {
+          "best_upward_shift": 18,
+          "error_at_best": 49268,
+          "error_at_zero": 2481974
+        },
+        "bottom_band": 0
+      },
+      "candidate": {
+        "pixels": 76999,
+        "box_exclusive": [
+          3,
+          9,
+          374,
+          721
+        ],
+        "sha256": {
+          "masterImage": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+          "testImage": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+          "isolatedDiff": "beb365de84ce6e3489b834c5355c728029f4956175f571035b5b01374a51ce4a",
+          "maskedDiff": "4afb71fdb45b511c6bded3e0ed1744a667a20efcb8f512f05f1580c49b623e36"
+        },
+        "message_edges": {
+          "best_upward_shift": 18,
+          "error_at_best": 49268,
+          "error_at_zero": 2481974
+        },
+        "bottom_band": 0
+      },
+      "candidate_vs_before": {
+        "pixels": 0,
+        "box_exclusive": null
+      }
+    },
+    "auto_approve_light": {
+      "source": "chat/chat_golden_test.dart",
+      "title": "auto-approve mode (light)",
+      "reference": "app/test/chat/goldens/auto_approve_light.png",
+      "blob": "937ffbb52c5e0dc445d54764ed05a5a4d4749545",
+      "size": [
+        390,
+        844
+      ],
+      "before": {
+        "pixels": 76092,
+        "box_exclusive": [
+          3,
+          3,
+          374,
+          719
+        ],
+        "sha256": {
+          "masterImage": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+          "testImage": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+          "isolatedDiff": "8a94ad6b50d1688b509333f82b2cd986de9bdcc9e30c995fc4987f1e3e59d7d4",
+          "maskedDiff": "b869b4d1c3250952b637cc98dbb07c4fa09bef54b7065b4ccdf427a370bffe46"
+        },
+        "message_edges": {
+          "best_upward_shift": 18,
+          "error_at_best": 50128,
+          "error_at_zero": 2129550
+        },
+        "bottom_band": 0
+      },
+      "candidate": {
+        "pixels": 76092,
+        "box_exclusive": [
+          3,
+          3,
+          374,
+          719
+        ],
+        "sha256": {
+          "masterImage": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+          "testImage": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+          "isolatedDiff": "8a94ad6b50d1688b509333f82b2cd986de9bdcc9e30c995fc4987f1e3e59d7d4",
+          "maskedDiff": "b869b4d1c3250952b637cc98dbb07c4fa09bef54b7065b4ccdf427a370bffe46"
+        },
+        "message_edges": {
+          "best_upward_shift": 18,
+          "error_at_best": 50128,
+          "error_at_zero": 2129550
+        },
+        "bottom_band": 0
+      },
+      "candidate_vs_before": {
+        "pixels": 0,
+        "box_exclusive": null
+      }
+    },
+    "en_pet_settings_light": {
+      "source": "pets/pet_parts_test.dart",
+      "title": "宠物设置 golden (en)",
+      "reference": "app/test/pets/goldens/en_pet_settings_light.png",
+      "blob": "ad5da2606c6e339ba13b15083e6cc774572eeb4c",
+      "size": [
+        780,
+        1688
+      ],
+      "before": {
+        "pixels": 1979,
+        "box_exclusive": [
+          9,
+          76,
+          771,
+          1091
+        ],
+        "sha256": {
+          "masterImage": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+          "testImage": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+          "isolatedDiff": "3018400283d97450fb75a40013574cd3860e47be861e0dd22a08b685c9538309",
+          "maskedDiff": "0cfec3b956cafcc237efbea17f33da4f50bd761a2590f38e0ac5280211eb1cae"
+        },
+        "label_region": 1972
+      },
+      "candidate": {
+        "pixels": 1979,
+        "box_exclusive": [
+          9,
+          76,
+          771,
+          1091
+        ],
+        "sha256": {
+          "masterImage": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+          "testImage": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+          "isolatedDiff": "3018400283d97450fb75a40013574cd3860e47be861e0dd22a08b685c9538309",
+          "maskedDiff": "0cfec3b956cafcc237efbea17f33da4f50bd761a2590f38e0ac5280211eb1cae"
+        },
+        "label_region": 1972
+      },
+      "candidate_vs_before": {
+        "pixels": 0,
+        "box_exclusive": null
+      }
+    },
+    "pet_settings_dark": {
+      "source": "pets/pet_parts_test.dart",
+      "title": "宠物设置 golden (dark)",
+      "reference": "app/test/pets/goldens/pet_settings_dark.png",
+      "blob": "695ad195c964bcf1ff0543d44f50ed428f84703b",
+      "size": [
+        780,
+        1688
+      ],
+      "before": {
+        "pixels": 20,
+        "box_exclusive": [
+          64,
+          320,
+          716,
+          759
+        ],
+        "sha256": {
+          "masterImage": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+          "testImage": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+          "isolatedDiff": "ca6b47804b14ee0db1c88663ba0ba3b83468e90349f11b7fbca5d2f59042b7a5",
+          "maskedDiff": "7bd1405083af618c8048a20adb34d7a215208c06ad4706a7b1f52827c65fac30"
+        }
+      },
+      "candidate": {
+        "pixels": 20,
+        "box_exclusive": [
+          64,
+          320,
+          716,
+          759
+        ],
+        "sha256": {
+          "masterImage": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+          "testImage": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+          "isolatedDiff": "ca6b47804b14ee0db1c88663ba0ba3b83468e90349f11b7fbca5d2f59042b7a5",
+          "maskedDiff": "7bd1405083af618c8048a20adb34d7a215208c06ad4706a7b1f52827c65fac30"
+        }
+      },
+      "candidate_vs_before": {
+        "pixels": 0,
+        "box_exclusive": null
+      }
+    },
+    "pet_settings_light": {
+      "source": "pets/pet_parts_test.dart",
+      "title": "宠物设置 golden (light)",
+      "reference": "app/test/pets/goldens/pet_settings_light.png",
+      "blob": "82fe888ed243fc542f206081cd6480bb1d796827",
+      "size": [
+        780,
+        1688
+      ],
+      "before": {
+        "pixels": 7,
+        "box_exclusive": [
+          9,
+          76,
+          771,
+          1091
+        ],
+        "sha256": {
+          "masterImage": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+          "testImage": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+          "isolatedDiff": "72cba919d6f8c759d1d22ff248e679f2719156b8417ea1dc4483a0c457a90e62",
+          "maskedDiff": "e4ac00cca21fa19520f556e5ed72ed4415c75b01fa5a914fc5ddd99460e2334a"
+        }
+      },
+      "candidate": {
+        "pixels": 7,
+        "box_exclusive": [
+          9,
+          76,
+          771,
+          1091
+        ],
+        "sha256": {
+          "masterImage": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+          "testImage": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+          "isolatedDiff": "72cba919d6f8c759d1d22ff248e679f2719156b8417ea1dc4483a0c457a90e62",
+          "maskedDiff": "e4ac00cca21fa19520f556e5ed72ed4415c75b01fa5a914fc5ddd99460e2334a"
+        }
+      },
+      "candidate_vs_before": {
+        "pixels": 0,
+        "box_exclusive": null
+      }
+    }
+  },
+  "candidate_folder": "metadata",
+  "note": "Base only from archived CSV if supplied. Pixel differences remain failures.",
+  "historical_run_53133190166_attempt_1": {
+    "auto_approve_dark": {
+      "line": 1173,
+      "primary_failure": "Golden \"goldens/auto_approve_dark.png\": Pixel test failed, 22.89%, 75352px diff detected.",
+      "base": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "head": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    "auto_approve_light": {
+      "line": 1174,
+      "primary_failure": "Golden \"goldens/auto_approve_light.png\": Pixel test failed, 22.99%, 75675px diff detected.",
+      "base": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "head": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    "pet_settings_dark": {
+      "line": 8083,
+      "primary_failure": "",
+      "base": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "head": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    "en_pet_settings_light": {
+      "line": 8084,
+      "primary_failure": "Golden \"goldens/en_pet_settings_light.png\": Pixel test failed, 0.15%, 1972px diff detected.",
+      "base": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "head": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    "pet_settings_light": {
+      "line": 8085,
+      "primary_failure": "",
+      "base": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "head": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    }
+  }
+}

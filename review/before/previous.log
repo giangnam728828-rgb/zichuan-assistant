@@ -1,0 +1,209 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart
+00:00 +0: /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart: 聊天视口几何只有一处定义 底部留白 = 普通聊天的「空隙 + 尾巴」，且至少让出整颗回到底部键
+00:00 +1: /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart: 聊天视口几何只有一处定义 普通聊天带输入栏高度时也用同一个按钮安全区
+00:00 +2: /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart: 聊天视口几何只有一处定义 PET-CHAT-UX-1：按钮隐藏时不再预留 44dp；宠物 headroom 只取最大值
+00:00 +3: /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart: 聊天视口几何只有一处定义 锚点 = 视口减去留白
+00:00 +4: /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart: 聊天视口几何只有一处定义 浮动键与顶部渐隐用同一组常量
+00:00 +5: /root/za-pr5-triage91/repo/app/test/collab/shared_viewport_test.dart: 协作时间线：最后一条底边距消息区底 = 公共留白
+00:01 +6: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: new short chat starts at the top and cannot be pulled into a gap
+00:01 +7: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: new short chat starts at the top and cannot be pulled into a gap
+P1 new-short: first=32.0, expected=32.0, pixels=798.0, min=798.0, max=798.0
+P1 new-short-drag: first=32.0, expected=32.0, pixels=798.0, min=798.0, max=798.0
+00:02 +8: /root/za-pr5-triage91/repo/app/test/chat/jump_hysteresis_test.dart: the visible jump button does not flicker around its show threshold
+00:03 +9: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:03 +10: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:03 +10: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: two short historical turns and a long new reply stop at the first row
+P1 short-history-long-tail: first=32.0, expected=32.0, pixels=494.0, min=494.0, max=4487.6
+P1 short-history-repeated-drag: first=32.0, expected=32.0, pixels=494.0, min=494.0, max=4487.6
+00:03 +11: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:03 +11: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: a reopened short history is top aligned with no scroll range
+P1 reopened-first-frame: first=32.0, expected=32.0, pixels=682.0, min=682.0, max=682.0
+P1 reopened-short: first=32.0, expected=32.0, pixels=682.0, min=682.0, max=682.0
+P1 reopened-short-drag: first=32.0, expected=32.0, pixels=682.0, min=682.0, max=682.0
+00:03 +12: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:03 +13: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:03 +13: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: the Android top edge clamps during the drag without a bounce
+P1 clamped-start: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-0: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-1: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-2: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-3: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-4: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-5: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-6: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+P1 clamped-drag-7: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+00:03 +13: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:03 +13: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: the Android top edge clamps during the drag without a bounce
+P1 clamped-release: first=32.0, expected=32.0, pixels=742.0, min=742.0, max=2291.6
+00:03 +14: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:04 +14: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: streaming crosses from a short top-aligned reply to bottom following
+P1 stream-1: first=32.0, expected=32.0, pixels=798.0, min=798.0, max=798.0
+P1 stream-2: first=32.0, expected=32.0, pixels=798.0, min=798.0, max=798.0
+P1 stream-5: first=32.0, expected=32.0, pixels=798.0, min=798.0, max=798.0
+00:04 +15: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:05 +16: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:05 +17: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:05 +18: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:05 +19: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:05 +20: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:06 +20: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: pet headroom preserves short alignment and reserves room below long content
+P1 short-pet: first=32.0, expected=32.0, pixels=616.0, min=616.0, max=616.0
+00:06 +21: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:06 +22: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:06 +23: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:06 +24: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:06 +24: /root/za-pr5-triage91/repo/app/test/chat/auto_approve_test.dart: a failed auto answer puts the card back with an error
+自动允许失败: Bad state: offline
+00:06 +25: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:07 +26: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: in the composer column: above the strip, same side edges
+00:07 +26: /root/za-pr5-triage91/repo/app/test/chat/chat_top_boundary_test.dart: keyboard viewport changes keep short content at the top and long content pinned
+P1 short-keyboard-600.0: first=32.0, expected=32.0, pixels=382.0, min=382.0, max=382.0
+P1 short-keyboard-0.0: first=32.0, expected=32.0, pixels=682.0, min=682.0, max=682.0
+00:07 +27: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a turn ends: actions and cards ease in as the strip sinks
+00:08 +28: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a turn ends: actions and cards ease in as the strip sinks
+00:08 +29: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a turn ends: actions and cards ease in as the strip sinks
+00:08 +30: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: rotating with asymmetric safe insets keeps the dock in the composer column
+00:08 +31: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: rotating with asymmetric safe insets keeps the dock in the composer column
+00:08 +32: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: rotating with asymmetric safe insets keeps the dock in the composer column
+00:08 +33: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: rotating with asymmetric safe insets keeps the dock in the composer column
+00:09 +34: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:09 +35: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:09 +36: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:09 +37: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:09 +38: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:09 +39: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +40: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +41: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +42: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +43: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +44: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +45: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +46: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +47: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +48: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:10 +49: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them
+00:10 +50: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: the run strip without its whale tail with the tail: the tail leads, 9 from the edge
+00:10 +51: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +52: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +53: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +54: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +55: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +56: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +57: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:11 +58: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:12 +59: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:12 +60: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+00:12 +61: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+00:12 +62: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+00:12 +63: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+00:12 +64: /root/za-pr5-triage91/repo/app/test/chat/dock/dock_chat_screen_test.dart: bars rising and sinking: the list follows every frame
+00:12 +65: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/pet_settings_dark.png": Pixel test failed, 0.40%, 5204px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/repo/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart:331:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:13 +65 -1: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (dark)
+  
+00:13 +65 -1: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/pet_settings_light.png": Pixel test failed, 0.39%, 5191px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/repo/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart:331:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:14 +65 -2: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (light)
+  
+00:14 +65 -2: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/en_pet_settings_light.png": Pixel test failed, 0.52%, 6912px diff detected.
+Failure feedback can be found at /root/za-pr5-triage91/repo/app/test/pets/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure> (file:///root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart:367:7)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +65 -3: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en) [E]
+  Test failed. See exception logs above.
+  The test description was: golden (en)
+  
+00:15 +65 -3: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 three choices with names, the source line, size and quiet mode
+00:15 +66 -3: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 choosing: the pet, its size, quiet; 不显示 folds the rest away
+00:15 +67 -3: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 自定义: a slider under the sizes, saved on release, the pet at that height
+00:16 +68 -3: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 (tearDownAll)
+00:16 +68 -3: Some tests failed.
+
+Failing tests:
+  /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (dark)
+  /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (en)
+  /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 golden (light)

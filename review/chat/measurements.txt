@@ -1,0 +1,14 @@
+Chat split viewport · 测量说明（本地主仓，逻辑 dp）
+
+初版互斥验证，退出 0、7/7（initial.log:21–52；两色读数见 24–45）：
+工作目录 /root/za-pr5-triage91/repo/app
+set -o pipefail; env PUB_CACHE=/root/r003/pub PATH=/root/r003/flutter/bin:$PATH DSH_TEST_FONT_DIR=/root/r003/deps/usr/share/fonts/opentype/noto flock /root/za-pr5-triage91/align123/flutter.lock flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=VIEWPORT_EVIDENCE=true test/chat/auto_approve_viewport_test.dart test/chat/scroll_settle_test.dart 2>&1 | tee /root/za-pr5-triage91/align123/chat/initial.log
+
+- 原始 390×844，DPR=2，真实 autoApproveState 夹具、固定时钟及十帧，无宠物覆盖替身：暗/明整列顶（也是 ChatList 底）687.75、末行布局底 655.75，净距 32；底安全区 16→40 后 663.75/631.75，净距不变。
+- 390×600 下只替换宠物 headroom 反馈，使用真实 ChatScreen、滚动引擎和回底键。贴底时给 20/66.8/0，净距依次 32/66.8/32。实拖至顶后首行可见且改变 headroom 未抢回，首行顶始终 96；回底键可点时 headroom 0/66.8/100/0 对应锚点预留 70/70/100/70，实点回底后 443.75/411.75。误差限 0.5。离底时末行不在视野，预留按实际 CustomScrollView 的 viewportDimension×(1−anchor) 计，不冒充末行可见实测。
+- 终版收尾调整：删掉重复的第一个离底 0 样本（保留释放后的 0），补首行非零高度和按钮顶距列表底 62 的断言，完善失败上下文，区分 32dp clearance 与 fade。初版日志不证明最后新增的两个断言；flock -n -E 75 检出主测占锁后未启动第二轮 Flutter，终版复核交主代理。只读 dart format --output=none --set-exit-if-changed 两文件 0 changed，git diff --check 通过。
+- 限度：不包含真实精灵绘制、图片比对或产品决策，不改生产、Golden 或现有夹具。首行回看是在更矮的窗口，不是原尺寸回看。
+
+冻结 SHA-256：
+0c2757a4314d53820b2eb993fdcde28d54aadab958bc94bd7edadad9fd5fcecf  app/test/chat/auto_approve_viewport_test.dart
+6e592bb25d37a9943fcf4568164003192fd92bc9c6fb3faa414ff1dbf885032a  app/test/chat/scroll_settle_test.dart

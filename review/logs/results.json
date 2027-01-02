@@ -1,0 +1,62 @@
+{
+  "main": {
+    "suites": 11,
+    "starts": 116,
+    "ends": 116,
+    "counts": {
+      "success": 96,
+      "error": 3
+    },
+    "other_than_pass": [
+      [
+        "test/pets/pet_parts_test.dart",
+        "宠物设置 golden (dark)",
+        "error",
+        208
+      ],
+      [
+        "test/pets/pet_parts_test.dart",
+        "宠物设置 golden (light)",
+        "error",
+        212
+      ],
+      [
+        "test/pets/pet_parts_test.dart",
+        "宠物设置 golden (en)",
+        "error",
+        216
+      ]
+    ]
+  },
+  "golden": {
+    "suites": 1,
+    "starts": 5,
+    "ends": 5,
+    "counts": {
+      "error": 2
+    },
+    "other_than_pass": [
+      [
+        "test/chat/chat_golden_test.dart",
+        "auto-approve mode (dark)",
+        "error",
+        13
+      ],
+      [
+        "test/chat/chat_golden_test.dart",
+        "auto-approve mode (light)",
+        "error",
+        17
+      ]
+    ]
+  },
+  "viewport-final": {
+    "suites": 2,
+    "starts": 11,
+    "ends": 11,
+    "counts": {
+      "success": 7
+    },
+    "other_than_pass": []
+  }
+}

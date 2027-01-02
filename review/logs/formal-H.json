@@ -1,0 +1,30 @@
+{
+  "source": "53133190166-1 (historical GitHub Actions, NOT the current patch)",
+  "archives": {
+    "18399308935": "2c7a6471923fb1fc2d38ba5a1d2c9467857ed0b2b049972df05c74d25930e4dd",
+    "18402896735": "c5ce0230cc5c99f1218801ed303987eef5b8ff17963cf82cf26c4fd5e547ab74"
+  },
+  "images": {
+    "auto_approve_dark": {
+      "artifact": "18399308935",
+      "sha256": "259e554ce6992691da45a1d1cec29a0a72eb9422faa10013f90298d78f1773d7",
+      "four_same_index_entries": true,
+      "reference": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+      "count": 75352
+    },
+    "auto_approve_light": {
+      "artifact": "18399308935",
+      "sha256": "3bca3a1480cc7cb495d3b331837cb5a9231de8cc30fee7200d9052b83df8ae62",
+      "four_same_index_entries": true,
+      "reference": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+      "count": 75675
+    },
+    "en_pet_settings_light": {
+      "artifact": "18402896735",
+      "sha256": "242d2e985e679f0861a47ffba867b5662b27575efc75e23a0bcea39e551721e7",
+      "four_same_index_entries": true,
+      "reference": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+      "count": 1972
+    }
+  }
+}

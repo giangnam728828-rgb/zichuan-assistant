@@ -1,0 +1,31 @@
+00:00 +0: loading /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart
+00:00 +0: /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart: (setUpAll)
+00:00 +0: /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart: auto-approve: both themes keep 32dp above the column and count the safe inset once
+dark: column=687.75 last=655.75 gap=32.0 pet=0.0 jump=false
+dark: column=663.75 last=631.75 gap=32.0 pet=0.0 jump=false
+light: column=687.75 last=655.75 gap=32.0 pet=0.0 jump=false
+light: column=663.75 last=631.75 gap=32.0 pet=0.0 jump=false
+00:07 +1: /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart: auto-approve: pet and jump guards preserve the reading position (dark)
+dark: column=443.75 last=411.75 gap=32.0 pet=20.0 jump=false
+dark: column=443.75 last=376.94999999999993 gap=66.80000000000007 pet=66.8 jump=false
+dark: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false
+dark: first=96.0 reserved=70.0 pet=66.8 jump=true
+dark: first=96.0 reserved=100.00000000000001 pet=100.0 jump=true
+dark: first=96.0 reserved=70.0 pet=0.0 jump=true
+dark: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false
+00:09 +2: /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart: auto-approve: pet and jump guards preserve the reading position (light)
+light: column=443.75 last=411.75 gap=32.0 pet=20.0 jump=false
+light: column=443.75 last=376.94999999999993 gap=66.80000000000007 pet=66.8 jump=false
+light: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false
+light: first=96.0 reserved=70.0 pet=66.8 jump=true
+light: first=96.0 reserved=100.00000000000001 pet=100.0 jump=true
+light: first=96.0 reserved=70.0 pet=0.0 jump=true
+light: column=443.75 last=411.75 gap=32.0 pet=0.0 jump=false
+00:11 +3: /root/za-pr5-triage91/repo/app/test/chat/auto_approve_viewport_test.dart: (tearDownAll)
+00:11 +3: loading /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart
+00:14 +3: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: split viewport keeps 32dp clearance above the composer column
+00:21 +4: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a turn ends: actions and cards ease in as the strip sinks
+00:27 +5: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a message is echoed: "发送中" folds as the strip rises
+00:30 +6: /root/za-pr5-triage91/repo/app/test/chat/scroll_settle_test.dart: a quote unfolds above the composer and folds away
+00:32 +7: All tests passed!
+viewport_exit=0

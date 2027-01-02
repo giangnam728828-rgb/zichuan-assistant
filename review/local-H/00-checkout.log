@@ -1,0 +1,5 @@
+start=2027-01-02T12:47:56,223269696+08:00 cwd=/root/za-pr5-triage91/contract-evidence-tests/work/app
+command=git -C .. checkout --detach e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654 
+Previous HEAD position was 7979647 ci(pr5): budget paired repeats for serial framework timeouts and record process termination
+HEAD is now at e1b0e21 fix(team): drain only pending updates during cross-zone teardown
+exit=0 end=2027-01-02T12:47:57,071217216+08:00

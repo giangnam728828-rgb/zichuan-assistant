@@ -1,0 +1,14 @@
+2027-01-02T13:28:19+08:00
+command: dart analyze lib/ui/pets/pet_menu.dart lib/ui/pets/pet_settings_page.dart test/chat/scroll_settle_test.dart test/chat/auto_approve_viewport_test.dart test/pets/builtin_pet_test.dart test/pets/pet_parts_test.dart test/pets/support.dart 
+Analyzing pet_menu.dart, pet_settings_page.dart, scroll_settle_test.dart, auto_approve_viewport_test.dart, builtin_pet_test.dart, pet_parts_test.dart, support.dart...
+
+   info - lib/ui/pets/pet_menu.dart:6:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - lib/ui/pets/pet_settings_page.dart:7:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - test/chat/auto_approve_viewport_test.dart:19:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - test/chat/scroll_settle_test.dart:15:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - test/pets/builtin_pet_test.dart:18:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - test/pets/pet_parts_test.dart:20:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - test/pets/support.dart:20:1 - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+
+7 issues found.
+exit=0 end=2027-01-02T13:29:43+08:00

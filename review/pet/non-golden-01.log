@@ -1,0 +1,38 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+
+┌─ Shader Warning ─────────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/root/za-pr5-triage91/repo/app/shaders/fx/voice_ring_refract.frag": Fragment shader   │
+│ uses texture samplers alongside multiple 'return' statements in `main()`. This has the potential │
+│ to cause compilation errors during shader compilation on Windows.                                │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See     │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ Shader Warning ─────────────────────────────────────────────────────────────────────────────────┐
+│ [WARNING] "/root/za-pr5-triage91/repo/app/shaders/fx/distortion_wave_lens.frag": Fragment shader │
+│ uses texture samplers alongside multiple 'return' statements in `main()`. This has the potential │
+│ to cause compilation errors during shader compilation on Windows.                                │
+│ To avoid crashes on Windows, consider removing multiple 'return;' statements in `main()`.See     │
+│ https://github.com/flutter/flutter/issues/190809 for details.                                    │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+00:00 +0: loading /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart
+00:00 +0: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 (setUpAll)
+00:00 +0: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 three choices with names, the source line, size and quiet mode
+00:03 +1: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 picker labels and credits follow the selected pack (知川桌宠)
+00:04 +2: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 menu preview announces the same mascot name (知川桌宠)
+00:04 +3: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 picker labels and credits follow the selected pack (Zichuan Mascot)
+00:05 +4: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 menu preview announces the same mascot name (Zichuan Mascot)
+00:05 +5: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 choosing: the pet, its size, quiet; 不显示 folds the rest away
+00:05 +6: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 自定义: a slider under the sizes, saved on release, the pet at that height
+00:06 +7: /root/za-pr5-triage91/repo/app/test/pets/pet_parts_test.dart: 宠物设置 (tearDownAll)
+00:06 +7: loading /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart
+00:10 +7: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker lists the built-in pet with its name, next to an imported one and 不显示
+00:15 +8: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker English picker names the mascot and keeps imported/none labels distinct
+00:15 +9: /root/za-pr5-triage91/repo/app/test/pets/builtin_pet_test.dart: the picker picking the built-in pet selects and saves it
+00:16 +10: loading /root/za-pr5-triage91/repo/app/test/pets/pet_import_test.dart
+00:20 +10: /root/za-pr5-triage91/repo/app/test/pets/pet_import_test.dart: 导入: your pet joins the picker, chosen, and says who made it
+00:29 +11: All tests passed!
+[exit code: 0]

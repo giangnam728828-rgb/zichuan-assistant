@@ -1,0 +1,27 @@
+## ai/phase0-pr5-complete-ci-gates...github-pr5/ai/phase0-pr5-complete-ci-gates
+ M ASSETS.md
+ M app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt
+ M app/android/app/src/main/res/values-zh/i18n_strings.xml
+ M app/android/app/src/main/res/values/i18n_strings.xml
+ M app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/BuiltInMascotTest.kt
+ M app/assets/skills/dsh-go-guide/en-06-pets.md
+ M app/assets/skills/dsh-go-guide/harmony-en-06-pets.md
+ M app/assets/skills/dsh-go-guide/harmony-zh-06-pets.md
+ M app/assets/skills/dsh-go-guide/zh-06-pets.md
+ M app/lib/ui/pets/pet_menu.dart
+ M app/lib/ui/pets/pet_settings_page.dart
+ M app/test/chat/scroll_settle_test.dart
+ M app/test/pets/builtin_pet_test.dart
+ M app/test/pets/pet_parts_test.dart
+ M app/test/pets/support.dart
+ M docs/design/page-design.md
+ M docs/design/pets.md
+ M docs/design/settings-ia.md
+ M docs/guide/en/06-pets.md
+ M docs/guide/harmony/en/06-pets.md
+ M docs/guide/harmony/zh/06-pets.md
+ M docs/guide/zh/06-pets.md
+ M docs/pets/DESKTOP_PET_FINAL_IMPLEMENTATION_PLAN.md
+ M docs/pets/DESKTOP_PET_INTEGRATION_PREP.md
+ M docs/pets/DESKTOP_PET_RISK_REGISTER.md
+ M docs/pets/cleanup-followup-2026-12-12.md

@@ -1,0 +1,479 @@
+{
+  "auto_approve_dark": {
+    "hashes": {
+      "base/chat/auto_approve_dark_masterImage.png": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+      "base/chat/auto_approve_dark_testImage.png": "6ef2e77d112d44bf4f8071ef3ffee68688822d1e6c21c5d02bb0d1ed65f7d55b",
+      "local-H/auto_approve_dark_testImage.png": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+      "after/chat/auto_approve_dark_testImage.png": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+      "after/chat/auto_approve_dark_masterImage.png": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+      "formal-H/auto_approve_dark_testImage.png": "259e554ce6992691da45a1d1cec29a0a72eb9422faa10013f90298d78f1773d7"
+    },
+    "size": [
+      390,
+      844
+    ],
+    "ref_B": {
+      "px": 15033,
+      "box": [
+        3,
+        9,
+        374,
+        714
+      ],
+      "max_channel_delta": 2
+    },
+    "ref_H": {
+      "px": 76999,
+      "box": [
+        3,
+        9,
+        374,
+        721
+      ],
+      "max_channel_delta": 219
+    },
+    "ref_final": {
+      "px": 76999,
+      "box": [
+        3,
+        9,
+        374,
+        721
+      ],
+      "max_channel_delta": 219
+    },
+    "B_H": {
+      "px": 76636,
+      "box": [
+        3,
+        10,
+        374,
+        721
+      ],
+      "max_channel_delta": 219
+    },
+    "B_final": {
+      "px": 76636,
+      "box": [
+        3,
+        10,
+        374,
+        721
+      ],
+      "max_channel_delta": 219
+    },
+    "H_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "ref_historical_CI": {
+      "px": 75352,
+      "box": [
+        3,
+        9,
+        374,
+        721
+      ],
+      "max_channel_delta": 219
+    },
+    "historical_CI_final": {
+      "px": 15907,
+      "box": [
+        3,
+        9,
+        374,
+        714
+      ],
+      "max_channel_delta": 2
+    },
+    "B_final_motion": {
+      "best_up_px": 18,
+      "error": 46405,
+      "at_zero": 2483383,
+      "bottom_y721_plus": 0
+    }
+  },
+  "auto_approve_light": {
+    "hashes": {
+      "base/chat/auto_approve_light_masterImage.png": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+      "base/chat/auto_approve_light_testImage.png": "297683bea2d38fc1d1f2abe703ab5011b5d1a68deff7aef6ce48100122e07f7e",
+      "local-H/auto_approve_light_testImage.png": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+      "after/chat/auto_approve_light_testImage.png": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+      "after/chat/auto_approve_light_masterImage.png": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+      "formal-H/auto_approve_light_testImage.png": "3bca3a1480cc7cb495d3b331837cb5a9231de8cc30fee7200d9052b83df8ae62"
+    },
+    "size": [
+      390,
+      844
+    ],
+    "ref_B": {
+      "px": 6346,
+      "box": [
+        3,
+        3,
+        374,
+        714
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_H": {
+      "px": 76092,
+      "box": [
+        3,
+        3,
+        374,
+        719
+      ],
+      "max_channel_delta": 242
+    },
+    "ref_final": {
+      "px": 76092,
+      "box": [
+        3,
+        3,
+        374,
+        719
+      ],
+      "max_channel_delta": 242
+    },
+    "B_H": {
+      "px": 75805,
+      "box": [
+        3,
+        9,
+        374,
+        719
+      ],
+      "max_channel_delta": 242
+    },
+    "B_final": {
+      "px": 75805,
+      "box": [
+        3,
+        9,
+        374,
+        719
+      ],
+      "max_channel_delta": 242
+    },
+    "H_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "ref_historical_CI": {
+      "px": 75675,
+      "box": [
+        3,
+        9,
+        374,
+        719
+      ],
+      "max_channel_delta": 242
+    },
+    "historical_CI_final": {
+      "px": 6079,
+      "box": [
+        3,
+        3,
+        374,
+        714
+      ],
+      "max_channel_delta": 2
+    },
+    "B_final_motion": {
+      "best_up_px": 18,
+      "error": 48038,
+      "at_zero": 2130430,
+      "bottom_y721_plus": 0
+    }
+  },
+  "pet_settings_dark": {
+    "hashes": {
+      "base/pets/pet_settings_dark_masterImage.png": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+      "base/pets/pet_settings_dark_testImage.png": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+      "local-H/pet_settings_dark_testImage.png": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+      "after/pets/pet_settings_dark_testImage.png": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+      "after/pets/pet_settings_dark_masterImage.png": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+      "before/pets/pet_settings_dark_testImage.png": "df568444a71bd0c321dc124507fa09a038913c05b4649175cc0bbe7aa8a9a7ea",
+      "before/pets/pet_settings_dark_masterImage.png": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61"
+    },
+    "size": [
+      780,
+      1688
+    ],
+    "ref_B": {
+      "px": 20,
+      "box": [
+        64,
+        320,
+        716,
+        759
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_H": {
+      "px": 20,
+      "box": [
+        64,
+        320,
+        716,
+        759
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_final": {
+      "px": 20,
+      "box": [
+        64,
+        320,
+        716,
+        759
+      ],
+      "max_channel_delta": 1
+    },
+    "B_H": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "B_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "H_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "ref_incoming": {
+      "px": 5204,
+      "box": [
+        49,
+        320,
+        716,
+        943
+      ],
+      "max_channel_delta": 138
+    },
+    "incoming_final": {
+      "px": 5184,
+      "box": [
+        49,
+        916,
+        630,
+        943
+      ],
+      "max_channel_delta": 138
+    }
+  },
+  "pet_settings_light": {
+    "hashes": {
+      "base/pets/pet_settings_light_masterImage.png": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+      "base/pets/pet_settings_light_testImage.png": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+      "local-H/pet_settings_light_testImage.png": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+      "after/pets/pet_settings_light_testImage.png": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+      "after/pets/pet_settings_light_masterImage.png": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+      "before/pets/pet_settings_light_testImage.png": "a1303cc15a77dceca9016625b24defeb4f893ee69fe61a6111721e0c9751b72d",
+      "before/pets/pet_settings_light_masterImage.png": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf"
+    },
+    "size": [
+      780,
+      1688
+    ],
+    "ref_B": {
+      "px": 7,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_H": {
+      "px": 7,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_final": {
+      "px": 7,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 1
+    },
+    "B_H": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "B_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "H_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "ref_incoming": {
+      "px": 5191,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 142
+    },
+    "incoming_final": {
+      "px": 5184,
+      "box": [
+        49,
+        916,
+        630,
+        943
+      ],
+      "max_channel_delta": 142
+    }
+  },
+  "en_pet_settings_light": {
+    "hashes": {
+      "base/pets/en_pet_settings_light_masterImage.png": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+      "base/pets/en_pet_settings_light_testImage.png": "ed0904f18c9f53f64fd1af73e0fba820339db4d157551c1cb0ed7780b38b9714",
+      "local-H/en_pet_settings_light_testImage.png": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+      "after/pets/en_pet_settings_light_testImage.png": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+      "after/pets/en_pet_settings_light_masterImage.png": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+      "formal-H/en_pet_settings_light_testImage.png": "242d2e985e679f0861a47ffba867b5662b27575efc75e23a0bcea39e551721e7",
+      "before/pets/en_pet_settings_light_testImage.png": "bf91d7ad32adeca81e7d2b92372adef71e53cd6182bc2ad0250937f83d1605e9",
+      "before/pets/en_pet_settings_light_masterImage.png": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949"
+    },
+    "size": [
+      780,
+      1688
+    ],
+    "ref_B": {
+      "px": 7,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_H": {
+      "px": 1979,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 173
+    },
+    "ref_final": {
+      "px": 1979,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 173
+    },
+    "B_H": {
+      "px": 1972,
+      "box": [
+        75,
+        542,
+        255,
+        566
+      ],
+      "max_channel_delta": 173
+    },
+    "B_final": {
+      "px": 1972,
+      "box": [
+        75,
+        542,
+        255,
+        566
+      ],
+      "max_channel_delta": 173
+    },
+    "H_final": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    },
+    "ref_historical_CI": {
+      "px": 1972,
+      "box": [
+        75,
+        542,
+        255,
+        566
+      ],
+      "max_channel_delta": 173
+    },
+    "historical_CI_final": {
+      "px": 7,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 1
+    },
+    "ref_incoming": {
+      "px": 6912,
+      "box": [
+        9,
+        76,
+        771,
+        1091
+      ],
+      "max_channel_delta": 173
+    },
+    "incoming_final": {
+      "px": 4933,
+      "box": [
+        53,
+        916,
+        619,
+        943
+      ],
+      "max_channel_delta": 141
+    },
+    "B_final_name": {
+      "px": 1972,
+      "box": [
+        0,
+        0,
+        180,
+        24
+      ],
+      "max_channel_delta": 173
+    },
+    "B_final_outside_name": 0,
+    "CI_final_name": {
+      "px": 0,
+      "box": null,
+      "max_channel_delta": 0
+    }
+  }
+}

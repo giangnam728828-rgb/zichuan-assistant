@@ -1,0 +1,2761 @@
+{
+  "tool": "align123/pixels/compare_pixel_evidence.py",
+  "mode": "final-main-tree",
+  "candidate_label": "最终主树候选（仅按实际存在文件）",
+  "run_note": "offline exact comparison; no Git/network/Flutter/test operation",
+  "command": [
+    "pixels/compare_pixel_evidence.py",
+    "--repo",
+    "/root/za-pr5-triage91/repo",
+    "--contract-images",
+    "/root/za-pr5-triage91/contract-evidence-tests/images",
+    "--previous-root",
+    "/root/za-pr5-triage91/align123/before",
+    "--candidate-root",
+    "/root/za-pr5-triage91/align123/after",
+    "--candidate-layout",
+    "grouped",
+    "--metadata-report",
+    "/root/za-pr5-triage91/contract-evidence-tests/metadata-report.json",
+    "--reference-sha",
+    "/root/za-pr5-triage91/align123/before/references.sha256",
+    "--out",
+    "/root/za-pr5-triage91/align123/pixels/final-main",
+    "--mode",
+    "final-main-tree"
+  ],
+  "repo": "/root/za-pr5-triage91/repo",
+  "contract_images": "/root/za-pr5-triage91/contract-evidence-tests/images",
+  "previous_root": "/root/za-pr5-triage91/align123/before",
+  "candidate_root": "/root/za-pr5-triage91/align123/after",
+  "candidate_layout": "grouped",
+  "claims": {
+    "main_tree_final_run": "candidate files only; no Flutter result asserted",
+    "thresholds_used": false,
+    "source_images_modified": false
+  },
+  "cases": {
+    "auto_approve_dark": {
+      "source": "chat/chat_golden_test.dart",
+      "title": "auto-approve mode (dark)",
+      "reference": {
+        "path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_dark.png",
+        "exists": true,
+        "is_file": true,
+        "bytes": 163035,
+        "sha256": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+        "status": "READABLE",
+        "format": "PNG",
+        "mode": "RGBA",
+        "size": [
+          390,
+          844
+        ]
+      },
+      "sources": {
+        "h": {
+          "role": "h",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_dark_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 159264,
+            "sha256": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_dark_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 163035,
+            "sha256": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_dark_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 75681,
+              "sha256": "beb365de84ce6e3489b834c5355c728029f4956175f571035b5b01374a51ce4a",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_dark_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 152673,
+              "sha256": "4afb71fdb45b511c6bded3e0ed1744a667a20efcb8f512f05f1580c49b623e36",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_dark.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              390,
+              844
+            ],
+            "source_size": [
+              390,
+              844
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                3,
+                9,
+                374,
+                721
+              ],
+              "pixels": 76999,
+              "sum_abs_channel_delta": 11879014,
+              "max_channel_delta": 219
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  9,
+                  374,
+                  721
+                ],
+                "pixels": 76999,
+                "sum_abs_channel_delta": 11879014,
+                "max_channel_delta": 219
+              },
+              "coordinate_system": {
+                "width": 390,
+                "height": 844,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  16,
+                  165,
+                  370,
+                  670
+                ],
+                "pixels": 57932,
+                "sum_abs_channel_delta": 10416974,
+                "max_channel_delta": 219
+              },
+              "bottom_band": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_message_and_bottom": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  9,
+                  374,
+                  721
+                ],
+                "pixels": 19067,
+                "sum_abs_channel_delta": 1462040,
+                "max_channel_delta": 212
+              },
+              "english_name_region": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_english_name": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              }
+            },
+            "message_edges": {
+              "best_upward_shift": 18,
+              "error_at_best": 49268,
+              "error_at_zero": 2481974,
+              "error_at_18": 49268,
+              "raw_pixels_at_shift_18": 57284,
+              "diagnostic_status": "EXACT_18_OBSERVED",
+              "meaning": "positive d aligns actual message edges with reference y+d; d=18 is an upward 18px diagnostic"
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/auto_approve_dark/h_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                390,
+                844
+              ],
+              "source_size": [
+                390,
+                844
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "previous": {
+          "role": "previous",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_dark_testImage.png",
+            "exists": false,
+            "is_file": false,
+            "status": "MISSING"
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_dark_masterImage.png",
+            "exists": false,
+            "is_file": false,
+            "status": "MISSING"
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_dark_isolatedDiff.png",
+              "exists": false,
+              "is_file": false,
+              "status": "MISSING"
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_dark_maskedDiff.png",
+              "exists": false,
+              "is_file": false,
+              "status": "MISSING"
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_dark.png",
+          "comparison": {
+            "status": "SOURCE_UNAVAILABLE"
+          },
+          "master_validation": {
+            "status": "SOURCE_UNAVAILABLE",
+            "comparison": {
+              "status": "SOURCE_UNAVAILABLE"
+            }
+          }
+        },
+        "candidate": {
+          "role": "candidate",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_dark_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 159264,
+            "sha256": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_dark_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 163035,
+            "sha256": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_dark_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 75681,
+              "sha256": "beb365de84ce6e3489b834c5355c728029f4956175f571035b5b01374a51ce4a",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_dark_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 152673,
+              "sha256": "4afb71fdb45b511c6bded3e0ed1744a667a20efcb8f512f05f1580c49b623e36",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_dark.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              390,
+              844
+            ],
+            "source_size": [
+              390,
+              844
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                3,
+                9,
+                374,
+                721
+              ],
+              "pixels": 76999,
+              "sum_abs_channel_delta": 11879014,
+              "max_channel_delta": 219
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  9,
+                  374,
+                  721
+                ],
+                "pixels": 76999,
+                "sum_abs_channel_delta": 11879014,
+                "max_channel_delta": 219
+              },
+              "coordinate_system": {
+                "width": 390,
+                "height": 844,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  16,
+                  165,
+                  370,
+                  670
+                ],
+                "pixels": 57932,
+                "sum_abs_channel_delta": 10416974,
+                "max_channel_delta": 219
+              },
+              "bottom_band": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_message_and_bottom": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  9,
+                  374,
+                  721
+                ],
+                "pixels": 19067,
+                "sum_abs_channel_delta": 1462040,
+                "max_channel_delta": 212
+              },
+              "english_name_region": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_english_name": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              }
+            },
+            "message_edges": {
+              "best_upward_shift": 18,
+              "error_at_best": 49268,
+              "error_at_zero": 2481974,
+              "error_at_18": 49268,
+              "raw_pixels_at_shift_18": 57284,
+              "diagnostic_status": "EXACT_18_OBSERVED",
+              "meaning": "positive d aligns actual message edges with reference y+d; d=18 is an upward 18px diagnostic"
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/auto_approve_dark/candidate_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                390,
+                844
+              ],
+              "source_size": [
+                390,
+                844
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "auto_approve_light": {
+      "source": "chat/chat_golden_test.dart",
+      "title": "auto-approve mode (light)",
+      "reference": {
+        "path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_light.png",
+        "exists": true,
+        "is_file": true,
+        "bytes": 166341,
+        "sha256": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+        "status": "READABLE",
+        "format": "PNG",
+        "mode": "RGBA",
+        "size": [
+          390,
+          844
+        ]
+      },
+      "sources": {
+        "h": {
+          "role": "h",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 159809,
+            "sha256": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 166341,
+            "sha256": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 127129,
+              "sha256": "8a94ad6b50d1688b509333f82b2cd986de9bdcc9e30c995fc4987f1e3e59d7d4",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/auto_approve_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 214295,
+              "sha256": "b869b4d1c3250952b637cc98dbb07c4fa09bef54b7065b4ccdf427a370bffe46",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              390,
+              844
+            ],
+            "source_size": [
+              390,
+              844
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                3,
+                3,
+                374,
+                719
+              ],
+              "pixels": 76092,
+              "sum_abs_channel_delta": 8460690,
+              "max_channel_delta": 242
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  3,
+                  374,
+                  719
+                ],
+                "pixels": 76092,
+                "sum_abs_channel_delta": 8460690,
+                "max_channel_delta": 242
+              },
+              "coordinate_system": {
+                "width": 390,
+                "height": 844,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  16,
+                  165,
+                  370,
+                  670
+                ],
+                "pixels": 58217,
+                "sum_abs_channel_delta": 7420999,
+                "max_channel_delta": 242
+              },
+              "bottom_band": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_message_and_bottom": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  3,
+                  374,
+                  719
+                ],
+                "pixels": 17875,
+                "sum_abs_channel_delta": 1039691,
+                "max_channel_delta": 208
+              },
+              "english_name_region": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_english_name": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              }
+            },
+            "message_edges": {
+              "best_upward_shift": 18,
+              "error_at_best": 50128,
+              "error_at_zero": 2129550,
+              "error_at_18": 50128,
+              "raw_pixels_at_shift_18": 57411,
+              "diagnostic_status": "EXACT_18_OBSERVED",
+              "meaning": "positive d aligns actual message edges with reference y+d; d=18 is an upward 18px diagnostic"
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/auto_approve_light/h_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                390,
+                844
+              ],
+              "source_size": [
+                390,
+                844
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "previous": {
+          "role": "previous",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_light_testImage.png",
+            "exists": false,
+            "is_file": false,
+            "status": "MISSING"
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_light_masterImage.png",
+            "exists": false,
+            "is_file": false,
+            "status": "MISSING"
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_light_isolatedDiff.png",
+              "exists": false,
+              "is_file": false,
+              "status": "MISSING"
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/chat/auto_approve_light_maskedDiff.png",
+              "exists": false,
+              "is_file": false,
+              "status": "MISSING"
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_light.png",
+          "comparison": {
+            "status": "SOURCE_UNAVAILABLE"
+          },
+          "master_validation": {
+            "status": "SOURCE_UNAVAILABLE",
+            "comparison": {
+              "status": "SOURCE_UNAVAILABLE"
+            }
+          }
+        },
+        "candidate": {
+          "role": "candidate",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 159809,
+            "sha256": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 166341,
+            "sha256": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              390,
+              844
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 127129,
+              "sha256": "8a94ad6b50d1688b509333f82b2cd986de9bdcc9e30c995fc4987f1e3e59d7d4",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/chat/auto_approve_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 214295,
+              "sha256": "b869b4d1c3250952b637cc98dbb07c4fa09bef54b7065b4ccdf427a370bffe46",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                390,
+                844
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              390,
+              844
+            ],
+            "source_size": [
+              390,
+              844
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                3,
+                3,
+                374,
+                719
+              ],
+              "pixels": 76092,
+              "sum_abs_channel_delta": 8460690,
+              "max_channel_delta": 242
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  3,
+                  374,
+                  719
+                ],
+                "pixels": 76092,
+                "sum_abs_channel_delta": 8460690,
+                "max_channel_delta": 242
+              },
+              "coordinate_system": {
+                "width": 390,
+                "height": 844,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  16,
+                  165,
+                  370,
+                  670
+                ],
+                "pixels": 58217,
+                "sum_abs_channel_delta": 7420999,
+                "max_channel_delta": 242
+              },
+              "bottom_band": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_message_and_bottom": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  3,
+                  3,
+                  374,
+                  719
+                ],
+                "pixels": 17875,
+                "sum_abs_channel_delta": 1039691,
+                "max_channel_delta": 208
+              },
+              "english_name_region": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_english_name": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              }
+            },
+            "message_edges": {
+              "best_upward_shift": 18,
+              "error_at_best": 50128,
+              "error_at_zero": 2129550,
+              "error_at_18": 50128,
+              "raw_pixels_at_shift_18": 57411,
+              "diagnostic_status": "EXACT_18_OBSERVED",
+              "meaning": "positive d aligns actual message edges with reference y+d; d=18 is an upward 18px diagnostic"
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/auto_approve_light/candidate_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                390,
+                844
+              ],
+              "source_size": [
+                390,
+                844
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "en_pet_settings_light": {
+      "source": "pets/pet_parts_test.dart",
+      "title": "宠物设置 golden (en)",
+      "reference": {
+        "path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/en_pet_settings_light.png",
+        "exists": true,
+        "is_file": true,
+        "bytes": 287417,
+        "sha256": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+        "status": "READABLE",
+        "format": "PNG",
+        "mode": "RGBA",
+        "size": [
+          780,
+          1688
+        ]
+      },
+      "sources": {
+        "h": {
+          "role": "h",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/en_pet_settings_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 288772,
+            "sha256": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/en_pet_settings_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 287417,
+            "sha256": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/en_pet_settings_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 11446,
+              "sha256": "3018400283d97450fb75a40013574cd3860e47be861e0dd22a08b685c9538309",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/en_pet_settings_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 290500,
+              "sha256": "0cfec3b956cafcc237efbea17f33da4f50bd761a2590f38e0ac5280211eb1cae",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/en_pet_settings_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                9,
+                76,
+                771,
+                1091
+              ],
+              "pixels": 1979,
+              "sum_abs_channel_delta": 590112,
+              "max_channel_delta": 173
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 1979,
+                "sum_abs_channel_delta": 590112,
+                "max_channel_delta": 173
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  75,
+                  542,
+                  255,
+                  566
+                ],
+                "pixels": 1972,
+                "sum_abs_channel_delta": 590105,
+                "max_channel_delta": 173
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 7,
+                "sum_abs_channel_delta": 7,
+                "max_channel_delta": 1
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/en_pet_settings_light/h_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "previous": {
+          "role": "previous",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/before/pets/en_pet_settings_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 298326,
+            "sha256": "bf91d7ad32adeca81e7d2b92372adef71e53cd6182bc2ad0250937f83d1605e9",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/before/pets/en_pet_settings_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 287417,
+            "sha256": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/pets/en_pet_settings_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 26772,
+              "sha256": "a4a3df4ab11f7272724bafc16c19c7f2fd81df0517d2c059d20260331c151a6e",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/pets/en_pet_settings_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 301761,
+              "sha256": "351ed6ef53b051862ee5fdf6ff05b0a9a553d71604c0ec369937ce09e8885af8",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/en_pet_settings_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                9,
+                76,
+                771,
+                1091
+              ],
+              "pixels": 6912,
+              "sum_abs_channel_delta": 1939523,
+              "max_channel_delta": 173
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 6912,
+                "sum_abs_channel_delta": 1939523,
+                "max_channel_delta": 173
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  75,
+                  542,
+                  255,
+                  566
+                ],
+                "pixels": 1972,
+                "sum_abs_channel_delta": 590105,
+                "max_channel_delta": 173
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 4940,
+                "sum_abs_channel_delta": 1349418,
+                "max_channel_delta": 141
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/en_pet_settings_light/previous_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "candidate": {
+          "role": "candidate",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/after/pets/en_pet_settings_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 288772,
+            "sha256": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/after/pets/en_pet_settings_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 287417,
+            "sha256": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/pets/en_pet_settings_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 11446,
+              "sha256": "3018400283d97450fb75a40013574cd3860e47be861e0dd22a08b685c9538309",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/pets/en_pet_settings_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 290500,
+              "sha256": "0cfec3b956cafcc237efbea17f33da4f50bd761a2590f38e0ac5280211eb1cae",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/en_pet_settings_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                9,
+                76,
+                771,
+                1091
+              ],
+              "pixels": 1979,
+              "sum_abs_channel_delta": 590112,
+              "max_channel_delta": 173
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 1979,
+                "sum_abs_channel_delta": 590112,
+                "max_channel_delta": 173
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  75,
+                  542,
+                  255,
+                  566
+                ],
+                "pixels": 1972,
+                "sum_abs_channel_delta": 590105,
+                "max_channel_delta": 173
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 7,
+                "sum_abs_channel_delta": 7,
+                "max_channel_delta": 1
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/en_pet_settings_light/candidate_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "pet_settings_dark": {
+      "source": "pets/pet_parts_test.dart",
+      "title": "宠物设置 golden (dark)",
+      "reference": {
+        "path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_dark.png",
+        "exists": true,
+        "is_file": true,
+        "bytes": 273674,
+        "sha256": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+        "status": "READABLE",
+        "format": "PNG",
+        "mode": "RGBA",
+        "size": [
+          780,
+          1688
+        ]
+      },
+      "sources": {
+        "h": {
+          "role": "h",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_dark_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 273663,
+            "sha256": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_dark_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 273674,
+            "sha256": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_dark_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 5330,
+              "sha256": "ca6b47804b14ee0db1c88663ba0ba3b83468e90349f11b7fbca5d2f59042b7a5",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_dark_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 273778,
+              "sha256": "7bd1405083af618c8048a20adb34d7a215208c06ad4706a7b1f52827c65fac30",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_dark.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                64,
+                320,
+                716,
+                759
+              ],
+              "pixels": 20,
+              "sum_abs_channel_delta": 20,
+              "max_channel_delta": 1
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  64,
+                  320,
+                  716,
+                  759
+                ],
+                "pixels": 20,
+                "sum_abs_channel_delta": 20,
+                "max_channel_delta": 1
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  64,
+                  320,
+                  716,
+                  759
+                ],
+                "pixels": 20,
+                "sum_abs_channel_delta": 20,
+                "max_channel_delta": 1
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/pet_settings_dark/h_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "previous": {
+          "role": "previous",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_dark_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 282937,
+            "sha256": "df568444a71bd0c321dc124507fa09a038913c05b4649175cc0bbe7aa8a9a7ea",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_dark_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 273674,
+            "sha256": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_dark_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 13537,
+              "sha256": "5bddd1b27fc35afd67216b595727b3ee047cbeee38a708e560cb5b5a8edadcb7",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_dark_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 278225,
+              "sha256": "0874de150e75a4a8ab544758ab664036b0a48731d52c4ac3501650762a0a1c5b",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_dark.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                49,
+                320,
+                716,
+                943
+              ],
+              "pixels": 5204,
+              "sum_abs_channel_delta": 1443553,
+              "max_channel_delta": 138
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  49,
+                  320,
+                  716,
+                  943
+                ],
+                "pixels": 5204,
+                "sum_abs_channel_delta": 1443553,
+                "max_channel_delta": 138
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  49,
+                  320,
+                  716,
+                  943
+                ],
+                "pixels": 5204,
+                "sum_abs_channel_delta": 1443553,
+                "max_channel_delta": 138
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/pet_settings_dark/previous_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "candidate": {
+          "role": "candidate",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_dark_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 273663,
+            "sha256": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_dark_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 273674,
+            "sha256": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_dark_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 5330,
+              "sha256": "ca6b47804b14ee0db1c88663ba0ba3b83468e90349f11b7fbca5d2f59042b7a5",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_dark_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 273778,
+              "sha256": "7bd1405083af618c8048a20adb34d7a215208c06ad4706a7b1f52827c65fac30",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_dark.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                64,
+                320,
+                716,
+                759
+              ],
+              "pixels": 20,
+              "sum_abs_channel_delta": 20,
+              "max_channel_delta": 1
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  64,
+                  320,
+                  716,
+                  759
+                ],
+                "pixels": 20,
+                "sum_abs_channel_delta": 20,
+                "max_channel_delta": 1
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  64,
+                  320,
+                  716,
+                  759
+                ],
+                "pixels": 20,
+                "sum_abs_channel_delta": 20,
+                "max_channel_delta": 1
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/pet_settings_dark/candidate_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "pet_settings_light": {
+      "source": "pets/pet_parts_test.dart",
+      "title": "宠物设置 golden (light)",
+      "reference": {
+        "path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_light.png",
+        "exists": true,
+        "is_file": true,
+        "bytes": 284419,
+        "sha256": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+        "status": "READABLE",
+        "format": "PNG",
+        "mode": "RGBA",
+        "size": [
+          780,
+          1688
+        ]
+      },
+      "sources": {
+        "h": {
+          "role": "h",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 284425,
+            "sha256": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 284419,
+            "sha256": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 5281,
+              "sha256": "72cba919d6f8c759d1d22ff248e679f2719156b8417ea1dc4483a0c457a90e62",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/contract-evidence-tests/images/before/pet_settings_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 284474,
+              "sha256": "e4ac00cca21fa19520f556e5ed72ed4415c75b01fa5a914fc5ddd99460e2334a",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                9,
+                76,
+                771,
+                1091
+              ],
+              "pixels": 7,
+              "sum_abs_channel_delta": 7,
+              "max_channel_delta": 1
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 7,
+                "sum_abs_channel_delta": 7,
+                "max_channel_delta": 1
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 7,
+                "sum_abs_channel_delta": 7,
+                "max_channel_delta": 1
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/pet_settings_light/h_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "previous": {
+          "role": "previous",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 294115,
+            "sha256": "a1303cc15a77dceca9016625b24defeb4f893ee69fe61a6111721e0c9751b72d",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 284419,
+            "sha256": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 21912,
+              "sha256": "e610efe613623d2e374372dea874b88a5776870bcc90d4865ff52bb67619f3db",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/before/pets/pet_settings_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 296135,
+              "sha256": "127966c48e1bb125c46b3e9dae4b9474b41e22374af9aa15203d7f6aba576ddf",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                9,
+                76,
+                771,
+                1091
+              ],
+              "pixels": 5191,
+              "sum_abs_channel_delta": 1413443,
+              "max_channel_delta": 142
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 5191,
+                "sum_abs_channel_delta": 1413443,
+                "max_channel_delta": 142
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 5191,
+                "sum_abs_channel_delta": 1413443,
+                "max_channel_delta": 142
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/pet_settings_light/previous_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        },
+        "candidate": {
+          "role": "candidate",
+          "source_image": {
+            "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_light_testImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 284425,
+            "sha256": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "master_image": {
+            "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_light_masterImage.png",
+            "exists": true,
+            "is_file": true,
+            "bytes": 284419,
+            "sha256": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+            "status": "READABLE",
+            "format": "PNG",
+            "mode": "RGBA",
+            "size": [
+              780,
+              1688
+            ]
+          },
+          "companions": {
+            "isolatedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_light_isolatedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 5281,
+              "sha256": "72cba919d6f8c759d1d22ff248e679f2719156b8417ea1dc4483a0c457a90e62",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            },
+            "maskedDiff": {
+              "path": "/root/za-pr5-triage91/align123/after/pets/pet_settings_light_maskedDiff.png",
+              "exists": true,
+              "is_file": true,
+              "bytes": 284474,
+              "sha256": "e4ac00cca21fa19520f556e5ed72ed4415c75b01fa5a914fc5ddd99460e2334a",
+              "status": "READABLE",
+              "format": "PNG",
+              "mode": "RGBA",
+              "size": [
+                780,
+                1688
+              ]
+            }
+          },
+          "reference_path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_light.png",
+          "comparison": {
+            "status": "FAIL_EXACT",
+            "reference_size": [
+              780,
+              1688
+            ],
+            "source_size": [
+              780,
+              1688
+            ],
+            "full": {
+              "status": "CHANGED",
+              "box_exclusive": [
+                9,
+                76,
+                771,
+                1091
+              ],
+              "pixels": 7,
+              "sum_abs_channel_delta": 7,
+              "max_channel_delta": 1
+            },
+            "regions": {
+              "full": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 7,
+                "sum_abs_channel_delta": 7,
+                "max_channel_delta": 1
+              },
+              "coordinate_system": {
+                "width": 780,
+                "height": 1688,
+                "origin": "top-left"
+              },
+              "message_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "bottom_band": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "outside_message_and_bottom": {
+                "status": "NOT_APPLICABLE",
+                "box_exclusive": null
+              },
+              "english_name_region": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              },
+              "outside_english_name": {
+                "status": "CHANGED",
+                "box_exclusive": [
+                  9,
+                  76,
+                  771,
+                  1091
+                ],
+                "pixels": 7,
+                "sum_abs_channel_delta": 7,
+                "max_channel_delta": 1
+              }
+            },
+            "diff_visual": "/root/za-pr5-triage91/align123/pixels/final-main/diffs/pet_settings_light/candidate_vs_reference.png"
+          },
+          "master_validation": {
+            "status": "MASTER_EXACT",
+            "comparison": {
+              "status": "PASS_EXACT",
+              "reference_size": [
+                780,
+                1688
+              ],
+              "source_size": [
+                780,
+                1688
+              ],
+              "full": {
+                "status": "EXACT",
+                "box_exclusive": null,
+                "pixels": 0,
+                "sum_abs_channel_delta": 0,
+                "max_channel_delta": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "reference_hash_check": {
+    "status": "MATCHED",
+    "checks": [
+      {
+        "case": "auto_approve_dark",
+        "path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_dark.png",
+        "expected_sha256": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+        "observed_sha256": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+        "exact": true
+      },
+      {
+        "case": "auto_approve_light",
+        "path": "/root/za-pr5-triage91/repo/app/test/chat/goldens/auto_approve_light.png",
+        "expected_sha256": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+        "observed_sha256": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+        "exact": true
+      },
+      {
+        "case": "en_pet_settings_light",
+        "path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/en_pet_settings_light.png",
+        "expected_sha256": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+        "observed_sha256": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+        "exact": true
+      },
+      {
+        "case": "pet_settings_dark",
+        "path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_dark.png",
+        "expected_sha256": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+        "observed_sha256": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+        "exact": true
+      },
+      {
+        "case": "pet_settings_light",
+        "path": "/root/za-pr5-triage91/repo/app/test/pets/goldens/pet_settings_light.png",
+        "expected_sha256": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+        "observed_sha256": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+        "exact": true
+      }
+    ]
+  },
+  "h_metadata_check": {
+    "status": "MATCHED",
+    "path": "/root/za-pr5-triage91/contract-evidence-tests/metadata-report.json",
+    "app_head_from_report": "e1b0e21c9b7fe5c8b2c0cbcfed18e57d3047c654",
+    "historical_base_from_report": "f567728ac489115953ed7f110d2c3c39caaea68f",
+    "tool_from_report": "797964772d3dd0628dd99c409a7743ccefe50eb3",
+    "checks": [
+      {
+        "case": "auto_approve_dark",
+        "exact_fields": {
+          "size": true,
+          "pixels": true,
+          "box_exclusive": true,
+          "sha256": true
+        },
+        "exact": true,
+        "expected": {
+          "size": [
+            390,
+            844
+          ],
+          "pixels": 76999,
+          "box_exclusive": [
+            3,
+            9,
+            374,
+            721
+          ],
+          "sha256": {
+            "masterImage": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+            "testImage": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+            "isolatedDiff": "beb365de84ce6e3489b834c5355c728029f4956175f571035b5b01374a51ce4a",
+            "maskedDiff": "4afb71fdb45b511c6bded3e0ed1744a667a20efcb8f512f05f1580c49b623e36"
+          }
+        },
+        "observed": {
+          "size": [
+            390,
+            844
+          ],
+          "pixels": 76999,
+          "box_exclusive": [
+            3,
+            9,
+            374,
+            721
+          ],
+          "sha256": {
+            "testImage": "311f064f572b8ccddda28079054a5227b94ff43c57fedfd27bf543bc1f5f38dc",
+            "masterImage": "f2477b52f1fb1d793430bb58840feca969c8ac8896eb99cadeba8a29e455afbc",
+            "isolatedDiff": "beb365de84ce6e3489b834c5355c728029f4956175f571035b5b01374a51ce4a",
+            "maskedDiff": "4afb71fdb45b511c6bded3e0ed1744a667a20efcb8f512f05f1580c49b623e36"
+          }
+        }
+      },
+      {
+        "case": "auto_approve_light",
+        "exact_fields": {
+          "size": true,
+          "pixels": true,
+          "box_exclusive": true,
+          "sha256": true
+        },
+        "exact": true,
+        "expected": {
+          "size": [
+            390,
+            844
+          ],
+          "pixels": 76092,
+          "box_exclusive": [
+            3,
+            3,
+            374,
+            719
+          ],
+          "sha256": {
+            "masterImage": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+            "testImage": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+            "isolatedDiff": "8a94ad6b50d1688b509333f82b2cd986de9bdcc9e30c995fc4987f1e3e59d7d4",
+            "maskedDiff": "b869b4d1c3250952b637cc98dbb07c4fa09bef54b7065b4ccdf427a370bffe46"
+          }
+        },
+        "observed": {
+          "size": [
+            390,
+            844
+          ],
+          "pixels": 76092,
+          "box_exclusive": [
+            3,
+            3,
+            374,
+            719
+          ],
+          "sha256": {
+            "testImage": "2e730e8d162e2958873c251dff9ebe0ac5f6722be777e04e261c05251e6b2afe",
+            "masterImage": "de21b65c839018d16a80eff3966b142125a8903616ebc9f7cb71be2551f43997",
+            "isolatedDiff": "8a94ad6b50d1688b509333f82b2cd986de9bdcc9e30c995fc4987f1e3e59d7d4",
+            "maskedDiff": "b869b4d1c3250952b637cc98dbb07c4fa09bef54b7065b4ccdf427a370bffe46"
+          }
+        }
+      },
+      {
+        "case": "en_pet_settings_light",
+        "exact_fields": {
+          "size": true,
+          "pixels": true,
+          "box_exclusive": true,
+          "sha256": true
+        },
+        "exact": true,
+        "expected": {
+          "size": [
+            780,
+            1688
+          ],
+          "pixels": 1979,
+          "box_exclusive": [
+            9,
+            76,
+            771,
+            1091
+          ],
+          "sha256": {
+            "masterImage": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+            "testImage": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+            "isolatedDiff": "3018400283d97450fb75a40013574cd3860e47be861e0dd22a08b685c9538309",
+            "maskedDiff": "0cfec3b956cafcc237efbea17f33da4f50bd761a2590f38e0ac5280211eb1cae"
+          }
+        },
+        "observed": {
+          "size": [
+            780,
+            1688
+          ],
+          "pixels": 1979,
+          "box_exclusive": [
+            9,
+            76,
+            771,
+            1091
+          ],
+          "sha256": {
+            "testImage": "8e83c02b1b3869b822cc3452a26f993bac10b02aee263db650abe4070ccdae8f",
+            "masterImage": "45fe1496b1b27521818e0d94b915815e1cec861fbedb80601bc06c63f3f59949",
+            "isolatedDiff": "3018400283d97450fb75a40013574cd3860e47be861e0dd22a08b685c9538309",
+            "maskedDiff": "0cfec3b956cafcc237efbea17f33da4f50bd761a2590f38e0ac5280211eb1cae"
+          }
+        }
+      },
+      {
+        "case": "pet_settings_dark",
+        "exact_fields": {
+          "size": true,
+          "pixels": true,
+          "box_exclusive": true,
+          "sha256": true
+        },
+        "exact": true,
+        "expected": {
+          "size": [
+            780,
+            1688
+          ],
+          "pixels": 20,
+          "box_exclusive": [
+            64,
+            320,
+            716,
+            759
+          ],
+          "sha256": {
+            "masterImage": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+            "testImage": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+            "isolatedDiff": "ca6b47804b14ee0db1c88663ba0ba3b83468e90349f11b7fbca5d2f59042b7a5",
+            "maskedDiff": "7bd1405083af618c8048a20adb34d7a215208c06ad4706a7b1f52827c65fac30"
+          }
+        },
+        "observed": {
+          "size": [
+            780,
+            1688
+          ],
+          "pixels": 20,
+          "box_exclusive": [
+            64,
+            320,
+            716,
+            759
+          ],
+          "sha256": {
+            "testImage": "52434a202b9fbfa93a4564a96977fa258338b837f2b908c8fe00ad99036adc4e",
+            "masterImage": "400bf7b86ea0ca22246bb143e7c77aaee061e716286f448cfd82a2366ece3c61",
+            "isolatedDiff": "ca6b47804b14ee0db1c88663ba0ba3b83468e90349f11b7fbca5d2f59042b7a5",
+            "maskedDiff": "7bd1405083af618c8048a20adb34d7a215208c06ad4706a7b1f52827c65fac30"
+          }
+        }
+      },
+      {
+        "case": "pet_settings_light",
+        "exact_fields": {
+          "size": true,
+          "pixels": true,
+          "box_exclusive": true,
+          "sha256": true
+        },
+        "exact": true,
+        "expected": {
+          "size": [
+            780,
+            1688
+          ],
+          "pixels": 7,
+          "box_exclusive": [
+            9,
+            76,
+            771,
+            1091
+          ],
+          "sha256": {
+            "masterImage": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+            "testImage": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+            "isolatedDiff": "72cba919d6f8c759d1d22ff248e679f2719156b8417ea1dc4483a0c457a90e62",
+            "maskedDiff": "e4ac00cca21fa19520f556e5ed72ed4415c75b01fa5a914fc5ddd99460e2334a"
+          }
+        },
+        "observed": {
+          "size": [
+            780,
+            1688
+          ],
+          "pixels": 7,
+          "box_exclusive": [
+            9,
+            76,
+            771,
+            1091
+          ],
+          "sha256": {
+            "testImage": "cc5cd617c606c81d4c555f43b954e3cfed28e741c536033d7bdb12fb01fa9f62",
+            "masterImage": "6f2595dfa96ad6bf7695f826b45c6aeb174f55b54b1554b427bcc75c87303fcf",
+            "isolatedDiff": "72cba919d6f8c759d1d22ff248e679f2719156b8417ea1dc4483a0c457a90e62",
+            "maskedDiff": "e4ac00cca21fa19520f556e5ed72ed4415c75b01fa5a914fc5ddd99460e2334a"
+          }
+        }
+      }
+    ]
+  },
+  "pairwise": {
+    "auto_approve_dark": {
+      "candidate_vs_h": {
+        "status": "PASS_EXACT",
+        "box_exclusive": null,
+        "pixels": 0,
+        "sum_abs_channel_delta": 0,
+        "max_channel_delta": 0
+      },
+      "candidate_vs_previous": {
+        "status": "SOURCE_UNAVAILABLE"
+      },
+      "h_vs_previous": {
+        "status": "SOURCE_UNAVAILABLE"
+      }
+    },
+    "auto_approve_light": {
+      "candidate_vs_h": {
+        "status": "PASS_EXACT",
+        "box_exclusive": null,
+        "pixels": 0,
+        "sum_abs_channel_delta": 0,
+        "max_channel_delta": 0
+      },
+      "candidate_vs_previous": {
+        "status": "SOURCE_UNAVAILABLE"
+      },
+      "h_vs_previous": {
+        "status": "SOURCE_UNAVAILABLE"
+      }
+    },
+    "en_pet_settings_light": {
+      "candidate_vs_h": {
+        "status": "PASS_EXACT",
+        "box_exclusive": null,
+        "pixels": 0,
+        "sum_abs_channel_delta": 0,
+        "max_channel_delta": 0
+      },
+      "candidate_vs_previous": {
+        "status": "FAIL_EXACT",
+        "box_exclusive": [
+          53,
+          916,
+          619,
+          943
+        ],
+        "pixels": 4933,
+        "sum_abs_channel_delta": 1349411,
+        "max_channel_delta": 141
+      },
+      "h_vs_previous": {
+        "status": "FAIL_EXACT",
+        "box_exclusive": [
+          53,
+          916,
+          619,
+          943
+        ],
+        "pixels": 4933,
+        "sum_abs_channel_delta": 1349411,
+        "max_channel_delta": 141
+      }
+    },
+    "pet_settings_dark": {
+      "candidate_vs_h": {
+        "status": "PASS_EXACT",
+        "box_exclusive": null,
+        "pixels": 0,
+        "sum_abs_channel_delta": 0,
+        "max_channel_delta": 0
+      },
+      "candidate_vs_previous": {
+        "status": "FAIL_EXACT",
+        "box_exclusive": [
+          49,
+          916,
+          630,
+          943
+        ],
+        "pixels": 5184,
+        "sum_abs_channel_delta": 1443533,
+        "max_channel_delta": 138
+      },
+      "h_vs_previous": {
+        "status": "FAIL_EXACT",
+        "box_exclusive": [
+          49,
+          916,
+          630,
+          943
+        ],
+        "pixels": 5184,
+        "sum_abs_channel_delta": 1443533,
+        "max_channel_delta": 138
+      }
+    },
+    "pet_settings_light": {
+      "candidate_vs_h": {
+        "status": "PASS_EXACT",
+        "box_exclusive": null,
+        "pixels": 0,
+        "sum_abs_channel_delta": 0,
+        "max_channel_delta": 0
+      },
+      "candidate_vs_previous": {
+        "status": "FAIL_EXACT",
+        "box_exclusive": [
+          49,
+          916,
+          630,
+          943
+        ],
+        "pixels": 5184,
+        "sum_abs_channel_delta": 1413436,
+        "max_channel_delta": 142
+      },
+      "h_vs_previous": {
+        "status": "FAIL_EXACT",
+        "box_exclusive": [
+          49,
+          916,
+          630,
+          943
+        ],
+        "pixels": 5184,
+        "sum_abs_channel_delta": 1413436,
+        "max_channel_delta": 142
+      }
+    }
+  }
+}

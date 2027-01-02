@@ -1,0 +1,23 @@
+Resource/source checks; not AAPT or an Android build.
+Assets/Flutter: shipped zichuan-mascot 知川桌宠 ; local import rewrites id to user-...; none is not a visible pack.
+en: pet_mascot == botsPetMascot (ARB, generated Dart, Android XML): Zichuan Mascot
+en: pet_imported == botsPetImported (ARB, generated Dart, Android XML): Imported pet
+en: 291 nonduplicate strings, 53 pet_* strings; generic null-pack fallback: Pet
+zh: pet_mascot == botsPetMascot (ARB, generated Dart, Android XML): 知川桌宠
+zh: pet_imported == botsPetImported (ARB, generated Dart, Android XML): 导入的宠物
+zh: 291 nonduplicate strings, 53 pet_* strings; generic null-pack fallback: 宠物
+Static only: Android app-language context, null-pack label, pack.id + pack.name argument order, attach + retained locale-change paths OK.
+Static Android wiring: package imports, exact ID, resource references, AppStrings/Flutter preferences, hidden none OK.
+622f1957d691860cd4c04b8db8831c83cb8b94fcb0f733e3232c4b56df23be92 app/assets/pets/zichuan-mascot/pack.json
+550dc5adf0445f3636c8f98310ec6b01cb8fe04c0d6245582ca47eee38fabdf6 app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt
+37d6f5cf615cf9167b634b151e4afbcaa7a67f0d64c2323bc725d196880a4456 app/android/app/src/main/res/values/i18n_strings.xml
+8dea46365f51ea1130485b693edf5bdfdf207adfa860f13b0e5e9a351baeee81 app/android/app/src/main/res/values-zh/i18n_strings.xml
+540b166a969ffd5e4ee891d3bd17f6f16164ccb897239723473d110f2a3dbbcc app/lib/ui/pets/pet_picker.dart
+545f398629f006a315df914e6d7b2e764e69e56e37b1c25c8f7d9b2ed28f444d app/lib/l10n/parts/bots_zh.arb
+cf3d6088e1f84306a18ce520fa3ac638ec78097dbd0215119db64a60a583a754 app/lib/l10n/parts/bots_en.arb
+Dart SDK version: 3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on "linux_arm64"
+Real extracted Dart JSON decoder + field gate + petDisplayName: 114 cases; not a full ZIP import.
+Dart VM single-character trim set: U+0009,U+000A,U+000B,U+000C,U+000D,U+0020,U+0085,U+00A0,U+1680,U+2000,U+2001,U+2002,U+2003,U+2004,U+2005,U+2006,U+2007,U+2008,U+2009,U+200A,U+2028,U+2029,U+202F,U+205F,U+3000,U+FEFF
+Dart output sha256: 6c5bfee15676f9344aa8958d4f7fbaae5033d24f83138441bfe78288c9d5a228
+Fresh Dart result matches the archived oracle byte for byte.
+PASS

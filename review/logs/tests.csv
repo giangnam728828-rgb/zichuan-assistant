@@ -1,0 +1,109 @@
+﻿run,suite,test,result,testDone_line
+main,test/collab/shared_viewport_test.dart,聊天视口几何只有一处定义 底部留白 = 普通聊天的「空隙 + 尾巴」，且至少让出整颗回到底部键,success,9
+main,test/collab/shared_viewport_test.dart,聊天视口几何只有一处定义 普通聊天带输入栏高度时也用同一个按钮安全区,success,11
+main,test/collab/shared_viewport_test.dart,聊天视口几何只有一处定义 PET-CHAT-UX-1：按钮隐藏时不再预留 44dp；宠物 headroom 只取最大值,success,13
+main,test/collab/shared_viewport_test.dart,聊天视口几何只有一处定义 锚点 = 视口减去留白,success,15
+main,test/collab/shared_viewport_test.dart,聊天视口几何只有一处定义 浮动键与顶部渐隐用同一组常量,success,17
+main,test/collab/shared_viewport_test.dart,协作时间线：最后一条底边距消息区底 = 公共留白,success,19
+main,test/collab/shared_viewport_test.dart,协作消息走普通聊天的部件，不另起一套卡片,success,21
+main,test/chat/chat_top_boundary_test.dart,new short chat starts at the top and cannot be pulled into a gap,success,29
+main,test/chat/chat_top_boundary_test.dart,two short historical turns and a long new reply stop at the first row,success,33
+main,test/chat/chat_top_boundary_test.dart,a reopened short history is top aligned with no scroll range,success,38
+main,test/chat/chat_top_boundary_test.dart,the Android top edge clamps during the drag without a bounce,success,50
+main,test/chat/chat_top_boundary_test.dart,streaming crosses from a short top-aligned reply to bottom following,success,55
+main,test/chat/chat_top_boundary_test.dart,sending jumps to the bottom and a consumed prompt does not pin later updates,success,57
+main,test/chat/chat_top_boundary_test.dart,prepending history preserves the center when the positive bound crosses zero,success,59
+main,test/chat/chat_top_boundary_test.dart,history loading header occupies the top boundary before the first message,success,61
+main,test/chat/chat_top_boundary_test.dart,pet headroom preserves short alignment and reserves room below long content,success,64
+main,test/chat/chat_top_boundary_test.dart,keyboard viewport changes keep short content at the top and long content pinned,success,68
+main,test/chat/jump_hysteresis_test.dart,the visible jump button does not flicker around its show threshold,success,74
+main,test/chat/jump_hysteresis_test.dart,the jump button hides at pinned distance and waits for the show threshold again,success,76
+main,test/chat/jump_hysteresis_test.dart,tapping jump still returns to the bottom and immediately hides it,success,78
+main,test/chat/scroll_settle_test.dart,split viewport keeps 32dp clearance above the composer column,success,84
+main,test/chat/scroll_settle_test.dart,a turn ends: actions and cards ease in as the strip sinks,success,86
+main,test/chat/scroll_settle_test.dart,"a message is echoed: ""发送中"" folds as the strip rises",success,88
+main,test/chat/scroll_settle_test.dart,a quote unfolds above the composer and folds away,success,90
+main,test/chat/dock/dock_chat_screen_test.dart,"in the composer column: above the strip, same side edges",success,98
+main,test/chat/dock/dock_chat_screen_test.dart,rotating with asymmetric safe insets keeps the dock in the composer column,success,100
+main,test/chat/dock/dock_chat_screen_test.dart,"folded: todo, goal and strip take one row, the strip shows the count, a tap spreads them",success,102
+main,test/chat/dock/dock_chat_screen_test.dart,bars rising and sinking: the list follows every frame,success,104
+main,test/chat/auto_approve_test.dart,off by default: approvals wait for a person,success,112
+main,test/chat/auto_approve_test.dart,"allowAll answers the request and every later one, once each",success,114
+main,test/chat/auto_approve_test.dart,turning it off stops auto answers,success,116
+main,test/chat/auto_approve_test.dart,turning it on answers what is already pending,success,118
+main,test/chat/auto_approve_test.dart,auto approval never answers or suppresses schedule authorization questions,success,120
+main,test/chat/auto_approve_test.dart,a failed auto answer puts the card back with an error,success,123
+main,test/pets/builtin_pet_test.dart,the shipped pack loads from rootBundle with the folder name as its id,success,130
+main,test/pets/builtin_pet_test.dart,the shipped pack it carries a visual block that keeps it where it is put,success,132
+main,test/pets/builtin_pet_test.dart,"the shipped pack all twenty-four animations match the V3 manifest: frames, grid, ms, loop policy",success,134
+main,test/pets/builtin_pet_test.dart,"the shipped pack pack.json on disk is the one that loads, and it sits where pubspec declares it",success,136
+main,test/pets/builtin_pet_test.dart,the shipped pack every sheet decodes to the grid its animation says,success,138
+main,test/pets/builtin_pet_test.dart,"the shipped pack the idle sheet goes through PetSheets, and it keeps its transparency",success,140
+main,test/pets/builtin_pet_test.dart,"the shipped pack the mapped states play their own animations, and the rest fall back to idle",success,142
+main,test/pets/builtin_pet_test.dart,"the shipped pack the body box and hit box are measured from the V2 art, standing on its baseline",success,144
+main,test/pets/builtin_pet_test.dart,"registration and defaults the built-in list holds the mascot, and it is the default",success,147
+main,test/pets/builtin_pet_test.dart,registration and defaults first run on a full phone: the default pet is chosen without being asked,success,149
+main,test/pets/builtin_pet_test.dart,"registration and defaults adopting the default stores it, and it survives a reload",success,151
+main,test/pets/builtin_pet_test.dart,what a saved choice turns into an explicit 「不显示」 stays 「不显示」,success,154
+main,test/pets/builtin_pet_test.dart,what a saved choice turns into 「不显示」 picked in this run is not overwritten by the default,success,156
+main,test/pets/builtin_pet_test.dart,what a saved choice turns into a retired built-in id (deepy-whale) moves to the new mascot,success,158
+main,test/pets/builtin_pet_test.dart,what a saved choice turns into a retired built-in id (whale-girl) moves to the new mascot,success,160
+main,test/pets/builtin_pet_test.dart,what a saved choice turns into an imported pet keeps its selection,success,162
+main,test/pets/builtin_pet_test.dart,what a saved choice turns into a retired id and an imported pet side by side: only the retired one moves,success,164
+main,test/pets/builtin_pet_test.dart,"what a saved choice turns into no saved choice on a light phone: still no pet, nothing stored",success,166
+main,test/pets/builtin_pet_test.dart,"the picker lists the built-in pet with its name, next to an imported one and 不显示",success,169
+main,test/pets/builtin_pet_test.dart,the picker English picker names the mascot and keeps imported/none labels distinct,success,171
+main,test/pets/builtin_pet_test.dart,the picker picking the built-in pet selects and saves it,success,173
+main,test/pets/pet_parts_test.dart,"the run strip without its whale tail with the tail: the tail leads, 9 from the edge",success,180
+main,test/pets/pet_parts_test.dart,"the run strip without its whale tail without: no tail, the text starts 14 in, and ends 14 from the other end",success,182
+main,test/pets/pet_parts_test.dart,the run strip without its whale tail the tail folds away smoothly (no jump),success,184
+main,test/pets/pet_parts_test.dart,"bubble capsule 32 high, 12 in on both sides, one tone dot",success,187
+main,test/pets/pet_parts_test.dart,bubble capsule a live region the screen reader reads and can tap,success,189
+main,test/pets/pet_parts_test.dart,"alerts: the bubble replaces the banner while the pet is on screen foreground, another conversation, pet on screen: the pet",success,192
+main,test/pets/pet_parts_test.dart,alerts: the bubble replaces the banner while the pet is on screen the conversation on screen: nothing either way (the pet only moves),success,194
+main,test/pets/pet_parts_test.dart,alerts: the bubble replaces the banner while the pet is on screen background: the system notification as before,success,196
+main,test/pets/pet_parts_test.dart,"alerts: the bubble replaces the banner while the pet is on screen quiet, hidden or off the chat page: not on screen (the banner comes back)",success,198
+main,test/pets/pet_parts_test.dart,"one mascot a screen the empty state’s whale fades while the pet is drawn (hidden, 不显示, 网页模式: back)",success,201
+main,test/pets/pet_parts_test.dart,宠物设置 golden (dark),error,208
+main,test/pets/pet_parts_test.dart,宠物设置 golden (light),error,212
+main,test/pets/pet_parts_test.dart,宠物设置 golden (en),error,216
+main,test/pets/pet_parts_test.dart,"宠物设置 three choices with names, the source line, size and quiet mode",success,218
+main,test/pets/pet_parts_test.dart,宠物设置 picker labels and credits follow the selected pack (知川桌宠),success,220
+main,test/pets/pet_parts_test.dart,宠物设置 menu preview announces the same mascot name (知川桌宠),success,222
+main,test/pets/pet_parts_test.dart,宠物设置 picker labels and credits follow the selected pack (Zichuan Mascot),success,224
+main,test/pets/pet_parts_test.dart,宠物设置 menu preview announces the same mascot name (Zichuan Mascot),success,226
+main,test/pets/pet_parts_test.dart,"宠物设置 choosing: the pet, its size, quiet; 不显示 folds the rest away",success,228
+main,test/pets/pet_parts_test.dart,"宠物设置 自定义: a slider under the sizes, saved on release, the pet at that height",success,230
+main,test/chat/auto_approve_viewport_test.dart,auto-approve: both themes keep 32dp above the column and count the safe inset once,success,240
+main,test/chat/auto_approve_viewport_test.dart,auto-approve: pet and jump guards preserve the reading position (dark),success,242
+main,test/chat/auto_approve_viewport_test.dart,auto-approve: pet and jump guards preserve the reading position (light),success,244
+main,test/pets/pet_import_test.dart,让 AI 做一只宠物: the skill word waits in a new composer,success,252
+main,test/pets/pet_import_test.dart,让 AI 做一只宠物 in web mode: the page opens a new chat with it,success,254
+main,test/pets/pet_import_test.dart,"导入: your pet joins the picker, chosen, and says who made it",success,256
+main,test/pets/pet_import_test.dart,"a pet that cannot be deleted stays, chosen again, and says so",success,258
+main,test/pets/pet_import_test.dart,"a pack that is turned away says why, and nothing changes",success,260
+main,test/pets/pet_import_test.dart,"换宠物 with many brought pets: the sheet scrolls, 不显示 is still there",success,262
+main,test/pets/pet_import_test.dart,"the first listing, back after an import listed again, does not undo it",success,264
+main,test/pets/pet_import_test.dart,"removing a chosen pet: what is chosen after, and still hidden deleted while hidden: the default comes back, hidden as it was",success,267
+main,test/pets/pet_import_test.dart,"removing a chosen pet: what is chosen after, and still hidden cannot be deleted while hidden: chosen again, hidden as it was",success,269
+main,test/pets/pet_import_test.dart,"removing a chosen pet: what is chosen after, and still hidden picked again while it was being deleted: the default after all",success,271
+main,test/pets/pet_import_test.dart,cancelling the pick does nothing,success,273
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status built-in name does not need an asset read (zh_CN),success,280
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status built-in name does not need an asset read (en),success,282
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status temporary hiding expires without changing the selected pet,success,284
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status imported pet pending then resolved: 小栗,success,286
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status imported pet pending then resolved: user-cat,success,288
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status imported pet pending then resolved: zichuan-mascot,success,290
+main,test/settings/settings_hub_geometry_test.dart,B4 pet status imported pet pending then resolved: null,success,292
+main,test/settings/settings_hub_geometry_test.dart,six groups on one grid,success,294
+main,test/settings/settings_hub_geometry_test.dart,1.3x text scrolls to 关于 without overflow (dark),success,296
+main,test/settings/settings_hub_geometry_test.dart,1.3x text scrolls to 关于 without overflow (light),success,298
+golden,test/chat/chat_golden_test.dart,auto-approve mode (dark),error,13
+golden,test/chat/chat_golden_test.dart,auto-approve mode (light),error,17
+viewport-final,test/chat/auto_approve_viewport_test.dart,auto-approve: both themes keep 32dp above the column and count the safe inset once,success,14
+viewport-final,test/chat/auto_approve_viewport_test.dart,auto-approve: pet and jump guards preserve the reading position (dark),success,23
+viewport-final,test/chat/auto_approve_viewport_test.dart,auto-approve: pet and jump guards preserve the reading position (light),success,32
+viewport-final,test/chat/scroll_settle_test.dart,split viewport keeps 32dp clearance above the composer column,success,40
+viewport-final,test/chat/scroll_settle_test.dart,a turn ends: actions and cards ease in as the strip sinks,success,42
+viewport-final,test/chat/scroll_settle_test.dart,"a message is echoed: ""发送中"" folds as the strip rises",success,44
+viewport-final,test/chat/scroll_settle_test.dart,a quote unfolds above the composer and folds away,success,46

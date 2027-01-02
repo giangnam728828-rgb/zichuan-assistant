@@ -1,0 +1,142 @@
+{
+  "ASSETS.md": {
+    "type": "M",
+    "sha256": "b17bcae4236f5c6191069926023c9064e9b7bba351a50770f2fed9d507be80b6",
+    "why": "区分运行时唯一内置包、历史上游素材与源素材；清单缺署名并不表示已获许可。"
+  },
+  "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt": {
+    "type": "M",
+    "sha256": "550dc5adf0445f3636c8f98310ec6b01cb8fe04c0d6245582ca47eee38fabdf6",
+    "why": "读屏使用应用语言和准确 ID，保留真实导入名，空白/内部 ID 使用译文；仅语言变化时刷新名称。"
+  },
+  "app/android/app/src/main/res/values-zh/i18n_strings.xml": {
+    "type": "M",
+    "sha256": "8dea46365f51ea1130485b693edf5bdfdf207adfa860f13b0e5e9a351baeee81",
+    "why": "中文资源增加内置名称、匿名导入名，与 Flutter 本地化值一致。"
+  },
+  "app/android/app/src/main/res/values/i18n_strings.xml": {
+    "type": "M",
+    "sha256": "37d6f5cf615cf9167b634b151e4afbcaa7a67f0d64c2323bc725d196880a4456",
+    "why": "默认英文资源增加内置名称、匿名导入名，与 Flutter 本地化值一致。"
+  },
+  "app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/BuiltInMascotTest.kt": {
+    "type": "M",
+    "sha256": "cc006ba670f1a45c8940d79d1b8cc0c94fbcae3c6493df06abd86a47b81c6607",
+    "why": "补齐双语、精确 ID、同名导入、异常标识、Unicode 首尾空白和内嵌字符负例。"
+  },
+  "app/assets/skills/dsh-go-guide/en-06-pets.md": {
+    "type": "M",
+    "sha256": "9cd88bea928c920a0e8209045128d2dd7980c7d020073225fdfb1f28d3328e61",
+    "why": "同步随包普通英文帮助副本，与对应指南逐字节一致。"
+  },
+  "app/assets/skills/dsh-go-guide/harmony-en-06-pets.md": {
+    "type": "M",
+    "sha256": "c6bc1dbc896b5dee7c1c38e1cffdc1972d877cfe9e1a3f736439dec801961d3b",
+    "why": "同步随包鸿蒙英文帮助副本，与对应指南逐字节一致。"
+  },
+  "app/assets/skills/dsh-go-guide/harmony-zh-06-pets.md": {
+    "type": "M",
+    "sha256": "bd57e79ceea3c79d2bfbccd02c4c7f0e23f3962af071cd8bc45e6aaeeb3d8169",
+    "why": "同步随包鸿蒙中文帮助副本，与对应指南逐字节一致。"
+  },
+  "app/assets/skills/dsh-go-guide/zh-06-pets.md": {
+    "type": "M",
+    "sha256": "a3b02e6fcc3f45581023f398c59ce9dab3de4cb22f7ded1f0c6c489a7b0d713b",
+    "why": "同步随包普通中文帮助副本，与对应指南逐字节一致。"
+  },
+  "app/lib/ui/pets/pet_menu.dart": {
+    "type": "M",
+    "sha256": "7f5dfe17a91b7efe1f2fb789fb9d92372742e3c60103f1e7ddf2e0d2f40e3f08",
+    "why": "长按预览复用选择器的 petDisplayName，不再直接展示清单中文名。"
+  },
+  "app/lib/ui/pets/pet_settings_page.dart": {
+    "type": "M",
+    "sha256": "0b20c29dd43aa6c4115a1379a68bbcd71e90e2711708a546bde8a6f23d859d31",
+    "why": "来源栏排除 none 读取，区分内置、现代导入、旧包真实作者及无作者，不套用固定来源。"
+  },
+  "app/test/chat/auto_approve_viewport_test.dart": {
+    "type": "A",
+    "sha256": "0c2757a4314d53820b2eb993fdcde28d54aadab958bc94bd7edadad9fd5fcecf",
+    "why": "新测真实自动允许状态、两种主题、净距、安全区、宠物与回底保护、拖动首行和回底。"
+  },
+  "app/test/chat/scroll_settle_test.dart": {
+    "type": "M",
+    "sha256": "6e592bb25d37a9943fcf4568164003192fd92bc9c6fb3faa414ff1dbf885032a",
+    "why": "补整列上沿与末行 32 dp 的直接断言，修正把留白当作遮罩的注释，原逐帧断言保留。"
+  },
+  "app/test/pets/builtin_pet_test.dart": {
+    "type": "M",
+    "sha256": "f195228b5f227aead028058839dd08feecc6a8573d027d4c1d0bf89c079b298c",
+    "why": "等待真实内置包并测英文名、导入名与 None；不新增定时盲等。"
+  },
+  "app/test/pets/pet_parts_test.dart": {
+    "type": "M",
+    "sha256": "b733419616a0aadf43e88e6f4eaffad38b2dafd458e5b89d69027e1094016d14",
+    "why": "保留原署名与原始截图测试；增加中英文菜单/读屏、来源和选择行为测试。"
+  },
+  "app/test/pets/support.dart": {
+    "type": "M",
+    "sha256": "cbb79c705cbb70621c6b26d2d7d09a46c49d0fe4dc79e00261f071039d4c7e5d",
+    "why": "只纠正夹具说明；历史合成图不等于当前内置包，不碰构造逻辑。"
+  },
+  "docs/design/CONTRACT-CONFLICT-MATRIX.md": {
+    "type": "A",
+    "sha256": "8393bd4e22828ad4c916003800b572eaa378546fc55f491a5b00083ef1207009",
+    "why": "新增十问冲突矩阵，列出规则、证据、验证路径和未决范围。"
+  },
+  "docs/design/page-design.md": {
+    "type": "M",
+    "sha256": "1e5dce3d97fd8aca2ff06d652cd24487a7bbd57dd25153083850c2c58c441143",
+    "why": "界定分离视口端点、32 dp 和动态最大值；首页说明指向适用规则。"
+  },
+  "docs/design/pets.md": {
+    "type": "M",
+    "sha256": "cca2fdefb3eb420f31dfff9079d6ec62f50123aad2575fa08c2479161237eb0c",
+    "why": "说明唯一例外、展示入口、署名、导入与净距，区分历史角色和当下规则。"
+  },
+  "docs/design/settings-ia.md": {
+    "type": "M",
+    "sha256": "8b5dcafe69e4800b5b1c1d2f0b29039ca41cf80ec56d6c4e3b3204b60e9baef1",
+    "why": "明确设置首页名称、隐藏状态、异步回退和 B4 的作用范围。"
+  },
+  "docs/guide/en/06-pets.md": {
+    "type": "M",
+    "sha256": "9cd88bea928c920a0e8209045128d2dd7980c7d020073225fdfb1f28d3328e61",
+    "why": "普通英文指南说明可直接选择内置项、导入或不显示，纠正必须先导入的表述。"
+  },
+  "docs/guide/harmony/en/06-pets.md": {
+    "type": "M",
+    "sha256": "c6bc1dbc896b5dee7c1c38e1cffdc1972d877cfe9e1a3f736439dec801961d3b",
+    "why": "鸿蒙英文指南说明可直接选择内置项、导入或不显示，纠正必须先导入的表述。"
+  },
+  "docs/guide/harmony/zh/06-pets.md": {
+    "type": "M",
+    "sha256": "bd57e79ceea3c79d2bfbccd02c4c7f0e23f3962af071cd8bc45e6aaeeb3d8169",
+    "why": "鸿蒙中文指南说明可直接选择内置项、导入或不显示，纠正必须先导入的表述。"
+  },
+  "docs/guide/zh/06-pets.md": {
+    "type": "M",
+    "sha256": "a3b02e6fcc3f45581023f398c59ce9dab3de4cb22f7ded1f0c6c489a7b0d713b",
+    "why": "普通中文指南说明可直接选择内置项、导入或不显示，纠正必须先导入的表述。"
+  },
+  "docs/pets/DESKTOP_PET_FINAL_IMPLEMENTATION_PLAN.md": {
+    "type": "M",
+    "sha256": "3132a77c2693da3fe47cfd86c8413e622970c3feb4c0ed7801188edf6f65aee0",
+    "why": "只补资源审计的历史适用时点，保留原计划。"
+  },
+  "docs/pets/DESKTOP_PET_INTEGRATION_PREP.md": {
+    "type": "M",
+    "sha256": "5e92628c105b6c44e8b64b0de7a94499efdff6d8b348eec299aaf1c199f43746",
+    "why": "只标注集成准备时的空列表不再适用，不关闭原有阻塞。"
+  },
+  "docs/pets/DESKTOP_PET_RISK_REGISTER.md": {
+    "type": "M",
+    "sha256": "b977c74e9dc4ed42dafacac312eea008fd95bd867a4bd9a04dd471c79a7cefd0",
+    "why": "只标明 R08 证据的历史范围，不改变风险状态。"
+  },
+  "docs/pets/cleanup-followup-2026-12-12.md": {
+    "type": "M",
+    "sha256": "4f4b20cec6d418ae7c086319813ab4e2676aceefd907b9c342cf0fb993dd68fa",
+    "why": "只补旧清理结论的适用范围，保留原记录与禁用素材要求。"
+  }
+}

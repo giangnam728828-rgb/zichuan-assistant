@@ -1,0 +1,11 @@
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlin-compiler-embeddable-2.4.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlin-build-tools-api-2.4.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlin-stdlib-2.4.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlin-script-runtime-2.4.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlin-reflect-1.6.10.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlin-daemon-embeddable-2.4.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/kotlinx-coroutines-core-jvm-1.8.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/annotations-13.0.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/junit-4.13.2.jar
+Safe to regenerate, confirmed size, SHA-256 and absolute target: /root/za-pr5-triage91/align123/android/tool-jars/hamcrest-core-1.3.jar
+Removed 10 own temporary jars: 67966643 bytes. Tool folder removed: True
